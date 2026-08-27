@@ -1,0 +1,67 @@
+{
+  "guilds": {
+    "1371109608768147547": {
+      "settings": {
+        "djMode": false,
+        "djRoleId": null,
+        "idleMinutes": 5,
+        "requestChannelId": null,
+        "twentyFourSeven": false,
+        "voteSkip": false,
+        "filter": "off"
+      },
+      "history": [
+        {
+          "url": "https://www.youtube.com/watch?v=sTZCDaTYcGs",
+          "title": "開花宣言",
+          "duration": 259,
+          "thumbnail": "https://i.ytimg.com/vi_webp/sTZCDaTYcGs/maxresdefault.webp",
+          "author": "Ayumu Uehara (CV: Aguri Onishi)",
+          "source": "YouTube Topic",
+          "album": "Love U my friends",
+          "year": 2019,
+          "bitrate": 133,
+          "playedAt": 1787686073939,
+          "requester": "856911684501372989"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=Z9ImUWDOqjY",
+          "title": "Dance with Minotaurus (桜内梨子 Solo Ver.)",
+          "duration": 298,
+          "thumbnail": "https://i.ytimg.com/vi_webp/Z9ImUWDOqjY/maxresdefault.webp",
+          "author": "Riko Sakurauchi (CV: Rikako Aida)",
+          "source": "Direct Link",
+          "album": "LoveLive! Sunshine!! Sakurauchi Riko First Solo Concert Album ～Pianoforte Monologue～",
+          "year": 2020,
+          "bitrate": 126,
+          "requester": "704763683561013369",
+          "playedAt": 1787825756688
+        }
+      ],
+      "playlists": {},
+      "stats": {
+        "users": {
+          "704763683561013369": {
+            "requests": 1,
+            "played": 1,
+            "seconds": 297,
+            "tracks": {
+              "Dance with Minotaurus (桜内梨子 Solo Ver.)": 1
+            },
+            "artists": {
+              "Riko Sakurauchi (CV: Rikako Aida)": 1
+            }
+          }
+        },
+        "tracks": {
+          "Dance with Minotaurus (桜内梨子 Solo Ver.)": 1
+        },
+        "artists": {
+          "Riko Sakurauchi (CV: Rikako Aida)": 1
+        }
+      },
+      "session": null
+    }
+  },
+  "users": {}
+}

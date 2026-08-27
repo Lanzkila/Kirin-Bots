@@ -1,0 +1,42 @@
+{
+  "guilds": {
+    "1371109608768147547": {
+      "users": {
+        "856911684501372989": {
+          "xp": 119,
+          "chatXp": 79,
+          "voiceXp": 40,
+          "lastChat": 1787411466019
+        },
+        "704763683561013369": {
+          "xp": 45,
+          "chatXp": 0,
+          "voiceXp": 45,
+          "lastChat": 0
+        }
+      },
+      "feeds": [],
+      "seen": {},
+      "stats": {
+        "messages": 4,
+        "voiceMinutes": 2
+      },
+      "prefix": "=",
+      "malNews": {
+        "channelId": "1541891548327710740",
+        "roleId": null,
+        "lastGuid": "https://myanimelist.net/news/74638626?_location=rss",
+        "lastSeenAt": 1787807144000
+      },
+      "anime": {
+        "channelId": null,
+        "roleId": null,
+        "subscriptions": [],
+        "sent": {},
+        "userSubscriptions": {},
+        "userSent": {}
+      }
+    }
+  },
+  "reminders": []
+}
