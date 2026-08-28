@@ -11,7 +11,10 @@ const DEFAULT_SETTINGS = {
   requestChannelId: null,
   twentyFourSeven: false,
   voteSkip: false,
-  filter: 'off'
+  filter: 'off',
+  playerColor: '#5865F2',
+  karaokeMode: false,
+  equalizer: { bass: 0, mid: 0, treble: 0 }
 };
 
 function read() {
@@ -55,6 +58,7 @@ function guild(guildId) {
   const root = read();
   const g = root.guilds[guildId] ||= {};
   g.settings = { ...DEFAULT_SETTINGS, ...(g.settings || {}) };
+  g.settings.equalizer = { bass: 0, mid: 0, treble: 0, ...(g.settings.equalizer || {}) };
   g.history ||= [];
   g.playlists ||= {};
   g.stats ||= { users: {}, tracks: {}, artists: {} };

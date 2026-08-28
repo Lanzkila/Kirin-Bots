@@ -105,7 +105,7 @@ const commands = [
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role DJ'))
     .addSubcommand(s => s.setName('idle').setDescription('Minit sebelum auto disconnect; 0 = OFF').addIntegerOption(o => o.setName('minutes').setDescription('0 hingga 30 minit').setMinValue(0).setMaxValue(30).setRequired(true)))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan DJ')),
-  new SlashCommandBuilder().setName('play').setDescription('Main atau queue music-only YouTube').addStringOption(o => o.setName('query').setDescription('Nama lagu atau URL terus').setRequired(true)),
+  new SlashCommandBuilder().setName('play').setDescription('Main/queue music-only atau Spotify link').addStringOption(o => o.setName('query').setDescription('Nama lagu, URL audio atau Spotify link').setRequired(true)),
   new SlashCommandBuilder().setName('video').setDescription('Tonton video daripada link pelbagai sumber').addStringOption(o => o.setName('link').setDescription('Link video daripada sumber yang disokong yt-dlp').setRequired(true)),
   new SlashCommandBuilder().setName('join').setDescription('Masukkan bot ke voice channel'),
   new SlashCommandBuilder().setName('pause').setDescription('Pause muzik'),
@@ -121,7 +121,7 @@ const commands = [
   new SlashCommandBuilder().setName('volume').setDescription('Tetapkan volume muzik')
     .addIntegerOption(o => o.setName('amount').setDescription('Volume 10–150%').setMinValue(10).setMaxValue(150).setRequired(true)),
   new SlashCommandBuilder().setName('j').setDescription('Alias pendek /join'),
-  new SlashCommandBuilder().setName('p').setDescription('Alias pendek /play').addStringOption(o => o.setName('query').setDescription('Nama lagu atau URL terus').setRequired(true)),
+  new SlashCommandBuilder().setName('p').setDescription('Alias pendek /play').addStringOption(o => o.setName('query').setDescription('Nama lagu, URL audio atau Spotify link').setRequired(true)),
   new SlashCommandBuilder().setName('u').setDescription('Alias pendek /pause'),
   new SlashCommandBuilder().setName('r').setDescription('Alias pendek /resume'),
   new SlashCommandBuilder().setName('k').setDescription('Alias pendek /skip'),

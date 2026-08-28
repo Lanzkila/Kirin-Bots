@@ -16,8 +16,17 @@ module.exports = [
     .addSubcommand(s => s.setName('247').setDescription('Kekalkan bot dalam voice walaupun queue kosong').addStringOption(onOff))
     .addSubcommand(s => s.setName('voteskip').setDescription('Benarkan vote skip untuk pengguna biasa').addStringOption(onOff))
     .addSubcommand(s => s.setName('filter').setDescription('Tetapkan filter FFmpeg untuk lagu seterusnya').addStringOption(o => o.setName('preset').setDescription('Preset audio').setRequired(true).addChoices(
-      { name: 'Off', value: 'off' }, { name: 'Bass Boost', value: 'bass' }, { name: 'Nightcore', value: 'nightcore' }, { name: 'Vaporwave', value: 'vaporwave' }, { name: 'Karaoke', value: 'karaoke' }
+      { name: 'Off', value: 'off' }, { name: 'Bass Boost', value: 'bass' }, { name: 'Nightcore', value: 'nightcore' }, { name: 'Vaporwave', value: 'vaporwave' }
     )))
+    .addSubcommand(s => s.setName('equalizer').setDescription('Tetapkan equalizer 3-band untuk lagu seterusnya')
+      .addStringOption(o => o.setName('preset').setDescription('Preset EQ').setRequired(true).addChoices(
+        { name: 'Flat', value: 'flat' }, { name: 'Bass', value: 'bass' }, { name: 'Vocal', value: 'vocal' }, { name: 'Bright', value: 'bright' }, { name: 'V-Shape', value: 'vshape' }, { name: 'Custom', value: 'custom' }
+      ))
+      .addIntegerOption(o => o.setName('bass').setDescription('Custom bass -12 hingga +12 dB').setMinValue(-12).setMaxValue(12))
+      .addIntegerOption(o => o.setName('mid').setDescription('Custom mid -12 hingga +12 dB').setMinValue(-12).setMaxValue(12))
+      .addIntegerOption(o => o.setName('treble').setDescription('Custom treble -12 hingga +12 dB').setMinValue(-12).setMaxValue(12)))
+    .addSubcommand(s => s.setName('skin').setDescription('Tetapkan warna HEX player').addStringOption(o => o.setName('hex').setDescription('Contoh #7C5CFF atau default').setMaxLength(8).setRequired(true)))
+    .addSubcommand(s => s.setName('karaoke').setDescription('Hidup/matikan Karaoke Mode').addStringOption(onOff))
     .addSubcommand(s => s.setName('status').setDescription('Lihat semua tetapan muzik tambahan'))
     .addSubcommand(s => s.setName('resume').setDescription('Pulihkan sesi muzik sebelum restart jika ada')),
   new SlashCommandBuilder().setName('voteskip').setDescription('Vote untuk skip lagu semasa'),

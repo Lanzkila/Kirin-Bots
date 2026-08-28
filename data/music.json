@@ -8,7 +8,14 @@
         "requestChannelId": null,
         "twentyFourSeven": false,
         "voteSkip": false,
-        "filter": "off"
+        "filter": "off",
+        "playerColor": "#5865F2",
+        "karaokeMode": false,
+        "equalizer": {
+          "bass": 0,
+          "mid": 0,
+          "treble": 0
+        }
       },
       "history": [
         {
@@ -36,28 +43,184 @@
           "bitrate": 126,
           "requester": "704763683561013369",
           "playedAt": 1787825756688
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=HrjRj4uQQ1o",
+          "title": "Gym Class Heroes: Cookie Jar ft. The-Dream [OFFICIAL VIDEO]",
+          "duration": 218,
+          "thumbnail": "https://i.ytimg.com/vi/HrjRj4uQQ1o/maxresdefault.jpg",
+          "author": "Fueled By Ramen",
+          "source": "Direct Link",
+          "album": null,
+          "year": "2008",
+          "bitrate": 132,
+          "requester": "704763683561013369",
+          "playedAt": 1787849707758
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=rvmWF0RjE74",
+          "title": "直角Sunshine (Team 4)",
+          "duration": 241,
+          "thumbnail": "https://i.ytimg.com/vi_webp/rvmWF0RjE74/maxresdefault.webp",
+          "author": "AKB48",
+          "source": "Direct Link",
+          "album": "1830m",
+          "year": 2012,
+          "bitrate": 129,
+          "requester": "704763683561013369",
+          "playedAt": 1787849999882
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=5ETENrv8cnU",
+          "title": "Firehouse - Love Of A Lifetime",
+          "duration": 288,
+          "thumbnail": "https://i.ytimg.com/vi_webp/5ETENrv8cnU/maxresdefault.webp",
+          "author": "FirehouseVEVO",
+          "source": "Direct Link",
+          "album": null,
+          "year": "2009",
+          "bitrate": 133,
+          "requester": "704763683561013369",
+          "playedAt": 1787850328431
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=fhNSYAZLIYY",
+          "title": "Rindu PadaMu",
+          "duration": 251,
+          "thumbnail": "https://i.ytimg.com/vi_webp/fhNSYAZLIYY/maxresdefault.webp",
+          "author": "Yasin",
+          "source": "Direct Link",
+          "album": "Koleksi Lagu Lagu Terbaik",
+          "year": 2001,
+          "bitrate": 135,
+          "requester": "704763683561013369",
+          "playedAt": 1787850584557
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=MqDE5kUjEfQ",
+          "title": "Racial Hatred",
+          "duration": 208,
+          "thumbnail": "https://i.ytimg.com/vi_webp/MqDE5kUjEfQ/maxresdefault.webp",
+          "author": "A.C.A.B.",
+          "source": "Direct Link",
+          "album": "Live & Loud",
+          "year": 2000,
+          "bitrate": 129,
+          "requester": "704763683561013369",
+          "playedAt": 1787850796628
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=BHVmsoYio-M",
+          "title": "Realiti & Fantasi (Album Version)",
+          "duration": 290,
+          "thumbnail": "https://i.ytimg.com/vi_webp/BHVmsoYio-M/maxresdefault.webp",
+          "author": "Crossfire",
+          "source": "Direct Link",
+          "album": "Memori Hit Crossfire",
+          "year": 2009,
+          "bitrate": 137,
+          "requester": "704763683561013369",
+          "playedAt": 1787851090154
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=z_zfmEG87CU",
+          "title": "A.C.A.B. - Racial Hatred II",
+          "duration": 250,
+          "thumbnail": "https://i.ytimg.com/vi/z_zfmEG87CU/hqdefault.jpg?sqp=-oaymwEmCOADEOgC8quKqQMa8AEB-AH-BIAC4AOKAgwIABABGH8gMigeMA8=&rs=AOn4CLByPasqsSGuJI6lz0ecmKiqxprv_Q",
+          "author": "oi!punk",
+          "source": "Direct Link",
+          "album": null,
+          "year": "2014",
+          "bitrate": 127,
+          "requester": "704763683561013369",
+          "playedAt": 1787851497923
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=PMWu-oLVWWc",
+          "title": "Dream with You",
+          "duration": 258,
+          "thumbnail": "https://i.ytimg.com/vi_webp/PMWu-oLVWWc/maxresdefault.webp",
+          "author": "Ayumu Uehara (CV: Aguri Onishi)",
+          "source": "YouTube Topic",
+          "album": "Dream with You / Poppin' Up! / DIVE！【中須かすみ盤】",
+          "year": 2020,
+          "bitrate": 134,
+          "requester": "704763683561013369",
+          "playedAt": 1787852405372
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=Iy9u3_47brA",
+          "title": "SUPERNATURAL (intro)",
+          "duration": 99,
+          "thumbnail": "https://i.ytimg.com/vi_webp/Iy9u3_47brA/maxresdefault.webp",
+          "author": "Eemrun",
+          "source": "Spotify → Audio Only",
+          "album": "SUPERNATURAL",
+          "year": 2024,
+          "bitrate": 141,
+          "spotifyUrl": "https://open.spotify.com/track/142PiXzA84lmEw2RstFHFa?si=145699e888e4470b",
+          "requester": "704763683561013369",
+          "playedAt": 1787852879870
         }
       ],
       "playlists": {},
       "stats": {
         "users": {
           "704763683561013369": {
-            "requests": 1,
-            "played": 1,
-            "seconds": 297,
+            "requests": 11,
+            "played": 10,
+            "seconds": 2325,
             "tracks": {
-              "Dance with Minotaurus (桜内梨子 Solo Ver.)": 1
+              "Dance with Minotaurus (桜内梨子 Solo Ver.)": 1,
+              "Gym Class Heroes: Cookie Jar ft. The-Dream [OFFICIAL VIDEO]": 1,
+              "直角Sunshine (Team 4)": 1,
+              "Firehouse - Love Of A Lifetime": 1,
+              "Rindu PadaMu": 1,
+              "Racial Hatred": 1,
+              "Realiti & Fantasi (Album Version)": 1,
+              "A.C.A.B. - Racial Hatred II": 1,
+              "Dream with You": 1,
+              "Terlalu": 1,
+              "SUPERNATURAL (intro)": 1
             },
             "artists": {
-              "Riko Sakurauchi (CV: Rikako Aida)": 1
+              "Riko Sakurauchi (CV: Rikako Aida)": 1,
+              "Fueled By Ramen": 1,
+              "AKB48": 1,
+              "FirehouseVEVO": 1,
+              "Yasin": 1,
+              "A.C.A.B.": 1,
+              "Crossfire": 1,
+              "oi!punk": 1,
+              "Ayumu Uehara (CV: Aguri Onishi)": 1,
+              "Stinky": 1,
+              "Eemrun": 1
             }
           }
         },
         "tracks": {
-          "Dance with Minotaurus (桜内梨子 Solo Ver.)": 1
+          "Dance with Minotaurus (桜内梨子 Solo Ver.)": 1,
+          "Gym Class Heroes: Cookie Jar ft. The-Dream [OFFICIAL VIDEO]": 1,
+          "直角Sunshine (Team 4)": 1,
+          "Firehouse - Love Of A Lifetime": 1,
+          "Rindu PadaMu": 1,
+          "Racial Hatred": 1,
+          "Realiti & Fantasi (Album Version)": 1,
+          "A.C.A.B. - Racial Hatred II": 1,
+          "Dream with You": 1,
+          "SUPERNATURAL (intro)": 1
         },
         "artists": {
-          "Riko Sakurauchi (CV: Rikako Aida)": 1
+          "Riko Sakurauchi (CV: Rikako Aida)": 1,
+          "Fueled By Ramen": 1,
+          "AKB48": 1,
+          "FirehouseVEVO": 1,
+          "Yasin": 1,
+          "A.C.A.B.": 1,
+          "Crossfire": 1,
+          "oi!punk": 1,
+          "Ayumu Uehara (CV: Aguri Onishi)": 1,
+          "Eemrun": 1
         }
       },
       "session": null

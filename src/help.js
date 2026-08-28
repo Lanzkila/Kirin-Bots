@@ -10,14 +10,15 @@ const categories = {
   music: {
     label: 'Music', emoji: '🎵',
     text: guildId => [
-      '`/play` / `'+prefixManager.get(guildId)+'p` cari music-only atau main link terus',
+      '`/play` / `'+prefixManager.get(guildId)+'p` cari music-only atau main direct link',
       '`/join` `/pause` `/resume` `/skip` `/stop` `/queue` `/nowplaying`',
       '`/back` `/shuffle` `/autoplay` `/volume` `/voteskip`',
       '`/playlist` simpan/load playlist per-user',
       '`/history` lagu yang baru dimainkan + Play Again',
       '`/favorites` lagu favourite + Play Again',
       '`/dj` DJ mode, role DJ dan idle disconnect',
-      '`/musicconfig` request-channel, 24/7, vote-skip, filter audio dan resume session',
+      '`/musicconfig` request-channel, 24/7, vote-skip, filter, equalizer, skin HEX, Karaoke dan resume session',
+      '`'+prefixManager.get(guildId)+'eq` equalizer • `'+prefixManager.get(guildId)+'skin #HEX` warna player • `'+prefixManager.get(guildId)+'karaoke on|off`',
       '`/mystats` statistik muzik pengguna dan `/musicstats` statistik server'
     ]
   },
@@ -84,7 +85,7 @@ const categories = {
   admin: {
     label: 'Admin/Owner', emoji: '⚙️',
     text: () => [
-      '`/musicconfig` tetapan request channel, 24/7, vote-skip, filter dan resume',
+      '`/musicconfig` request channel, 24/7, vote-skip, filter, equalizer, skin HEX, Karaoke dan resume',
       '`/suggestconfig` sistem suggestion',
       '`/automod` tetapan AutoMod Kirin',
       '`/config export|import` backup/restore config',

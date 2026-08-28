@@ -90,7 +90,7 @@ client.on(Events.MessageCreate, async message => {
     n:'nowplaying', nowplaying:'nowplaying', b:'back', back:'back', shuffle:'shuffle', autoplay:'autoplay',
     v:'volume', volume:'volume', video:'video', vid:'video', history:'history', hist:'history',
     fav:'favorites', favorite:'favorites', favorites:'favorites', playlist:'playlist', pl:'playlist', dj:'dj',
-    status:'status', animecompare:'animecompare', compare:'animecompare', help:'help',
+    status:'status', animecompare:'animecompare', compare:'animecompare', help:'help', equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke',
     voteskip:'voteskip', mystats:'mystats', musicstats:'musicstats', mstats:'musicstats', character:'character', char:'character', seiyuu:'seiyuu',
     animerandom:'animerandom', randomanime:'animerandom', countdown:'countdown', changelog:'changelog'
   };
@@ -161,6 +161,37 @@ client.on(Events.MessageCreate, async message => {
       if (!match[2]) return message.reply(`❌ Gunakan \`${prefix}compare nama anime\`.`);
       await message.channel.sendTyping().catch(() => {});
       await message.reply(await animeCompare.compare(match[2]));
+      return;
+    }
+
+    if (name === 'equalizer') {
+      if (!music.canControl(message.member, message.guildId)) return message.reply('❌ DJ Mode aktif. Hanya DJ role atau moderator boleh ubah equalizer.');
+      const parts = String(match[2] || '').trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return message.reply(`🎚️ Equalizer semasa: **${music.equalizerText(message.guildId)}**`);
+      const preset = parts[0].toLowerCase();
+      const custom = preset === 'custom' ? { bass: parts[1], mid: parts[2], treble: parts[3] } : {};
+      music.setEqualizer(message.guildId, preset, custom);
+      await music.refresh(message.guildId);
+      await message.reply(`✅ Equalizer → **${music.equalizerText(message.guildId)}**. Digunakan bermula lagu seterusnya.`);
+      return;
+    }
+
+    if (name === 'skin') {
+      if (!message.member.permissions.has(PermissionFlagsBits.ManageGuild)) return message.reply('❌ Player skin memerlukan permission Manage Server.');
+      if (!match[2]) return message.reply(`🎨 Player skin semasa: **${music.musicSettings(message.guildId).playerColor || '#5865F2'}**`);
+      const hex = music.setPlayerColor(message.guildId, match[2].trim());
+      await music.refresh(message.guildId);
+      await message.reply(`✅ Player skin → **${hex}**.`);
+      return;
+    }
+
+    if (name === 'karaoke') {
+      if (!music.canControl(message.member, message.guildId)) return message.reply('❌ DJ Mode aktif. Hanya DJ role atau moderator boleh ubah Karaoke Mode.');
+      const value = String(match[2] || '').trim().toLowerCase();
+      if (!['on','off'].includes(value)) return message.reply(`❌ Gunakan \`${prefix}karaoke on\` atau \`${prefix}karaoke off\`.`);
+      const enabled = music.setKaraokeMode(message.guildId, value === 'on');
+      await music.refresh(message.guildId);
+      await message.reply(`✅ Karaoke Mode **${enabled ? 'ON' : 'OFF'}**. Digunakan bermula lagu seterusnya.`);
       return;
     }
 
@@ -529,6 +560,28 @@ client.on(Events.InteractionCreate, async interaction => {
         const preset = interaction.options.getString('preset', true);
         music.updateMusicSettings(interaction.guildId, { filter: preset });
         await interaction.reply({ content: `✅ Audio filter → **${preset.toUpperCase()}**. Digunakan bermula lagu seterusnya.`, flags: MessageFlags.Ephemeral });
+        return;
+      }
+      if (sub === 'equalizer') {
+        const preset = interaction.options.getString('preset', true);
+        music.setEqualizer(interaction.guildId, preset, {
+          bass: interaction.options.getInteger('bass'),
+          mid: interaction.options.getInteger('mid'),
+          treble: interaction.options.getInteger('treble')
+        });
+        await interaction.reply({ content: `✅ Equalizer → **${music.equalizerText(interaction.guildId)}**. Digunakan bermula lagu seterusnya.`, flags: MessageFlags.Ephemeral });
+        return;
+      }
+      if (sub === 'skin') {
+        const hex = music.setPlayerColor(interaction.guildId, interaction.options.getString('hex', true));
+        await music.refresh(interaction.guildId);
+        await interaction.reply({ content: `✅ Player skin → **${hex}**.`, flags: MessageFlags.Ephemeral });
+        return;
+      }
+      if (sub === 'karaoke') {
+        const enabled = interaction.options.getString('state', true) === 'on';
+        music.setKaraokeMode(interaction.guildId, enabled);
+        await interaction.reply({ content: `✅ Karaoke Mode **${enabled ? 'ON' : 'OFF'}**. Digunakan bermula lagu seterusnya.`, flags: MessageFlags.Ephemeral });
         return;
       }
       if (sub === 'resume') {

@@ -34,6 +34,95 @@ const AUDIO_FILTERS = {
   karaoke: 'pan=stereo|c0=c0-c1|c1=c1-c0'
 };
 
+const DEFAULT_PLAYER_COLOR = '#5865F2';
+const EQ_PRESETS = {
+  flat: { bass: 0, mid: 0, treble: 0 },
+  bass: { bass: 6, mid: 0, treble: -1 },
+  vocal: { bass: -2, mid: 5, treble: 1 },
+  bright: { bass: -1, mid: 1, treble: 5 },
+  vshape: { bass: 5, mid: -2, treble: 5 }
+};
+
+
+function normalizeHexColor(value) {
+  const raw = String(value || '').trim();
+  if (!raw || /^default$/i.test(raw)) return DEFAULT_PLAYER_COLOR;
+  const match = /^#?([0-9a-f]{6})$/i.exec(raw);
+  if (!match) throw new Error('Warna mesti HEX 6 digit, contoh #7C5CFF. Gunakan `default` untuk reset.');
+  return `#${match[1].toUpperCase()}`;
+}
+
+function playerColor(gid) {
+  const hex = normalizeHexColor(musicSettings(gid).playerColor || DEFAULT_PLAYER_COLOR);
+  return Number.parseInt(hex.slice(1), 16);
+}
+
+function clampDb(value) {
+  const number = Number(value || 0);
+  if (!Number.isFinite(number)) return 0;
+  return Math.max(-12, Math.min(12, Math.round(number)));
+}
+
+function equalizerSettings(gid) {
+  const eq = musicSettings(gid).equalizer || {};
+  return { bass: clampDb(eq.bass), mid: clampDb(eq.mid), treble: clampDb(eq.treble) };
+}
+
+function formatDb(value) {
+  const n = clampDb(value);
+  return `${n > 0 ? '+' : ''}${n} dB`;
+}
+
+function equalizerText(gid) {
+  const eq = equalizerSettings(gid);
+  return `Bass ${formatDb(eq.bass)} • Mid ${formatDb(eq.mid)} • Treble ${formatDb(eq.treble)}`;
+}
+
+function setEqualizer(gid, preset, custom = {}) {
+  const key = String(preset || 'flat').toLowerCase();
+  let eq;
+  if (key === 'custom') {
+    const current = equalizerSettings(gid);
+    eq = {
+      bass: custom.bass == null ? current.bass : clampDb(custom.bass),
+      mid: custom.mid == null ? current.mid : clampDb(custom.mid),
+      treble: custom.treble == null ? current.treble : clampDb(custom.treble)
+    };
+  } else {
+    if (!EQ_PRESETS[key]) throw new Error('Preset equalizer tidak dikenali.');
+    eq = { ...EQ_PRESETS[key] };
+  }
+  updateMusicSettings(gid, { equalizer: eq });
+  return eq;
+}
+
+function setPlayerColor(gid, value) {
+  const hex = normalizeHexColor(value);
+  updateMusicSettings(gid, { playerColor: hex });
+  return hex;
+}
+
+function setKaraokeMode(gid, enabled) {
+  updateMusicSettings(gid, { karaokeMode: Boolean(enabled) });
+  return Boolean(enabled);
+}
+
+function audioFilterChain(gid) {
+  const cfg = musicSettings(gid);
+  const filters = [];
+  const legacyKaraoke = cfg.filter === 'karaoke';
+  const base = legacyKaraoke ? null : AUDIO_FILTERS[cfg.filter || 'off'];
+  if (base) filters.push(base);
+
+  const eq = equalizerSettings(gid);
+  if (eq.bass) filters.push(`equalizer=f=100:t=o:w=2:g=${eq.bass}`);
+  if (eq.mid) filters.push(`equalizer=f=1000:t=o:w=2:g=${eq.mid}`);
+  if (eq.treble) filters.push(`equalizer=f=10000:t=o:w=2:g=${eq.treble}`);
+
+  if (cfg.karaokeMode || legacyKaraoke) filters.push(AUDIO_FILTERS.karaoke);
+  return filters.filter(Boolean).join(',');
+}
+
 function musicSettings(gid) {
   return musicStore.settings(gid);
 }
@@ -434,7 +523,7 @@ function view(gid) {
 
   const paused = isPaused(s);
   const embed = new EmbedBuilder()
-    .setColor(paused ? 0xFEE75C : 0x5865F2)
+    .setColor(playerColor(gid))
     .setAuthor({ name: paused ? '⏸️ Kirin Music • Paused' : '🎵 Kirin Music • Now Playing' })
     .setTitle(track.title.slice(0, 256))
     .setURL(track.url)
@@ -450,6 +539,8 @@ function view(gid) {
       { name: 'Album', value: String(track.album || 'Tidak diketahui').slice(0, 1024), inline: true },
       { name: 'Quality', value: track.bitrate ? `~${track.bitrate} kbps` : 'Auto / bestaudio', inline: true },
       { name: 'Filter', value: String(musicSettings(gid).filter || 'off').toUpperCase(), inline: true },
+      { name: 'Equalizer', value: equalizerText(gid), inline: false },
+      { name: 'Karaoke', value: musicSettings(gid).karaokeMode || musicSettings(gid).filter === 'karaoke' ? '🎤 ON' : 'OFF', inline: true },
       { name: 'Voice Mode', value: musicSettings(gid).twentyFourSeven ? '♾️ 24/7' : 'Idle disconnect', inline: true }
     )
     .setFooter({ text: 'Gunakan button di bawah untuk kawal muzik' });
@@ -657,7 +748,7 @@ async function next(gid) {
         { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }
       );
       const ffArgs = ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0'];
-      const filter = AUDIO_FILTERS[musicSettings(gid).filter || 'off'];
+      const filter = audioFilterChain(gid);
       if (filter) ffArgs.push('-af', filter);
       ffArgs.push('-f', 's16le', '-ar', '48000', '-ac', '2', 'pipe:1');
       ff = spawn(
@@ -766,9 +857,9 @@ async function enqueueTrack(context, track) {
 }
 
 async function play(context, query) {
-  const requester = (context.user || context.author).id;
-  const track = await metadata(query, requester);
-  return enqueueTrack(context, track);
+  const result = await request(context, query);
+  if (result.kind === 'select') throw new Error('Carian ini mempunyai beberapa pilihan. Gunakan request handler biasa.');
+  return result.track;
 }
 
 function command(gid, name, value) {
@@ -1010,8 +1101,8 @@ async function request(context, query, options = {}) {
     const requester = (context.user || context.author).id;
     const gid = context.guildId || context.guild.id;
 
-    // Resolve link dahulu. Kalau link rosak, player semasa tidak disentuh.
-    const track = await metadata(query, requester);
+    // Resolve direct link dahulu. Kalau link rosak, player semasa tidak disentuh.
+    const tracks = [await metadata(query, requester)];
 
     // Direct-link request mesti ikut cleanup yang sama seperti =p:
     // panel lama dipadam dahulu, kemudian caller akan bina satu panel baru.
@@ -1020,7 +1111,9 @@ async function request(context, query, options = {}) {
     s.message = null;
     if (oldPanel) await oldPanel.delete().catch(() => {});
 
-    return { kind: 'played', track: await enqueueTrack(context, track) };
+    const queued = [];
+    for (const track of tracks) queued.push(await enqueueTrack(context, track));
+    return { kind: 'played', track: queued[0] };
   }
 
   const requester = (context.user || context.author).id;
@@ -1179,7 +1272,9 @@ function djStatusView(gid) {
         { name: 'Request Channel', value: cfg.requestChannelId ? `<#${cfg.requestChannelId}>` : 'Semua channel', inline: true },
         { name: '24/7 Voice', value: cfg.twentyFourSeven ? 'ON' : 'OFF', inline: true },
         { name: 'Vote Skip', value: cfg.voteSkip ? 'ON' : 'OFF', inline: true },
-        { name: 'Filter', value: String(cfg.filter || 'off').toUpperCase(), inline: true }
+        { name: 'Filter', value: String(cfg.filter || 'off').toUpperCase(), inline: true },
+        { name: 'Karaoke', value: cfg.karaokeMode || cfg.filter === 'karaoke' ? 'ON' : 'OFF', inline: true },
+        { name: 'Skin', value: normalizeHexColor(cfg.playerColor || DEFAULT_PLAYER_COLOR), inline: true }
       )]
   };
 }
@@ -1207,6 +1302,9 @@ function musicConfigView(gid) {
         { name: '24/7 Voice', value: cfg.twentyFourSeven ? '✅ ON' : '❌ OFF', inline: true },
         { name: 'Vote Skip', value: cfg.voteSkip ? '✅ ON' : '❌ OFF', inline: true },
         { name: 'Audio Filter', value: String(cfg.filter || 'off').toUpperCase(), inline: true },
+        { name: 'Equalizer', value: equalizerText(gid), inline: false },
+        { name: 'Karaoke Mode', value: cfg.karaokeMode || cfg.filter === 'karaoke' ? '🎤 ON' : 'OFF', inline: true },
+        { name: 'Player Skin', value: normalizeHexColor(cfg.playerColor || DEFAULT_PLAYER_COLOR), inline: true },
         { name: 'Idle Disconnect', value: cfg.twentyFourSeven ? 'Diabaikan semasa 24/7 ON' : (cfg.idleMinutes ? `${cfg.idleMinutes} minit` : 'OFF'), inline: true },
         { name: 'Previous Session', value: musicStore.getSession(gid) ? 'Ada sesi boleh dipulihkan' : 'Tiada', inline: true }
       )]
@@ -1504,6 +1602,11 @@ module.exports = {
   musicSettings,
   updateMusicSettings,
   musicConfigView,
+  setEqualizer,
+  equalizerSettings,
+  equalizerText,
+  setPlayerColor,
+  setKaraokeMode,
   requiresVoteSkip,
   voteSkip,
   userStatsView,
