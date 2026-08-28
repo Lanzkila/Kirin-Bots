@@ -1,8 +1,9 @@
 const { GoogleGenAI } = require('@google/genai');
 const Parser = require('rss-parser');
-const { EmbedBuilder, ChannelType } = require('discord.js');
+const { EmbedBuilder, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
 const db = require('./advanced-store');
 const music = require('./music');
+const rankCards = require('./rank-card');
 
 const parser = new Parser();
 const voiceJoin = new Map();
@@ -81,6 +82,120 @@ async function anilist(hours = 24) {
   return (await r.json()).data.Page.airingSchedules;
 }
 
+function levelDetails(xp = 0) {
+  const safeXp = Math.max(0, Number(xp) || 0);
+  const level = db.level(safeXp);
+  const levelStart = level * level * 100;
+  const nextLevelXp = (level + 1) * (level + 1) * 100;
+  const needed = Math.max(1, nextLevelXp - levelStart);
+  const current = Math.max(0, safeXp - levelStart);
+  const percent = Math.max(0, Math.min(100, Math.floor((current / needed) * 100)));
+  return { level, levelStart, nextLevelXp, needed, current, percent };
+}
+
+function xpBar(percent, size = 14) {
+  const filled = Math.max(0, Math.min(size, Math.round((percent / 100) * size)));
+  return `${'▰'.repeat(filled)}${'▱'.repeat(size - filled)}`;
+}
+
+function sortedLevelUsers(g) {
+  return Object.entries(g.users || {}).sort((a, b) => {
+    const xpDiff = (Number(b[1]?.xp) || 0) - (Number(a[1]?.xp) || 0);
+    if (xpDiff) return xpDiff;
+    const voiceDiff = (Number(b[1]?.voiceXp) || 0) - (Number(a[1]?.voiceXp) || 0);
+    if (voiceDiff) return voiceDiff;
+    return String(a[0]).localeCompare(String(b[0]));
+  });
+}
+
+function serverRankOf(g, userId) {
+  const list = sortedLevelUsers(g);
+  const index = list.findIndex(([id]) => id === userId);
+  return index === -1 ? null : index + 1;
+}
+
+function rankEmbed(i, user, member, data, rank) {
+  const info = levelDetails(data.xp);
+  const displayName = member?.displayName || user.globalName || user.username;
+  const color = member?.displayColor || 0x5865f2;
+  const avatar = user.displayAvatarURL({ size: 256 });
+  const nextLabel = info.level + 1;
+
+  return new EmbedBuilder()
+    .setColor(color || 0x5865f2)
+    .setAuthor({ name: `${displayName} • Server Rank`, iconURL: avatar })
+    .setThumbnail(avatar)
+    .setTitle(`Level ${info.level}`)
+    .setDescription([
+      `### #${rank || '—'}  •  ${Number(data.xp || 0).toLocaleString()} XP`,
+      `**Progress ke Level ${nextLabel}**`,
+      `${xpBar(info.percent)}  **${info.percent}%**`,
+      `\`${info.current.toLocaleString()} / ${info.needed.toLocaleString()} XP\``
+    ].join('\n'))
+    .addFields(
+      { name: '💬 Chat XP', value: `**${Number(data.chatXp || 0).toLocaleString()}**`, inline: true },
+      { name: '🔊 Voice XP', value: `**${Number(data.voiceXp || 0).toLocaleString()}**`, inline: true },
+      { name: '⭐ Next Level', value: `**${info.nextLevelXp.toLocaleString()} XP**`, inline: true }
+    )
+    .setFooter({ text: `Kirin Leveling • ${i.guild.name}` });
+}
+
+function leaderboardRow(entry, absoluteIndex) {
+  const [userId, data] = entry;
+  const info = levelDetails(data.xp);
+  const medal = absoluteIndex === 0 ? '🥇' : absoluteIndex === 1 ? '🥈' : absoluteIndex === 2 ? '🥉' : `**${absoluteIndex + 1}.**`;
+  return [
+    `${medal} <@${userId}>  •  **Lv.${info.level}**`,
+    `╰ **${Number(data.xp || 0).toLocaleString()} XP**  •  💬 ${Number(data.chatXp || 0).toLocaleString()}  •  🔊 ${Number(data.voiceXp || 0).toLocaleString()}`
+  ].join('\n');
+}
+
+function leaderboardEmbed(i, g, entries, page, pageSize) {
+  const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
+  const start = page * pageSize;
+  const rows = entries.slice(start, start + pageSize).map((entry, index) => leaderboardRow(entry, start + index));
+  const ownRank = entries.findIndex(([id]) => id === i.user.id);
+  const own = ownRank >= 0 ? entries[ownRank][1] : null;
+
+  const embed = new EmbedBuilder()
+    .setColor(page === 0 ? 0xfee75c : 0x5865f2)
+    .setAuthor({
+      name: `${i.guild.name} • Level Leaderboard`,
+      iconURL: i.guild.iconURL({ size: 128 }) || i.client.user.displayAvatarURL({ size: 128 })
+    })
+    .setDescription(rows.join('\n\n') || 'Belum ada data level dalam server ini.')
+    .setFooter({
+      text: own
+        ? `Halaman ${page + 1}/${totalPages} • Rank anda #${ownRank + 1} • ${Number(own.xp || 0).toLocaleString()} XP`
+        : `Halaman ${page + 1}/${totalPages} • ${entries.length} pemain`
+    });
+
+  if (i.guild.iconURL()) embed.setThumbnail(i.guild.iconURL({ size: 256 }));
+  return embed;
+}
+
+function leaderboardButtons(page, totalPages, disabled = false) {
+  return new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('level_lb_prev')
+      .setLabel('Prev')
+      .setEmoji('◀️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled || page <= 0),
+    new ButtonBuilder()
+      .setCustomId('level_lb_page')
+      .setLabel(`${page + 1}/${totalPages}`)
+      .setStyle(ButtonStyle.Primary)
+      .setDisabled(true),
+    new ButtonBuilder()
+      .setCustomId('level_lb_next')
+      .setLabel('Next')
+      .setEmoji('▶️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(disabled || page >= totalPages - 1)
+  );
+}
+
 async function interaction(i) {
   const n = i.commandName;
   const g = db.guild(i.guildId);
@@ -98,11 +213,87 @@ async function interaction(i) {
   if (n === 'rank') {
     const u = i.options.getUser('user') || i.user;
     const d = db.user(i.guildId, u.id);
-    return i.reply({ embeds: [new EmbedBuilder().setColor(0x5865f2).setTitle(`Rank ${u.username}`).setDescription(`Level **${db.level(d.xp)}**\nXP **${d.xp}**\nChat XP ${d.chatXp} • Voice XP ${d.voiceXp}`)] });
+    const member = await i.guild.members.fetch(u.id).catch(() => i.guild.members.cache.get(u.id) || null);
+    const rank = serverRankOf(g, u.id);
+    const info = levelDetails(d.xp);
+
+    await i.deferReply();
+    try {
+      const png = await rankCards.renderRankCard({
+        user: u,
+        member,
+        guildName: i.guild.name,
+        rank,
+        data: d,
+        info
+      });
+      const file = new AttachmentBuilder(png, { name: `rank-${u.id}.png` });
+      return i.editReply({ embeds: [], files: [file] });
+    } catch (error) {
+      console.error('Rank card:', error);
+      return i.editReply({
+        content: '⚠️ Kad grafik gagal dirender, jadi aku tunjuk versi embed sementara.',
+        embeds: [rankEmbed(i, u, member, d, rank)]
+      });
+    }
   }
   if (n === 'leaderboard') {
-    const a = Object.entries(g.users).sort((a, b) => b[1].xp - a[1].xp).slice(0, 10);
-    return i.reply({ embeds: [new EmbedBuilder().setColor(0xfee75c).setTitle('Leaderboard').setDescription(a.map((x, k) => `**${k + 1}.** <@${x[0]}> — Level ${db.level(x[1].xp)} (${x[1].xp} XP)`).join('\n') || 'Belum ada data')] });
+    const entries = sortedLevelUsers(g);
+    const pageSize = 10;
+    const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
+    let page = 0;
+
+    await i.deferReply();
+
+    const renderPage = async currentPage => {
+      try {
+        const png = await rankCards.renderLeaderboardCard({
+          client: i.client,
+          guild: i.guild,
+          entries,
+          page: currentPage,
+          pageSize,
+          requesterId: i.user.id,
+          levelDetails
+        });
+        return {
+          embeds: [],
+          files: [new AttachmentBuilder(png, { name: `leaderboard-${currentPage + 1}.png` })],
+          components: totalPages > 1 ? [leaderboardButtons(currentPage, totalPages)] : []
+        };
+      } catch (error) {
+        console.error('Leaderboard card:', error);
+        return {
+          content: '⚠️ Kad grafik gagal dirender, jadi aku tunjuk versi embed sementara.',
+          embeds: [leaderboardEmbed(i, g, entries, currentPage, pageSize)],
+          components: totalPages > 1 ? [leaderboardButtons(currentPage, totalPages)] : []
+        };
+      }
+    };
+
+    await i.editReply(await renderPage(page));
+
+    if (totalPages <= 1) return;
+    const message = await i.fetchReply();
+    const collector = message.createMessageComponentCollector({ time: 120_000 });
+
+    collector.on('collect', async button => {
+      if (button.user.id !== i.user.id) {
+        return button.reply({ content: '❌ Hanya orang yang membuka leaderboard ini boleh menukar halaman.', ephemeral: true }).catch(() => {});
+      }
+
+      await button.deferUpdate().catch(() => {});
+      if (button.customId === 'level_lb_prev') page = Math.max(0, page - 1);
+      if (button.customId === 'level_lb_next') page = Math.min(totalPages - 1, page + 1);
+
+      const payload = await renderPage(page);
+      return button.editReply({ attachments: [], content: null, ...payload }).catch(() => {});
+    });
+
+    collector.on('end', () => {
+      message.edit({ components: [leaderboardButtons(page, totalPages, true)] }).catch(() => {});
+    });
+    return;
   }
   if (n === 'reminder') {
     const mins = i.options.getInteger('minutes', true);
