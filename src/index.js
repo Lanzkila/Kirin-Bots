@@ -57,13 +57,15 @@ client.once(Events.ClientReady, ready => {
   console.log(`Bot aktif sebagai ${ready.user.tag}`);
   errorLog.setClient(client);
   ready.user.setActivity('/help', { type: ActivityType.Playing });
+  advanced.restore(client).catch(console.error);
   advanced.poll(client).catch(console.error);
   anilist.poll(client).catch(console.error);
   malNews.poll(client).catch(console.error);
   social.poll(client).catch(console.error);
-  community.poll(client).catch(console.error);
+  community.restore(client).catch(console.error);
   healthWatch.poll(client).catch(console.error);
   music.offerResume(client).catch(console.error);
+  setInterval(() => advanced.checkpointVoice(client).catch(console.error), 60_000);
   setInterval(() => advanced.poll(client).catch(console.error), 5 * 60_000);
   setInterval(() => anilist.poll(client).catch(console.error), 5 * 60_000);
   setInterval(() => malNews.poll(client).catch(console.error), 10 * 60_000);
@@ -740,5 +742,21 @@ client.on(Events.InteractionCreate, async interaction => {
     if (interaction.replied || interaction.deferred) await interaction.followUp(response).catch(() => {}); else await interaction.reply(response).catch(() => {});
   }
 });
+
+let shuttingDown = false;
+async function gracefulShutdown(signal) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  try {
+    await advanced.checkpointVoice(client);
+  } catch (error) {
+    console.error(`Shutdown checkpoint (${signal}):`, error);
+  }
+  try { client.destroy(); } catch {}
+  process.exit(0);
+}
+
+process.once('SIGINT', () => gracefulShutdown('SIGINT'));
+process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
 
 client.login(process.env.DISCORD_TOKEN);

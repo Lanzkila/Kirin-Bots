@@ -6,7 +6,6 @@ const music = require('./music');
 const rankCards = require('./rank-card');
 
 const parser = new Parser();
-const voiceJoin = new Map();
 const CATCHUP_WINDOW_MS = 24 * 60 * 60_000;
 
 async function askAI(prompt, user) {
@@ -39,17 +38,21 @@ function onMessage(client, message) {
 async function onVoice(oldS, newS) {
   const m = newS.member || oldS.member;
   if (!m || m.user.bot) return;
-  const key = `${m.guild.id}:${m.id}`;
-  if (!oldS.channelId && newS.channelId) voiceJoin.set(key, Date.now());
-  if (oldS.channelId && !newS.channelId) {
-    const start = voiceJoin.get(key);
-    voiceJoin.delete(key);
-    if (start) {
-      const mins = Math.floor((Date.now() - start) / 60000);
-      if (mins) db.addXp(m.guild.id, m.id, mins * 5, 'voice');
-    }
+  const gid = m.guild.id;
+  const uid = m.id;
+  const now = Date.now();
+
+  // Voice XP kini dicheckpoint ke data/advanced.json, jadi restart/crash
+  // tidak lagi membuang keseluruhan sesi yang sedang berjalan.
+  if (!oldS.channelId && newS.channelId) {
+    db.startVoiceSession(gid, uid, newS.channelId, now);
+  } else if (oldS.channelId && newS.channelId && oldS.channelId !== newS.channelId) {
+    db.updateVoiceSession(gid, uid, newS.channelId, now);
+  } else if (oldS.channelId && !newS.channelId) {
+    db.endVoiceSession(gid, uid, now);
   }
-  const g = db.guild(m.guild.id);
+
+  const g = db.guild(gid);
   if (newS.channelId === g.tempCreatorId) {
     const c = await m.guild.channels.create({
       name: `🔊 ${m.displayName}`,
@@ -66,6 +69,79 @@ async function onVoice(oldS, newS) {
     g.tempChannels = g.tempChannels.filter(x => x !== oldS.channel.id);
     db.write();
     await oldS.channel.delete().catch(() => {});
+  }
+}
+
+async function checkpointVoice(client) {
+  const now = Date.now();
+  const active = new Set();
+
+  for (const guild of client.guilds.cache.values()) {
+    for (const state of guild.voiceStates.cache.values()) {
+      const member = state.member;
+      if (!state.channelId || !member || member.user?.bot) continue;
+      const key = `${guild.id}:${member.id}`;
+      active.add(key);
+      const session = db.getVoiceSession(guild.id, member.id);
+      if (!session) db.startVoiceSession(guild.id, member.id, state.channelId, now);
+      else {
+        if (session.channelId !== state.channelId) db.updateVoiceSession(guild.id, member.id, state.channelId, now);
+        else db.checkpointVoiceSession(guild.id, member.id, now);
+      }
+    }
+  }
+
+  // Sesi yang masih tersimpan tetapi user sudah tidak berada dalam voice
+  // dibuang tanpa mengira masa bot offline. XP online sudah disimpan melalui checkpoint.
+  for (const session of db.voiceSessions()) {
+    const key = `${session.guildId}:${session.userId}`;
+    if (!active.has(key)) db.clearVoiceSession(session.guildId, session.userId);
+  }
+}
+
+async function restore(client) {
+  // Jangan kredit masa ketika bot offline kerana kita tidak boleh tahu user
+  // benar-benar kekal dalam voice sepanjang tempoh itu. Sebaliknya, XP online
+  // sudah dicheckpoint setiap minit dan sesi aktif disambung dari masa bot hidup.
+  const now = Date.now();
+  const active = new Set();
+
+  for (const guild of client.guilds.cache.values()) {
+    const g = db.guild(guild.id);
+
+    // Bersihkan temporary voice channel lama yang tertinggal ketika bot/PC mati.
+    if (Array.isArray(g.tempChannels) && g.tempChannels.length) {
+      const keep = [];
+      for (const channelId of g.tempChannels) {
+        const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+        if (!channel) continue;
+        if (channel.isVoiceBased?.() && channel.members?.size === 0) {
+          await channel.delete('Kirin restore: empty temporary voice channel').catch(() => {});
+        } else {
+          keep.push(channelId);
+        }
+      }
+      if (keep.length !== g.tempChannels.length) {
+        g.tempChannels = keep;
+        db.write();
+      }
+    }
+
+    for (const state of guild.voiceStates.cache.values()) {
+      const member = state.member;
+      if (!state.channelId || !member || member.user?.bot) continue;
+      const key = `${guild.id}:${member.id}`;
+      active.add(key);
+      // Restart bermula checkpoint baru; masa offline tidak diberi XP palsu.
+      const old = db.getVoiceSession(guild.id, member.id);
+      if (old) db.clearVoiceSession(guild.id, member.id);
+      db.startVoiceSession(guild.id, member.id, state.channelId, now);
+    }
+  }
+
+  for (const session of db.voiceSessions()) {
+    const key = `${session.guildId}:${session.userId}`;
+    if (!active.has(key)) db.clearVoiceSession(session.guildId, session.userId);
   }
 }
 
@@ -528,4 +604,4 @@ async function poll(client) {
   }
 }
 
-module.exports = { onMessage, onVoice, interaction, poll };
+module.exports = { onMessage, onVoice, interaction, poll, restore, checkpointVoice };

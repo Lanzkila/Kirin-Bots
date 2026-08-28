@@ -1428,8 +1428,27 @@ async function offerResume(client) {
   for (const [gid, saved] of musicStore.sessions()) {
     const guild = client.guilds.cache.get(gid);
     const channel = guild?.channels?.cache?.get(saved.textChannelId);
-    if (!channel?.isTextBased?.()) continue;
+    if (!guild || !channel?.isTextBased?.()) continue;
     const title = saved.current?.title || saved.queue?.[0]?.title || 'Previous session';
+
+    // Mode 24/7 memang dimaksudkan untuk kembali sendiri selepas bot/PC restart.
+    // Session biasa kekal meminta user tekan Resume supaya muzik tidak autoplay tanpa izin.
+    if (musicSettings(gid).twentyFourSeven) {
+      try {
+        await resumeSession({
+          guildId: gid,
+          guild,
+          channelId: saved.textChannelId,
+          member: { voice: { channelId: saved.voiceChannelId } }
+        });
+        const panel = await channel.send({ ...view(gid), content: '♻️ **24/7 session dipulihkan selepas restart.**' });
+        attach(gid, panel);
+      } catch (error) {
+        await channel.send(`❌ Gagal auto-restore 24/7 session: ${short(error.message || String(error), 250)}`).catch(() => {});
+      }
+      continue;
+    }
+
     await channel.send({
       embeds: [new EmbedBuilder().setColor(0xFEE75C).setTitle('♻️ Previous Music Session').setDescription(`Bot restart ketika sesi muzik masih aktif.\nLagu terakhir: **${short(title, 100)}**\nTekan button untuk pulihkan queue.`)],
       components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('music_resume_session').setLabel('Resume Session').setEmoji('♻️').setStyle(ButtonStyle.Success))]

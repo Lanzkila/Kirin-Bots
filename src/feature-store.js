@@ -13,7 +13,7 @@ const DEFAULT_AUTOMOD = {
 };
 
 function fresh() {
-  return { guilds: {}, users: {}, tempRoles: [] };
+  return { guilds: {}, users: {}, tempRoles: [], pendingDeletes: [] };
 }
 
 function read() {
@@ -23,6 +23,7 @@ function read() {
   cache.guilds ||= {};
   cache.users ||= {};
   cache.tempRoles ||= [];
+  cache.pendingDeletes ||= [];
   return cache;
 }
 
@@ -224,6 +225,24 @@ function removeTempRole(item) {
   write();
 }
 
+
+function addPendingDelete(item) {
+  read().pendingDeletes.push(item);
+  write();
+  return item;
+}
+
+function duePendingDeletes(now = Date.now()) {
+  return read().pendingDeletes.filter(item => Number(item.at || 0) <= now);
+}
+
+function removePendingDelete(item) {
+  const list = read().pendingDeletes;
+  const index = list.findIndex(x => x.guildId === item.guildId && x.channelId === item.channelId && Number(x.at || 0) === Number(item.at || 0));
+  if (index >= 0) list.splice(index, 1);
+  write();
+}
+
 function exportGuild(gid) {
   const g = guild(gid);
   return {
@@ -268,5 +287,6 @@ module.exports = {
   recordCase, getCase, casesFor, deleteCase,
   setRoleMenu, roleMenu,
   addTempRole, dueTempRoles, removeTempRole,
+  addPendingDelete, duePendingDeletes, removePendingDelete,
   exportGuild, importGuild, cleanup
 };

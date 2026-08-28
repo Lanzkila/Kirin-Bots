@@ -115,8 +115,17 @@ async function closeTicket(i) {
     return true;
   }
   featureStore.closeTicket(i.guildId, i.channelId);
+  const pendingDelete = featureStore.addPendingDelete({
+    guildId: i.guildId,
+    channelId: i.channelId,
+    at: Date.now() + 3000,
+    reason: `Ticket closed by ${i.user.tag}`
+  });
   await i.reply('🔒 Ticket akan ditutup dalam 3 saat.');
-  setTimeout(() => i.channel.delete(`Ticket closed by ${i.user.tag}`).catch(() => {}), 3000).unref?.();
+  setTimeout(async () => {
+    await i.channel.delete(pendingDelete.reason).catch(() => {});
+    featureStore.removePendingDelete(pendingDelete);
+  }, 3000).unref?.();
   return true;
 }
 
@@ -446,6 +455,32 @@ async function interaction(i, deps = {}) {
   return false;
 }
 
+async function restore(client) {
+  let changed = false;
+  const root = featureStore.read();
+
+  // Ticket metadata memang persistent. Masa startup kita reconcile dengan Discord
+  // supaya channel yang sudah dipadam ketika bot offline tidak mengunci user.
+  for (const [gid, data] of Object.entries(root.guilds || {})) {
+    const guild = client.guilds.cache.get(gid);
+    if (!guild) continue;
+    const tickets = data.tickets;
+    if (!tickets?.channels) continue;
+
+    tickets.users ||= {};
+    for (const [channelId, item] of Object.entries(tickets.channels)) {
+      const channel = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+      if (channel) continue;
+      delete tickets.channels[channelId];
+      if (item?.uid && tickets.users[item.uid] === channelId) delete tickets.users[item.uid];
+      changed = true;
+    }
+  }
+
+  if (changed) featureStore.write();
+  await poll(client);
+}
+
 async function poll(client) {
   for (const item of featureStore.dueTempRoles()) {
     try {
@@ -456,6 +491,16 @@ async function poll(client) {
       featureStore.removeTempRole(item);
     }
   }
+
+  for (const item of featureStore.duePendingDeletes()) {
+    try {
+      const guild = client.guilds.cache.get(item.guildId) || await client.guilds.fetch(item.guildId).catch(() => null);
+      const channel = guild ? guild.channels.cache.get(item.channelId) || await guild.channels.fetch(item.channelId).catch(() => null) : null;
+      if (channel) await channel.delete(item.reason || 'Kirin restore: pending channel delete').catch(() => {});
+    } finally {
+      featureStore.removePendingDelete(item);
+    }
+  }
 }
 
 module.exports = {
@@ -463,6 +508,7 @@ module.exports = {
   button,
   onMessage,
   poll,
+  restore,
   recordCase,
   changelogPayload,
   automodStatus
