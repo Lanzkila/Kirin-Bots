@@ -46,7 +46,7 @@ function strokeRound(ctx, x, y, width, height, radius, stroke, lineWidth = 1) {
   ctx.stroke();
 }
 
-function hexFromColor(value, fallback = '#5865F2') {
+function hexFromColor(value, fallback = '#7657E8') {
   const n = Number(value);
   if (!Number.isFinite(n) || n <= 0) return fallback;
   return `#${Math.max(0, Math.min(0xffffff, n)).toString(16).padStart(6, '0')}`;
@@ -85,146 +85,211 @@ async function loadRemoteImage(url) {
   }
 }
 
-function drawAvatar(ctx, image, x, y, size, accent, initials = '?') {
-  const cx = x + size / 2;
-  const cy = y + size / 2;
-
+function drawImageCover(ctx, image, x, y, width, height, radius = 0) {
   ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, size / 2 + 5, 0, Math.PI * 2);
-  ctx.fillStyle = accent;
-  ctx.fill();
-  ctx.beginPath();
-  ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
-  ctx.clip();
+  if (radius > 0) {
+    roundedRect(ctx, x, y, width, height, radius);
+    ctx.clip();
+  }
 
   if (image) {
-    const scale = Math.max(size / image.width, size / image.height);
+    const scale = Math.max(width / image.width, height / image.height);
     const w = image.width * scale;
     const h = image.height * scale;
-    ctx.drawImage(image, x + (size - w) / 2, y + (size - h) / 2, w, h);
-  } else {
-    ctx.fillStyle = '#20242D';
-    ctx.fillRect(x, y, size, size);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = `700 ${Math.floor(size * 0.34)}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(initials || '?').slice(0, 2).toUpperCase(), cx, cy + 2);
+    ctx.drawImage(image, x + (width - w) / 2, y + (height - h) / 2, w, h);
   }
   ctx.restore();
 }
 
-function drawBackground(ctx, width, height, accent) {
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, '#11141C');
-  bg.addColorStop(0.55, '#171B25');
-  bg.addColorStop(1, '#0D1017');
-  ctx.fillStyle = bg;
+function drawAvatarSquare(ctx, image, x, y, size, accent, initials = '?') {
+  fillRound(ctx, x - 4, y - 4, size + 8, size + 8, 20, 'rgba(255,255,255,0.13)');
+  fillRound(ctx, x, y, size, size, 17, '#252830');
+
+  if (image) {
+    drawImageCover(ctx, image, x, y, size, size, 17);
+  } else {
+    ctx.fillStyle = '#2B2F39';
+    fillRound(ctx, x, y, size, size, 17, '#2B2F39');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `800 ${Math.floor(size * 0.34)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(initials || '?').slice(0, 2).toUpperCase(), x + size / 2, y + size / 2 + 2);
+  }
+
+  strokeRound(ctx, x, y, size, size, 17, `${accent}AA`, 2);
+}
+
+function drawTatsuLikeBackground(ctx, width, height, accent) {
+  const base = ctx.createLinearGradient(0, 0, width, height);
+  base.addColorStop(0, '#53696C');
+  base.addColorStop(0.44, '#45585C');
+  base.addColorStop(1, '#303B40');
+  ctx.fillStyle = base;
   ctx.fillRect(0, 0, width, height);
 
-  const glow = ctx.createRadialGradient(width * 0.84, height * 0.14, 10, width * 0.84, height * 0.14, width * 0.48);
-  glow.addColorStop(0, `${accent}55`);
+  const polys = [
+    [0, 0, 260, 0, 110, 155, 'rgba(255,255,255,.055)'],
+    [260, 0, 590, 0, 450, 180, 'rgba(255,255,255,.035)'],
+    [590, 0, width, 0, 790, 190, 'rgba(0,0,0,.08)'],
+    [0, 155, 250, 80, 330, height, 0, height, 'rgba(0,0,0,.08)'],
+    [250, 80, 620, 135, 520, height, 330, height, 'rgba(255,255,255,.025)'],
+    [620, 135, width, 80, width, height, 520, height, 'rgba(0,0,0,.11)']
+  ];
+
+  for (const p of polys) {
+    const fill = p[p.length - 1];
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    for (let i = 2; i < p.length - 1; i += 2) ctx.lineTo(p[i], p[i + 1]);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+
+  const glow = ctx.createRadialGradient(width * 0.76, height * 0.25, 20, width * 0.76, height * 0.25, width * 0.55);
+  glow.addColorStop(0, `${accent}22`);
   glow.addColorStop(1, `${accent}00`);
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
-
-  ctx.globalAlpha = 0.14;
-  ctx.fillStyle = '#FFFFFF';
-  for (let x = -height; x < width; x += 58) {
-    ctx.save();
-    ctx.translate(x, 0);
-    ctx.rotate(-0.38);
-    ctx.fillRect(0, 0, 1, height * 1.8);
-    ctx.restore();
-  }
-  ctx.globalAlpha = 1;
 }
 
 function drawProgress(ctx, x, y, width, height, percent, accent) {
-  fillRound(ctx, x, y, width, height, height / 2, '#252B38');
+  fillRound(ctx, x, y, width, height, 8, 'rgba(236,240,242,.42)');
   const filled = width * clamp(percent, 0, 100) / 100;
   if (filled > 0) {
-    const gradient = ctx.createLinearGradient(x, 0, x + width, 0);
-    gradient.addColorStop(0, accent);
-    gradient.addColorStop(1, '#9B8CFF');
-    fillRound(ctx, x, y, Math.max(height, filled), height, height / 2, gradient);
+    const grad = ctx.createLinearGradient(x, 0, x + width, 0);
+    grad.addColorStop(0, '#E7ECEE');
+    grad.addColorStop(0.55, '#D8E0E2');
+    grad.addColorStop(1, accent);
+    fillRound(ctx, x, y, Math.max(12, filled), height, 8, grad);
   }
+}
+
+function drawKirinMark(ctx, x, y, size, accent) {
+  fillRound(ctx, x, y, size, size, 8, 'rgba(25,27,31,.78)');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = accent;
+  ctx.font = `900 ${Math.floor(size * 0.50)}px sans-serif`;
+  ctx.fillText('K!', x + size / 2, y + size / 2 + 1);
+}
+
+function drawMiniBadge(ctx, x, y, size, label, value, accent) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.25)';
+  ctx.shadowBlur = 7;
+  fillRound(ctx, x, y, size, size, size / 2, 'rgba(36,41,44,.76)');
+  ctx.shadowBlur = 0;
+  strokeRound(ctx, x, y, size, size, size / 2, `${accent}88`, 2);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#F5F7F8';
+  ctx.font = `900 ${Math.floor(size * 0.24)}px sans-serif`;
+  ctx.fillText(label, x + size / 2, y + size * 0.42);
+  ctx.fillStyle = accent;
+  ctx.font = `800 ${Math.floor(size * 0.20)}px sans-serif`;
+  ctx.fillText(String(value), x + size / 2, y + size * 0.67);
+  ctx.restore();
 }
 
 async function renderRankCard({ user, member, guildName, rank, data, info }) {
   const { createCanvas } = canvas();
   const width = 1000;
-  const height = 340;
+  const height = 350;
   const cv = createCanvas(width, height);
   const ctx = cv.getContext('2d');
-  const accent = hexFromColor(member?.displayColor, '#7C6CFF');
+  const accent = hexFromColor(member?.displayColor, '#FF615D');
   const displayName = member?.displayName || user.globalName || user.username;
   const avatarUrl = user.displayAvatarURL({ extension: 'png', size: 512, forceStatic: true });
   const avatar = await loadRemoteImage(avatarUrl);
 
-  drawBackground(ctx, width, height, accent);
-  fillRound(ctx, 28, 28, width - 56, height - 56, 28, 'rgba(16,19,27,0.82)');
-  strokeRound(ctx, 28, 28, width - 56, height - 56, 28, 'rgba(255,255,255,0.08)', 1.5);
+  drawTatsuLikeBackground(ctx, width, height, accent);
 
-  drawAvatar(ctx, avatar, 64, 80, 156, accent, displayName);
+  // Left identity rail: a defining part of the classic Tatsu server-rank layout.
+  ctx.fillStyle = 'rgba(25,29,31,.34)';
+  ctx.fillRect(0, 0, 226, height);
+  ctx.fillStyle = 'rgba(255,255,255,.055)';
+  ctx.fillRect(225, 0, 1, height);
 
+  drawAvatarSquare(ctx, avatar, 46, 40, 134, accent, displayName);
+  fillRound(ctx, 48, 198, 130, 50, 10, 'rgba(154,173,221,.42)');
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#F6F7FA';
+  ctx.font = '800 16px sans-serif';
+  ctx.fillText('SERVER XP', 113, 214);
+  ctx.font = '900 19px sans-serif';
+  ctx.fillText(compact(data.xp || 0), 113, 235);
+
+  ctx.fillStyle = '#D7DFE1';
+  ctx.font = '700 13px sans-serif';
+  ctx.fillText(truncate(ctx, guildName || 'Discord Server', 150), 113, 286);
+  ctx.fillStyle = '#AAB5B8';
+  ctx.font = '600 12px sans-serif';
+  ctx.fillText(`Chat ${compact(data.chatXp)} • Voice ${compact(data.voiceXp)}`, 113, 307);
+
+  // Main identity area.
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#AEB6C7';
-  ctx.font = '600 19px sans-serif';
-  ctx.fillText(String(guildName || 'Discord Server').toUpperCase(), 252, 84);
-
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 37px sans-serif';
-  ctx.fillText(truncate(ctx, displayName, 430), 252, 127);
-
-  ctx.fillStyle = '#7F889B';
-  ctx.font = '500 18px sans-serif';
-  ctx.fillText(`@${user.username}`, 252, 156);
-
-  const statsX = 732;
-  ctx.textAlign = 'right';
-  ctx.fillStyle = '#9DA6B8';
-  ctx.font = '700 16px sans-serif';
-  ctx.fillText('RANK', statsX, 82);
-  ctx.fillText('LEVEL', statsX + 190, 82);
-
+  fillRound(ctx, 264, 49, 46, 31, 7, 'rgba(243,246,247,.92)');
   ctx.fillStyle = accent;
-  ctx.font = '900 35px sans-serif';
-  ctx.fillText(rank ? `#${rank}` : '#—', statsX, 120);
-  ctx.fillText(String(info.level), statsX + 190, 120);
+  ctx.beginPath();
+  ctx.arc(287, 64.5, 8, 0, Math.PI * 2);
+  ctx.fill();
 
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#F4F6FA';
+  ctx.fillStyle = '#F7F8F8';
+  ctx.font = '900 35px sans-serif';
+  ctx.fillText(truncate(ctx, displayName, 460), 326, 77);
+  ctx.fillStyle = '#E1E7E8';
   ctx.font = '700 19px sans-serif';
-  ctx.fillText(`${Number(data.xp || 0).toLocaleString()} XP`, 252, 210);
+  ctx.fillText(`@${user.username}`, 326, 103);
 
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#9DA6B8';
-  ctx.font = '600 16px sans-serif';
-  ctx.fillText(`${info.current.toLocaleString()} / ${info.needed.toLocaleString()} XP to Lv.${info.level + 1}`, 924, 210);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '900 44px sans-serif';
+  ctx.fillText(rank ? `#${rank}` : '#—', 945, 78);
+  ctx.fillStyle = '#DCE2E3';
+  ctx.font = '700 14px sans-serif';
+  ctx.fillText(`LEVEL ${info.level}`, 945, 102);
+
+  // Score progress in the same visual region as Tatsu's Talk/Server Score.
+  drawKirinMark(ctx, 265, 130, 43, accent);
+  drawProgress(ctx, 328, 137, 617, 31, info.percent, accent);
+
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#F4F7F7';
+  ctx.font = '800 19px sans-serif';
+  ctx.fillText(`${Number(data.xp || 0).toLocaleString()} / ${Number(info.nextLevelXp || 0).toLocaleString()}`, 930, 152);
+
+  ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
+  ctx.fillStyle = '#E6EBEC';
+  ctx.font = '700 18px sans-serif';
+  ctx.fillText('Server Score', 328, 194);
+  ctx.textAlign = 'right';
+  ctx.fillText(`Next Level: Lv.${info.level + 1}`, 945, 194);
 
-  drawProgress(ctx, 252, 225, 672, 18, info.percent, accent);
-
-  const cards = [
-    ['CHAT XP', Number(data.chatXp || 0), '#59D5E0'],
-    ['VOICE XP', Number(data.voiceXp || 0), '#7CFFB2'],
-    ['NEXT LEVEL', info.nextLevelXp, accent]
+  // Kirin accolades: same placement idea, but original symbols/data rather than Tatsu assets.
+  fillRound(ctx, 300, 216, 645, 89, 14, 'rgba(30,36,38,.28)');
+  const badges = [
+    ['CHAT', compact(data.chatXp || 0), '#79D7FF'],
+    ['VOICE', compact(data.voiceXp || 0), '#7FE0B5'],
+    ['XP', compact(data.xp || 0), '#FFD66D'],
+    ['LV', info.level, '#E9A2FF'],
+    ['RANK', rank ? `#${rank}` : '—', accent]
   ];
+  badges.forEach((badge, index) => drawMiniBadge(ctx, 331 + index * 116, 230, 60, badge[0], badge[1], badge[2]));
 
-  cards.forEach((item, index) => {
-    const x = 252 + index * 224;
-    fillRound(ctx, x, 264, 208, 48, 14, 'rgba(255,255,255,0.045)');
-    ctx.fillStyle = item[2];
-    ctx.font = '800 13px sans-serif';
-    ctx.fillText(item[0], x + 14, 284);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 18px sans-serif';
-    const suffix = item[0] === 'NEXT LEVEL' ? ' XP' : '';
-    ctx.fillText(`${Number(item[1]).toLocaleString()}${suffix}`, x + 14, 305);
-  });
+  ctx.textAlign = 'left';
+  ctx.fillStyle = accent;
+  ctx.font = '900 13px sans-serif';
+  ctx.fillText('KIRIN LEVELING', 265, 329);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#C7D0D2';
+  ctx.font = '600 12px sans-serif';
+  ctx.fillText('CHAT + VOICE ACTIVITY', 945, 329);
 
   return cv.toBuffer('image/png');
 }
@@ -239,37 +304,67 @@ async function resolveProfile(client, guild, userId) {
 
 async function renderLeaderboardCard({ client, guild, entries, page, pageSize, requesterId, levelDetails }) {
   const { createCanvas } = canvas();
-  const width = 1040;
-  const height = 930;
-  const cv = createCanvas(width, height);
-  const ctx = cv.getContext('2d');
-  const accent = '#7C6CFF';
   const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
   const start = page * pageSize;
   const visible = entries.slice(start, start + pageSize);
+  const rowHeight = 57;
+  const width = 760;
+  const height = 222 + Math.max(1, visible.length) * rowHeight + 62;
+  const cv = createCanvas(width, height);
+  const ctx = cv.getContext('2d');
+  const accent = '#7657E8';
 
-  drawBackground(ctx, width, height, accent);
-  fillRound(ctx, 28, 28, width - 56, height - 56, 28, 'rgba(16,19,27,0.86)');
-  strokeRound(ctx, 28, 28, width - 56, height - 56, 28, 'rgba(255,255,255,0.08)', 1.5);
+  ctx.fillStyle = '#1B1C20';
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = accent;
+  ctx.fillRect(0, 0, 7, height);
+
+  // Header, intentionally compact like Tatsu's server ranking card.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#F4F4F6';
+  ctx.font = '900 28px sans-serif';
+  ctx.fillText(truncate(ctx, guild.name, 500), 34, 46);
+  ctx.fillStyle = '#B9BBC3';
+  ctx.font = '600 15px sans-serif';
+  ctx.fillText('Score  •  All-time Rankings', 34, 74);
 
   const guildIcon = await loadRemoteImage(guild.iconURL({ extension: 'png', size: 256, forceStatic: true }));
-  drawAvatar(ctx, guildIcon, 58, 52, 74, accent, guild.name);
+  if (guildIcon) {
+    fillRound(ctx, 650, 24, 78, 78, 10, '#2B2D33');
+    drawImageCover(ctx, guildIcon, 650, 24, 78, 78, 10);
+  } else {
+    fillRound(ctx, 650, 24, 78, 78, 10, '#2B2D33');
+    ctx.fillStyle = '#A9ACB6';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 24px sans-serif';
+    ctx.fillText(String(guild.name || 'G').slice(0, 2).toUpperCase(), 689, 64);
+    ctx.textBaseline = 'alphabetic';
+  }
 
+  const ownRankIndex = entries.findIndex(([id]) => id === requesterId);
+  const ownData = ownRankIndex >= 0 ? entries[ownRankIndex][1] : null;
   ctx.textAlign = 'left';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 31px sans-serif';
-  ctx.fillText(truncate(ctx, guild.name, 580), 152, 82);
-  ctx.fillStyle = '#AEB6C7';
-  ctx.font = '700 16px sans-serif';
-  ctx.fillText('LEVEL LEADERBOARD', 152, 108);
+  ctx.font = '900 17px sans-serif';
+  ctx.fillText('◆ Your Rank', 34, 119);
+  ctx.fillStyle = '#D7D8DE';
+  ctx.font = '600 15px sans-serif';
+  ctx.fillText(ownData
+    ? `You are rank #${ownRankIndex + 1} on this server`
+    : 'You do not have a server rank yet', 34, 144);
+  ctx.fillStyle = '#E7E8EC';
+  ctx.fillText(ownData
+    ? `with a total of ${Number(ownData.xp || 0).toLocaleString()}  Server Score`
+    : 'Chat or join voice to start earning Server Score', 34, 166);
 
+  // Column rail.
+  fillRound(ctx, 28, 184, 704, 26, 7, '#25272D');
+  ctx.fillStyle = '#9B9EA8';
+  ctx.font = '700 11px sans-serif';
+  ctx.fillText('SERVER RANKINGS', 42, 202);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#9DA6B8';
-  ctx.font = '700 16px sans-serif';
-  ctx.fillText(`PAGE ${page + 1} / ${totalPages}`, 958, 78);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 20px sans-serif';
-  ctx.fillText(`${entries.length} PLAYERS`, 958, 106);
+  ctx.fillText(`PAGE ${page + 1}/${totalPages}`, 718, 202);
 
   const profiles = await Promise.all(visible.map(async ([userId, data]) => {
     const profile = await resolveProfile(client, guild, userId);
@@ -279,55 +374,46 @@ async function renderLeaderboardCard({ client, guild, entries, page, pageSize, r
     return { userId, data, ...profile, name, avatar };
   }));
 
-  const rowY = 142;
-  const rowH = 70;
-  const gap = 8;
-
   profiles.forEach((profile, index) => {
     const absolute = start + index;
-    const y = rowY + index * (rowH + gap);
-    const topColor = absolute === 0 ? '#F9C74F' : absolute === 1 ? '#BFC7D5' : absolute === 2 ? '#D99B72' : '#596274';
-    const rowBg = profile.userId === requesterId ? 'rgba(124,108,255,0.14)' : 'rgba(255,255,255,0.035)';
-    fillRound(ctx, 54, y, 932, rowH, 16, rowBg);
-    if (profile.userId === requesterId) strokeRound(ctx, 54, y, 932, rowH, 16, 'rgba(124,108,255,0.72)', 1.5);
+    const y = 222 + index * rowHeight;
+    const rankColor = absolute === 0 ? '#F4D64E' : absolute === 1 ? '#D5D9E0' : absolute === 2 ? '#D89461' : '#F0F1F3';
+    const isSelf = profile.userId === requesterId;
 
-    fillRound(ctx, 68, y + 16, 42, 38, 12, `${topColor}22`);
-    ctx.textAlign = 'center';
-    ctx.fillStyle = topColor;
-    ctx.font = '900 18px sans-serif';
-    ctx.fillText(`#${absolute + 1}`, 89, y + 41);
+    fillRound(ctx, 28, y, 704, 49, 7, isSelf ? '#565963' : '#4A4D55');
+    if (isSelf) strokeRound(ctx, 28, y, 704, 49, 7, accent, 2);
 
-    drawAvatar(ctx, profile.avatar, 126, y + 10, 50, topColor, profile.name);
+    // Small square avatar like the classic leaderboard rows.
+    fillRound(ctx, 34, y + 5, 39, 39, 5, '#34363C');
+    if (profile.avatar) drawImageCover(ctx, profile.avatar, 34, y + 5, 39, 39, 5);
 
     ctx.textAlign = 'left';
+    ctx.fillStyle = rankColor;
+    ctx.font = '900 16px sans-serif';
+    ctx.fillText(`#${absolute + 1}`, 86, y + 30);
+
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 18px sans-serif';
-    ctx.fillText(truncate(ctx, profile.name, 300), 194, y + 30);
-    ctx.fillStyle = '#8791A4';
-    ctx.font = '600 13px sans-serif';
-    ctx.fillText(`💬 ${compact(profile.data.chatXp)}   🔊 ${compact(profile.data.voiceXp)}`, 194, y + 51);
+    ctx.font = '800 16px sans-serif';
+    ctx.fillText(truncate(ctx, profile.name, 345), 135, y + 30);
 
     const info = levelDetails(profile.data.xp);
     ctx.textAlign = 'right';
-    ctx.fillStyle = topColor;
-    ctx.font = '900 18px sans-serif';
-    ctx.fillText(`LV.${info.level}`, 738, y + 29);
+    ctx.fillStyle = '#D8DAE0';
+    ctx.font = '700 12px sans-serif';
+    ctx.fillText(`Lv.${info.level}`, 570, y + 29);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 16px sans-serif';
-    ctx.fillText(`${Number(profile.data.xp || 0).toLocaleString()} XP`, 958, y + 29);
-
-    drawProgress(ctx, 620, y + 44, 338, 10, info.percent, topColor);
+    ctx.font = '800 15px sans-serif';
+    ctx.fillText(Number(profile.data.xp || 0).toLocaleString(), 713, y + 29);
   });
 
-  const ownRank = entries.findIndex(([id]) => id === requesterId);
+  const footerY = 222 + Math.max(1, profiles.length) * rowHeight + 20;
   ctx.textAlign = 'left';
-  ctx.fillStyle = '#8D96A8';
-  ctx.font = '600 14px sans-serif';
-  ctx.fillText('KIRIN LEVELING', 58, 900);
+  ctx.fillStyle = '#8E919B';
+  ctx.font = '600 12px sans-serif';
+  ctx.fillText('KIRIN SERVER SCORE', 30, footerY + 18);
   ctx.textAlign = 'right';
-  ctx.fillStyle = '#C8CDDA';
-  ctx.font = '700 14px sans-serif';
-  ctx.fillText(ownRank >= 0 ? `YOUR RANK #${ownRank + 1}` : 'YOUR RANK —', 982, 900);
+  ctx.fillStyle = '#B9BBC3';
+  ctx.fillText(`${entries.length} ranked members`, 730, footerY + 18);
 
   return cv.toBuffer('image/png');
 }
