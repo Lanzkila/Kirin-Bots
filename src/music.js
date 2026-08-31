@@ -243,7 +243,6 @@ function createState(gid) {
 
   player.on(AudioPlayerStatus.Paused, () => refresh(gid));
   player.on(AudioPlayerStatus.AutoPaused, () => refresh(gid));
-  player.on(AudioPlayerStatus.Playing, () => refresh(gid));
 
   player.on('error', error => {
     console.error('Music player:', error.message || error);
@@ -422,18 +421,6 @@ function position(s) {
   return Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000));
 }
 
-function progress(s) {
-  const total = s.current?.duration || 0;
-  const pos = Math.min(position(s), total || Infinity);
-  if (!total) return `🔴 LIVE / Unknown • ${time(pos)}`;
-
-  const size = 15;
-  const done = Math.min(size, Math.max(0, Math.round((pos / total) * size)));
-  const left = '▬'.repeat(Math.max(0, done));
-  const right = '▬'.repeat(Math.max(0, size - done));
-  return `${left}🔘${right}\n\`${time(pos)} / ${time(total)}\``;
-}
-
 function panelButtons(s) {
   const paused = isPaused(s);
 
@@ -527,7 +514,6 @@ function view(gid) {
     .setAuthor({ name: paused ? '⏸️ Kirin Music • Paused' : '🎵 Kirin Music • Now Playing' })
     .setTitle(track.title.slice(0, 256))
     .setURL(track.url)
-    .setDescription(progress(s))
     .addFields(
       { name: 'Requested By', value: track.requester ? `<@${track.requester}>` : 'Tidak diketahui', inline: true },
       { name: 'Author', value: String(track.author || 'Tidak diketahui').slice(0, 1024), inline: true },
@@ -986,10 +972,13 @@ function attach(gid, message) {
     old.delete().catch(() => {});
   }
 
-  if (!s.panelTimer) {
-    s.panelTimer = setInterval(() => refresh(gid), 5_000);
+  // Player tidak lagi diedit secara berkala untuk progress masa.
+  // Satu track = satu paparan player; refresh hanya berlaku bila ada aksi
+  // pengguna/settings yang memang perlu mengubah controls atau maklumat.
+  if (s.panelTimer) {
+    clearInterval(s.panelTimer);
+    s.panelTimer = null;
   }
-  refresh(gid);
 }
 
 

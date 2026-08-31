@@ -87,14 +87,15 @@ client.on(Events.MessageCreate, async message => {
   if (!match) return advanced.onMessage(client, message);
 
   const aliases = {
-    j:'join', join:'join', p:'play', play:'play', u:'pause', pause:'pause', r:'resume', resume:'resume',
+    j:'join', join:'join', p:'playdirect', play:'playselect', ps:'playselect', pl:'playlist', u:'pause', pause:'pause', r:'resume', resume:'resume',
     k:'skip', skip:'skip', s:'stop', stop:'stop', q:'queue', queue:'queue', l:'loop', loop:'loop',
     n:'nowplaying', nowplaying:'nowplaying', b:'back', back:'back', shuffle:'shuffle', autoplay:'autoplay',
     v:'volume', volume:'volume', video:'video', vid:'video', history:'history', hist:'history',
-    fav:'favorites', favorite:'favorites', favorites:'favorites', playlist:'playlist', pl:'playlist', dj:'dj',
-    status:'status', animecompare:'animecompare', compare:'animecompare', help:'help', equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke',
+    fav:'favorites', favorite:'favorites', favorites:'favorites', playlist:'playlist', dj:'dj',
+    status:'status', animecompare:'animecompare', compare:'animecompare', help:'help',
     voteskip:'voteskip', mystats:'mystats', musicstats:'musicstats', mstats:'musicstats', character:'character', char:'character', seiyuu:'seiyuu',
-    animerandom:'animerandom', randomanime:'animerandom', countdown:'countdown', changelog:'changelog'
+    animerandom:'animerandom', randomanime:'animerandom', countdown:'countdown', changelog:'changelog',
+    equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke'
   };
   const name = aliases[match[1].toLowerCase()];
   if (!name) return;
@@ -203,8 +204,17 @@ client.on(Events.MessageCreate, async message => {
       return;
     }
 
-    if (name === 'play') {
+    if (name === 'playdirect') {
       if (!match[2]) return message.reply(`❌ Masukkan nama lagu atau link selepas ${prefix}p.`);
+      const track = await music.play(message, match[2]);
+      await message.reply(music.queueCard(track, message.guildId, { requestControls: true }));
+      const panel = await message.reply(music.view(message.guildId));
+      music.attach(message.guildId, panel);
+      return;
+    }
+
+    if (name === 'playselect') {
+      if (!match[2]) return message.reply(`❌ Masukkan nama lagu atau link selepas ${prefix}ps.`);
       const result = await music.request(message, match[2], { requestControls: true });
       if (result.kind === 'select') {
         await message.reply(result.payload);
@@ -755,7 +765,6 @@ async function gracefulShutdown(signal) {
   try { client.destroy(); } catch {}
   process.exit(0);
 }
-
 process.once('SIGINT', () => gracefulShutdown('SIGINT'));
 process.once('SIGTERM', () => gracefulShutdown('SIGTERM'));
 

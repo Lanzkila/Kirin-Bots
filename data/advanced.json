@@ -9,9 +9,9 @@
           "lastChat": 1787411466019
         },
         "704763683561013369": {
-          "xp": 45,
+          "xp": 785,
           "chatXp": 0,
-          "voiceXp": 45,
+          "voiceXp": 785,
           "lastChat": 0
         }
       },
@@ -19,14 +19,14 @@
       "seen": {},
       "stats": {
         "messages": 4,
-        "voiceMinutes": 2
+        "voiceMinutes": 150
       },
       "prefix": "=",
       "malNews": {
         "channelId": "1541891548327710740",
         "roleId": null,
-        "lastGuid": "https://myanimelist.net/news/74642378?_location=rss",
-        "lastSeenAt": 1787898621000
+        "lastGuid": "https://myanimelist.net/news/74653960?_location=rss",
+        "lastSeenAt": 1788176409000
       },
       "anime": {
         "channelId": null,
@@ -38,5 +38,6 @@
       }
     }
   },
-  "reminders": []
+  "reminders": [],
+  "voiceSessions": {}
 }
