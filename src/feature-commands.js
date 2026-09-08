@@ -16,17 +16,8 @@ module.exports = [
     .addSubcommand(s => s.setName('247').setDescription('Kekalkan bot dalam voice walaupun queue kosong').addStringOption(onOff))
     .addSubcommand(s => s.setName('voteskip').setDescription('Benarkan vote skip untuk pengguna biasa').addStringOption(onOff))
     .addSubcommand(s => s.setName('filter').setDescription('Tetapkan filter FFmpeg untuk lagu seterusnya').addStringOption(o => o.setName('preset').setDescription('Preset audio').setRequired(true).addChoices(
-      { name: 'Off', value: 'off' }, { name: 'Bass Boost', value: 'bass' }, { name: 'Nightcore', value: 'nightcore' }, { name: 'Vaporwave', value: 'vaporwave' }
+      { name: 'Off', value: 'off' }, { name: 'Bass Boost', value: 'bass' }, { name: 'Nightcore', value: 'nightcore' }, { name: 'Vaporwave', value: 'vaporwave' }, { name: 'Karaoke', value: 'karaoke' }
     )))
-    .addSubcommand(s => s.setName('equalizer').setDescription('Tetapkan equalizer 3-band untuk lagu seterusnya')
-      .addStringOption(o => o.setName('preset').setDescription('Preset EQ').setRequired(true).addChoices(
-        { name: 'Flat', value: 'flat' }, { name: 'Bass', value: 'bass' }, { name: 'Vocal', value: 'vocal' }, { name: 'Bright', value: 'bright' }, { name: 'V-Shape', value: 'vshape' }, { name: 'Custom', value: 'custom' }
-      ))
-      .addIntegerOption(o => o.setName('bass').setDescription('Custom bass -12 hingga +12 dB').setMinValue(-12).setMaxValue(12))
-      .addIntegerOption(o => o.setName('mid').setDescription('Custom mid -12 hingga +12 dB').setMinValue(-12).setMaxValue(12))
-      .addIntegerOption(o => o.setName('treble').setDescription('Custom treble -12 hingga +12 dB').setMinValue(-12).setMaxValue(12)))
-    .addSubcommand(s => s.setName('skin').setDescription('Tetapkan warna HEX player').addStringOption(o => o.setName('hex').setDescription('Contoh #7C5CFF atau default').setMaxLength(8).setRequired(true)))
-    .addSubcommand(s => s.setName('karaoke').setDescription('Hidup/matikan Karaoke Mode').addStringOption(onOff))
     .addSubcommand(s => s.setName('status').setDescription('Lihat semua tetapan muzik tambahan'))
     .addSubcommand(s => s.setName('resume').setDescription('Pulihkan sesi muzik sebelum restart jika ada')),
   new SlashCommandBuilder().setName('voteskip').setDescription('Vote untuk skip lagu semasa'),
@@ -88,6 +79,34 @@ module.exports = [
   new SlashCommandBuilder().setName('config').setDescription('Backup/restore tetapan bot').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('export').setDescription('Export config server sebagai JSON'))
     .addSubcommand(s => s.setName('import').setDescription('Import config JSON').addAttachmentOption(o => o.setName('file').setDescription('Fail JSON daripada /config export').setRequired(true))),
+
+  new SlashCommandBuilder().setName('notiftest').setDescription('Uji rupa dan penghantaran notification')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addStringOption(o => o.setName('source').setDescription('Jenis notification untuk diuji').setRequired(true).addChoices(
+      { name: 'Semua', value: 'all' },
+      { name: 'AniList', value: 'anilist' },
+      { name: 'MAL News', value: 'mal' },
+      { name: 'Social', value: 'social' },
+      { name: 'Telegram', value: 'telegram' },
+      { name: 'Notify / RSS', value: 'notify' }
+    ))
+    .addChannelOption(o => o.setName('channel').setDescription('Channel test; kosong = channel semasa').addChannelTypes(ChannelType.GuildText)),
+
+  new SlashCommandBuilder().setName('sources').setDescription('Source Health Dashboard semua notification')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder().setName('quiet').setDescription('Quiet Hours notification server')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s => s.setName('set').setDescription('Tetapkan waktu notification disimpan dahulu')
+      .addStringOption(o => o.setName('start').setDescription('Mula HH:MM, contoh 23:00').setRequired(true))
+      .addStringOption(o => o.setName('end').setDescription('Tamat HH:MM, contoh 07:00').setRequired(true))
+      .addStringOption(o => o.setName('timezone').setDescription('Timezone IANA, contoh Asia/Kuala_Lumpur')))
+    .addSubcommand(s => s.setName('status').setDescription('Lihat Quiet Hours dan jumlah pending'))
+    .addSubcommand(s => s.setName('off').setDescription('Matikan Quiet Hours'))
+    .addSubcommand(s => s.setName('flush').setDescription('Hantar pending sekarang walaupun masih Quiet Hours')),
+
+  new SlashCommandBuilder().setName('backup').setDescription('Owner: ZIP semua data persistent Kirin Bot'),
+  new SlashCommandBuilder().setName('owner').setDescription('Owner Dashboard Kirin Bot'),
 
   new SlashCommandBuilder().setName('changelog').setDescription('Lihat perubahan versi Kirin Bot'),
   new SlashCommandBuilder().setName('bot').setDescription('Owner console Kirin Bot')

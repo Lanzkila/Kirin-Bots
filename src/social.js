@@ -7,7 +7,7 @@ const errorLog = require('./error-log');
 
 const parser = new Parser();
 const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x24292F };
-const CATCHUP_WINDOW_MS = 24 * 60 * 60_000;
+const CATCHUP_WINDOW_MS = 48 * 60 * 60_000;
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 function sources(guildId) {
@@ -192,7 +192,7 @@ async function interaction(i) {
   }
   const duplicate = list.some(x => x.type === parsed.type && x.source.toLowerCase() === parsed.source.toLowerCase());
   if (duplicate) return i.editReply('❌ Sumber itu sudah ditambah.');
-  const source = { ...parsed, channelId: i.options.getChannel('channel', true).id, roleId: i.options.getRole('role')?.id || null, lastKey: null, lastSeenAt: null };
+  const source = { ...parsed, channelId: i.options.getChannel('channel', true).id, roleId: i.options.getRole('role')?.id || null, lastKey: null, lastSeenAt: null, lastCheckedAt: null, lastError: null };
   const item = (await getItems(source))[0];
   source.lastKey = item?.key || null;
   source.lastSeenAt = item?.date && Number.isFinite(Date.parse(item.date)) ? Date.parse(item.date) : Date.now();
@@ -209,6 +209,9 @@ async function poll(client) {
       for (const source of g.social || []) {
         try {
           const items = await getItems(source);
+          source.lastCheckedAt = Date.now();
+          source.lastError = null;
+          db.write();
           if (!items.length) {
             if (source.type === 'twitch') {
               source.lastKey = 'offline';
@@ -242,7 +245,7 @@ async function poll(client) {
           }
 
           if (!unseen.length) {
-            // Kalau item yang terlepas sudah lebih 24 jam, gerakkan checkpoint ke item terbaru
+            // Kalau item yang terlepas sudah lebih 48 jam, gerakkan checkpoint ke item terbaru
             // supaya ia tidak dicuba semula pada poll berikutnya.
             if (source.lastKey !== newest.key) {
               source.lastKey = newest.key;
@@ -263,6 +266,9 @@ async function poll(client) {
             await wait(750);
           }
         } catch (error) {
+          source.lastCheckedAt = Date.now();
+          source.lastError = String(error.message || error).slice(0, 300);
+          db.write();
           console.error(`Social ${source.type} ${source.source}:`, error.message);
           errorLog.report(guildId, `Social poll: ${source.type}`, error, source.source).catch(() => {});
         }

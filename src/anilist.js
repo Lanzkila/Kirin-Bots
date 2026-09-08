@@ -20,7 +20,7 @@ const SEASON_NAMES = {
 
 const LIST_PAGE_SIZE = 10;
 const PAGE_BUTTON_TIMEOUT = 5 * 60_000;
-const CATCHUP_WINDOW_MS = 24 * 60 * 60_000;
+const CATCHUP_WINDOW_MS = 48 * 60 * 60_000;
 const CATCHUP_WINDOW_SECONDS = CATCHUP_WINDOW_MS / 1000;
 
 function pageRow(prefix, page, totalPages) {

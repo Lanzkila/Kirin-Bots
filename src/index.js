@@ -9,6 +9,7 @@ const music = require('./music');
 const anilist = require('./anilist');
 const malNews = require('./mal-news');
 const social = require('./social');
+const telegramBridge = require('./telegram-bridge');
 const video = require('./video');
 const prefixManager = require('./prefix');
 const system = require('./system');
@@ -18,6 +19,7 @@ const errorLog = require('./error-log');
 const animeTools = require('./anime-tools');
 const community = require('./community');
 const healthWatch = require('./health-watch');
+const notificationCenter = require('./notification-center');
 
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
 
@@ -57,19 +59,24 @@ client.once(Events.ClientReady, ready => {
   console.log(`Bot aktif sebagai ${ready.user.tag}`);
   errorLog.setClient(client);
   ready.user.setActivity('/help', { type: ActivityType.Playing });
+  const notifyClient = source => notificationCenter.wrapClient(client, source);
   advanced.restore(client).catch(console.error);
-  advanced.poll(client).catch(console.error);
-  anilist.poll(client).catch(console.error);
-  malNews.poll(client).catch(console.error);
-  social.poll(client).catch(console.error);
+  notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
+  advanced.poll(notifyClient('Notify / Reminder')).catch(console.error);
+  anilist.poll(notifyClient('AniList')).catch(console.error);
+  malNews.poll(notifyClient('MAL News')).catch(console.error);
+  social.poll(notifyClient('Social')).catch(console.error);
+  telegramBridge.poll(notifyClient('Telegram')).catch(console.error);
   community.restore(client).catch(console.error);
   healthWatch.poll(client).catch(console.error);
   music.offerResume(client).catch(console.error);
   setInterval(() => advanced.checkpointVoice(client).catch(console.error), 60_000);
-  setInterval(() => advanced.poll(client).catch(console.error), 5 * 60_000);
-  setInterval(() => anilist.poll(client).catch(console.error), 5 * 60_000);
-  setInterval(() => malNews.poll(client).catch(console.error), 10 * 60_000);
-  setInterval(() => social.poll(client).catch(console.error), 5 * 60_000);
+  setInterval(() => notificationCenter.poll(client).catch(console.error), 60_000);
+  setInterval(() => advanced.poll(notifyClient('Notify / Reminder')).catch(console.error), 5 * 60_000);
+  setInterval(() => anilist.poll(notifyClient('AniList')).catch(console.error), 5 * 60_000);
+  setInterval(() => malNews.poll(notifyClient('MAL News')).catch(console.error), 10 * 60_000);
+  setInterval(() => social.poll(notifyClient('Social')).catch(console.error), 5 * 60_000);
+  setInterval(() => telegramBridge.poll(notifyClient('Telegram')).catch(console.error), 15_000);
   setInterval(() => community.poll(client).catch(console.error), 60_000);
   setInterval(() => healthWatch.poll(client).catch(console.error), 10 * 60_000);
 });
@@ -623,6 +630,10 @@ client.on(Events.InteractionCreate, async interaction => {
       await animeTools.interaction(interaction);
       return;
     }
+    if (['notiftest','sources','quiet','backup','owner'].includes(name)) {
+      await notificationCenter.interaction(interaction, { music, healthWatch, telegramBridge });
+      return;
+    }
     if (['suggest','suggestconfig','suggeststatus','ticket','case','cases','caseadmin','automod','temprole','rolemenu','config','changelog','bot'].includes(name)) {
       await community.interaction(interaction, { music, healthWatch });
       return;
@@ -651,6 +662,10 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (name === 'social') {
       await social.interaction(interaction);
+      return;
+    }
+    if (name === 'telegram') {
+      await telegramBridge.interaction(interaction);
       return;
     }
     if (name === 'prefix') {
@@ -762,6 +777,7 @@ async function gracefulShutdown(signal) {
   } catch (error) {
     console.error(`Shutdown checkpoint (${signal}):`, error);
   }
+  try { notificationCenter.shutdown(); } catch (error) { console.error('Notification shutdown checkpoint:', error); }
   try { client.destroy(); } catch {}
   process.exit(0);
 }

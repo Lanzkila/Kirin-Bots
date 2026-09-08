@@ -7,7 +7,7 @@ const errorLog = require('./error-log');
 
 const FEED = 'https://myanimelist.net/rss/news.xml';
 const FETCH_TIMEOUT_MS = 15_000;
-const CATCHUP_WINDOW_MS = 24 * 60 * 60_000;
+const CATCHUP_WINDOW_MS = 48 * 60 * 60_000;
 const parser = new Parser({ customFields: { item: [['media:thumbnail', 'thumbnail']] } });
 
 function settings(guildId) {
@@ -213,7 +213,7 @@ async function poll(client) {
       }
 
       if (!fresh.length && s.lastGuid !== newestId) {
-        // Semua item yang belum dilihat sudah melebihi 24 jam: jangan hantar kemudian.
+        // Semua item yang belum dilihat sudah melebihi 48 jam: jangan hantar kemudian.
         s.lastGuid = newestId;
         s.lastSeenAt = newestTime || Date.now();
         db.write();
