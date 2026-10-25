@@ -188,7 +188,7 @@ client.on(Events.MessageCreate, async message => {
 
     if (name === 'skin') {
       if (!message.member.permissions.has(PermissionFlagsBits.ManageGuild)) return message.reply('❌ Player skin memerlukan permission Manage Server.');
-      if (!match[2]) return message.reply(`🎨 Player skin semasa: **${music.musicSettings(message.guildId).playerColor || '#5865F2'}**`);
+      if (!match[2]) return message.reply(`🎨 Player skin semasa: **${music.playerSkin(message.guildId)}**`);
       const hex = music.setPlayerColor(message.guildId, match[2].trim());
       await music.refresh(message.guildId);
       await message.reply(`✅ Player skin → **${hex}**.`);
@@ -380,7 +380,84 @@ client.on(Events.GuildMemberRemove, async member => {
 });
 
 client.on(Events.InteractionCreate, async interaction => {
+  if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit())
+      && /^(rank_panel|social_info):/.test(interaction.customId)) {
+    const handler = interaction.customId.startsWith('rank_panel:') ? advanced : social;
+    await handler.component(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'Rank / Social interaction', error).catch(() => {});
+      const payload = { content: '❌ Panel belum dapat dibuka. Cuba semula.', flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
+  if (interaction.inGuild() && interaction.isModalSubmit() && interaction.customId.startsWith('music_add:')) {
+    await music.modal(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'Music add modal', error).catch(() => {});
+      const payload = { content: '❌ Lagu belum dapat ditambah. Cuba semula.', flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.editReply(payload).catch(() => {});
+    });
+    return;
+  }
+  if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit())
+      && interaction.customId.startsWith('help_panel:')) {
+    await help.component(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'Help panel interaction', error).catch(() => {});
+      const payload = { content: '❌ Panel help belum dapat dibuka. Cuba semula.', flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
+  if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit())
+      && /^(kirin_video|mal_news):/.test(interaction.customId)) {
+    const handler = interaction.customId.startsWith('kirin_video:') ? video : malNews;
+    await handler.component(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'Video / MAL News info', error).catch(() => {});
+      const payload = { content: '❌ Maklumat belum dapat dibuka. Cuba semula.', flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
+  if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit())
+      && /^(anime_tools|anime_compare):/.test(interaction.customId)) {
+    const handler = interaction.customId.startsWith('anime_tools:') ? animeTools : animeCompare;
+    await handler.component(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'Anime info interaction', error).catch(() => {});
+      const payload = { content: '❌ Maklumat anime belum dapat dibuka. Cuba semula.', flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
+  if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit()) && interaction.customId.startsWith('anilist_feed:')) {
+    await anilist.component(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'AniList feed interaction', error).catch(() => {});
+      const payload = { content: '❌ Kawalan AniList gagal. Cuba semula.', flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
   if (interaction.inGuild() && interaction.isStringSelectMenu()) {
+    if (interaction.customId === 'music_controls' || interaction.customId.startsWith('music_idle_controls:')) {
+      await music.controls(interaction).catch(async error => {
+        console.error(error);
+        errorLog.report(interaction.guildId, 'Music controls', error).catch(() => {});
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: 'Kawalan muzik gagal. Cuba semula.', flags: MessageFlags.Ephemeral }).catch(() => {});
+        }
+      });
+      return;
+    }
     if (interaction.customId.startsWith('music_select_')) {
       await music.select(interaction).catch(error => {
         console.error(error);
@@ -772,6 +849,7 @@ let shuttingDown = false;
 async function gracefulShutdown(signal) {
   if (shuttingDown) return;
   shuttingDown = true;
+  try { music.checkpointSessions(); } catch (error) { console.error('Music shutdown checkpoint:', error); }
   try {
     await advanced.checkpointVoice(client);
   } catch (error) {

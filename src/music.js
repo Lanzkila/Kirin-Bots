@@ -6,22 +6,27 @@ const {
   ButtonStyle,
   MessageFlags,
   PermissionFlagsBits,
-  StringSelectMenuBuilder
+  StringSelectMenuBuilder,
+  ModalBuilder, LabelBuilder, TextInputBuilder, TextInputStyle
 } = require('discord.js');
 const {
   joinVoiceChannel,
   createAudioPlayer,
   createAudioResource,
   AudioPlayerStatus,
+  VoiceConnectionStatus,
+  entersState,
   StreamType,
   NoSubscriberBehavior
 } = require('@discordjs/voice');
 const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const errorLog = require('./error-log');
+const { panelPayload, panelKey, idleMenuPayload } = require('./music-panel');
 
 const states = new Map();
 const pending = new Map();
+const downloadProcessTrees = new WeakSet();
 const ffmpeg = () => process.env.FFMPEG_PATH || 'ffmpeg';
 const ytdlp = () => process.env.YTDLP_PATH || 'yt-dlp';
 
@@ -35,6 +40,8 @@ const AUDIO_FILTERS = {
 };
 
 const DEFAULT_PLAYER_COLOR = '#5865F2';
+const RGB_COLORS = [0xFF5C8A, 0xFFB347, 0xF5E663, 0x59D98E, 0x45C8FF, 0xB16CFF];
+const SESSION_CHECKPOINT_MS = 30_000;
 const EQ_PRESETS = {
   flat: { bass: 0, mid: 0, treble: 0 },
   bass: { bass: 6, mid: 0, treble: -1 },
@@ -48,12 +55,18 @@ function normalizeHexColor(value) {
   const raw = String(value || '').trim();
   if (!raw || /^default$/i.test(raw)) return DEFAULT_PLAYER_COLOR;
   const match = /^#?([0-9a-f]{6})$/i.exec(raw);
-  if (!match) throw new Error('Warna mesti HEX 6 digit, contoh #7C5CFF. Gunakan `default` untuk reset.');
+  if (!match) throw new Error('Gunakan HEX 6 digit, contoh #7C5CFF, atau `rgb` / `default` untuk warna RGB.');
   return `#${match[1].toUpperCase()}`;
 }
 
+function playerSkin(gid) {
+  const cfg = musicSettings(gid);
+  return cfg.playerColorMode === 'rgb' ? 'RGB' : normalizeHexColor(cfg.playerColor || DEFAULT_PLAYER_COLOR);
+}
+
 function playerColor(gid) {
-  const hex = normalizeHexColor(musicSettings(gid).playerColor || DEFAULT_PLAYER_COLOR);
+  const hex = playerSkin(gid);
+  if (hex === 'RGB') return RGB_COLORS[state(gid).accentIndex];
   return Number.parseInt(hex.slice(1), 16);
 }
 
@@ -97,8 +110,12 @@ function setEqualizer(gid, preset, custom = {}) {
 }
 
 function setPlayerColor(gid, value) {
+  if (!String(value || '').trim() || /^(rgb|default)$/i.test(String(value).trim())) {
+    updateMusicSettings(gid, { playerColor: DEFAULT_PLAYER_COLOR, playerColorMode: 'rgb' });
+    return 'RGB';
+  }
   const hex = normalizeHexColor(value);
-  updateMusicSettings(gid, { playerColor: hex });
+  updateMusicSettings(gid, { playerColor: hex, playerColorMode: 'static' });
   return hex;
 }
 
@@ -136,23 +153,75 @@ function assertRequestChannel(context) {
   }
 }
 
-function persistSession(gid) {
-  const s = states.get(gid);
-  if (!s) return;
-  if (!s.voiceChannelId || (!s.current && !s.queue.length)) {
-    musicStore.clearSession(gid);
-    return;
-  }
-  musicStore.saveSession(gid, {
-    voiceChannelId: s.voiceChannelId,
+function sessionSnapshot(s, current = s.current) {
+  const voiceChannelId = s.voiceChannelId || s.lastVoiceChannelId;
+  if (!voiceChannelId || (!current && !s.queue.length)) return null;
+  return {
+    version: 2,
+    voiceChannelId,
     textChannelId: s.textChannelId || s.message?.channelId || null,
-    current: musicStore.cleanTrack(s.current),
+    current: musicStore.cleanTrack(current),
     queue: s.queue.map(musicStore.cleanTrack).filter(Boolean),
+    position: current === s.current ? position(s) : 0,
+    paused: current === s.current && (s.pauseOnReady || isPaused(s)),
     volume: s.volume,
     loop: s.loop,
     autoplay: s.autoplay,
     savedAt: Date.now()
-  });
+  };
+}
+
+function persistSession(gid) {
+  const s = states.get(gid);
+  if (!s) return;
+  const saved = sessionSnapshot(s);
+  if (saved) musicStore.saveSession(gid, saved);
+  else if (musicStore.getSession(gid)) musicStore.clearSession(gid);
+}
+
+function checkpointSession(s) {
+  try { persistSession(s.gid); }
+  catch (error) { console.error('Music session checkpoint:', error.message || error); }
+}
+
+function cancelSessionCheckpoint(s) {
+  if (s.sessionTimer) clearTimeout(s.sessionTimer);
+  s.sessionTimer = null;
+}
+
+function scheduleSessionCheckpoint(s) {
+  cancelSessionCheckpoint(s);
+  if (!s.current || s.stopped || isPaused(s)) return;
+  // Simpan ke cakera sahaja; jangan edit mesej Discord untuk posisi/RGB.
+  s.sessionTimer = setTimeout(() => {
+    s.sessionTimer = null;
+    if (!s.current || s.stopped) return;
+    checkpointSession(s);
+    scheduleSessionCheckpoint(s);
+  }, SESSION_CHECKPOINT_MS);
+  s.sessionTimer.unref?.();
+}
+
+function checkpointSessions() {
+  for (const s of states.values()) {
+    cancelSessionCheckpoint(s);
+    if (s.current || s.queue.length) checkpointSession(s);
+  }
+}
+
+function getResumeSession(gid) {
+  const saved = musicStore.getLastSession(gid);
+  if (!saved?.voiceChannelId) return null;
+  saved.queue = Array.isArray(saved.queue) ? saved.queue : [];
+  return saved.current?.url || saved.queue.some(track => track?.url) ? saved : null;
+}
+
+function resumePosition(saved) {
+  const duration = Number(saved.current?.duration);
+  const at = Number(saved.position);
+  // LIVE dan sesi lama tanpa posisi bermula semula; lagu yang selesai juga dari awal.
+  if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(at) || at < 0 || at >= duration - 1) return 0;
+  return Math.floor(at);
 }
 
 function privileged(member, gid) {
@@ -171,6 +240,10 @@ function createState(gid) {
     player,
     connection: null,
     voiceChannelId: null,
+    lastVoiceChannelId: null,
+    hadVoiceConnection: false,
+    reconnecting: false,
+    voiceRecovery: null,
     textChannelId: null,
     queue: [],
     history: musicStore.history(gid).slice(-30),
@@ -182,7 +255,21 @@ function createState(gid) {
     resource: null,
     proc: [],
     message: null,
+    panelKey: null,
+    panelMessageId: null,
+    refreshTask: null,
+    refreshRequested: false,
+    stopped: false,
+    replayTrack: null,
     panelTimer: null,
+    sessionTimer: null,
+    resumeAttempt: null,
+    pendingResumeAt: 0,
+    pendingResumePaused: false,
+    playbackOffset: 0,
+    pauseOnReady: false,
+    accentKey: null,
+    accentIndex: Math.floor(Math.random() * RGB_COLORS.length),
     startedAt: 0,
     pausedAt: 0,
     requestCount: 0,
@@ -197,6 +284,7 @@ function createState(gid) {
   };
 
   player.on(AudioPlayerStatus.Idle, async () => {
+    cancelSessionCheckpoint(s);
     cleanupProcesses(s);
 
     if (s.stopping) {
@@ -241,8 +329,18 @@ function createState(gid) {
     await next(gid).catch(error => console.error('Music next:', error));
   });
 
-  player.on(AudioPlayerStatus.Paused, () => refresh(gid));
-  player.on(AudioPlayerStatus.AutoPaused, () => refresh(gid));
+  for (const status of [AudioPlayerStatus.Buffering, AudioPlayerStatus.Playing, AudioPlayerStatus.Paused, AudioPlayerStatus.AutoPaused]) {
+    player.on(status, () => {
+      if (status === AudioPlayerStatus.Playing && s.pauseOnReady) {
+        s.pauseOnReady = false;
+        s.player.pause();
+        return;
+      }
+      checkpointSession(s);
+      scheduleSessionCheckpoint(s);
+      refresh(gid);
+    });
+  }
 
   player.on('error', error => {
     console.error('Music player:', error.message || error);
@@ -264,6 +362,20 @@ function state(gid) {
 function cleanupProcesses(s) {
   for (const proc of s.proc) {
     if (!proc || proc.killed) continue;
+    // Seek menggunakan FFmpeg di bawah yt-dlp. Hentikan anak proses itu juga.
+    if (downloadProcessTrees.has(proc) && Number.isInteger(proc.pid) && proc.pid > 0
+        && proc.exitCode == null && proc.signalCode == null) {
+      try {
+        if (process.platform === 'win32') {
+          const killer = spawn('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+          killer.on('error', () => { try { proc.kill(); } catch {} });
+          killer.on('close', code => { if (code) { try { proc.kill(); } catch {} } });
+        } else {
+          process.kill(-proc.pid, 'SIGTERM');
+        }
+        continue;
+      } catch {}
+    }
     try { proc.kill(); } catch {}
   }
   s.proc = [];
@@ -415,125 +527,43 @@ function position(s) {
   if (!s.current) return 0;
 
   const playbackMs = Number(s.resource?.playbackDuration || 0);
-  if (playbackMs > 0) return Math.max(0, Math.floor(playbackMs / 1000));
+  if (s.resource && Number.isFinite(playbackMs)) return Math.max(0, Math.min(s.current.duration || Infinity, s.playbackOffset + Math.floor(playbackMs / 1000)));
 
   if (isPaused(s)) return s.pausedAt;
+  if (panelPhase(s) !== 'playing') return s.pausedAt || 0;
   return Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000));
 }
 
-function panelButtons(s) {
-  const paused = isPaused(s);
-
-  const row1 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('music_back')
-      .setEmoji('⏮️')
-      .setLabel('Back')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_toggle')
-      .setEmoji(paused ? '▶️' : '⏸️')
-      .setLabel(paused ? 'Resume' : 'Pause')
-      .setStyle(ButtonStyle.Primary),
-    new ButtonBuilder()
-      .setCustomId('music_skip')
-      .setEmoji('⏭️')
-      .setLabel(musicSettings(s.gid).voteSkip ? 'Skip / Vote' : 'Skip')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_loop')
-      .setEmoji('🔁')
-      .setLabel('Loop')
-      .setStyle(s.loop ? ButtonStyle.Success : ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_stop')
-      .setEmoji('⏹️')
-      .setLabel('Stop')
-      .setStyle(ButtonStyle.Danger)
-  );
-
-  const row2 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('music_shuffle')
-      .setEmoji('🔀')
-      .setLabel('Shuffle')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_autoplay')
-      .setEmoji('♾️')
-      .setLabel('AutoPlay')
-      .setStyle(s.autoplay ? ButtonStyle.Success : ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_down')
-      .setEmoji('🔉')
-      .setLabel('Vol -')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_up')
-      .setEmoji('🔊')
-      .setLabel('Vol +')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_playlist')
-      .setEmoji('📜')
-      .setLabel('Queue')
-      .setStyle(ButtonStyle.Secondary)
-  );
-
-  const row3 = new ActionRowBuilder().addComponents(
-    new ButtonBuilder()
-      .setCustomId('music_favorite')
-      .setEmoji('❤️')
-      .setLabel('Favourite')
-      .setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder()
-      .setCustomId('music_history')
-      .setEmoji('🕘')
-      .setLabel('History')
-      .setStyle(ButtonStyle.Secondary)
-  );
-
-  return [row1, row2, row3];
+function panelPhase(s) {
+  if (s.stopped) return 'stopped';
+  if (s.reconnecting && s.connection) return 'reconnecting';
+  if (!s.current) return 'empty';
+  if (!s.connection) return 'disconnected';
+  if (s.connection.state?.status !== VoiceConnectionStatus.Ready
+    || !s.resource || [AudioPlayerStatus.Buffering, AudioPlayerStatus.Idle].includes(s.player.state.status)) return 'loading';
+  return isPaused(s) ? 'paused' : 'playing';
 }
 
 function view(gid) {
   const s = state(gid);
-  const track = s.current;
-
-  if (!track) {
-    return {
-      content: 'Queue kosong.',
-      embeds: [],
-      components: []
-    };
+  const skin = playerSkin(gid);
+  const payload = panelPayload(s, {
+    phase: panelPhase(s), color: skin === 'RGB' ? 0x5865F2 : playerColor(gid),
+    voteSkip: Boolean(musicSettings(gid).voteSkip),
+    twentyFourSeven: Boolean(musicSettings(gid).twentyFourSeven),
+    resumeAvailable: !s.current && !s.queue.length && Boolean(getResumeSession(gid))
+  });
+  if (skin === 'RGB') {
+    const key = panelKey(payload.components);
+    if (s.accentKey !== key) {
+      if (s.accentKey !== null) s.accentIndex = (s.accentIndex + 1) % RGB_COLORS.length;
+      s.accentKey = key;
+    }
+    payload.components[0].accent_color = RGB_COLORS[s.accentIndex];
   }
-
-  const paused = isPaused(s);
-  const embed = new EmbedBuilder()
-    .setColor(playerColor(gid))
-    .setAuthor({ name: paused ? '⏸️ Kirin Music • Paused' : '🎵 Kirin Music • Now Playing' })
-    .setTitle(track.title.slice(0, 256))
-    .setURL(track.url)
-    .addFields(
-      { name: 'Requested By', value: track.requester ? `<@${track.requester}>` : 'Tidak diketahui', inline: true },
-      { name: 'Author', value: String(track.author || 'Tidak diketahui').slice(0, 1024), inline: true },
-      { name: 'Duration', value: track.duration ? time(track.duration) : 'LIVE / Unknown', inline: true },
-      { name: 'Volume', value: `${s.volume}%`, inline: true },
-      { name: 'Queue', value: `${s.queue.length} lagu`, inline: true },
-      { name: 'Mode', value: `${s.loop ? '🔁 Loop' : 'Loop OFF'} • ${s.autoplay ? '♾️ AutoPlay' : 'AutoPlay OFF'}`, inline: true },
-      { name: 'Source', value: String(track.source || 'Unknown').slice(0, 1024), inline: true },
-      { name: 'Album', value: String(track.album || 'Tidak diketahui').slice(0, 1024), inline: true },
-      { name: 'Quality', value: track.bitrate ? `~${track.bitrate} kbps` : 'Auto / bestaudio', inline: true },
-      { name: 'Filter', value: String(musicSettings(gid).filter || 'off').toUpperCase(), inline: true },
-      { name: 'Equalizer', value: equalizerText(gid), inline: false },
-      { name: 'Karaoke', value: musicSettings(gid).karaokeMode || musicSettings(gid).filter === 'karaoke' ? '🎤 ON' : 'OFF', inline: true },
-      { name: 'Voice Mode', value: musicSettings(gid).twentyFourSeven ? '♾️ 24/7' : 'Idle disconnect', inline: true }
-    )
-    .setFooter({ text: 'Gunakan button di bawah untuk kawal muzik' });
-
-  if (track.thumbnail) embed.setThumbnail(track.thumbnail);
-  return { embeds: [embed], components: panelButtons(s) };
+  return payload;
 }
+
 
 function requestButtons(track, disabled = false) {
   if (!track?.requestId || !track?.requester) return [];
@@ -616,45 +646,57 @@ function short(value, max) {
 
 async function refresh(gid) {
   const s = state(gid);
-  if (!s.message || !s.current) return;
-  await s.message.edit(view(gid)).catch(() => {});
+  s.refreshRequested = true;
+  if (s.refreshTask) return s.refreshTask;
+  s.refreshTask = (async () => {
+    while (s.refreshRequested) {
+      s.refreshRequested = false;
+      const message = s.message;
+      if (!message) break;
+      const payload = view(gid);
+      const key = panelKey(payload.components);
+      if (s.panelMessageId === message.id && s.panelKey === key) continue;
+      try {
+        // Clearing legacy fields is required when upgrading an old embed to V2.
+        const legacy = !message.flags?.has?.(MessageFlags.IsComponentsV2);
+        await message.edit(legacy ? { content: null, embeds: [], ...payload } : payload);
+        if (s.message === message) {
+          s.panelMessageId = message.id;
+          s.panelKey = key;
+        }
+      } catch (error) {
+        if (error.code === 10008 && s.message === message) s.message = null;
+        else console.error('Music panel:', error.message || error);
+      }
+    }
+  })().finally(() => {
+    s.refreshTask = null;
+    if (s.refreshRequested) refresh(gid);
+  });
+  return s.refreshTask;
 }
 
 async function freshPanel(gid) {
   const s = state(gid);
-  if (!s.current) return null;
-
-  const old = s.message;
-  const channel = old?.channel;
-  if (!channel?.isTextBased?.()) {
-    await refresh(gid);
-    return old || null;
-  }
-
-  const panel = await channel.send(view(gid)).catch(() => null);
-  if (!panel) {
-    await refresh(gid);
-    return old || null;
-  }
-
-  attach(gid, panel);
-  return panel;
+  await refresh(gid);
+  return s.message;
 }
 
 async function retirePanel(gid, ended) {
   const s = state(gid);
-  const message = s.message;
 
   if (s.panelTimer) clearInterval(s.panelTimer);
   s.panelTimer = null;
-  s.message = null;
   s.requestCount = 0;
   scheduleIdle(gid, 'queue');
+  if (ended) {
+    const saved = sessionSnapshot(s, ended);
+    if (saved) musicStore.saveLastSession(gid, saved);
+  }
   persistSession(gid);
 
-  // Bila queue habis, jangan tinggalkan card/player lama dalam chat.
-  // Player untuk satu lagu memang tamat bersama lagu terakhir itu.
-  if (message) await message.delete().catch(() => {});
+  // One empty-state update; no stale song and no countdown/timer edits.
+  await refresh(gid);
 }
 
 function friendlyPlaybackError(label, error) {
@@ -688,6 +730,7 @@ async function sendPlaybackError(gid, label, error) {
 function playbackFailure(gid, token, label, error) {
   const s = state(gid);
   if (s.stopping || s.playbackToken !== token) return;
+  cancelSessionCheckpoint(s);
 
   console.error(`${label}:`, error?.message || error);
   sendPlaybackError(gid, label, error).catch(() => {});
@@ -718,8 +761,12 @@ async function next(gid) {
     const track = s.queue.shift();
     s.current = track;
     s.lastEnded = null;
-    s.startedAt = Date.now();
-    s.pausedAt = 0;
+    s.playbackOffset = resumePosition({ current: track, position: s.pendingResumeAt });
+    s.pendingResumeAt = 0;
+    s.pauseOnReady = s.pendingResumePaused;
+    s.pendingResumePaused = false;
+    s.startedAt = Date.now() - s.playbackOffset * 1000;
+    s.pausedAt = s.playbackOffset;
     s.votes.clear();
 
     const token = Symbol('playback');
@@ -728,11 +775,18 @@ async function next(gid) {
     let yd;
     let ff;
     try {
+      const ydArgs = ['--js-runtimes', 'node', '-f', 'bestaudio/best', '--no-playlist', '--no-progress'];
+      if (s.playbackOffset > 0) {
+        ydArgs.push('--download-sections', `*${s.playbackOffset}-inf`);
+        if (process.env.FFMPEG_PATH) ydArgs.push('--ffmpeg-location', process.env.FFMPEG_PATH);
+      }
+      ydArgs.push('-o', '-', track.url);
       yd = spawn(
         ytdlp(),
-        ['--js-runtimes', 'node', '-f', 'bestaudio/best', '--no-playlist', '-o', '-', track.url],
-        { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] }
+        ydArgs,
+        { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], detached: s.playbackOffset > 0 && process.platform !== 'win32' }
       );
+      if (s.playbackOffset > 0) downloadProcessTrees.add(yd);
       const ffArgs = ['-hide_banner', '-loglevel', 'error', '-i', 'pipe:0'];
       const filter = audioFilterChain(gid);
       if (filter) ffArgs.push('-af', filter);
@@ -785,12 +839,72 @@ async function next(gid) {
     s.player.play(s.resource);
     persistSession(gid);
 
-    // Satu player message untuk satu lagu. Bila track bertukar,
-    // player lama dibuang dan player baru dibuat di channel yang sama.
+    // Track changes refresh the existing panel once; never redraw a clock.
     if (s.message) await freshPanel(gid);
   } finally {
     s.advancing = false;
   }
+}
+
+function watchConnection(s, connection) {
+  if (s.watchedConnection === connection) return;
+  s.watchedConnection = connection;
+  s.hadVoiceConnection = connection.state.status === VoiceConnectionStatus.Ready;
+  s.reconnecting = false;
+  connection.on('stateChange', (_old, nextState) => {
+    if (s.connection !== connection) return;
+    if (nextState.status === VoiceConnectionStatus.Destroyed) {
+      s.connection = null;
+      s.reconnecting = false;
+    } else if (s.stopping || s.stopped) return;
+    else if (nextState.status === VoiceConnectionStatus.Ready) {
+      s.hadVoiceConnection = true;
+      s.reconnecting = false;
+    } else {
+      s.reconnecting = s.hadVoiceConnection;
+      if (nextState.status === VoiceConnectionStatus.Disconnected) {
+        recoverVoice(s, connection, nextState.closeCode);
+      }
+    }
+    refresh(s.gid);
+  });
+  connection.on('error', error => console.error('Music voice:', error.message || error));
+}
+
+function recoverVoice(s, connection, closeCode) {
+  if (s.voiceRecovery?.connection === connection) return;
+  const recovery = { connection };
+  s.voiceRecovery = recovery;
+  recovery.task = (async () => {
+    try {
+      // 4014 can mean a kick/move. Wait for Discord instead of forcing a rejoin.
+      if (closeCode === 4014) {
+        await entersState(connection, VoiceConnectionStatus.Connecting, 5000);
+        await entersState(connection, VoiceConnectionStatus.Ready, 15000);
+        return;
+      }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        if (s.connection !== connection || s.stopping || s.stopped) return;
+        if (connection.state.status === VoiceConnectionStatus.Disconnected) connection.rejoin();
+        try {
+          await entersState(connection, VoiceConnectionStatus.Ready, 15000);
+          return;
+        } catch {
+          if (attempt === 0 && s.connection === connection && !s.stopped) connection.rejoin();
+        }
+      }
+    } catch (error) {
+      console.error('Music reconnect:', error.message || error);
+    }
+    if (s.connection === connection && !s.stopped) {
+      try { connection.destroy(); } catch {}
+      s.connection = null;
+      s.reconnecting = false;
+      refresh(s.gid);
+    }
+  })().finally(() => {
+    if (s.voiceRecovery === recovery) s.voiceRecovery = null;
+  });
 }
 
 function join(context) {
@@ -799,7 +913,11 @@ function join(context) {
 
   const gid = context.guildId || context.guild.id;
   const s = state(gid);
+  if (s.resumeAttempt) throw new Error('Sesi terakhir sedang dipulihkan. Tunggu sebentar.');
   cancelIdle(s);
+  s.stopped = false;
+  s.voiceChannelId = voice.id;
+  s.lastVoiceChannelId = voice.id;
 
   if (!s.connection) {
     s.connection = joinVoiceChannel({
@@ -808,13 +926,14 @@ function join(context) {
       adapterCreator: context.guild.voiceAdapterCreator,
       selfDeaf: true
     });
-  } else if (s.voiceChannelId !== voice.id) {
+  } else if (s.connection.joinConfig?.channelId !== voice.id) {
     s.connection.rejoin({ channelId: voice.id, selfDeaf: true });
   }
 
-  s.voiceChannelId = voice.id;
+  watchConnection(s, s.connection);
   s.textChannelId = context.channelId || context.channel?.id || s.textChannelId;
   s.connection.subscribe(s.player);
+  refresh(gid);
   if (!s.current && !s.queue.length) scheduleIdle(gid, 'queue');
   return voice;
 }
@@ -923,7 +1042,16 @@ function command(gid, name, value) {
   }
 
   if (name === 'stop') {
+    if (s.current || s.queue.length) checkpointSession(s);
+    s.resumeAttempt = null;
+    s.pendingResumeAt = 0;
+    s.pendingResumePaused = false;
+    s.pauseOnReady = false;
+    cancelSessionCheckpoint(s);
     cancelIdle(s);
+    s.replayTrack = s.current || s.lastEnded || s.history.at(-1) || s.replayTrack;
+    s.lastVoiceChannelId = s.voiceChannelId || s.lastVoiceChannelId;
+    s.stopped = true;
     s.stopping = true;
     s.queue = [];
     s.history = [];
@@ -948,12 +1076,11 @@ function command(gid, name, value) {
     if (s.panelTimer) clearInterval(s.panelTimer);
     s.panelTimer = null;
 
-    const message = s.message;
-    s.message = null;
-    if (message) message.delete().catch(() => {});
+    s.reconnecting = false;
     s.votes.clear();
     musicStore.clearSession(gid);
     s.stopping = false;
+    refresh(gid);
     return true;
   }
 
@@ -965,9 +1092,12 @@ function attach(gid, message) {
   const old = s.message;
 
   s.message = message;
+  s.panelMessageId = message?.id || null;
+  s.panelKey = message?.flags?.has?.(MessageFlags.IsComponentsV2)
+    ? panelKey((message.components || []).map(component => component.toJSON?.() || component)) : null;
 
-  // Jangan kongsi/recycle player message lama. Setiap request/track
-  // menggunakan message player baru dan panel sebelumnya dipadam.
+  // Callers can replace the panel for a new request; track advances reuse it.
+  // Only the newest attached panel can control the current session.
   if (old && old.id !== message?.id) {
     old.delete().catch(() => {});
   }
@@ -979,6 +1109,8 @@ function attach(gid, message) {
     clearInterval(s.panelTimer);
     s.panelTimer = null;
   }
+  // A song may have become ready while Discord was sending the first panel.
+  refresh(gid);
 }
 
 
@@ -1088,17 +1220,10 @@ async function request(context, query, options = {}) {
   assertRequestChannel(context);
   if (/^https?:\/\//i.test(query)) {
     const requester = (context.user || context.author).id;
-    const gid = context.guildId || context.guild.id;
 
-    // Resolve direct link dahulu. Kalau link rosak, player semasa tidak disentuh.
+    // Resolve metadata first. attach() removes the previous panel only after
+    // its replacement is sent, so a failed request/send cannot leave no player.
     const tracks = [await metadata(query, requester)];
-
-    // Direct-link request mesti ikut cleanup yang sama seperti =p:
-    // panel lama dipadam dahulu, kemudian caller akan bina satu panel baru.
-    const s = state(gid);
-    const oldPanel = s.message;
-    s.message = null;
-    if (oldPanel) await oldPanel.delete().catch(() => {});
 
     const queued = [];
     for (const track of tracks) queued.push(await enqueueTrack(context, track));
@@ -1118,12 +1243,12 @@ async function request(context, query, options = {}) {
       tracks,
       requester,
       'search',
-      { gid, requestControls: Boolean(options.requestControls) }
+      { gid, requestControls: Boolean(options.requestControls), reusePanel: Boolean(options.reusePanel) }
     )
   };
 }
 
-function historyView(gid, userId) {
+function historyView(gid, userId, options = {}) {
   const tracks = musicStore.history(gid).slice(-10).reverse();
   if (!tracks.length) {
     return { embeds: [new EmbedBuilder().setColor(0x5865F2).setTitle('🕘 Music History').setDescription('Belum ada history muzik.')] };
@@ -1134,11 +1259,11 @@ function historyView(gid, userId) {
     tracks,
     userId,
     'history',
-    { gid }
+    { gid, reusePanel: Boolean(options.reusePanel) }
   );
 }
 
-function favoritesView(gid, userId) {
+function favoritesView(gid, userId, options = {}) {
   const tracks = musicStore.favorites(userId).slice(0, 25);
   if (!tracks.length) {
     return { embeds: [new EmbedBuilder().setColor(0xED4245).setTitle('❤️ Favourite Music').setDescription('Belum ada lagu favourite. Tekan ❤️ pada player untuk menyimpan lagu.')] };
@@ -1149,7 +1274,7 @@ function favoritesView(gid, userId) {
     tracks,
     userId,
     'favorites',
-    { gid }
+    { gid, reusePanel: Boolean(options.reusePanel) }
   );
 }
 
@@ -1178,6 +1303,10 @@ async function select(i) {
   try {
     const queued = await enqueueTrack(i, track);
     await i.update(queueCard(queued, i.guildId, { requestControls: Boolean(item.requestControls) }));
+    if (item.reusePanel && state(i.guildId).message) {
+      await refresh(i.guildId);
+      return true;
+    }
     const panel = await i.followUp({ ...view(i.guildId), fetchReply: true });
     attach(i.guildId, panel);
   } catch (error) {
@@ -1263,7 +1392,7 @@ function djStatusView(gid) {
         { name: 'Vote Skip', value: cfg.voteSkip ? 'ON' : 'OFF', inline: true },
         { name: 'Filter', value: String(cfg.filter || 'off').toUpperCase(), inline: true },
         { name: 'Karaoke', value: cfg.karaokeMode || cfg.filter === 'karaoke' ? 'ON' : 'OFF', inline: true },
-        { name: 'Skin', value: normalizeHexColor(cfg.playerColor || DEFAULT_PLAYER_COLOR), inline: true }
+        { name: 'Skin', value: playerSkin(gid), inline: true }
       )]
   };
 }
@@ -1293,9 +1422,9 @@ function musicConfigView(gid) {
         { name: 'Audio Filter', value: String(cfg.filter || 'off').toUpperCase(), inline: true },
         { name: 'Equalizer', value: equalizerText(gid), inline: false },
         { name: 'Karaoke Mode', value: cfg.karaokeMode || cfg.filter === 'karaoke' ? '🎤 ON' : 'OFF', inline: true },
-        { name: 'Player Skin', value: normalizeHexColor(cfg.playerColor || DEFAULT_PLAYER_COLOR), inline: true },
+        { name: 'Player Skin', value: playerSkin(gid), inline: true },
         { name: 'Idle Disconnect', value: cfg.twentyFourSeven ? 'Diabaikan semasa 24/7 ON' : (cfg.idleMinutes ? `${cfg.idleMinutes} minit` : 'OFF'), inline: true },
-        { name: 'Previous Session', value: musicStore.getSession(gid) ? 'Ada sesi boleh dipulihkan' : 'Tiada', inline: true }
+        { name: 'Previous Session', value: getResumeSession(gid) ? 'Menu → Resume sesi terakhir' : 'Tiada', inline: true }
       )]
   };
 }
@@ -1375,10 +1504,18 @@ function serverStatsView(gid) {
   };
 }
 
-async function resumeSession(context) {
+async function resumeSession(context, { automatic = false } = {}) {
   const gid = context.guildId || context.guild?.id;
-  const saved = musicStore.getSession(gid);
-  if (!saved?.voiceChannelId || (!saved.current && !saved.queue?.length)) throw new Error('Tiada sesi muzik lama untuk dipulihkan.');
+  const s = state(gid);
+  if (s.current || s.queue.length || s.advancing || s.resumeAttempt) {
+    throw new Error('Sesi muzik sedang aktif. Hentikan sesi semasa sebelum pulihkan sesi terakhir.');
+  }
+  if (!automatic) {
+    assertRequestChannel(context);
+    if (!canControl(context.member, gid)) throw new Error('DJ Mode aktif. Hanya DJ role atau moderator boleh pulihkan sesi.');
+  }
+  const saved = getResumeSession(gid);
+  if (!saved) throw new Error('Tiada sesi muzik lama untuk dipulihkan.');
   const guild = context.guild;
   const voice = guild?.channels?.cache?.get(saved.voiceChannelId);
   if (!voice?.isVoiceBased?.()) throw new Error('Voice channel sesi lama sudah tidak wujud.');
@@ -1386,31 +1523,67 @@ async function resumeSession(context) {
   if (!privileged(context.member, gid) && memberChannelId !== saved.voiceChannelId) {
     throw new Error(`Masuk ${voice} dahulu untuk pulihkan sesi.`);
   }
-
-  const s = state(gid);
-  cancelIdle(s);
-  cleanupProcesses(s);
-  if (s.current) s.player.stop(true);
-  if (!s.connection) {
-    s.connection = joinVoiceChannel({ channelId: voice.id, guildId: gid, adapterCreator: guild.voiceAdapterCreator, selfDeaf: true });
-  } else if (s.voiceChannelId !== voice.id) {
-    s.connection.rejoin({ channelId: voice.id, selfDeaf: true });
+  const permissions = guild.members?.me && voice.permissionsFor?.(guild.members.me);
+  if (permissions && (!permissions.has(PermissionFlagsBits.Connect) || !permissions.has(PermissionFlagsBits.Speak))) {
+    throw new Error('Bot perlukan permission Connect dan Speak dalam voice channel sesi terakhir.');
   }
-  s.voiceChannelId = voice.id;
-  s.textChannelId = context.channelId || saved.textChannelId || s.textChannelId;
-  s.connection.subscribe(s.player);
-  s.current = null;
-  s.queue = [saved.current, ...(saved.queue || [])].filter(Boolean).map(track => ({
-    ...track,
-    queueNumber: ++s.requestCount,
-    requestId: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
-  }));
-  s.volume = Math.max(10, Math.min(150, Number(saved.volume || 70)));
-  s.loop = Boolean(saved.loop);
-  s.autoplay = Boolean(saved.autoplay);
-  await next(gid);
-  persistSession(gid);
-  return s;
+  const validTrack = track => track?.url && /^https?:\/\//i.test(track.url);
+  const tracks = [saved.current, ...(saved.queue || [])].filter(validTrack).map(musicStore.cleanTrack);
+  if (!tracks.length) throw new Error('Tiada pautan lagu yang sah dalam sesi terakhir.');
+
+  const attempt = {};
+  s.resumeAttempt = attempt;
+  const previousVoiceId = s.voiceChannelId;
+  let createdConnection = null;
+  try {
+    cancelIdle(s);
+    cancelSessionCheckpoint(s);
+    if (!s.connection) {
+      createdConnection = joinVoiceChannel({ channelId: voice.id, guildId: gid, adapterCreator: guild.voiceAdapterCreator, selfDeaf: true });
+      s.connection = createdConnection;
+    } else if (s.connection.joinConfig?.channelId !== voice.id) {
+      s.connection.rejoin({ channelId: voice.id, selfDeaf: true });
+    }
+    watchConnection(s, s.connection);
+    // Jangan mulakan downloader sebelum sambungan voice benar-benar tersedia.
+    await entersState(s.connection, VoiceConnectionStatus.Ready, 20_000);
+    if (s.resumeAttempt !== attempt) throw new Error('Pemulihan sesi dibatalkan.');
+    s.stopped = false;
+    s.voiceChannelId = voice.id;
+    s.lastVoiceChannelId = voice.id;
+    s.textChannelId = context.channelId || saved.textChannelId || s.textChannelId;
+    s.connection.subscribe(s.player);
+    cleanupProcesses(s);
+    s.lastEnded = null;
+    s.requestCount = 0;
+    s.queue = tracks.map(track => ({
+      ...track,
+      queueNumber: ++s.requestCount,
+      requestId: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+    }));
+    const volume = Number(saved.volume);
+    s.volume = Number.isFinite(volume) ? Math.max(10, Math.min(150, volume)) : 70;
+    s.loop = Boolean(saved.loop);
+    s.autoplay = Boolean(saved.autoplay);
+    s.pendingResumeAt = validTrack(saved.current) ? resumePosition(saved) : 0;
+    // Auto-restore 24/7 menghormati Pause lama; klik Resume bermaksud mahu main.
+    s.pendingResumePaused = automatic && Boolean(saved.paused);
+    await next(gid);
+    persistSession(gid);
+    return s;
+  } catch (error) {
+    if (s.resumeAttempt === attempt && !s.current) {
+      if (createdConnection && s.connection === createdConnection) {
+        try { createdConnection.destroy(); } catch {}
+        s.connection = null;
+      }
+      s.voiceChannelId = previousVoiceId;
+      if (s.connection) scheduleIdle(gid, 'queue');
+    }
+    throw error;
+  } finally {
+    if (s.resumeAttempt === attempt) s.resumeAttempt = null;
+  }
 }
 
 async function offerResume(client) {
@@ -1418,8 +1591,6 @@ async function offerResume(client) {
     const guild = client.guilds.cache.get(gid);
     const channel = guild?.channels?.cache?.get(saved.textChannelId);
     if (!guild || !channel?.isTextBased?.()) continue;
-    const title = saved.current?.title || saved.queue?.[0]?.title || 'Previous session';
-
     // Mode 24/7 memang dimaksudkan untuk kembali sendiri selepas bot/PC restart.
     // Session biasa kekal meminta user tekan Resume supaya muzik tidak autoplay tanpa izin.
     if (musicSettings(gid).twentyFourSeven) {
@@ -1429,8 +1600,8 @@ async function offerResume(client) {
           guild,
           channelId: saved.textChannelId,
           member: { voice: { channelId: saved.voiceChannelId } }
-        });
-        const panel = await channel.send({ ...view(gid), content: '♻️ **24/7 session dipulihkan selepas restart.**' });
+        }, { automatic: true });
+        const panel = await channel.send(view(gid));
         attach(gid, panel);
       } catch (error) {
         await channel.send(`❌ Gagal auto-restore 24/7 session: ${short(error.message || String(error), 250)}`).catch(() => {});
@@ -1438,10 +1609,9 @@ async function offerResume(client) {
       continue;
     }
 
-    await channel.send({
-      embeds: [new EmbedBuilder().setColor(0xFEE75C).setTitle('♻️ Previous Music Session').setDescription(`Bot restart ketika sesi muzik masih aktif.\nLagu terakhir: **${short(title, 100)}**\nTekan button untuk pulihkan queue.`)],
-      components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId('music_resume_session').setLabel('Resume Session').setEmoji('♻️').setStyle(ButtonStyle.Success))]
-    }).catch(() => {});
+    // Player baharu yang sama digunakan untuk tawaran resume selepas restart.
+    const panel = await channel.send(view(gid)).catch(() => null);
+    if (panel) attach(gid, panel);
   }
 }
 
@@ -1470,6 +1640,18 @@ function voiceStateUpdate(oldState, newState) {
   const gid = newState.guild?.id || oldState.guild?.id;
   const s = states.get(gid);
   if (!s?.connection || !s.voiceChannelId) return;
+  if (newState.id && newState.id === newState.client?.user?.id) {
+    s.lastVoiceChannelId = newState.channelId || s.voiceChannelId;
+    if (!newState.channelId) {
+      const connection = s.connection;
+      s.connection = null;
+      s.voiceChannelId = null;
+      s.reconnecting = false;
+      try { connection.destroy(); } catch {}
+    } else s.voiceChannelId = newState.channelId;
+    refresh(gid);
+    if (!s.connection) return;
+  }
   if (![oldState.channelId, newState.channelId].includes(s.voiceChannelId)) return;
   const channel = newState.guild?.channels?.cache?.get(s.voiceChannelId) || oldState.guild?.channels?.cache?.get(s.voiceChannelId);
   if (!channel?.members) return;
@@ -1495,11 +1677,190 @@ function sameVoice(i, s) {
   return Boolean(memberChannel && (!s.voiceChannelId || memberChannel === s.voiceChannelId));
 }
 
-async function button(i) {
-  if (i.customId.startsWith('music_req_')) {
-    return requestButton(i);
+function detailsView(gid) {
+  const s = state(gid);
+  const track = s.current;
+  const cfg = musicSettings(gid);
+  if (!track) {
+    const saved = getResumeSession(gid);
+    const last = s.lastEnded || s.replayTrack || saved?.current || saved?.queue?.[0];
+    const voiceId = s.voiceChannelId || s.lastVoiceChannelId;
+    const connected = Boolean(s.connection);
+    const embed = new EmbedBuilder().setColor(playerColor(gid)).setTitle('ℹ️ Sesi Muzik')
+      .setDescription(s.stopped ? 'Sesi muzik sudah tamat.' : 'Queue kosong • Menunggu lagu')
+      .addFields(
+        { name: 'Voice channel', value: voiceId ? `<#${voiceId}>` : 'Belum ditetapkan', inline: true },
+        { name: 'Sambungan', value: !connected ? 'Terputus' : s.reconnecting ? 'Menyambung semula' : 'Bersambung', inline: true },
+        { name: 'Volume', value: `${s.volume}%`, inline: true },
+        { name: 'Mod 24/7', value: cfg.twentyFourSeven ? 'ON' : 'OFF', inline: true },
+        { name: 'Idle disconnect', value: cfg.twentyFourSeven ? 'Tidak digunakan semasa 24/7 ON' : djSettings(gid).idleMinutes ? `${djSettings(gid).idleMinutes} minit selepas idle` : 'OFF', inline: true },
+        { name: 'Autoplay', value: s.autoplay ? 'ON' : 'OFF', inline: true }
+      );
+    if (last) embed.addFields({ name: 'Lagu terakhir', value: short(last.title, 250) });
+    if (saved) embed.addFields({ name: 'Resume sesi terakhir', value: `${time(resumePosition(saved))} • ${saved.queue?.length || 0} lagu dalam queue\nBuka Menu → Resume sesi terakhir.` });
+    return { embeds: [embed] };
   }
+  const embed = new EmbedBuilder().setColor(playerColor(gid))
+    .setTitle(short(track.title, 256))
+    .addFields(
+      { name: 'Artis', value: short(track.author, 100), inline: true },
+      { name: 'Album', value: short(track.album || 'Tidak diketahui', 100), inline: true },
+      { name: 'Tempoh lagu', value: track.duration ? time(track.duration) : 'LIVE / Tidak diketahui', inline: true },
+      { name: 'Sumber', value: short(track.source, 80), inline: true },
+      { name: 'Kualiti', value: track.bitrate ? `~${track.bitrate} kbps` : 'Auto / bestaudio', inline: true },
+      { name: 'Volume', value: `${s.volume}%`, inline: true },
+      { name: 'Filter', value: String(cfg.filter || 'off').toUpperCase(), inline: true },
+      { name: 'Equalizer', value: equalizerText(gid) },
+      { name: 'Karaoke', value: cfg.karaokeMode || cfg.filter === 'karaoke' ? 'ON' : 'OFF', inline: true },
+      { name: 'Voice mode', value: cfg.twentyFourSeven ? '24/7' : 'Idle disconnect', inline: true }
+    );
+  return { embeds: [embed] };
+}
 
+async function playerAction(i, action, originPanelId = null) {
+  const s = state(i.guildId);
+  const reply = payload => i.reply({ ...payload, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  if (!s.message || s.message.id !== (originPanelId || i.message?.id)) {
+    await reply({ content: 'Player ini sudah lama. Gunakan `/nowplaying` untuk buka player semasa.' });
+    return true;
+  }
+  if (action === 'idleMenu') {
+    if (s.current || s.queue.length) await reply({ content: 'Keadaan player sudah berubah. Gunakan kawalan pada player semasa.' });
+    else await reply(idleMenuPayload(s, i.user.id, {
+      twentyFourSeven: Boolean(musicSettings(i.guildId).twentyFourSeven), resumeSession: getResumeSession(i.guildId)
+    }));
+    return true;
+  }
+  if (action === 'position') {
+    const phase = panelPhase(s);
+    const content = !s.current ? 'Tiada lagu sedang dimainkan.'
+      : phase === 'loading' ? 'Audio sedang dimuatkan. Playback belum bermula.'
+      : `🕒 **${short(s.current.title, 100)}**\n${time(position(s))} / ${s.current.duration ? time(s.current.duration) : 'LIVE'} • ${phase === 'reconnecting' || phase === 'disconnected' ? 'Sambungan terganggu' : isPaused(s) ? 'Dijeda' : 'Sedang dimainkan'}`;
+    // Snapshot only: no public edit and no timer/collector updating this reply.
+    await reply({ content });
+    return true;
+  }
+  if (action === 'details') { await reply(detailsView(i.guildId)); return true; }
+  if (action === 'history') { await reply(historyView(i.guildId, i.user.id, { reusePanel: Boolean(originPanelId) })); return true; }
+  if (action === 'favorites') { await reply(favoritesView(i.guildId, i.user.id, { reusePanel: Boolean(originPanelId) })); return true; }
+  if (action === 'playlists') {
+    const payload = playlistListView(i.guildId, i.user.id);
+    payload.embeds[0].setFooter({ text: `Gunakan ${prefixManager.get(i.guildId)}playlist load <nama> untuk mainkan playlist` });
+    await reply(payload); return true;
+  }
+  if (action === 'playlist') { await reply(queueView(i.guildId)); return true; }
+  if (action === 'favorite') {
+    if (!s.current) await reply({ content: 'Tiada lagu sedang dimainkan.' });
+    else {
+      const result = musicStore.toggleFavorite(i.user.id, s.current);
+      await reply({ content: result.added ? `❤️ **${short(s.current.title, 90)}** disimpan ke favourite.` : `💔 **${short(s.current.title, 90)}** dibuang dari favourite.` });
+    }
+    return true;
+  }
+  if (!sameVoice(i, s)) {
+    await reply({ content: 'Masuk voice channel yang sama dengan bot untuk kawal player.' });
+    return true;
+  }
+  if (action === 'resumeSession') {
+    await i.deferUpdate();
+    try {
+      await resumeSession(i);
+      await refresh(i.guildId);
+    } catch (error) {
+      await i.followUp({ content: `❌ ${error.message}`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+    }
+    return true;
+  }
+  if (action === 'add') {
+    try { assertRequestChannel(i); }
+    catch (error) { await reply({ content: `❌ ${error.message}` }); return true; }
+    const modal = new ModalBuilder().setCustomId(`music_add:${i.user.id}:${s.message.id}`).setTitle('Tambah lagu')
+      .addLabelComponents(new LabelBuilder().setLabel('Nama lagu atau pautan')
+        .setTextInputComponent(new TextInputBuilder().setCustomId('music_query').setStyle(TextInputStyle.Short)
+          .setPlaceholder('Contoh: YOASOBI Idol atau pautan lagu').setMinLength(1).setMaxLength(500).setRequired(true)));
+    await i.showModal(modal); return true;
+  }
+  if (['toggle', 'skip', 'back'].includes(action) && ['loading', 'reconnecting', 'disconnected'].includes(panelPhase(s))) {
+    await reply({ content: 'Tunggu audio atau sambungan bersedia dahulu. Queue masih boleh dibuka.' });
+    return true;
+  }
+  if (action === 'skip' && requiresVoteSkip(i.member, i.guildId)) {
+    try {
+      const result = voteSkip(i);
+      await reply({ content: result.skipped ? `✅ Vote cukup (${result.votes}/${result.needed}). Lagu dilangkau.` : `🗳️ Vote skip diterima (${result.votes}/${result.needed}).` });
+    } catch (error) { await reply({ content: `❌ ${error.message}` }); }
+    return true;
+  }
+  if (!canControl(i.member, i.guildId)) {
+    await reply({ content: 'DJ Mode aktif. Hanya DJ role atau moderator boleh kawal playback.' });
+    return true;
+  }
+  const replay = s.stopped ? s.replayTrack : !s.current && !s.queue.length ? s.lastEnded || s.replayTrack : null;
+  if (action === 'replay' && !replay) {
+    await reply({ content: 'Tiada lagu terakhir untuk dimainkan semula.' });
+    return true;
+  }
+  await i.deferUpdate();
+  try {
+    if (action === 'replay') await enqueueTrack(i, replay);
+    else command(i.guildId, action);
+    await refresh(i.guildId);
+  } catch (error) {
+    await i.followUp({ content: `❌ ${error.message}`, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  }
+  return true;
+}
+
+async function controls(i) {
+  const idle = /^music_idle_controls:([^:]{1,30}):(\d{17,20})$/.exec(i.customId);
+  if (i.customId !== 'music_controls' && !idle) return false;
+  if (idle && (i.user.id !== idle[2] || i.message?.author?.id !== i.client.user.id)) {
+    await i.reply({ content: '❌ Menu ini bukan untuk pengguna ini.', flags: MessageFlags.Ephemeral }); return true;
+  }
+  const action = i.values?.[0];
+  const allowed = idle ? ['add', 'resumeSession', 'replay', 'history', 'favorites', 'playlists', 'stop']
+    : ['position', 'details', 'history', 'down', 'up', 'shuffle', 'loop', 'autoplay', 'stop'];
+  if (!allowed.includes(action)) {
+    await i.reply({ content: 'Pilihan muzik tidak dikenali.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  return playerAction(i, action, idle?.[1] || null);
+}
+
+async function modal(i) {
+  if (!String(i.customId || '').startsWith('music_add:')) return false;
+  const match = /^music_add:(\d{17,20}):([^:]{1,30})$/.exec(i.customId);
+  const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  if (!match || !i.guildId || match[1] !== i.user.id) { await reply('❌ Borang lagu ini bukan untuk pengguna ini.'); return true; }
+  const s = state(i.guildId);
+  if (!s.message || s.message.id !== match[2] || i.message?.author?.id !== i.client.user.id) {
+    await reply('❌ Player ini sudah lama. Buka Menu pada player semasa.'); return true;
+  }
+  if (!sameVoice(i, s)) { await reply('Masuk voice channel yang sama dengan bot untuk tambah lagu.'); return true; }
+  let query;
+  try { query = i.fields.getTextInputValue('music_query').trim(); }
+  catch { await reply('❌ Masukkan nama lagu atau pautan yang sah.'); return true; }
+  if (!query || query.length > 500) { await reply('❌ Nama lagu atau pautan mesti 1–500 aksara.'); return true; }
+  await i.deferReply({ flags: MessageFlags.Ephemeral });
+  try {
+    const result = await request(i, query, { reusePanel: false, requestControls: true });
+    await i.editReply(result.kind === 'select' ? result.payload : queueCard(result.track, i.guildId, { requestControls: true }));
+    if (result.kind === 'played') {
+      // The form/search receipt stays private; the new player is a public message.
+      const panel = await i.followUp({ ...view(i.guildId), fetchReply: true }).catch(() => {
+        throw new Error('Lagu sudah ditambah, tetapi player baharu gagal dihantar. Gunakan /nowplaying untuk membuka player.');
+      });
+      attach(i.guildId, panel);
+    }
+    await refresh(i.guildId);
+  } catch (error) {
+    await i.editReply({ content: `❌ ${error.message}`, embeds: [], components: [], allowedMentions: { parse: [] } });
+  }
+  return true;
+}
+
+async function button(i) {
+  if (i.customId.startsWith('music_req_')) return requestButton(i);
   if (i.customId === 'music_resume_session') {
     try {
       await i.deferUpdate();
@@ -1512,81 +1873,17 @@ async function button(i) {
     }
     return true;
   }
-
-  const s = state(i.guildId);
-
-  if (i.customId === 'music_favorite') {
-    if (!s.current) {
-      await i.reply({ content: '❌ Tiada lagu sedang dimainkan.', flags: MessageFlags.Ephemeral });
-      return true;
-    }
-    const result = musicStore.toggleFavorite(i.user.id, s.current);
-    await i.reply({
-      content: result.added ? `❤️ **${short(s.current.title, 90)}** disimpan ke favourite.` : `💔 **${short(s.current.title, 90)}** dibuang dari favourite.`,
-      flags: MessageFlags.Ephemeral
-    });
-    return true;
-  }
-
-  if (i.customId === 'music_history') {
-    await i.reply({ ...historyView(i.guildId, i.user.id), flags: MessageFlags.Ephemeral });
-    return true;
-  }
-
-  if (i.customId === 'music_playlist') {
-    await i.reply({ ...queueView(i.guildId), flags: MessageFlags.Ephemeral });
-    return true;
-  }
-
-  if (!sameVoice(i, s)) {
-    await i.reply({
-      content: '❌ Masuk voice channel yang sama dengan bot untuk kawal player.',
-      flags: MessageFlags.Ephemeral
-    });
-    return true;
-  }
-
-  if (i.customId === 'music_skip' && requiresVoteSkip(i.member, i.guildId)) {
-    try {
-      const result = voteSkip(i);
-      await i.reply({ content: result.skipped ? `✅ Vote cukup (${result.votes}/${result.needed}). Lagu dilangkau.` : `🗳️ Vote skip diterima (${result.votes}/${result.needed}).`, flags: MessageFlags.Ephemeral });
-    } catch (error) {
-      await i.reply({ content: `❌ ${error.message}`, flags: MessageFlags.Ephemeral });
-    }
-    return true;
-  }
-
-  if (!canControl(i.member, i.guildId)) {
-    await i.reply({
-      content: '❌ DJ Mode aktif. Hanya DJ role atau moderator boleh kawal playback.',
-      flags: MessageFlags.Ephemeral
-    });
-    return true;
-  }
-
-  let action = null;
-  if (i.customId === 'music_toggle') action = 'toggle';
-  else if (i.customId === 'music_skip') action = 'skip';
-  else if (i.customId === 'music_back') action = 'back';
-  else if (i.customId === 'music_down') action = 'down';
-  else if (i.customId === 'music_up') action = 'up';
-  else if (i.customId === 'music_shuffle') action = 'shuffle';
-  else if (i.customId === 'music_loop') action = 'loop';
-  else if (i.customId === 'music_autoplay') action = 'autoplay';
-  else if (i.customId === 'music_stop') {
-    await i.deferUpdate();
-    command(i.guildId, 'stop');
-    return true;
-  } else {
-    return false;
-  }
-
-  command(i.guildId, action);
-  await i.update(view(i.guildId)).catch(async () => {
-    await refresh(i.guildId);
-  });
-  return true;
+  const actions = {
+    music_toggle: 'toggle', music_skip: 'skip', music_back: 'back',
+    music_down: 'down', music_up: 'up', music_shuffle: 'shuffle',
+    music_loop: 'loop', music_autoplay: 'autoplay', music_stop: 'stop',
+    music_favorite: 'favorite', music_history: 'history', music_playlist: 'playlist',
+    music_replay: 'replay', music_idle_menu: 'idleMenu', music_idle_info: 'details'
+  };
+  const action = actions[i.customId];
+  return action ? playerAction(i, action) : false;
 }
+
 
 module.exports = {
   join,
@@ -1614,17 +1911,21 @@ module.exports = {
   equalizerSettings,
   equalizerText,
   setPlayerColor,
+  playerSkin,
   setKaraokeMode,
   requiresVoteSkip,
   voteSkip,
   userStatsView,
   serverStatsView,
   resumeSession,
+  checkpointSessions,
   offerResume,
   canControl,
   voiceStateUpdate,
   stats,
   attach,
   button,
+  controls,
+  modal,
   refresh
 };

@@ -173,6 +173,7 @@ function serializePayload(payload, queueId) {
   delete body.files;
   return {
     content: body.content,
+    flags: normalizeJson(body.flags),
     embeds: normalizeJson(body.embeds || []),
     components: normalizeJson(body.components || []),
     allowedMentions: normalizeJson(body.allowedMentions),
@@ -183,6 +184,7 @@ function serializePayload(payload, queueId) {
 function deserializePayload(payload) {
   const out = {};
   if (payload.content !== undefined) out.content = payload.content;
+  if (payload.flags !== undefined) out.flags = payload.flags;
   if (payload.embeds?.length) out.embeds = payload.embeds;
   if (payload.components?.length) out.components = payload.components;
   if (payload.allowedMentions) out.allowedMentions = payload.allowedMentions;
@@ -638,3 +640,4 @@ module.exports = {
   quietText,
   LOCAL_RETENTION_MS
 };
+

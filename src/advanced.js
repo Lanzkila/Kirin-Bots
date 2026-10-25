@@ -1,9 +1,14 @@
 const { GoogleGenAI } = require('@google/genai');
 const Parser = require('rss-parser');
-const { EmbedBuilder, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require('discord.js');
+const {
+  EmbedBuilder, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder,
+  ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags,
+  ModalBuilder, TextDisplayBuilder, LabelBuilder, StringSelectMenuBuilder, escapeMarkdown
+} = require('discord.js');
 const db = require('./advanced-store');
 const music = require('./music');
 const rankCards = require('./rank-card');
+const levelRewards = require('./level-rewards');
 
 const parser = new Parser();
 const CATCHUP_WINDOW_MS = 24 * 60 * 60_000;
@@ -26,6 +31,7 @@ function onMessage(client, message) {
   if (now - u.lastChat > 60000) {
     u.lastChat = now;
     db.addXp(message.guild.id, message.author.id, 15 + Math.floor(Math.random() * 11), 'chat');
+    levelRewards.sync(message.member).catch(error => console.error('Level reward:', error));
   }
   const mentioned = message.mentions.has(client.user);
   const aiChannel = g.aiChannelId === message.channel.id;
@@ -51,6 +57,8 @@ async function onVoice(oldS, newS) {
   } else if (oldS.channelId && !newS.channelId) {
     db.endVoiceSession(gid, uid, now);
   }
+  // Joining also restores a returning member's earned role without changing XP.
+  await levelRewards.sync(m);
 
   const g = db.guild(gid);
   if (newS.channelId === g.tempCreatorId) {
@@ -88,6 +96,7 @@ async function checkpointVoice(client) {
         if (session.channelId !== state.channelId) db.updateVoiceSession(guild.id, member.id, state.channelId, now);
         else db.checkpointVoiceSession(guild.id, member.id, now);
       }
+      await levelRewards.sync(member);
     }
   }
 
@@ -97,6 +106,7 @@ async function checkpointVoice(client) {
     const key = `${session.guildId}:${session.userId}`;
     if (!active.has(key)) db.clearVoiceSession(session.guildId, session.userId);
   }
+  await levelRewards.sweep(client);
 }
 
 async function restore(client) {
@@ -143,6 +153,7 @@ async function restore(client) {
     const key = `${session.guildId}:${session.userId}`;
     if (!active.has(key)) db.clearVoiceSession(session.guildId, session.userId);
   }
+  await levelRewards.sweep(client, { notify: false });
 }
 
 async function anilist(hours = 24) {
@@ -272,6 +283,195 @@ function leaderboardButtons(page, totalPages, disabled = false) {
   );
 }
 
+function rankNumber(value) {
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, Math.floor(Number(value) || 0)));
+}
+
+function rankText(value, limit = 250) {
+  return escapeMarkdown(String(value || '').replace(/[\u0000-\u001f]/g, ' ').replace(/@/g, '@\u200b').slice(0, limit));
+}
+
+function rankComponentIds(message) {
+  const ids = [];
+  function walk(value) {
+    if (!value || typeof value !== 'object') return;
+    if (typeof value.toJSON === 'function') value = value.toJSON();
+    if (value.custom_id || value.customId) ids.push(value.custom_id || value.customId);
+    for (const child of value.components || []) walk(child);
+  }
+  for (const part of message?.components || []) walk(part);
+  return ids;
+}
+
+function rankSnapshotId(userId, data, rank) {
+  const parts = [data.xp, data.chatXp, data.voiceXp, rank, Math.floor(Date.now() / 1000)].map(n => rankNumber(n).toString(36));
+  return `rank_panel:info:${userId}:${parts.join(':')}`;
+}
+
+async function rankPayload(i, user) {
+  const member = await i.guild.members.fetch(user.id).catch(() => i.guild.members.cache.get(user.id) || null);
+  // Viewing a rank also reconciles its earned role; XP itself is never changed here.
+  await levelRewards.sync(member);
+  const data = { ...db.user(i.guildId, user.id) };
+  data.xp = rankNumber(data.xp); data.chatXp = rankNumber(data.chatXp); data.voiceXp = rankNumber(data.voiceXp);
+  const rank = serverRankOf(db.guild(i.guildId), user.id);
+  const info = levelDetails(data.xp);
+  const rewardTier = levelRewards.tierFor(data.xp);
+  const rewardName = rewardTier ? levelRewards.nameFor(i.guild, rewardTier) : null;
+  const controls = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`rank_panel:menu:${i.user.id}:${user.id}`).setLabel('Menu').setEmoji('📖').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(rankSnapshotId(user.id, data, rank)).setLabel('More Info').setEmoji('ℹ️').setStyle(ButtonStyle.Secondary)
+  );
+  const container = new ContainerBuilder().setAccentColor(0x9980E3);
+  let files = [];
+  try {
+    const png = await rankCards.renderRankCard({ user, member, guildName: i.guild.name, rank, data, info, rewardName });
+    const name = `rank-${user.id}.png`;
+    files = [new AttachmentBuilder(png, { name })];
+    container.addMediaGalleryComponents(new MediaGalleryBuilder().addItems(new MediaGalleryItemBuilder()
+      .setURL(`attachment://${name}`)
+      .setDescription(`${member?.displayName || user.username}: Level ${info.level}, rank ${rank ? '#' + rank : '—'}, ${data.xp} XP; ${info.percent}% menuju Level ${info.level + 1}.${rewardName ? ` Tier ganjaran: ${rewardName}.` : ''}`.slice(0, 1024))));
+  } catch (error) {
+    console.error('Rank card:', error);
+    const name = member?.displayName || user.globalName || user.username;
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `### ${rankText(name)}\n**Level ${info.level} • Rank ${rank ? '#' + rank : '—'}**${rewardName ? `\nTier ganjaran: **${rankText(rewardName)}**` : ''}\n${data.xp.toLocaleString('en-US')} XP\n\n**Menuju Level ${info.level + 1} • ${info.percent}%**\n${xpBar(info.percent)}\n${info.current.toLocaleString('en-US')} / ${info.needed.toLocaleString('en-US')} XP`
+    ));
+  }
+  container.addActionRowComponents(controls);
+  return { flags: MessageFlags.IsComponentsV2, components: [container.toJSON()], files, allowedMentions: { parse: [] } };
+}
+
+function rankInfoModal(i, match) {
+  const values = match.slice(2).map(value => Number.parseInt(value, 36));
+  if (values.some(value => !Number.isSafeInteger(value) || value < 0)) return null;
+  const [xp, chatXp, voiceXp, rank, at] = values;
+  if (at > Math.floor(Date.now() / 1000) + 300) return null;
+  const info = levelDetails(xp), fmt = n => n.toLocaleString('en-US');
+  const rewardTier = levelRewards.tierFor(xp);
+  const rewardName = rewardTier ? levelRewards.nameFor(i.guild, rewardTier) : null;
+  const user = i.guild.members.cache.get(match[1]);
+  const name = user?.displayName || i.client.users?.cache.get(match[1])?.username || `User ${match[1]}`;
+  return new ModalBuilder().setCustomId(`rank_panel:close:${i.user.id}`).setTitle('Maklumat Rank')
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`### ${rankText(name)}\n${rankText(i.guild.name)} • Level **${info.level}** • Rank **${rank ? '#' + rank : '—'}**${rewardName ? `\nTier daripada XP: **${rankText(rewardName)}**` : ''}`),
+      new TextDisplayBuilder().setContent(`**Chat XP** · ${fmt(chatXp)}\n**Voice XP** · ${fmt(voiceXp)}\n**Jumlah XP** · ${fmt(xp)}`),
+      new TextDisplayBuilder().setContent(`**Menuju Level ${info.level + 1}** · ${info.percent}%\n${fmt(info.current)} / ${fmt(info.needed)} XP\n**Baki** · ${fmt(info.nextLevelXp - xp)} XP\n**Sasaran jumlah** · ${fmt(info.nextLevelXp)} XP`),
+      new TextDisplayBuilder().setContent(`-# Snapshot kad: <t:${at}:f>. Gunakan Menu → Muat semula kad untuk mengambil XP terkini.`)
+    );
+}
+
+async function component(i) {
+  if (!String(i.customId || '').startsWith('rank_panel:')) return false;
+  if (await levelRewards.component(i)) return true;
+  const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  const closed = /^rank_panel:close:(\d{17,20})$/.exec(i.customId);
+  if (i.isModalSubmit() && closed) {
+    if (closed[1] !== i.user.id) await reply('❌ Paparan ini bukan untuk kau.');
+    else await i.deferUpdate();
+    return true;
+  }
+  if (!i.guildId || i.message?.author?.id !== i.client.user.id) { await reply('❌ Kad rank ini tidak sah.'); return true; }
+  const ids = rankComponentIds(i.message);
+  const details = /^rank_panel:info:(\d{17,20}):([0-9a-z]{1,11}):([0-9a-z]{1,11}):([0-9a-z]{1,11}):([0-9a-z]{1,11}):([0-9a-z]{1,9})$/.exec(i.customId);
+  if (i.isButton() && details && ids.includes(i.customId)) {
+    const modal = rankInfoModal(i, details);
+    if (modal) await i.showModal(modal); else await reply('❌ Snapshot rank ini tidak sah.');
+    return true;
+  }
+  const menu = /^rank_panel:(menu|choose):(\d{17,20}):(\d{17,20})$/.exec(i.customId);
+  if (!menu || !ids.includes(`rank_panel:menu:${menu[2]}:${menu[3]}`)) { await reply('❌ Kad rank ini tidak sah.'); return true; }
+  if (menu[2] !== i.user.id) { await reply('❌ Menu ini milik orang yang membuka kad rank. Gunakan /rank untuk kad sendiri.'); return true; }
+  if (i.isButton() && menu[1] === 'menu') {
+    const options = [
+      { label: 'Leaderboard server', value: 'leaderboard', emoji: '🏆' },
+      { label: 'Rank saya', value: 'self', emoji: '👤' },
+      { label: 'Ganjaran Level', value: 'rewards', emoji: '🎖️' },
+      { label: 'Muat semula kad', value: 'refresh', emoji: '🔄' }
+    ];
+    if (levelRewards.isAdmin(i)) options.push({ label: 'Tetapan ganjaran', value: 'reward_admin', emoji: '⚙️' });
+    await i.showModal(new ModalBuilder().setCustomId(`rank_panel:choose:${menu[2]}:${menu[3]}`).setTitle('Menu Rank')
+      .addLabelComponents(new LabelBuilder().setLabel('Pilih tindakan').setStringSelectMenuComponent(
+        new StringSelectMenuBuilder().setCustomId('rank_action').setMinValues(1).setMaxValues(1).addOptions(options)
+      )));
+    return true;
+  }
+  if (!i.isModalSubmit() || menu[1] !== 'choose') { await reply('❌ Pilihan rank ini tidak sah.'); return true; }
+  let action;
+  try { action = i.fields.getStringSelectValues('rank_action')[0]; } catch { /* Invalid or expired form. */ }
+  if (action === 'rewards' || action === 'reward_admin') {
+    await levelRewards.open(i, menu[3], action === 'reward_admin'); return true;
+  }
+  if (action === 'leaderboard') { await showLeaderboard(i, true); return true; }
+  if (!['self', 'refresh'].includes(action)) { await reply('❌ Pilih tindakan rank yang sah.'); return true; }
+  if (action === 'refresh') await i.deferUpdate(); else await i.deferReply({ flags: MessageFlags.Ephemeral });
+  const id = action === 'self' ? i.user.id : menu[3];
+  const user = id === i.user.id ? i.user : i.client.users.cache.get(id) || await i.client.users.fetch(id).catch(() => null);
+  if (!user) { await i.followUp({ content: '❌ Pengguna itu tidak dapat dijumpai.', flags: MessageFlags.Ephemeral }); return true; }
+  await i.editReply({ ...(await rankPayload(i, user)), attachments: [] });
+  return true;
+}
+
+async function showLeaderboard(i, privateReply = false) {
+  const g = db.guild(i.guildId);
+  const entries = sortedLevelUsers(g);
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
+  let page = 0;
+
+  await i.deferReply(privateReply ? { flags: MessageFlags.Ephemeral } : {});
+
+  const renderPage = async currentPage => {
+    try {
+      const png = await rankCards.renderLeaderboardCard({
+        client: i.client,
+        guild: i.guild,
+        entries,
+        page: currentPage,
+        pageSize,
+        requesterId: i.user.id,
+        levelDetails
+      });
+      return {
+        embeds: [],
+        files: [new AttachmentBuilder(png, { name: `leaderboard-${currentPage + 1}.png` })],
+        components: totalPages > 1 ? [leaderboardButtons(currentPage, totalPages)] : []
+      };
+    } catch (error) {
+      console.error('Leaderboard card:', error);
+      return {
+        content: '⚠️ Kad grafik gagal dirender, jadi aku tunjuk versi embed sementara.',
+        embeds: [leaderboardEmbed(i, g, entries, currentPage, pageSize)],
+        components: totalPages > 1 ? [leaderboardButtons(currentPage, totalPages)] : []
+      };
+    }
+  };
+
+  await i.editReply(await renderPage(page));
+
+  if (totalPages <= 1) return;
+  const message = await i.fetchReply();
+  const collector = message.createMessageComponentCollector({ time: 120_000 });
+
+  collector.on('collect', async button => {
+    if (button.user.id !== i.user.id) {
+      return button.reply({ content: '❌ Hanya orang yang membuka leaderboard ini boleh menukar halaman.', ephemeral: true }).catch(() => {});
+    }
+
+    await button.deferUpdate().catch(() => {});
+    if (button.customId === 'level_lb_prev') page = Math.max(0, page - 1);
+    if (button.customId === 'level_lb_next') page = Math.min(totalPages - 1, page + 1);
+
+    const payload = await renderPage(page);
+    return button.editReply({ attachments: [], content: null, ...payload }).catch(() => {});
+  });
+
+  collector.on('end', () => {
+    message.edit({ components: [leaderboardButtons(page, totalPages, true)] }).catch(() => {});
+  });
+  return;
+}
+
 async function interaction(i) {
   const n = i.commandName;
   const g = db.guild(i.guildId);
@@ -287,90 +487,10 @@ async function interaction(i) {
     return i.reply({ content: '✅ Voice pencipta temp disimpan.', ephemeral: true });
   }
   if (n === 'rank') {
-    const u = i.options.getUser('user') || i.user;
-    const d = db.user(i.guildId, u.id);
-    const member = await i.guild.members.fetch(u.id).catch(() => i.guild.members.cache.get(u.id) || null);
-    const rank = serverRankOf(g, u.id);
-    const info = levelDetails(d.xp);
-
     await i.deferReply();
-    try {
-      const png = await rankCards.renderRankCard({
-        user: u,
-        member,
-        guildName: i.guild.name,
-        rank,
-        data: d,
-        info
-      });
-      const file = new AttachmentBuilder(png, { name: `rank-${u.id}.png` });
-      return i.editReply({ embeds: [], files: [file] });
-    } catch (error) {
-      console.error('Rank card:', error);
-      return i.editReply({
-        content: '⚠️ Kad grafik gagal dirender, jadi aku tunjuk versi embed sementara.',
-        embeds: [rankEmbed(i, u, member, d, rank)]
-      });
-    }
+    return i.editReply(await rankPayload(i, i.options.getUser('user') || i.user));
   }
-  if (n === 'leaderboard') {
-    const entries = sortedLevelUsers(g);
-    const pageSize = 10;
-    const totalPages = Math.max(1, Math.ceil(entries.length / pageSize));
-    let page = 0;
-
-    await i.deferReply();
-
-    const renderPage = async currentPage => {
-      try {
-        const png = await rankCards.renderLeaderboardCard({
-          client: i.client,
-          guild: i.guild,
-          entries,
-          page: currentPage,
-          pageSize,
-          requesterId: i.user.id,
-          levelDetails
-        });
-        return {
-          embeds: [],
-          files: [new AttachmentBuilder(png, { name: `leaderboard-${currentPage + 1}.png` })],
-          components: totalPages > 1 ? [leaderboardButtons(currentPage, totalPages)] : []
-        };
-      } catch (error) {
-        console.error('Leaderboard card:', error);
-        return {
-          content: '⚠️ Kad grafik gagal dirender, jadi aku tunjuk versi embed sementara.',
-          embeds: [leaderboardEmbed(i, g, entries, currentPage, pageSize)],
-          components: totalPages > 1 ? [leaderboardButtons(currentPage, totalPages)] : []
-        };
-      }
-    };
-
-    await i.editReply(await renderPage(page));
-
-    if (totalPages <= 1) return;
-    const message = await i.fetchReply();
-    const collector = message.createMessageComponentCollector({ time: 120_000 });
-
-    collector.on('collect', async button => {
-      if (button.user.id !== i.user.id) {
-        return button.reply({ content: '❌ Hanya orang yang membuka leaderboard ini boleh menukar halaman.', ephemeral: true }).catch(() => {});
-      }
-
-      await button.deferUpdate().catch(() => {});
-      if (button.customId === 'level_lb_prev') page = Math.max(0, page - 1);
-      if (button.customId === 'level_lb_next') page = Math.min(totalPages - 1, page + 1);
-
-      const payload = await renderPage(page);
-      return button.editReply({ attachments: [], content: null, ...payload }).catch(() => {});
-    });
-
-    collector.on('end', () => {
-      message.edit({ components: [leaderboardButtons(page, totalPages, true)] }).catch(() => {});
-    });
-    return;
-  }
+  if (n === 'leaderboard') return showLeaderboard(i);
   if (n === 'reminder') {
     const mins = i.options.getInteger('minutes', true);
     const text = i.options.getString('text', true);
@@ -604,4 +724,5 @@ async function poll(client) {
   }
 }
 
-module.exports = { onMessage, onVoice, interaction, poll, restore, checkpointVoice };
+module.exports = { onMessage, onVoice, interaction, poll, restore, checkpointVoice, component };
+

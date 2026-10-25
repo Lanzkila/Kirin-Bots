@@ -1,12 +1,19 @@
 const Parser = require('rss-parser');
+const { createHash } = require('node:crypto');
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ContainerBuilder,
+  SectionBuilder, TextDisplayBuilder, ThumbnailBuilder, SeparatorBuilder, ModalBuilder, escapeMarkdown
 } = require('discord.js');
 const db = require('./advanced-store');
 const errorLog = require('./error-log');
 
 const parser = new Parser();
-const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x24292F };
+const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x8B949E };
+const LABELS = { youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub' };
+const EVENTS = { youtube: 'Video baru', twitch: 'Live bermula', github: 'Release baru' };
+const infoCache = new Map();
+const INFO_TTL = 48 * 60 * 60_000;
+const INFO_LIMIT = 256;
 const CATCHUP_WINDOW_MS = 48 * 60 * 60_000;
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
@@ -16,7 +23,7 @@ function sources(guildId) {
 }
 
 function clean(value = '') {
-  return value.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return String(value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function parseLink(input) {
@@ -138,25 +145,133 @@ function unseenItems(source, items) {
     .reverse();
 }
 
+function crop(value, max) {
+  const text = String(value || '');
+  return text.length > max ? text.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/, '').replace(/\\$/, '') + '…' : text;
+}
+
+function safe(value, max = 500) {
+  return crop(escapeMarkdown(clean(value).replace(/@/g, '@\u200b')), max);
+}
+
+function webLink(value, type = null) {
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    const host = url.hostname.toLowerCase().replace(/^www\./, '');
+    if (type === 'youtube' && !['youtube.com', 'm.youtube.com', 'youtu.be'].includes(host)) return null;
+    if (type === 'twitch' && host !== 'twitch.tv' && !host.endsWith('.twitch.tv')) return null;
+    if (type === 'github' && host !== 'github.com') return null;
+    return url.href.replaceAll('(', '%28').replaceAll(')', '%29');
+  } catch { return null; }
+}
+
+function infoKey(type, link, date) {
+  const at = Math.floor((Number(date) || 0) / 1000);
+  return createHash('sha256').update(`${type}:${link}:${at}`).digest('hex').slice(0, 20);
+}
+
 function message(source, item, test = false) {
-  const labels = { youtube: 'YouTube Upload', twitch: 'Twitch LIVE', github: 'GitHub Release' };
-  const embed = new EmbedBuilder()
-    .setColor(COLORS[source.type])
-    .setAuthor({ name: `${labels[source.type]}${test ? ' • TEST' : ''}` })
-    .setTitle((item.title || 'Kemas kini baru').slice(0, 256))
-    .setURL(item.link)
-    .setDescription((item.description || `Kemas kini baru daripada **${item.author || source.source}**.`).slice(0, 1000))
-    .setFooter({ text: source.type === 'youtube' ? 'Boleh dimainkan melalui preview Discord di bawah' : 'Notifikasi sosial Kirin Bot' });
-  const date = Date.parse(item.date);
-  if (Number.isFinite(date)) embed.setTimestamp(date);
-  if (item.image) embed.setImage(item.image);
-  const label = source.type === 'youtube' ? 'Tonton Video' : source.type === 'twitch' ? 'Tonton LIVE' : 'Buka Release';
-  const content = [source.roleId ? `<@&${source.roleId}>` : null, source.type !== 'github' ? item.link : null].filter(Boolean).join('\n') || undefined;
-  return {
-    content,
-    embeds: [embed],
-    components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setURL(item.link))]
+  const type = source.type;
+  if (!LABELS[type]) throw new Error('Platform sosial tidak disokong.');
+  const link = webLink(item.link, type);
+  if (!link) throw new Error('Pautan notifikasi sosial tidak sah.');
+  const info = {
+    type, link, title: crop(clean(item.title) || 'Kemas kini baru', 250),
+    author: crop(clean(item.author || source.source), 180),
+    description: crop(clean(item.description), 1900), date: itemTime(item), recovered: false
   };
+  const key = infoKey(type, link, info.date);
+  infoCache.delete(key); infoCache.set(key, { info, at: Date.now() });
+  while (infoCache.size > INFO_LIMIT) infoCache.delete(infoCache.keys().next().value);
+  const container = new ContainerBuilder().setAccentColor(COLORS[type]);
+  const icons = { youtube: '▶️', twitch: '📺', github: '📦' };
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${icons[type]} ${LABELS[type]} • ${EVENTS[type]}${test ? ' • UJIAN' : ''}`));
+  const heading = new TextDisplayBuilder().setContent(`### [${safe(info.title, 300)}](${link})\n${safe(info.author, 200)}`);
+  const image = type !== 'github' && webLink(item.image);
+  if (image) container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(heading)
+    .setThumbnailAccessory(new ThumbnailBuilder().setURL(image).setDescription(crop(info.title, 100))));
+  else container.addTextDisplayComponents(heading);
+  if (info.description) container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    `**${type === 'twitch' ? 'Strim' : 'Ringkasan'}**\n${safe(info.description, type === 'twitch' ? 300 : 190)}`
+  ));
+  const published = info.date === null ? 'Tarikh tidak tersedia' : `<t:${Math.floor(info.date / 1000)}:f>`;
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${type === 'twitch' ? 'Mula strim' : 'Diterbitkan'}: ${published}${type === 'twitch' ? '\n-# Penonton ialah snapshot ketika notifikasi dihantar.' : ''}`));
+  container.addSeparatorComponents(new SeparatorBuilder());
+  const label = type === 'youtube' ? 'Tonton Video' : type === 'twitch' ? 'Tonton Live' : 'Buka Release';
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setURL(link),
+    new ButtonBuilder().setStyle(ButtonStyle.Secondary).setEmoji('ℹ️').setCustomId(`social_info:open:${type}:${key}`)
+  ));
+  const roleId = /^\d{17,20}$/.test(String(source.roleId || '')) ? source.roleId : null;
+  const components = roleId ? [new TextDisplayBuilder().setContent(`<@&${roleId}>`).toJSON()] : [];
+  components.push(container.toJSON());
+  return { flags: MessageFlags.IsComponentsV2, components, allowedMentions: { parse: [], roles: roleId ? [roleId] : [] } };
+}
+
+function readCard(message) {
+  const texts = [], buttons = [];
+  function walk(value) {
+    if (!value || typeof value !== 'object') return;
+    if (typeof value.toJSON === 'function') value = value.toJSON();
+    if (value.type === 10 && value.content) texts.push(value.content);
+    if (value.type === 2) buttons.push(value);
+    for (const child of value.components || []) walk(child);
+  }
+  for (const part of message?.components || []) walk(part);
+  return { texts, buttons };
+}
+
+function restoreInfo(type, link, texts) {
+  const unescape = value => String(value || '').replace(/\\([\\`*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
+  const heading = texts.find(text => text.startsWith('### [')) || '';
+  const title = /^### \[(.*)\]\(https?:\/\/[^\n]+\)\n([^\n]*)/.exec(heading);
+  const timestamp = /<t:(\d{1,12}):f>/.exec(texts.join('\n'));
+  const description = texts.find(text => /^(\*\*Ringkasan\*\*|\*\*Strim\*\*)\n/.test(text)) || '';
+  return {
+    type, link, title: unescape(title?.[1]) || 'Kemas kini sosial', author: unescape(title?.[2]),
+    description: unescape(description.replace(/^\*\*[^\n]+\*\*\n/, '')),
+    date: timestamp ? Number(timestamp[1]) * 1000 : null, recovered: true
+  };
+}
+
+function socialModal(info, userId) {
+  const authorLabel = info.type === 'github' ? 'Repository' : info.type === 'twitch' ? 'Streamer' : 'Channel';
+  const published = info.date === null ? 'Tidak tersedia' : `<t:${Math.floor(info.date / 1000)}:f>`;
+  const note = info.type === 'twitch' ? 'Jumlah penonton ialah snapshot. Buka Twitch untuk menyemak sama ada strim masih berlangsung.'
+    : info.type === 'github' ? 'Nota perubahan penuh tersedia pada halaman release asal.' : 'Buka YouTube untuk menonton video asal.';
+  return new ModalBuilder().setCustomId(`social_info:close:${userId}`).setTitle(`${LABELS[info.type]} • More Info`)
+    .addTextDisplayComponents(
+      new TextDisplayBuilder().setContent(`### ${safe(info.title, 350)}\n**${authorLabel}** · ${safe(info.author, 220) || 'Tidak tersedia'}\n**${info.type === 'twitch' ? 'Mula live' : 'Diterbitkan'}** · ${published}`),
+      new TextDisplayBuilder().setContent(`${info.description ? `**${info.type === 'twitch' ? 'Strim' : 'Ringkasan'}**\n${safe(info.description, 2000)}\n\n` : ''}${note}`),
+      new TextDisplayBuilder().setContent(`**Pautan asal**\n[${LABELS[info.type]}](${info.link})`)
+    );
+}
+
+async function component(i) {
+  if (!String(i.customId || '').startsWith('social_info:')) return false;
+  const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  const close = /^social_info:close:(\d{17,20})$/.exec(i.customId);
+  if (i.isModalSubmit() && close) {
+    if (close[1] !== i.user.id) await reply('❌ Paparan ini bukan untuk kau.'); else await i.deferUpdate();
+    return true;
+  }
+  const match = /^social_info:open:(youtube|twitch|github):([a-f0-9]{20})$/.exec(i.customId);
+  if (!i.isButton() || !match || !i.guildId || i.message?.author?.id !== i.client.user.id) {
+    await reply('❌ Kad sosial ini tidak sah.'); return true;
+  }
+  const { texts, buttons } = readCard(i.message);
+  const link = webLink(buttons.find(button => button.style === ButtonStyle.Link)?.url, match[1]);
+  const restored = restoreInfo(match[1], link, texts);
+  if (!buttons.some(button => button.custom_id === i.customId) || !link || infoKey(match[1], link, restored.date) !== match[2]) {
+    await reply('❌ Maklumat kad ini tidak dapat dibaca.'); return true;
+  }
+  const cached = infoCache.get(match[2]);
+  const info = match[1] !== 'twitch' && cached && Date.now() - cached.at <= INFO_TTL ? cached.info : restored;
+  if (!cached || Date.now() - cached.at > INFO_TTL) infoCache.delete(match[2]);
+  // Metadata is already on the card: no network call or public edit before opening the popup.
+  await i.showModal(socialModal(info, i.user.id));
+  return true;
 }
 
 async function interaction(i) {
@@ -279,4 +394,5 @@ async function poll(client) {
   }
 }
 
-module.exports = { interaction, poll, parseLink, message };
+module.exports = { interaction, poll, parseLink, message, component };
+

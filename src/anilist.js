@@ -8,6 +8,7 @@ const {
 } = require('discord.js');
 const db = require('./advanced-store');
 const errorLog = require('./error-log');
+const feed = require('./anilist-feed');
 
 const API = 'https://graphql.anilist.co';
 const BLUE = 0x4169E1;
@@ -22,6 +23,24 @@ const LIST_PAGE_SIZE = 10;
 const PAGE_BUTTON_TIMEOUT = 5 * 60_000;
 const CATCHUP_WINDOW_MS = 48 * 60 * 60_000;
 const CATCHUP_WINDOW_SECONDS = CATCHUP_WINDOW_MS / 1000;
+const INFO_CACHE_TTL = 30 * 60_000;
+const INFO_CACHE_MAX = 256;
+const infoCache = new Map();
+
+function rememberAnime(media) {
+  if (!media?.id || !Object.hasOwn(media, 'description')) return media;
+  infoCache.delete(media.id);
+  infoCache.set(media.id, { media, at: Date.now() });
+  while (infoCache.size > INFO_CACHE_MAX) infoCache.delete(infoCache.keys().next().value);
+  return media;
+}
+
+function cachedAnime(id) {
+  const cached = infoCache.get(id);
+  if (cached && Date.now() - cached.at < INFO_CACHE_TTL) return cached.media;
+  infoCache.delete(id);
+  return null;
+}
 
 function pageRow(prefix, page, totalPages) {
   return new ActionRowBuilder().addComponents(
@@ -88,14 +107,15 @@ function settings(guildId) {
   return s;
 }
 
-async function request(query, variables = {}) {
+async function request(query, variables = {}, options = {}) {
   const response = await fetch(API, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
       accept: 'application/json'
     },
-    body: JSON.stringify({ query, variables })
+    body: JSON.stringify({ query, variables }),
+    signal: options.signal
   });
 
   const body = await response.json().catch(() => ({}));
@@ -162,17 +182,15 @@ function mediaLink(media, label = shortTitle(media)) {
   return media?.siteUrl ? `[${label}](${media.siteUrl})` : label;
 }
 
-async function findAnime(id) {
+async function findAnime(id, options = {}) {
   const query = `
     query($id:Int!){
       Media(id:$id,type:ANIME){
-        id idMal type isAdult countryOfOrigin episodes format status siteUrl
-        title{romaji english}
-        coverImage{large color}
+        ${feed.INFO_FIELDS}
       }
     }
   `;
-  return (await request(query, { id })).Media;
+  return rememberAnime((await request(query, { id }, options)).Media);
 }
 
 async function seasonalAnime(season, year) {
@@ -297,9 +315,7 @@ async function recentSchedules() {
         airingSchedules(airingAt_greater:$from,airingAt_lesser:$to,sort:TIME){
           id airingAt episode
           media{
-            id idMal isAdult countryOfOrigin episodes siteUrl
-            title{romaji english}
-            coverImage{large color}
+            ${feed.INFO_FIELDS}
           }
         }
       }
@@ -321,40 +337,81 @@ async function recentSchedules() {
   ));
 }
 
-function airingCard(schedule, test = false) {
-  const media = schedule.media;
-  const embed = new EmbedBuilder()
-    .setColor(media.coverImage?.color || BLUE)
-    .setAuthor({ name: test ? 'AniList Airing Notification • TEST' : 'AniList Airing Notification' })
-    .setTitle(title(media).slice(0, 256))
-    .setURL(media.siteUrl)
-    .setDescription(`Episode **${schedule.episode}** sudah tersedia!`)
-    .addFields(
-      { name: 'Episod', value: String(schedule.episode), inline: true },
-      { name: 'Jumlah Episod', value: media.episodes ? String(media.episodes) : 'Belum diketahui', inline: true },
-      { name: 'Waktu Airing', value: `<t:${schedule.airingAt}:R>`, inline: true }
-    )
-    .setFooter({ text: 'Data provided by AniList' })
-    .setTimestamp(schedule.airingAt * 1000);
+function airingCard(schedule, test = false, context = {}) {
+  rememberAnime(schedule.media);
+  return feed.feedCard(schedule, test, context);
+}
 
-  if (media.coverImage?.large) embed.setImage(media.coverImage.large);
+async function component(i) {
+  const customId = String(i.customId || '');
+  if (!customId.startsWith(feed.PREFIX)) return false;
+  const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  const match = /^anilist_feed:(info|follow|unfollow|modal):(\d{1,10})(?::(\d{17,20}))?$/.exec(customId);
+  if (!match || !i.inGuild()) { await reply('❌ Butang AniList tidak sah.'); return true; }
+  const [, action, rawId, ownerId] = match;
+  const id = Number(rawId);
+  if (id < 1 || id > 2147483647 || (ownerId && ownerId !== i.user.id)) {
+    await reply('❌ Kawalan ini bukan untuk pengguna ini.'); return true;
+  }
+  if (action === 'modal') {
+    if (!ownerId || !i.isModalSubmit()) { await reply('❌ Popup AniList tidak sah.'); return true; }
+    // Acknowledge Submit without sending or editing any channel message.
+    await i.deferUpdate();
+    return true;
+  }
+  if (!i.isButton() || i.message?.author?.id !== i.client.user.id) {
+    await reply('❌ Butang ini bukan daripada feed Kirin.'); return true;
+  }
+  const privateSource = Boolean(ownerId && i.message.flags?.has(MessageFlags.Ephemeral));
+  if (ownerId && !privateSource) { await reply('❌ Kawalan reminder ini hanya untuk balasan peribadi.'); return true; }
 
-  const buttons = [
-    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('AniList').setURL(media.siteUrl)
-  ];
-  if (media.idMal) {
-    buttons.push(
-      new ButtonBuilder()
-        .setStyle(ButtonStyle.Link)
-        .setLabel('MyAnimeList')
-        .setURL(`https://myanimelist.net/anime/${media.idMal}`)
-    );
+  if (action === 'info') {
+    try {
+      // Fresh feed cards preload this data; the bounded fetch also supports old cards after a restart.
+      const media = cachedAnime(id) || await findAnime(id, { signal: AbortSignal.timeout(1800) });
+      if (!media || media.type !== 'ANIME' || media.isAdult || media.countryOfOrigin !== 'JP') {
+        await reply('❌ Maklumat anime ini tidak tersedia.'); return true;
+      }
+      await i.showModal(feed.infoModal(media, i.user.id));
+    } catch {
+      if (!i.replied && !i.deferred) await reply('❌ Maklumat AniList belum dapat dimuatkan. Cuba tekan ℹ️ semula sebentar lagi.');
+    }
+    return true;
   }
 
-  return {
-    embeds: [embed],
-    components: [new ActionRowBuilder().addComponents(buttons)]
-  };
+  if (action === 'unfollow') {
+    if (!privateSource) { await reply('❌ Gunakan butang dalam balasan reminder peribadi.'); return true; }
+    const s = settings(i.guildId);
+    const list = s.userSubscriptions[i.user.id] || [];
+    const old = list.find(item => item.id === id);
+    s.userSubscriptions[i.user.id] = list.filter(item => item.id !== id);
+    if (old) db.write();
+    const media = cachedAnime(id) || { id, title: { english: old?.title || `AniList #${id}` } };
+    await i.update(feed.reminderPayload(media, i.user.id, old?.channelId || i.channelId, false));
+    return true;
+  }
+
+  if (privateSource) await i.deferUpdate();
+  else await i.deferReply({ flags: MessageFlags.Ephemeral });
+  let media;
+  try { media = cachedAnime(id) || await findAnime(id, { signal: AbortSignal.timeout(8000) }); }
+  catch { await i.editReply({ content: '❌ AniList belum dapat dihubungi. Cuba lagi sebentar nanti.', components: [], allowedMentions: { parse: [] } }); return true; }
+  if (!media || media.type !== 'ANIME' || media.isAdult || media.countryOfOrigin !== 'JP') {
+    await i.editReply({ content: '❌ Reminder ini hanya menyokong anime Jepun bukan kandungan dewasa.', components: [] }); return true;
+  }
+  if (['FINISHED', 'CANCELLED'].includes(media.status)) {
+    await i.editReply({ content: 'ℹ️ Anime ini sudah tamat atau dibatalkan; reminder episod baharu tidak diperlukan.', components: [] }); return true;
+  }
+  const s = settings(i.guildId);
+  const list = s.userSubscriptions[i.user.id] ||= [];
+  let sub = list.find(item => item.id === id);
+  if (!sub) {
+    sub = { id, title: feed.name(media), channelId: i.channelId, addedAt: Date.now() };
+    list.push(sub);
+    db.write();
+  }
+  await i.editReply(feed.reminderPayload(media, i.user.id, sub.channelId, true));
+  return true;
 }
 
 function seasonalEmbed(items, season, year, page = 0, totalPages = 1) {
@@ -561,10 +618,7 @@ async function interaction(i) {
     const channel = i.guild.channels.cache.get(s.channelId);
     if (!channel?.isTextBased()) return reply('❌ Channel tersimpan tidak dijumpai. Tetapkan semula.');
     const media = s.subscriptions[0] ? await findAnime(s.subscriptions[0].id) : await findAnime(21);
-    await channel.send({
-      content: s.roleId ? `<@&${s.roleId}>` : undefined,
-      ...airingCard({ airingAt: Math.floor(Date.now() / 1000), episode: 1, media }, true)
-    });
+    await channel.send(airingCard({ airingAt: Math.floor(Date.now() / 1000), episode: 1, media }, true, { roleId: s.roleId }));
     return reply('✅ Kad ujian dihantar.');
   }
 
@@ -699,10 +753,7 @@ async function poll(client) {
           if (wanted.size && !wanted.has(schedule.media.id)) continue;
           if (s.sent[schedule.id]) continue;
 
-          await channel.send({
-            content: s.roleId ? `<@&${s.roleId}>` : undefined,
-            ...airingCard(schedule)
-          });
+          await channel.send(airingCard(schedule, false, { roleId: s.roleId }));
 
           s.sent[schedule.id] = Date.now();
           if (schedule.media.episodes && schedule.episode >= schedule.media.episodes) {
@@ -723,7 +774,7 @@ async function poll(client) {
           const userChannel = guild?.channels.cache.get(sub.channelId);
           if (!userChannel?.isTextBased()) continue;
 
-          await userChannel.send({ content: `<@${userId}>`, ...airingCard(schedule) });
+          await userChannel.send(airingCard(schedule, false, { userId }));
           s.userSent[sentKey] = Date.now();
           if (schedule.media.episodes && schedule.episode >= schedule.media.episodes) {
             s.userSubscriptions[userId] = list.filter(item => item.id !== schedule.media.id);
@@ -751,6 +802,7 @@ async function poll(client) {
 
 module.exports = {
   interaction,
+  component,
   poll,
   card: airingCard,
   currentSeason,

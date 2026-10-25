@@ -30,6 +30,7 @@ function roundedRect(ctx, x, y, width, height, radius) {
   ctx.arcTo(x + width, y, x + width, y + height, r);
   ctx.arcTo(x + width, y + height, x, y + height, r);
   ctx.arcTo(x, y + height, x, y, r);
+  ctx.arcTo(x, y, x + width, y, r);
   ctx.closePath();
 }
 
@@ -603,26 +604,92 @@ function drawEdgeRank(ctx, width, height, p) {
   drawVariantLabel(ctx, 'EDGE', 1044, 404, accent);
 }
 
-async function renderRankCard({ user, member, guildName, rank, data, info }) {
+function polishedText(value, fallback = '') {
+  return String(value || fallback).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180) || fallback;
+}
+
+function drawPolishedRank(ctx, width, height, p) {
+  const families = new Set((canvas().GlobalFonts?.families || []).map(item => item.family));
+  const fontFamily = ['Inter', 'Segoe UI', 'Arial', 'DejaVu Sans', 'Liberation Sans', 'Noto Sans', 'Nimbus Sans']
+    .find(name => families.has(name)) || 'sans-serif';
+  const purple = '#C7B6FF';
+  const muted = '#B1B3CB';
+  const ink = '#F0EFF9';
+  const fmt = n => Math.max(0, Number(n) || 0).toLocaleString('en-US');
+  ctx.save();
+  roundedRect(ctx, 0, 0, width, height, 30); ctx.clip();
+  ctx.fillStyle = '#1C2030'; ctx.fillRect(0, 0, width, height);
+  const cover = ctx.createLinearGradient(0, 0, width, 150);
+  cover.addColorStop(0, '#303251'); cover.addColorStop(0.6, '#393054'); cover.addColorStop(1, '#5B3F78');
+  ctx.fillStyle = cover; ctx.fillRect(0, 0, width, 150);
+  ctx.strokeStyle = 'rgba(196,167,242,.15)'; ctx.lineWidth = 1.5;
+  for (let x = -180; x < width + 200; x += 115) { ctx.beginPath(); ctx.moveTo(x, 150); ctx.lineTo(x + 220, 0); ctx.stroke(); }
+  ctx.beginPath(); ctx.ellipse(770, 15, 265, 125, -0.4, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(770, 15, 307, 153, -0.4, 0, Math.PI * 2); ctx.stroke();
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = purple; ctx.font = `700 25px "${fontFamily}"`;
+  ctx.fillText('KIRIN RANK', 40, 49);
+  ctx.fillStyle = '#DDD3F0'; ctx.font = `500 25px "${fontFamily}"`; ctx.textAlign = 'right';
+  ctx.fillText(truncate(ctx, p.guildName, 480), width - 40, 49);
+  ctx.textAlign = 'left';
+  if (p.rewardName) {
+    ctx.font = `600 23px "${fontFamily}"`;
+    const label = truncate(ctx, `Tier · ${p.rewardName}`, 580);
+    fillRound(ctx, 198, 107, Math.min(612, ctx.measureText(label).width + 30), 36, 12, '#28243D');
+    ctx.fillStyle = purple; ctx.fillText(label, 213, 133);
+  }
+
+  fillRound(ctx, 33, 103, 146, 146, 39, '#1C2030');
+  const rim = ctx.createLinearGradient(40, 110, 172, 242);
+  rim.addColorStop(0, '#CFBBFF'); rim.addColorStop(.5, '#9D73D8'); rim.addColorStop(1, '#514266');
+  fillRound(ctx, 40, 110, 132, 132, 33, rim);
+  const avatarBase = ctx.createLinearGradient(45, 115, 167, 237);
+  avatarBase.addColorStop(0, '#8D6AB8'); avatarBase.addColorStop(1, '#403B61');
+  fillRound(ctx, 45, 115, 122, 122, 29, avatarBase);
+  if (p.avatar) drawImageCover(ctx, p.avatar, 45, 115, 122, 122, 29);
+  else {
+    ctx.textAlign = 'center'; ctx.fillStyle = '#F6EFFF'; ctx.font = `700 46px "${fontFamily}"`;
+    const initials = Array.from(p.displayName.split(/\s+/).map(word => Array.from(word)[0]).join('')).slice(0, 2).join('').toUpperCase() || 'K!';
+    ctx.fillText(initials, 106, 194); ctx.textAlign = 'left';
+  }
+  ctx.fillStyle = ink; ctx.font = `700 44px "${fontFamily}"`; ctx.fillText(truncate(ctx, p.displayName, 620), 198, 193);
+  ctx.fillStyle = muted; ctx.font = `400 28px "${fontFamily}"`; ctx.fillText(truncate(ctx, `@${p.username}`, 620), 200, 231);
+
+  fillRound(ctx, 40, 269, 800, 126, 20, '#24293B');
+  ctx.fillStyle = muted; ctx.font = `500 27px "${fontFamily}"`; ctx.fillText('LEVEL', 69, 308); ctx.fillText('RANK SERVER', 480, 308);
+  ctx.strokeStyle = '#373B51'; ctx.beginPath(); ctx.moveTo(440, 290); ctx.lineTo(440, 373); ctx.stroke();
+  ctx.fillStyle = purple; ctx.font = `700 65px "${fontFamily}"`; ctx.fillText(String(p.info.level), 68, 371);
+  ctx.fillStyle = ink; ctx.fillText(p.rank ? `#${p.rank}` : '—', 478, 371);
+
+  ctx.fillStyle = ink; ctx.font = `600 31px "${fontFamily}"`; ctx.fillText(`Menuju Level ${p.info.level + 1}`, 40, 441);
+  fillRound(ctx, 752, 410, 88, 40, 8, '#39304F');
+  ctx.fillStyle = purple; ctx.font = `600 28px "${fontFamily}"`; ctx.textAlign = 'center'; ctx.fillText(`${p.info.percent}%`, 796, 439); ctx.textAlign = 'left';
+  fillRound(ctx, 40, 464, 800, 16, 8, '#3B3654');
+  ctx.save(); roundedRect(ctx, 40, 464, 800, 16, 8); ctx.clip();
+  const progress = ctx.createLinearGradient(40, 0, 840, 0); progress.addColorStop(0, '#9980E3'); progress.addColorStop(1, purple);
+  ctx.fillStyle = progress; ctx.fillRect(40, 464, 800 * clamp(p.info.current / p.info.needed, 0, 1), 16); ctx.restore();
+  ctx.fillStyle = muted; ctx.font = `400 29px "${fontFamily}"`;
+  ctx.fillText(`${fmt(p.info.current)} / ${fmt(p.info.needed)} XP`, 40, 522);
+  ctx.textAlign = 'right'; ctx.fillText(`${fmt(p.info.nextLevelXp - Number(p.data.xp || 0))} XP lagi`, 840, 522);
+  ctx.textAlign = 'left'; ctx.strokeStyle = '#373B51'; ctx.beginPath(); ctx.moveTo(40, 553); ctx.lineTo(840, 553); ctx.stroke();
+  ctx.fillStyle = muted; ctx.font = `400 28px "${fontFamily}"`; ctx.fillText('Jumlah terkumpul', 40, 604);
+  ctx.fillStyle = ink; ctx.font = `600 32px "${fontFamily}"`; ctx.textAlign = 'right'; ctx.fillText(`${fmt(p.data.xp)} XP`, 840, 604);
+  ctx.restore();
+}
+
+async function renderRankCard({ user, member, guildName, rank, data, info, rewardName = null }) {
   const { createCanvas } = canvas();
-  const width = 1100;
-  const height = 420;
+  const width = 880;
+  const height = 636;
   const cv = createCanvas(width, height);
   const ctx = cv.getContext('2d');
-  const accent = hexFromColor(member?.displayColor, '#FF615D');
-  const displayName = safeCanvasText(member?.displayName || user.globalName || user.username, user.username);
-  const username = safeCanvasText(user.username, 'user');
-  const safeGuildName = safeCanvasText(guildName || 'Discord Server', 'Discord Server');
-  const avatarUrl = user.displayAvatarURL({ extension: 'png', size: 512, forceStatic: true });
+  const displayName = polishedText(member?.displayName || user.globalName || user.username, user.username);
+  const username = polishedText(user.username, 'user');
+  const safeGuildName = polishedText(guildName, 'Discord Server');
+  const avatarOptions = { extension: 'png', size: 256, forceStatic: true };
+  const avatarUrl = member?.displayAvatarURL?.(avatarOptions) || user.displayAvatarURL(avatarOptions);
   const avatar = await loadRemoteImage(avatarUrl);
-  const variant = rankVariantFor(user.id);
-  const payload = { accent, avatar, displayName, username, guildName: safeGuildName, rank, data, info };
-
-  if (variant === 'AURORA') drawAuroraRank(ctx, width, height, payload);
-  else if (variant === 'SPLIT') drawSplitRank(ctx, width, height, payload);
-  else if (variant === 'GLASS') drawGlassRank(ctx, width, height, payload);
-  else if (variant === 'EDGE') drawEdgeRank(ctx, width, height, payload);
-  else drawClassicRank(ctx, width, height, payload);
+  drawPolishedRank(ctx, width, height, { avatar, displayName, username, guildName: safeGuildName, rank, data, info,
+    rewardName: rewardName ? polishedText(rewardName) : null });
 
   return cv.toBuffer('image/png');
 }
@@ -753,3 +820,4 @@ module.exports = {
   renderLeaderboardCard,
   rankVariantFor
 };
+

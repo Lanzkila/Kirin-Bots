@@ -13,6 +13,7 @@ const DEFAULT_SETTINGS = {
   voteSkip: false,
   filter: 'off',
   playerColor: '#5865F2',
+  playerColorMode: 'rgb',
   karaokeMode: false,
   equalizer: { bass: 0, mid: 0, treble: 0 }
 };
@@ -57,7 +58,13 @@ function cleanTrack(track) {
 function guild(guildId) {
   const root = read();
   const g = root.guilds[guildId] ||= {};
+  const previousSettings = g.settings || {};
   g.settings = { ...DEFAULT_SETTINGS, ...(g.settings || {}) };
+  // Warna HEX tersuai lama kekal; warna biru asal beralih kepada RGB.
+  if (!previousSettings.playerColorMode && previousSettings.playerColor
+      && String(previousSettings.playerColor).toUpperCase() !== DEFAULT_SETTINGS.playerColor) {
+    g.settings.playerColorMode = 'static';
+  }
   g.settings.equalizer = { bass: 0, mid: 0, treble: 0, ...(g.settings.equalizer || {}) };
   g.history ||= [];
   g.playlists ||= {};
@@ -66,6 +73,7 @@ function guild(guildId) {
   g.stats.tracks ||= {};
   g.stats.artists ||= {};
   if (!Object.prototype.hasOwnProperty.call(g, 'session')) g.session = null;
+  if (!Object.prototype.hasOwnProperty.call(g, 'lastSession')) g.lastSession = null;
   return g;
 }
 
@@ -208,7 +216,9 @@ function serverStats(guildId) {
 }
 
 function saveSession(guildId, session) {
-  guild(guildId).session = session ? JSON.parse(JSON.stringify(session)) : null;
+  const g = guild(guildId);
+  g.session = session ? JSON.parse(JSON.stringify(session)) : null;
+  if (g.session) g.lastSession = JSON.parse(JSON.stringify(g.session));
   write();
 }
 
@@ -218,8 +228,22 @@ function getSession(guildId) {
 }
 
 function clearSession(guildId) {
-  guild(guildId).session = null;
+  const g = guild(guildId);
+  // Simpan sesi format lama juga apabila Stop ditekan selepas memasang patch.
+  if (!g.lastSession && g.session) g.lastSession = JSON.parse(JSON.stringify(g.session));
+  g.session = null;
   write();
+}
+
+function saveLastSession(guildId, session) {
+  guild(guildId).lastSession = session ? JSON.parse(JSON.stringify(session)) : null;
+  write();
+}
+
+function getLastSession(guildId) {
+  const g = guild(guildId);
+  const saved = g.lastSession || g.session;
+  return saved ? JSON.parse(JSON.stringify(saved)) : null;
 }
 
 function sessions() {
@@ -252,5 +276,7 @@ module.exports = {
   saveSession,
   getSession,
   clearSession,
+  saveLastSession,
+  getLastSession,
   sessions
 };
