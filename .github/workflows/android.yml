@@ -34,12 +34,12 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK platform
-        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "9.9.1"
+          gradle-version: "8.14.7"
 
       - name: Run Android unit tests
         working-directory: android

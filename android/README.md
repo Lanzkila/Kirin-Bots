@@ -12,6 +12,7 @@ Standalone Android application workspace for Kirin Bots.
 
 - Minimum Android version: Android 10 (API 29).
 - Android 11 and newer are included.
+- Compile SDK: Android API 36.
 - Native UI: Kotlin + Jetpack Compose.
 - Goal: no separate Termux installation; the required runtime and command-line tools must be packaged by the APK.
 
@@ -23,7 +24,7 @@ Read [COMPATIBILITY.md](COMPATIBILITY.md) for dependency findings and the ordere
 
 ## Build and test
 
-From this directory, with JDK 17, Android SDK API 37 and Gradle 9.9.1 installed:
+From this directory, with JDK 17, Android SDK API 36 and Gradle 8.14.7 installed:
 
 ```bash
 gradle testDebugUnitTest
