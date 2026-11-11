@@ -1,19 +1,33 @@
 # Kirin Bots for Android
 
-This directory is reserved for the standalone Android application.
+Standalone Android application workspace for Kirin Bots.
 
 ## Project boundaries
 
-- Keep all Android app code, Gradle files, resources, and Android-specific build configuration inside this directory.
-- Do not edit or move the original Windows bot source from `../windows/` as part of Android work.
-- Reuse or package the Node.js bot runtime from the Windows project only through an explicit Android integration layer; do not change the Windows implementation just to make it run on Android.
+- Keep Android app code, Gradle files, resources, runtime adapters and Android-only dependency copies inside this directory.
+- Keep the original Windows bot under `../windows/`. Android work must not rewrite or move the Windows source.
+- Plan A is to embed Node.js in the APK. Python is only a fallback if a tested Node.js Android runtime cannot support the required bot features.
 
-## Platform target
+## Platform
 
 - Minimum Android version: Android 10 (API 29).
-- Android 11 and newer are included in the target range.
-- Goal: bundle the required Node.js runtime with the APK so a separate Termux installation is not required.
+- Android 11 and newer are included.
+- Native UI: Kotlin + Jetpack Compose.
+- Goal: no separate Termux installation; the required runtime and command-line tools must be packaged by the APK.
 
 ## Current status
 
-This is an initial workspace scaffold, not a working APK yet. The Android project structure, embedded Node.js runtime, native-module compatibility, foreground service, and build/test workflow still need to be implemented and validated.
+The Android Studio/Gradle app scaffold and initial Compose status screen are in place. The Node.js runtime is **not bundled**, so this is not yet a working bot APK.
+
+Read [COMPATIBILITY.md](COMPATIBILITY.md) for dependency findings and the ordered runtime test plan.
+
+## Build and test
+
+From this directory, with JDK 17, Android SDK API 37 and Gradle 9.9.1 installed:
+
+```bash
+gradle testDebugUnitTest
+gradle assembleDebug
+```
+
+The GitHub Actions workflow runs both tasks when Android files change. The resulting debug APK is only a scaffold until the Node.js engine and bot integrations are implemented.
