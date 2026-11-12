@@ -1,7 +1,9 @@
-name: Android scaffold
+name: Android build and release
 
 on:
   push:
+    branches:
+      - main
     paths:
       - "android/**"
       - ".github/workflows/android.yml"
@@ -12,7 +14,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test-and-build:
@@ -20,6 +22,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 17
         uses: actions/setup-java@v5
@@ -49,10 +53,28 @@ jobs:
         working-directory: android
         run: gradle assembleDebug
 
-      - name: Upload scaffold APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: kirin-bots-android-scaffold
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 1
+      - name: Publish APK to GitHub Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: android-scaffold
+          APK_PATH: android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          test -s "$APK_PATH"
+
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            git tag -f "$RELEASE_TAG" "$GITHUB_SHA"
+            git push --force origin "refs/tags/$RELEASE_TAG"
+            gh release upload "$RELEASE_TAG" "$APK_PATH" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Kirin Bots Android Scaffold" \
+              --notes "Automated Android scaffold build. Tests and APK assembly must pass before this asset is updated."
+          else
+            gh release create "$RELEASE_TAG" "$APK_PATH" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Kirin Bots Android Scaffold" \
+              --notes "Automated Android scaffold build. Tests and APK assembly must pass before this asset is published." \
+              --prerelease \
+              --target "$GITHUB_SHA"
+          fi
