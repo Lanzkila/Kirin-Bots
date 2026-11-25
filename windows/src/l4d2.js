@@ -483,11 +483,11 @@ async function handleCommand(interaction, client) {
     return;
   }
   if (group === 'map' && sub === 'record') {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const result = await recordMap(client, interaction.guildId, interaction.options.getString('name', true), 'manual');
-    await interaction.reply({
-      content: result.duplicate ? 'ℹ️ Map itu sudah direkodkan baru-baru ini.' : '✅ Map direkodkan: ' + result.entry.map,
-      flags: MessageFlags.Ephemeral
-    });
+    await interaction.editReply(result.duplicate
+      ? 'ℹ️ Map itu sudah direkodkan baru-baru ini.'
+      : '✅ Map direkodkan: ' + result.entry.map);
     return;
   }
   if (group === 'workshop' && sub === 'list') {
@@ -495,6 +495,7 @@ async function handleCommand(interaction, client) {
     return;
   }
   if (group === 'workshop' && sub === 'add') {
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const id = parseWorkshopId(interaction.options.getString('item', true));
     const details = await workshopDetails([id]);
     const raw = details.find(item => String(item.publishedfileid) === id);
@@ -506,10 +507,9 @@ async function handleCommand(interaction, client) {
     rememberWorkshop(state, item);
     state.workshop.seen[id] = item.updated || item.created || 0;
     save();
-    await interaction.reply({
+    await interaction.editReply({
       content: '✅ Item ditambah ke watchlist. Bot akan memantau timestamp kemas kini.',
-      embeds: [workshopEmbed(item, 'tracked')],
-      flags: MessageFlags.Ephemeral
+      embeds: [workshopEmbed(item, 'tracked')]
     });
     await refreshPanel(client, interaction.guildId);
     return;
