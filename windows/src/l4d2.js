@@ -323,10 +323,24 @@ async function profileWorkshop(steamId64) {
   const url = new URL('https://api.steampowered.com/IPublishedFileService/GetUserFiles/v1/');
   url.searchParams.set('key', process.env.STEAM_API_KEY);
   url.searchParams.set('input_json', JSON.stringify({
-    steamid: steamId64, appid: APP_ID, creator_appid: APP_ID, page: 1, numperpage: 100,
-    return_previews: true, return_tags: true, return_children: false,
-    return_vote_data: false, return_for_sale_data: false, return_playtime_stats: 0,
-    strip_description_bbcode: true, return_apps: false
+    steamid: steamId64,
+    appid: APP_ID,
+    creator_appid: APP_ID,
+    page: 1,
+    numperpage: 100,
+    required_kv_tags: {},
+    match_cloud_filename: '',
+    admin_query: false,
+    return_tags: true,
+    return_kv_tags: false,
+    return_previews: true,
+    return_children: false,
+    return_vote_data: false,
+    return_for_sale_data: false,
+    return_playtime_stats: 0,
+    strip_description_bbcode: true,
+    startindex_override: 0,
+    return_apps: false
   }));
   const payload = await steamJson(url);
   return payload.response?.publishedfiledetails || payload.response?.files || [];
