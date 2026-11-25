@@ -20,6 +20,7 @@ const animeTools = require('./anime-tools');
 const community = require('./community');
 const healthWatch = require('./health-watch');
 const notificationCenter = require('./notification-center');
+const l4d2 = require('./l4d2');
 
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
 
@@ -59,6 +60,7 @@ client.once(Events.ClientReady, ready => {
   console.log(`Bot aktif sebagai ${ready.user.tag}`);
   errorLog.setClient(client);
   ready.user.setActivity('/help', { type: ActivityType.Playing });
+  l4d2.start(client);
   const notifyClient = source => notificationCenter.wrapClient(client, source);
   advanced.restore(client).catch(console.error);
   notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
@@ -477,6 +479,16 @@ client.on(Events.InteractionCreate, async interaction => {
     });
     return;
   }
+  if (interaction.isButton() && interaction.inGuild() && interaction.customId.startsWith('l4d2:')) {
+    await l4d2.component(interaction, client).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'L4D2 dashboard component', error).catch(() => {});
+      const payload = { content: '❌ L4D2 dashboard action failed. Cuba semula.', flags: MessageFlags.Ephemeral };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
   if (interaction.isButton() && interaction.inGuild()) {
     const handled = await community.button(interaction).catch(error => {
       console.error(error);
@@ -723,6 +735,10 @@ client.on(Events.InteractionCreate, async interaction => {
     if (name === 'animecompare') {
       await interaction.deferReply();
       await interaction.editReply(await animeCompare.compare(interaction.options.getString('name', true)));
+      return;
+    }
+    if (name === 'l4d2') {
+      await l4d2.interaction(interaction, client);
       return;
     }
     if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing','notify'].includes(name)) {

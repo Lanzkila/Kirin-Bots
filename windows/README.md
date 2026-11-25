@@ -93,3 +93,8 @@ YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama chann
 Letakkan role bot **di atas** role ahli/moderator yang mahu diurus. Auto-role juga mesti berada di bawah role bot. Kalau tidak, Discord akan menolak tindakan tersebut.
 
 Untuk hosting 24/7, folder ini boleh dijalankan pada VPS atau platform Node.js. Jangan upload fail `.env` ke GitHub.
+
+
+## L4D2 Dashboard
+
+The Windows bot includes a local Left 4 Dead 2 map activity dashboard and Steam Workshop feed. It can monitor map-loading output from the local console.log, record maps manually, and track Workshop items. See [L4D2.md](L4D2.md) for setup. Local map detection requires the Node.js bot to run on the same PC as the game. SourceMod integration is deferred to a later phase.
