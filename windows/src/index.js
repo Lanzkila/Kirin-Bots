@@ -731,7 +731,7 @@ client.on(Events.InteractionCreate, async interaction => {
       await l4d2.interaction(interaction, client);
       return;
     }
-    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing','notify'].includes(name)) {
+    if (name === 'adult') {\n      await adultPublisher.interaction(interaction);\n      return;\n    }\n    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing','notify'].includes(name)) {
       await advanced.interaction(interaction);
       return;
     }
