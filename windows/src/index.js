@@ -22,6 +22,7 @@ const healthWatch = require('./health-watch');
 const notificationCenter = require('./notification-center');
 const l4d2 = require('./l4d2');
 const adultPublisher = require('./adult-publisher');
+const autoLinkPublisher = require('./auto-link-publisher');
 
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
 
@@ -89,6 +90,12 @@ client.on(Events.MessageCreate, async message => {
   } catch (error) {
     console.error('AutoMod:', error);
     errorLog.report(message.guildId, 'AutoMod', error).catch(() => {});
+  }
+  try {
+    if (await autoLinkPublisher.onMessage(message)) return;
+  } catch (error) {
+    console.error('Auto link publisher:', error);
+    errorLog.report(message.guildId, 'Auto link publisher', error, message.content.slice(0, 500)).catch(() => {});
   }
   if (await prefixManager.message(message)) return;
   const prefix = prefixManager.get(message.guildId);
