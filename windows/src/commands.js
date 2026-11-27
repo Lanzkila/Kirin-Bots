@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
-const extraCommands = [...require('./feature-commands'), ...require('./l4d2-commands')];
+const extraCommands = [...require('./feature-commands'), ...require('./l4d2-commands'), ...require('./adult-commands')];
 
 const reason = option => option.setName('reason').setDescription('Sebab tindakan').setRequired(false);
 const target = option => option.setName('user').setDescription('Pengguna sasaran').setRequired(true);
