@@ -1,29 +1,34 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 
+const channelOption = option => option
+  .setName('channel')
+  .setDescription('Channel tujuan; kosong = channel command ini')
+  .addChannelTypes(ChannelType.GuildText);
+
+const imageOption = option => option
+  .setName('image')
+  .setDescription('Gambar preview / cover (pilihan)')
+  .setRequired(false);
+
 module.exports = [
   new SlashCommandBuilder()
     .setName('l4d2')
-    .setDescription('L4D2 map activity dan Steam Workshop dashboard')
+    .setDescription('Manual publisher untuk map dan addon Left 4 Dead 2')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommandGroup(group => group.setName('dashboard').setDescription('Dashboard dan status')
-      .addSubcommand(sub => sub.setName('panel').setDescription('Hantar atau kemas kini dashboard L4D2'))
-      .addSubcommand(sub => sub.setName('status').setDescription('Semak status integrasi L4D2')))
-    .addSubcommandGroup(group => group.setName('setup').setDescription('Konfigurasi L4D2')
-      .addSubcommand(sub => sub.setName('channel').setDescription('Tetapkan channel aktiviti L4D2')
-        .addChannelOption(option => option.setName('channel').setDescription('Channel Discord tujuan').addChannelTypes(ChannelType.GuildText).setRequired(true)))
-      .addSubcommand(sub => sub.setName('logpath').setDescription('Tetapkan laluan local console.log')
-        .addStringOption(option => option.setName('path').setDescription('Laluan penuh console.log').setMaxLength(500).setRequired(true)))
-      .addSubcommand(sub => sub.setName('steamid').setDescription('Tetapkan SteamID64 pemilik Workshop')
-        .addStringOption(option => option.setName('id').setDescription('17 digit SteamID64').setMinLength(17).setMaxLength(17).setRequired(true))))
-    .addSubcommandGroup(group => group.setName('map').setDescription('Rekod dan sejarah map')
-      .addSubcommand(sub => sub.setName('record').setDescription('Rekod map secara manual')
-        .addStringOption(option => option.setName('name').setDescription('Nama map, contoh c1m1_hotel').setMaxLength(80).setRequired(true)))
-      .addSubcommand(sub => sub.setName('history').setDescription('Lihat map yang pernah direkodkan')))
-    .addSubcommandGroup(group => group.setName('workshop').setDescription('Steam Workshop L4D2')
-      .addSubcommand(sub => sub.setName('add').setDescription('Pantau satu item Workshop')
-        .addStringOption(option => option.setName('item').setDescription('URL Workshop atau Published File ID').setMaxLength(300).setRequired(true)))
-      .addSubcommand(sub => sub.setName('remove').setDescription('Buang item daripada watchlist manual')
-        .addStringOption(option => option.setName('id').setDescription('Published File ID').setMaxLength(25).setRequired(true)))
-      .addSubcommand(sub => sub.setName('list').setDescription('Lihat item Workshop yang dipantau'))
-      .addSubcommand(sub => sub.setName('check').setDescription('Semak Workshop sekarang')))
+    .addSubcommand(sub => sub.setName('map').setDescription('Post map L4D2 dengan kad Kirin')
+      .addStringOption(option => option.setName('name').setDescription('Nama map yang dipaparkan').setMaxLength(100).setRequired(true))
+      .addStringOption(option => option.setName('description').setDescription('Penerangan map').setMaxLength(1800).setRequired(true))
+      .addStringOption(option => option.setName('campaign').setDescription('Nama campaign (pilihan)').setMaxLength(100))
+      .addStringOption(option => option.setName('map_code').setDescription('Map ID, contoh c1m1_hotel (pilihan)').setMaxLength(100))
+      .addStringOption(option => option.setName('link').setDescription('Link Workshop / sumber map (pilihan)').setMaxLength(500))
+      .addAttachmentOption(imageOption)
+      .addChannelOption(channelOption))
+    .addSubcommand(sub => sub.setName('addon').setDescription('Post addon L4D2 dengan kad Kirin')
+      .addStringOption(option => option.setName('name').setDescription('Nama addon').setMaxLength(100).setRequired(true))
+      .addStringOption(option => option.setName('description').setDescription('Penerangan addon').setMaxLength(1800).setRequired(true))
+      .addStringOption(option => option.setName('link').setDescription('Link Workshop / download').setMaxLength(500).setRequired(true))
+      .addStringOption(option => option.setName('category').setDescription('Jenis addon, contoh Character, Weapon, Map').setMaxLength(100))
+      .addStringOption(option => option.setName('author').setDescription('Nama creator (pilihan)').setMaxLength(100))
+      .addAttachmentOption(imageOption)
+      .addChannelOption(channelOption))
 ];

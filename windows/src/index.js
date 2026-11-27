@@ -60,7 +60,6 @@ client.once(Events.ClientReady, ready => {
   console.log(`Bot aktif sebagai ${ready.user.tag}`);
   errorLog.setClient(client);
   ready.user.setActivity('/help', { type: ActivityType.Playing });
-  l4d2.start(client);
   const notifyClient = source => notificationCenter.wrapClient(client, source);
   advanced.restore(client).catch(console.error);
   notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
@@ -476,16 +475,6 @@ client.on(Events.InteractionCreate, async interaction => {
     await music.button(interaction).catch(error => {
       console.error(error);
       errorLog.report(interaction.guildId, 'Music button', error).catch(() => {});
-    });
-    return;
-  }
-  if (interaction.isButton() && interaction.inGuild() && interaction.customId.startsWith('l4d2:')) {
-    await l4d2.component(interaction, client).catch(async error => {
-      console.error(error);
-      errorLog.report(interaction.guildId, 'L4D2 dashboard component', error).catch(() => {});
-      const payload = { content: '❌ L4D2 dashboard action failed. Cuba semula.', flags: MessageFlags.Ephemeral };
-      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
-      else await interaction.followUp(payload).catch(() => {});
     });
     return;
   }
