@@ -3,7 +3,7 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionsB
 const ADULT_HOSTS = {
   cosplay: ['cosplaytele.com', 'www.cosplaytele.com'],
   manga: ['hentainexus.com', 'www.hentainexus.com', 'hentaifox.com', 'www.hentaifox.com'],
-  video: ['hentaimama.io', 'www.hentaimama.io', 'hentaimama.com', 'www.hentaimama.com']
+  anime: ['hentaimama.io', 'www.hentaimama.io', 'hentaimama.com', 'www.hentaimama.com', 'oppai.stream', 'www.oppai.stream']
 };
 const L4D2_HOSTS = ['steamcommunity.com', 'www.steamcommunity.com', 'gamemaps.com', 'www.gamemaps.com'];
 
@@ -16,7 +16,6 @@ function classifyAdult(url) {
   const host = url.hostname.toLowerCase();
   for (const [kind, hosts] of Object.entries(ADULT_HOSTS)) if (hostMatches(host, hosts)) return kind;
   if (/hentainexus/i.test(host) || /hentaifox/i.test(host)) return 'manga';
-  if (/hentaimama/i.test(host)) return 'video';
   return null;
 }
 function classifyL4D2(url) {
@@ -91,8 +90,8 @@ function linkButton(url, label) {
   return [new ActionRowBuilder().addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(label).setURL(url))];
 }
 function adultEmbed(kind, info, url) {
-  const names = { cosplay: 'COSPLAY', manga: 'MANGA', video: 'VIDEO' };
-  const colors = { cosplay: 0xD66BA0, manga: 0x9B7AE6, video: 0x4D8DCC };
+  const names = { cosplay: 'COSPLAY', manga: 'MANGA', anime: 'HENTAI ANIME' };
+  const colors = { cosplay: 0xD66BA0, manga: 0x9B7AE6, anime: 0xB84B9B };
   const embed = new EmbedBuilder().setColor(colors[kind])
     .setAuthor({ name: 'KIRIN • ADULT COLLECTION • 18+' })
     .setTitle(info.title || url.hostname + url.pathname)
@@ -131,7 +130,7 @@ async function onMessage(message) {
       const info = await pageInfo(url);
       await message.channel.send({
         embeds: [adultEmbed(adultKind, info, url)],
-        components: linkButton(url.href, 'Open ' + adultKind[0].toUpperCase() + adultKind.slice(1)),
+        components: linkButton(url.href, 'Open ' + ({ cosplay: 'Cosplay', manga: 'Manga', anime: 'Hentai Anime' })[adultKind]),
         allowedMentions: { parse: [] }
       });
       return true;
