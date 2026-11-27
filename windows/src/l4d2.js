@@ -121,7 +121,7 @@ async function publish(interaction, embed, buttonRows, kind) {
     allowedMentions: { parse: [] }
   });
   await interaction.editReply({
-    content: '✅ ' + kind + ' berjaya dipost dalam ' + channel + '.\\n[ Buka post ](' + message.url + ')'
+    content: '✅ ' + kind + ' berjaya dipost dalam ' + channel + '.\n[ Buka post ](' + message.url + ')'
   });
   return message;
 }
