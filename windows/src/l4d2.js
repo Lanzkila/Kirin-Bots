@@ -96,8 +96,8 @@ async function resolveTargetChannel(interaction) {
 }
 
 async function publish(interaction, embed, buttonRows, kind) {
-  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const channel = await resolveTargetChannel(interaction);
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const message = await channel.send({
     embeds: [embed],
     components: buttonRows,
