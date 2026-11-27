@@ -20,6 +20,8 @@ module.exports = [
       .addStringOption(option => option.setName('description').setDescription('Penerangan map').setMaxLength(1800).setRequired(true))
       .addStringOption(option => option.setName('campaign').setDescription('Nama campaign (pilihan)').setMaxLength(100))
       .addStringOption(option => option.setName('map_code').setDescription('Map ID, contoh c1m1_hotel (pilihan)').setMaxLength(100))
+      .addIntegerOption(option => option.setName('map_count').setDescription('Bilangan map dalam campaign / pack (pilihan)').setMinValue(1).setMaxValue(100))
+      .addStringOption(option => option.setName('creator').setDescription('Nama pembuat map (pilihan)').setMaxLength(100))
       .addStringOption(option => option.setName('link').setDescription('Link Workshop / sumber map (pilihan)').setMaxLength(500))
       .addAttachmentOption(imageOption)
       .addChannelOption(channelOption))
@@ -29,6 +31,8 @@ module.exports = [
       .addStringOption(option => option.setName('link').setDescription('Link Workshop / download').setMaxLength(500).setRequired(true))
       .addStringOption(option => option.setName('category').setDescription('Jenis addon, contoh Character, Weapon, Map').setMaxLength(100))
       .addStringOption(option => option.setName('author').setDescription('Nama creator (pilihan)').setMaxLength(100))
+      .addStringOption(option => option.setName('version').setDescription('Versi addon (pilihan)').setMaxLength(50))
+      .addStringOption(option => option.setName('updated').setDescription('Tarikh kemas kini (pilihan)').setMaxLength(50))
       .addAttachmentOption(imageOption)
       .addChannelOption(channelOption))
 ];
