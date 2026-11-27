@@ -44,6 +44,13 @@ function postButton(url, label) {
   )];
 }
 
+function metadataBlock(items) {
+  const lines = items
+    .filter(([, value]) => value !== null && value !== undefined && value !== '')
+    .map(([label, value]) => '**' + label + '**\n' + value);
+  return lines.join('\n\n');
+}
+
 function mapCard(data) {
   const embed = new EmbedBuilder()
     .setColor(COLORS.map)
@@ -53,8 +60,13 @@ function mapCard(data) {
     .setFooter({ text: 'Kirin Bots • Community Map Post' })
     .setTimestamp();
 
-  if (data.campaign) embed.addFields({ name: 'Campaign', value: data.campaign, inline: true });
-  if (data.mapCode) embed.addFields({ name: 'Map ID', value: data.mapCode, inline: true });
+  const details = metadataBlock([
+    ['Campaign', data.campaign],
+    ['Map ID', data.mapCode],
+    ['Map Count', data.mapCount ? data.mapCount + (data.mapCount === 1 ? ' map' : ' maps') : null],
+    ['Creator', data.creator]
+  ]);
+  if (details) embed.addFields({ name: 'MAP INFORMATION', value: details, inline: false });
   if (data.link) embed.setURL(data.link);
   if (data.image) embed.setImage(data.image);
   return embed;
@@ -70,8 +82,13 @@ function addonCard(data) {
     .setFooter({ text: 'Kirin Bots • Community Add-on Post' })
     .setTimestamp();
 
-  if (data.category) embed.addFields({ name: 'Category', value: data.category, inline: true });
-  if (data.author) embed.addFields({ name: 'Creator', value: data.author, inline: true });
+  const details = metadataBlock([
+    ['Category', data.category],
+    ['Creator', data.author],
+    ['Version', data.version],
+    ['Last Updated', data.updated]
+  ]);
+  if (details) embed.addFields({ name: 'ADD-ON INFORMATION', value: details, inline: false });
   if (data.image) embed.setImage(data.image);
   return embed;
 }
@@ -104,7 +121,7 @@ async function publish(interaction, embed, buttonRows, kind) {
     allowedMentions: { parse: [] }
   });
   await interaction.editReply({
-    content: '✅ ' + kind + ' berjaya dipost dalam ' + channel + '.\n[ Buka post ](' + message.url + ')'
+    content: '✅ ' + kind + ' berjaya dipost dalam ' + channel + '.\\n[ Buka post ](' + message.url + ')'
   });
   return message;
 }
@@ -115,6 +132,8 @@ async function postMap(interaction) {
     description: clean(interaction.options.getString('description', true), 1800),
     campaign: clean(interaction.options.getString('campaign'), 100),
     mapCode: clean(interaction.options.getString('map_code'), 100),
+    mapCount: interaction.options.getInteger('map_count'),
+    creator: clean(interaction.options.getString('creator'), 100),
     link: readUrl(interaction.options.getString('link'), 'Map link'),
     image: readImage(interaction)
   };
@@ -128,6 +147,8 @@ async function postAddon(interaction) {
     link: readUrl(interaction.options.getString('link', true), 'Addon link', true),
     category: clean(interaction.options.getString('category'), 100),
     author: clean(interaction.options.getString('author'), 100),
+    version: clean(interaction.options.getString('version'), 50),
+    updated: clean(interaction.options.getString('updated'), 50),
     image: readImage(interaction)
   };
   await publish(interaction, addonCard(data), postButton(data.link, 'Open Addon / Workshop'), 'Addon');
