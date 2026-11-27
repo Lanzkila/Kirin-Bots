@@ -21,6 +21,7 @@ const community = require('./community');
 const healthWatch = require('./health-watch');
 const notificationCenter = require('./notification-center');
 const l4d2 = require('./l4d2');
+const adultPublisher = require('./adult-publisher');
 
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
 
