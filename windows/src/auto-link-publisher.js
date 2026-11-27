@@ -105,7 +105,7 @@ function adultEmbed(kind, info, url) {
 }
 function l4d2Embed(kind, info, url) {
   const title = info.title || (kind === 'steam' ? 'Steam Workshop Item' : 'GameMaps Download');
-  const text = (title + ' ' + url.pathname).toLowerCase();
+  const text = (title + ' ' + (info.description || '') + ' ' + url.pathname).toLowerCase();
   const isMap = /campaign|map|mission|survival|map pack|level/i.test(text);
   const category = isMap ? 'MAP / CAMPAIGN' : 'ADD-ON';
   const embed = new EmbedBuilder().setColor(isMap ? 0xE67E22 : 0x5865F2)
@@ -122,7 +122,7 @@ async function onMessage(message) {
   const urls = extractUrls(message.content);
   if (!urls.length) return false;
   const channelName = String(message.channel.name || '').toLowerCase();
-  const isL4D2Channel = /(^|[-_ ])(l4d2|left[-_ ]?4[-_ ]?dead)([-_ ]|$)/i.test(channelName);
+  const isL4D2Channel = /l4d2|left[-_ ]?4[-_ ]?dead/i.test(channelName);
   for (const raw of urls) {
     const url = safeUrl(raw);
     if (!url) continue;
