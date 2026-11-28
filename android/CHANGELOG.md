@@ -6,6 +6,20 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:19 MYT_
 
+## 28 Nov 2026 • 14:19 MYT — `0c1acac`
+
+**fix(android): format lyrics panel lines and mentions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c1acac7bd1d3a6609844f3f53e1fd52a9cc0efe)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 28 Nov 2026 • 14:19 MYT — `b200ef2`
+
+**test(android): cover lyrics prefix aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b200ef2a3950d89851179c86639d1f696b50be4e)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommandsTest.kt`
+
 ## 28 Nov 2026 • 14:18 MYT — `ba2c101`
 
 **feat(android): add lyrics prefix aliases**  
