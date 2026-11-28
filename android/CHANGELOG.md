@@ -4,7 +4,28 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 03:38 MYT_
+_Generated: 29 Nov 2026 • 04:37 MYT_
+
+## 29 Nov 2026 • 04:37 MYT — `74146a1`
+
+**build(android): simplify 0.3.6 APK filenames**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/74146a1e3a56ff18068492bb58afa771d5437c00)
+
+- ✏️ Updated: `android/fastlane/Fastfile`
+
+## 29 Nov 2026 • 04:37 MYT — `9a08c29`
+
+**docs(android): note 0.3.6 APK asset rename**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9a08c2977e5d4a0253b4921651fc50d399805a96)
+
+- ✏️ Updated: `android/release notes/0.3.6.md`
+
+## 29 Nov 2026 • 04:06 MYT — `3b73bf6`
+
+**release(android): publish Kirin Bots 0.3.6 APKs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b73bf600acd9f4639687008b207692b4f29fd82)
+
+- ✏️ Updated: `android/release notes/0.3.6.md`
 
 ## 29 Nov 2026 • 03:38 MYT — `0f1a06a`
 
@@ -728,27 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d68b2a74b8dceac9b1bafdc83743b779469048be)
 
 - ➕ Added: `android/release notes/BotsApp/0.7.18.md`
-
-## 28 Nov 2026 • 13:28 MYT — `880a9f2`
-
-**docs(android): archive BotsApp 0.7.17 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/880a9f205388d3232a1f6212a2cbaf609259073c)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.17.md`
-
-## 28 Nov 2026 • 13:28 MYT — `9fa1e01`
-
-**docs(android): archive BotsApp 0.7.16 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9fa1e01f1722663e2d855a16ddf545ca4d71f0d3)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.16.md`
-
-## 28 Nov 2026 • 13:28 MYT — `f428a68`
-
-**docs(android): archive BotsApp 0.7.15 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f428a68387f4fdfca5201ed320c567be5db695e8)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.15.md`
 
 ---
 
