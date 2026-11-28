@@ -41,19 +41,42 @@ class BotForegroundService : Service() {
     private var runtime: DiscordBotRuntime? = null
     private var notificationTickerJob: Job? = null
 
+    @Volatile
+    private var stopRequested = false
+
+    @Volatile
+    private var foregroundActive = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
             ACTION_START -> startBot(startId)
-            ACTION_STOP -> stopBot(startId)
-            else -> stopSelf(startId)
+            ACTION_STOP -> {
+                // stop() is an explicit service command. Android may create a
+                // new Service instance just to deliver it even when the bot is
+                // already OFF; do not turn that into a new notification.
+                stopRequested = true
+                if (foregroundActive || runtimeJob?.isActive == true || runtime != null) {
+                    stopBot(startId)
+                } else {
+                    notificationManager().cancel(NOTIFICATION_ID)
+                    BotRuntimeState.update(BotRuntimeSnapshot(state = BotConnectionState.STOPPED))
+                    stopSelf(startId)
+                }
+            }
+            else -> {
+                stopRequested = true
+                notificationManager().cancel(NOTIFICATION_ID)
+                stopSelf(startId)
+            }
         }
         return START_NOT_STICKY
     }
 
     private fun startBot(startId: Int) {
-        if (runtimeJob?.isActive == true) return
+        if (runtimeJob?.isActive == true || foregroundActive) return
+        stopRequested = false
         stopNotificationTicker()
         RuntimeEventMonitor.info("Runtime", "Local Discord bot startup requested.")
 
@@ -66,6 +89,7 @@ class BotForegroundService : Service() {
                     message = "Simpan Discord bot token dahulu."
                 )
             )
+            notificationManager().cancel(NOTIFICATION_ID)
             stopSelf(startId)
             return
         }
@@ -77,8 +101,12 @@ class BotForegroundService : Service() {
         )
         BotRuntimeState.update(startingSnapshot)
         startAsForeground(buildNotification(startingSnapshot))
+        foregroundActive = true
 
         runtime = DiscordBotRuntime(this, token) { snapshot ->
+            // Discord can emit a final close/error event while logout is in
+            // progress. Once OFF was requested, ignore all late callbacks.
+            if (stopRequested || !foregroundActive) return@DiscordBotRuntime
             BotRuntimeState.update(snapshot)
             if (snapshot.state == BotConnectionState.CONNECTED) {
                 startNotificationTicker()
@@ -94,49 +122,69 @@ class BotForegroundService : Service() {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                val rawMessage = error.message.orEmpty().lowercase()
-                val message = when {
-                    "401" in rawMessage || "unauthorized" in rawMessage || "invalid token" in rawMessage ->
-                        "Discord authentication failed. Check the saved bot token."
-                    else -> "Discord runtime stopped unexpectedly. Check the Console diagnostics."
+                if (!stopRequested) {
+                    val rawMessage = error.message.orEmpty().lowercase()
+                    val message = when {
+                        "401" in rawMessage || "unauthorized" in rawMessage || "invalid token" in rawMessage ->
+                            "Discord authentication failed. Check the saved bot token."
+                        else -> "Discord runtime stopped unexpectedly. Check the Console diagnostics."
+                    }
+                    RuntimeEventMonitor.fatal("Discord runtime", message, error)
+                    val errorSnapshot = BotRuntimeSnapshot(
+                        state = BotConnectionState.ERROR,
+                        message = message
+                    )
+                    BotRuntimeState.update(errorSnapshot)
+                    if (foregroundActive) {
+                        notificationManager().notify(NOTIFICATION_ID, buildNotification(errorSnapshot))
+                    }
+                } else {
+                    RuntimeEventMonitor.info("Runtime", "Bot stop requested; late runtime failure was ignored.")
                 }
-                RuntimeEventMonitor.fatal("Discord runtime", message, error)
-                val errorSnapshot = BotRuntimeSnapshot(
-                    state = BotConnectionState.ERROR,
-                    message = message
-                )
-                BotRuntimeState.update(errorSnapshot)
-                notificationManager().notify(NOTIFICATION_ID, buildNotification(errorSnapshot))
             } finally {
                 stopNotificationTicker()
                 runtime = null
                 runtimeJob = null
-                if (BotRuntimeState.snapshot.value.state != BotConnectionState.ERROR) {
+                if (stopRequested || BotRuntimeState.snapshot.value.state != BotConnectionState.ERROR) {
                     BotRuntimeState.update(BotRuntimeSnapshot(state = BotConnectionState.STOPPED))
                 }
-                stopForeground(STOP_FOREGROUND_REMOVE)
+                if (foregroundActive) {
+                    stopForeground(STOP_FOREGROUND_REMOVE)
+                    foregroundActive = false
+                }
+                notificationManager().cancel(NOTIFICATION_ID)
                 stopSelf()
             }
         }
     }
 
     private fun stopBot(startId: Int) {
+        // Set the guard synchronously before starting suspend shutdown so no
+        // late Gateway callback can recreate a failure notification.
+        stopRequested = true
         stopNotificationTicker()
         serviceScope.launch {
-            val stoppingSnapshot = BotRuntimeSnapshot(
-                state = BotConnectionState.STOPPING,
-                serverName = BotRuntimeState.snapshot.value.serverName,
-                runtimeStartedAtMillis = BotRuntimeState.snapshot.value.runtimeStartedAtMillis,
-                message = "Disconnecting from Discord…"
-            )
-            BotRuntimeState.update(stoppingSnapshot)
-            notificationManager().notify(NOTIFICATION_ID, buildNotification(stoppingSnapshot))
-            runtime?.stop()
+            if (foregroundActive) {
+                val stoppingSnapshot = BotRuntimeSnapshot(
+                    state = BotConnectionState.STOPPING,
+                    serverName = BotRuntimeState.snapshot.value.serverName,
+                    runtimeStartedAtMillis = BotRuntimeState.snapshot.value.runtimeStartedAtMillis,
+                    message = "Disconnecting from Discord…"
+                )
+                BotRuntimeState.update(stoppingSnapshot)
+                notificationManager().notify(NOTIFICATION_ID, buildNotification(stoppingSnapshot))
+            }
+            runCatching { runtime?.stop() }
+                .onFailure { RuntimeEventMonitor.warning("Runtime", "Discord logout did not finish cleanly.", it) }
             runtimeJob?.cancelAndJoin()
             runtime = null
             BotRuntimeState.update(BotRuntimeSnapshot(state = BotConnectionState.STOPPED))
             RuntimeEventMonitor.info("Runtime", "Local Discord bot stopped.")
-            stopForeground(STOP_FOREGROUND_REMOVE)
+            if (foregroundActive) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                foregroundActive = false
+            }
+            notificationManager().cancel(NOTIFICATION_ID)
             stopSelf(startId)
         }
     }
@@ -261,8 +309,10 @@ class BotForegroundService : Service() {
         getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
     override fun onDestroy() {
+        stopRequested = true
         stopNotificationTicker()
         serviceScope.cancel()
+        if (!foregroundActive) notificationManager().cancel(NOTIFICATION_ID)
         super.onDestroy()
     }
 
