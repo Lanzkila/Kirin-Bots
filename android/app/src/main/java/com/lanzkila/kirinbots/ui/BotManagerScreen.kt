@@ -1467,6 +1467,7 @@ private data class EngineRuntimeSnapshot(
     val ytDlpVersion: String,
     val ffmpegVersion: String,
     val ffmpegKitVersion: String,
+    val ffmpegPackageVersion: String,
     val pythonVersion: String,
     val appVersion: String,
     val supportedAbis: String
@@ -1509,7 +1510,7 @@ private val engineManagerHttpClient by lazy {
 private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var expandedSection by remember { mutableStateOf(EngineManagerSection.STATUS) }
+    var expandedSection by remember { mutableStateOf<EngineManagerSection?>(EngineManagerSection.STATUS) }
 
     var runtime by remember { mutableStateOf<EngineRuntimeSnapshot?>(null) }
     var statusLoading by remember { mutableStateOf(false) }
@@ -1547,10 +1548,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                expandedSection = if (isExpanded) {
-                                    EngineManagerSection.STATUS.takeUnless { section == EngineManagerSection.STATUS }
-                                } ?: section
-                                else section
+                                expandedSection = if (isExpanded) null else section
                             }
                             .padding(horizontal = 14.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1594,6 +1592,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             EngineValueRow("yt-dlp", snapshot.ytDlpVersion, "Bundled Python package")
                                             EngineValueRow("FFmpeg", snapshot.ffmpegVersion, "Loaded FFmpeg runtime")
                                             EngineValueRow("FFmpegKit", snapshot.ffmpegKitVersion, "Android native wrapper")
+                                            EngineValueRow("FFmpeg package", snapshot.ffmpegPackageVersion, "Pinned native package in this APK")
                                             EngineValueRow("Python", snapshot.pythonVersion, "Chaquopy runtime")
                                             EngineValueRow("App version", snapshot.appVersion, "Current KirinBots installation")
                                             EngineValueRow("Device ABI", snapshot.supportedAbis, "Supported native architectures")
@@ -1827,6 +1826,7 @@ private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSn
         ytDlpVersion = ytDlpVersion,
         ffmpegVersion = ffmpegVersion,
         ffmpegKitVersion = ffmpegKitVersion,
+        ffmpegPackageVersion = "8.1.9",
         pythonVersion = "3.13",
         appVersion = appVersion,
         supportedAbis = Build.SUPPORTED_ABIS.joinToString(", ").ifBlank { "Unknown" }
@@ -1854,7 +1854,8 @@ private suspend fun runEngineDiagnostics(context: Context): String = withContext
             } ?: ("FAIL · " + (ffmpegVersionSession.exceptionOrNull()?.message ?: "could not start"))
         )
         val protocolOutput = protocolSession.getOrNull()?.output.orEmpty()
-        val protocolOk = protocolSession.isSuccess && ReturnCode.isSuccess(protocolSession.getOrNull()?.returnCode)
+        val protocolCode = protocolSession.getOrNull()?.returnCode
+        val protocolOk = protocolCode != null && ReturnCode.isSuccess(protocolCode)
         val hasHttp = protocolOutput.lineSequence().any { it.trim() == "http" }
         val hasHttps = protocolOutput.lineSequence().any { it.trim() == "https" }
         append("\nHTTP protocol: ")
@@ -1927,9 +1928,9 @@ private suspend fun checkEngineUpdates(context: Context): EngineUpdateSnapshot =
         val docs = json.getJSONObject("response").getJSONArray("docs")
         val latest = docs.optJSONObject(0)?.optString("latestVersion")?.takeIf { it.isNotBlank() }
             ?: error("Maven Central did not return the FFmpeg package.")
-        EngineVersionCheck(runtime.ffmpegKitVersion, latest)
+        EngineVersionCheck(runtime.ffmpegPackageVersion, latest)
     } catch (error: Exception) {
-        EngineVersionCheck(runtime.ffmpegKitVersion, null, error.message ?: "Maven Central request failed")
+        EngineVersionCheck(runtime.ffmpegPackageVersion, null, error.message ?: "Maven Central request failed")
     }
     EngineUpdateSnapshot(
         checkedAt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date()),
