@@ -1506,7 +1506,7 @@ private fun SettingsOptionCard(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).neumorphicSurface(RoundedCornerShape(20.dp)),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
@@ -1554,7 +1554,7 @@ private fun AboutSettingsPage(modifier: Modifier = Modifier) {
         }.getOrElse { "Version unavailable" }
     }
     SettingsPageContent(modifier) {
-        Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
             Row(
                 Modifier.fillMaxWidth().padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1591,7 +1591,7 @@ private fun ThemeSettingsPage(
         Text("Choose how KirinBots looks. Your choice is saved on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         AppThemeMode.entries.forEach { mode ->
             Card(
-                modifier = Modifier.fillMaxWidth().clickable { onSelect(mode) }.neumorphicSurface(MaterialTheme.shapes.medium),
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(mode) },
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Row(
@@ -1699,7 +1699,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
         EngineManagerSection.entries.forEach { section ->
             val isExpanded = expandedSection == section
             Card(
-                modifier = Modifier.neumorphicSurface(RoundedCornerShape(18.dp)),
+                modifier = Modifier,
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
@@ -1767,7 +1767,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !statusLoading,
-                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                                        modifier = Modifier.fillMaxWidth()) {
                                         Text(if (statusLoading) "Checking…" else "Refresh engine status")
                                     }
                                 }
@@ -1795,7 +1795,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !updateLoading,
-                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                                        modifier = Modifier.fillMaxWidth()) {
                                         if (updateLoading) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
@@ -1811,7 +1811,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     diagnostics?.let {
-                                        Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                                        Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                                             Text(
                                                 it,
                                                 modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -1829,7 +1829,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !diagnosticsLoading,
-                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                                        modifier = Modifier.fillMaxWidth()) {
                                         if (diagnosticsLoading) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
@@ -1867,7 +1867,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !formatsLoading,
-                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                                        modifier = Modifier.fillMaxWidth()) {
                                         if (formatsLoading) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
@@ -2232,7 +2232,7 @@ private fun CredentialSettingsCard(
     removeEnabled: Boolean,
     invalid: Boolean = false
 ) {
-    Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -2251,8 +2251,8 @@ private fun CredentialSettingsCard(
                 )
             }
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) { Text(updateLabel) }
-            FilledTonalButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+            Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth()) { Text(updateLabel) }
+            FilledTonalButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth()) {
                 Text("Remove")
             }
         }
@@ -2261,7 +2261,7 @@ private fun CredentialSettingsCard(
 
 @Composable
 private fun SettingsInfoCard(title: String, detail: String) {
-    Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -2271,7 +2271,7 @@ private fun SettingsInfoCard(title: String, detail: String) {
 
 @Composable
 private fun EngineInfoCard(title: String, version: String, detail: String) {
-    Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("Bundled version $version", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
@@ -2322,7 +2322,7 @@ private fun TokenDialog(
                 TextField(
                     colors = tokenTextFieldColors(),
                     shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         value = token,
                     onValueChange = { token = it },
                     label = { Text("Bot token") },
@@ -2332,12 +2332,12 @@ private fun TokenDialog(
             }
         },
         confirmButton = {
-            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(token) }, enabled = token.isNotBlank()) {
+            Button( modifier = Modifier, onClick = { onSave(token) }, enabled = token.isNotBlank()) {
                 Text("Save securely")
             }
         },
         dismissButton = {
-            FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
+            FilledTonalButton( modifier = Modifier, onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -2357,7 +2357,7 @@ private fun TelegramTokenDialog(
                 TextField(
                     colors = tokenTextFieldColors(),
                     shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         value = token,
                     onValueChange = { token = it.trim() },
                     label = { Text("Telegram bot token") },
@@ -2367,12 +2367,12 @@ private fun TelegramTokenDialog(
             }
         },
         confirmButton = {
-            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(token) }, enabled = token.isNotBlank()) {
+            Button( modifier = Modifier, onClick = { onSave(token) }, enabled = token.isNotBlank()) {
                 Text("Save securely")
             }
         },
         dismissButton = {
-            FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
+            FilledTonalButton( modifier = Modifier, onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -2393,7 +2393,7 @@ private fun GeminiApiKeyDialog(
                 TextField(
                     colors = tokenTextFieldColors(),
                     shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         value = key,
                     onValueChange = { key = it.trim() },
                     label = { Text("Gemini API key") },
@@ -2403,9 +2403,9 @@ private fun GeminiApiKeyDialog(
             }
         },
         confirmButton = {
-            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(key) }, enabled = key.length >= 20) { Text("Save securely") }
+            Button( modifier = Modifier, onClick = { onSave(key) }, enabled = key.length >= 20) { Text("Save securely") }
         },
-        dismissButton = { FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { FilledTonalButton( modifier = Modifier, onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
@@ -2425,7 +2425,7 @@ private fun TwitchCredentialsDialog(
                 TextField(
                     colors = tokenTextFieldColors(),
                     shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         value = clientId,
                     onValueChange = { clientId = it.trim() },
                     label = { Text("Client ID") },
@@ -2434,7 +2434,7 @@ private fun TwitchCredentialsDialog(
                 TextField(
                     colors = tokenTextFieldColors(),
                     shape = MaterialTheme.shapes.medium,
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         value = clientSecret,
                     onValueChange = { clientSecret = it.trim() },
                     label = { Text("Client Secret") },
@@ -2444,12 +2444,12 @@ private fun TwitchCredentialsDialog(
             }
         },
         confirmButton = {
-            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(clientId, clientSecret) }, enabled = clientId.isNotBlank() && clientSecret.isNotBlank()) {
+            Button( modifier = Modifier, onClick = { onSave(clientId, clientSecret) }, enabled = clientId.isNotBlank() && clientSecret.isNotBlank()) {
                 Text("Save securely")
             }
         },
         dismissButton = {
-            FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
+            FilledTonalButton( modifier = Modifier, onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
