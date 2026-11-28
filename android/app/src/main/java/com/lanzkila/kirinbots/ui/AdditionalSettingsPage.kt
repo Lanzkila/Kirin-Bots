@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lanzkila.kirinbots.runtime.DataBackupManager
-import com.lanzkila.kirinbots.ui.theme.neumorphicSurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -103,7 +102,7 @@ fun AdditionalSettingsPage(
                 Button(
                     onClick = { showClearCacheDialog = true },
                     enabled = cacheBytes > 0L && !clearingCache,
-                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.fillMaxWidth()) {
                     Text(if (clearingCache) "Clearing cache…" else "Clear temporary cache")
                 }
                 if (clearingCache) {
@@ -134,7 +133,7 @@ fun AdditionalSettingsPage(
                         }
                     },
                     enabled = !backupLoading,
-                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.fillMaxWidth()) {
                     Text(if (backupLoading) "Creating backup…" else "Create backup now")
                 }
                 backupMessage?.let {
@@ -161,7 +160,7 @@ fun AdditionalSettingsPage(
                             )
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.fillMaxWidth()) {
                     Text("Open Android notification settings")
                 }
             }
@@ -181,7 +180,7 @@ fun AdditionalSettingsPage(
                             )
                         )
                     },
-                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.fillMaxWidth()) {
                     Text("Open Android app settings")
                 }
             }
@@ -189,7 +188,7 @@ fun AdditionalSettingsPage(
             "ADVANCED" -> {
                 FilledTonalButton(
                     onClick = { showResetDialog = true },
-                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.fillMaxWidth()) {
                     Text("Reset added settings")
                 }
             }
@@ -284,7 +283,7 @@ private fun PreferenceSettingRow(
     var menuExpanded by remember(spec.key) { mutableStateOf(false) }
 
     Card(
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(
@@ -306,7 +305,7 @@ private fun PreferenceSettingRow(
                 )
             } else {
                 Box {
-                    FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { menuExpanded = true }) {
+                    FilledTonalButton( modifier = Modifier, onClick = { menuExpanded = true }) {
                         Text(currentValue)
                     }
                     DropdownMenu(
@@ -337,7 +336,7 @@ private fun SettingsInfoPanel(
     detail: String
 ) {
     Card(
-        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        modifier = Modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(
