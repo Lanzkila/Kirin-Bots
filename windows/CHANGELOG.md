@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:09 MYT_
+_Generated: 28 Nov 2026 • 22:10 MYT_
+
+## 28 Nov 2026 • 22:10 MYT — `87e592d`
+
+**fix(music): expose title matching helper for unit tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87e592de2fb4094a88d0b3c2f714ab8119d1de81)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 22:09 MYT — `ea912e5`
 
