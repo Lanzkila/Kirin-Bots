@@ -7,3 +7,13 @@ local.properties
 .externalNativeBuild/
 *.apk
 *.aab
+captures/
+.env
+.env.*
+!.env.example
+node_modules/
+npm-debug.log*
+.DS_Store
+.bundle/
+vendor/bundle/
+dist/
