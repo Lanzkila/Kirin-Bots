@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   release:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'ci(android): run Kirin Bots Android 0.2.0 release'
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'run kirin bots android 0.2.0 release'
     name: Build and publish Android ABI APKs
     runs-on: ubuntu-latest
     timeout-minutes: 60
