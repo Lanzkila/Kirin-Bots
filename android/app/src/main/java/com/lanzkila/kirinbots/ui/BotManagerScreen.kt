@@ -238,16 +238,16 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             TopAppBar(
                 navigationIcon = {
                     if (page == Page.SETTINGS) {
-                        IconButton(onClick = ::leaveSettings) {
+                        IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = ::leaveSettings) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
                     } else {
-                        IconButton(onClick = ::openSettings) {
+                        IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = ::openSettings) {
                             Icon(Icons.Default.Settings, contentDescription = "Open settings")
                         }
                         // Previous hamburger menu and Settings dropdown were disabled:
                         // Box {
-                        //     IconButton(onClick = { showNavigationMenu = true }) {
+                        //     IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { showNavigationMenu = true }) {
                         //         Icon(Icons.Default.Menu, contentDescription = "Open menu")
                         //     }
                         //     DropdownMenu(
@@ -279,7 +279,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                 },
                 actions = {
                     if (page != Page.SETTINGS) {
-                        IconButton(onClick = { manager.refresh() }) {
+                        IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { manager.refresh() }) {
                             Icon(Icons.Default.Refresh, contentDescription = "Refresh status")
                         }
                     }
@@ -972,8 +972,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
             ) {
                 OutlinedButton(
                     onClick = { showFfmpegConsole = true },
-                    modifier = Modifier.weight(1f)
-                ) {
+                    modifier = Modifier.weight(1f).neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text(
                         if (ffmpegSnapshot.tasks.any { it.status == "RUNNING" }) {
                             "FFmpeg • LIVE"
@@ -985,8 +984,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
                 }
                 OutlinedButton(
                     onClick = { copyLogs() },
-                    modifier = Modifier.weight(1f)
-                ) {
+                    modifier = Modifier.weight(1f).neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Copy Logs", maxLines = 1)
@@ -1027,7 +1025,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
                         listState.animateScrollToItem(events.lastIndex)
                     }
                 },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).neumorphicSurface(MaterialTheme.shapes.medium),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
@@ -1673,8 +1671,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !statusLoading,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
+                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                                         Text(if (statusLoading) "Checking…" else "Refresh engine status")
                                     }
                                 }
@@ -1702,8 +1699,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !updateLoading,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
+                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                                         if (updateLoading) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
@@ -1737,8 +1733,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !diagnosticsLoading,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
+                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                                         if (diagnosticsLoading) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
@@ -1776,8 +1771,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             }
                                         },
                                         enabled = !formatsLoading,
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
+                                        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                                         if (formatsLoading) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
@@ -2161,8 +2155,8 @@ private fun CredentialSettingsCard(
                 )
             }
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-            Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth()) { Text(updateLabel) }
-            OutlinedButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) { Text(updateLabel) }
+            OutlinedButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                 Text("Remove")
             }
         }
@@ -2218,7 +2212,8 @@ private fun TokenDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Token disimpan secara encrypted pada telefon dan tidak dihantar ke server luar.")
                 OutlinedTextField(
-                    value = token,
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        value = token,
                     onValueChange = { token = it },
                     label = { Text("Bot token") },
                     visualTransformation = PasswordVisualTransformation(),
@@ -2227,12 +2222,12 @@ private fun TokenDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(token) }, enabled = token.isNotBlank()) {
+            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(token) }, enabled = token.isNotBlank()) {
                 Text("Save securely")
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+            OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -2250,7 +2245,8 @@ private fun TelegramTokenDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Cipta bot melalui @BotFather. Token disimpan berasingan menggunakan Android Keystore.")
                 OutlinedTextField(
-                    value = token,
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        value = token,
                     onValueChange = { token = it.trim() },
                     label = { Text("Telegram bot token") },
                     visualTransformation = PasswordVisualTransformation(),
@@ -2259,12 +2255,12 @@ private fun TelegramTokenDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(token) }, enabled = token.isNotBlank()) {
+            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(token) }, enabled = token.isNotBlank()) {
                 Text("Save securely")
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+            OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -2283,7 +2279,8 @@ private fun GeminiApiKeyDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Create a key in Google AI Studio. It is encrypted locally with Android Keystore and is never written into source files or backups.")
                 OutlinedTextField(
-                    value = key,
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        value = key,
                     onValueChange = { key = it.trim() },
                     label = { Text("Gemini API key") },
                     visualTransformation = PasswordVisualTransformation(),
@@ -2292,9 +2289,9 @@ private fun GeminiApiKeyDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(key) }, enabled = key.length >= 20) { Text("Save securely") }
+            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(key) }, enabled = key.length >= 20) { Text("Save securely") }
         },
-        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
@@ -2312,13 +2309,15 @@ private fun TwitchCredentialsDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Create an application in Twitch Developer Console. The Client Secret is encrypted locally and never included in backups.")
                 OutlinedTextField(
-                    value = clientId,
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        value = clientId,
                     onValueChange = { clientId = it.trim() },
                     label = { Text("Client ID") },
                     singleLine = true
                 )
                 OutlinedTextField(
-                    value = clientSecret,
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+        value = clientSecret,
                     onValueChange = { clientSecret = it.trim() },
                     label = { Text("Client Secret") },
                     visualTransformation = PasswordVisualTransformation(),
@@ -2327,12 +2326,12 @@ private fun TwitchCredentialsDialog(
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(clientId, clientSecret) }, enabled = clientId.isNotBlank() && clientSecret.isNotBlank()) {
+            Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(clientId, clientSecret) }, enabled = clientId.isNotBlank() && clientSecret.isNotBlank()) {
                 Text("Save securely")
             }
         },
         dismissButton = {
-            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+            OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

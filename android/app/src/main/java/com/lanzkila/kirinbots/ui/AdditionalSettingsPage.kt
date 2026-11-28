@@ -103,8 +103,7 @@ fun AdditionalSettingsPage(
                 Button(
                     onClick = { showClearCacheDialog = true },
                     enabled = cacheBytes > 0L && !clearingCache,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text(if (clearingCache) "Clearing cache…" else "Clear temporary cache")
                 }
                 if (clearingCache) {
@@ -135,8 +134,7 @@ fun AdditionalSettingsPage(
                         }
                     },
                     enabled = !backupLoading,
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text(if (backupLoading) "Creating backup…" else "Create backup now")
                 }
                 backupMessage?.let {
@@ -163,8 +161,7 @@ fun AdditionalSettingsPage(
                             )
                         }
                     },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text("Open Android notification settings")
                 }
             }
@@ -184,8 +181,7 @@ fun AdditionalSettingsPage(
                             )
                         )
                     },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text("Open Android app settings")
                 }
             }
@@ -193,8 +189,7 @@ fun AdditionalSettingsPage(
             "ADVANCED" -> {
                 OutlinedButton(
                     onClick = { showResetDialog = true },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
+                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text("Reset added settings")
                 }
             }
@@ -311,7 +306,7 @@ private fun PreferenceSettingRow(
                 )
             } else {
                 Box {
-                    OutlinedButton(onClick = { menuExpanded = true }) {
+                    OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { menuExpanded = true }) {
                         Text(currentValue)
                     }
                     DropdownMenu(
