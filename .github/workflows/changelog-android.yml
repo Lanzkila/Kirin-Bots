@@ -46,7 +46,7 @@ jobs:
             echo
             echo "_Period: **$SINCE_LABEL — $(date +'%d %b %Y')** (rolling one-month window)_"
             echo
-            echo "_Generated: $NOW_LABEL_"
+            echo "_Generated: ${NOW_LABEL}_"
             echo
           } > "$CHANGELOG"
 
@@ -61,7 +61,7 @@ jobs:
             DATE_LOCAL="$(TZ='Asia/Kuala_Lumpur' date -d "@$TS" +'%d %b %Y • %H:%M MYT')"
 
             {
-              echo "## $DATE_LOCAL — `$SHORT`"
+              echo "## $DATE_LOCAL — \`$SHORT\`"
               echo
               echo "**$MESSAGE**  "
               echo "By **$AUTHOR** • [View commit](https://github.com/$GITHUB_REPOSITORY/commit/$HASH)"
@@ -79,7 +79,7 @@ jobs:
                 C*) LABEL='📑 Copied'; FILE="$OLD → $NEW" ;;
                 *)  LABEL='🔧 Changed'; FILE="$OLD" ;;
               esac
-              echo "- $LABEL: `$FILE`" >> "$CHANGELOG"
+              echo "- $LABEL: \`$FILE\`" >> "$CHANGELOG"
               CHANGE_LINES=$((CHANGE_LINES + 1))
               (( CHANGE_LINES >= 20 )) && break
             done < <(git diff-tree --root --no-commit-id --name-status -r -M "$HASH" -- "${TRACKED_PATHS[@]}")
