@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:18 MYT_
+_Generated: 28 Nov 2026 • 23:47 MYT_
+
+## 28 Nov 2026 • 23:47 MYT — `170afca`
+
+**docs(windows): add Kirin-Bots 2.1.1 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/170afca95a92f6d6a597719a8c62be7980488060)
+
+- ➕ Added: `windows/release notes/2.1.1.md`
 
 ## 28 Nov 2026 • 22:10 MYT — `27d8e79`
 
