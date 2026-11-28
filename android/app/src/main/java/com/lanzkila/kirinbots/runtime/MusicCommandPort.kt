@@ -1596,7 +1596,6 @@ class MusicCommandPort(context: Context) {
     private fun playerPanelAccent(
         player: Player,
         settings: MusicSettings,
-        phase: String,
         panelKey: String
     ): Color {
         if (settings.playerColorMode == "rgb" && player.accentKey != panelKey) {
@@ -1793,7 +1792,7 @@ class MusicCommandPort(context: Context) {
         val settings = store.settings(player.guildId)
         val phase = panelPhase(player)
         val currentPanelKey = playerPanelKey(player, settings, phase)
-        val accent = playerPanelAccent(player, settings, phase, currentPanelKey)
+        val accent = playerPanelAccent(player, settings, currentPanelKey)
         val existing = player.panelMessage
 
         if (existing != null) {
