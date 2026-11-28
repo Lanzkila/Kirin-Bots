@@ -1,0 +1,244 @@
+Kirin Bots roadmap
+================
+
+Direction
+- Android APK is the phone version of Lanzkila/Kirin-Bots.
+- Use windows/src in Lanzkila/Kirin-Bots as the reference for bot behavior and feature scope.
+- Run exactly one bot instance locally on the phone; no VPS/backend is required for the intended APK.
+- Keep Kotlin/Compose for the Android UI and Android lifecycle.
+- Do not copy Windows executables, file paths, child-process assumptions or desktop UI into the APK.
+
+Current status — 2026-11-27
+- Android auto-link publisher is ported in Kotlin/Kord: paste supported Adult or L4D2 links into Discord to generate embeds.
+- Adult auto categories: Cosplay, Manga and separate Hentai Anime; Adult embeds are restricted to Age-Restricted channels.
+- L4D2 auto embeds support Steam Workshop item links and GameMaps links in dedicated L4D2-named channels.
+- The existing Android `/video` / `VideoCommandPort` implementation is preserved and not used for Hentai Anime classification.
+- JVM classification tests added; CI and controlled Discord/physical-device acceptance still need verification.
+
+Current status — 2026-11-25
+- Current Android source version: v0.7.10 (versionCode 19); Music/Voice parity follow-up is being ported source-only, with APK building intentionally deferred.
+- Part 1 Home dashboard and foreground notification are implemented and CI-verified.
+- Part 2 Kirin Bots identity/splash, full Console, shared runtime event monitor and Gateway diagnostics are implemented.
+- Final source CI passed backend tests and the Universal, ARM64 and x86_64 APK build/staging check in [CI run #45556103025](https://github.com/lanzmagick/Kirin Bots/actions/runs/45556103025).
+- The published v0.7.4 tag points to a version-preparation-only commit from before the Part 2 source implementation; v0.7.5 is the correct complete Part 2 build.
+- Physical-device verification of splash presentation, Gateway reconnect/authentication, notifications and live Discord behavior remains open.
+- The only maintained branch is main. Keep work directly on main; do not create extra working branches for routine port tasks.
+
+0.1.0 — Hosted controller prototype (legacy)
+- [x] Android Material 3 project.
+- [x] Single-bot Node.js/Discord.js server prototype.
+- [x] Authenticated status, ON, OFF and log endpoints.
+- [x] Android Keystore encryption for the manager key.
+- [x] Starter slash commands and backend auth tests.
+- [x] GitHub Releases-only APK distribution policy.
+- [ ] Retire unused hosted-controller code after the local port has replaced it completely.
+
+0.2.0 — Android-local migration foundation
+- [x] Inspect the canonical laptop source tree and identify Android rewrites.
+- [x] Replace the remote-server dashboard with a local bot dashboard.
+- [x] Add Android Keystore AES-GCM storage for the local Discord token.
+- [x] Add a single-client Kotlin/Kord runtime and foreground-service owner.
+- [x] Add an ongoing status notification.
+- [x] Add Chaquopy Python 3.13 integration and pin yt-dlp 2026.10.26.
+- [x] Add an Android FFmpegKit-compatible dependency 8.1.9 and ABI filters.
+- [x] Compile the debug APK in GitHub Actions.
+- [ ] Verify Discord login, reconnect and service lifecycle on a physical phone.
+- [ ] Verify yt-dlp extraction/download and FFmpeg codecs on a physical phone.
+- [ ] Validate FFmpeg legal notices and source obligations before distribution.
+
+0.3.0 — Discord server core and moderation port
+- [x] Add atomic app-private persistence for guild setup, warnings and moderation cases.
+- [x] Port /setup settings for welcome, leave, moderation log, error log and auto role.
+- [x] Port /warn, /warnings and /clearwarnings.
+- [x] Port /timeout, /kick, /ban and /unban.
+- [x] Port /case and /cases lookup.
+- [x] Add permission checks and moderator/bot role-hierarchy validation including @everyone.
+- [x] Connect the command port to the single local Kord runtime.
+- [ ] Test each moderation command on a controlled Discord test server.
+- [x] Wire saved welcome/leave, moderation log, error log and auto-role settings into the v0.6.2 Android event handlers.
+
+0.4.0 — Channel moderation tools
+- [x] Port /purge for 2–100 recent channel messages with the 14-day delete rule handled by Kord.
+- [x] Port /lock and /unlock with the previous @everyone overwrite saved and restored.
+- [x] Port /slowmode with 0–21600 second validation.
+- [x] Add app-private persistence for saved channel lock state.
+- [x] Pass Android CI build and backend tests.
+- [ ] Test purge, lock, unlock and slowmode on a controlled Discord test server.
+- [x] Add audit log delivery for channel actions using saved moderation log settings in v0.6.2.
+
+0.5.0 — Server automation and community foundation
+- [x] Port AutoMod: spam, duplicate messages, mention spam, invite filter and excessive caps (requires Message Content Intent).
+- [x] Port temporary role grants with persistent expiry and automatic removal.
+- [x] Port self-service role menu buttons in v0.6.2.
+- [x] Add welcome/leave event handlers in v0.6.2.
+- [x] Add auto-role assignment for new members (requires Server Members intent).
+- [x] Add a server audit log channel using saved setup settings.
+- [x] Wire moderation and error-log delivery to their saved channel settings.
+- [ ] Test all automation on a controlled Discord server and physical Android device.
+
+0.6.0 — Suggestions and private tickets
+- [x] Port /suggestconfig and /suggest with persistent suggestion IDs.
+- [x] Add per-user upvote/downvote buttons with one active vote direction.
+- [x] Port moderator /suggeststatus transitions and disable votes after a final status.
+- [x] Port /ticket panel with optional category and persistent Open Ticket button.
+- [x] Create private ticket channels with requester, bot and moderator role overwrites.
+- [x] Port one-open-ticket-per-user, close button, /ticket close and restart-safe delayed cleanup.
+- [x] Pass Android debug build and backend tests in CI run #45195741799.
+- [ ] Test suggestions, ticket creation, permission isolation, close and restart cleanup on a controlled Discord server.
+
+0.6.1 — Slash-command registration and release workflow
+- [x] Register Android guild commands after the Discord Gateway emits Ready.
+- [x] Check existing global and guild command names before adding definitions to avoid duplicate command entries.
+- [x] Keep existing global laptop commands intact.
+- [x] Return a clear not-yet-ported response for commands not implemented in Kirin Bots Android.
+- [x] Pass Android debug build and backend tests in CI run #45396614222.
+- [x] Publish Kirin Bots v0.6.1 to GitHub Releases in workflow run #45397025665.
+- [ ] Verify command visibility and replies on a controlled Discord server after restarting the bot.
+- [ ] Confirm that the legacy global command set and Android guild command definitions do not conflict for commands that have different option schemas.
+
+0.6.2 — Server automation port
+- [x] Port /rolemenu create with up to five role buttons.
+- [x] Persist the message-to-role mapping so buttons can be validated after bot restarts.
+- [x] Toggle eligible self-roles with bot role-hierarchy checks.
+- [x] Wire welcome messages to member-join events.
+- [x] Wire leave messages to member-leave events.
+- [x] Apply the configured auto-role when a member joins.
+- [x] Request the privileged Server Members (GuildMembers) intent.
+- [x] Deliver moderation audit logs for warnings, timeouts, kicks, bans, purges, locks, unlocks, slowmode, AutoMod setting changes and temporary roles.
+- [x] Deliver throttled, sanitized bot error reports to the configured error-log channel.
+- [x] Pass Android debug build and backend tests in [CI run #45402774318](https://github.com/lanzmagick/Kirin Bots/actions/runs/45402774318).
+- [ ] Enable Server Members Intent in the Discord Developer Portal and test member events, role menu interactions, audit logs and error delivery on a controlled server.
+
+
+0.7.0 — Leveling, reminders and data backups
+- [x] Port chat XP of 15–25 per eligible message with a 60-second per-user/per-guild cooldown.
+- [x] Port voice XP at 5 XP per complete minute, with periodic minute checkpoints and retained partial minutes.
+- [x] Reset voice session checkpoints on Gateway READY so offline time is not awarded.
+- [x] Add /rank and /leaderboard with the laptop level formula and stable ranking order.
+- [x] Add persistent /reminder delivery; failed sends remain queued for retry and reminders more than 24 hours late expire.
+- [x] Add 20 configurable cosmetic role reward tiers with Manage Roles and hierarchy checks.
+- [x] Add daily app-private ZIP snapshots for bot-data.json, community-data.json and leveling-data.json; keep at most seven daily snapshots.
+- [x] Exclude Discord tokens, manager credentials, Android Keystore entries, SharedPreferences, caches and media from data archives.
+- [x] Pass Android debug build and backend tests in [CI run #45456828843](https://github.com/lanzmagick/Kirin Bots/actions/runs/45456828843).
+- [ ] Test chat/voice XP, reward assignment, reminder delivery/retries and restart recovery on a controlled Discord server and physical Android device.
+- [ ] Verify backup ZIP creation, rotation and recovery on a physical Android device.
+- Note: backups are checked on Gateway READY and hourly while the local bot runtime is active; if the bot is OFF, the next snapshot is created when it starts again.
+
+0.8.0 — Anime and notification features
+- [x] Port public AniList GraphQL and Jikan/MAL search integrations.
+- [x] Port anime search, AniList–MAL comparison, character, seiyuu and episode countdown commands.
+- [x] Port AniList airing feed with per-server channel/subscriptions, deduplication and 48-hour catch-up.
+- [x] Port MyAnimeList RSS news with per-server channel, 10-minute polling, baseline cursor and 48-hour catch-up.
+- [x] Port Quiet Hours, timezone handling, persistent notification retry queue and 48-hour queue expiry.
+- [x] Include notification, AniList and MAL feed state in the seven-day app-private data backups.
+- [x] Port YouTube channel and GitHub release social feeds with per-server subscriptions, baseline cursors, five-minute polling and 48-hour catch-up.
+- [x] Port Twitch LIVE notifications using Client Credentials OAuth; encrypt Client ID and Client Secret with Android Keystore.
+- [x] Port Telegram text/caption bridge with encrypted Bot API token storage, chat discovery, per-server destinations and a persistent 48-hour retry queue.
+- [x] Add opt-in role pings for Social Feed and Telegram Bridge, whitelisting only the configured role and preserving it in Quiet Hours retries.
+- [x] Transfer Telegram photos, videos, animations, documents, audio, voice messages, video notes and stickers as Discord attachments (20 MiB cap), with text fallback and media-safe Quiet Hours retries.
+- [ ] Test API failures, real notification delivery, rate limits, duplicate prevention and recovery on a controlled Discord server.
+
+0.9.0 — Video and media tools
+- [x] Add Android Python bridge for yt-dlp metadata and single-stream downloads.
+- [x] Add FFmpeg Kotlin adapter for app-private media conversion.
+- [x] Port `/video` metadata inspection using the bundled Android yt-dlp bridge.
+- [x] Add adaptive stream planning and separate video/audio downloads through yt-dlp, then merge with Android FFmpegKit (MP4 first, MKV fallback; maximum default 2160p).
+- [ ] Test supported sources, downloads, cancellation, storage permissions and cleanup on device.
+- [ ] Verify codecs, ABI behavior, app size and FFmpeg license/source obligations.
+
+0.10.0 — Music and voice
+- [x] Port yt-dlp music-only search and audio download into app-private cache.
+- [x] Add FFmpeg conversion to 48 kHz stereo Ogg/Opus 20 ms frames.
+- [x] Integrate Kord Voice connection and Opus frame provider in the local Android runtime.
+- [x] Port queue/player commands: play, join, pause, resume, skip, stop, queue, nowplaying, loop, back, shuffle and autoplay.
+- [x] Add the nine original short music slash aliases: `/j`, `/p`, `/u`, `/r`, `/k`, `/s`, `/q`, `/l` and `/n`.
+- [x] Port the configurable per-guild text-prefix command system (`~p`, `~ps`, `~j`, `~u`, `~r`, `~k`, `~s`, `~q`, `~l`, `~n`, volume, queue, playlist, DJ, EQ and karaoke aliases) and `/prefix show|set|reset`.
+- [x] Replace full-track download with progressive yt-dlp direct audio resolution and FFmpeg Ogg/Opus packet streaming.
+- [x] Add result selection for multi-match requests, a persistent player panel, queue request cancellation (owner/DJ/moderator), and live filter/volume changes by resuming at the current listened position.
+- [x] Add voice-empty idle disconnect, bounded reconnect attempts after the bot voice state changes, stable request IDs and serialized queue advancement.
+- [ ] Verify audible output, reconnect and timing on a physical Android device and controlled Discord server.
+- [x] Port DJ Mode, DJ role, idle disconnect, 24/7 option, vote skip, volume, audio filter, EQ and karaoke/vocal-reduction settings.
+- [x] Port user playlists, favourites, history and music listening statistics.
+- [x] Add persistent RGB/HEX player skin settings, player panel accent colours and safe fallback for invalid stored values.
+- [x] Add the idle player menu with More Info, replay, session resume, history, favourites and playlist navigation.
+- [x] Open an in-app Discord modal from the idle menu to search for a song, then reuse the normal result-selection and queue path.
+- [x] Bind idle-menu and song-modal interactions to the user who opened them.
+- [x] Match the Windows EQ presets and expose preset selection through both slash and text-prefix commands.
+- [x] Match the Windows music-only search candidate filter and weighted ranking (Topic upload, official audio, query tokens and duration penalties); add offline Python tests.
+- [x] Allow direct live audio URLs through yt-dlp resolution and progressive FFmpeg/Opus framing while keeping live broadcasts out of normal music search.
+- [x] Add request-card embeds with linked track titles, thumbnails, duration, queue position and owner/DJ/moderator cancel/delete actions.
+- [x] Add a one-tap replay track cache so Stop does not lose a song that has not yet entered history.
+- [x] Preserve the last voice-channel ID across Stop, idle disconnect and voice reconnect for same-channel checks and replay.
+- [x] Match the Windows Components V2 player card, status states, queue preview, idle menu, session summary and saved-session replay/resume actions.
+- [x] Serialize player-panel edits, skip unchanged Discord payloads and refresh visible playback position once per second.
+- [x] Validate modal song search against its originating player, requester, voice channel and configured request channel.
+- [ ] Verify request-card interactions, Components V2 panel, RGB skin, idle modal, EQ, direct LIVE stream and progress updates on a controlled Discord server and physical Android device.
+- [ ] Verify the updated player panel, idle menu, modal search and EQ presets on a controlled Discord server.
+- [x] Persist music settings, playlists, history and queue/session state in music-data.json; include it in seven-day data snapshots.
+- [x] Pass Android debug build and backend tests in [CI run #45505012723](https://github.com/lanzmagick/Kirin Bots/actions/runs/45505012723).
+- [ ] Verify audible playback, packet timing, voice reconnect and queue completion on a physical Android device with a controlled Discord server.
+- [ ] Test Bluetooth/route changes, audio focus, long playback, several simultaneous guild players and restart recovery.
+- Note: Kord Voice is experimental. Progressive-stream code and CI build success do not prove audible live playback; physical device/server acceptance remains open.
+
+Execution order
+1. Server automation port is published in v0.6.2; live Discord server and physical-device acceptance tests remain open.
+2. v0.7.0 source port and CI verification are complete; controlled-server and physical-device acceptance tests remain open.
+3. v0.8.0 anime search and notification core are implemented and CI-verified; generic social/Telegram adapters and live server tests remain open.
+4. YouTube/GitHub/Twitch social feeds and Telegram text/media bridge are implemented in source; live-device and controlled-server tests remain open.
+5. Finish video/media merging and device checks in v0.9.0.
+6. v0.10.0 music source port and CI build are in place; physical-device/live Discord voice tests remain open.
+
+Rules
+- Exactly one bot runtime in Kirin Bots.
+- Bot runs locally; user can switch it ON/OFF.
+- Use the laptop code as the behavior reference, not as a Windows binary/runtime bundle.
+- Never claim a feature is ready until Android build and relevant Discord/device-level tests pass.
+- Never store bot tokens in plaintext, source control or release notes.
+- Update buildsrc/version.kt and matching release notes before every release build.
+- Keep routine work on main; do not create extra branches unless explicitly requested.
+- APK publishing is through GitHub Releases only.
+
+UI planning — Part 1 (implemented in v0.7.3; device verification pending)
+- [x] Add an icon-only hamburger control in the header.
+- [x] Arrange the Home body as the Kirin Bots title, first accessible Discord server/guild name, circular ON/OFF runtime control and one compact rotating console notice.
+- [x] Pulse the circular control only while the real bot runtime is connected; show the session runtime inside the circle.
+- [x] Keep the console notice to one fixed box whose message is replaced/cycled, never stacked.
+- [x] Add the footer with project author credit and dynamically derived current year.
+- Specification: [docs/ui-part-1.md](ui-part-1.md). CI build passed; real phone/tablet layout and live Discord acceptance remain to be tested.
+- Note: In a multi-server bot connection the dashboard shows the first accessible guild and the connected-server count; a server picker is not included.
+
+UI planning — Part 2 (implemented in v0.7.5; device verification pending)
+- [x] Create an exclusive Kirin Bots logo family for splash screen, adaptive launcher icon and monochrome notification icon.
+- [x] Upgrade the existing bottom Console tab into the full-page runtime log view; add a FAB to jump to the newest entry.
+- [x] Add centralized runtime error detection/classification for service, coroutine, Discord Gateway, integration and media-engine failures.
+- [x] Redact credentials from console event messages and diagnostic details.
+- [x] Preserve Settings in the hamburger menu, with About, Tokens, Theme and Engine Updates subpages (already present before Part 2).
+- [x] Keep Discord, Telegram and Twitch credentials in the Tokens page and preserve Keystore-backed storage.
+- [x] Preserve System, Light and Dark theme selection and truthful app-release engine update information.
+- Specification: [docs/ui-part-2.md](ui-part-2.md). Final source CI and ABI packaging passed; physical-device acceptance tests remain open.
+
+
+0.7.5 — Kirin Bots identity, Console and runtime diagnostics
+- [x] Add a consistent vector logo family for the adaptive launcher, monochrome notification icon, About page and Android splash screen.
+- [x] Add a branded compatibility splash background for older Android versions and the Android 12+ system splash icon.
+- [x] Upgrade the existing Console tab with chronological runtime events, timestamp, severity, source and expandable sanitized diagnostics.
+- [x] Add a non-destructive jump-to-newest FAB that stays out of the way while the user reads older entries.
+- [x] Add one shared in-process runtime event monitor for Home preview and full Console, bounded to the latest 500 entries.
+- [x] Detect Gateway reconnect, timeout, resumptions, non-recoverable closes and retry exhaustion; stop the Home online indicator when the connection is terminally lost.
+- [x] Classify rejected Discord bot tokens and privileged-intent configuration failures separately.
+- [x] Capture foreground-service, Discord command, social feed, AniList, MyAnimeList, Telegram, yt-dlp and media-engine failures.
+- [x] Sanitize credentials, omit throwable messages from diagnostics, deduplicate repeated events and rate-limit event bursts.
+- [x] Show the original Kirin Bots logo, installed version/build metadata and project acknowledgements in About.
+- [x] Preserve the existing Settings pages and single-runtime architecture without duplicate destinations.
+- [ ] Verify splash screens and Gateway reconnect/error handling on physical Android devices and a controlled Discord server.
+- Note: Console history is in-memory for the active process (maximum 500 entries) and is intentionally not included in backups or exports.
+- Note: v0.7.4 was published from a version-preparation-only commit before Part 2 source changes; use v0.7.5 for the complete Part 2 build.
+
+
+0.7.6 — Discord voice-channel parsing and Material 3 vector icons
+- [x] Upgrade Kord core/voice modules to upstream 0.19.0-SNAPSHOT with nullable Discord channel application_id fix.
+- [x] Replace the Home ON/OFF glyph, navigation symbols and Settings destination symbols with Material vector icons.
+- [x] Add regression tests for voice-channel JSON where application_id is null, omitted or present.
+- [x] Pass backend tests, Android unit tests and Universal/ARM64/x86_64 Fastlane staging in CI run #45558921874.
+- [ ] Verify /play voice-channel join and audible playback on a real Android device and controlled Discord server.
+- Note: v0.7.6 tag was published before the code commits landed. Install v0.7.7 for the complete fix.
