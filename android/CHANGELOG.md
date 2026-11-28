@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:45 MYT_
+_Generated: 28 Nov 2026 • 14:46 MYT_
+
+## 28 Nov 2026 • 14:46 MYT — `315fbdb`
+
+**test(android): use pure Kotlin fixtures for lyric providers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/315fbdb4a3dd07b7e88832f6ed45d3b03b8b7b75)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ## 28 Nov 2026 • 14:45 MYT — `a9556e6`
 
