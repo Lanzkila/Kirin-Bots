@@ -846,6 +846,7 @@ private fun CommandsPage(scrollState: ScrollState) {
         )
     )
 
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var expandedSection by remember { mutableStateOf<String?>(null) }
     val sectionOffsets = remember { mutableMapOf<String, Int>() }
 
@@ -871,7 +872,10 @@ private fun CommandsPage(scrollState: ScrollState) {
                 .onGloballyPositioned { coordinates ->
                     sectionOffsets[section.first] = coordinates.positionInParent().y.toInt()
                 },
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            colors = CardDefaults.cardColors(
+                containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHigh
+                else MaterialTheme.colorScheme.surfaceContainer
+            )
         ) {
             Column(Modifier.fillMaxWidth()) {
                 Row(
@@ -923,7 +927,8 @@ private fun CommandsPage(scrollState: ScrollState) {
                                 Card(
                                 modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                    containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
+                                    else MaterialTheme.colorScheme.surfaceContainerHigh
                                 )
                                 ) {
                                     Column(
@@ -933,7 +938,8 @@ private fun CommandsPage(scrollState: ScrollState) {
                                         Text(
                                             command.first,
                                             fontWeight = FontWeight.Bold,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = if (isDarkTheme) MaterialTheme.colorScheme.secondary
+                                            else MaterialTheme.colorScheme.onSurface
                                         )
                                         Text(
                                             command.second,
@@ -1120,8 +1126,14 @@ private fun FfmpegLiveConsoleDialog(
         }
     }
 
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHigh
+        else MaterialTheme.colorScheme.surfaceContainerHigh,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        textContentColor = MaterialTheme.colorScheme.onSurface,
+        iconContentColor = MaterialTheme.colorScheme.secondary,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("FFmpeg Live Download", fontWeight = FontWeight.SemiBold)
@@ -1191,12 +1203,24 @@ private fun FfmpegLiveConsoleDialog(
         },
         confirmButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(onClick = onCopyLogs) {
+                TextButton(
+                    onClick = onCopyLogs,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = if (isDarkTheme) MaterialTheme.colorScheme.secondary
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(5.dp))
                     Text("Copy FFmpeg Logs")
                 }
-                TextButton(onClick = onDismiss) {
+                TextButton(
+                    onClick = onDismiss,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = if (isDarkTheme) MaterialTheme.colorScheme.secondary
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
                     Text("Close")
                 }
             }
@@ -1208,7 +1232,7 @@ private fun FfmpegLiveConsoleDialog(
 private fun FfmpegLiveTaskCard(task: FfmpegLiveTask) {
     val running = task.status == "RUNNING"
     val statusColor = when (task.status) {
-        "COMPLETED", "RECOVERED" -> MaterialTheme.colorScheme.primary
+        "COMPLETED", "RECOVERED" -> MaterialTheme.colorScheme.tertiary
         "FAILED" -> MaterialTheme.colorScheme.error
         "CANCELLED" -> MaterialTheme.colorScheme.onSurfaceVariant
         else -> MaterialTheme.colorScheme.tertiary
@@ -1218,7 +1242,7 @@ private fun FfmpegLiveTaskCard(task: FfmpegLiveTask) {
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
-                MaterialTheme.colorScheme.surfaceContainerHigh
+                MaterialTheme.colorScheme.surfaceContainerHighest
             else MaterialTheme.colorScheme.surfaceContainer
         )
     ) {
@@ -1352,7 +1376,8 @@ private fun ConsoleEventCard(entry: RuntimeLogEntry) {
         RuntimeLogSeverity.ERROR, RuntimeLogSeverity.FATAL -> MaterialTheme.colorScheme.errorContainer
     }
     val severityColor = when (entry.severity) {
-        RuntimeLogSeverity.INFO -> MaterialTheme.colorScheme.primary
+        RuntimeLogSeverity.INFO -> if (isDarkTheme) MaterialTheme.colorScheme.secondary
+            else MaterialTheme.colorScheme.onSurface
         RuntimeLogSeverity.WARNING -> MaterialTheme.colorScheme.onSecondaryContainer
         RuntimeLogSeverity.ERROR, RuntimeLogSeverity.FATAL -> MaterialTheme.colorScheme.onErrorContainer
     }
