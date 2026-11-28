@@ -71,6 +71,19 @@ class MusicLyricsClientTest {
     }
 
     @Test
+    fun extractsYoutubeVideoIdFromSupportedTrackUrls() {
+        assertEquals(
+            "abcdefghijk",
+            MusicLyricsFormatter.youtubeVideoId("https://www.youtube.com/watch?v=abcdefghijk")
+        )
+        assertEquals(
+            "abcdefghijk",
+            MusicLyricsFormatter.youtubeVideoId("https://youtu.be/abcdefghijk?t=30")
+        )
+        assertNull(MusicLyricsFormatter.youtubeVideoId("https://example.com/watch?v=abcdefghijk"))
+    }
+
+    @Test
     fun prioritizesJapanesePetitLyricsAndUsesLrcTimestamps() {
         val japanese = MusicTrack(
             id = "jp-track",
