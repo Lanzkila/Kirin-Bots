@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.json.JSONObject
 
 class MusicLyricsClientTest {
     private fun track(
@@ -59,6 +60,57 @@ class MusicLyricsClientTest {
     }
 
     @Test
+    fun rejectsShortMalayTitleWhenOnlyOneGenericWordOverlaps() {
+        val shortTrack = track(title = "Cinta", artist = "Insomniacks")
+        assertNull(
+            MusicLyricsFormatter.bestMatchIndex(
+                listOf(LyricsSearchCandidate(0, "Cinta Kita", "Insomniacks", 180.0)),
+                shortTrack
+            )
+        )
+    }
+
+    @Test
+    fun acceptsOfficialAudioSuffixWithoutTreatingItAsAnotherTitle() {
+        val pulang = track(title = "Pulang", artist = "Insomniacks", duration = 220.0)
+        assertEquals(
+            0,
+            MusicLyricsFormatter.bestMatchIndex(
+                listOf(LyricsSearchCandidate(0, "Pulang (Official Audio)", "Insomniacks", 220.0)),
+                pulang
+            )
+        )
+    }
+
+    @Test
+    fun selectsLiriQoPrimaryForMalayTrackInsteadOfLocalProviderPreference() {
+        val pulang = track(title = "Pulang", artist = "Insomniacks", duration = 220.0, album = "Single")
+        val payload = JSONObject(
+            """
+            {
+              "metadata": {
+                "title": "Pulang",
+                "artist": "Insomniacks",
+                "album": "Single",
+                "duration": 220
+              },
+              "primary": {
+                "provider": "netease",
+                "plain": "Lyrics selected by LiriQo primary"
+              },
+              "tracks": [
+                { "provider": "ytm_line", "plain": "Different provider lyrics from list" },
+                { "provider": "netease", "plain": "Duplicate ranked candidate" }
+              ]
+            }
+            """.trimIndent()
+        )
+        val record = MusicLyricsFormatter.toLiriQoRecord(payload, pulang)
+        assertEquals("netease", record?.providerId)
+        assertEquals("Lyrics selected by LiriQo primary", record?.plainLyrics)
+    }
+
+    @Test
     fun selectsOnlyCandidatesWithMatchingTrackAndArtist() {
         val selected = MusicLyricsFormatter.bestMatchIndex(
             listOf(
@@ -108,14 +160,14 @@ class MusicLyricsClientTest {
         val metadata = LiriQoMetadata("アイドル", "YOASOBI", "THE BOOK 3", 210.0)
         val candidates = listOf(
             LiriQoCandidate(
-                provider = "ytm_line",
-                upstreamProvider = "LyricFind",
-                plain = "YouTube Music line"
-            ),
-            LiriQoCandidate(
                 provider = "petitlyrics",
                 upstreamProvider = "PetitLyrics",
                 timed = listOf(LiriQoTimedLine(12_345.0, "Japanese line"))
+            ),
+            LiriQoCandidate(
+                provider = "ytm_line",
+                upstreamProvider = "LyricFind",
+                plain = "YouTube Music line"
             )
         )
         val chosen = MusicLyricsFormatter.chooseLiriQoCandidate(candidates, metadata, japanese)
