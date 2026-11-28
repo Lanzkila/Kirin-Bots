@@ -28,7 +28,10 @@ class MusicPrefixCommandsTest {
             "eq vocal" to "equalizer",
             "karaoke on" to "karaoke",
             "filter nightcore" to "filter",
-            "247 on" to "247"
+            "247 on" to "247",
+            "lyrics" to "lyrics",
+            "lyric" to "lyrics",
+            "lirik" to "lyrics"
         )
         expected.forEach { (input, command) ->
             assertEquals(command, MusicPrefixCommands.parse("~$input", "~")?.name)
