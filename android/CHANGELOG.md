@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:46 MYT_
 
+## 28 Nov 2026 • 14:46 MYT — `fe1d694`
+
+**fix(android): refine provider formatting and Japanese source order**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe1d69467b06d8bdc1e430d2fa60b527dedf2086)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
 ## 28 Nov 2026 • 14:46 MYT — `315fbdb`
 
 **test(android): use pure Kotlin fixtures for lyric providers**  
