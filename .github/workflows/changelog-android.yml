@@ -7,6 +7,11 @@ on:
       - 'android/**'
       - '.github/workflows/changelog-android.yml'
       - '!android/CHANGELOG.md'
+      - '!android/docs/**'
+      - '!android/release notes/**'
+      - '!android/README.md'
+      - '!android/COMPATIBILITY.md'
+      - '!android/PORT_MAP.md'
   workflow_dispatch:
 
 concurrency:
