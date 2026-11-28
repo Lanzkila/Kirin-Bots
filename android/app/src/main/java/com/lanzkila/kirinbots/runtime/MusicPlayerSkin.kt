@@ -8,13 +8,22 @@ internal data class MusicPlayerSkinSelection(
 
 internal object MusicPlayerSkin {
     const val DEFAULT_COLOR = "#5865F2"
+    // Keep the Windows palette order so RGB accents match across platforms.
     private val rgbColors = listOf(
-        0xFF5C8A,
-        0xFFB347,
-        0xF5E663,
-        0x59D98E,
-        0x45C8FF,
-        0xB16CFF
+        0xFF5C8A, // Pink
+        0xFFB347, // Orange
+        0xF5E663, // Yellow
+        0x59D98E, // Green
+        0x45C8FF, // Cyan
+        0xB16CFF, // Violet
+        0xFF6B6B, // Red
+        0xFF8A65, // Coral
+        0xA3E635, // Lime
+        0x2DD4BF, // Turquoise
+        0x3B82F6, // Blue
+        0x6366F1, // Indigo
+        0x8B5CF6, // Purple
+        0xE879F9  // Magenta
     )
 
     fun parse(value: String?): MusicPlayerSkinSelection {
