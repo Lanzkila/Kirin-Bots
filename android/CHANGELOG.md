@@ -4,7 +4,17 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 19:19 MYT_
+_Generated: 28 Nov 2026 • 19:41 MYT_
+
+## 28 Nov 2026 • 19:40 MYT — `4e7e738`
+
+**style(android): apply neumorphism light and dark app-wide**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e7e738631d521ffacd2349985d403be4718e5f4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
+- ✏️ Updated: `android/release notes/0.3.0.md`
 
 ## 28 Nov 2026 • 19:19 MYT — `422a1c0`
 
@@ -716,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(android): install API 37.0 minor platform**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d478668551046a72a60d15103ba9cad2786e227d)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 28 Nov 2026 • 12:59 MYT — `7bf1b07`
-
-**fix(android): use available Android API 36 SDK**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bf1b07c30abac0242422e1ef87ddc66ff2fa5f0)
 
 - ✏️ Updated: `android/app/build.gradle.kts`
 
