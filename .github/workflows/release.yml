@@ -127,6 +127,9 @@ jobs:
             gh release edit "$RELEASE_TAG" --title "Kirin Bots $VERSION_NAME" --notes-file "$NOTES_FILE"
             gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
           else
-            gh release create "$RELEASE_TAG" "${ASSETS[@]}" --target "$GITHUB_SHA" \
+            # Let GitHub target the default branch HEAD. Explicitly targeting
+            # an older commit that changes .github/workflows requires the
+            # unavailable Workflows: write permission on GITHUB_TOKEN.
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
               --title "Kirin Bots $VERSION_NAME" --notes-file "$NOTES_FILE"
           fi
