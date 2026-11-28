@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
+_Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:56 MYT_
+_Generated: 29 Nov 2026 • 00:07 MYT_
+
+## 29 Nov 2026 • 00:07 MYT — `0c1287a`
+
+**fix(windows music): make join notice a standalone embed card**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c1287a04577aee3a4fc96af9a49c2055d275793)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 29 Nov 2026 • 00:07 MYT — `d1b467f`
+
+**docs(windows): correct 2.1.1 music join card notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1b467ffaef1115af9b141864e0fd7a7d006bbe8)
+
+- ✏️ Updated: `windows/release notes/2.1.1.md`
 
 ## 28 Nov 2026 • 23:56 MYT — `eac1e98`
 
