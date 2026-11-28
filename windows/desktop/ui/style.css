@@ -423,3 +423,84 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Compact desktop density: keep the control center useful without excess scrolling. */
+@media (min-width: 621px) {
+  .sidebar {
+    width: 208px;
+    flex-basis: 208px;
+    padding: 18px 14px 13px;
+  }
+  .brand { gap: 10px; padding: 0 6px 24px; }
+  .brand-mark { width: 37px; height: 37px; border-radius: 11px; }
+  .brand-mark svg { width: 22px; height: 22px; }
+  .side-nav { gap: 4px; }
+  .nav-link { min-height: 38px; gap: 10px; padding: 0 11px; font-size: 11px; }
+  .sidebar-spacer { min-height: 20px; }
+  .sidebar-runtime { padding: 9px; }
+  .sidebar-footer { padding-top: 11px; }
+
+  .topbar { min-height: 82px; padding-top: 15px; padding-bottom: 14px; }
+  .topbar-heading .eyebrow { margin-bottom: 5px; }
+  .topbar h1 { font-size: 21px; }
+  .topbar-heading > p:last-child { margin-top: 4px; font-size: 10px; }
+  .bot-status-chip, .version-chip { min-height: 28px; }
+
+  .main-content { padding-top: 18px; padding-bottom: 14px; }
+  .section-heading { margin-bottom: 12px; }
+  .section-heading .section-overline { margin-bottom: 5px; }
+  .section-heading h2 { font-size: 18px; }
+  .section-heading p { margin-top: 4px; font-size: 10px; }
+  .hero-card { min-height: 154px; gap: 19px; padding: 19px 23px; border-radius: 15px; }
+  .hero-title-row { gap: 9px; margin-top: 8px; }
+  .hero-card h2 { font-size: 25px; }
+  .hero-card p { margin-top: 5px; font-size: 10px; }
+  .hero-meta { gap: 15px; margin-top: 13px; }
+  .hero-actions { width: 132px; flex-basis: 132px; gap: 6px; }
+  .hero-actions .button { min-height: 32px; }
+  .hero-art { width: 245px; height: 245px; top: -45px; }
+
+  .overview-grid { gap: 12px; margin-top: 12px; }
+  .panel { padding: 14px 16px; border-radius: 12px; }
+  .panel-heading { gap: 9px; }
+  .panel-heading .section-overline { margin-bottom: 5px; }
+  .panel h3 { font-size: 13px; }
+  .panel-icon, .secure-icon { width: 28px; height: 28px; border-radius: 8px; }
+  .panel-icon svg, .secure-icon svg { width: 15px; height: 15px; }
+  .component-list { margin-top: 8px; }
+  .component-row { min-height: 37px; gap: 8px; }
+  .component-icon { width: 25px; height: 25px; flex-basis: 25px; border-radius: 7px; }
+  .component-copy strong { font-size: 9px; }
+  .component-copy small { margin-top: 2px; font-size: 8px; }
+  .state-badge { min-width: 54px; padding: 4px 6px; font-size: 7px; }
+  .panel-footnote { margin-top: 8px; font-size: 8px; line-height: 1.4; }
+
+  .security-status { gap: 9px; margin-top: 13px; }
+  .security-shield { width: 32px; height: 32px; border-radius: 9px; }
+  .security-shield svg { width: 18px; height: 18px; }
+  .security-status strong { font-size: 10px; }
+  .security-status small { margin-top: 3px; font-size: 8px; }
+  .security-panel .panel-footnote { margin-top: 10px; }
+  .panel-link { padding-top: 6px; font-size: 9px; }
+
+  .activity-panel { margin-top: 12px; padding-bottom: 11px; }
+  .activity-heading { margin-bottom: 8px; }
+  .log-preview { max-height: 52px; padding: 8px 10px; font-size: 8px; line-height: 1.45; }
+  .app-footer { padding-top: 11px; font-size: 8px; }
+
+  .settings-grid { gap: 12px; }
+  .credential-panel, .data-panel { min-height: 0; }
+  .panel-description { margin: 9px 0 13px; font-size: 9px; }
+  .data-location { gap: 5px; margin-top: 13px; }
+  .data-location code { padding: 8px 9px; font-size: 8px; }
+  .data-panel .panel-footnote { margin-top: 12px; }
+}
+@media (min-width: 980px) and (max-width: 1100px) {
+  .overview-grid, .settings-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 621px) and (max-height: 900px) {
+  .sidebar { min-height: 0; }
+  .hero-card { min-height: 145px; }
+  .hero-art { opacity: .72; }
+  .activity-panel .log-preview { max-height: 46px; }
+}
