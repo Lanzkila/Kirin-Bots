@@ -4,7 +4,21 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:19 MYT_
+_Generated: 28 Nov 2026 • 14:20 MYT_
+
+## 28 Nov 2026 • 14:20 MYT — `f9deda9`
+
+**fix(android): improve lyrics title variation matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9deda9879733c53d8da3af5aef22a56a504392d)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
+## 28 Nov 2026 • 14:19 MYT — `1bc50f8`
+
+**docs(android): document music lyrics panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1bc50f8b2dac796cbb1f644803234665c985a05f)
+
+- ✏️ Updated: `android/README.md`
 
 ## 28 Nov 2026 • 14:19 MYT — `a3dfd40`
 
