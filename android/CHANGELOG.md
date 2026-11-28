@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:41 MYT_
 
+## 28 Nov 2026 • 14:41 MYT — `fc0384b`
+
+**fix(android): allow Japanese and romanized lyric title matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc0384b38199b77c1210b3b381b8933ed2e84fc1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
 ## 28 Nov 2026 • 14:41 MYT — `e3e6c33`
 
 **feat(android): request complete multilingual provider results**  
