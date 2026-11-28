@@ -6,6 +6,20 @@ _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
 _Generated: 29 Nov 2026 • 00:24 MYT_
 
+## 29 Nov 2026 • 00:24 MYT — `b48b2fe`
+
+**chore(windows): sync lockfile version 2.1.2**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b48b2fe88cfa451780162aea9bde78637bd7574b)
+
+- ✏️ Updated: `windows/package-lock.json`
+
+## 29 Nov 2026 • 00:24 MYT — `11457fd`
+
+**chore(windows): bump version to 2.1.2**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11457fd98f3065f894848de27e4a4e7f076a70d1)
+
+- ✏️ Updated: `windows/package.json`
+
 ## 29 Nov 2026 • 00:24 MYT — `5f4dc17`
 
 **docs(windows): add 2.1.2 ping card release notes**  
