@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 21:52 MYT_
+_Generated: 28 Nov 2026 • 21:53 MYT_
+
+## 28 Nov 2026 • 21:53 MYT — `80c48bc`
+
+**fix(ui): remove legacy neumorphic outlines from console**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/80c48bc51f36941b2e8333c12915f5e47872c889)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 21:51 MYT — `3a46586`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bce3c29baf1093c6be18895726f34dff996bb2b)
 
 - ➕ Added: `android/legacy-server/Dockerfile`
-
-## 28 Nov 2026 • 13:25 MYT — `a1b2db8`
-
-**docs(android): preserve legacy controller environment template**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1b2db8394ed3530584ec06d2c6ba287c51045fa)
-
-- ➕ Added: `android/legacy-server/.env.example`
 
 ---
 
