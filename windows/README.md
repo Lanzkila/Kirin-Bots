@@ -16,6 +16,7 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - Temp voice channel melalui `/settempvoice`
 - Gemini AI: `/ai`, mention bot dan `/setaichannel`
 - Muzik dengan panel kawalan gaya Lara: `/play`, `/nowplaying`, `/pause`, `/resume`, `/skip`, `/back`, `/stop`, `/queue`, `/loop`, `/shuffle`, `/autoplay`, `/volume`
+- Player skin RGB dengan 14 warna berputar; warna aksen yang sama digunakan pada panel player dan paparan/receipt queue. HEX tersuai turut digunakan pada kedua-duanya (request batal kekal merah).
 - AniList lengkap: notifikasi airing, seasonal, jadual season, studio, manga, staff/seiyuu dan trending
 - Notifikasi YouTube, Twitch live, GitHub releases dan RSS (termasuk feed MAL/Telegram/TikTok yang tersedia)
 
@@ -87,6 +88,17 @@ Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam 
 ```
 
 YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. Sumber MAL, Telegram atau TikTok perlu URL RSS/feed yang boleh diakses; bot tidak memintas akaun private.
+
+## Music Player Colors
+
+Gunakan command prefix server untuk menukar skin player:
+
+```text
+<prefix>skin rgb
+<prefix>skin #7C5CFF
+```
+
+Mod RGB berputar melalui 14 warna setiap kali keadaan panel berubah. Music Queue dan kad lagu yang baru dimasukkan menggunakan aksen aktif yang sama. HEX tersuai turut dikongsi oleh player dan queue; kad request yang dibatalkan kekal merah.
 
 ## Penting tentang role
 
