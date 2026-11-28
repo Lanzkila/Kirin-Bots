@@ -1,0 +1,5 @@
+# Kirin Bots Android application identity.
+# GitHub Releases is used for APK distribution; no Play service account is required.
+for_platform :android do
+  package_name("com.lanzkila.kirinbots")
+end
