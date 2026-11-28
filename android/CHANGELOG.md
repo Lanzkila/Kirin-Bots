@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:39 MYT_
+_Generated: 28 Nov 2026 • 14:40 MYT_
+
+## 28 Nov 2026 • 14:40 MYT — `481db40`
+
+**feat(android): show lyrics provider attribution in panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/481db40c18233b58279d4edabd24883a3e10e34d)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 28 Nov 2026 • 14:39 MYT — `b035bda`
 
