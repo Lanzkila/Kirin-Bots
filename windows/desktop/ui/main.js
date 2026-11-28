@@ -2,27 +2,58 @@
 
 const invoke = window.__TAURI__?.core?.invoke;
 const elements = {
+  pageEyebrow: document.getElementById('page-eyebrow'),
+  pageTitle: document.getElementById('page-title'),
+  pageSubtitle: document.getElementById('page-subtitle'),
+  botStatusChip: document.getElementById('bot-status-chip'),
+  botStatusDot: document.getElementById('bot-status-dot'),
+  botStatusLabel: document.getElementById('bot-status-label'),
+  heroInlineStatus: document.getElementById('hero-inline-status'),
   statusTitle: document.getElementById('status-title'),
   statusDescription: document.getElementById('status-description'),
   pidLabel: document.getElementById('pid-label'),
   runtimeLabel: document.getElementById('runtime-label'),
-  runtimeChip: document.getElementById('runtime-chip'),
   startButton: document.getElementById('start-button'),
   stopButton: document.getElementById('stop-button'),
   restartButton: document.getElementById('restart-button'),
   tokenInput: document.getElementById('token-input'),
   tokenState: document.getElementById('token-state'),
+  tokenOverviewState: document.getElementById('token-overview-state'),
   saveToken: document.getElementById('save-token'),
   removeToken: document.getElementById('remove-token'),
   toggleToken: document.getElementById('toggle-token'),
   nodeState: document.getElementById('node-state'),
+  ffmpegState: document.getElementById('ffmpeg-state'),
+  ytdlpState: document.getElementById('ytdlp-state'),
   consoleOutput: document.getElementById('console-output'),
+  overviewLogPreview: document.getElementById('overview-log-preview'),
   logState: document.getElementById('log-state'),
-  refreshLogs: document.getElementById('refresh-logs'),
   toast: document.getElementById('toast')
 };
 
+const views = Array.from(document.querySelectorAll('[data-view]'));
+const navButtons = Array.from(document.querySelectorAll('[data-view-target]'));
+const pageDetails = {
+  overview: {
+    eyebrow: 'KIRIN BOTS / WORKSPACE',
+    title: 'Overview',
+    subtitle: 'Your bot, its runtime and activity in one place.'
+  },
+  console: {
+    eyebrow: 'KIRIN BOTS / DIAGNOSTICS',
+    title: 'Runtime Console',
+    subtitle: 'Inspect output from the existing Kirin Bots process.'
+  },
+  settings: {
+    eyebrow: 'KIRIN BOTS / PREFERENCES',
+    title: 'Settings',
+    subtitle: 'Manage credentials and review local desktop storage.'
+  }
+};
+
 let toastTimer;
+let statusTimer;
+let logTimer;
 
 function toast(message) {
   elements.toast.textContent = message;
@@ -31,10 +62,39 @@ function toast(message) {
   toastTimer = setTimeout(() => elements.toast.classList.remove('visible'), 3400);
 }
 
+function setActiveView(viewName) {
+  const details = pageDetails[viewName];
+  if (!details) return;
+
+  for (const view of views) {
+    const active = view.dataset.view === viewName;
+    view.classList.toggle('is-active', active);
+    view.hidden = !active;
+  }
+
+  for (const button of navButtons) {
+    const active = button.dataset.viewTarget === viewName;
+    button.classList.toggle('is-active', active);
+    if (active) button.setAttribute('aria-current', 'page');
+    else button.removeAttribute('aria-current');
+  }
+
+  elements.pageEyebrow.textContent = details.eyebrow;
+  elements.pageTitle.textContent = details.title;
+  elements.pageSubtitle.textContent = details.subtitle;
+}
+
+function setComponentState(element, available, availableText = 'Ready', unavailableText = 'Missing') {
+  if (!element) return;
+  element.textContent = available ? availableText : unavailableText;
+  element.className = available ? 'state-badge' : 'state-badge pending';
+}
+
 function setBusy(busy) {
-  elements.startButton.disabled = busy || elements.stopButton.dataset.running === 'true';
-  elements.stopButton.disabled = busy || elements.stopButton.dataset.running !== 'true';
-  elements.restartButton.disabled = busy || elements.stopButton.dataset.running !== 'true';
+  const running = elements.stopButton.dataset.running === 'true';
+  elements.startButton.disabled = busy || running;
+  elements.stopButton.disabled = busy || !running;
+  elements.restartButton.disabled = busy || !running;
   elements.saveToken.disabled = busy;
   elements.removeToken.disabled = busy || elements.removeToken.dataset.saved !== 'true';
 }
@@ -43,11 +103,16 @@ async function refreshLogs() {
   if (!invoke) return;
   try {
     const content = await invoke('bot_read_logs');
-    elements.consoleOutput.textContent = content || 'No bot output yet. Start the bot to see logs.';
+    const safeContent = content || 'No bot output yet. Start the bot to see logs.';
+    elements.consoleOutput.textContent = safeContent;
     elements.logState.textContent = content ? 'Latest output' : 'Waiting for bot output';
+
+    const lines = safeContent.split(/\r?\n/);
+    elements.overviewLogPreview.textContent = lines.slice(-4).join('\n');
     elements.consoleOutput.scrollTop = elements.consoleOutput.scrollHeight;
   } catch (error) {
     elements.logState.textContent = String(error);
+    elements.overviewLogPreview.textContent = 'Unable to read the latest runtime output.';
   }
 }
 
@@ -56,31 +121,58 @@ async function refreshStatus() {
   try {
     const status = await invoke('bot_status');
     const running = Boolean(status.running);
+    const tokenSaved = Boolean(status.token_saved);
+    const runtimeReady = Boolean(status.runtime_ready);
+
     elements.statusTitle.textContent = running ? 'Bot is running' : 'Not running';
     elements.statusDescription.textContent = running
-      ? 'Kirin-Bots is running in the background. You can minimize this window.'
-      : status.token_saved
-        ? 'Token saved. Start the bot when you are ready.'
-        : 'Save your Discord bot token, then start Kirin-Bots.';
-    elements.pidLabel.textContent = status.pid ? `Process: ${status.pid}` : 'Process: —';
-    elements.runtimeLabel.textContent = status.runtime_ready ? 'Runtime: ready' : 'Runtime: not prepared';
-    elements.runtimeChip.textContent = status.runtime_ready ? 'Runtime ready' : 'Runtime missing';
-    elements.runtimeChip.className = status.runtime_ready ? 'chip success' : 'chip muted';
-    elements.nodeState.textContent = status.runtime_ready ? 'Ready' : 'Missing';
-    elements.nodeState.className = status.runtime_ready ? 'state-badge' : 'state-badge pending';
-    elements.tokenState.textContent = status.token_saved
+      ? 'Kirin Bots is running in the background. You can minimize this window.'
+      : tokenSaved
+        ? 'Your token is saved. Start the bot whenever you are ready.'
+        : 'Save your Discord bot token in Settings, then start Kirin Bots.';
+
+    elements.pidLabel.innerHTML = '<span class="meta-key">PROCESS</span> ' + (status.pid ? String(status.pid) : '—');
+    elements.runtimeLabel.innerHTML = '<span class="meta-key">RUNTIME</span> ' + (runtimeReady ? 'Ready' : 'Not prepared');
+    elements.botStatusLabel.textContent = running ? 'Running' : 'Stopped';
+    elements.heroInlineStatus.textContent = running ? 'Running' : 'Stopped';
+    elements.botStatusDot.className = running ? 'status-dot running' : 'status-dot idle';
+    elements.botStatusChip.classList.toggle('is-running', running);
+
+    setComponentState(elements.nodeState, runtimeReady);
+    setComponentState(elements.ffmpegState, Boolean(status.ffmpeg_ready), 'Detected', 'Not found');
+    setComponentState(elements.ytdlpState, Boolean(status.ytdlp_ready), 'Detected', 'Not found');
+
+    elements.tokenState.textContent = tokenSaved
       ? 'Token saved securely in Windows Credential Manager.'
       : 'No token saved yet.';
-    elements.removeToken.dataset.saved = status.token_saved ? 'true' : 'false';
-    elements.removeToken.disabled = !status.token_saved;
+    elements.tokenOverviewState.textContent = tokenSaved
+      ? 'Discord token is securely saved'
+      : 'No Discord token saved yet';
+    elements.removeToken.dataset.saved = tokenSaved ? 'true' : 'false';
     elements.stopButton.dataset.running = running ? 'true' : 'false';
     elements.startButton.disabled = running;
     elements.stopButton.disabled = !running;
     elements.restartButton.disabled = !running;
+    elements.removeToken.disabled = !tokenSaved;
   } catch (error) {
     toast(String(error));
   }
 }
+
+for (const button of navButtons) {
+  button.addEventListener('click', () => setActiveView(button.dataset.viewTarget));
+}
+
+document.querySelectorAll('[data-route]').forEach(link => {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    setActiveView(link.dataset.route);
+  });
+});
+
+document.getElementById('open-settings').addEventListener('click', () => setActiveView('settings'));
+document.getElementById('open-console').addEventListener('click', () => setActiveView('console'));
+document.getElementById('open-console-bottom').addEventListener('click', () => setActiveView('console'));
 
 elements.toggleToken.addEventListener('click', () => {
   const reveal = elements.tokenInput.type === 'password';
@@ -97,9 +189,8 @@ elements.saveToken.addEventListener('click', async () => {
     await invoke('bot_save_token', { token });
     elements.tokenInput.value = '';
     toast('Token saved in Windows Credential Manager.');
-    await refreshStatus();
   } catch (error) {
-    toast(`Could not save token: ${error}`);
+    toast('Could not save token: ' + error);
   } finally {
     setBusy(false);
     await refreshStatus();
@@ -111,9 +202,8 @@ elements.removeToken.addEventListener('click', async () => {
   try {
     await invoke('bot_clear_token');
     toast('Saved token removed.');
-    await refreshStatus();
   } catch (error) {
-    toast(`Could not remove token: ${error}`);
+    toast('Could not remove token: ' + error);
   } finally {
     setBusy(false);
     await refreshStatus();
@@ -133,7 +223,7 @@ elements.startButton.addEventListener('click', async () => {
     await refreshStatus();
     await refreshLogs();
   } catch (error) {
-    toast(`Could not start bot: ${error}`);
+    toast('Could not start bot: ' + error);
   } finally {
     setBusy(false);
     await refreshStatus();
@@ -146,7 +236,7 @@ elements.stopButton.addEventListener('click', async () => {
     await invoke('bot_stop');
     toast('Bot stopped gracefully.');
   } catch (error) {
-    toast(`Could not stop bot cleanly: ${error}`);
+    toast('Could not stop bot cleanly: ' + error);
   } finally {
     setBusy(false);
     await refreshStatus();
@@ -168,13 +258,25 @@ elements.restartButton.addEventListener('click', async () => {
   }
 });
 
-elements.refreshLogs.addEventListener('click', refreshLogs);
+document.getElementById('refresh-logs').addEventListener('click', refreshLogs);
 
 if (!invoke) {
   toast('Tauri desktop bridge is unavailable. Launch this UI from the desktop application.');
+  elements.startButton.disabled = true;
+  elements.stopButton.disabled = true;
+  elements.restartButton.disabled = true;
+  elements.saveToken.disabled = true;
+  elements.removeToken.disabled = true;
 } else {
+  setActiveView('overview');
   refreshStatus();
   refreshLogs();
-  setInterval(refreshStatus, 1800);
-  setInterval(refreshLogs, 2200);
+  statusTimer = setInterval(refreshStatus, 5000);
+  logTimer = setInterval(refreshLogs, 5000);
 }
+
+window.addEventListener('beforeunload', () => {
+  clearTimeout(toastTimer);
+  clearInterval(statusTimer);
+  clearInterval(logTimer);
+});

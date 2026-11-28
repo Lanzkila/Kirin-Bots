@@ -1,8 +1,8 @@
 {
   "name": "kirin-bots-desktop",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
-  "description": "Kirin-Bots Windows desktop launcher",
+  "description": "Kirin Bots Windows desktop launcher",
   "scripts": {
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
     "check": "node --check scripts/prepare-runtime.mjs && node --check runtime-template/desktop-control.cjs && node --check ui/main.js",

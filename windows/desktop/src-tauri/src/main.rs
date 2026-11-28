@@ -37,7 +37,31 @@ struct BotStatus {
     pid: Option<u32>,
     token_saved: bool,
     runtime_ready: bool,
+    ffmpeg_ready: bool,
+    ytdlp_ready: bool,
     log_path: String,
+}
+
+#[cfg(windows)]
+fn command_available(program: &str) -> bool {
+    let mut command = Command::new("where.exe");
+    command
+        .arg(program)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .creation_flags(CREATE_NO_WINDOW);
+    command.status().map(|status| status.success()).unwrap_or(false)
+}
+
+#[cfg(not(windows))]
+fn command_available(program: &str) -> bool {
+    Command::new("which")
+        .arg(program)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false)
 }
 
 fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -223,6 +247,8 @@ fn bot_status(app: AppHandle, manager: State<'_, BotManager>) -> Result<BotStatu
         pid,
         token_saved,
         runtime_ready,
+        ffmpeg_ready: command_available("ffmpeg"),
+        ytdlp_ready: command_available("yt-dlp"),
         log_path: log_path(&app)?.display().to_string(),
     })
 }

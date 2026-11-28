@@ -4,131 +4,280 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b1020">
   <title>Kirin Bots</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <div class="brand">
-        <div class="brand-mark">K</div>
-        <div>
+      <a class="brand" href="#" aria-label="Kirin Bots home" data-route="overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M10 8v24M10 20 28 8M17 20l12 12" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
           <strong>Kirin Bots</strong>
-          <span>Desktop Control</span>
-        </div>
-      </div>
-      <div class="sidebar-label">WORKSPACE</div>
-      <div class="nav-item active"><span class="nav-icon">◉</span> Overview</div>
+          <small>Desktop Control</small>
+        </span>
+      </a>
+
+      <div class="sidebar-section-label">WORKSPACE</div>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-link is-active" type="button" data-view-target="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.7"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.7"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.7"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-link" type="button" data-view-target="console">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 5 6-5 6M12 18h8"/></svg>
+          <span>Runtime Console</span>
+        </button>
+        <button class="nav-link" type="button" data-view-target="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.8 3.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.3 1.5h-3.6l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.8-3.1 1.1-.9a7.5 7.5 0 0 1 0-1.8l-1.1-.9 1.8-3.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h3.6l.3 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.8 3.1-1.1.9a7.5 7.5 0 0 1 0 1.8Z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
       <div class="sidebar-spacer"></div>
+      <div class="sidebar-runtime">
+        <span class="runtime-symbol"><span></span></span>
+        <div>
+          <strong>Local runtime</strong>
+          <small>Runs on this PC</small>
+        </div>
+        <span class="local-lock" title="Local process">●</span>
+      </div>
       <div class="sidebar-footer">
-        <span class="pulse-dot"></span>
-        <span>Local desktop runtime</span>
+        <span>DESKTOP EDITION</span>
+        <span>0.1.1</span>
       </div>
     </aside>
 
-    <main class="main-content">
+    <div class="workspace">
       <header class="topbar">
-        <div>
-          <p class="eyebrow">KIRIN-BOTS / WINDOWS</p>
-          <h1>Bot Control</h1>
+        <div class="topbar-heading">
+          <p class="eyebrow" id="page-eyebrow">KIRIN BOTS / WORKSPACE</p>
+          <h1 id="page-title">Overview</h1>
+          <p id="page-subtitle">Your bot, its runtime and activity in one place.</p>
         </div>
         <div class="topbar-right">
-          <span id="runtime-chip" class="chip muted">Checking runtime</span>
-          <span class="version">Desktop 0.1.0</span>
+          <span class="bot-status-chip" id="bot-status-chip">
+            <span id="bot-status-dot" class="status-dot idle"></span>
+            <span id="bot-status-label">Stopped</span>
+          </span>
+          <span class="version-chip">Desktop <strong>0.1.1</strong></span>
         </div>
       </header>
 
-      <section class="hero-card">
-        <div class="hero-copy">
-          <div class="hero-kicker"><span class="pulse-dot"></span> BOT RUNTIME</div>
-          <h2 id="status-title">Not running</h2>
-          <p id="status-description">Save your Discord bot token, then start Kirin-Bots.</p>
-          <div class="hero-meta">
-            <span id="pid-label">Process: —</span>
-            <span id="runtime-label">Runtime: checking…</span>
-          </div>
-        </div>
-        <div class="hero-actions">
-          <button id="start-button" class="button primary">▶ Start bot</button>
-          <button id="stop-button" class="button secondary" disabled>■ Stop bot</button>
-          <button id="restart-button" class="button secondary" disabled>↻ Restart bot</button>
-        </div>
-        <div class="hero-orb orb-one"></div>
-        <div class="hero-orb orb-two"></div>
-      </section>
-
-      <section class="content-grid">
-        <article class="panel credential-panel">
-          <div class="panel-heading">
+      <main class="main-content">
+        <section class="view is-active" id="view-overview" data-view="overview">
+          <div class="section-heading">
             <div>
-              <p class="eyebrow">SECURITY</p>
-              <h3>Discord credentials</h3>
+              <span class="section-overline">CONTROL CENTER</span>
+              <h2>Welcome back</h2>
+              <p>Manage your Discord bot without opening a terminal.</p>
             </div>
-            <span class="secure-pill">Windows Credential Manager</span>
+            <button class="button quiet-button" id="open-console" type="button">
+              View console
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </button>
           </div>
-          <p class="panel-description">Your bot token is stored in the Windows credential store. It is not written to a plain-text settings file.</p>
-          <label class="field-label" for="token-input">Discord bot token</label>
-          <div class="input-row">
-            <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Discord bot token">
-            <button id="toggle-token" class="icon-button" type="button" aria-label="Show token">Show</button>
-          </div>
-          <div class="credential-footer">
-            <span id="token-state" class="helper-text">No token saved yet.</span>
-            <div class="inline-actions">
-              <button id="remove-token" class="button text-button" disabled>Remove</button>
-              <button id="save-token" class="button small primary">Save token</button>
-            </div>
-          </div>
-        </article>
 
-        <article class="panel runtime-panel">
-          <div class="panel-heading">
+          <section class="hero-card" aria-labelledby="status-title">
+            <div class="hero-art" aria-hidden="true">
+              <div class="hero-ring ring-one"></div>
+              <div class="hero-ring ring-two"></div>
+              <div class="hero-glow"></div>
+              <div class="hero-mark">K</div>
+            </div>
+            <div class="hero-content">
+              <div class="hero-kicker"><span class="hero-kicker-dot"></span> DISCORD BOT RUNTIME</div>
+              <div class="hero-title-row">
+                <h2 id="status-title">Not running</h2>
+                <span class="hero-inline-status" id="hero-inline-status">Stopped</span>
+              </div>
+              <p id="status-description">Save your Discord bot token, then start Kirin Bots.</p>
+              <div class="hero-meta">
+                <span id="pid-label"><span class="meta-key">PROCESS</span> —</span>
+                <span id="runtime-label"><span class="meta-key">RUNTIME</span> Checking…</span>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button id="start-button" class="button primary-button" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z"/></svg>
+                Start bot
+              </button>
+              <button id="stop-button" class="button secondary-button" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                Stop bot
+              </button>
+              <button id="restart-button" class="button subtle-button" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.8-2L20 12M4 12l2.7 5a7 7 0 0 0 11.8-2"/></svg>
+                Restart
+              </button>
+            </div>
+          </section>
+
+          <div class="overview-grid">
+            <article class="panel runtime-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">ENVIRONMENT</span>
+                  <h3>Runtime components</h3>
+                </div>
+                <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="4"/></svg></span>
+              </div>
+              <div class="component-list">
+                <div class="component-row">
+                  <span class="component-icon node-icon">JS</span>
+                  <div class="component-copy"><strong>Node.js x64</strong><small>Bundled · v24.17.0</small></div>
+                  <span id="node-state" class="state-badge checking">Checking</span>
+                </div>
+                <div class="component-row">
+                  <span class="component-icon ffmpeg-icon">FF</span>
+                  <div class="component-copy"><strong>FFmpeg</strong><small>Windows PATH detection</small></div>
+                  <span id="ffmpeg-state" class="state-badge external">Checking</span>
+                </div>
+                <div class="component-row">
+                  <span class="component-icon ytdlp-icon">YT</span>
+                  <div class="component-copy"><strong>yt-dlp</strong><small>Windows PATH detection</small></div>
+                  <span id="ytdlp-state" class="state-badge external">Checking</span>
+                </div>
+              </div>
+              <p class="panel-footnote">FFmpeg and yt-dlp are detected from your Windows PATH. They are not bundled yet.</p>
+            </article>
+
+            <article class="panel security-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">SECURITY</span>
+                  <h3>Bot credentials</h3>
+                </div>
+                <span class="secure-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/></svg></span>
+              </div>
+              <div class="security-status">
+                <span class="security-shield"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <div>
+                  <strong id="token-overview-state">Checking saved credentials…</strong>
+                  <small>Stored in Windows Credential Manager</small>
+                </div>
+              </div>
+              <p class="panel-footnote">Your Discord token stays in the Windows credential store and is not written to a plain-text settings file.</p>
+              <button class="button panel-link" id="open-settings" type="button">
+                Manage credentials
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </button>
+            </article>
+          </div>
+
+          <article class="panel activity-panel">
+            <div class="panel-heading activity-heading">
+              <div>
+                <span class="section-overline">ACTIVITY</span>
+                <h3>Latest runtime output</h3>
+              </div>
+              <button class="button panel-link" id="open-console-bottom" type="button">Open console <span aria-hidden="true">→</span></button>
+            </div>
+            <pre id="overview-log-preview" class="log-preview">Waiting for bot output…</pre>
+          </article>
+        </section>
+
+        <section class="view" id="view-console" data-view="console" hidden>
+          <div class="section-heading">
             <div>
-              <p class="eyebrow">ENVIRONMENT</p>
-              <h3>Runtime components</h3>
+              <span class="section-overline">DIAGNOSTICS</span>
+              <h2>Runtime console</h2>
+              <p>Live output from the existing Kirin Bots process.</p>
+            </div>
+            <button class="button quiet-button" id="refresh-logs" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>
+              Refresh logs
+            </button>
+          </div>
+          <article class="panel console-panel">
+            <div class="console-toolbar">
+              <div class="console-window-dots"><span></span><span></span><span></span></div>
+              <span class="console-file-label">kirin-bots · runtime.log</span>
+              <span class="console-live"><span></span> LOCAL OUTPUT</span>
+            </div>
+            <div class="console-heading">
+              <div>
+                <h3>Process output</h3>
+                <p id="log-state">Waiting for bot output</p>
+              </div>
+              <span class="console-readonly">READ ONLY</span>
+            </div>
+            <pre id="console-output" class="console-output">Kirin Bots Desktop is ready.
+The original bot engine remains separate from this application.</pre>
+          </article>
+        </section>
+
+        <section class="view" id="view-settings" data-view="settings" hidden>
+          <div class="section-heading">
+            <div>
+              <span class="section-overline">PREFERENCES</span>
+              <h2>Settings</h2>
+              <p>Manage credentials and review where desktop data is stored.</p>
             </div>
           </div>
-          <div class="runtime-row">
-            <span class="runtime-icon">JS</span>
-            <div class="runtime-copy"><strong>Node.js x64</strong><span>Bundled runtime 24.17.0</span></div>
-            <span id="node-state" class="state-badge">Checking</span>
-          </div>
-          <div class="runtime-row">
-            <span class="runtime-icon media">FF</span>
-            <div class="runtime-copy"><strong>FFmpeg</strong><span>Uses your Windows PATH for now</span></div>
-            <span class="state-badge pending">External</span>
-          </div>
-          <div class="runtime-row">
-            <span class="runtime-icon media">YT</span>
-            <div class="runtime-copy"><strong>yt-dlp</strong><span>Uses your Windows PATH for now</span></div>
-            <span class="state-badge pending">External</span>
-          </div>
-          <p class="runtime-note">FFmpeg and yt-dlp bundling will be added after the desktop launcher is verified.</p>
-        </article>
-      </section>
+          <div class="settings-grid">
+            <article class="panel credential-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">DISCORD ACCOUNT</span>
+                  <h3>Bot token</h3>
+                </div>
+                <span class="secure-pill"><span></span> Encrypted credential store</span>
+              </div>
+              <p class="panel-description">Save your Discord bot token securely. The app reads it from Windows Credential Manager only when the bot starts.</p>
+              <label class="field-label" for="token-input">Discord bot token</label>
+              <div class="input-row">
+                <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Discord bot token">
+                <button id="toggle-token" class="icon-button" type="button" aria-label="Show token">Show</button>
+              </div>
+              <div class="credential-footer">
+                <span id="token-state" class="helper-text">Checking saved credentials…</span>
+                <div class="inline-actions">
+                  <button id="remove-token" class="button text-button" type="button" disabled>Remove</button>
+                  <button id="save-token" class="button primary-button compact-button" type="button">Save token</button>
+                </div>
+              </div>
+              <div class="security-callout">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Never share your bot token. Anyone with this token can control your Discord bot.</span>
+              </div>
+            </article>
 
-      <section class="panel console-panel">
-        <div class="panel-heading console-heading">
-          <div>
-            <p class="eyebrow">LIVE OUTPUT</p>
-            <h3>Runtime console</h3>
+            <article class="panel data-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">LOCAL STORAGE</span>
+                  <h3>Desktop data</h3>
+                </div>
+                <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.5" ry="3"/><path d="M4.5 5v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V5M4.5 12v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-7"/></svg></span>
+              </div>
+              <div class="data-location">
+                <span class="data-label">BOT FILES & PERSISTENT DATA</span>
+                <code>%APPDATA%\com.lanzkila.kirinbots.desktop\bot\</code>
+              </div>
+              <div class="data-location">
+                <span class="data-label">DESKTOP LOGS</span>
+                <code>%APPDATA%\com.lanzkila.kirinbots.desktop\logs\bot.log</code>
+              </div>
+              <p class="panel-footnote">Desktop data is separate from the existing terminal installation. No files from another installation are changed or imported automatically.</p>
+            </article>
           </div>
-          <div class="console-actions">
-            <span id="log-state" class="helper-text">Waiting for bot output</span>
-            <button id="refresh-logs" class="button text-button">Refresh</button>
-          </div>
-        </div>
-        <pre id="console-output" class="console-output"><span class="console-muted">Kirin Bots Desktop is ready.</span>
-<span class="console-muted">The original bot source remains separate from this application.</span></pre>
-      </section>
+        </section>
 
-      <footer class="app-footer">
-        <span>Kirin-Bots · Existing bot engine</span>
-        <span>Desktop development branch · Not a public release</span>
-      </footer>
-      <div id="toast" class="toast" role="status" aria-live="polite"></div>
-    </main>
+        <footer class="app-footer">
+          <span>Kirin Bots <span class="footer-separator">/</span> Existing bot engine</span>
+          <span>Windows desktop development build</span>
+        </footer>
+      </main>
+    </div>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="main.js"></script>
 </body>
 </html>

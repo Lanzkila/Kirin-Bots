@@ -2,22 +2,35 @@
 
 Windows desktop shell for the existing Kirin-Bots Node.js application.
 
-The desktop app is deliberately separate from `windows/src`. It starts the existing bot as a child process, displays its logs, stores the Discord token in Windows Credential Manager, and asks the bot to shut down through its existing SIGINT/graceful-shutdown path.
+The desktop app is deliberately separate from \`windows/src\`. It starts the existing bot as a child process, displays its logs, stores the Discord token in Windows Credential Manager, and asks the bot to shut down through its existing SIGINT/graceful-shutdown path.
 
-## Current MVP scope
+## Desktop UI
 
-- Tauri 2 desktop window with Start and Stop controls.
-- Bot status and rolling console log.
+The desktop dashboard is organized into three views:
+
+- **Overview** — bot status, Start / Stop / Restart controls, runtime component detection, credential status, and recent output.
+- **Runtime Console** — read-only output from the bot process with automatic refresh.
+- **Settings** — Discord token management and desktop data locations.
+
+The UI is built locally with HTML, CSS, and JavaScript. It does not load remote assets or rely on a web service.
+
+## Current desktop scope
+
+- Tauri 2 desktop window with responsive Kirin Bots dashboard.
+- Bot status, process ID, and rolling console log.
 - Discord token stored with Windows Credential Manager (not a plaintext config file).
 - Node.js 24.17.0 x64 runtime is downloaded and checksum-verified during packaging.
 - Existing bot source and production npm dependencies are copied into the installer resources.
+- FFmpeg and yt-dlp availability is detected from Windows PATH. They are not bundled yet.
 - Bot data is written to the current Windows user's application data directory, not into the install folder.
-- The bot's original `windows/src` handlers are not rewritten.
+- The bot's original \`windows/src\` handlers are not rewritten.
 
-Not included in this first desktop MVP:
-- FFmpeg and yt-dlp are not bundled yet. They must already be available through Windows PATH for music/media commands to work.
-- The existing terminal installation's `windows/data` files are not automatically imported. Desktop data is stored separately under the app data directory.
+Not included in this desktop update:
+
+- FFmpeg and yt-dlp are not bundled. They must already be available through Windows PATH for music/media commands to work.
+- The existing terminal installation's \`windows/data\` files are not automatically imported. Desktop data is stored separately under the app data directory.
 - No public release or APK bundling is performed by this branch build.
+- A custom installer wizard theme is separate from the in-app dashboard and is not part of this update.
 
 ## Prerequisites
 
@@ -29,52 +42,52 @@ Not included in this first desktop MVP:
 
 Install the Tauri CLI once:
 
-```powershell
+\`\`\`powershell
 cargo install tauri-cli --version 2.12.6 --locked
-```
+\`\`\`
 
 ## Development
 
 Install the production dependencies for the existing bot first:
 
-```powershell
+\`\`\`powershell
 cd windows
 npm ci --omit=dev
-```
+\`\`\`
 
 Then prepare and run the desktop application:
 
-```powershell
+\`\`\`powershell
 cd desktop
 npm run dev
-```
+\`\`\`
 
-The first runtime preparation downloads the official Node.js Windows x64 archive and verifies it against the official SHA256 checksum list before extracting `node.exe`.
+The first runtime preparation downloads the official Node.js Windows x64 archive and verifies it against the official SHA256 checksum list before extracting \`node.exe\`.
 
 ## Build the Windows installer
 
-From `windows/desktop`:
+From \`windows/desktop\`:
 
-```powershell
+\`\`\`powershell
 npm run build
-```
+\`\`\`
 
 The NSIS installer is generated under:
 
-```
+\`\`\`
 src-tauri/target/release/bundle/nsis/
-```
+\`\`\`
 
 The installer contains the desktop application, its own Node.js runtime, the existing bot source, and production dependencies. It is not a single-file portable binary; the installer places the required runtime resources next to the app.
 
 ## Data and credentials
 
-- Discord token: Windows Credential Manager, service `com.lanzkila.kirinbots.desktop`.
-- Bot files and persistent bot data: `%APPDATA%\com.lanzkila.kirinbots.desktop\bot\`.
-- Desktop log: `%APPDATA%\com.lanzkila.kirinbots.desktop\logs\bot.log`.
+- Discord token: Windows Credential Manager, service \`com.lanzkila.kirinbots.desktop\`.
+- Bot files and persistent bot data: \`%APPDATA%\\com.lanzkila.kirinbots.desktop\\bot\\\`.
+- Desktop log: \`%APPDATA%\\com.lanzkila.kirinbots.desktop\\logs\\bot.log\`.
 
 Use **Stop** before closing only if you want to stop the bot manually. Closing the desktop window also requests graceful shutdown so the existing Music Player checkpoint and other SIGINT cleanup can run.
 
 ## Branch policy
 
-All desktop development and CI builds happen on `feature/windows-desktop-app`. Do not merge this work into `main` until the Windows installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
+All desktop development and CI builds happen on \`feature/windows-desktop-app\`. Do not merge this work into \`main\` until the Windows installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
