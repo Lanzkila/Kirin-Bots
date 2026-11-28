@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:16 MYT_
+_Generated: 28 Nov 2026 • 23:21 MYT_
+
+## 28 Nov 2026 • 23:21 MYT — `451fc8e`
+
+**fix(android): repair Card syntax after neumorphism revert**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/451fc8e588d82d7a51ab4b2724b5688f0740c7a6)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 23:16 MYT — `1d3b6af`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d96013d76e819f74b49f00de1a60ed767704e11b)
 
 - ➕ Added: `android/release notes/BotsApp/0.5.0.md`
-
-## 28 Nov 2026 • 13:27 MYT — `d659ff9`
-
-**docs(android): archive BotsApp 0.4.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d659ff99d0c0f21c296dcd44330e9494122e3aa3)
-
-- ➕ Added: `android/release notes/BotsApp/0.4.0.md`
 
 ---
 
