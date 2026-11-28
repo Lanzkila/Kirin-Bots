@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:13 MYT_
+_Generated: 28 Nov 2026 • 22:17 MYT_
+
+## 28 Nov 2026 • 22:17 MYT — `e965bbf`
+
+**test(android music): avoid Android JSON stub in local unit test**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e965bbf04382c52489571c5ec9e715425577b10e)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ## 28 Nov 2026 • 22:13 MYT — `8560fb7`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/554d97226da5979fd8cafe2d5563839dfea15cd7)
 
 - ✏️ Updated: `android/README.md`
-
-## 28 Nov 2026 • 13:26 MYT — `1f9a5de`
-
-**chore(android): restore Android and Fastlane ignore rules**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f9a5de16dd65265f6e1ab700e5f2e05a2d9e33c)
-
-- ✏️ Updated: `android/.gitignore`
 
 ---
 
