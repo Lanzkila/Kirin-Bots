@@ -4,7 +4,15 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 19:03 MYT_
+_Generated: 28 Nov 2026 • 19:10 MYT_
+
+## 28 Nov 2026 • 19:10 MYT — `8652a7e`
+
+**feat(android): move settings out of hamburger menu**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8652a7e986cfd87525b3cdf216db4c3b206b45f7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/release notes/0.3.0.md`
 
 ## 28 Nov 2026 • 19:03 MYT — `7f28e44`
 
@@ -733,13 +741,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedPort.kt`
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeCommandPort.kt`
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeWatchlistDataStore.kt`
-
-## 12 Nov 2026 • 05:23 MYT — `7872c95`
-
-**Pin Compose BOM compatible with Android Gradle Plugin 8.13.2**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7872c953122e785dea6014054213f200d7a135fa)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
 
 ---
 
