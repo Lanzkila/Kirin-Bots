@@ -4,7 +4,35 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:23 MYT_
+_Generated: 28 Nov 2026 • 13:24 MYT_
+
+## 28 Nov 2026 • 13:23 MYT — `3163048`
+
+**docs(android): add Kirin Bots 0.1.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3163048771c4399d2930e540c42ae3a0b3d2fe84)
+
+- ➕ Added: `android/release notes/0.1.0.md`
+
+## 28 Nov 2026 • 13:23 MYT — `9f1470b`
+
+**docs(android): restore Fastlane build instructions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f1470b7329afaa97e74121261197b3cb6f6c519)
+
+- ➕ Added: `android/fastlane/README.md`
+
+## 28 Nov 2026 • 13:23 MYT — `75cc7b9`
+
+**build(android): restore Kirin Bots Fastlane APK lane**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75cc7b9b76c56b9ee481dea4751db4516b663adc)
+
+- ➕ Added: `android/fastlane/Fastfile`
+
+## 28 Nov 2026 • 13:23 MYT — `959d766`
+
+**build(android): restore Fastlane application identity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/959d766a24016a57c949dafc7a152e153dc74c55)
+
+- ➕ Added: `android/fastlane/Appfile`
 
 ## 28 Nov 2026 • 13:23 MYT — `6b30bf3`
 
