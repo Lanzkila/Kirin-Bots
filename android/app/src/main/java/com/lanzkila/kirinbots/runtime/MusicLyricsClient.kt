@@ -114,7 +114,7 @@ internal object MusicLyricsFormatter {
     fun liriQoProviderOrder(track: MusicTrack): List<String> =
         if (containsJapaneseScript(track.title) || containsJapaneseScript(track.author)) {
             listOf("petitlyrics", "apple_music_liriqo", "ytm_line", "netease",
-                "qq_portato", "kuwo", "migu", "unison_community", "lrclib")
+                "qq_portato", "kuwo", "migu", "kugou_legato", "unison_community", "lrclib")
         } else {
             listOf("ytm_line", "apple_music_liriqo", "unison_community", "netease",
                 "lrclib", "qq_portato", "kuwo", "migu", "kugou_legato", "petitlyrics")
@@ -188,9 +188,9 @@ internal object MusicLyricsFormatter {
         track: MusicTrack
     ): MusicLyricsRecord? {
         val timed = candidate.timed.filter { it.text.isNotBlank() }
-        val timedPlain = timed.joinToString("\\n") { it.text.trim() }
+        val timedPlain = timed.joinToString("\n") { it.text.trim() }
         val timedLrc = timed.filter { it.startMs.isFinite() }
-            .joinToString("\\n") { formatLrcTimestamp(it.startMs) + it.text.trim() }
+            .joinToString("\n") { formatLrcTimestamp(it.startMs) + it.text.trim() }
         val plain = candidate.plain?.takeIf { it.isNotBlank() } ?: timedPlain.takeIf { it.isNotBlank() }
         val synced = candidate.lrc?.takeIf { it.isNotBlank() } ?: timedLrc.takeIf { it.isNotBlank() }
         if (plain.isNullOrBlank() && synced.isNullOrBlank()) return null
@@ -279,15 +279,25 @@ internal object MusicLyricsFormatter {
         val title = track.title.trim()
         val artist = track.author.trim()
         if (title.isEmpty() || artist.isEmpty() || artist.equals("Unknown", true)) return null
-        val best = results.map { candidate ->
+        var best: LyricsSearchCandidate? = null
+        var bestScore = Double.NEGATIVE_INFINITY
+        var bestTitleScore = 0.0
+        var bestArtistScore = 0.0
+        for (candidate in results) {
             val titleScore = similarity(title, candidate.title)
             val artistScore = similarity(artist, candidate.artist)
             val durationScore = if (track.durationSeconds > 0 && candidate.durationSeconds > 0) {
                 (1.0 - kotlin.math.abs(track.durationSeconds - candidate.durationSeconds) / 90.0).coerceAtLeast(0.0)
             } else 0.5
-            Triple(candidate, titleScore, artistScore to (titleScore * 0.68 + artistScore * 0.27 + durationScore * 0.05))
-        }.maxByOrNull { it.third.second } ?: return null
-        return best.first.index.takeIf { best.second >= 0.72 && best.third.first >= 0.55 }
+            val score = titleScore * 0.68 + artistScore * 0.27 + durationScore * 0.05
+            if (score > bestScore) {
+                best = candidate
+                bestScore = score
+                bestTitleScore = titleScore
+                bestArtistScore = artistScore
+            }
+        }
+        return best?.index?.takeIf { bestTitleScore >= 0.72 && bestArtistScore >= 0.55 }
     }
 
     fun bestMatch(results: JSONArray, track: MusicTrack): JSONObject? {
