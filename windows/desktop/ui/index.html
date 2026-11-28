@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Kirin Bots</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <strong>Kirin Bots</strong>
+          <span>Desktop Control</span>
+        </div>
+      </div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <div class="nav-item active"><span class="nav-icon">◉</span> Overview</div>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <span class="pulse-dot"></span>
+        <span>Local desktop runtime</span>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">KIRIN-BOTS / WINDOWS</p>
+          <h1>Bot Control</h1>
+        </div>
+        <div class="topbar-right">
+          <span id="runtime-chip" class="chip muted">Checking runtime</span>
+          <span class="version">Desktop 0.1.0</span>
+        </div>
+      </header>
+
+      <section class="hero-card">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="pulse-dot"></span> BOT RUNTIME</div>
+          <h2 id="status-title">Not running</h2>
+          <p id="status-description">Save your Discord bot token, then start Kirin-Bots.</p>
+          <div class="hero-meta">
+            <span id="pid-label">Process: —</span>
+            <span id="runtime-label">Runtime: checking…</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="start-button" class="button primary">▶ Start bot</button>
+          <button id="stop-button" class="button secondary" disabled>■ Stop bot</button>
+        </div>
+        <div class="hero-orb orb-one"></div>
+        <div class="hero-orb orb-two"></div>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel credential-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">SECURITY</p>
+              <h3>Discord credentials</h3>
+            </div>
+            <span class="secure-pill">Windows Credential Manager</span>
+          </div>
+          <p class="panel-description">Your bot token is stored in the Windows credential store. It is not written to a plain-text settings file.</p>
+          <label class="field-label" for="token-input">Discord bot token</label>
+          <div class="input-row">
+            <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Discord bot token">
+            <button id="toggle-token" class="icon-button" type="button" aria-label="Show token">Show</button>
+          </div>
+          <div class="credential-footer">
+            <span id="token-state" class="helper-text">No token saved yet.</span>
+            <div class="inline-actions">
+              <button id="remove-token" class="button text-button" disabled>Remove</button>
+              <button id="save-token" class="button small primary">Save token</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel runtime-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">ENVIRONMENT</p>
+              <h3>Runtime components</h3>
+            </div>
+          </div>
+          <div class="runtime-row">
+            <span class="runtime-icon">JS</span>
+            <div class="runtime-copy"><strong>Node.js x64</strong><span>Bundled runtime 24.17.0</span></div>
+            <span id="node-state" class="state-badge">Checking</span>
+          </div>
+          <div class="runtime-row">
+            <span class="runtime-icon media">FF</span>
+            <div class="runtime-copy"><strong>FFmpeg</strong><span>Uses your Windows PATH for now</span></div>
+            <span class="state-badge pending">External</span>
+          </div>
+          <div class="runtime-row">
+            <span class="runtime-icon media">YT</span>
+            <div class="runtime-copy"><strong>yt-dlp</strong><span>Uses your Windows PATH for now</span></div>
+            <span class="state-badge pending">External</span>
+          </div>
+          <p class="runtime-note">FFmpeg and yt-dlp bundling will be added after the desktop launcher is verified.</p>
+        </article>
+      </section>
+
+      <section class="panel console-panel">
+        <div class="panel-heading console-heading">
+          <div>
+            <p class="eyebrow">LIVE OUTPUT</p>
+            <h3>Runtime console</h3>
+          </div>
+          <div class="console-actions">
+            <span id="log-state" class="helper-text">Waiting for bot output</span>
+            <button id="refresh-logs" class="button text-button">Refresh</button>
+          </div>
+        </div>
+        <pre id="console-output" class="console-output"><span class="console-muted">Kirin Bots Desktop is ready.</span>
+<span class="console-muted">The original bot source remains separate from this application.</span></pre>
+      </section>
+
+      <footer class="app-footer">
+        <span>Kirin-Bots · Existing bot engine</span>
+        <span>Desktop development branch · Not a public release</span>
+      </footer>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+  <script src="main.js"></script>
+</body>
+</html>
