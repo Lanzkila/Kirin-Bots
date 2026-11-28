@@ -4,7 +4,15 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 19:41 MYT_
+_Generated: 28 Nov 2026 • 19:48 MYT_
+
+## 28 Nov 2026 • 19:48 MYT — `7f3cb91`
+
+**fix(android): focus newly opened command categories**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f3cb91e2015354453de5f12415904ab3f8ac81b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/release notes/0.3.0.md`
 
 ## 28 Nov 2026 • 19:40 MYT — `4e7e738`
 
@@ -721,13 +729,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c103516aa8587de638d733c3e1ed53f6ab501f7d)
 
 - ✏️ Updated: `android/README.md`
-
-## 28 Nov 2026 • 13:00 MYT — `d478668`
-
-**fix(android): install API 37.0 minor platform**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d478668551046a72a60d15103ba9cad2786e227d)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
 
 ---
 
