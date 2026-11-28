@@ -6,6 +6,20 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:17 MYT_
 
+## 28 Nov 2026 • 14:17 MYT — `bbb0a22`
+
+**docs(windows): document lyrics panel and commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbb0a22c435d6506793b3e7ca36f75ca38f7fd27)
+
+- ✏️ Updated: `windows/README.md`
+
+## 28 Nov 2026 • 14:17 MYT — `c39dcbe`
+
+**test(windows): include lyrics module in syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c39dcbe47e180746485ee745a2fab5b48cdcb310)
+
+- ✏️ Updated: `windows/package.json`
+
 ## 28 Nov 2026 • 14:17 MYT — `8c15e68`
 
 **test(windows): cover LRCLIB matching and lyrics pages**  
