@@ -178,9 +178,10 @@ function toLiriQoRecord(data, track) {
   const plain = String(raw.plain || timed.map(line => line?.text || '').filter(Boolean).join('\n')).trim();
   const synced = String(raw.lrc || generatedLrc).trim();
   if (!plain && !synced) return null;
-  const providerName = upstream
-    ? (providerNames[provider] || provider) + ' / ' + upstream + ' (LiriQo)'
-    : (providerNames[provider] || provider) + ' (LiriQo)';
+  const displayProvider = providerNames[provider] || provider;
+  const providerName = upstream && upstream.toLowerCase() !== displayProvider.toLowerCase()
+    ? displayProvider + ' / ' + upstream + ' (LiriQo)'
+    : displayProvider + ' (LiriQo)';
   return {
     id: Number.isFinite(Number(raw.id)) ? Number(raw.id) : null,
     title: String(metadata.title || metadata.trackName || track.title).trim(),
