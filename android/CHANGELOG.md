@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:24 MYT_
+_Generated: 28 Nov 2026 • 13:25 MYT_
+
+## 28 Nov 2026 • 13:25 MYT — `b62dadd`
+
+**chore(android): preserve legacy controller docker ignore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b62daddc1e268dab0d3a3d49a639eba82739a582)
+
+- ➕ Added: `android/legacy-server/.dockerignore`
 
 ## 28 Nov 2026 • 13:23 MYT — `3163048`
 
