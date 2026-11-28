@@ -74,12 +74,14 @@ internal object MusicStreamingFallbackPolicy {
 class MusicCommandPort(context: Context) {
     private val app = context.applicationContext
     private val store = MusicDataStore(app)
+    private val lyricsClient = MusicLyricsClient()
     private val yt = com.lanzkila.kirinbots.media.YtDlpEngine(app)
     private val ff = com.lanzkila.kirinbots.media.FfmpegEngine()
     private val voiceTransport = KoeVoiceTransport()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val players = ConcurrentHashMap<String, Player>()
     private val pendingSelections = ConcurrentHashMap<String, PendingMusicSelection>()
+    private val pendingLyrics = ConcurrentHashMap<String, PendingLyricsPanel>()
 
     private data class FramePacket(val generation: Long, val bytes: ByteArray)
     private data class PendingMusicSelection(
@@ -89,6 +91,19 @@ class MusicCommandPort(context: Context) {
         val tracks: List<MusicTrack>,
         val expiresAt: Long,
         val ephemeral: Boolean
+    )
+
+    private data class PendingLyricsPanel(
+        val token: String,
+        val guildId: String,
+        val requesterId: String,
+        val track: MusicTrack,
+        val record: MusicLyricsRecord,
+        val pages: List<String>,
+        val page: Int,
+        val accent: Color,
+        val ephemeral: Boolean,
+        val expiresAt: Long
     )
 
     private inner class Player(val guildId: String) {
@@ -235,6 +250,7 @@ class MusicCommandPort(context: Context) {
         add("stop", "Hentikan player dan kosongkan queue")
         add("queue", "Lihat queue muzik")
         add("nowplaying", "Lihat lagu semasa")
+        add("lyrics", "Buka panel lirik lagu yang sedang dimainkan")
         add("loop", "Hidup/matikan loop lagu")
         add("back", "Main semula lagu sebelumnya")
         add("shuffle", "Acak queue")
@@ -397,6 +413,21 @@ class MusicCommandPort(context: Context) {
         val sub = (cmd as? dev.kord.core.entity.interaction.SubCommand)?.name
 
         when (rootName) {
+            "lyrics" -> {
+                val player = players[guildId]
+                if (player?.current == null) {
+                    i.respondEphemeral { content = "Tiada lagu sedang dimainkan untuk dicari liriknya." }
+                    return true
+                }
+                val response = i.deferEphemeralResponse()
+                try {
+                    val panel = createLyricsPanel(guildId, i.user.id.toString(), player, ephemeral = true)
+                    response.respond { buildLyricsPanel(panel) }
+                } catch (error: Exception) {
+                    response.respond { content = "❌ " + safe(error.message ?: "Lirik gagal dimuatkan.") }
+                }
+                return true
+            }
             "play" -> {
                 val query = cmd.strings["query"].orEmpty().trim()
                 if (query.length !in 2..500) {
@@ -977,6 +1008,19 @@ class MusicCommandPort(context: Context) {
 
         try {
             when (command) {
+                "lyrics" -> {
+                    val player = players[guildId]
+                    if (player?.current == null) {
+                        message.channel.createMessage("Tiada lagu sedang dimainkan untuk dicari liriknya.")
+                    } else {
+                        try {
+                            val panel = createLyricsPanel(guildId, userId.toString(), player, ephemeral = false)
+                            message.channel.createMessage { buildLyricsPanel(panel) }
+                        } catch (error: Exception) {
+                            message.channel.createMessage("❌ " + safe(error.message ?: "Lirik gagal dimuatkan."))
+                        }
+                    }
+                }
                 "playdirect", "playselect" -> {
                     if (argument.isBlank()) {
                         message.channel.createMessage("❌ Masukkan nama lagu atau link selepas " + settings.prefix + command + ".")
@@ -1752,6 +1796,9 @@ class MusicCommandPort(context: Context) {
                         if (player.queue.size > 1) option("Shuffle queue", "shuffle")
                         option(if (player.loop) "Loop: On" else "Loop: Off", "loop")
                         option(if (player.autoplay) "Autoplay: On" else "Autoplay: Off", "autoplay")
+                        option("Lyrics / Lirik lagu", "lyrics") {
+                            description = "Buka panel lirik lagu semasa"
+                        }
                         option("History", "history")
                         option("Maklumat lagu & audio", "details")
                         option("Stop muzik", "stop")
@@ -1921,9 +1968,94 @@ class MusicCommandPort(context: Context) {
         return true
     }
 
+    private suspend fun createLyricsPanel(
+        guildId: String,
+        requesterId: String,
+        player: Player,
+        ephemeral: Boolean
+    ): PendingLyricsPanel {
+        val track = player.current ?: throw IllegalStateException("Tiada lagu sedang dimainkan untuk dicari liriknya.")
+        val record = lyricsClient.lookup(track) ?: throw IllegalStateException("Lirik untuk lagu ini belum dijumpai di LRCLIB.")
+        if (record.instrumental) throw IllegalStateException("Lagu ini ditandakan sebagai instrumental; tiada lirik tersedia.")
+        val pages = MusicLyricsFormatter.pages(record)
+        if (pages.isEmpty()) throw IllegalStateException("Rekod lagu dijumpai, tetapi teks lirik belum tersedia.")
+
+        pendingLyrics.entries.removeIf { it.value.expiresAt <= System.currentTimeMillis() }
+        val token = selectionToken()
+        val panel = PendingLyricsPanel(
+            token = token,
+            guildId = guildId,
+            requesterId = requesterId,
+            track = track,
+            record = record,
+            pages = pages,
+            page = 0,
+            accent = currentPlayerAccent(player),
+            ephemeral = ephemeral,
+            expiresAt = System.currentTimeMillis() + LYRICS_TTL_MS
+        )
+        pendingLyrics[token] = panel
+        return panel
+    }
+
+    private fun MessageBuilder.buildLyricsPanel(panel: PendingLyricsPanel) {
+        content = null
+        embeds = mutableListOf()
+        components = mutableListOf()
+        val lyricText = panel.pages[panel.page].replace("@", "@\\u200B")
+        embed {
+            color = panel.accent
+            title = "🎤 Lyrics • " + safe(panel.record.trackName).take(170)
+            description = lyricText + "\\n\\n-# Page " + (panel.page + 1) + "/" + panel.pages.size +
+                " • " + (if (!panel.record.syncedLyrics.isNullOrBlank()) "Synced LRC" else "Plain lyrics") +
+                " • LRCLIB"
+        }
+        actionRow {
+            interactionButton(ButtonStyle.Secondary, "music:lyrics:prev:" + panel.token) {
+                label = "Previous"
+                disabled = panel.page <= 0
+            }
+            interactionButton(ButtonStyle.Secondary, "music:lyrics:next:" + panel.token) {
+                label = "Next"
+                disabled = panel.page >= panel.pages.lastIndex
+            }
+        }
+    }
+
+    private suspend fun handleLyricsButton(event: GuildButtonInteractionCreateEvent): Boolean {
+        val interaction = event.interaction
+        val parts = interaction.componentId.split(':')
+        if (parts.size != 4 || parts[0] != "music" || parts[1] != "lyrics" ||
+            parts[2] !in setOf("prev", "next")
+        ) {
+            interaction.respondEphemeral { content = "Butang panel lirik tidak sah." }
+            return true
+        }
+        val panel = pendingLyrics[parts[3]]
+        if (panel == null || panel.expiresAt <= System.currentTimeMillis()) {
+            pendingLyrics.remove(parts[3])
+            interaction.respondEphemeral { content = "Panel lirik ini sudah tamat. Jalankan /lyrics semula." }
+            return true
+        }
+        if (panel.guildId != interaction.guildId.toString() ||
+            panel.requesterId != interaction.user.id.toString()
+        ) {
+            interaction.respondEphemeral { content = "Panel lirik ini dibuka oleh pengguna lain." }
+            return true
+        }
+        val nextPage = (panel.page + if (parts[2] == "next") 1 else -1).coerceIn(0, panel.pages.lastIndex)
+        val updated = panel.copy(page = nextPage)
+        pendingLyrics[parts[3]] = updated
+        val ephemeral = interaction.message.flags?.let { MessageFlag.Ephemeral in it } == true
+        if (ephemeral) interaction.updateEphemeralMessage { buildLyricsPanel(updated) }
+        else interaction.updatePublicMessage { buildLyricsPanel(updated) }
+        return true
+    }
+
     suspend fun handleButton(event: GuildButtonInteractionCreateEvent): Boolean {
         val interaction = event.interaction
         val componentId = interaction.componentId
+        if (componentId.startsWith("music:lyrics:")) return handleLyricsButton(event)
         if (componentId.startsWith("music:request:")) return handleRequestButton(event)
         if (!componentId.startsWith("music:")) return false
         val action = componentId.removePrefix("music:")
@@ -2206,6 +2338,16 @@ class MusicCommandPort(context: Context) {
         }
         val action = interaction.values.firstOrNull().orEmpty()
         when (action) {
+            "lyrics" -> {
+                val response = interaction.deferEphemeralResponse()
+                try {
+                    val panel = createLyricsPanel(player.guildId, interaction.user.id.toString(), player, ephemeral = true)
+                    response.respond { buildLyricsPanel(panel) }
+                } catch (error: Exception) {
+                    response.respond { content = "❌ " + safe(error.message ?: "Lirik gagal dimuatkan.") }
+                }
+                return true
+            }
             "position" -> {
                 interaction.respondEphemeral { content = nowPlaying(player) }
                 return true
@@ -3119,5 +3261,6 @@ class MusicCommandPort(context: Context) {
         const val FRAME_MS = 20L
         const val CHECKPOINT_MS = 30_000L
         const val SELECTION_TTL_MS = 5 * 60_000L
+        const val LYRICS_TTL_MS = 15 * 60_000L
     }
 }
