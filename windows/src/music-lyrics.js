@@ -1,7 +1,9 @@
 'use strict';
 
 const API_BASE = 'https://lrclib.net';
+const LIRIQO_API_BASE = 'https://api.liriqo-alfarrizi.my.id/v1';
 const USER_AGENT = 'Kirin-Bots/2.1.0 (https://github.com/Lanzkila/Kirin-Bots)';
+const LIRIQO_USER_AGENT = USER_AGENT;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MISS_TTL_MS = 90 * 1000;
 const PAGE_CHAR_LIMIT = 3500;
@@ -9,11 +11,10 @@ const cache = new Map();
 
 function normalize(value) {
   return String(value || '')
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .normalize('NFKC')
     .toLowerCase()
     .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
     .trim()
     .replace(/\s+/g, ' ');
 }
@@ -23,6 +24,15 @@ function similarity(left, right) {
   const b = normalize(right);
   if (!a || !b) return 0;
   if (a === b) return 1;
+  if (/[\u3040-\u30ff\u3400-\u9fff]/u.test(a + b)) {
+    const compactA = Array.from(a.replace(/\s/g, ''));
+    const compactB = Array.from(b.replace(/\s/g, ''));
+    if (compactA.length < 2 || compactB.length < 2) return 0;
+    const gramsA = new Set(compactA.slice(0, -1).map((char, index) => char + compactA[index + 1]));
+    const gramsB = new Set(compactB.slice(0, -1).map((char, index) => char + compactB[index + 1]));
+    const overlap = [...gramsA].filter(gram => gramsB.has(gram)).length;
+    return (2 * overlap) / (gramsA.size + gramsB.size);
+  }
   const aa = new Set(a.split(' '));
   const bb = new Set(b.split(' '));
   const smaller = aa.size <= bb.size ? aa : bb;
@@ -76,6 +86,151 @@ function toRecord(raw) {
     plainLyrics: typeof raw.plainLyrics === 'string' ? raw.plainLyrics.trim() : '',
     syncedLyrics: typeof raw.syncedLyrics === 'string' ? raw.syncedLyrics.trim() : ''
   };
+}
+
+function containsJapaneseScript(value) {
+  return /[\u3040-\u30ff\u3400-\u9fff]/u.test(String(value || ''));
+}
+
+function formatLrcTimestamp(milliseconds) {
+  const centiseconds = Math.max(0, Math.floor(Number(milliseconds || 0) / 10));
+  const minutes = Math.floor(centiseconds / 6000);
+  const seconds = Math.floor((centiseconds % 6000) / 100);
+  const fraction = centiseconds % 100;
+  return '[' + String(minutes).padStart(2, '0') + ':' +
+    String(seconds).padStart(2, '0') + '.' + String(fraction).padStart(2, '0') + ']';
+}
+
+function hasLiriQoLyrics(candidate) {
+  return Boolean(candidate && (
+    String(candidate.plain || '').trim() ||
+    String(candidate.lrc || '').trim() ||
+    (Array.isArray(candidate.timed) && candidate.timed.some(line => String(line?.text || '').trim()))
+  ));
+}
+
+function liriQoProviderOrder(track) {
+  if (containsJapaneseScript(track?.title) || containsJapaneseScript(track?.author)) {
+    return ['petitlyrics', 'apple_music_liriqo', 'ytm_line', 'netease',
+      'qq_portato', 'kuwo', 'migu', 'unison_community', 'lrclib'];
+  }
+  return ['ytm_line', 'apple_music_liriqo', 'unison_community', 'netease',
+    'lrclib', 'qq_portato', 'kuwo', 'migu', 'kugou_legato', 'petitlyrics'];
+}
+
+function chooseLiriQoCandidate(data, track) {
+  const candidates = [];
+  const seen = new Set();
+  const add = candidate => {
+    if (!candidate || typeof candidate !== 'object' || !hasLiriQoLyrics(candidate)) return;
+    const key = String(candidate.provider || '') + '|' +
+      String(candidate.upstreamProvider || candidate.lyricsSource || '');
+    if (seen.has(key)) return;
+    seen.add(key);
+    candidates.push(candidate);
+  };
+
+  if (Array.isArray(data?.tracks)) data.tracks.forEach(add);
+  add(data?.primary);
+  if (!candidates.length) return null;
+
+  const metadata = data?.metadata || {};
+  const metadataTitle = String(metadata.title || metadata.trackName || '').trim();
+  const metadataArtist = String(metadata.artist || metadata.artistName || '').trim();
+  if (metadataTitle && similarity(track.title, metadataTitle) < 0.35) return null;
+  if (metadataArtist && similarity(track.author, metadataArtist) < 0.35) return null;
+
+  const order = liriQoProviderOrder(track);
+  candidates.sort((a, b) => {
+    const ai = order.indexOf(String(a.provider || ''));
+    const bi = order.indexOf(String(b.provider || ''));
+    const ar = ai < 0 ? order.length : ai;
+    const br = bi < 0 ? order.length : bi;
+    return ar - br;
+  });
+  return candidates[0];
+}
+
+function toLiriQoRecord(data, track) {
+  const raw = chooseLiriQoCandidate(data, track);
+  if (!raw) return null;
+  const metadata = data.metadata || {};
+  const timed = Array.isArray(raw.timed) ? raw.timed : [];
+  const generatedLrc = timed
+    .filter(line => Number.isFinite(Number(line?.start)) && String(line?.text || '').trim())
+    .map(line => formatLrcTimestamp(line.start) + String(line.text).trim())
+    .join('\n');
+  const provider = String(raw.provider || 'LiriQo');
+  const upstream = String(raw.upstreamProvider || raw.lyricsSource || '').trim();
+  const providerNames = {
+    apple_music_liriqo: 'Apple Music',
+    unison_community: 'Unison',
+    netease: 'NetEase Cloud Music',
+    petitlyrics: 'PetitLyrics',
+    kugou_legato: 'KuGou',
+    kuwo: 'Kuwo',
+    migu: 'Migu',
+    qq_portato: 'QQ Music',
+    lrclib: 'LRCLIB',
+    ytm_line: 'YouTube Music',
+    musixmatch: 'Musixmatch'
+  };
+  const plain = String(raw.plain || timed.map(line => line?.text || '').filter(Boolean).join('\n')).trim();
+  const synced = String(raw.lrc || generatedLrc).trim();
+  if (!plain && !synced) return null;
+  const providerName = upstream
+    ? (providerNames[provider] || provider) + ' / ' + upstream + ' (LiriQo)'
+    : (providerNames[provider] || provider) + ' (LiriQo)';
+  return {
+    id: Number.isFinite(Number(raw.id)) ? Number(raw.id) : null,
+    title: String(metadata.title || metadata.trackName || track.title).trim(),
+    artist: String(metadata.artist || metadata.artistName || track.author).trim(),
+    album: String(metadata.album || metadata.albumName || track.album || '').trim(),
+    duration: Number(metadata.duration || track.duration) || 0,
+    instrumental: Boolean(raw.isInstrumental || raw.instrumental || metadata.instrumental),
+    plainLyrics: plain,
+    syncedLyrics: synced,
+    providerId: provider,
+    providerName,
+    sourceUrl: 'https://github.com/AlFarrizi-Studio/LiriQo'
+  };
+}
+
+async function lookupLiriQo(track, fetchImpl = fetch) {
+  const params = new URLSearchParams({
+    title: String(track.title || '').trim(),
+    artist: String(track.author || '').trim(),
+    fast: '1'
+  });
+  const duration = Math.round(Number(track.duration || 0));
+  if (duration >= 1 && duration <= 3600) params.set('duration', String(duration));
+  const album = String(track.album || '').trim();
+  if (album) params.set('album', album);
+
+  let response;
+  try {
+    response = await fetchImpl(LIRIQO_API_BASE + '/lyrics?' + params.toString(), {
+      headers: { 'User-Agent': LIRIQO_USER_AGENT, Accept: 'application/json' },
+      signal: AbortSignal.timeout(20_000)
+    });
+  } catch (error) {
+    throw new Error('Sambungan ke LiriQo gagal: ' + (error.message || 'network error'));
+  }
+  if (response.status === 404) return null;
+  if (response.status === 429 || response.status === 503) {
+    const retryAfter = response.headers?.get?.('Retry-After');
+    throw new Error('LiriQo HTTP ' + response.status +
+      (retryAfter ? '; cuba semula selepas ' + retryAfter + ' saat.' : '; cuba semula kemudian.'));
+  }
+  if (!response.ok) throw new Error('LiriQo memberi respons HTTP ' + response.status + '.');
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('Respons LiriQo tidak dapat dibaca.');
+  }
+  if (data?.error) throw new Error(String(data.error));
+  return toLiriQoRecord(data, track);
 }
 
 function splitPages(value, limit = PAGE_CHAR_LIMIT) {
@@ -162,11 +317,23 @@ async function lookupLyrics(track, { fetchImpl = fetch, useCache = true } = {}) 
     if (cached) cache.delete(key);
   }
 
+  let liriQoError = null;
+  try {
+    const enriched = await lookupLiriQo(track, fetchImpl);
+    if (enriched) {
+      const value = { record: enriched, reason: null };
+      if (useCache) cache.set(key, { value, expiresAt: Date.now() + CACHE_TTL_MS });
+      return value;
+    }
+  } catch (error) {
+    liriQoError = error;
+  }
+
   const album = String(track?.album || '').trim();
   const duration = Math.round(Number(track?.duration || 0));
   let raw = null;
 
-  // LRCLIB's exact-signature endpoint requires title, artist, album and duration.
+  // LRCLIB is the independent fallback when the multi-provider gateway has no match.
   if (album && duration >= 1 && duration <= 3600) {
     const params = new URLSearchParams({
       track_name: title,
@@ -178,17 +345,21 @@ async function lookupLyrics(track, { fetchImpl = fetch, useCache = true } = {}) 
   }
 
   if (!raw) {
-    // A single delayed search is used when exact metadata is absent or no exact record exists.
-    if (album && duration >= 1 && duration <= 3600) {
-      await new Promise(resolve => setTimeout(resolve, 300));
-    }
+    if (album && duration >= 1 && duration <= 3600) await new Promise(resolve => setTimeout(resolve, 300));
     const search = new URLSearchParams({ track_name: title, artist_name: artist });
     const results = await requestJson(API_BASE + '/api/search?' + search.toString(), fetchImpl);
     raw = bestMatch(results, track);
   }
 
-  const record = toRecord(raw);
-  const value = { record, reason: record ? null : 'Lirik untuk lagu ini belum dijumpai di LRCLIB.' };
+  const lrclibRecord = toRecord(raw);
+  const record = lrclibRecord ? { ...lrclibRecord, providerId: 'lrclib',
+    providerName: 'LRCLIB', sourceUrl: 'https://lrclib.net' } : null;
+  const value = {
+    record,
+    reason: record ? null : (liriQoError
+      ? 'LiriQo dan LRCLIB tidak dapat menemukan lirik untuk lagu ini.'
+      : 'Lirik untuk lagu ini belum dijumpai di LiriQo atau LRCLIB.')
+  };
   if (useCache) {
     cache.set(key, {
       value,
@@ -204,9 +375,16 @@ function clearLyricsCache() {
 
 module.exports = {
   API_BASE,
+  LIRIQO_API_BASE,
   normalize,
   similarity,
   bestMatch,
+  containsJapaneseScript,
+  formatLrcTimestamp,
+  liriQoProviderOrder,
+  chooseLiriQoCandidate,
+  toLiriQoRecord,
+  lookupLiriQo,
   toRecord,
   splitPages,
   lyricsPages,
