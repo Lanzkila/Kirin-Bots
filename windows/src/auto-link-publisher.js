@@ -1,4 +1,5 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionsBitField } = require('discord.js');
+const { ADULT_HOSTS: ADULT_PREVIEW_HOSTS, safeHttpUrl, fetchPageInfo } = require('./adult-link-preview');
 
 const ADULT_HOSTS = {
   cosplay: ['cosplaytele.com', 'www.cosplaytele.com'],
@@ -27,54 +28,10 @@ function classifyL4D2(url) {
   return /gamemaps\.com/i.test(url.hostname) ? 'gamemaps' : null;
 }
 function safeUrl(raw) {
-  try {
-    const url = new URL(raw);
-    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
-    if (url.hostname === 'localhost' || url.hostname.endsWith('.local') || /^\d+(\.\d+){3}$/.test(url.hostname)) return null;
-    return url;
-  } catch { return null; }
+  return safeHttpUrl(raw);
 }
-function decode(value) {
-  return String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
-}
-function meta(html, key) {
-  const patterns = [
-    new RegExp("<meta[^>]+property=[\"']" + key + "[\"'][^>]+content=[\"']([^\"']*)[\"'][^>]*>", 'i'),
-    new RegExp("<meta[^>]+content=[\"']([^\"']*)[\"'][^>]+property=[\"']" + key + "[\"'][^>]*>", 'i'),
-    new RegExp("<meta[^>]+name=[\"']" + key + "[\"'][^>]+content=[\"']([^\"']*)[\"'][^>]*>", 'i')
-  ];
-  for (const pattern of patterns) { const match = html.match(pattern); if (match) return decode(match[1]); }
-  return '';
-}
-async function pageInfo(url) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 7000);
-  try {
-    const response = await fetch(url.href, {
-      signal: controller.signal, redirect: 'manual',
-      headers: { 'User-Agent': 'KirinBots-LinkPreview/1.0', Accept: 'text/html,application/xhtml+xml' }
-    });
-    if (response.status >= 300 && response.status < 400) return {};
-    if (!response.ok || !String(response.headers.get('content-type') || '').includes('text/html')) return {};
-    const reader = response.body?.getReader();
-    if (!reader) return {};
-    let html = '', bytes = 0;
-    while (bytes < 512 * 1024) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      bytes += value.byteLength;
-      html += new TextDecoder().decode(value);
-      if (html.includes('</head>')) break;
-    }
-    await reader.cancel().catch(() => {});
-    const title = meta(html, 'og:title') || (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '';
-    return {
-      title: decode(title).replace(/<[^>]+>/g, '').trim().slice(0, 250),
-      description: (meta(html, 'og:description') || meta(html, 'description')).slice(0, 900),
-      image: meta(html, 'og:image')
-    };
-  } catch { return {}; }
-  finally { clearTimeout(timeout); }
+async function pageInfo(url, allowedHosts) {
+  return fetchPageInfo(url.href, allowedHosts);
 }
 function canPost(channel, guild, adult) {
   if (!channel?.isTextBased() || typeof channel.send !== 'function') return false;
@@ -99,7 +56,7 @@ function adultEmbed(kind, info, url) {
     .setDescription(info.description || 'Sumber asal dibuka melalui pautan di bawah.')
     .setFooter({ text: 'Kirin Bots • 18+ Age-Restricted Channel • ' + names[kind] })
     .setTimestamp();
-  if (info.image && safeUrl(info.image)) embed.setImage(info.image);
+  if (info.image && safeHttpUrl(info.image)) embed.setImage(info.image);
   return embed;
 }
 function l4d2Embed(kind, info, url) {
@@ -113,7 +70,7 @@ function l4d2Embed(kind, info, url) {
     .setDescription(info.description || 'Left 4 Dead 2 community content. Buka sumber asal untuk maklumat lanjut.')
     .addFields({ name: 'CONTENT TYPE', value: category, inline: true }, { name: 'SOURCE', value: kind === 'steam' ? 'Steam Workshop' : 'GameMaps', inline: true })
     .setFooter({ text: 'Kirin Bots • Left 4 Dead 2 Community' }).setTimestamp();
-  if (info.image && safeUrl(info.image)) embed.setImage(info.image);
+  if (info.image && safeHttpUrl(info.image)) embed.setImage(info.image);
   return { embed, label: isMap ? 'View Map' : 'Open Add-on' };
 }
 async function onMessage(message) {
@@ -127,7 +84,7 @@ async function onMessage(message) {
     if (!url) continue;
     const adultKind = classifyAdult(url);
     if (adultKind && message.channel.nsfw && canPost(message.channel, message.guild, true)) {
-      const info = await pageInfo(url);
+      const info = await pageInfo(url, ADULT_PREVIEW_HOSTS);
       await message.channel.send({
         embeds: [adultEmbed(adultKind, info, url)],
         components: linkButton(url.href, 'Open ' + ({ cosplay: 'Cosplay', manga: 'Manga', anime: 'Hentai Anime' })[adultKind]),
@@ -137,7 +94,7 @@ async function onMessage(message) {
     }
     const l4d2Kind = classifyL4D2(url);
     if (l4d2Kind && isL4D2Channel && canPost(message.channel, message.guild, false)) {
-      const info = await pageInfo(url);
+      const info = await pageInfo(url, L4D2_HOSTS);
       const card = l4d2Embed(l4d2Kind, info, url);
       await message.channel.send({
         embeds: [card.embed], components: linkButton(url.href, card.label),
