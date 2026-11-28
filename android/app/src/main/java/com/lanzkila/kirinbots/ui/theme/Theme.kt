@@ -1,6 +1,5 @@
 package com.lanzkila.kirinbots.ui.theme
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -13,7 +12,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
@@ -91,13 +89,13 @@ private val NeumorphicDarkColors = darkColorScheme(
     onTertiary = Color(0xFF1E3B34),
     background = Color(0xFF252E3B),
     surface = Color(0xFF252E3B),
-    surfaceDim = Color(0xFF202835),
-    surfaceBright = Color(0xFF384455),
-    surfaceContainerLowest = Color(0xFF202835),
-    surfaceContainerLow = Color(0xFF232C39),
-    surfaceContainer = Color(0xFF252E3B),
-    surfaceContainerHigh = Color(0xFF2B3544),
-    surfaceContainerHighest = Color(0xFF303B4B),
+    surfaceDim = Color(0xFF1D2531),
+    surfaceBright = Color(0xFF3B485B),
+    surfaceContainerLowest = Color(0xFF202936),
+    surfaceContainerLow = Color(0xFF262F3D),
+    surfaceContainer = Color(0xFF2A3442),
+    surfaceContainerHigh = Color(0xFF303B4B),
+    surfaceContainerHighest = Color(0xFF354155),
     surfaceVariant = Color(0xFF303B4B),
     onSurface = Color(0xFFE8EDF5),
     onSurfaceVariant = Color(0xFFB8C4D4),
@@ -121,28 +119,16 @@ fun Modifier.neumorphicSurface(
 ): Modifier {
     val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val shadowColor = if (isDark) Color(0xFF151C27) else Color(0xFF9EABBE)
-    val highlightColor = if (isDark) Color(0xFF465367) else Color(0xFFFFFFFF)
-    val edgeShadow = if (isDark) Color(0xFF182130) else Color(0xFFB1BDCE)
 
-    return this
-        .shadow(
-            elevation = if (isDark) 12.dp else 15.dp,
-            shape = shape,
-            clip = false,
-            ambientColor = shadowColor.copy(alpha = if (isDark) 0.72f else 0.52f),
-            spotColor = shadowColor.copy(alpha = if (isDark) 0.88f else 0.78f)
-        )
-        .border(
-            width = if (isDark) 1.dp else 1.15.dp,
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    highlightColor.copy(alpha = if (isDark) 0.62f else 0.98f),
-                    highlightColor.copy(alpha = if (isDark) 0.16f else 0.40f),
-                    edgeShadow.copy(alpha = if (isDark) 0.58f else 0.82f)
-                )
-            ),
-            shape = shape
-        )
+    // Dark surfaces need a little more lift because the background is already low-key.
+    // Keep the raised effect in the shadow itself instead of drawing the old 1dp outline.
+    return this.shadow(
+        elevation = if (isDark) 18.dp else 15.dp,
+        shape = shape,
+        clip = false,
+        ambientColor = shadowColor.copy(alpha = if (isDark) 0.86f else 0.52f),
+        spotColor = shadowColor.copy(alpha = if (isDark) 0.96f else 0.78f)
+    )
 }
 
 @Composable
