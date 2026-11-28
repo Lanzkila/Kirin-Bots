@@ -1,8 +1,8 @@
 <resources>
     <style name="KirinBots.Theme" parent="@android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#5941A8</item>
-        <item name="android:statusBarColor">#170B30</item>
+        <item name="android:colorAccent">#16CDE8</item>
+        <item name="android:statusBarColor">#0B1028</item>
         <item name="android:navigationBarColor">#101116</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowBackground">@drawable/kirinbots_splash_background</item>

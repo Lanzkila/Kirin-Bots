@@ -1,9 +1,15 @@
+<div align="center">
+  <img src="android/branding/kirin-bots-wordmark.svg" alt="Kirin Bots — Automation Companion" width="860">
+</div>
+
 # Kirin Bots
 
 The repository contains two independent implementations:
 
 - **`windows/`** — the original Kirin Bots Discord bot using Node.js and discord.js.
 - **`android/`** — the native Android implementation using Kotlin, Jetpack Compose and Kord.
+
+Kirin Bots has its own cyber-kirin visual identity. The artwork is original to this repository and is not carried over from BotsApp. See [Android branding assets](android/branding/README.md).
 
 ## Android implementation
 
