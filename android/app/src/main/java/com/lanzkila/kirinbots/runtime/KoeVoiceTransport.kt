@@ -1,5 +1,9 @@
 package com.lanzkila.kirinbots.runtime
 
+import android.content.Context
+import android.os.Build
+import java.io.File
+
 import dev.kord.common.entity.Snowflake
 import dev.kord.core.Kord
 import dev.kord.core.event.guild.VoiceServerUpdateEvent
@@ -30,7 +34,8 @@ import kotlin.coroutines.resumeWithException
  * Kord remains responsible for the bot's main Gateway and slash commands.
  * Koe owns the media voice Gateway, DAVE encryption and UDP/RTP transport.
  */
-internal class KoeVoiceTransport {
+internal class KoeVoiceTransport(context: Context) {
+    private val app = context.applicationContext
     private val lock = Any()
     @Volatile private var client: KoeClient? = null
     @Volatile private var clientUserId: ULong? = null
@@ -40,8 +45,19 @@ internal class KoeVoiceTransport {
         builder.setDeafened(true)
         builder.setEnableDAVELogSink(false)
         builder.setDaveFactoryProvider { _ ->
-            // The Android NDK build is packaged as libdave-jvm.so in jniLibs.
-            System.loadLibrary("dave-jvm")
+            // Lava's NativeLibraryLoader normally searches /natives/<platform>/...
+            // Android packages this library as an APK native library instead, so use
+            // the extracted ABI-matched file from ApplicationInfo.nativeLibraryDir.
+            val daveLibrary = File(
+                app.applicationInfo.nativeLibraryDir,
+                System.mapLibraryName("dave-jvm")
+            )
+            check(daveLibrary.isFile) {
+                "Bundled Android DAVE library is missing for " +
+                    "${Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown ABI"}: " +
+                    daveLibrary.absolutePath
+            }
+            System.setProperty("lava.native.dave-jvm.path", daveLibrary.absolutePath)
             NativeNettyDaveFactory.ensureAvailable()
             NativeNettyDaveFactory()
         }
