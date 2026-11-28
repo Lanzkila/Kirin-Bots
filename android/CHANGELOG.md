@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:15 MYT_
+_Generated: 28 Nov 2026 • 13:16 MYT_
+
+## 28 Nov 2026 • 13:16 MYT — `c103516`
+
+**docs(android): link platform changelog**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c103516aa8587de638d733c3e1ed53f6ab501f7d)
+
+- ✏️ Updated: `android/README.md`
 
 ## 28 Nov 2026 • 13:00 MYT — `d478668`
 
