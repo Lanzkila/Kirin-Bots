@@ -26,7 +26,7 @@ Write-Host "Enter a strong password when keytool asks for the keystore password.
 Write-Host "When asked for the key password, press ENTER to reuse the same password."
 Write-Host ""
 
-& $keytool.Source -genkeypair -v `
+& $keytool.Source -genkeypair -v -noprompt `
     -keystore $KeystorePath `
     -storetype JKS `
     -alias kirinbots `
