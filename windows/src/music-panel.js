@@ -40,6 +40,7 @@ function menu(s, phase) {
     { label: `Loop: ${s.loop ? 'On' : 'Off'}`, value: 'loop', emoji: '🔁' },
     { label: `Autoplay: ${s.autoplay ? 'On' : 'Off'}`, value: 'autoplay', emoji: '♾️' },
     { label: 'History', value: 'history', emoji: '🕘' },
+    ...(track ? [{ label: 'Lirik lagu', value: 'lyrics', emoji: '🎤', description: 'Buka panel lirik semasa' }] : []),
     ...(track ? [{ label: 'Maklumat lagu & audio', value: 'details', emoji: 'ℹ️' }] : []),
     { label: 'Stop muzik', value: 'stop', emoji: '⏹️' }
   ];
