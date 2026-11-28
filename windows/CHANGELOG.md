@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:47 MYT_
+_Generated: 28 Nov 2026 • 23:48 MYT_
+
+## 28 Nov 2026 • 23:48 MYT — `3e59324`
+
+**feat(windows music): show player card after join**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e5932451e36ce95e7876c52ef0bb8d0700305c5)
+
+- ✏️ Updated: `windows/src/index.js`
 
 ## 28 Nov 2026 • 23:47 MYT — `170afca`
 
