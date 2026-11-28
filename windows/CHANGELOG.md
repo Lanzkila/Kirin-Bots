@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:21 MYT_
+_Generated: 28 Nov 2026 • 14:22 MYT_
+
+## 28 Nov 2026 • 14:22 MYT — `6839750`
+
+**fix(windows): guard LRCLIB exact lookups with complete signature**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/683975080fd18d56068cd724e71fa161d69e943f)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:21 MYT — `896d9d8`
 
