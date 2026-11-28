@@ -120,7 +120,6 @@ import com.lanzkila.kirinbots.media.FfmpegLiveConsoleSnapshot
 import com.lanzkila.kirinbots.media.FfmpegLiveTask
 import com.lanzkila.kirinbots.media.FfmpegLiveLogLine
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
-import com.lanzkila.kirinbots.ui.theme.neumorphicSurface
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -249,12 +248,12 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
                     } else {
-                        IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = ::openSettings) {
+                        IconButton( modifier = Modifier, onClick = ::openSettings) {
                             Icon(Icons.Default.Settings, contentDescription = "Open settings")
                         }
                         // Previous hamburger menu and Settings dropdown were disabled:
                         // Box {
-                        //     IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { showNavigationMenu = true }) {
+                        //     IconButton( modifier = Modifier, onClick = { showNavigationMenu = true }) {
                         //         Icon(Icons.Default.Menu, contentDescription = "Open menu")
                         //     }
                         //     DropdownMenu(
@@ -286,7 +285,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                 },
                 actions = {
                     if (page != Page.SETTINGS) {
-                        IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { manager.refresh() }) {
+                        IconButton( modifier = Modifier, onClick = { manager.refresh() }) {
                             Icon(Icons.Default.Refresh, contentDescription = "Refresh status")
                         }
                     }
@@ -574,7 +573,7 @@ private fun DashboardPage(
                             else if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
                             else MaterialTheme.colorScheme.surfaceContainerHigh
                         )
-                        .neumorphicSurface(CircleShape)
+                        
                         .border(
                             width = if (isDarkTheme) 2.5.dp else 2.dp,
                             color = when {
@@ -635,7 +634,7 @@ private fun DashboardPage(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(66.dp).neumorphicSurface(RoundedCornerShape(18.dp)),
+                    .height(66.dp)),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
@@ -731,7 +730,7 @@ private fun formatRuntime(totalSeconds: Long): String {
 
 @Composable
 private fun MetricCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -868,7 +867,7 @@ private fun CommandsPage(scrollState: ScrollState) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .neumorphicSurface(MaterialTheme.shapes.medium)
+                
                 .onGloballyPositioned { coordinates ->
                     sectionOffsets[section.first] = coordinates.positionInParent().y.toInt()
                 },
@@ -925,7 +924,7 @@ private fun CommandsPage(scrollState: ScrollState) {
                                 exit = fadeOut(animationSpec = tween(durationMillis = 120))
                             ) {
                                 Card(
-                                modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+                                modifier = Modifier,
                                 colors = CardDefaults.cardColors(
                                     containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
                                     else MaterialTheme.colorScheme.surfaceContainerHigh
