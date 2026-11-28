@@ -2,7 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 
 const imageOption = option => option
   .setName('image')
-  .setDescription('Cover atau thumbnail (pilihan)')
+  .setDescription('Gambar manual untuk override preview link (pilihan)')
   .setRequired(false);
 
 module.exports = [
