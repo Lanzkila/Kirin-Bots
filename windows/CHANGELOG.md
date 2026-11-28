@@ -6,6 +6,27 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:17 MYT_
 
+## 28 Nov 2026 • 14:17 MYT — `8c15e68`
+
+**test(windows): cover LRCLIB matching and lyrics pages**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c15e6823cd8f1775ac2a1b4aab4beefeb913082)
+
+- ➕ Added: `windows/test/music-lyrics.test.js`
+
+## 28 Nov 2026 • 14:17 MYT — `7f39502`
+
+**feat(windows): route lyrics slash command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f39502c7908ca013c02412d0e5cf4de2e39e29f)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 28 Nov 2026 • 14:17 MYT — `3273140`
+
+**feat(windows): route lyrics prefix command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3273140c912170da5d221e5e3ee9e48d26488a87)
+
+- ✏️ Updated: `windows/src/index.js`
+
 ## 28 Nov 2026 • 14:16 MYT — `5db742f`
 
 **feat(windows): add lyrics prefix command**  
