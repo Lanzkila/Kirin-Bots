@@ -327,7 +327,7 @@ internal class MusicLyricsClient {
         val params = mutableListOf(
             "title=" + encode(track.title.trim()),
             "artist=" + encode(track.author.trim()),
-            "fast=1"
+            "full=1"
         )
         val duration = track.durationSeconds.toInt()
         if (duration in 1..3600) params += "duration=$duration"
