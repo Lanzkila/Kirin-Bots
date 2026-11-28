@@ -4,7 +4,224 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:26 MYT_
+_Generated: 28 Nov 2026 • 13:29 MYT_
+
+## 28 Nov 2026 • 13:28 MYT — `83be6de`
+
+**docs(android): archive BotsApp monthly commit ticker**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83be6de98a0cd3889bd71ab28d6b5fc31a7866b2)
+
+- ➕ Added: `android/docs/BotsApp-monthly-commit-ticker.svg`
+
+## 28 Nov 2026 • 13:28 MYT — `647e89e`
+
+**docs(android): archive BotsApp project README**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/647e89e8c29a408e525ba5a03d6f1d216ffa9c68)
+
+- ➕ Added: `android/docs/BotsApp-README.md`
+
+## 28 Nov 2026 • 13:28 MYT — `eaf72d7`
+
+**docs(android): archive BotsApp changelog history**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eaf72d793a0c856306a9a47f983bb10cafdb2688)
+
+- ➕ Added: `android/docs/BotsApp-CHANGELOG.md`
+
+## 28 Nov 2026 • 13:28 MYT — `d68b2a7`
+
+**docs(android): archive BotsApp 0.7.18 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d68b2a74b8dceac9b1bafdc83743b779469048be)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.18.md`
+
+## 28 Nov 2026 • 13:28 MYT — `880a9f2`
+
+**docs(android): archive BotsApp 0.7.17 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/880a9f205388d3232a1f6212a2cbaf609259073c)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.17.md`
+
+## 28 Nov 2026 • 13:28 MYT — `9fa1e01`
+
+**docs(android): archive BotsApp 0.7.16 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9fa1e01f1722663e2d855a16ddf545ca4d71f0d3)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.16.md`
+
+## 28 Nov 2026 • 13:28 MYT — `f428a68`
+
+**docs(android): archive BotsApp 0.7.15 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f428a68387f4fdfca5201ed320c567be5db695e8)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.15.md`
+
+## 28 Nov 2026 • 13:28 MYT — `ec5d82b`
+
+**docs(android): archive BotsApp 0.7.14 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec5d82be87597025dccb85b7b3f4ceed6038f7ac)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.14.md`
+
+## 28 Nov 2026 • 13:28 MYT — `4193c79`
+
+**docs(android): archive BotsApp 0.7.13 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4193c79f40fc6d886bb21cb0f95f6a7e677d8bfd)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.13.md`
+
+## 28 Nov 2026 • 13:28 MYT — `bf00113`
+
+**docs(android): archive BotsApp 0.7.12 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf001131f5bf68f5d70b2e2a5a83f2d3d4a99b2d)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.12.md`
+
+## 28 Nov 2026 • 13:28 MYT — `69a73c9`
+
+**docs(android): archive BotsApp 0.7.11 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69a73c9f3d6abf3071c2e2bc70eb46317c1fd111)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.11.md`
+
+## 28 Nov 2026 • 13:28 MYT — `6c23970`
+
+**docs(android): archive BotsApp 0.7.10 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c239701505b2207969c18fd22726447390ac933)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.10.md`
+
+## 28 Nov 2026 • 13:28 MYT — `8c2f112`
+
+**docs(android): archive BotsApp 0.7.9 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c2f1120bfa794f13b0e23591de55c42807ae451)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.9.md`
+
+## 28 Nov 2026 • 13:28 MYT — `9980855`
+
+**docs(android): archive BotsApp 0.7.8 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9980855f92b9087904a245f99283a42a46eb4683)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.8.md`
+
+## 28 Nov 2026 • 13:27 MYT — `7905f2d`
+
+**docs(android): archive BotsApp 0.7.7 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7905f2da9f8c94e27dab644cce8d834d2290b3fd)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.7.md`
+
+## 28 Nov 2026 • 13:27 MYT — `d59ecaf`
+
+**docs(android): archive BotsApp 0.7.6 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d59ecaf41e1c8a249ecd5552db0285d7481249cc)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.6.md`
+
+## 28 Nov 2026 • 13:27 MYT — `5bb8c81`
+
+**docs(android): archive BotsApp 0.7.5 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5bb8c81e2501317eda32238661d84c0120d6ca4d)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.5.md`
+
+## 28 Nov 2026 • 13:27 MYT — `49d7a5b`
+
+**docs(android): archive BotsApp 0.7.4 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/49d7a5b2717cf14dd499a3e26cb811c11dd94936)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.4.md`
+
+## 28 Nov 2026 • 13:27 MYT — `3fb1db3`
+
+**docs(android): archive BotsApp 0.7.3 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3fb1db36425cfb42127d3f251d5126d65ec942df)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.3.md`
+
+## 28 Nov 2026 • 13:27 MYT — `36b87a4`
+
+**docs(android): archive BotsApp 0.7.2 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/36b87a488595aa6c5354928a0c6dd9e36596861c)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.2.md`
+
+## 28 Nov 2026 • 13:27 MYT — `c13c007`
+
+**docs(android): archive BotsApp 0.7.1 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c13c0076651a836863cb6ae0ae56b7029bdaa494)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.1.md`
+
+## 28 Nov 2026 • 13:27 MYT — `30a2878`
+
+**docs(android): archive BotsApp 0.7.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/30a2878f795fa6dd560085d5bfd0c381fec051a2)
+
+- ➕ Added: `android/release notes/BotsApp/0.7.0.md`
+
+## 28 Nov 2026 • 13:27 MYT — `b4d07fb`
+
+**docs(android): archive BotsApp 0.6.2 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b4d07fb9290151c8dca8e7bcf47bb4f46091600e)
+
+- ➕ Added: `android/release notes/BotsApp/0.6.2.md`
+
+## 28 Nov 2026 • 13:27 MYT — `bbe1b71`
+
+**docs(android): archive BotsApp 0.6.1 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbe1b71ed53f67f7f157153d20ea25fc77f7b262)
+
+- ➕ Added: `android/release notes/BotsApp/0.6.1.md`
+
+## 28 Nov 2026 • 13:27 MYT — `ff3fdcb`
+
+**docs(android): archive BotsApp 0.6.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff3fdcb00e56e61b1e0642127a460ba8e249c915)
+
+- ➕ Added: `android/release notes/BotsApp/0.6.0.md`
+
+## 28 Nov 2026 • 13:27 MYT — `d96013d`
+
+**docs(android): archive BotsApp 0.5.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d96013d76e819f74b49f00de1a60ed767704e11b)
+
+- ➕ Added: `android/release notes/BotsApp/0.5.0.md`
+
+## 28 Nov 2026 • 13:27 MYT — `d659ff9`
+
+**docs(android): archive BotsApp 0.4.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d659ff99d0c0f21c296dcd44330e9494122e3aa3)
+
+- ➕ Added: `android/release notes/BotsApp/0.4.0.md`
+
+## 28 Nov 2026 • 13:27 MYT — `eb493b2`
+
+**docs(android): archive BotsApp 0.3.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb493b2e89f278dd47ef9ee7c2a9af32f209637a)
+
+- ➕ Added: `android/release notes/BotsApp/0.3.0.md`
+
+## 28 Nov 2026 • 13:27 MYT — `8110a92`
+
+**docs(android): archive BotsApp 0.2.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8110a92f19a895943ced00bd36bdee28100cee45)
+
+- ➕ Added: `android/release notes/BotsApp/0.2.0.md`
+
+## 28 Nov 2026 • 13:27 MYT — `a30c913`
+
+**docs(android): archive BotsApp 0.1.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a30c9139426c6bd7aa7e5359493f5f54e637a4a5)
+
+- ➕ Added: `android/release notes/BotsApp/0.1.0.md`
+
+## 28 Nov 2026 • 13:26 MYT — `554d972`
+
+**docs(android): document Fastlane and manual release workflow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/554d97226da5979fd8cafe2d5563839dfea15cd7)
+
+- ✏️ Updated: `android/README.md`
 
 ## 28 Nov 2026 • 13:26 MYT — `1f9a5de`
 
