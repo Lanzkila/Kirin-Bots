@@ -4,7 +4,21 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 04:48 MYT_
+_Generated: 29 Nov 2026 • 07:50 MYT_
+
+## 29 Nov 2026 • 07:50 MYT — `3cd49c3`
+
+**feat(android): match Windows XP rank card canvas design**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cd49c36bd52d3eac0c7f1b925c7fa3badedb48e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RankCardRenderer.kt`
+
+## 29 Nov 2026 • 04:48 MYT — `d821230`
+
+**release(android): rebuild 0.3.6 with final Android fixes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d821230e9abf37c6ca88846e8e9a513be557c7b7)
+
+- ✏️ Updated: `android/release notes/0.3.6.md`
 
 ## 29 Nov 2026 • 04:48 MYT — `4003b4d`
 
@@ -721,20 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d83dabc59499e57bda68272197c39396b94b13af)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlayerSkinTest.kt`
-
-## 28 Nov 2026 • 14:09 MYT — `d731a33`
-
-**feat(android): share music player RGB accent with queue**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d731a339923f520e3ff0b0b36887e6c2ae56a040)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 28 Nov 2026 • 14:08 MYT — `695417b`
-
-**feat(android): sync music RGB palette with Windows**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/695417b3dd464fcb44e6d606d626d7905873816b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlayerSkin.kt`
 
 ---
 
