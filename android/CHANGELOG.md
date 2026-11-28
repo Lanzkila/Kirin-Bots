@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:18 MYT_
+_Generated: 28 Nov 2026 • 14:19 MYT_
+
+## 28 Nov 2026 • 14:18 MYT — `ba2c101`
+
+**feat(android): add lyrics prefix aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba2c10179043b70da52003998e6416012631bf89)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommands.kt`
 
 ## 28 Nov 2026 • 14:18 MYT — `3d946a1`
 
