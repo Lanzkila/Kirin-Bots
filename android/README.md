@@ -16,6 +16,7 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
 - yt-dlp is integrated through Chaquopy/Python; media processing uses Android-compatible FFmpegKit adapters.
 - The Android project is isolated inside this directory. The Windows Node.js bot remains under `../windows/` and is not bundled into this app.
+- Music lyrics panel uses LRCLIB for plain and timestamped LRC lyrics. Open it from the player controls, `/lyrics` or `~lyrics`; long lyrics are paginated and cached locally in memory.
 
 ## Platform configuration
 
