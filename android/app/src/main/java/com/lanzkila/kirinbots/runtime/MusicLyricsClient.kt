@@ -311,8 +311,8 @@ internal object MusicLyricsFormatter {
         var bestTitleScore = 0.0
         var bestArtistScore = 0.0
         for (candidate in results) {
-            val titleScore = similarity(title, candidate.title)
-            val artistScore = similarity(artist, candidate.artist)
+            val titleScore = titleSimilarity(title, candidate.title)
+            val artistScore = artistSimilarity(artist, candidate.artist)
             val durationScore = if (track.durationSeconds > 0 && candidate.durationSeconds > 0) {
                 (1.0 - kotlin.math.abs(track.durationSeconds - candidate.durationSeconds) / 90.0).coerceAtLeast(0.0)
             } else 0.5
@@ -324,7 +324,7 @@ internal object MusicLyricsFormatter {
                 bestArtistScore = artistScore
             }
         }
-        return best?.index?.takeIf { bestTitleScore >= 0.72 && bestArtistScore >= 0.55 }
+        return best?.index?.takeIf { bestTitleScore >= 0.72 && bestArtistScore >= 0.72 }
     }
 
     fun bestMatch(results: JSONArray, track: MusicTrack): JSONObject? {
@@ -361,11 +361,6 @@ internal object MusicLyricsFormatter {
         val aa = a.split(' ').filter { it.isNotBlank() }.toSet()
         val bb = b.split(' ').filter { it.isNotBlank() }.toSet()
         if (aa.isEmpty() || bb.isEmpty()) return 0.0
-        val smaller = if (aa.size <= bb.size) aa else bb
-        val larger = if (smaller === aa) bb else aa
-        if (smaller.all { it in larger }) {
-            return 0.72 + smaller.size.toDouble() / larger.size * 0.25
-        }
         return 2.0 * aa.intersect(bb).size / (aa.size + bb.size)
     }
 
