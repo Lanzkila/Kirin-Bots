@@ -4,7 +4,21 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:43 MYT_
+_Generated: 28 Nov 2026 • 14:45 MYT_
+
+## 28 Nov 2026 • 14:45 MYT — `a9556e6`
+
+**refactor(android): make lyrics provider matching JVM-testable**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a9556e675228ead3ca5b8804b40a156c7af401ae)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
+## 28 Nov 2026 • 14:43 MYT — `14e131c`
+
+**test: cover YouTube ID lyric lookup hints**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14e131c741b9dc9f10752a16978987ed1c5225c5)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ## 28 Nov 2026 • 14:43 MYT — `83b066a`
 
