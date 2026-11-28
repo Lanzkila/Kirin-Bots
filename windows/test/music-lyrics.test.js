@@ -13,7 +13,8 @@ const {
 } = require('../src/music-lyrics');
 
 test('normalizes song and artist metadata consistently', () => {
-  assert.equal(normalize('YOASOBI — アイドル'), 'yoasobi');
+  assert.equal(normalize('YOASOBI — アイドル'), 'yoasobi アイドル');
+  assert.equal(normalize('アイドル'), 'アイドル');
   assert.equal(similarity('Idol', 'Idol'), 1);
   assert.ok(similarity('The Beginning (Album Version)', 'The Beginning') > 0.7);
 });
