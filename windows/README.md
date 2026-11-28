@@ -99,3 +99,6 @@ Untuk hosting 24/7, folder ini boleh dijalankan pada VPS atau platform Node.js. 
 ## L4D2 Manual Publisher
 
 Use the /l4d2 map or /l4d2 addon command to publish your own L4D2 map and add-on posts in Discord using Kirin's custom embed cards. Posts are created manually from the information, preview image and link you submit. No automatic Steam scan or local game log monitoring is used. See [L4D2.md](L4D2.md) for the command guide.
+## Changelog
+
+See [Windows Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
