@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 23:48 MYT_
 
+## 28 Nov 2026 • 23:48 MYT — `0cf7cba`
+
+**chore(windows): sync package lock to 2.1.1**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cf7cba5052a2a004c548f24df11c3ff9cff9fb9)
+
+- ✏️ Updated: `windows/package-lock.json`
+
 ## 28 Nov 2026 • 23:48 MYT — `3058609`
 
 **chore(windows): bump Kirin-Bots to 2.1.1**  
