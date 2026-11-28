@@ -4,7 +4,14 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 04:44 MYT_
+_Generated: 29 Nov 2026 • 04:45 MYT_
+
+## 29 Nov 2026 • 04:44 MYT — `0464b94`
+
+**fix(android): guard service callbacks during shutdown**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0464b942b574b2c022bf00c5fbe8b8ac0b9bc40f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
 
 ## 29 Nov 2026 • 04:44 MYT — `f95ea33`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b6a70d0d9eb9c33a76daa529a4228b9bbb348039)
 
 - ➕ Added: `android/release notes/BotsApp/README.md`
-
-## 28 Nov 2026 • 13:28 MYT — `83be6de`
-
-**docs(android): archive BotsApp monthly commit ticker**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83be6de98a0cd3889bd71ab28d6b5fc31a7866b2)
-
-- ➕ Added: `android/docs/BotsApp-monthly-commit-ticker.svg`
 
 ---
 
