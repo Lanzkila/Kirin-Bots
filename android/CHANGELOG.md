@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 22:09 MYT_
 
+## 28 Nov 2026 • 22:09 MYT — `5e59788`
+
+**fix(music): normalize lyric title version suffixes safely**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e59788af8e68d1eadb97a6bde69c7b330a958c9)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
 ## 28 Nov 2026 • 22:08 MYT — `2e57b23`
 
 **fix(android music): prevent cross-track lyric cache and fallback matches**  
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a552cf06d72c6d94c35694cdda6cffb406c963d9)
 
 - ➕ Added: `android/legacy-server/package.json`
-
-## 28 Nov 2026 • 13:26 MYT — `740b5f4`
-
-**test(android): preserve legacy controller regression tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/740b5f47022450672be22a8e9b2f1f6551cdb463)
-
-- ➕ Added: `android/legacy-server/test/runtime.test.js`
 
 ---
 
