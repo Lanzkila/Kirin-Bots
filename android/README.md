@@ -40,3 +40,22 @@ A successful source transfer or unit-test run is not proof of live Discord funct
 ## Changelog
 
 See [Android Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
+
+## Build and release tools
+
+Fastlane is pinned in the Android workspace Gemfile. To stage Universal, arm64-v8a and x86_64 debug APKs locally, install Ruby 3.3, Bundler, Java 17, Python 3.13, Android SDK 37.0, NDK 27.2.12479018, CMake 3.31.0 and Ninja, then run from this directory:
+
+```bash
+bundle install
+bundle exec fastlane android build_apks
+```
+
+Generated files are staged in dist/apk/ with SHA256SUMS.txt.
+
+GitHub Actions keeps source verification separate from packaging. The Build Kirin Bots Android APKs workflow is manual-only and uploads APK artifacts. The Release Kirin Bots Android APK workflow is also manual-only and publishes matching APKs plus the versioned release notes to GitHub Releases. Normal pushes and version bumps do not trigger APK builds or releases.
+
+Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
+
+## Legacy hosted controller
+
+The old BotsApp hosted API prototype is retained separately in [legacy-server](legacy-server/README.md) for reference and tests. It is not a dependency of the current Android app. The Android runtime is local and does not require a VPS, Docker service or remote manager API.
