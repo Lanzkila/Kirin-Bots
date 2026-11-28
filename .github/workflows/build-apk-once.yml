@@ -11,7 +11,6 @@ permissions:
 
 jobs:
   build:
-    if: github.event.head_commit.message == 'ci(android): one-time APK build trigger'
     name: Build Kirin Bots 0.2.0 APKs for testing
     runs-on: ubuntu-latest
     timeout-minutes: 60
