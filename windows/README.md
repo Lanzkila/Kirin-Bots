@@ -17,6 +17,7 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - Gemini AI: `/ai`, mention bot dan `/setaichannel`
 - Muzik dengan panel kawalan gaya Lara: `/play`, `/nowplaying`, `/pause`, `/resume`, `/skip`, `/back`, `/stop`, `/queue`, `/loop`, `/shuffle`, `/autoplay`, `/volume`
 - Player skin RGB dengan 14 warna berputar; warna aksen yang sama digunakan pada panel player dan paparan/receipt queue. HEX tersuai turut digunakan pada kedua-duanya (request batal kekal merah).
+- Lyrics panel untuk lagu semasa melalui butang **Lirik lagu** pada panel player, slash command `/lyrics` atau prefix `~lyrics`. LRCLIB menyediakan lirik biasa dan LRC bertimestamp; lirik panjang boleh dibaca melalui halaman Previous/Next.
 - AniList lengkap: notifikasi airing, seasonal, jadual season, studio, manga, staff/seiyuu dan trending
 - Notifikasi YouTube, Twitch live, GitHub releases dan RSS (termasuk feed MAL/Telegram/TikTok yang tersedia)
 
