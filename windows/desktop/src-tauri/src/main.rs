@@ -13,6 +13,8 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{AppHandle, Manager, State};
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 
 const CREDENTIAL_SERVICE: &str = "com.lanzkila.kirinbots.desktop";
 const CREDENTIAL_USER: &str = "discord-token";

@@ -26,10 +26,12 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "resources": [
-      "../runtime/**/*"
+    "targets": [
+      "nsis"
     ],
+    "resources": {
+      "../runtime/": "runtime/"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

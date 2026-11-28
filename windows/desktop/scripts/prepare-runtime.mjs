@@ -3,11 +3,12 @@ import { execFileSync } from 'node:child_process';
 import { createWriteStream, existsSync } from 'node:fs';
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { pipeline } from 'node:stream/promises';
 
 const NODE_VERSION = '24.17.0';
-const desktopDir = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const windowsDir = resolve(desktopDir, '..');
 const runtimeDir = join(desktopDir, 'runtime');
 const botRuntimeDir = join(runtimeDir, 'bot');
@@ -109,6 +110,8 @@ async function prepareBotRuntime() {
   const hash = createHash('sha256');
   await fingerprintDirectory(join(botRuntimeDir, 'src'), hash);
   hash.update(await readFile(join(botRuntimeDir, 'package.json')));
+  const lockFile = join(windowsDir, 'package-lock.json');
+  if (existsSync(lockFile)) hash.update(await readFile(lockFile));
   const fingerprint = hash.digest('hex');
   const manifest = {
     desktopVersion: '0.1.0',
