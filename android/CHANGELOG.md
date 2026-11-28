@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 21:47 MYT_
+_Generated: 28 Nov 2026 • 21:52 MYT_
+
+## 28 Nov 2026 • 21:51 MYT — `3a46586`
+
+**fix(ui): improve home power switch and mini console contrast**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a465869db5baf679b39e8b973195328b2991b65)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 21:47 MYT — `8eacb2a`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1b2db8394ed3530584ec06d2c6ba287c51045fa)
 
 - ➕ Added: `android/legacy-server/.env.example`
-
-## 28 Nov 2026 • 13:25 MYT — `b62dadd`
-
-**chore(android): preserve legacy controller docker ignore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b62daddc1e268dab0d3a3d49a639eba82739a582)
-
-- ➕ Added: `android/legacy-server/.dockerignore`
 
 ---
 
