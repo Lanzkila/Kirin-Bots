@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:38 MYT_
+_Generated: 28 Nov 2026 • 14:40 MYT_
+
+## 28 Nov 2026 • 14:40 MYT — `d41071f`
+
+**fix(windows): avoid duplicate lyric provider attribution**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d41071f5bee2fff947e095ca947c6d1b6213b47a)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:38 MYT — `b40158d`
 
