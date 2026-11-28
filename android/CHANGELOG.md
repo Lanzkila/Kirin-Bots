@@ -4,7 +4,56 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:25 MYT_
+_Generated: 28 Nov 2026 • 13:26 MYT_
+
+## 28 Nov 2026 • 13:25 MYT — `55fd1c1`
+
+**feat(android): preserve legacy controller source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/55fd1c142c8b39aa0d63ec1a17b5a4557fccbccb)
+
+- ➕ Added: `android/legacy-server/src/logger.js`
+
+## 28 Nov 2026 • 13:25 MYT — `7297062`
+
+**feat(android): preserve legacy controller source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7297062b20feeaf6bcd489b3786eed7e5be8aefe)
+
+- ➕ Added: `android/legacy-server/src/commands.js`
+
+## 28 Nov 2026 • 13:25 MYT — `d160d6c`
+
+**feat(android): preserve legacy controller source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d160d6c23120cdf2197e6c375f8f0f34efa83089)
+
+- ➕ Added: `android/legacy-server/src/bot-runtime.js`
+
+## 28 Nov 2026 • 13:25 MYT — `05cf297`
+
+**feat(android): preserve legacy controller source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05cf297dfeb56804c8c49d13d4f19f36fd69b709)
+
+- ➕ Added: `android/legacy-server/src/auth.js`
+
+## 28 Nov 2026 • 13:25 MYT — `1d9bad9`
+
+**build(android): preserve legacy controller compose file**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d9bad98612dd5eb558b480dcff590975f2c9e74)
+
+- ➕ Added: `android/legacy-server/compose.yaml`
+
+## 28 Nov 2026 • 13:25 MYT — `2bce3c2`
+
+**build(android): preserve legacy controller Dockerfile**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bce3c29baf1093c6be18895726f34dff996bb2b)
+
+- ➕ Added: `android/legacy-server/Dockerfile`
+
+## 28 Nov 2026 • 13:25 MYT — `a1b2db8`
+
+**docs(android): preserve legacy controller environment template**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1b2db8394ed3530584ec06d2c6ba287c51045fa)
+
+- ➕ Added: `android/legacy-server/.env.example`
 
 ## 28 Nov 2026 • 13:25 MYT — `05cf297`
 
