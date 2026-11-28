@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:55 MYT_
+_Generated: 28 Nov 2026 • 22:07 MYT_
+
+## 28 Nov 2026 • 22:07 MYT — `6fe7efd`
+
+**fix(music): trust ranked lyric matches and tighten track validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fe7efd2691c2d7d8d4cd6314af2d21de55ed8f6)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:55 MYT — `9b9c1b7`
 
