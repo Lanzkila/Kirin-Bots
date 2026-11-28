@@ -54,6 +54,11 @@ const pageDetails = {
 let toastTimer;
 let statusTimer;
 let logTimer;
+let actionBusy = false;
+let statusInFlight = false;
+let logInFlight = false;
+let statusErrorVisible = false;
+let lastStatus = null;
 
 function toast(message) {
   elements.toast.textContent = message;
@@ -90,17 +95,28 @@ function setComponentState(element, available, availableText = 'Ready', unavaila
   element.className = available ? 'state-badge' : 'state-badge pending';
 }
 
+function updateActionButtons() {
+  const status = lastStatus || {};
+  const running = Boolean(status.running);
+  const tokenSaved = Boolean(status.token_saved);
+  const runtimeReady = Boolean(status.runtime_ready);
+  const tokenEntered = Boolean(elements.tokenInput.value.trim());
+
+  elements.startButton.disabled = actionBusy || running || !runtimeReady || (!tokenSaved && !tokenEntered);
+  elements.stopButton.disabled = actionBusy || !running;
+  elements.restartButton.disabled = actionBusy || !running;
+  elements.saveToken.disabled = actionBusy || !tokenEntered;
+  elements.removeToken.disabled = actionBusy || !tokenSaved || running;
+}
+
 function setBusy(busy) {
-  const running = elements.stopButton.dataset.running === 'true';
-  elements.startButton.disabled = busy || running;
-  elements.stopButton.disabled = busy || !running;
-  elements.restartButton.disabled = busy || !running;
-  elements.saveToken.disabled = busy;
-  elements.removeToken.disabled = busy || elements.removeToken.dataset.saved !== 'true';
+  actionBusy = busy;
+  updateActionButtons();
 }
 
 async function refreshLogs() {
-  if (!invoke) return;
+  if (!invoke || logInFlight) return;
+  logInFlight = true;
   try {
     const content = await invoke('bot_read_logs');
     const safeContent = content || 'No bot output yet. Start the bot to see logs.';
@@ -113,13 +129,18 @@ async function refreshLogs() {
   } catch (error) {
     elements.logState.textContent = String(error);
     elements.overviewLogPreview.textContent = 'Unable to read the latest runtime output.';
+  } finally {
+    logInFlight = false;
   }
 }
 
 async function refreshStatus() {
-  if (!invoke) return;
+  if (!invoke || statusInFlight) return;
+  statusInFlight = true;
   try {
     const status = await invoke('bot_status');
+    lastStatus = status;
+    statusErrorVisible = false;
     const running = Boolean(status.running);
     const tokenSaved = Boolean(status.token_saved);
     const runtimeReady = Boolean(status.runtime_ready);
@@ -150,12 +171,13 @@ async function refreshStatus() {
       : 'No Discord token saved yet';
     elements.removeToken.dataset.saved = tokenSaved ? 'true' : 'false';
     elements.stopButton.dataset.running = running ? 'true' : 'false';
-    elements.startButton.disabled = running;
-    elements.stopButton.disabled = !running;
-    elements.restartButton.disabled = !running;
-    elements.removeToken.disabled = !tokenSaved;
+    updateActionButtons();
   } catch (error) {
-    toast(String(error));
+    if (!statusErrorVisible) toast('Unable to read desktop status: ' + error);
+    statusErrorVisible = true;
+  } finally {
+    statusInFlight = false;
+    updateActionButtons();
   }
 }
 
@@ -174,6 +196,8 @@ document.getElementById('open-settings').addEventListener('click', () => setActi
 document.getElementById('open-console').addEventListener('click', () => setActiveView('console'));
 document.getElementById('open-console-bottom').addEventListener('click', () => setActiveView('console'));
 
+elements.tokenInput.addEventListener('input', updateActionButtons);
+
 elements.toggleToken.addEventListener('click', () => {
   const reveal = elements.tokenInput.type === 'password';
   elements.tokenInput.type = reveal ? 'text' : 'password';
@@ -188,16 +212,18 @@ elements.saveToken.addEventListener('click', async () => {
   try {
     await invoke('bot_save_token', { token });
     elements.tokenInput.value = '';
+    updateActionButtons();
     toast('Token saved in Windows Credential Manager.');
   } catch (error) {
     toast('Could not save token: ' + error);
   } finally {
-    setBusy(false);
     await refreshStatus();
+    setBusy(false);
   }
 });
 
 elements.removeToken.addEventListener('click', async () => {
+  if (!window.confirm('Remove the saved Discord bot token from this PC?')) return;
   setBusy(true);
   try {
     await invoke('bot_clear_token');
@@ -205,8 +231,8 @@ elements.removeToken.addEventListener('click', async () => {
   } catch (error) {
     toast('Could not remove token: ' + error);
   } finally {
-    setBusy(false);
     await refreshStatus();
+    setBusy(false);
   }
 });
 
@@ -217,6 +243,7 @@ elements.startButton.addEventListener('click', async () => {
     if (token) {
       await invoke('bot_save_token', { token });
       elements.tokenInput.value = '';
+      updateActionButtons();
     }
     await invoke('bot_start');
     toast('Bot process started. Waiting for Discord connection…');
@@ -225,8 +252,8 @@ elements.startButton.addEventListener('click', async () => {
   } catch (error) {
     toast('Could not start bot: ' + error);
   } finally {
-    setBusy(false);
     await refreshStatus();
+    setBusy(false);
   }
 });
 
@@ -238,9 +265,9 @@ elements.stopButton.addEventListener('click', async () => {
   } catch (error) {
     toast('Could not stop bot cleanly: ' + error);
   } finally {
-    setBusy(false);
     await refreshStatus();
     await refreshLogs();
+    setBusy(false);
   }
 });
 
@@ -252,9 +279,9 @@ elements.restartButton.addEventListener('click', async () => {
   } catch (error) {
     toast('Could not restart bot: ' + error);
   } finally {
-    setBusy(false);
     await refreshStatus();
     await refreshLogs();
+    setBusy(false);
   }
 });
 
@@ -268,6 +295,7 @@ if (!invoke) {
   elements.saveToken.disabled = true;
   elements.removeToken.disabled = true;
 } else {
+  updateActionButtons();
   setActiveView('overview');
   refreshStatus();
   refreshLogs();
