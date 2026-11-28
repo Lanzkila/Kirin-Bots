@@ -4,7 +4,15 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 18:56 MYT_
+_Generated: 28 Nov 2026 • 19:03 MYT_
+
+## 28 Nov 2026 • 19:03 MYT — `7f28e44`
+
+**chore(android): prepare 0.3.0 release notes and version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f28e44d62885585e42e8d8a3c27f3540aabcd44)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.0.md`
 
 ## 28 Nov 2026 • 18:56 MYT — `3ace4d8`
 
@@ -732,15 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7872c953122e785dea6014054213f200d7a135fa)
 
 - ✏️ Updated: `android/app/build.gradle.kts`
-
-## 12 Nov 2026 • 05:13 MYT — `3c0bb46`
-
-**Use stable Android SDK 36 and compatible Gradle toolchain**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c0bb4634c929a76f5939c9f2aae38e8b6c31700)
-
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/app/build.gradle.kts`
-- ✏️ Updated: `android/build.gradle.kts`
 
 ---
 
