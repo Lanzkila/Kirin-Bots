@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 21:56 MYT_
+_Generated: 28 Nov 2026 • 21:59 MYT_
+
+## 28 Nov 2026 • 21:59 MYT — `96aa29b`
+
+**fix(ui): remove legacy neumorphic treatment from all settings pages**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96aa29b19be92d6cc92e1a41220ab10f81df1736)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 21:56 MYT — `dfe8e93`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05cf297dfeb56804c8c49d13d4f19f36fd69b709)
 
 - ➕ Added: `android/legacy-server/src/auth.js`
-
-## 28 Nov 2026 • 13:25 MYT — `1d9bad9`
-
-**build(android): preserve legacy controller compose file**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d9bad98612dd5eb558b480dcff590975f2c9e74)
-
-- ➕ Added: `android/legacy-server/compose.yaml`
 
 ---
 
