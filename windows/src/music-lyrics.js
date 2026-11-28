@@ -88,9 +88,10 @@ function containsJapaneseScript(value) {
 }
 
 function normalizeTitleForMatch(value) {
-  const cleaned = String(value || '')
-    .replace(/\s*[\[(](?:official\s+)?(?:lyric(?:s)?(?:\s+video)?|audio|music\s+video|visuali[sz]er|karaoke|remaster(?:ed)?|album\s+version|radio\s+edit|acoustic(?:\s+version)?|live(?:\s+version)?|sped\s+up|slowed(?:\s+and\s+reverb)?)[^\])]*[\])\s*/gi, ' ')
-    .replace(/\s*[-–—|]\s*(?:official\s+)?(?:lyrics?|audio|music\s+video|visuali[sz]er|karaoke)\b.*$/i, '');
+  const cleaned = String(value || '').replace(
+    /\s*(?:[-–—|:]?\s*)?[\[(]?(?:official\s+)?(?:lyric(?:s)?(?:\s+video)?|audio|music\s+video|visuali[sz]er|karaoke|remaster(?:ed)?|album\s+version|radio\s+edit|acoustic(?:\s+version)?|live(?:\s+version)?|sped\s+up|slowed(?:\s+and\s+reverb)?)[\]\)]?\s*$/i,
+    ''
+  );
   return normalize(cleaned);
 }
 
