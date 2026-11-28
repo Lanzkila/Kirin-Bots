@@ -4,7 +4,28 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:46 MYT_
+_Generated: 28 Nov 2026 • 14:54 MYT_
+
+## 28 Nov 2026 • 14:54 MYT — `6bc9d48`
+
+**chore(android): bump Kirin-Bots Android to 0.2.0**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bc9d48376f08f0554f803a9bd6dec434843bd48)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 28 Nov 2026 • 14:54 MYT — `ea3c3d3`
+
+**docs(android): add Kirin-Bots 0.2.0 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea3c3d3e83b247e6e7164c07fa32c7c34f1637f3)
+
+- ➕ Added: `android/release notes/0.2.0.md`
+
+## 28 Nov 2026 • 14:46 MYT — `d42b0d1`
+
+**docs(android): document multilingual lyrics providers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d42b0d12fb41be2a2834f9d3f0e0ee2dcb84827e)
+
+- ✏️ Updated: `android/README.md`
 
 ## 28 Nov 2026 • 14:46 MYT — `fe1d694`
 
