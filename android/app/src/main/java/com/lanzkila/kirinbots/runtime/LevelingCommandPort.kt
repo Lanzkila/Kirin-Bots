@@ -276,7 +276,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
                 async {
                     val member = runCatching { guild.getMember(Snowflake(stats.userId)) }.getOrNull()
                     val profile = fetchUserProfile(stats.userId)
-                    val avatar = userAvatarUrl(stats.userId, profile)?.let { loadAvatar(it) }
+                    val avatar = loadAvatar(userAvatarUrl(stats.userId, profile))
                     RankCardRow(
                         userId = stats.userId,
                         displayName = member?.effectiveName
@@ -490,7 +490,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
         val details = levelDetails(stats.xp)
         val position = store.rankPosition(guildId, targetId)
         val reward = store.getRewardRoles(guildId).filter { it.level <= details.level }.maxByOrNull { it.level }
-        val avatar = userAvatarUrl(targetId, profile)?.let { loadAvatar(it) }
+        val avatar = loadAvatar(userAvatarUrl(targetId, profile))
         val image = RankCardRenderer.renderRank(
             guildName = guild.name, displayName = displayName, username = username, rank = position,
             stats = stats, level = details.level, current = details.current, needed = details.needed,
@@ -543,9 +543,8 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
         }.getOrNull()
     }
 
-    private fun userAvatarUrl(userId: String, profile: JSONObject?): String? {
-        if (profile == null) return null
-        val hash = profile.optString("avatar").takeIf { it.isNotBlank() && it != "null" }
+    private fun userAvatarUrl(userId: String, profile: JSONObject?): String {
+        val hash = profile?.optString("avatar")?.takeIf { it.isNotBlank() && it != "null" }
         if (hash != null) {
             val extension = if (hash.startsWith("a_")) "gif" else "png"
             return "https://cdn.discordapp.com/avatars/$userId/$hash.$extension?size=256"
