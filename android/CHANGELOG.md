@@ -4,7 +4,21 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 07:56 MYT_
+_Generated: 29 Nov 2026 • 07:57 MYT_
+
+## 29 Nov 2026 • 07:57 MYT — `a261397`
+
+**fix(android): correct nullable leaderboard button owner parsing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a2613972cbae77ad420d63d8dd4639335d59dbb4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
+
+## 29 Nov 2026 • 07:56 MYT — `ebea074`
+
+**release(android): build Kirin Bots 0.3.7 XP rank canvas APKs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ebea07402ba86704db8f2088ddc651f9b97215e1)
+
+- ✏️ Updated: `android/release notes/0.3.7.md`
 
 ## 29 Nov 2026 • 07:56 MYT — `9be9571`
 
@@ -721,20 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3dfd4021c05bad8e315898ca2a698a505e1887b)
 
 - ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 14:19 MYT — `0c1acac`
-
-**fix(android): format lyrics panel lines and mentions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c1acac7bd1d3a6609844f3f53e1fd52a9cc0efe)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 28 Nov 2026 • 14:19 MYT — `b200ef2`
-
-**test(android): cover lyrics prefix aliases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b200ef2a3950d89851179c86639d1f696b50be4e)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommandsTest.kt`
 
 ---
 
