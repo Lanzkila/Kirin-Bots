@@ -4,7 +4,17 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 19:10 MYT_
+_Generated: 28 Nov 2026 • 19:19 MYT_
+
+## 28 Nov 2026 • 19:19 MYT — `422a1c0`
+
+**feat(android): add experimental neumorphism theme**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/422a1c07eb2a118919a440a453ce24448a1f4690)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
+- ✏️ Updated: `android/release notes/0.3.0.md`
 
 ## 28 Nov 2026 • 19:10 MYT — `8652a7e`
 
@@ -715,32 +725,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bf1b07c30abac0242422e1ef87ddc66ff2fa5f0)
 
 - ✏️ Updated: `android/app/build.gradle.kts`
-
-## 28 Nov 2026 • 12:57 MYT — `ab90921`
-
-**feat(android): port BotsApp Kotlin runtime into Kirin-Bots**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab90921c0580c3748167781f66af69e4c02b701e)
-
-- ✏️ Updated: `android/COMPATIBILITY.md`
-- ➕ Added: `android/PORT_MAP.md`
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/app/build.gradle.kts`
-- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/data/BotApiClient.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/data/BotModels.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/data/ConnectionStore.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegLiveConsoleMonitor.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicAudioFilters.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/OggOpusPacketAssembler.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AdvancedCommandPort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AdvancedDataStore.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedDataStore.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedPort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeCommandPort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeWatchlistDataStore.kt`
 
 ---
 
