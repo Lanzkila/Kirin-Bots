@@ -71,6 +71,78 @@ class MusicLyricsClientTest {
     }
 
     @Test
+    fun prioritizesJapanesePetitLyricsAndUsesLrcTimestamps() {
+        val japanese = MusicTrack(
+            id = "jp-track",
+            url = "https://www.youtube.com/watch?v=abcdefghi",
+            title = "アイドル",
+            durationSeconds = 210.0,
+            author = "YOASOBI"
+        )
+        assertTrue(MusicLyricsFormatter.containsJapaneseScript(japanese.title))
+        assertEquals("petitlyrics", MusicLyricsFormatter.liriQoProviderOrder(japanese).first())
+        assertEquals("ytm_line", MusicLyricsFormatter.liriQoProviderOrder(
+            japanese.copy(title = "Pulang", author = "Insomniacks")
+        ).first())
+        assertEquals("[00:12.34]", MusicLyricsFormatter.formatLrcTimestamp(12_345.0))
+    }
+
+    @Test
+    fun choosesPetitLyricsForJapaneseTracksAndKeepsProviderAttribution() {
+        val track = MusicTrack(
+            id = "jp-track",
+            url = "https://www.youtube.com/watch?v=abcdefghi",
+            title = "アイドル",
+            durationSeconds = 210.0,
+            author = "YOASOBI"
+        )
+        val data = JSONObject()
+            .put("metadata", JSONObject()
+                .put("title", "アイドル")
+                .put("artist", "YOASOBI")
+                .put("album", "THE BOOK 3")
+                .put("duration", 210))
+            .put("primary", JSONObject()
+                .put("provider", "ytm_line")
+                .put("upstreamProvider", "LyricFind")
+                .put("plain", "YouTube Music line"))
+            .put("tracks", JSONArray()
+                .put(JSONObject()
+                    .put("provider", "ytm_line")
+                    .put("upstreamProvider", "LyricFind")
+                    .put("plain", "YouTube Music line"))
+                .put(JSONObject()
+                    .put("provider", "petitlyrics")
+                    .put("upstreamProvider", "PetitLyrics")
+                    .put("timed", JSONArray().put(JSONObject()
+                        .put("start", 12_345)
+                        .put("end", 15_000)
+                        .put("text", "Japanese line")))))
+
+        val record = MusicLyricsFormatter.toLiriQoRecord(data, track)
+        assertEquals("petitlyrics", record?.providerId)
+        assertEquals("PetitLyrics (LiriQo)", record?.providerName)
+        assertEquals("[00:12.34]Japanese line", record?.syncedLyrics)
+        assertEquals("Japanese line", record?.plainLyrics)
+        assertEquals("THE BOOK 3", record?.albumName)
+    }
+
+    @Test
+    fun rejectsLiriQoMetadataThatDoesNotMatchRequestedTrack() {
+        val track = MusicTrack(
+            id = "jp-track",
+            url = "https://www.youtube.com/watch?v=abcdefghi",
+            title = "アイドル",
+            durationSeconds = 210.0,
+            author = "YOASOBI"
+        )
+        val wrong = JSONObject()
+            .put("metadata", JSONObject().put("title", "Different Song").put("artist", "Wrong Artist"))
+            .put("primary", JSONObject().put("provider", "petitlyrics").put("plain", "Wrong lyrics"))
+        assertNull(MusicLyricsFormatter.toLiriQoRecord(wrong, track))
+    }
+
+    @Test
     fun scoresExactMetadataAboveNearMatches() {
         assertEquals(1.0, MusicLyricsFormatter.similarity("YOASOBI", "YOASOBI"), 0.0)
         assertTrue(MusicLyricsFormatter.similarity("Song Title", "Song Title (Album Version)") > 0.5)
