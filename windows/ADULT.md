@@ -1,29 +1,35 @@
 # Adult Collection Link Publisher
 
-Kirin-Bots automatically creates a custom embed when a supported Adult source URL is pasted into a Discord channel marked Age-Restricted (18+).
+Kirin-Bots creates a custom embed when a supported Adult source URL is pasted into a Discord channel marked Age-Restricted (18+).
 
-## Automatic embed categories
+## Automatic link-post categories
 
-- **Cosplay:** `cosplaytele.com` — the Telegram channel `@cosplaytele2` is only where links are discovered. Copy the actual website URL from a Telegram post and paste that URL into Discord.
-- **Manga:** `hentainexus.com` and `hentaifox.com`.
-- **Hentai Anime:** `hentaimama.io`, `hentaimama.com` and `oppai.stream`.
+Only these three Adult source groups are auto-published from a pasted link:
 
-The bot reads public page metadata (title, description and preview image when available). If a site blocks metadata access, it falls back to the URL and a generated title. Each automatic card has its own accent color and a button to open the original source. The bot does not download or mirror media.
+- **Cosplay:** \`cosplaytele.com\` — the Telegram channel \`@cosplaytele2\` is only where links are discovered. Copy the actual website URL from a Telegram post and paste that URL into Discord.
+- **Manga:** \`hentainexus.com\` and \`hentaifox.com\`.
+- **Hentai Anime:** \`hentaimama.io\`, \`hentaimama.com\` and \`oppai.stream\`.
 
-## Existing Video publisher — unchanged
+The shared preview resolver follows safe redirects within the supported source domains, reads Open Graph and Twitter Card metadata, and resolves relative image paths against the final page URL. It reads the page title, description and preview image without downloading or mirroring the media. If a source blocks metadata access or does not publish an image tag, the bot falls back to a text card and source button.
 
-The original **Video** feature remains separate and unchanged in `src/adult-publisher.js`, including its `/adult video` command and manually supplied title, description, creator, category, duration and image. The new Hentai Anime auto-embed does not rename, replace or modify that Video feature.
+Links from other Adult domains are not auto-published. This keeps automatic posting limited to the three configured source groups above.
+
+## Manual /adult commands
+
+The manual publisher remains available in the same Age-Restricted channel:
+
+- /adult cosplay
+- /adult manga
+- /adult video
+
+These commands keep their manually entered title, description and category details. For links on the three supported source groups, the bot now fills the preview image from page metadata when no image attachment is supplied. A manually attached image always takes priority. For other video/source domains, attach an image manually because automatic metadata fetching is intentionally restricted to the supported domains.
 
 ## Safety and permissions
 
-Adult links are only processed when posted in a Discord channel that Discord marks as Age-Restricted (18+). The bot needs View Channel, Send Messages and Embed Links. It will not publish an Adult card in a normal channel.
+Adult links are only processed when posted in a Discord channel that Discord marks as Age-Restricted (18+). The bot needs View Channel, Send Messages and Embed Links. The manual /adult commands also require the post destination to be Age-Restricted.
 
 Keep posts and links lawful, consensual, properly credited, and compliant with Discord's rules and the laws applicable to the server.
 
-## Manual fallback
-
-The existing `/adult cosplay`, `/adult manga` and `/adult video` commands remain available when a post needs manually supplied details or an image. Pasting a supported Cosplay, Manga or Hentai Anime link is the normal automatic workflow.
-
 ## Extending supported sites
 
-Additional domains can be added to the allowlist in `src/auto-link-publisher.js`. Use exact source domains so unrelated links are not misclassified.
+Additional domains can be added to the allowlist in src/auto-link-publisher.js and src/adult-link-preview.js. Add them to both places so classification and metadata fetching remain in sync.
