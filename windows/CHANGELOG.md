@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 23:48 MYT_
 
+## 28 Nov 2026 • 23:48 MYT — `3058609`
+
+**chore(windows): bump Kirin-Bots to 2.1.1**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/305860919bc59238422894f5896f1e2947cab807)
+
+- ✏️ Updated: `windows/package.json`
+
 ## 28 Nov 2026 • 23:48 MYT — `3e59324`
 
 **feat(windows music): show player card after join**  
