@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:01 MYT_
+_Generated: 28 Nov 2026 • 22:08 MYT_
+
+## 28 Nov 2026 • 22:08 MYT — `ab10f9b`
+
+**fix(android music): add stricter title and artist matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab10f9b8c1a4245d58c392f58981d6b20043634f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ## 28 Nov 2026 • 22:01 MYT — `3f6d482`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/55fd1c142c8b39aa0d63ec1a17b5a4557fccbccb)
 
 - ➕ Added: `android/legacy-server/src/logger.js`
-
-## 28 Nov 2026 • 13:25 MYT — `7297062`
-
-**feat(android): preserve legacy controller source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7297062b20feeaf6bcd489b3786eed7e5be8aefe)
-
-- ➕ Added: `android/legacy-server/src/commands.js`
 
 ---
 
