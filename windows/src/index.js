@@ -35,6 +35,20 @@ const color = 0x5865F2;
 const ok = text => ({ content: `✅ ${text}`, ephemeral: true });
 const fail = text => ({ content: `❌ ${text}`, ephemeral: true });
 
+async function ensureMusicPlayerPanel(guildId, channelId, sendPanel) {
+  const existing = music.state(guildId).message;
+  if (existing && existing.channelId === String(channelId)) {
+    await music.refresh(guildId);
+    const refreshed = music.state(guildId).message;
+    if (refreshed) return refreshed;
+  }
+
+  const panel = await sendPanel(music.view(guildId));
+  if (!panel) throw new Error('Player card tidak berjaya dihantar.');
+  music.attach(guildId, panel);
+  return panel;
+}
+
 async function sendLog(guild, title, fields, logColor = color) {
   const id = getSettings(guild.id).logChannelId;
   const channel = id && guild.channels.cache.get(id);
@@ -218,6 +232,11 @@ client.on(Events.MessageCreate, async message => {
     if (name === 'join') {
       const vc = music.join(message);
       await message.reply(`✅ Bot masuk ke **${vc.name}**.`);
+      await ensureMusicPlayerPanel(
+        message.guildId,
+        message.channelId,
+        payload => message.reply(payload)
+      );
       return;
     }
 
@@ -507,6 +526,15 @@ client.on(Events.InteractionCreate, async interaction => {
     if (name === 'join') {
       const vc = music.join(interaction);
       await interaction.reply({ content: `✅ Bot masuk ke **${vc.name}**.`, flags: MessageFlags.Ephemeral });
+      await ensureMusicPlayerPanel(
+        interaction.guildId,
+        interaction.channelId,
+        payload => {
+          const channel = interaction.channel;
+          if (channel?.isTextBased?.() && typeof channel.send === 'function') return channel.send(payload);
+          return interaction.followUp({ ...payload, fetchReply: true });
+        }
+      );
       return;
     }
     if (name === 'play') {
