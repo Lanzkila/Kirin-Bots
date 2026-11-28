@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:20 MYT_
+_Generated: 28 Nov 2026 • 14:21 MYT_
+
+## 28 Nov 2026 • 14:21 MYT — `896d9d8`
+
+**test(windows): normalize lyric pagination fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/896d9d8c3e6f3f448c6109760076abd46cc27330)
+
+- ✏️ Updated: `windows/test/music-lyrics.test.js`
 
 ## 28 Nov 2026 • 14:20 MYT — `827a3af`
 
