@@ -5,11 +5,23 @@ on:
     branches:
       - main
     paths:
-      - "android/**"
+      - "android/app/**"
+      - "android/build.gradle.kts"
+      - "android/buildsrc/**"
+      - "android/settings.gradle.kts"
+      - "android/gradle.properties"
+      - "android/gradle/**"
+      - "android/tools/**"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
-      - "android/**"
+      - "android/app/**"
+      - "android/build.gradle.kts"
+      - "android/buildsrc/**"
+      - "android/settings.gradle.kts"
+      - "android/gradle.properties"
+      - "android/gradle/**"
+      - "android/tools/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -47,6 +59,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
+
+      - name: Run Android Python tests
+        working-directory: android
+        env:
+          PYTHONPATH: app/src/main/python
+        run: python3.13 -m unittest discover -s app/src/test/python -p 'test_*.py' -v
+
+      - name: Validate Android Python bridge syntax
+        working-directory: android
+        run: python3.13 -m py_compile app/src/main/python/ytdlp_bridge.py app/src/main/python/music_search.py
 
       - name: Run Android unit tests only
         working-directory: android
