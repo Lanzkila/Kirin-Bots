@@ -111,6 +111,34 @@ internal object MusicLyricsFormatter {
     fun containsJapaneseScript(value: String?): Boolean =
         Regex("[\\u3040-\\u30FF\\u3400-\\u9FFF]").containsMatchIn(value.orEmpty())
 
+    private fun normalizeTitleForMatch(value: String): String {
+        val cleaned = value
+            .replace(
+                Regex(
+                    """\s*[\[(](?:official\s+)?(?:lyrics?|lyric\s+video|audio|music\s+video|visualizer|karaoke|remaster(?:ed)?|album\s+version|radio\s+edit|acoustic(?:\s+version)?|live(?:\s+version)?|sped\s+up|slowed(?:\s+and\s+reverb)?)[^\])]*[\])]\s*""",
+                    RegexOption.IGNORE_CASE
+                ),
+                " "
+            )
+            .replace(
+                Regex(
+                    """\s*[-–—|]\s*(?:official\s+)?(?:lyrics?|audio|music\s+video|visualizer|karaoke)\b.*$""",
+                    RegexOption.IGNORE_CASE
+                ),
+                ""
+            )
+        return normalize(cleaned)
+    }
+
+    private fun normalizeArtistForMatch(value: String): String =
+        normalize(value.replace(Regex("""\s+(?:feat(?:uring)?|ft)\.?\s+.+$""", RegexOption.IGNORE_CASE), ""))
+
+    fun titleSimilarity(left: String, right: String): Double =
+        similarity(normalizeTitleForMatch(left), normalizeTitleForMatch(right))
+
+    fun artistSimilarity(left: String, right: String): Double =
+        similarity(normalizeArtistForMatch(left), normalizeArtistForMatch(right))
+
     fun liriQoProviderOrder(track: MusicTrack): List<String> =
         if (containsJapaneseScript(track.title) || containsJapaneseScript(track.author)) {
             listOf("petitlyrics", "apple_music_liriqo", "ytm_line", "netease",
