@@ -37,3 +37,6 @@ The Android source files, Gradle configuration, media bridges and tests have bee
 No APK has been assembled or published during this transfer. The workflow is source-verification only and runs unit tests; it does not assemble or publish APKs.
 
 A successful source transfer or unit-test run is not proof of live Discord functionality. Physical-device tests, bot login, foreground-service lifecycle, voice/audio playback, media codec coverage and controlled-server acceptance tests are still required before treating every feature as production-ready.
+## Changelog
+
+See [Android Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
