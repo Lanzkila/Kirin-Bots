@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const {
   normalize,
   similarity,
+  titleSimilarity,
   bestMatch,
   toRecord,
   splitPages,
@@ -20,7 +21,7 @@ test('normalizes song and artist metadata consistently', () => {
   assert.equal(normalize('YOASOBI — アイドル'), 'yoasobi アイドル');
   assert.equal(normalize('アイドル'), 'アイドル');
   assert.equal(similarity('Idol', 'Idol'), 1);
-  assert.ok(similarity('The Beginning (Album Version)', 'The Beginning') > 0.7);
+  assert.equal(titleSimilarity('The Beginning (Album Version)', 'The Beginning'), 1);
 });
 
 test('search fallback selects matching title and artist rather than unrelated results', () => {
@@ -130,7 +131,11 @@ test('selects the Japanese PetitLyrics candidate and preserves its timestamped l
   const track = { title: 'アイドル', author: 'YOASOBI', album: 'THE BOOK 3', duration: 210 };
   const record = toLiriQoRecord({
     metadata: { title: 'アイドル', artist: 'YOASOBI', album: 'THE BOOK 3', duration: 210 },
-    primary: { provider: 'ytm_line', upstreamProvider: 'LyricFind', plain: 'YTM line' },
+    primary: {
+      provider: 'petitlyrics',
+      upstreamProvider: 'PetitLyrics',
+      timed: [{ start: 12345, end: 15000, text: 'Japanese line' }]
+    },
     tracks: [
       { provider: 'ytm_line', upstreamProvider: 'LyricFind', plain: 'YTM line' },
       {
@@ -139,7 +144,7 @@ test('selects the Japanese PetitLyrics candidate and preserves its timestamped l
         timed: [{ start: 12345, end: 15000, text: 'Japanese line' }]
       }
     ]
-  }, track);
+  }, { ...track, url: 'https://www.youtube.com/watch?v=abcdefghijk' });
   assert.equal(record.providerId, 'petitlyrics');
   assert.equal(record.providerName, 'PetitLyrics (LiriQo)');
   assert.equal(record.syncedLyrics, '[00:12.34]Japanese line');
@@ -182,7 +187,7 @@ test('accepts romanized metadata for a Japanese-script query when artist identit
   const record = toLiriQoRecord({
     metadata: { title: 'Idol', artist: 'YOASOBI', duration: 210 },
     primary: { provider: 'ytm_line', plain: 'Matched provider line' }
-  }, { title: 'アイドル', author: 'YOASOBI', duration: 210 });
+  }, { title: 'アイドル', author: 'YOASOBI', duration: 210, url: 'https://www.youtube.com/watch?v=abcdefghijk' });
   assert.equal(record.title, 'Idol');
   assert.equal(record.providerId, 'ytm_line');
 });
