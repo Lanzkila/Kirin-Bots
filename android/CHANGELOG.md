@@ -6,6 +6,27 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 13:22 MYT_
 
+## 28 Nov 2026 • 13:22 MYT — `a7afb7c`
+
+**docs(android): restore Console and Settings specification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7afb7c05dce19f4a559cabf627c5153712df240)
+
+- ➕ Added: `android/docs/ui-part-2.md`
+
+## 28 Nov 2026 • 13:22 MYT — `8ca59e8`
+
+**docs(android): restore Home UI specification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8ca59e8cb75a4e09ac32ea6573a0ba9dd5f6934d)
+
+- ➕ Added: `android/docs/ui-part-1.md`
+
+## 28 Nov 2026 • 13:22 MYT — `ff90b05`
+
+**docs(android): restore music voice transport notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff90b0504ee27589a927a4de27580ed1ef822cd4)
+
+- ➕ Added: `android/docs/music-voice-transport.md`
+
 ## 28 Nov 2026 • 13:22 MYT — `05b222a`
 
 **docs(android): restore Android roadmap**  
