@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:43 MYT_
+_Generated: 28 Nov 2026 • 14:46 MYT_
+
+## 28 Nov 2026 • 14:46 MYT — `4c97a4f`
+
+**docs(windows): document multilingual lyrics providers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c97a4f319af9a401eb7feeed0bb4079a5980d01)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 28 Nov 2026 • 14:43 MYT — `3b8f9ee`
 
