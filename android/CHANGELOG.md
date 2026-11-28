@@ -4,7 +4,19 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 20:23 MYT_
+_Generated: 28 Nov 2026 • 20:41 MYT_
+
+## 28 Nov 2026 • 20:41 MYT — `ed49ead`
+
+**chore(android): remove one-time keystore setup scripts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed49ead90cf6e49227263b464f0348d292648383)
+
+- ✏️ Updated: `android/release notes/0.3.0.md`
+- ➖ Deleted: `android/tools/README.md`
+- ➖ Deleted: `android/tools/copy-signing-keystore-secret.cmd`
+- ➖ Deleted: `android/tools/copy-signing-keystore-secret.ps1`
+- ➖ Deleted: `android/tools/generate-signing-keystore.cmd`
+- ➖ Deleted: `android/tools/generate-signing-keystore.ps1`
 
 ## 28 Nov 2026 • 20:23 MYT — `f37c885`
 
@@ -736,13 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/959d766a24016a57c949dafc7a152e153dc74c55)
 
 - ➕ Added: `android/fastlane/Appfile`
-
-## 28 Nov 2026 • 13:23 MYT — `6b30bf3`
-
-**build(android): restore pinned Fastlane dependency**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b30bf3a1a35c762e1cce0fff38f17933e274ad3)
-
-- ➕ Added: `android/Gemfile`
 
 ---
 
