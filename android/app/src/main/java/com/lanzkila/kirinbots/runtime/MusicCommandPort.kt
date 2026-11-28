@@ -494,7 +494,7 @@ class MusicCommandPort(context: Context) {
                         stopPlayer(player, store.settings(guildId).twentyFourSeven)
                         i.respondEphemeral { content = "⏹️ Player dihentikan." }
                     }
-                    "queue" -> i.respondPublic { content = queueText(player) }
+                    "queue" -> i.respondPublic { queueCard(player) }
                     "nowplaying" -> i.respondPublic { content = nowPlaying(player) }
                     "loop" -> {
                         player.loop = !player.loop
@@ -1040,7 +1040,7 @@ class MusicCommandPort(context: Context) {
                             stopPlayer(player, store.settings(guildId).twentyFourSeven)
                             message.channel.createMessage("⏹️ Player dihentikan.")
                         }
-                        "queue" -> message.channel.createMessage(queueText(player))
+                        "queue" -> message.channel.createMessage { queueCard(player) }
                         "nowplaying" -> {
                             message.channel.createMessage(nowPlaying(player))
                             refreshPanel(player)
@@ -1409,7 +1409,7 @@ class MusicCommandPort(context: Context) {
         content = null
         embeds = mutableListOf()
         embed {
-            color = Color(if (cancelled) 0xED4245 else 0x5865F2)
+            color = if (cancelled) Color(0xED4245) else currentPlayerAccent(player)
             author {
                 name = when {
                     cancelled -> "❌ Request Dibatalkan"
@@ -1583,20 +1583,29 @@ class MusicCommandPort(context: Context) {
         }
     }
 
+    /** Current accent shared by the main player, queue view and request cards. */
+    private fun currentPlayerAccent(
+        player: Player,
+        settings: MusicSettings = store.settings(player.guildId)
+    ): Color {
+        val phase = panelPhase(player)
+        if (phase == "reconnecting" || phase == "disconnected") return Color(0xE9BE70)
+        return Color(MusicPlayerSkin.colorInt(settings.playerColor, settings.playerColorMode, player.accentIndex))
+    }
+
     private fun playerPanelAccent(
         player: Player,
         settings: MusicSettings,
         phase: String,
         panelKey: String
     ): Color {
-        if (phase == "reconnecting" || phase == "disconnected") return Color(0xE9BE70)
         if (settings.playerColorMode == "rgb" && player.accentKey != panelKey) {
             if (player.accentKey != null) {
                 player.accentIndex = MusicPlayerSkin.nextAccentIndex(player.accentIndex)
             }
             player.accentKey = panelKey
         }
-        return Color(MusicPlayerSkin.colorInt(settings.playerColor, settings.playerColorMode, player.accentIndex))
+        return currentPlayerAccent(player, settings)
     }
 
     private fun validPanelUrl(value: String?): String? {
@@ -1974,7 +1983,7 @@ class MusicCommandPort(context: Context) {
 
         // Queue inspection and personal favourites are not DJ playback controls.
         if (action == "queue") {
-            interaction.respondEphemeral { content = queueText(player) }
+            interaction.respondEphemeral { queueCard(player) }
             return true
         }
         if (action == "favorite") {
@@ -2990,6 +2999,18 @@ class MusicCommandPort(context: Context) {
 
     private fun updateSettings(guildId: String, change: (MusicSettings) -> MusicSettings) {
         store.updateSettings(guildId, change(store.settings(guildId)))
+    }
+
+    private fun dev.kord.rest.builder.message.MessageBuilder.queueCard(player: Player) {
+        val settings = store.settings(player.guildId)
+        val description = queueText(player).removePrefix("## 📜 Music Queue\n").take(4090)
+        content = null
+        embeds = mutableListOf()
+        embed {
+            color = currentPlayerAccent(player, settings)
+            title = "📜 Music Queue"
+            this.description = description
+        }
     }
 
     private fun queueText(player: Player): String = buildString {
