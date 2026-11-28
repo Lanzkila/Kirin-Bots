@@ -160,7 +160,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
         val messageId = interaction.message.id.toString()
         val leaderboard = LEADERBOARD_BUTTON.matchEntire(interaction.componentId)
         if (leaderboard != null) {
-            val ownerId = leaderboard.groupValues[1].ifBlank { null }
+            val ownerId = leaderboard.groupValues[1].takeIf { it.isNotBlank() }
             val page = leaderboard.groupValues[2].toIntOrNull() ?: return true
             if (ownerId != null && ownerId != interaction.user.id.toString()) {
                 interaction.respondEphemeral { content = "Leaderboard ini dibuka oleh pengguna lain." }
