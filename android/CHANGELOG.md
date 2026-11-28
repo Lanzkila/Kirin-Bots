@@ -4,7 +4,28 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:29 MYT_
+_Generated: 28 Nov 2026 • 23:44 MYT_
+
+## 28 Nov 2026 • 23:44 MYT — `f5d8512`
+
+**chore(android): bump Kirin-Bots Android to 0.3.4**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5d8512169251c563bd9f38db2c960be298b0b2d)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 28 Nov 2026 • 23:44 MYT — `677a30a`
+
+**feat(android music): show player card after slash join**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/677a30a7a2a665db672152297fdd8882e890dd58)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 28 Nov 2026 • 23:44 MYT — `eb8b11a`
+
+**docs(android): add Kirin-Bots 0.3.4 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb8b11a3b1db5dd877c5932e7ea1cf67ebf433f4)
+
+- ➕ Added: `android/release notes/0.3.4.md`
 
 ## 28 Nov 2026 • 23:29 MYT — `9dd0bd1`
 
@@ -728,27 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c13c0076651a836863cb6ae0ae56b7029bdaa494)
 
 - ➕ Added: `android/release notes/BotsApp/0.7.1.md`
-
-## 28 Nov 2026 • 13:27 MYT — `30a2878`
-
-**docs(android): archive BotsApp 0.7.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/30a2878f795fa6dd560085d5bfd0c381fec051a2)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.0.md`
-
-## 28 Nov 2026 • 13:27 MYT — `b4d07fb`
-
-**docs(android): archive BotsApp 0.6.2 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b4d07fb9290151c8dca8e7bcf47bb4f46091600e)
-
-- ➕ Added: `android/release notes/BotsApp/0.6.2.md`
-
-## 28 Nov 2026 • 13:27 MYT — `bbe1b71`
-
-**docs(android): archive BotsApp 0.6.1 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbe1b71ed53f67f7f157153d20ea25fc77f7b262)
-
-- ➕ Added: `android/release notes/BotsApp/0.6.1.md`
 
 ---
 
