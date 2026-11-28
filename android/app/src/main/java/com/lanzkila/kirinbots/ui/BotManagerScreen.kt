@@ -959,6 +959,7 @@ private fun CommandsPage(scrollState: ScrollState) {
 private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val ffmpegSnapshot by FfmpegLiveConsoleMonitor.snapshot.collectAsState()
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var readingHistory by remember { mutableStateOf(false) }
@@ -1016,7 +1017,14 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
             ) {
                 FilledTonalButton(
                     onClick = { showFfmpegConsole = true },
-                    modifier = Modifier.weight(1f).neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
+                        else MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = if (isDarkTheme) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                ) {
                     Text(
                         if (ffmpegSnapshot.tasks.any { it.status == "RUNNING" }) {
                             "FFmpeg • LIVE"
@@ -1028,7 +1036,14 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
                 }
                 FilledTonalButton(
                     onClick = { copyLogs() },
-                    modifier = Modifier.weight(1f).neumorphicSurface(MaterialTheme.shapes.medium)) {
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.filledTonalButtonColors(
+                        containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
+                        else MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = if (isDarkTheme) MaterialTheme.colorScheme.onSurface
+                        else MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Copy Logs", maxLines = 1)
@@ -1037,8 +1052,11 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
 
             if (events.isEmpty()) {
                 Card(
-                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHigh
+                        else MaterialTheme.colorScheme.surfaceContainer
+                    )
                 ) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Text("Console is quiet", fontWeight = FontWeight.SemiBold)
@@ -1069,7 +1087,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
                         listState.animateScrollToItem(events.lastIndex)
                     }
                 },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).neumorphicSurface(MaterialTheme.shapes.medium),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
             ) {
@@ -1122,9 +1140,11 @@ private fun FfmpegLiveConsoleDialog(
             ) {
                 if (snapshot.tasks.isEmpty()) {
                     Card(
-                        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+                        modifier = Modifier,
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                            containerColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
+                                MaterialTheme.colorScheme.surfaceContainerHigh
+                            else MaterialTheme.colorScheme.surfaceContainer
                         )
                     ) {
                         Column(
@@ -1195,8 +1215,12 @@ private fun FfmpegLiveTaskCard(task: FfmpegLiveTask) {
     }
     val elapsed = (task.updatedAtMillis - task.startedAtMillis).coerceAtLeast(0L)
     Card(
-        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (MaterialTheme.colorScheme.background.luminance() < 0.5f)
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            else MaterialTheme.colorScheme.surfaceContainer
+        )
     ) {
         Column(
             Modifier.fillMaxWidth().padding(11.dp),
@@ -1320,8 +1344,10 @@ private fun buildConsoleLogExport(
 @Composable
 private fun ConsoleEventCard(entry: RuntimeLogEntry) {
     var expanded by remember(entry.id) { mutableStateOf(false) }
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val cardColor = when (entry.severity) {
-        RuntimeLogSeverity.INFO -> MaterialTheme.colorScheme.surfaceContainer
+        RuntimeLogSeverity.INFO -> if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHigh
+            else MaterialTheme.colorScheme.surfaceContainer
         RuntimeLogSeverity.WARNING -> MaterialTheme.colorScheme.secondaryContainer
         RuntimeLogSeverity.ERROR, RuntimeLogSeverity.FATAL -> MaterialTheme.colorScheme.errorContainer
     }
@@ -1334,7 +1360,7 @@ private fun ConsoleEventCard(entry: RuntimeLogEntry) {
         .format(Date(entry.timestampMillis))
 
     Card(
-        modifier = Modifier.fillMaxWidth().neumorphicSurface(RoundedCornerShape(16.dp)),
+        modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor)
     ) {
@@ -1369,9 +1395,10 @@ private fun ConsoleEventCard(entry: RuntimeLogEntry) {
                 }
                 if (expanded) {
                     Card(
-                        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
+                        modifier = Modifier,
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                            containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
+                            else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
                         )
                     ) {
                         Text(
