@@ -58,7 +58,7 @@ async function ensureNodeRuntime() {
   const escapedDestination = extractDir.replaceAll("'", "''");
   execFileSync('powershell.exe', [
     '-NoProfile', '-NonInteractive', '-Command',
-    `$ErrorActionPreference='Stop'; Expand-Archive -LiteralPath '${escapedArchive}' -DestinationPath '${escapedDestination}' -Force`
+    `$ErrorActionPreference='Stop'; Add-Type -AssemblyName System.IO.Compression.FileSystem; [System.IO.Compression.ZipFile]::ExtractToDirectory('${escapedArchive}', '${escapedDestination}')`
   ], { stdio: 'inherit' });
 
   const extractedNode = join(extractDir, `node-v${NODE_VERSION}-win-x64`, 'node.exe');
