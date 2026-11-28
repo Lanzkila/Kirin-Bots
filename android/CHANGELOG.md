@@ -4,7 +4,42 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:29 MYT_
+_Generated: 28 Nov 2026 • 13:42 MYT_
+
+## 28 Nov 2026 • 13:41 MYT — `c77dd7c`
+
+**feat(android): add original Kirin Bots cyber-kirin branding**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c77dd7cb3a167b495837b6ac72fe6295469b2b48)
+
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_logo.xml`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_logo_foreground.xml`
+- ➕ Added: `android/app/src/main/res/drawable/kirinbots_monochrome.xml`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_notification.xml`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_splash_background.xml`
+- ✏️ Updated: `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
+- ✏️ Updated: `android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml`
+- ✏️ Updated: `android/app/src/main/res/values-v31/styles.xml`
+- ✏️ Updated: `android/app/src/main/res/values/kirinbots_icon_colors.xml`
+- ✏️ Updated: `android/app/src/main/res/values/styles.xml`
+- ➕ Added: `android/branding/README.md`
+- ➕ Added: `android/branding/kirin-bots-mark.svg`
+- ➕ Added: `android/branding/kirin-bots-wordmark.svg`
+- ✏️ Updated: `android/release notes/0.1.0.md`
+
+## 28 Nov 2026 • 13:30 MYT — `3c2ba72`
+
+**docs(android): correct archived release notes version path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c2ba72f25ca7a9ff6851d946f4e3ea4f3d50e6f)
+
+- ✏️ Updated: `android/release notes/BotsApp/README.md`
+
+## 28 Nov 2026 • 13:29 MYT — `b6a70d0`
+
+**docs(android): label archived BotsApp release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b6a70d0d9eb9c33a76daa529a4228b9bbb348039)
+
+- ➕ Added: `android/release notes/BotsApp/README.md`
 
 ## 28 Nov 2026 • 13:28 MYT — `83be6de`
 
