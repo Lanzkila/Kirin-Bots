@@ -4,7 +4,21 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 18:34 MYT_
+_Generated: 28 Nov 2026 • 18:35 MYT_
+
+## 28 Nov 2026 • 18:35 MYT — `9ff9444`
+
+**fix(android): avoid Build icon name collision**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9ff944490d5413eab6a3a2f5becd8134c1c21789)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 28 Nov 2026 • 18:34 MYT — `9fbbded`
+
+**fix(android): read yt-dlp version through Python bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9fbbdedf5c168069ad4c478797f060d33dc48ef4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
 
 ## 28 Nov 2026 • 18:34 MYT — `73dfc38`
 
@@ -726,31 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21630259556d074a61945d8c66a26957c858de25)
 
 - ✏️ Updated: `android/app/build.gradle.kts`
-
-## 12 Nov 2026 • 05:00 MYT — `e28dca5`
-
-**Scaffold native Android app and runtime compatibility tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e28dca5525b932d8dd7c6feb11a34b0514f65f81)
-
-- ➕ Added: `android/COMPATIBILITY.md`
-- ✏️ Updated: `android/README.md`
-- ➕ Added: `android/app/build.gradle.kts`
-- ➕ Added: `android/app/proguard-rules.pro`
-- ➕ Added: `android/app/src/main/AndroidManifest.xml`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RuntimeReadiness.kt`
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RuntimeReadinessTest.kt`
-- ➕ Added: `android/build.gradle.kts`
-- ➕ Added: `android/gradle.properties`
-- ➕ Added: `android/settings.gradle.kts`
-
-## 12 Nov 2026 • 04:49 MYT — `6e73b28`
-
-**Separate Windows bot and Android app workspaces**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e73b281f6e2d02404b661d23f8a7840ed23ca8c)
-
-- ➕ Added: `android/.gitignore`
-- ➕ Added: `android/README.md`
 
 ---
 
