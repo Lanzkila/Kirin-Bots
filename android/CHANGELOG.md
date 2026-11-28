@@ -6,6 +6,34 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 13:25 MYT_
 
+## 28 Nov 2026 • 13:25 MYT — `05cf297`
+
+**feat(android): preserve legacy controller source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05cf297dfeb56804c8c49d13d4f19f36fd69b709)
+
+- ➕ Added: `android/legacy-server/src/auth.js`
+
+## 28 Nov 2026 • 13:25 MYT — `1d9bad9`
+
+**build(android): preserve legacy controller compose file**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d9bad98612dd5eb558b480dcff590975f2c9e74)
+
+- ➕ Added: `android/legacy-server/compose.yaml`
+
+## 28 Nov 2026 • 13:25 MYT — `2bce3c2`
+
+**build(android): preserve legacy controller Dockerfile**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bce3c29baf1093c6be18895726f34dff996bb2b)
+
+- ➕ Added: `android/legacy-server/Dockerfile`
+
+## 28 Nov 2026 • 13:25 MYT — `a1b2db8`
+
+**docs(android): preserve legacy controller environment template**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1b2db8394ed3530584ec06d2c6ba287c51045fa)
+
+- ➕ Added: `android/legacy-server/.env.example`
+
 ## 28 Nov 2026 • 13:25 MYT — `b62dadd`
 
 **chore(android): preserve legacy controller docker ignore**  
