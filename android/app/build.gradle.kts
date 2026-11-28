@@ -7,6 +7,13 @@ val versionSource = rootProject.file("buildsrc/version.kt").readText()
 val appVersionName = Regex("""VERSION_NAME\s*=\s*"([^"]+)""")
     .find(versionSource)?.groupValues?.get(1)
     ?: error("VERSION_NAME missing from buildsrc/version.kt")
+val persistentSigningPassword = providers.environmentVariable("ANDROID_SIGNING_PASSWORD").orNull
+val persistentSigningAlias = providers.environmentVariable("ANDROID_SIGNING_KEY_ALIAS").orNull ?: "kirinbots"
+val persistentSigningPath = providers.environmentVariable("ANDROID_SIGNING_KEYSTORE_PATH").orNull
+val persistentSigningFile = persistentSigningPath?.let { rootProject.file(it) }
+val persistentSigningEnabled = persistentSigningFile?.isFile == true &&
+    !persistentSigningPassword.isNullOrBlank()
+
 val appVersionCode = Regex("""VERSION_CODE\s*=\s*(\d+)""")
     .find(versionSource)?.groupValues?.get(1)?.toInt()
     ?: error("VERSION_CODE missing from buildsrc/version.kt")
@@ -28,6 +35,27 @@ android {
         ndk {
             // Chaquopy 3.13 supports these 64-bit Android ABIs.
             abiFilters += listOf("arm64-v8a", "x86_64")
+        }
+    }
+
+    // Use the owner-controlled key for CI debug APKs whenever it is configured.
+    // Local builds without CI secrets continue to use Android's normal debug key.
+    signingConfigs {
+        if (persistentSigningEnabled) {
+            create("persistent") {
+                storeFile = requireNotNull(persistentSigningFile)
+                storePassword = requireNotNull(persistentSigningPassword)
+                keyAlias = persistentSigningAlias
+                keyPassword = requireNotNull(persistentSigningPassword)
+                storeType = "JKS"
+            }
+        }
+    }
+    buildTypes {
+        getByName("debug") {
+            if (persistentSigningEnabled) {
+                signingConfig = signingConfigs.getByName("persistent")
+            }
         }
     }
 

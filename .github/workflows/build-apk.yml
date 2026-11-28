@@ -12,6 +12,9 @@ jobs:
     name: Package and verify Android ABI APKs
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+      ANDROID_SIGNING_KEY_ALIAS: kirinbots
     steps:
       - uses: actions/checkout@v5
 
@@ -20,6 +23,25 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Configure persistent Android signing key
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${ANDROID_SIGNING_PASSWORD:-}" || -z "${ANDROID_SIGNING_KEYSTORE_BASE64:-}" ]]; then
+            echo "::error::Missing Android signing secrets. Add ANDROID_SIGNING_KEYSTORE_BASE64 and ANDROID_SIGNING_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
+
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/android/signing/kirin-bots-upload.jks"
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_SIGNING_PASSWORD" -alias "$ANDROID_SIGNING_KEY_ALIAS" >/dev/null
+          echo "ANDROID_SIGNING_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Set up Python 3.13
         uses: actions/setup-python@v6
