@@ -20,6 +20,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -127,11 +128,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Year
@@ -373,7 +377,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     .padding(horizontal = 18.dp)
             )
         } else {
-            val scrollModifier = if (page == Page.CONSOLE) Modifier else Modifier.verticalScroll(rememberScrollState())
+            val pageScrollState = rememberScrollState()
+            val scrollModifier = if (page == Page.CONSOLE) Modifier else Modifier.verticalScroll(pageScrollState)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -385,7 +390,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                 Spacer(Modifier.height(2.dp))
                 when (page) {
                     Page.HOME -> Unit
-                    Page.COMMANDS -> CommandsPage()
+                    Page.COMMANDS -> CommandsPage(pageScrollState)
                     Page.CONSOLE -> ConsolePage(manager.events, Modifier.weight(1f))
                     Page.SETTINGS -> Unit
                 }
@@ -722,7 +727,7 @@ private fun MetricCard(title: String, value: String, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun CommandsPage() {
+private fun CommandsPage(scrollState: ScrollState) {
     val sections = listOf(
         "GENERAL" to listOf(
             "/ping" to "Semak respons Gateway Discord.",
@@ -829,6 +834,17 @@ private fun CommandsPage() {
     )
 
     var expandedSection by remember { mutableStateOf<String?>(null) }
+    val sectionOffsets = remember { mutableMapOf<String, Int>() }
+
+    // Focus the newly opened category instead of retaining the previous
+    // category's scroll position, especially after opening a long command list.
+    LaunchedEffect(expandedSection) {
+        val targetSection = expandedSection ?: return@LaunchedEffect
+        withFrameNanos { }
+        sectionOffsets[targetSection]?.let { targetOffset ->
+            scrollState.animateScrollTo(targetOffset)
+        }
+    }
 
     Text("COMMANDS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Text("Android command port", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -836,7 +852,12 @@ private fun CommandsPage() {
     sections.forEach { section ->
         val expanded = expandedSection == section.first
         Card(
-            modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium),
+            modifier = Modifier
+                .fillMaxWidth()
+                .neumorphicSurface(MaterialTheme.shapes.medium)
+                .onGloballyPositioned { coordinates ->
+                    sectionOffsets[section.first] = coordinates.positionInParent().y.toInt()
+                },
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
         ) {
             Column(Modifier.fillMaxWidth()) {
