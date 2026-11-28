@@ -1,0 +1,60 @@
+name: Kirin-Bots CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "windows/src/**"
+      - "windows/test/**"
+      - "windows/package.json"
+      - "windows/package-lock.json"
+      - "bot-server/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "windows/src/**"
+      - "windows/test/**"
+      - "windows/package.json"
+      - "windows/package-lock.json"
+      - "bot-server/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows bot checks and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+      - name: Install Windows bot dependencies
+        working-directory: windows
+        run: npm ci
+      - name: Check Windows bot syntax
+        working-directory: windows
+        run: npm run check
+      - name: Run Windows bot tests
+        working-directory: windows
+        run: npm test
+
+  legacy-controller:
+    name: Legacy hosted-controller tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+      - name: Install legacy controller dependencies
+        working-directory: bot-server
+        run: npm install --ignore-scripts
+      - name: Run legacy controller tests
+        working-directory: bot-server
+        run: npm test
