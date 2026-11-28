@@ -194,20 +194,18 @@ internal object MusicLyricsFormatter {
         val videoIdAvailable = youtubeVideoId(track.url) != null
         val title = metadata?.title.orEmpty().trim()
         val artist = metadata?.artist.orEmpty().trim()
-        if (title.isNotEmpty() && similarity(track.title, title) < 0.35) {
+        if (title.isNotEmpty() && titleSimilarity(track.title, title) < 0.72) {
             val crossScript = containsJapaneseScript(track.title) != containsJapaneseScript(title)
             if (!crossScript || !videoIdAvailable) return null
         }
-        if (artist.isNotEmpty() && similarity(track.author, artist) < 0.35) {
+        if (artist.isNotEmpty() && artistSimilarity(track.author, artist) < 0.72) {
             val crossScript = containsJapaneseScript(track.author) != containsJapaneseScript(artist)
             if (!crossScript || !videoIdAvailable) return null
         }
 
-        val order = liriQoProviderOrder(track)
-        return available.minByOrNull { candidate ->
-            val index = order.indexOf(candidate.provider)
-            if (index < 0) order.size else index
-        }
+        // LiriQo returns its selected primary first and the remaining tracks ranked.
+        // Do not override that match with a local fixed provider preference.
+        return available.firstOrNull()
     }
 
     fun toMusicLyricsRecord(
