@@ -1744,13 +1744,14 @@ function createLyricsSession(gid, userId, track, record, pages, ephemeral) {
 }
 
 function lyricsPanelPayload(gid, session) {
-  const mode = session.record.syncedLyrics ? 'Synced LRC' : 'Plain lyrics';
+  const mode = session.record.syncedLyrics ? 'Synced lyrics' : 'Plain lyrics';
+  const providerName = session.record.providerName || 'LRCLIB';
   const embed = new EmbedBuilder()
     .setColor(activePlayerColor(gid))
     .setTitle('🎤 Lyrics • ' + short(session.record.title, 180))
-    .setURL('https://lrclib.net')
+    .setURL(session.record.sourceUrl || 'https://lrclib.net')
     .setDescription(session.pages[session.page].slice(0, 3900))
-    .setFooter({ text: 'Page ' + (session.page + 1) + '/' + session.pages.length + ' • ' + mode + ' • LRCLIB' });
+    .setFooter({ text: 'Page ' + (session.page + 1) + '/' + session.pages.length + ' • ' + mode + ' • ' + providerName });
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('music_lyrics_prev_' + session.token)
