@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 23:16 MYT_
 
+## 28 Nov 2026 • 23:16 MYT — `1d3b6af`
+
+**revert(android ui): remove neumorphic surface modifiers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d3b6aff7407644e6503037b87569e3c7573ff0e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
 ## 28 Nov 2026 • 23:16 MYT — `73a57de`
 
 **revert(android ui): restore original Material theme**  
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d659ff99d0c0f21c296dcd44330e9494122e3aa3)
 
 - ➕ Added: `android/release notes/BotsApp/0.4.0.md`
-
-## 28 Nov 2026 • 13:27 MYT — `eb493b2`
-
-**docs(android): archive BotsApp 0.3.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb493b2e89f278dd47ef9ee7c2a9af32f209637a)
-
-- ➕ Added: `android/release notes/BotsApp/0.3.0.md`
 
 ---
 
