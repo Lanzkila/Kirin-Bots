@@ -199,12 +199,34 @@ function toLiriQoRecord(data, track) {
   };
 }
 
+function youtubeVideoId(value) {
+  try {
+    const url = new URL(String(value || ''));
+    const host = url.hostname.toLowerCase();
+    let id = null;
+    if (host === 'youtu.be') id = url.pathname.split('/').filter(Boolean)[0] || null;
+    else if (['youtube.com', 'www.youtube.com', 'music.youtube.com', 'm.youtube.com',
+      'youtube-nocookie.com', 'www.youtube-nocookie.com'].includes(host)) {
+      id = url.searchParams.get('v');
+      if (!id) {
+        const parts = url.pathname.split('/').filter(Boolean);
+        if (['embed', 'shorts', 'live', 'v'].includes(parts[0])) id = parts[1] || null;
+      }
+    }
+    return /^[A-Za-z0-9_-]{11}$/.test(String(id || '')) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
 async function lookupLiriQo(track, fetchImpl = fetch) {
   const params = new URLSearchParams({
     title: String(track.title || '').trim(),
     artist: String(track.author || '').trim(),
     full: '1'
   });
+  const videoId = youtubeVideoId(track.url);
+  if (videoId) params.set('v', videoId);
   const duration = Math.round(Number(track.duration || 0));
   if (duration >= 1 && duration <= 3600) params.set('duration', String(duration));
   const album = String(track.album || '').trim();
@@ -383,6 +405,7 @@ module.exports = {
   similarity,
   bestMatch,
   containsJapaneseScript,
+  youtubeVideoId,
   formatLrcTimestamp,
   liriQoProviderOrder,
   chooseLiriQoCandidate,
