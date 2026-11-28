@@ -1,4 +1,5 @@
 const { spawn } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const {
   EmbedBuilder,
   ActionRowBuilder,
@@ -23,6 +24,7 @@ const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload } = require('./music-panel');
+const { lookupLyrics, lyricsPages } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
   RGB_COLORS,
@@ -33,6 +35,7 @@ const {
 
 const states = new Map();
 const pending = new Map();
+const lyricsPanels = new Map();
 const downloadProcessTrees = new WeakSet();
 const ffmpeg = () => process.env.FFMPEG_PATH || 'ffmpeg';
 const ytdlp = () => process.env.YTDLP_PATH || 'yt-dlp';
@@ -1727,6 +1730,105 @@ function detailsView(gid) {
   return { embeds: [embed] };
 }
 
+function createLyricsSession(gid, userId, track, record, pages, ephemeral) {
+  for (const [key, session] of lyricsPanels) {
+    if (session.expiresAt <= Date.now()) lyricsPanels.delete(key);
+  }
+  const token = randomUUID().replaceAll('-', '').slice(0, 20);
+  const session = {
+    token, guildId: gid, userId: String(userId), track, record, pages,
+    page: 0, ephemeral, expiresAt: Date.now() + 15 * 60 * 1000
+  };
+  lyricsPanels.set(token, session);
+  return session;
+}
+
+function lyricsPanelPayload(gid, session) {
+  const mode = session.record.syncedLyrics ? 'Synced LRC' : 'Plain lyrics';
+  const embed = new EmbedBuilder()
+    .setColor(activePlayerColor(gid))
+    .setTitle('🎤 Lyrics • ' + short(session.record.title, 180))
+    .setURL('https://lrclib.net')
+    .setDescription(session.pages[session.page].slice(0, 3900))
+    .setFooter({ text: 'Page ' + (session.page + 1) + '/' + session.pages.length + ' • ' + mode + ' • LRCLIB' });
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('music_lyrics_prev_' + session.token)
+      .setLabel('Previous')
+      .setEmoji('◀️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(session.page <= 0),
+    new ButtonBuilder()
+      .setCustomId('music_lyrics_next_' + session.token)
+      .setLabel('Next')
+      .setEmoji('▶️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(session.page >= session.pages.length - 1)
+  );
+  return { embeds: [embed], components: [row], allowedMentions: { parse: [] } };
+}
+
+async function lyricsResult(track) {
+  const result = await lookupLyrics(track);
+  if (!result.record) throw new Error(result.reason || 'Lirik tidak dijumpai.');
+  if (result.record.instrumental) throw new Error('Lagu ini ditandakan sebagai instrumental; tiada lirik tersedia.');
+  const pages = lyricsPages(result.record);
+  if (!pages.length) throw new Error('Rekod lagu dijumpai, tetapi teks lirik belum tersedia.');
+  return { record: result.record, pages };
+}
+
+async function showLyrics(i) {
+  const s = state(i.guildId);
+  if (!s.current) {
+    await i.reply({ content: 'Tiada lagu sedang dimainkan untuk dicari liriknya.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  await i.deferReply({ flags: MessageFlags.Ephemeral });
+  try {
+    const { record, pages } = await lyricsResult(s.current);
+    const session = createLyricsSession(i.guildId, i.user.id, s.current, record, pages, true);
+    await i.editReply(lyricsPanelPayload(i.guildId, session));
+  } catch (error) {
+    await i.editReply({ content: '❌ ' + (error.message || 'Lirik gagal dimuatkan.'), embeds: [], components: [], allowedMentions: { parse: [] } });
+  }
+  return true;
+}
+
+async function sendLyrics(message) {
+  const s = state(message.guildId);
+  if (!s.current) {
+    await message.reply('Tiada lagu sedang dimainkan untuk dicari liriknya.');
+    return true;
+  }
+  await message.channel.sendTyping().catch(() => {});
+  try {
+    const { record, pages } = await lyricsResult(s.current);
+    const session = createLyricsSession(message.guildId, message.author.id, s.current, record, pages, false);
+    await message.reply(lyricsPanelPayload(message.guildId, session));
+  } catch (error) {
+    await message.reply('❌ ' + (error.message || 'Lirik gagal dimuatkan.'));
+  }
+  return true;
+}
+
+async function lyricsPageButton(i) {
+  const match = /^music_lyrics_(prev|next)_([a-f0-9]{20})$/i.exec(i.customId);
+  if (!match) return false;
+  const session = lyricsPanels.get(match[2]);
+  if (!session || session.expiresAt <= Date.now()) {
+    lyricsPanels.delete(match[2]);
+    await i.reply({ content: 'Panel lirik ini sudah tamat. Jalankan /lyrics semula.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  if (session.guildId !== i.guildId || session.userId !== i.user.id) {
+    await i.reply({ content: 'Panel lirik ini dibuka oleh pengguna lain.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  session.page = Math.max(0, Math.min(session.pages.length - 1, session.page + (match[1] === 'next' ? 1 : -1)));
+  await i.update(lyricsPanelPayload(i.guildId, session));
+  return true;
+}
+
 async function playerAction(i, action, originPanelId = null) {
   const s = state(i.guildId);
   const reply = payload => i.reply({ ...payload, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
@@ -1751,6 +1853,7 @@ async function playerAction(i, action, originPanelId = null) {
     return true;
   }
   if (action === 'details') { await reply(detailsView(i.guildId)); return true; }
+  if (action === 'lyrics') return showLyrics(i);
   if (action === 'history') { await reply(historyView(i.guildId, i.user.id, { reusePanel: Boolean(originPanelId) })); return true; }
   if (action === 'favorites') { await reply(favoritesView(i.guildId, i.user.id, { reusePanel: Boolean(originPanelId) })); return true; }
   if (action === 'playlists') {
@@ -1829,7 +1932,7 @@ async function controls(i) {
   }
   const action = i.values?.[0];
   const allowed = idle ? ['add', 'resumeSession', 'replay', 'history', 'favorites', 'playlists', 'stop']
-    : ['position', 'details', 'history', 'down', 'up', 'shuffle', 'loop', 'autoplay', 'stop'];
+    : ['position', 'details', 'lyrics', 'history', 'down', 'up', 'shuffle', 'loop', 'autoplay', 'stop'];
   if (!allowed.includes(action)) {
     await i.reply({ content: 'Pilihan muzik tidak dikenali.', flags: MessageFlags.Ephemeral });
     return true;
@@ -1870,6 +1973,7 @@ async function modal(i) {
 }
 
 async function button(i) {
+  if (i.customId.startsWith('music_lyrics_')) return lyricsPageButton(i);
   if (i.customId.startsWith('music_req_')) return requestButton(i);
   if (i.customId === 'music_resume_session') {
     try {
@@ -1936,6 +2040,8 @@ module.exports = {
   attach,
   button,
   controls,
+  showLyrics,
+  sendLyrics,
   modal,
   refresh
 };
