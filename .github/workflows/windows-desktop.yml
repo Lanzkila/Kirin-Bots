@@ -44,6 +44,10 @@ jobs:
         working-directory: windows
         run: npm ci --omit=dev
 
+      - name: Run existing bot test suite
+        working-directory: windows
+        run: npm test
+
       - name: Check desktop JavaScript
         working-directory: windows/desktop
         run: npm run check
