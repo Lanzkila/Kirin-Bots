@@ -142,6 +142,24 @@ class MusicLyricsClientTest {
         assertNull(MusicLyricsFormatter.toLiriQoRecord(wrong, track))
     }
 
+
+    @Test
+    fun acceptsRomanizedMetadataForJapaneseScriptQueries() {
+        val track = MusicTrack(
+            id = "jp-track",
+            url = "https://www.youtube.com/watch?v=abcdefghi",
+            title = "アイドル",
+            durationSeconds = 210.0,
+            author = "YOASOBI"
+        )
+        val response = JSONObject()
+            .put("metadata", JSONObject().put("title", "Idol").put("artist", "YOASOBI"))
+            .put("primary", JSONObject().put("provider", "ytm_line").put("plain", "Matched line"))
+        val record = MusicLyricsFormatter.toLiriQoRecord(response, track)
+        assertEquals("Idol", record?.trackName)
+        assertEquals("ytm_line", record?.providerId)
+    }
+
     @Test
     fun scoresExactMetadataAboveNearMatches() {
         assertEquals(1.0, MusicLyricsFormatter.similarity("YOASOBI", "YOASOBI"), 0.0)
