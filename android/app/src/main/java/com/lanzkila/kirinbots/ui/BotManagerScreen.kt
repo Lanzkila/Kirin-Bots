@@ -42,7 +42,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.History
@@ -1457,7 +1456,7 @@ private enum class EngineManagerSection(
 ) {
     STATUS("Engine Status", "Installed versions and device runtime", Icons.Default.Info),
     UPDATES("Check Updates", "Compare installed versions with upstream releases", Icons.Default.Update),
-    DIAGNOSTICS("Engine Diagnostics", "Test the local Python and FFmpeg engines", Icons.Default.Build),
+    DIAGNOSTICS("Engine Diagnostics", "Test the local Python and FFmpeg engines", Icons.Default.Refresh),
     FORMATS("Supported Formats", "See formats and codecs available in this APK", Icons.Default.Movie),
     HISTORY("Update History", "Recent engine update checks saved on this device", Icons.Default.History),
     INFORMATION("Engine Information", "Sources, packaging and compatibility details", Icons.Default.Code)
