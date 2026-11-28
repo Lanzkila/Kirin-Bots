@@ -5,7 +5,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.json.JSONObject
 
 class MusicLyricsClientTest {
     private fun track(
@@ -83,30 +82,25 @@ class MusicLyricsClientTest {
     }
 
     @Test
-    fun selectsLiriQoPrimaryForMalayTrackInsteadOfLocalProviderPreference() {
+    fun keepsLiriQoPrimaryAheadOfLocalProviderPreferenceForMalayTrack() {
         val pulang = track(title = "Pulang", artist = "Insomniacks", duration = 220.0, album = "Single")
-        val payload = JSONObject(
-            """
-            {
-              "metadata": {
-                "title": "Pulang",
-                "artist": "Insomniacks",
-                "album": "Single",
-                "duration": 220
-              },
-              "primary": {
-                "provider": "netease",
-                "plain": "Lyrics selected by LiriQo primary"
-              },
-              "tracks": [
-                { "provider": "ytm_line", "plain": "Different provider lyrics from list" },
-                { "provider": "netease", "plain": "Duplicate ranked candidate" }
-              ]
-            }
-            """.trimIndent()
+        val metadata = LiriQoMetadata("Pulang", "Insomniacks", "Single", 220.0)
+        val candidates = listOf(
+            LiriQoCandidate(
+                provider = "netease",
+                plain = "Lyrics selected by LiriQo primary"
+            ),
+            LiriQoCandidate(
+                provider = "ytm_line",
+                plain = "Different provider lyrics from list"
+            )
         )
-        val record = MusicLyricsFormatter.toLiriQoRecord(payload, pulang)
-        assertEquals("netease", record?.providerId)
+
+        // For a Latin-script track, the old hardcoded preference ranked ytm_line first.
+        assertEquals("ytm_line", MusicLyricsFormatter.liriQoProviderOrder(pulang).first())
+        val chosen = MusicLyricsFormatter.chooseLiriQoCandidate(candidates, metadata, pulang)
+        assertEquals("netease", chosen?.provider)
+        val record = chosen?.let { MusicLyricsFormatter.toMusicLyricsRecord(metadata, it, pulang) }
         assertEquals("Lyrics selected by LiriQo primary", record?.plainLyrics)
     }
 
