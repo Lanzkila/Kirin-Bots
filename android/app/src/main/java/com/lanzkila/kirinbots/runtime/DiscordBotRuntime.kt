@@ -2,9 +2,12 @@ package com.lanzkila.kirinbots.runtime
 
 import android.content.Context
 import dev.kord.common.entity.Snowflake
+import dev.kord.common.Color
 import dev.kord.core.Kord
 import dev.kord.core.behavior.interaction.respondEphemeral
 import dev.kord.core.behavior.interaction.respondPublic
+import dev.kord.core.behavior.interaction.response.respond
+import dev.kord.rest.builder.message.embed
 import dev.kord.core.event.gateway.ConnectEvent
 import dev.kord.core.event.gateway.DisconnectEvent
 import dev.kord.core.event.gateway.ReadyEvent
@@ -469,8 +472,32 @@ class DiscordBotRuntime(
                 }
             }
 
-            "ping" -> interaction.respondPublic {
-                content = "🏓 Pong! KirinBots is connected."
+            "ping" -> {
+                val startedAt = System.nanoTime()
+                val response = interaction.deferEphemeralResponse()
+                val responseMs = ((System.nanoTime() - startedAt) / 1_000_000L).coerceAtLeast(0L)
+                val gatewayPing = client?.gateway?.averagePing?.inWholeMilliseconds
+
+                response.respond {
+                    embed {
+                        color = Color(0x57F287)
+                        title = "🏓 Ping Test"
+                        description = "Pong! Kirin Bot aktif dan berjaya membalas permintaan."
+                        field {
+                            name = "Respons Bot"
+                            value = "$responseMs ms"
+                            inline = true
+                        }
+                        field {
+                            name = "Discord WebSocket"
+                            value = gatewayPing?.let { "$it ms" } ?: "Tidak tersedia"
+                            inline = true
+                        }
+                        footer {
+                            text = "Kirin-Bots • Connection Diagnostics"
+                        }
+                    }
+                }
             }
 
             "help" -> interaction.respondEphemeral {
