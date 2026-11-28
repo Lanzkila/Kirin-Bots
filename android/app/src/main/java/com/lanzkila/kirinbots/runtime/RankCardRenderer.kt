@@ -133,6 +133,8 @@ object RankCardRenderer {
         totalPages: Int,
         requesterRank: Int?,
         requesterXp: Long,
+        requesterId: String,
+        memberCount: Int,
         guildIconBytes: ByteArray? = null
     ): ByteArray {
         val height = 230 + max(1, rows.size) * 76 + 68
@@ -180,7 +182,15 @@ object RankCardRenderer {
                 else -> Color.rgb(240, 241, 243)
             }
             panel(canvas, paint, 30f, y, 790f, y + 65f,
-                if (row.userId.isNotBlank() && row.userId == rows.firstOrNull { it.userId == row.userId }?.userId && false) Color.rgb(86, 89, 99) else Color.rgb(74, 77, 85), 9f)
+                if (row.userId == requesterId) Color.rgb(86, 89, 99) else Color.rgb(74, 77, 85), 9f)
+            if (row.userId == requesterId) {
+                val outline = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = ACCENT
+                    style = Paint.Style.STROKE
+                    strokeWidth = 2f
+                }
+                canvas.drawRoundRect(RectF(30f, y, 790f, y + 65f), 9f, 9f, outline)
+            }
             val avatarRect = RectF(37f, y + 7f, 88f, y + 58f)
             val avatar = row.avatarBytes?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
             if (avatar != null) {
@@ -198,7 +208,7 @@ object RankCardRenderer {
 
         val footerY = 244f + max(1, rows.size) * 76f + 22f
         text(canvas, paint, "KIRIN SERVER SCORE", 32f, footerY + 18f, 13f, Color.rgb(142, 145, 155), true)
-        text(canvas, paint, "${rows.size.coerceAtLeast(0)} shown · page $page/$totalPages", 790f, footerY + 18f, 13f, Color.rgb(185, 187, 195), false, Paint.Align.RIGHT)
+        text(canvas, paint, "$memberCount ranked members", 790f, footerY + 18f, 13f, Color.rgb(185, 187, 195), false, Paint.Align.RIGHT)
         return png(bitmap)
     }
 
