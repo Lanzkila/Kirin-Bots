@@ -22,11 +22,17 @@ After generating the key, double-click:
 
 `copy-signing-keystore-secret.cmd`
 
-It copies the Base64 representation to the Windows clipboard. Add it under Repository Settings → Secrets and variables → Actions as:
+The script creates this local text file:
 
-- `ANDROID_SIGNING_KEYSTORE_BASE64`: clipboard contents
+`android/signing/kirin-bots-upload.base64.txt`
+
+It also attempts to copy the same value to the clipboard. If clipboard access fails, open the text file, press Ctrl+A, then Ctrl+C. Both the JKS and Base64 text file are inside the Git-ignored `android/signing/` directory.
+
+Add the value under Repository Settings → Secrets and variables → Actions as:
+
+- `ANDROID_SIGNING_KEYSTORE_BASE64`: contents of the Base64 text file
 - `ANDROID_SIGNING_PASSWORD`: the password chosen when generating the keystore
 
 The key alias is fixed to `kirinbots`; no extra secret is needed.
 
-Never commit the JKS file or put the keystore password in the repository, chat, issue tracker, or workflow logs.
+Never commit the JKS file or Base64 text file, and never put the keystore password in the repository, chat, issue tracker, or workflow logs.
