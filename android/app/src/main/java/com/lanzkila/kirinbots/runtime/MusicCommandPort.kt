@@ -480,15 +480,13 @@ class MusicCommandPort(context: Context) {
             }
 
             "join" -> {
-                val response = i.deferEphemeralResponse()
                 try {
                     val player = connectForUser(event)
-                    refreshPanel(player)
-                    // The join command's visible result is the public Music Player card.
-                    // Remove the private interaction acknowledgement after the card is posted.
-                    response.delete()
+                    i.respondPublic {
+                        musicJoinNoticeCard(player, i.user.id.toString())
+                    }
                 } catch (error: Exception) {
-                    response.respond { content = "❌ " + safe(error.message ?: "Gagal masuk voice.") }
+                    i.respondEphemeral { content = "❌ " + safe(error.message ?: "Gagal masuk voice.") }
                 }
                 return true
             }
@@ -1045,7 +1043,9 @@ class MusicCommandPort(context: Context) {
                 }
                 "join" -> {
                     val player = connectForUser(kord, guildSnowflake, userId, channelId)
-                    refreshPanel(player)
+                    message.channel.createMessage {
+                        musicJoinNoticeCard(player, userId.toString())
+                    }
                 }
                 "pause", "resume", "skip", "stop", "queue", "nowplaying",
                 "loop", "back", "shuffle", "autoplay", "volume", "voteskip" -> {
@@ -3159,6 +3159,16 @@ class MusicCommandPort(context: Context) {
             color = currentPlayerAccent(player, settings)
             title = "📜 Music Queue"
             this.description = description
+        }
+    }
+
+    private fun MessageBuilder.musicJoinNoticeCard(player: Player, requesterId: String) {
+        val voiceId = player.voiceId ?: player.lastVoiceId ?: "0"
+        embed {
+            color = Color(0x57F287)
+            title = "🎧 Bot Masuk Music Channel"
+            description = "Bot berjaya masuk ke <#" + voiceId + ">.\n\n" +
+                "Status: **✅ Connected**\nDiminta oleh: <@" + requesterId + ">"
         }
     }
 
