@@ -43,7 +43,7 @@ test('converts LRCLIB records and keeps synced LRC when available', () => {
 });
 
 test('splits long lyric text into complete pages within Discord embed limits', () => {
-  const source = Array.from({ length: 80 }, (_, index) => 'Line ' + index + ' - ' + 'lyric '.repeat(8)).join('\n');
+  const source = Array.from({ length: 80 }, (_, index) => ('Line ' + index + ' - ' + 'lyric '.repeat(8)).trimEnd()).join('\n');
   const pages = splitPages(source, 500);
   assert.ok(pages.length > 1);
   assert.ok(pages.every(page => page.length <= 500));
