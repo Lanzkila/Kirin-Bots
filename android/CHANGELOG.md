@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 20:02 MYT_
 
+## 28 Nov 2026 • 20:02 MYT — `02f3d34`
+
+**fix(android): make keystore generation fully preset**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02f3d34c8caaa575d1768ccc0e48b1ddd68a8ee0)
+
+- ✏️ Updated: `android/tools/generate-signing-keystore.ps1`
+
 ## 28 Nov 2026 • 20:02 MYT — `ba7f9f2`
 
 **build(android): add persistent APK signing setup**  
@@ -728,13 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8ca59e8cb75a4e09ac32ea6573a0ba9dd5f6934d)
 
 - ➕ Added: `android/docs/ui-part-1.md`
-
-## 28 Nov 2026 • 13:22 MYT — `ff90b05`
-
-**docs(android): restore music voice transport notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff90b0504ee27589a927a4de27580ed1ef822cd4)
-
-- ➕ Added: `android/docs/music-voice-transport.md`
 
 ---
 
