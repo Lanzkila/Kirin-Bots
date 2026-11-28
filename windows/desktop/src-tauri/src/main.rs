@@ -23,6 +23,7 @@ const CREATE_NO_WINDOW: u32 = 0x08000000;
 #[derive(Default)]
 struct BotManager {
     process: Mutex<Option<ManagedBot>>,
+    operation: Mutex<()>,
 }
 
 struct ManagedBot {
@@ -188,12 +189,45 @@ fn saved_token() -> Result<String, String> {
         .map_err(|error| format!("Discord token belum disimpan atau tidak dapat dibaca: {error}"))
 }
 
-#[tauri::command]
-fn bot_save_token(token: String) -> Result<(), String> {
-    let token = token.trim();
+fn validate_token(token: &str) -> Result<&str, String> {
     if token.is_empty() {
         return Err("Discord token tidak boleh kosong.".to_string());
     }
+    if token.len() > 2048 {
+        return Err("Discord token terlalu panjang. Semak semula token yang ditampal.".to_string());
+    }
+    if token.trim() != token || token.chars().any(|character| character.is_whitespace() || character.is_control()) {
+        return Err("Discord token tidak boleh mengandungi ruang atau aksara baris baharu.".to_string());
+    }
+    Ok(token)
+}
+
+#[cfg(test)]
+mod token_tests {
+    use super::validate_token;
+
+    #[test]
+    fn accepts_a_non_empty_token_without_whitespace() {
+        assert_eq!(validate_token("discord.token_example_123").unwrap(), "discord.token_example_123");
+    }
+
+    #[test]
+    fn rejects_empty_or_whitespace_tokens() {
+        assert!(validate_token("").is_err());
+        assert!(validate_token("   ").is_err());
+        assert!(validate_token("token with spaces").is_err());
+    }
+
+    #[test]
+    fn rejects_control_characters_and_oversized_tokens() {
+        assert!(validate_token("token\nvalue").is_err());
+        assert!(validate_token(&"x".repeat(2049)).is_err());
+    }
+}
+
+#[tauri::command]
+fn bot_save_token(token: String) -> Result<(), String> {
+    let token = validate_token(&token)?;
     credential_entry()?
         .set_password(token)
         .map_err(|error| format!("Gagal menyimpan token ke Windows Credential Manager: {error}"))
@@ -253,16 +287,17 @@ fn bot_status(app: AppHandle, manager: State<'_, BotManager>) -> Result<BotStatu
     })
 }
 
-#[tauri::command]
-fn bot_start(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
+fn start_bot(app: &AppHandle, manager: &BotManager) -> Result<(), String> {
     let token = saved_token()?;
-    let runtime = runtime_root(&app)?;
-    let bot_dir = materialize_bot(&app, &runtime)?;
+    let runtime = runtime_root(app)?;
+    let bot_dir = materialize_bot(app, &runtime)?;
     let node_exe = runtime.join("node").join("node.exe");
     if !node_exe.is_file() {
         return Err("node.exe tidak dijumpai. Jalankan npm run prepare:runtime.".to_string());
     }
 
+    // Resolve required file paths before spawning so setup errors cannot orphan a child process.
+    let logs = log_path(app)?;
     let mut guard = manager.process.lock().map_err(|_| "Bot process lock poisoned.".to_string())?;
     if let Some(existing) = guard.as_mut() {
         if existing.child.try_wait().map_err(|error| error.to_string())?.is_none() {
@@ -291,19 +326,22 @@ fn bot_start(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), Strin
 
     let mut child = command.spawn().map_err(|error| format!("Gagal memulakan bot process: {error}"))?;
     let pid = child.id();
-    let logs = log_path(&app)?;
-    if let Some(stdout) = child.stdout.take() {
+    let stdout = child.stdout.take();
+    let stderr = child.stderr.take();
+    *guard = Some(ManagedBot { child, control_port, pid });
+    drop(guard);
+
+    if let Some(stdout) = stdout {
         capture_output(stdout, logs.clone(), "OUT");
     }
-    if let Some(stderr) = child.stderr.take() {
+    if let Some(stderr) = stderr {
         capture_output(stderr, logs.clone(), "ERR");
     }
     append_log_to(&logs, &format!("[Desktop] Starting Kirin-Bots (PID {pid})."));
-    *guard = Some(ManagedBot { child, control_port, pid });
     Ok(())
 }
 
-fn stop_process(manager: &BotManager, app: &AppHandle) -> Result<(), String> {
+fn stop_bot_process(manager: &BotManager, app: &AppHandle) -> Result<(), String> {
     let managed = manager
         .process
         .lock()
@@ -350,14 +388,22 @@ fn stop_process(manager: &BotManager, app: &AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
+fn bot_start(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    start_bot(&app, &manager)
+}
+
+#[tauri::command]
 fn bot_stop(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
-    stop_process(&manager, &app)
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    stop_bot_process(&manager, &app)
 }
 
 #[tauri::command]
 fn bot_restart(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
-    stop_process(&manager, &app)?;
-    bot_start(app, manager)
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    stop_bot_process(&manager, &app)?;
+    start_bot(&app, &manager)
 }
 
 #[tauri::command]
@@ -388,7 +434,7 @@ fn main() {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
                 let app = window.app_handle();
                 let manager = app.state::<BotManager>();
-                let _ = stop_process(&manager, app);
+                let _ = bot_stop(app.clone(), manager);
             }
         })
         .run(tauri::generate_context!())
