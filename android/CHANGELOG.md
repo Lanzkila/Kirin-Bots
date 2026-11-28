@@ -4,7 +4,15 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 19:48 MYT_
+_Generated: 28 Nov 2026 • 19:56 MYT_
+
+## 28 Nov 2026 • 19:56 MYT — `54656bf`
+
+**style(android): stagger command card reveal animations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54656bf3bdae023eacce11b1de77765778bf6367)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/release notes/0.3.0.md`
 
 ## 28 Nov 2026 • 19:48 MYT — `7f3cb91`
 
@@ -722,13 +730,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05b222a59a3b0aef35bc2f2db6de3a5ec3e5b761)
 
 - ➕ Added: `android/docs/roadmap.txt`
-
-## 28 Nov 2026 • 13:16 MYT — `c103516`
-
-**docs(android): link platform changelog**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c103516aa8587de638d733c3e1ed53f6ab501f7d)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
