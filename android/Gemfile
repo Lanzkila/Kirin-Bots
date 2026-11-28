@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Pin Fastlane so local and GitHub Actions APK builds use the same tooling.
+gem "fastlane", "2.242.0"
