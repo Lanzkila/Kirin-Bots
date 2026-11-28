@@ -17,6 +17,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
@@ -897,26 +898,36 @@ private fun CommandsPage(scrollState: ScrollState) {
                             .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        section.second.forEach { command ->
-                            Card(
+                        section.second.forEachIndexed { commandIndex, command ->
+                            AnimatedVisibility(
+                                visible = expanded,
+                                enter = fadeIn(animationSpec = tween(durationMillis = 260, delayMillis = commandIndex * 55)) +
+                                    slideInVertically(
+                                        animationSpec = tween(durationMillis = 260, delayMillis = commandIndex * 55),
+                                        initialOffsetY = { height -> height / 5 }
+                                    ),
+                                exit = fadeOut(animationSpec = tween(durationMillis = 120))
+                            ) {
+                                Card(
                                 modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                 )
-                            ) {
-                                Column(
-                                    Modifier.fillMaxWidth().padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(5.dp)
                                 ) {
-                                    Text(
-                                        command.first,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        command.second,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
+                                    Column(
+                                        Modifier.fillMaxWidth().padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Text(
+                                            command.first,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        Text(
+                                            command.second,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
                                 }
                             }
                         }
