@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 13:26 MYT_
 
+## 28 Nov 2026 • 13:26 MYT — `1f9a5de`
+
+**chore(android): restore Android and Fastlane ignore rules**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f9a5de16dd65265f6e1ab700e5f2e05a2d9e33c)
+
+- ✏️ Updated: `android/.gitignore`
+
 ## 28 Nov 2026 • 13:26 MYT — `4fe65ef`
 
 **docs(android): mark hosted controller as legacy-only**  
