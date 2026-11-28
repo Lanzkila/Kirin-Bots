@@ -1,0 +1,299 @@
+# 📋 Kirin-Bots Windows Auto Changelog
+
+> Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
+
+_Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
+
+_Generated: 28 Nov 2026 • 13:15 MYT_
+
+## 28 Nov 2026 • 13:10 MYT — `1829f2f`
+
+**test(windows): add node test runner for bot modules**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1829f2f00eef1bb9ca9b14f58be3d56b13884a6f)
+
+- ✏️ Updated: `windows/package.json`
+
+## 28 Nov 2026 • 13:10 MYT — `a27b905`
+
+**test(windows): cover adult link preview parsing and redirects**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a27b9052411205cc874c12daa87b5c68cc812381)
+
+- ➕ Added: `windows/test/adult-link-preview.test.js`
+
+## 28 Nov 2026 • 13:09 MYT — `d0e90a3`
+
+**fix(windows): restrict automatic adult posts to allowlisted domains**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0e90a33449b23021dcb49f9ee0dbdd58bbba97a)
+
+- ✏️ Updated: `windows/src/auto-link-publisher.js`
+
+## 28 Nov 2026 • 13:09 MYT — `7b7b202`
+
+**fix(windows): constrain preview redirects to source domain**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b7b202dd356eb820ed94a5fead359901c2264b5)
+
+- ✏️ Updated: `windows/src/adult-link-preview.js`
+
+## 28 Nov 2026 • 13:08 MYT — `13355dd`
+
+**docs(windows): document adult command and link preview behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13355dde1a590282e00e139e9caa660ba846e672)
+
+- ✏️ Updated: `windows/ADULT.md`
+
+## 28 Nov 2026 • 13:08 MYT — `053d2c5`
+
+**test(windows): include adult preview resolver in syntax check**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/053d2c5860a8a98e1d3eb53398e05a51146260ad)
+
+- ✏️ Updated: `windows/package.json`
+
+## 28 Nov 2026 • 13:08 MYT — `482d1a4`
+
+**docs(windows): clarify adult preview image override**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/482d1a46a8dee38fda775d3c2a270866a576a963)
+
+- ✏️ Updated: `windows/src/adult-commands.js`
+
+## 28 Nov 2026 • 13:08 MYT — `1b32d62`
+
+**fix(windows): add metadata preview to adult commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b32d62185a4232a7544bf2ec7d00d9f4bf94847)
+
+- ✏️ Updated: `windows/src/adult-publisher.js`
+
+## 28 Nov 2026 • 13:08 MYT — `87ebcdf`
+
+**fix(windows): improve adult and L4D2 link previews**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87ebcdf1a9032abeb2d3b3b3a37f08100d601f26)
+
+- ✏️ Updated: `windows/src/auto-link-publisher.js`
+
+## 28 Nov 2026 • 13:08 MYT — `f717503`
+
+**feat(windows): add shared adult link preview resolver**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f717503f654403bd07be5d35e850bbe8a98036b6)
+
+- ➕ Added: `windows/src/adult-link-preview.js`
+
+## 28 Nov 2026 • 12:44 MYT — `1187153`
+
+**fix(windows): repair escaped newlines in interaction handler**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1187153d764a3d73d3bf5d30946f11d86e46981c)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 27 Nov 2026 • 21:55 MYT — `d653e59`
+
+**Document Hentai Anime auto-embed category**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d653e5917f90cbc0581b52cebb2b8f5d9faa2f80)
+
+- ✏️ Updated: `windows/ADULT.md`
+
+## 27 Nov 2026 • 21:54 MYT — `52609e2`
+
+**Add Hentai Anime auto-embed sources**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/52609e277ba054f2a1e4797718902725a376e962)
+
+- ✏️ Updated: `windows/src/auto-link-publisher.js`
+
+## 27 Nov 2026 • 21:37 MYT — `4eb7b0a`
+
+**Improve L4D2 link classification and channel matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4eb7b0a4b4185be17961b3ff815672aa0ee8025c)
+
+- ✏️ Updated: `windows/src/auto-link-publisher.js`
+
+## 27 Nov 2026 • 21:37 MYT — `514c9cd`
+
+**Document automatic age-restricted link publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/514c9cdb362d3d98d37149d46d616d29b6bce136)
+
+- ✏️ Updated: `windows/ADULT.md`
+
+## 27 Nov 2026 • 21:37 MYT — `a6ed160`
+
+**Document automatic Steam and GameMaps publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6ed160a32389bfd45abe13a904262063d48667d)
+
+- ✏️ Updated: `windows/L4D2.md`
+
+## 27 Nov 2026 • 21:37 MYT — `9834024`
+
+**Add auto link publisher syntax check**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9834024ba1e89fc2673f3e3c299732831ddbc1e6)
+
+- ✏️ Updated: `windows/package.json`
+
+## 27 Nov 2026 • 21:36 MYT — `d278d3f`
+
+**Enable automatic Adult and L4D2 link embeds**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d278d3fd767ec95f897f7c9d35ff2cc72e735c65)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 27 Nov 2026 • 21:36 MYT — `f1a724f`
+
+**Add automatic Adult and L4D2 link publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f1a724ffeb9299ba0dc92b3fe57d637f616ffc22)
+
+- ➕ Added: `windows/src/auto-link-publisher.js`
+
+## 27 Nov 2026 • 21:15 MYT — `7c1c29c`
+
+**Connect adult publisher command handler**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c1c29c4b492cb3de31edab125b8c810de26dbd1)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 27 Nov 2026 • 21:15 MYT — `0ad210b`
+
+**Document adult collection publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ad210bceecdb3b9070eee823bc5e0bbde66d44e)
+
+- ➕ Added: `windows/ADULT.md`
+
+## 27 Nov 2026 • 21:15 MYT — `e4168b6`
+
+**Add adult publisher syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4168b6f3b43163ea616d7ae1e3f60596b5f2c03)
+
+- ✏️ Updated: `windows/package.json`
+
+## 27 Nov 2026 • 21:15 MYT — `b1a5497`
+
+**Route adult publisher interactions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1a5497616d98ce2ad57c527f16a3d350bcf1111)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 27 Nov 2026 • 21:15 MYT — `ea009b6`
+
+**Register adult publisher slash commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea009b62b84996b0d43a3114ed8354d835333ac7)
+
+- ✏️ Updated: `windows/src/commands.js`
+
+## 27 Nov 2026 • 21:14 MYT — `a1bfde5`
+
+**Add cosplay manga and video publisher commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1bfde5c47bf281dbb95e5a4ed8ae60a7ecd1f5b)
+
+- ➕ Added: `windows/src/adult-commands.js`
+
+## 27 Nov 2026 • 21:14 MYT — `57b8a12`
+
+**Add adult collection embed publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57b8a123edcc018c6b321718884ea528cbb36bf5)
+
+- ➕ Added: `windows/src/adult-publisher.js`
+
+## 27 Nov 2026 • 21:12 MYT — `eae24f1`
+
+**Add age-restricted Adult embed publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eae24f1df908731b27210bd8d018fcb70aade4d8)
+
+- ➕ Added: `windows/src/adult.js`
+
+## 27 Nov 2026 • 20:46 MYT — `d756ca0`
+
+**Fix publisher confirmation line break**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d756ca0af77526923b5a87021e9e771ab9ce13ad)
+
+- ✏️ Updated: `windows/src/l4d2.js`
+
+## 27 Nov 2026 • 20:46 MYT — `478ea66`
+
+**Document expanded L4D2 card layouts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/478ea66edac0c1cb0cbd4149806fc1017ec8bc89)
+
+- ✏️ Updated: `windows/L4D2.md`
+
+## 27 Nov 2026 • 20:46 MYT — `a3f8142`
+
+**Add map and addon metadata fields**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3f814219db08082c8cf2804b0d80a76e4553c5d)
+
+- ✏️ Updated: `windows/src/l4d2-commands.js`
+
+## 27 Nov 2026 • 20:45 MYT — `147f012`
+
+**Expand L4D2 publisher embed cards**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/147f012c429bccc547056dfa0a5877e757edc679)
+
+- ✏️ Updated: `windows/src/l4d2.js`
+
+## 27 Nov 2026 • 20:40 MYT — `1c4161d`
+
+**fix(l4d2): validate destination before deferring post**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c4161d44b5ce0eeaeff8b9b74e0b267a5a8f695)
+
+- ✏️ Updated: `windows/src/l4d2.js`
+
+## 27 Nov 2026 • 20:39 MYT — `3ca253e`
+
+**feat(l4d2): switch to manual map and addon publisher**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ca253e3850a3e39e1f82ebb7d77346218f90c77)
+
+- ✏️ Updated: `windows/L4D2.md`
+- ✏️ Updated: `windows/README.md`
+- ✏️ Updated: `windows/src/index.js`
+- ✏️ Updated: `windows/src/l4d2-commands.js`
+- ✏️ Updated: `windows/src/l4d2.js`
+
+## 25 Nov 2026 • 22:37 MYT — `be064e7`
+
+**fix(l4d2): defer slow map and Workshop interactions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be064e7c772f03da613a1849cd7ada7e993d3137)
+
+- ✏️ Updated: `windows/src/l4d2.js`
+
+## 25 Nov 2026 • 22:36 MYT — `f18e691`
+
+**fix(l4d2): complete Steam Workshop profile query parameters**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f18e6910a9600f9133e8a3314675e8c0d8e1513a)
+
+- ✏️ Updated: `windows/src/l4d2.js`
+
+## 25 Nov 2026 • 22:35 MYT — `b90609f`
+
+**feat(l4d2): add local map dashboard and Steam Workshop feed**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b90609f178dda64af9d91626981975257d30f6f4)
+
+- ➕ Added: `windows/L4D2.md`
+- ✏️ Updated: `windows/README.md`
+- ✏️ Updated: `windows/package.json`
+- ✏️ Updated: `windows/src/commands.js`
+- ✏️ Updated: `windows/src/index.js`
+- ➕ Added: `windows/src/l4d2-commands.js`
+- ➕ Added: `windows/src/l4d2.js`
+
+## 12 Nov 2026 • 04:49 MYT — `6e73b28`
+
+**Separate Windows bot and Android app workspaces**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e73b281f6e2d02404b661d23f8a7840ed23ca8c)
+
+- ➕ Added: `windows/.gitignore`
+- ➕ Added: `windows/README.md`
+- ➕ Added: `windows/data/.gitkeep`
+- ➕ Added: `windows/data/advanced.json`
+- ➕ Added: `windows/data/music.json`
+- ➕ Added: `windows/package-lock.json`
+- ➕ Added: `windows/package.json`
+- ➕ Added: `windows/src/advanced-store.js`
+- ➕ Added: `windows/src/advanced.js`
+- ➕ Added: `windows/src/anilist-feed.js`
+- ➕ Added: `windows/src/anilist.js`
+- ➕ Added: `windows/src/anime-cards.js`
+- ➕ Added: `windows/src/anime-compare.js`
+- ➕ Added: `windows/src/anime-tools.js`
+- ➕ Added: `windows/src/commands.js`
+- ➕ Added: `windows/src/community.js`
+- ➕ Added: `windows/src/deploy-commands.js`
+- ➕ Added: `windows/src/error-log.js`
+- ➕ Added: `windows/src/feature-commands.js`
+- ➕ Added: `windows/src/feature-store.js`
+
+---
+
+_This file is refreshed when windows/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._
