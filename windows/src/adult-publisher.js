@@ -6,6 +6,7 @@ const {
   MessageFlags,
   PermissionsBitField
 } = require('discord.js');
+const { ADULT_HOSTS, fetchPageInfo } = require('./adult-link-preview');
 
 const COLORS = { cosplay: 0xD66BA0, manga: 0x9B7AE6, video: 0x4D8DCC };
 
@@ -17,8 +18,8 @@ function readUrl(value, label) {
   let parsed;
   try { parsed = new URL(String(value || '').trim()); }
   catch { throw new Error(label + ' mesti URL yang sah.'); }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error(label + ' mesti menggunakan http atau https.');
+  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
+    throw new Error(label + ' mesti menggunakan URL http atau https yang sah.');
   }
   return parsed.href;
 }
@@ -78,7 +79,7 @@ function videoCard(data) {
   ], data.link);
 }
 
-async function publish(interaction, embed, url, label) {
+async function publish(interaction, embed, url, label, alreadyDeferred = false) {
   const channel = interaction.channel;
   if (!channel?.isTextBased() || !channel.nsfw) {
     throw new Error('Untuk keselamatan, /adult hanya boleh digunakan terus dalam channel yang ditetapkan sebagai Age-Restricted (18+).');
@@ -90,7 +91,7 @@ async function publish(interaction, embed, url, label) {
     PermissionsBitField.Flags.EmbedLinks
   ];
   if (!permissions?.has(required)) throw new Error('Bot perlukan View Channel, Send Messages dan Embed Links dalam channel ini.');
-  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  if (!alreadyDeferred) await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const message = await channel.send({
     embeds: [embed],
     components: linkButton(url, label),
@@ -102,8 +103,10 @@ async function publish(interaction, embed, url, label) {
 async function interaction(interaction) {
   const kind = interaction.options.getSubcommand();
   const image = imageUrl(interaction);
+  let data;
+
   if (kind === 'cosplay') {
-    const data = {
+    data = {
       name: clean(interaction.options.getString('name', true), 200),
       description: clean(interaction.options.getString('description', true), 1800),
       character: clean(interaction.options.getString('character'), 100),
@@ -112,10 +115,8 @@ async function interaction(interaction) {
       link: readUrl(interaction.options.getString('link', true), 'Cosplay link'),
       image
     };
-    return publish(interaction, cosplayCard(data), data.link, 'Cosplay');
-  }
-  if (kind === 'manga') {
-    const data = {
+  } else if (kind === 'manga') {
+    data = {
       title: clean(interaction.options.getString('title', true), 200),
       description: clean(interaction.options.getString('description', true), 1800),
       author: clean(interaction.options.getString('author'), 100),
@@ -125,10 +126,8 @@ async function interaction(interaction) {
       link: readUrl(interaction.options.getString('link', true), 'Manga link'),
       image
     };
-    return publish(interaction, mangaCard(data), data.link, 'Manga');
-  }
-  if (kind === 'video') {
-    const data = {
+  } else if (kind === 'video') {
+    data = {
       title: clean(interaction.options.getString('title', true), 200),
       description: clean(interaction.options.getString('description', true), 1800),
       creator: clean(interaction.options.getString('creator'), 100),
@@ -137,9 +136,20 @@ async function interaction(interaction) {
       link: readUrl(interaction.options.getString('link', true), 'Video link'),
       image
     };
-    return publish(interaction, videoCard(data), data.link, 'Video');
+  } else {
+    throw new Error('Kategori Adult tidak dikenali.');
   }
-  throw new Error('Kategori Adult tidak dikenali.');
+
+  // Defer before network access so slow source websites cannot expire the slash interaction.
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  const preview = await fetchPageInfo(data.link, ADULT_HOSTS);
+  if (!data.image && preview.image) data.image = preview.image;
+
+  const embed = kind === 'cosplay' ? cosplayCard(data)
+    : kind === 'manga' ? mangaCard(data)
+      : videoCard(data);
+  const label = kind === 'cosplay' ? 'Cosplay' : kind === 'manga' ? 'Manga' : 'Video';
+  return publish(interaction, embed, data.link, label, true);
 }
 
 module.exports = { interaction, cosplayCard, mangaCard, videoCard };
