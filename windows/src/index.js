@@ -528,6 +528,10 @@ client.on(Events.InteractionCreate, async interaction => {
       await interaction.editReply(result.payload);
       return;
     }
+    if (name === 'lyrics') {
+      await music.showLyrics(interaction);
+      return;
+    }
     if (name === 'nowplaying') {
       const existingPanel = music.state(interaction.guildId).message;
       if (existingPanel) {
