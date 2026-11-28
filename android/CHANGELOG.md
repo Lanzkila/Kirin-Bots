@@ -6,6 +6,13 @@ _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
 _Generated: 29 Nov 2026 • 07:53 MYT_
 
+## 29 Nov 2026 • 07:53 MYT — `61e9f4e`
+
+**feat(android): finish rank leaderboard canvas parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61e9f4e00970dba9e65f2a4dd74e6f3bf751dd7e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RankCardRenderer.kt`
+
 ## 29 Nov 2026 • 07:52 MYT — `378b999`
 
 **feat(android): complete rank card and XP canvas actions**  
@@ -728,13 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/410efc051cff6b6da2f0b18908b7fac7e4c098cc)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:09 MYT — `d43b418`
-
-**refactor(android): simplify shared player accent resolution**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d43b41844979a6e4f9d72e11ffbe146fcb8e1117)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
