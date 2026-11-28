@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:22 MYT_
+_Generated: 28 Nov 2026 • 14:38 MYT_
+
+## 28 Nov 2026 • 14:38 MYT — `a46805c`
+
+**feat(windows): add multilingual LiriQo lyrics provider**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a46805c02ea4b1fcaf69a5bb4df494a02f6df45d)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:22 MYT — `6839750`
 
