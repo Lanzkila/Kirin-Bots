@@ -13,7 +13,11 @@ val appVersionCode = Regex("""VERSION_CODE\s*=\s*(\d+)""")
 
 android {
     namespace = "com.lanzkila.kirinbots"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
     ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "com.lanzkila.kirinbots"
