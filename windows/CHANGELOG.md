@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:40 MYT_
+_Generated: 28 Nov 2026 • 14:41 MYT_
+
+## 28 Nov 2026 • 14:41 MYT — `d9f1188`
+
+**feat(windows): request complete multilingual provider results**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9f1188ba4bf11a429fb09beea95607846ab553c)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:40 MYT — `d41071f`
 
