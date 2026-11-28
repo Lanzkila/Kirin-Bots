@@ -225,8 +225,25 @@ mod token_tests {
     }
 }
 
+fn ensure_bot_stopped(manager: &BotManager) -> Result<(), String> {
+    let mut guard = manager.process.lock().map_err(|_| "Bot process lock poisoned.".to_string())?;
+    let process_status = match guard.as_mut() {
+        Some(managed) => Some(managed.child.try_wait().map_err(|error| error.to_string())?),
+        None => None,
+    };
+    if matches!(process_status, Some(None)) {
+        return Err("Hentikan Kirin-Bots dahulu sebelum mengubah token.".to_string());
+    }
+    if matches!(process_status, Some(Some(_))) {
+        *guard = None;
+    }
+    Ok(())
+}
+
 #[tauri::command]
-fn bot_save_token(token: String) -> Result<(), String> {
+fn bot_save_token(token: String, manager: State<'_, BotManager>) -> Result<(), String> {
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
     let token = validate_token(&token)?;
     credential_entry()?
         .set_password(token)
@@ -234,7 +251,9 @@ fn bot_save_token(token: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn bot_clear_token() -> Result<(), String> {
+fn bot_clear_token(manager: State<'_, BotManager>) -> Result<(), String> {
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
     let entry = credential_entry()?;
     match entry.delete_credential() {
         Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
@@ -288,6 +307,7 @@ fn bot_status(app: AppHandle, manager: State<'_, BotManager>) -> Result<BotStatu
 }
 
 fn start_bot(app: &AppHandle, manager: &BotManager) -> Result<(), String> {
+    ensure_bot_stopped(manager)?;
     let token = saved_token()?;
     let runtime = runtime_root(app)?;
     let bot_dir = materialize_bot(app, &runtime)?;
