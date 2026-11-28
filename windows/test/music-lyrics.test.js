@@ -137,7 +137,16 @@ test('LiriQo lookup sends title, artist and fast mode and returns the provider r
   assert.equal(requestedUrl.hostname, 'api.liriqo-alfarrizi.my.id');
   assert.equal(requestedUrl.searchParams.get('title'), 'Pulang');
   assert.equal(requestedUrl.searchParams.get('artist'), 'Insomniacks');
-  assert.equal(requestedUrl.searchParams.get('fast'), '1');
+  assert.equal(requestedUrl.searchParams.get('full'), '1');
   assert.equal(result.record.providerId, 'ytm_line');
   assert.equal(result.record.syncedLyrics, '[00:01.00]Line one');
+});
+
+test('accepts romanized metadata for a Japanese-script query when artist identity still matches', () => {
+  const record = toLiriQoRecord({
+    metadata: { title: 'Idol', artist: 'YOASOBI', duration: 210 },
+    primary: { provider: 'ytm_line', plain: 'Matched provider line' }
+  }, { title: 'アイドル', author: 'YOASOBI', duration: 210 });
+  assert.equal(record.title, 'Idol');
+  assert.equal(record.providerId, 'ytm_line');
 });
