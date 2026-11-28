@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:16 MYT_
+_Generated: 28 Nov 2026 • 13:22 MYT_
+
+## 28 Nov 2026 • 13:22 MYT — `05b222a`
+
+**docs(android): restore Android roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05b222a59a3b0aef35bc2f2db6de3a5ec3e5b761)
+
+- ➕ Added: `android/docs/roadmap.txt`
 
 ## 28 Nov 2026 • 13:16 MYT — `c103516`
 
