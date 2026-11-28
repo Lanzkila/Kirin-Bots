@@ -329,6 +329,12 @@ fn bot_stop(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String
 }
 
 #[tauri::command]
+fn bot_restart(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
+    stop_process(&manager, &app)?;
+    bot_start(app, manager)
+}
+
+#[tauri::command]
 fn bot_read_logs(app: AppHandle) -> Result<String, String> {
     let path = log_path(&app)?;
     if !path.is_file() {
@@ -347,6 +353,7 @@ fn main() {
             bot_status,
             bot_start,
             bot_stop,
+            bot_restart,
             bot_save_token,
             bot_clear_token,
             bot_read_logs

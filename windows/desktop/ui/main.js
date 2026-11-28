@@ -9,6 +9,7 @@ const elements = {
   runtimeChip: document.getElementById('runtime-chip'),
   startButton: document.getElementById('start-button'),
   stopButton: document.getElementById('stop-button'),
+  restartButton: document.getElementById('restart-button'),
   tokenInput: document.getElementById('token-input'),
   tokenState: document.getElementById('token-state'),
   saveToken: document.getElementById('save-token'),
@@ -33,6 +34,7 @@ function toast(message) {
 function setBusy(busy) {
   elements.startButton.disabled = busy || elements.stopButton.dataset.running === 'true';
   elements.stopButton.disabled = busy || elements.stopButton.dataset.running !== 'true';
+  elements.restartButton.disabled = busy || elements.stopButton.dataset.running !== 'true';
   elements.saveToken.disabled = busy;
   elements.removeToken.disabled = busy || elements.removeToken.dataset.saved !== 'true';
 }
@@ -74,6 +76,7 @@ async function refreshStatus() {
     elements.stopButton.dataset.running = running ? 'true' : 'false';
     elements.startButton.disabled = running;
     elements.stopButton.disabled = !running;
+    elements.restartButton.disabled = !running;
   } catch (error) {
     toast(String(error));
   }
@@ -144,6 +147,20 @@ elements.stopButton.addEventListener('click', async () => {
     toast('Bot stopped gracefully.');
   } catch (error) {
     toast(`Could not stop bot cleanly: ${error}`);
+  } finally {
+    setBusy(false);
+    await refreshStatus();
+    await refreshLogs();
+  }
+});
+
+elements.restartButton.addEventListener('click', async () => {
+  setBusy(true);
+  try {
+    await invoke('bot_restart');
+    toast('Bot restarted. Waiting for Discord connection…');
+  } catch (error) {
+    toast('Could not restart bot: ' + error);
   } finally {
     setBusy(false);
     await refreshStatus();
