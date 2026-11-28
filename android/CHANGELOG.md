@@ -4,7 +4,14 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 07:53 MYT_
+_Generated: 29 Nov 2026 • 07:55 MYT_
+
+## 29 Nov 2026 • 07:55 MYT — `c29c8ca`
+
+**fix(android): keep Discord default avatars on XP cards**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c29c8ca6c7171a2e35178161ea3cebd11e301acb)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
 
 ## 29 Nov 2026 • 07:53 MYT — `61e9f4e`
 
@@ -728,13 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d946a16bdeef4fae17390c355d42d89e70f22e7)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 28 Nov 2026 • 14:17 MYT — `410efc0`
-
-**feat(android): add LRCLIB lyrics lookup client**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/410efc051cff6b6da2f0b18908b7fac7e4c098cc)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ---
 
