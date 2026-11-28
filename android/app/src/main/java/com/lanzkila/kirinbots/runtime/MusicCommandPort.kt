@@ -483,6 +483,7 @@ class MusicCommandPort(context: Context) {
                 try {
                     val player = connectForUser(event)
                     i.respondPublic { content = "✅ Bot masuk ke voice channel <#" + player.voiceId + ">." }
+                    refreshPanel(player)
                 } catch (error: Exception) {
                     i.respondEphemeral { content = "❌ " + safe(error.message ?: "Gagal masuk voice.") }
                 }
