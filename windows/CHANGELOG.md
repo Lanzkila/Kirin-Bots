@@ -6,6 +6,20 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:41 MYT_
 
+## 28 Nov 2026 • 14:41 MYT — `c9f2365`
+
+**test(windows): cover romanized Japanese lyric metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9f236575eaa8f20db29876de0072fdb625122fd)
+
+- ✏️ Updated: `windows/test/music-lyrics.test.js`
+
+## 28 Nov 2026 • 14:41 MYT — `56e2e30`
+
+**fix(windows): allow Japanese and romanized lyric title matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/56e2e30d6d2ef078728a3f484c53456d2c5e0dc8)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
+
 ## 28 Nov 2026 • 14:41 MYT — `d9f1188`
 
 **feat(windows): request complete multilingual provider results**  
