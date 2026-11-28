@@ -28,6 +28,38 @@ internal data class MusicLyricsRecord(
     val sourceUrl: String = "https://lrclib.net"
 )
 
+internal data class LyricsSearchCandidate(
+    val index: Int,
+    val title: String,
+    val artist: String,
+    val durationSeconds: Double
+)
+
+internal data class LiriQoMetadata(
+    val title: String,
+    val artist: String,
+    val album: String = "",
+    val durationSeconds: Double = 0.0
+)
+
+internal data class LiriQoTimedLine(
+    val startMs: Double,
+    val text: String
+)
+
+internal data class LiriQoCandidate(
+    val provider: String,
+    val upstreamProvider: String = "",
+    val plain: String? = null,
+    val lrc: String? = null,
+    val timed: List<LiriQoTimedLine> = emptyList(),
+    val id: Long? = null,
+    val instrumental: Boolean = false
+) {
+    fun hasLyrics(): Boolean =
+        !plain.isNullOrBlank() || !lrc.isNullOrBlank() || timed.any { it.text.isNotBlank() }
+}
+
 internal object MusicLyricsFormatter {
     fun pages(record: MusicLyricsRecord, maxChars: Int = 3_500): List<String> {
         if (record.instrumental) return emptyList()
@@ -89,19 +121,22 @@ internal object MusicLyricsFormatter {
         }
 
     fun youtubeVideoId(value: String?): String? {
-        val uri = android.net.Uri.parse(value.orEmpty())
+        val uri = runCatching { java.net.URI(value.orEmpty()) }.getOrNull() ?: return null
         val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
         var id: String? = null
         if (host == "youtu.be") {
-            id = uri.pathSegments.firstOrNull()
+            id = uri.rawPath.orEmpty().split('/').filter { it.isNotBlank() }.firstOrNull()
         } else if (host in setOf(
                 "youtube.com", "www.youtube.com", "music.youtube.com", "m.youtube.com",
                 "youtube-nocookie.com", "www.youtube-nocookie.com"
             )
         ) {
-            id = uri.getQueryParameter("v")
+            id = uri.rawQuery.orEmpty().split('&').firstNotNullOfOrNull { pair ->
+                val parts = pair.split('=', limit = 2)
+                if (parts.firstOrNull() == "v") parts.getOrNull(1) else null
+            }
             if (id.isNullOrBlank()) {
-                val parts = uri.pathSegments
+                val parts = uri.rawPath.orEmpty().split('/').filter { it.isNotBlank() }
                 if (parts.firstOrNull() in setOf("embed", "shorts", "live", "v")) {
                     id = parts.getOrNull(1)
                 }
@@ -118,74 +153,48 @@ internal object MusicLyricsFormatter {
         return "[%02d:%02d.%02d]".format(Locale.ROOT, minutes, seconds, fraction)
     }
 
-    private fun hasLiriQoLyrics(candidate: JSONObject): Boolean {
-        val timed = candidate.optJSONArray("timed")
-        return candidate.optString("plain").isNotBlank() ||
-            candidate.optString("lrc").isNotBlank() ||
-            (timed != null && (0 until timed.length()).any {
-                timed.optJSONObject(it)?.optString("text").orEmpty().isNotBlank()
-            })
-    }
+    fun chooseLiriQoCandidate(
+        candidates: List<LiriQoCandidate>,
+        metadata: LiriQoMetadata?,
+        track: MusicTrack
+    ): LiriQoCandidate? {
+        val available = candidates
+            .filter { it.hasLyrics() }
+            .distinctBy { it.provider + "|" + it.upstreamProvider }
+        if (available.isEmpty()) return null
 
-    fun chooseLiriQoCandidate(data: JSONObject, track: MusicTrack): JSONObject? {
-        val candidates = mutableListOf<JSONObject>()
-        val seen = mutableSetOf<String>()
-        fun add(candidate: JSONObject?) {
-            if (candidate == null || !hasLiriQoLyrics(candidate)) return
-            val key = candidate.optString("provider") + "|" +
-                candidate.optString("upstreamProvider", candidate.optString("lyricsSource"))
-            if (seen.add(key)) candidates += candidate
+        val videoIdAvailable = youtubeVideoId(track.url) != null
+        val title = metadata?.title.orEmpty().trim()
+        val artist = metadata?.artist.orEmpty().trim()
+        if (title.isNotEmpty() && similarity(track.title, title) < 0.35) {
+            val crossScript = containsJapaneseScript(track.title) != containsJapaneseScript(title)
+            if (!crossScript || !videoIdAvailable) return null
         }
-        data.optJSONArray("tracks")?.let { tracks ->
-            for (index in 0 until tracks.length()) add(tracks.optJSONObject(index))
+        if (artist.isNotEmpty() && similarity(track.author, artist) < 0.35) {
+            val crossScript = containsJapaneseScript(track.author) != containsJapaneseScript(artist)
+            if (!crossScript || !videoIdAvailable) return null
         }
-        add(data.optJSONObject("primary"))
-        if (candidates.isEmpty()) return null
-
-        val metadata = data.optJSONObject("metadata") ?: JSONObject()
-        val title = metadata.optString("title", metadata.optString("trackName")).trim()
-        val artist = metadata.optString("artist", metadata.optString("artistName")).trim()
-        if (title.isNotEmpty() && similarity(track.title, title) < 0.35 &&
-            containsJapaneseScript(track.title) == containsJapaneseScript(title)
-        ) return null
-        if (artist.isNotEmpty() && similarity(track.author, artist) < 0.35 &&
-            containsJapaneseScript(track.author) == containsJapaneseScript(artist)
-        ) return null
 
         val order = liriQoProviderOrder(track)
-        return candidates.sortedBy { candidate ->
-            val index = order.indexOf(candidate.optString("provider"))
+        return available.minByOrNull { candidate ->
+            val index = order.indexOf(candidate.provider)
             if (index < 0) order.size else index
-        }.firstOrNull()
+        }
     }
 
-    fun toLiriQoRecord(data: JSONObject, track: MusicTrack): MusicLyricsRecord? {
-        val raw = chooseLiriQoCandidate(data, track) ?: return null
-        val metadata = data.optJSONObject("metadata") ?: JSONObject()
-        val timed = raw.optJSONArray("timed")
-        val timedLines = buildList {
-            if (timed != null) {
-                for (index in 0 until timed.length()) {
-                    val line = timed.optJSONObject(index) ?: continue
-                    val text = line.optString("text").trim()
-                    if (text.isBlank()) continue
-                    val start = line.optDouble("start", Double.NaN)
-                    if (!start.isNaN()) add(formatLrcTimestamp(start) + text)
-                }
-            }
-        }
-        val plain = raw.optString("plain").takeIf { it.isNotBlank() && it != "null" }
-            ?: timed?.let { array ->
-                (0 until array.length()).mapNotNull {
-                    array.optJSONObject(it)?.optString("text")?.takeIf(String::isNotBlank)
-                }.joinToString("\\n").takeIf(String::isNotBlank)
-            }
-        val synced = raw.optString("lrc").takeIf { it.isNotBlank() && it != "null" }
-            ?: timedLines.joinToString("\\n").takeIf(String::isNotBlank)
+    fun toMusicLyricsRecord(
+        metadata: LiriQoMetadata?,
+        candidate: LiriQoCandidate,
+        track: MusicTrack
+    ): MusicLyricsRecord? {
+        val timed = candidate.timed.filter { it.text.isNotBlank() }
+        val timedPlain = timed.joinToString("\\n") { it.text.trim() }
+        val timedLrc = timed.filter { it.startMs.isFinite() }
+            .joinToString("\\n") { formatLrcTimestamp(it.startMs) + it.text.trim() }
+        val plain = candidate.plain?.takeIf { it.isNotBlank() } ?: timedPlain.takeIf { it.isNotBlank() }
+        val synced = candidate.lrc?.takeIf { it.isNotBlank() } ?: timedLrc.takeIf { it.isNotBlank() }
         if (plain.isNullOrBlank() && synced.isNullOrBlank()) return null
 
-        val provider = raw.optString("provider", "LiriQo")
-        val upstream = raw.optString("upstreamProvider", raw.optString("lyricsSource")).trim()
         val providerNames = mapOf(
             "apple_music_liriqo" to "Apple Music",
             "unison_community" to "Unison",
@@ -199,52 +208,104 @@ internal object MusicLyricsFormatter {
             "ytm_line" to "YouTube Music",
             "musixmatch" to "Musixmatch"
         )
-        val displayProvider = providerNames[provider] ?: provider
+        val displayProvider = providerNames[candidate.provider] ?: candidate.provider
+        val upstream = candidate.upstreamProvider.trim()
         val providerName = if (upstream.isNotBlank() &&
             !upstream.equals(displayProvider, ignoreCase = true)
         ) "$displayProvider / $upstream (LiriQo)" else "$displayProvider (LiriQo)"
+
         return MusicLyricsRecord(
-            id = raw.optLong("id").takeIf { raw.has("id") && !raw.isNull("id") },
-            trackName = metadata.optString("title", metadata.optString("trackName", track.title)),
-            artistName = metadata.optString("artist", metadata.optString("artistName", track.author)),
-            albumName = metadata.optString("album", metadata.optString("albumName", track.album.orEmpty())),
-            durationSeconds = metadata.optDouble("duration", track.durationSeconds),
-            instrumental = raw.optBoolean("isInstrumental", raw.optBoolean("instrumental", false)),
+            id = candidate.id,
+            trackName = metadata?.title?.takeIf { it.isNotBlank() } ?: track.title,
+            artistName = metadata?.artist?.takeIf { it.isNotBlank() } ?: track.author,
+            albumName = metadata?.album?.takeIf { it.isNotBlank() } ?: track.album.orEmpty(),
+            durationSeconds = metadata?.durationSeconds?.takeIf { it > 0 } ?: track.durationSeconds,
+            instrumental = candidate.instrumental,
             plainLyrics = plain,
             syncedLyrics = synced,
-            providerId = provider,
+            providerId = candidate.provider,
             providerName = providerName,
             sourceUrl = "https://github.com/AlFarrizi-Studio/LiriQo"
         )
     }
 
-    fun bestMatch(results: JSONArray, track: MusicTrack): JSONObject? {
+    fun toLiriQoRecord(data: JSONObject, track: MusicTrack): MusicLyricsRecord? {
+        val metadataJson = data.optJSONObject("metadata")
+        val metadata = metadataJson?.let {
+            LiriQoMetadata(
+                title = it.optString("title", it.optString("trackName")),
+                artist = it.optString("artist", it.optString("artistName")),
+                album = it.optString("album", it.optString("albumName")),
+                durationSeconds = it.optDouble("duration", 0.0)
+            )
+        }
+
+        fun parseCandidate(raw: JSONObject?): LiriQoCandidate? {
+            raw ?: return null
+            val timed = raw.optJSONArray("timed")
+            val timedLines = buildList {
+                if (timed != null) {
+                    for (index in 0 until timed.length()) {
+                        val line = timed.optJSONObject(index) ?: continue
+                        val text = line.optString("text").trim()
+                        if (text.isBlank()) continue
+                        add(LiriQoTimedLine(line.optDouble("start", Double.NaN), text))
+                    }
+                }
+            }
+            return LiriQoCandidate(
+                provider = raw.optString("provider", "LiriQo"),
+                upstreamProvider = raw.optString("upstreamProvider", raw.optString("lyricsSource")),
+                plain = raw.optString("plain").takeIf { it.isNotBlank() && it != "null" },
+                lrc = raw.optString("lrc").takeIf { it.isNotBlank() && it != "null" },
+                timed = timedLines,
+                id = raw.optLong("id").takeIf { raw.has("id") && !raw.isNull("id") },
+                instrumental = raw.optBoolean("isInstrumental", raw.optBoolean("instrumental", false))
+            )
+        }
+
+        val candidates = mutableListOf<LiriQoCandidate>()
+        data.optJSONArray("tracks")?.let { tracks ->
+            for (index in 0 until tracks.length()) {
+                parseCandidate(tracks.optJSONObject(index))?.let(candidates::add)
+            }
+        }
+        parseCandidate(data.optJSONObject("primary"))?.let(candidates::add)
+        val selected = chooseLiriQoCandidate(candidates, metadata, track) ?: return null
+        return toMusicLyricsRecord(metadata, selected, track)
+    }
+
+    fun bestMatchIndex(results: List<LyricsSearchCandidate>, track: MusicTrack): Int? {
         val title = track.title.trim()
         val artist = track.author.trim()
         if (title.isEmpty() || artist.isEmpty() || artist.equals("Unknown", true)) return null
-        var best: JSONObject? = null
-        var bestScore = Double.NEGATIVE_INFINITY
-        var bestTitleScore = 0.0
-        var bestArtistScore = 0.0
-
-        for (index in 0 until results.length()) {
-            val item = results.optJSONObject(index) ?: continue
-            val titleScore = similarity(title, item.optString("trackName", item.optString("name")))
-            val artistScore = similarity(artist, item.optString("artistName"))
-            val expectedDuration = track.durationSeconds
-            val candidateDuration = item.optDouble("duration", 0.0)
-            val durationScore = if (expectedDuration > 0 && candidateDuration > 0) {
-                (1.0 - kotlin.math.abs(expectedDuration - candidateDuration) / 90.0).coerceAtLeast(0.0)
+        val best = results.map { candidate ->
+            val titleScore = similarity(title, candidate.title)
+            val artistScore = similarity(artist, candidate.artist)
+            val durationScore = if (track.durationSeconds > 0 && candidate.durationSeconds > 0) {
+                (1.0 - kotlin.math.abs(track.durationSeconds - candidate.durationSeconds) / 90.0).coerceAtLeast(0.0)
             } else 0.5
-            val score = titleScore * 0.68 + artistScore * 0.27 + durationScore * 0.05
-            if (score > bestScore) {
-                best = item
-                bestScore = score
-                bestTitleScore = titleScore
-                bestArtistScore = artistScore
+            Triple(candidate, titleScore, artistScore to (titleScore * 0.68 + artistScore * 0.27 + durationScore * 0.05))
+        }.maxByOrNull { it.third.second } ?: return null
+        return best.first.index.takeIf { best.second >= 0.72 && best.third.first >= 0.55 }
+    }
+
+    fun bestMatch(results: JSONArray, track: MusicTrack): JSONObject? {
+        val candidates = buildList {
+            for (index in 0 until results.length()) {
+                val item = results.optJSONObject(index) ?: continue
+                add(
+                    LyricsSearchCandidate(
+                        index = index,
+                        title = item.optString("trackName", item.optString("name")),
+                        artist = item.optString("artistName"),
+                        durationSeconds = item.optDouble("duration", 0.0)
+                    )
+                )
             }
         }
-        return best?.takeIf { bestTitleScore >= 0.72 && bestArtistScore >= 0.55 }
+        val index = bestMatchIndex(candidates, track) ?: return null
+        return results.optJSONObject(index)
     }
 
     fun similarity(left: String, right: String): Double {
