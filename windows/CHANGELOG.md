@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:54 MYT_
+_Generated: 28 Nov 2026 • 23:56 MYT_
+
+## 28 Nov 2026 • 23:56 MYT — `eac1e98`
+
+**docs(windows): clarify join card response behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eac1e98591363379c825c4ebb38f8bf011257c14)
+
+- ✏️ Updated: `windows/release notes/2.1.1.md`
 
 ## 28 Nov 2026 • 23:54 MYT — `f3953c6`
 
