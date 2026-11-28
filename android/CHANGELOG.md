@@ -4,7 +4,15 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 18:35 MYT_
+_Generated: 28 Nov 2026 • 18:56 MYT_
+
+## 28 Nov 2026 • 18:56 MYT — `3ace4d8`
+
+**feat(android): expand and group app settings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ace4d88f7c24adb40404258f48c070fb0ab8ab9)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 18:35 MYT — `9ff9444`
 
@@ -733,13 +741,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/README.md`
 - ✏️ Updated: `android/app/build.gradle.kts`
 - ✏️ Updated: `android/build.gradle.kts`
-
-## 12 Nov 2026 • 05:01 MYT — `2163025`
-
-**Fix Kotlin compiler options configuration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21630259556d074a61945d8c66a26957c858de25)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
 
 ---
 
