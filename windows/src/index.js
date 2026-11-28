@@ -314,6 +314,11 @@ client.on(Events.MessageCreate, async message => {
       return message.reply(`❌ Gunakan \`${prefix}dj status|on|off|role|removerole|idle\`.`);
     }
 
+    if (name === 'lyrics') {
+      await music.sendLyrics(message);
+      return;
+    }
+
     if (name === 'nowplaying') {
       const existing = music.state(message.guildId).message;
       if (existing) {
