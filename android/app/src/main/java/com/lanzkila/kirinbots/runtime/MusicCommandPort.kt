@@ -77,7 +77,7 @@ class MusicCommandPort(context: Context) {
     private val lyricsClient = MusicLyricsClient()
     private val yt = com.lanzkila.kirinbots.media.YtDlpEngine(app)
     private val ff = com.lanzkila.kirinbots.media.FfmpegEngine()
-    private val voiceTransport = KoeVoiceTransport()
+    private val voiceTransport = KoeVoiceTransport(app)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val players = ConcurrentHashMap<String, Player>()
     private val pendingSelections = ConcurrentHashMap<String, PendingMusicSelection>()
