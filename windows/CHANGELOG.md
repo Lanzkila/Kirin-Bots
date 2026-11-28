@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:49 MYT_
+_Generated: 28 Nov 2026 • 23:54 MYT_
+
+## 28 Nov 2026 • 23:54 MYT — `f3953c6`
+
+**fix(windows music): make join response the player card**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3953c64d19ec56b574a539d211e3f651b5bb0fc)
+
+- ✏️ Updated: `windows/src/index.js`
 
 ## 28 Nov 2026 • 23:49 MYT — `2769b06`
 
