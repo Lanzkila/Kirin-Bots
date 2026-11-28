@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 18:33 MYT_
+_Generated: 28 Nov 2026 • 18:34 MYT_
+
+## 28 Nov 2026 • 18:34 MYT — `73dfc38`
+
+**feat(android): expose yt-dlp version from Python bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73dfc381a65de4d8d16f8610b8d6f1fe9481bd55)
+
+- ✏️ Updated: `android/app/src/main/python/ytdlp_bridge.py`
 
 ## 28 Nov 2026 • 18:33 MYT — `7839f48`
 
