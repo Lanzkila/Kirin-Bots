@@ -49,7 +49,7 @@ def stage_split_apks(variant)
 
   checksums = []
   expected.each do |key|
-    filename = "KirinBots-#{version}-#{key}-#{variant}.apk"
+    filename = "KirinBots-#{version}-#{key}.apk"
     destination = File.join(destination_dir, filename)
     FileUtils.cp(staged.fetch(key), destination)
     checksums << "#{Digest::SHA256.file(destination).hexdigest}  #{filename}"
