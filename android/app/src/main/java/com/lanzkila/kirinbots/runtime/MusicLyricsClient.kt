@@ -390,7 +390,9 @@ internal class MusicLyricsClient {
         val key = listOf(
             normalizeKey(title),
             normalizeKey(artist),
-            normalizeKey(track.album.orEmpty())
+            normalizeKey(track.album.orEmpty()),
+            track.durationSeconds.toInt().toString(),
+            MusicLyricsFormatter.youtubeVideoId(track.url).orEmpty()
         ).joinToString("|")
         val now = System.currentTimeMillis()
         cache[key]?.takeIf { it.expiresAt > now }?.let { return@withContext it.record }
@@ -421,6 +423,15 @@ internal class MusicLyricsClient {
                 "duration=" + duration
             )
             raw = requestObject(BASE_URL + "/api/get?" + exactParams.joinToString("&"))
+        }
+        if (raw != null && (
+                MusicLyricsFormatter.titleSimilarity(
+                    title, raw.optString("trackName", raw.optString("name"))
+                ) < 0.72 ||
+                MusicLyricsFormatter.artistSimilarity(artist, raw.optString("artistName")) < 0.72
+            )
+        ) {
+            raw = null
         }
         if (raw == null) {
             if (hasExactSignature) delay(300)
