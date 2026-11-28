@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:07 MYT_
+_Generated: 28 Nov 2026 • 22:09 MYT_
+
+## 28 Nov 2026 • 22:09 MYT — `ea912e5`
+
+**fix(music): normalize lyric title version suffixes safely**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea912e57c58597ce3c0180b57d588f923438ff5e)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 22:07 MYT — `d4d9200`
 
