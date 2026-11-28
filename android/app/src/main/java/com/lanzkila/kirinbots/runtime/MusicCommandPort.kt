@@ -2002,11 +2002,11 @@ class MusicCommandPort(context: Context) {
         content = null
         embeds = mutableListOf()
         components = mutableListOf()
-        val lyricText = panel.pages[panel.page].replace("@", "@\\u200B")
+        val lyricText = panel.pages[panel.page].replace("@", "@" + '\u200B')
         embed {
             color = panel.accent
             title = "🎤 Lyrics • " + safe(panel.record.trackName).take(170)
-            description = lyricText + "\\n\\n-# Page " + (panel.page + 1) + "/" + panel.pages.size +
+            description = lyricText + "\n\n-# Page " + (panel.page + 1) + "/" + panel.pages.size +
                 " • " + (if (!panel.record.syncedLyrics.isNullOrBlank()) "Synced LRC" else "Plain lyrics") +
                 " • LRCLIB"
         }
