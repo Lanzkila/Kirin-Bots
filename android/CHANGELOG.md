@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 18:32 MYT_
+_Generated: 28 Nov 2026 • 18:33 MYT_
+
+## 28 Nov 2026 • 18:33 MYT — `7839f48`
+
+**fix(android): correct engine manager accordion and version checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7839f4820a8faf990fac7ea60f7182472d9ab079)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 18:32 MYT — `47f7033`
 
