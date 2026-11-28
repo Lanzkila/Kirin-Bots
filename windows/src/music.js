@@ -558,12 +558,16 @@ function playerPanelPayload(gid, s = state(gid)) {
   return payload;
 }
 
-function activePlayerColor(gid) {
+function activePlayerColor(gid, cancelled = false) {
+  const cfg = gid ? musicSettings(gid) : {};
+  if (cancelled) return resolveQueueColor(cfg, 0, true);
+  if (!gid) return resolveQueueColor(cfg, 0);
+
   const s = state(gid);
   // Resolve the next panel accent for the current player state before coloring queue embeds.
   // This keeps queue receipts and the visible player on the same RGB/HEX accent.
   playerPanelPayload(gid, s);
-  return playerColor(gid);
+  return resolveQueueColor(cfg, s.accentIndex);
 }
 
 function view(gid) {
@@ -598,7 +602,7 @@ function queueCard(track, gid, options = {}) {
   const cancelled = options.status === 'cancelled';
 
   const embed = new EmbedBuilder()
-    .setColor(cancelled ? 0xED4245 : activePlayerColor(gid))
+    .setColor(activePlayerColor(gid, cancelled))
     .setAuthor({
       name: cancelled
         ? '❌ Request Dibatalkan'
