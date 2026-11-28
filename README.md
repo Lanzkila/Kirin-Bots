@@ -14,3 +14,9 @@ The Android implementation is a separate Kotlin port. It does **not** package or
 The Android source has been transferred and adapted from the BotsApp implementation. APK packaging and physical-device/Discord acceptance testing have not been performed as part of this source transfer.
 
 See [Android README](android/README.md), [compatibility notes](android/COMPATIBILITY.md) and [port map](android/PORT_MAP.md).
+
+## Android build and release
+
+Android source verification is separate from APK packaging. The workflows **Build Kirin Bots Android APKs** and **Release Kirin Bots Android APK** are manual-only; normal commits and version bumps do not trigger APK packaging or GitHub Releases. See [Android README](android/README.md) for Fastlane setup, ABI outputs and the release-note rule.
+
+The old hosted-controller prototype is archived under [android/legacy-server](android/legacy-server/README.md). It is not required by the local Android bot runtime.
