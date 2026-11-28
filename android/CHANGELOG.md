@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 13:23 MYT_
 
+## 28 Nov 2026 • 13:23 MYT — `6b30bf3`
+
+**build(android): restore pinned Fastlane dependency**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b30bf3a1a35c762e1cce0fff38f17933e274ad3)
+
+- ➕ Added: `android/Gemfile`
+
 ## 28 Nov 2026 • 13:22 MYT — `a7afb7c`
 
 **docs(android): restore Console and Settings specification**  
