@@ -1,0 +1,138 @@
+name: Kirin-Bots Android Changelog
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/changelog-android.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: kirin-bots-android-changelog-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update-changelog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Generate Android changelog (last month)
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TZ='Asia/Kuala_Lumpur'
+
+          AREA='android'
+          CHANGELOG='android/CHANGELOG.md'
+          SINCE_ISO="$(date -d '1 month ago' '+%Y-%m-%dT%H:%M:%S%z')"
+          SINCE_LABEL="$(date -d '1 month ago' +'%d %b %Y')"
+          NOW_LABEL="$(date +'%d %b %Y • %H:%M MYT')"
+          TRACKED_PATHS=("$AREA/" ":(exclude)$CHANGELOG")
+
+          {
+            echo '# 📋 Kirin-Bots Android Auto Changelog'
+            echo
+            echo '> Automatically generated from Git history by **Kirin-Bots Android Changelog**.'
+            echo
+            echo "_Period: **$SINCE_LABEL — $(date +'%d %b %Y')** (rolling one-month window)_"
+            echo
+            echo "_Generated: $NOW_LABEL_"
+            echo
+          } > "$CHANGELOG"
+
+          CHANGE_COUNT=0
+          while IFS= read -r HASH; do
+            [[ -n "$HASH" ]] || continue
+
+            SHORT="$(git rev-parse --short=7 "$HASH")"
+            MESSAGE="$(git show -s --format='%s' "$HASH")"
+            AUTHOR="$(git show -s --format='%an' "$HASH")"
+            TS="$(git show -s --format='%at' "$HASH")"
+            DATE_LOCAL="$(TZ='Asia/Kuala_Lumpur' date -d "@$TS" +'%d %b %Y • %H:%M MYT')"
+
+            {
+              echo "## $DATE_LOCAL — `$SHORT`"
+              echo
+              echo "**$MESSAGE**  "
+              echo "By **$AUTHOR** • [View commit](https://github.com/$GITHUB_REPOSITORY/commit/$HASH)"
+              echo
+            } >> "$CHANGELOG"
+
+            CHANGE_LINES=0
+            while IFS=$'\t' read -r STATUS OLD NEW; do
+              [[ -n "${STATUS:-}" ]] || continue
+              case "$STATUS" in
+                A*) LABEL='➕ Added'; FILE="$OLD" ;;
+                D*) LABEL='➖ Deleted'; FILE="$OLD" ;;
+                M*) LABEL='✏️ Updated'; FILE="$OLD" ;;
+                R*) LABEL='🔀 Renamed'; FILE="$OLD → $NEW" ;;
+                C*) LABEL='📑 Copied'; FILE="$OLD → $NEW" ;;
+                *)  LABEL='🔧 Changed'; FILE="$OLD" ;;
+              esac
+              echo "- $LABEL: `$FILE`" >> "$CHANGELOG"
+              CHANGE_LINES=$((CHANGE_LINES + 1))
+              (( CHANGE_LINES >= 20 )) && break
+            done < <(git diff-tree --root --no-commit-id --name-status -r -M "$HASH" -- "${TRACKED_PATHS[@]}")
+
+            if (( CHANGE_LINES == 0 )); then
+              echo '- _No platform file details available._' >> "$CHANGELOG"
+            fi
+            echo >> "$CHANGELOG"
+
+            CHANGE_COUNT=$((CHANGE_COUNT + 1))
+            (( CHANGE_COUNT >= 100 )) && break
+          done < <(git log --since="$SINCE_ISO" --format='%H' -- "${TRACKED_PATHS[@]}")
+
+          if (( CHANGE_COUNT == 0 )); then
+            echo '_No Android changes recorded in the last month._' >> "$CHANGELOG"
+            echo >> "$CHANGELOG"
+          fi
+
+          {
+            echo '---'
+            echo
+            echo '_This file is refreshed when android/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
+          } >> "$CHANGELOG"
+
+      - name: Commit & push changelog
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --local user.email 'action@github.com'
+          git config --local user.name 'Kirin-Bot'
+          git add 'android/CHANGELOG.md'
+          if git diff --cached --quiet; then
+            echo 'No changelog changes to commit.'
+            exit 0
+          fi
+
+          git commit -m 'chore(changelog): update Android one-month history [skip ci]'
+
+          # Rebase the generated file commit; never force-push.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo '::error::Changelog commit could not be safely rebased onto main.'
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo 'Android changelog pushed successfully.'
+              exit 0
+            fi
+            echo "::warning::Changelog push attempt $attempt failed; retrying."
+            sleep 3
+          done
+
+          echo '::error::Changelog push failed after three attempts.'
+          exit 1
