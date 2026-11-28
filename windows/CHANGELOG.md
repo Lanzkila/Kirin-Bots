@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 22:07 MYT_
 
+## 28 Nov 2026 • 22:07 MYT — `d4d9200`
+
+**test(music): cover ranked lyrics and strict Malay title matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4d9200336adeea071bb32ad52d5977cab4c7423)
+
+- ✏️ Updated: `windows/test/music-lyrics.test.js`
+
 ## 28 Nov 2026 • 22:07 MYT — `6fe7efd`
 
 **fix(music): trust ranked lyric matches and tighten track validation**  
