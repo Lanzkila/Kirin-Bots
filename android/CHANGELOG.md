@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:21 MYT_
+_Generated: 28 Nov 2026 • 23:16 MYT_
+
+## 28 Nov 2026 • 23:16 MYT — `73a57de`
+
+**revert(android ui): restore original Material theme**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73a57decf1af1715aebc407f534fcba6fa3a45c1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
 
 ## 28 Nov 2026 • 22:21 MYT — `c8a308f`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb493b2e89f278dd47ef9ee7c2a9af32f209637a)
 
 - ➕ Added: `android/release notes/BotsApp/0.3.0.md`
-
-## 28 Nov 2026 • 13:27 MYT — `8110a92`
-
-**docs(android): archive BotsApp 0.2.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8110a92f19a895943ced00bd36bdee28100cee45)
-
-- ➕ Added: `android/release notes/BotsApp/0.2.0.md`
 
 ---
 
