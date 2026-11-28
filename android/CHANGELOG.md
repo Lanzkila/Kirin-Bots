@@ -4,7 +4,20 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 20:02 MYT_
+_Generated: 28 Nov 2026 • 20:13 MYT_
+
+## 28 Nov 2026 • 20:13 MYT — `4e355a9`
+
+**fix(android): harden Windows keystore setup scripts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e355a92fa6c16088fc32ce339c38c398b5f94df)
+
+- ✏️ Updated: `android/.gitignore`
+- ✏️ Updated: `android/release notes/0.3.0.md`
+- ➕ Added: `android/tools/README.md`
+- ➕ Added: `android/tools/copy-signing-keystore-secret.cmd`
+- ✏️ Updated: `android/tools/copy-signing-keystore-secret.ps1`
+- ➕ Added: `android/tools/generate-signing-keystore.cmd`
+- ✏️ Updated: `android/tools/generate-signing-keystore.ps1`
 
 ## 28 Nov 2026 • 20:02 MYT — `02f3d34`
 
@@ -728,13 +741,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7afb7c05dce19f4a559cabf627c5153712df240)
 
 - ➕ Added: `android/docs/ui-part-2.md`
-
-## 28 Nov 2026 • 13:22 MYT — `8ca59e8`
-
-**docs(android): restore Home UI specification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8ca59e8cb75a4e09ac32ea6573a0ba9dd5f6934d)
-
-- ➕ Added: `android/docs/ui-part-1.md`
 
 ---
 
