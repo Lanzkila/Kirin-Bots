@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 13:15 MYT_
+_Generated: 28 Nov 2026 • 13:16 MYT_
+
+## 28 Nov 2026 • 13:16 MYT — `e3e31d3`
+
+**docs(windows): link platform changelog**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3e31d307861eaf9e3a23b3984458190ebecfab1)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 28 Nov 2026 • 13:10 MYT — `1829f2f`
 
