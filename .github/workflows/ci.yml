@@ -8,7 +8,7 @@ on:
       - "windows/test/**"
       - "windows/package.json"
       - "windows/package-lock.json"
-      - "bot-server/**"
+      - "android/legacy-server/**"
       - ".github/workflows/ci.yml"
   pull_request:
     paths:
@@ -16,7 +16,7 @@ on:
       - "windows/test/**"
       - "windows/package.json"
       - "windows/package-lock.json"
-      - "bot-server/**"
+      - "android/legacy-server/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
 
@@ -53,8 +53,8 @@ jobs:
         with:
           node-version: "24.17.0"
       - name: Install legacy controller dependencies
-        working-directory: bot-server
+        working-directory: android/legacy-server
         run: npm install --ignore-scripts
       - name: Run legacy controller tests
-        working-directory: bot-server
+        working-directory: android/legacy-server
         run: npm test
