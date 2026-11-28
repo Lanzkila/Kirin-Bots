@@ -55,10 +55,14 @@ jobs:
         working-directory: windows/desktop
         run: cargo tauri build
 
-      - name: Upload Windows installer
+      # GitHub Actions artifact storage can be exhausted by unrelated or older
+      # workflow artifacts. Keep the installer upload best-effort so a valid
+      # Windows build is not reported as failed solely because storage is full.
+      - name: Upload Windows installer (best effort)
         uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: kirin-bots-desktop-windows-x64
           path: windows/desktop/src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
