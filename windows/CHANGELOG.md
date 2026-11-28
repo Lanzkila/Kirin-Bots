@@ -6,6 +6,27 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:02 MYT_
 
+## 28 Nov 2026 • 14:02 MYT — `3d2e1ed`
+
+**fix(windows/music): keep RGB panel state key stable**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d2e1eda7a114e09316fe54ba882b6018374dfda)
+
+- ✏️ Updated: `windows/src/music.js`
+
+## 28 Nov 2026 • 14:02 MYT — `60c48c9`
+
+**docs(windows/music): document shared RGB and queue skin**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/60c48c9be26e041f7963d3dcad6f75d03c18879e)
+
+- ✏️ Updated: `windows/README.md`
+
+## 28 Nov 2026 • 14:02 MYT — `d3553fe`
+
+**test(windows): include music sources in syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d3553fe6ad78178f893cc683bbb1e9d7f2bde692)
+
+- ✏️ Updated: `windows/package.json`
+
 ## 28 Nov 2026 • 14:02 MYT — `d55dbb2`
 
 **fix(windows/music): share player accent across queue cards**  
