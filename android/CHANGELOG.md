@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 20:43 MYT_
+_Generated: 28 Nov 2026 • 21:47 MYT_
+
+## 28 Nov 2026 • 21:47 MYT — `3f11aed`
+
+**fix(ui): remove legacy neumorphic outlines and lift dark surfaces**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f11aed425742e4340342357d7a47b407e6eb0d4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
 
 ## 28 Nov 2026 • 20:43 MYT — `d4a170c`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f1470b7329afaa97e74121261197b3cb6f6c519)
 
 - ➕ Added: `android/fastlane/README.md`
-
-## 28 Nov 2026 • 13:23 MYT — `75cc7b9`
-
-**build(android): restore Kirin Bots Fastlane APK lane**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75cc7b9b76c56b9ee481dea4751db4516b663adc)
-
-- ➕ Added: `android/fastlane/Fastfile`
 
 ---
 
