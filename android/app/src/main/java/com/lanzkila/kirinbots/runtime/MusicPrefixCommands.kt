@@ -30,7 +30,8 @@ internal object MusicPrefixCommands {
         "mystats" to "mystats", "musicstats" to "musicstats", "mstats" to "musicstats",
         "equalizer" to "equalizer", "eq" to "equalizer",
         "karaoke" to "karaoke",
-        "skin" to "skin", "playercolor" to "skin", "color" to "skin"
+        "skin" to "skin", "playercolor" to "skin", "color" to "skin",
+        "lyrics" to "lyrics", "lyric" to "lyrics", "lirik" to "lyrics"
     )
 
     fun isValidPrefix(value: String): Boolean =
