@@ -4,7 +4,21 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:17 MYT_
+_Generated: 28 Nov 2026 • 22:21 MYT_
+
+## 28 Nov 2026 • 22:21 MYT — `c8a308f`
+
+**chore(android): bump Kirin-Bots Android to 0.3.2**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8a308fde2774e20bf0c49f5ebb0dbe86472bf46)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 28 Nov 2026 • 22:21 MYT — `1d40d19`
+
+**docs(android): add Kirin-Bots 0.3.2 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d40d19ea56bc637975ea55ed0ccf28a687d931f)
+
+- ➕ Added: `android/release notes/0.3.2.md`
 
 ## 28 Nov 2026 • 22:17 MYT — `e965bbf`
 
@@ -735,20 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8110a92f19a895943ced00bd36bdee28100cee45)
 
 - ➕ Added: `android/release notes/BotsApp/0.2.0.md`
-
-## 28 Nov 2026 • 13:27 MYT — `a30c913`
-
-**docs(android): archive BotsApp 0.1.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a30c9139426c6bd7aa7e5359493f5f54e637a4a5)
-
-- ➕ Added: `android/release notes/BotsApp/0.1.0.md`
-
-## 28 Nov 2026 • 13:26 MYT — `554d972`
-
-**docs(android): document Fastlane and manual release workflow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/554d97226da5979fd8cafe2d5563839dfea15cd7)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
