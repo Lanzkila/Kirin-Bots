@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 13:26 MYT_
 
+## 28 Nov 2026 • 13:26 MYT — `4fe65ef`
+
+**docs(android): mark hosted controller as legacy-only**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4fe65ef9cd51cd7578f763e2525c0a4214233acd)
+
+- ➕ Added: `android/legacy-server/README.md`
+
 ## 28 Nov 2026 • 13:26 MYT — `a552cf0`
 
 **build(android): preserve legacy controller package metadata**  
