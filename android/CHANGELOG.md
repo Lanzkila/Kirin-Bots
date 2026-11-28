@@ -4,7 +4,28 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 04:37 MYT_
+_Generated: 29 Nov 2026 • 04:44 MYT_
+
+## 29 Nov 2026 • 04:44 MYT — `f95ea33`
+
+**fix(android): suppress runtime notifications after bot OFF**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f95ea339f2ea6c090918ba7f27321b25459085b8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
+
+## 29 Nov 2026 • 04:44 MYT — `582ad0f`
+
+**fix(android): restore command category focus auto-scroll**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/582ad0f45552aeb396ae0c2cbae7c1bb4ec32914)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 29 Nov 2026 • 04:44 MYT — `aea01e9`
+
+**docs(android): record command focus and OFF notification fixes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aea01e99f188ac14b172322f9a4af4840465163b)
+
+- ✏️ Updated: `android/release notes/0.3.6.md`
 
 ## 29 Nov 2026 • 04:37 MYT — `74146a1`
 
@@ -728,27 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83be6de98a0cd3889bd71ab28d6b5fc31a7866b2)
 
 - ➕ Added: `android/docs/BotsApp-monthly-commit-ticker.svg`
-
-## 28 Nov 2026 • 13:28 MYT — `647e89e`
-
-**docs(android): archive BotsApp project README**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/647e89e8c29a408e525ba5a03d6f1d216ffa9c68)
-
-- ➕ Added: `android/docs/BotsApp-README.md`
-
-## 28 Nov 2026 • 13:28 MYT — `eaf72d7`
-
-**docs(android): archive BotsApp changelog history**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eaf72d793a0c856306a9a47f983bb10cafdb2688)
-
-- ➕ Added: `android/docs/BotsApp-CHANGELOG.md`
-
-## 28 Nov 2026 • 13:28 MYT — `d68b2a7`
-
-**docs(android): archive BotsApp 0.7.18 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d68b2a74b8dceac9b1bafdc83743b779469048be)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.18.md`
 
 ---
 
