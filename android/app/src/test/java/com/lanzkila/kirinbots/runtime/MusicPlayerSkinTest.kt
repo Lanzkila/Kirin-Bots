@@ -51,13 +51,29 @@ class MusicPlayerSkinTest {
     }
 
     @Test
-    fun rgbPaletteCyclesAndStaticColorRemainsStable() {
-        assertNotEquals(
-            MusicPlayerSkin.colorInt(null, "rgb", 0),
-            MusicPlayerSkin.colorInt(null, "rgb", 1)
+    fun rgbPaletteMatchesTheFourteenColorWindowsOrderAndWraps() {
+        val expected = listOf(
+            0xFF5C8A, // Pink
+            0xFFB347, // Orange
+            0xF5E663, // Yellow
+            0x59D98E, // Green
+            0x45C8FF, // Cyan
+            0xB16CFF, // Violet
+            0xFF6B6B, // Red
+            0xFF8A65, // Coral
+            0xA3E635, // Lime
+            0x2DD4BF, // Turquoise
+            0x3B82F6, // Blue
+            0x6366F1, // Indigo
+            0x8B5CF6, // Purple
+            0xE879F9  // Magenta
         )
+        assertEquals(expected, expected.indices.map { MusicPlayerSkin.colorInt(null, "rgb", it) })
+        assertEquals(expected.first(), MusicPlayerSkin.colorInt(null, "rgb", expected.size))
+        assertEquals(expected.last(), MusicPlayerSkin.colorInt(null, "rgb", -1))
+        assertEquals(6, MusicPlayerSkin.nextAccentIndex(5))
+        assertEquals(0, MusicPlayerSkin.nextAccentIndex(13))
         assertEquals(0x7C5CFF, MusicPlayerSkin.colorInt("#7C5CFF", "static", 2))
-        assertEquals(0, MusicPlayerSkin.nextAccentIndex(5))
     }
 
     @Test
