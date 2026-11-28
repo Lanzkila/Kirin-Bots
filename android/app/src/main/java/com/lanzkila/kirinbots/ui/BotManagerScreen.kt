@@ -88,8 +88,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -1002,7 +1003,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = { showFfmpegConsole = true },
                     modifier = Modifier.weight(1f).neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text(
@@ -1014,7 +1015,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
                         maxLines = 1
                     )
                 }
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = { copyLogs() },
                     modifier = Modifier.weight(1f).neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1504,7 +1505,7 @@ private fun AboutSettingsPage(modifier: Modifier = Modifier) {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text("KirinBots", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Text("ONE LOCAL DISCORD BOT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(version, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                    Text(version, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1694,7 +1695,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             EngineValueRow("Device ABI", snapshot.supportedAbis, "Supported native architectures")
                                         }
                                     }
-                                    OutlinedButton(
+                                    FilledTonalButton(
                                         onClick = {
                                             scope.launch {
                                                 statusLoading = true
@@ -1789,7 +1790,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                         Text("Available codecs", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
                                         Text(result.codecs.ifEmpty { listOf("No common codecs detected") }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
                                     }
-                                    OutlinedButton(
+                                    FilledTonalButton(
                                         onClick = {
                                             scope.launch {
                                                 formatsLoading = true
@@ -1864,7 +1865,7 @@ private fun EngineValueRow(title: String, value: String, detail: String) {
         Text(
             value,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.primary,
+            color = MaterialTheme.colorScheme.secondary,
             textAlign = TextAlign.End
         )
     }
@@ -1896,7 +1897,7 @@ private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (result.updateAvailable) {
-            Text("Available with a future KirinBots APK release.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+            Text("Available with a future KirinBots APK release.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
         }
     }
 }
@@ -2188,7 +2189,7 @@ private fun CredentialSettingsCard(
             }
             Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
             Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) { Text(updateLabel) }
-            OutlinedButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
+            FilledTonalButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                 Text("Remove")
             }
         }
@@ -2210,7 +2211,7 @@ private fun EngineInfoCard(title: String, version: String, detail: String) {
     Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Bundled version $version", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text("Bundled version $version", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
@@ -2232,6 +2233,18 @@ private fun SettingsPageContent(
 }
 
 @Composable
+private fun tokenTextFieldColors() = TextFieldDefaults.colors(
+    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+    errorContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    focusedIndicatorColor = Color.Transparent,
+    unfocusedIndicatorColor = Color.Transparent,
+    disabledIndicatorColor = Color.Transparent,
+    errorIndicatorColor = Color.Transparent
+)
+
+@Composable
 private fun TokenDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
@@ -2243,7 +2256,9 @@ private fun TokenDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Token disimpan secara encrypted pada telefon dan tidak dihantar ke server luar.")
-                OutlinedTextField(
+                TextField(
+                    colors = tokenTextFieldColors(),
+                    shape = MaterialTheme.shapes.medium,
         modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         value = token,
                     onValueChange = { token = it },
@@ -2259,7 +2274,7 @@ private fun TokenDialog(
             }
         },
         dismissButton = {
-            OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
+            FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -2276,7 +2291,9 @@ private fun TelegramTokenDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Cipta bot melalui @BotFather. Token disimpan berasingan menggunakan Android Keystore.")
-                OutlinedTextField(
+                TextField(
+                    colors = tokenTextFieldColors(),
+                    shape = MaterialTheme.shapes.medium,
         modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         value = token,
                     onValueChange = { token = it.trim() },
@@ -2292,7 +2309,7 @@ private fun TelegramTokenDialog(
             }
         },
         dismissButton = {
-            OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
+            FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
@@ -2310,7 +2327,9 @@ private fun GeminiApiKeyDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Create a key in Google AI Studio. It is encrypted locally with Android Keystore and is never written into source files or backups.")
-                OutlinedTextField(
+                TextField(
+                    colors = tokenTextFieldColors(),
+                    shape = MaterialTheme.shapes.medium,
         modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         value = key,
                     onValueChange = { key = it.trim() },
@@ -2323,7 +2342,7 @@ private fun GeminiApiKeyDialog(
         confirmButton = {
             Button( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { onSave(key) }, enabled = key.length >= 20) { Text("Save securely") }
         },
-        dismissButton = { OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") } }
+        dismissButton = { FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") } }
     )
 }
 
@@ -2340,14 +2359,18 @@ private fun TwitchCredentialsDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Create an application in Twitch Developer Console. The Client Secret is encrypted locally and never included in backups.")
-                OutlinedTextField(
+                TextField(
+                    colors = tokenTextFieldColors(),
+                    shape = MaterialTheme.shapes.medium,
         modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         value = clientId,
                     onValueChange = { clientId = it.trim() },
                     label = { Text("Client ID") },
                     singleLine = true
                 )
-                OutlinedTextField(
+                TextField(
+                    colors = tokenTextFieldColors(),
+                    shape = MaterialTheme.shapes.medium,
         modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         value = clientSecret,
                     onValueChange = { clientSecret = it.trim() },
@@ -2363,7 +2386,7 @@ private fun TwitchCredentialsDialog(
             }
         },
         dismissButton = {
-            OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
+            FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = onDismiss) { Text("Cancel") }
         }
     )
 }
