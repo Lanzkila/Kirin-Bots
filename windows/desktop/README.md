@@ -2,7 +2,7 @@
 
 Windows desktop shell for the existing Kirin-Bots Node.js application.
 
-The desktop app is deliberately separate from windows/src. It starts the existing bot as a child process, displays its logs, stores the Discord token in Windows Credential Manager, and asks the bot to shut down through its existing SIGINT/graceful-shutdown path.
+The desktop app is deliberately separate from \`windows/src\`. It starts the existing bot as a child process, displays its logs, stores the Discord token in Windows Credential Manager, and asks the bot to shut down through its existing SIGINT/graceful-shutdown path.
 
 ## Desktop UI
 
@@ -23,14 +23,24 @@ The UI is built locally with HTML, CSS, and JavaScript. It does not load remote 
 - Existing bot source and production npm dependencies are copied into the installer resources.
 - FFmpeg and yt-dlp availability is detected from Windows PATH. They are not bundled yet.
 - Bot data is written to the current Windows user's application data directory, not into the install folder.
-- The bot's original windows/src handlers are not rewritten.
+- The bot's original \`windows/src\` handlers are not rewritten.
 
 Not included in this desktop update:
 
 - FFmpeg and yt-dlp are not bundled. They must already be available through Windows PATH for music/media commands to work.
-- The existing terminal installation's windows/data files are not automatically imported. Desktop data is stored separately under the app data directory.
-- No public release or APK bundling is performed by this branch build.
+- The existing terminal installation's \`windows/data\` files are not automatically imported. Desktop data is stored separately under the app data directory.
+- APK bundling is intentionally deferred until the desktop app is stable.
 - A custom installer wizard theme is separate from the in-app dashboard and is not part of this update.
+
+## Rolling Windows test build
+
+The latest standalone Windows installer is published to the [Kirin Bots Desktop Test prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-test).
+
+- The release is always the same prerelease and uses the fixed tag \`desktop-test\`.
+- Each successful build from \`feature/windows-desktop-app\` moves the tag to the latest commit and replaces \`Kirin-Bots-Desktop-Setup.exe\`.
+- \`SHA256SUMS.txt\` contains the installer checksum.
+- Download the same asset again for each test; older test installers are not kept as separate release versions.
+- This is a standalone Windows installer release. Android APK assets are not added to it.
 
 ## Prerequisites
 
@@ -39,7 +49,7 @@ Not included in this desktop update:
 - Rust stable and the Visual Studio C++ Build Tools.
 - WebView2 Runtime.
 
-Install the matching Tauri CLI wrapper once from windows/desktop:
+Install the matching Tauri CLI wrapper once from \`windows/desktop\`:
 
 ~~~powershell
 npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
@@ -61,11 +71,11 @@ cd desktop
 npm run dev
 ~~~
 
-The first runtime preparation downloads the official Node.js Windows x64 archive and verifies it against the official SHA256 checksum list before extracting node.exe.
+The first runtime preparation downloads the official Node.js Windows x64 archive and verifies it against the official SHA256 checksum list before extracting \`node.exe\`.
 
 ## Build the Windows installer
 
-From windows/desktop:
+From \`windows/desktop\`:
 
 ~~~powershell
 npm run build
@@ -81,12 +91,12 @@ The installer contains the desktop application, its own Node.js runtime, the exi
 
 ## Data and credentials
 
-- Discord token: Windows Credential Manager, service com.lanzkila.kirinbots.desktop.
-- Bot files and persistent bot data: %APPDATA%\\com.lanzkila.kirinbots.desktop\\bot\\.
-- Desktop log: %APPDATA%\\com.lanzkila.kirinbots.desktop\\logs\\bot.log.
+- Discord token: Windows Credential Manager, service \`com.lanzkila.kirinbots.desktop\`.
+- Bot files and persistent bot data: \`%APPDATA%\\com.lanzkila.kirinbots.desktop\\bot\\\`.
+- Desktop log: \`%APPDATA%\\com.lanzkila.kirinbots.desktop\\logs\\bot.log\`.
 
 Use **Stop** before closing only if you want to stop the bot manually. Closing the desktop window also requests graceful shutdown so the existing Music Player checkpoint and other SIGINT cleanup can run.
 
 ## Branch policy
 
-All desktop development and CI builds happen on feature/windows-desktop-app. Do not merge this work into main until the Windows installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
+All desktop development and CI builds happen on \`feature/windows-desktop-app\`. Do not merge this work into \`main\` until the Windows installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
