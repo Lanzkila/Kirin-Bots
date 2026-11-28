@@ -201,7 +201,7 @@ async function lookupLiriQo(track, fetchImpl = fetch) {
   const params = new URLSearchParams({
     title: String(track.title || '').trim(),
     artist: String(track.author || '').trim(),
-    fast: '1'
+    full: '1'
   });
   const duration = Math.round(Number(track.duration || 0));
   if (duration >= 1 && duration <= 3600) params.set('duration', String(duration));
@@ -212,7 +212,7 @@ async function lookupLiriQo(track, fetchImpl = fetch) {
   try {
     response = await fetchImpl(LIRIQO_API_BASE + '/lyrics?' + params.toString(), {
       headers: { 'User-Agent': LIRIQO_USER_AGENT, Accept: 'application/json' },
-      signal: AbortSignal.timeout(20_000)
+      signal: AbortSignal.timeout(30_000)
     });
   } catch (error) {
     throw new Error('Sambungan ke LiriQo gagal: ' + (error.message || 'network error'));
