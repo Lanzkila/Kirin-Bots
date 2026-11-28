@@ -4,7 +4,19 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 19:56 MYT_
+_Generated: 28 Nov 2026 • 20:02 MYT_
+
+## 28 Nov 2026 • 20:02 MYT — `ba7f9f2`
+
+**build(android): add persistent APK signing setup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba7f9f21f2aebd6e31a5eb594f80564d2fa4431a)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+- ✏️ Updated: `android/release notes/0.3.0.md`
+- ➕ Added: `android/signing/.gitignore`
+- ➕ Added: `android/signing/README.md`
+- ➕ Added: `android/tools/copy-signing-keystore-secret.ps1`
+- ➕ Added: `android/tools/generate-signing-keystore.ps1`
 
 ## 28 Nov 2026 • 19:56 MYT — `54656bf`
 
@@ -723,13 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff90b0504ee27589a927a4de27580ed1ef822cd4)
 
 - ➕ Added: `android/docs/music-voice-transport.md`
-
-## 28 Nov 2026 • 13:22 MYT — `05b222a`
-
-**docs(android): restore Android roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05b222a59a3b0aef35bc2f2db6de3a5ec3e5b761)
-
-- ➕ Added: `android/docs/roadmap.txt`
 
 ---
 
