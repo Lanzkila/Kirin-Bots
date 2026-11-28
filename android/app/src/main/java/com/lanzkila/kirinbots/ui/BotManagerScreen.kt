@@ -449,6 +449,7 @@ private fun DashboardPage(
 ) {
     val snapshot = manager.snapshot
     val online = manager.isOnline
+    val canStop = online || snapshot.state == BotConnectionState.ERROR
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var currentTimeMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var consoleIndex by remember { mutableStateOf(0) }
@@ -586,9 +587,9 @@ private fun DashboardPage(
                         .clickable(
                             enabled = !manager.isBusy,
                             role = Role.Button,
-                            onClickLabel = if (online) "Stop bot" else "Start bot"
+                            onClickLabel = if (canStop) "Stop bot" else "Start bot"
                         ) {
-                            if (online) manager.stopBot() else onStart()
+                            if (canStop) manager.stopBot() else onStart()
                         }
                         .padding(14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -596,7 +597,7 @@ private fun DashboardPage(
                 ) {
                     Icon(
                         imageVector = Icons.Default.PowerSettingsNew,
-                        contentDescription = if (online) "Stop bot" else "Start bot",
+                        contentDescription = if (canStop) "Stop bot" else "Start bot",
                         modifier = Modifier.size(54.dp),
                         tint = when {
                             isDarkTheme -> MaterialTheme.colorScheme.secondary
@@ -608,6 +609,7 @@ private fun DashboardPage(
                         when {
                             manager.isBusy -> statusLabel
                             online -> "ON"
+                            snapshot.state == BotConnectionState.ERROR -> "STOP"
                             else -> "OFF"
                         },
                         style = MaterialTheme.typography.titleMedium,
