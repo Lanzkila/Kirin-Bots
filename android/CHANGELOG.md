@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 18:23 MYT_
+_Generated: 28 Nov 2026 • 18:32 MYT_
+
+## 28 Nov 2026 • 18:31 MYT — `279c02c`
+
+**feat(android): expose bundled yt-dlp version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/279c02c6e104af437427f0ba7436bde188a3fc4f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
 
 ## 28 Nov 2026 • 18:22 MYT — `352b25d`
 
