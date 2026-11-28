@@ -430,6 +430,7 @@ module.exports = {
   LIRIQO_API_BASE,
   normalize,
   similarity,
+  titleSimilarity,
   bestMatch,
   containsJapaneseScript,
   youtubeVideoId,
