@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:20 MYT_
+_Generated: 28 Nov 2026 • 14:22 MYT_
+
+## 28 Nov 2026 • 14:22 MYT — `621f33a`
+
+**fix(android): guard LRCLIB exact lookups with complete signature**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/621f33a7a02cc04120201f2c5826b8279250fc5e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ## 28 Nov 2026 • 14:20 MYT — `f9deda9`
 
