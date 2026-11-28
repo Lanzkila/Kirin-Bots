@@ -6,6 +6,13 @@ _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
 _Generated: 29 Nov 2026 • 00:33 MYT_
 
+## 29 Nov 2026 • 00:33 MYT — `75bc837`
+
+**feat(android): port ping test embed card**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75bc8378bda4ab5f360d123683d52159622b798b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+
 ## 29 Nov 2026 • 00:33 MYT — `c09a90e`
 
 **chore(android): bump app version to 0.3.5**  
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c239701505b2207969c18fd22726447390ac933)
 
 - ➕ Added: `android/release notes/BotsApp/0.7.10.md`
-
-## 28 Nov 2026 • 13:28 MYT — `8c2f112`
-
-**docs(android): archive BotsApp 0.7.9 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c2f1120bfa794f13b0e23591de55c42807ae451)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.9.md`
 
 ---
 
