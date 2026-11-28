@@ -291,12 +291,13 @@ internal object MusicLyricsFormatter {
         }
 
         val candidates = mutableListOf<LiriQoCandidate>()
+        // \`primary\` is the result selected by LiriQo; the tracks array is already ranked.
+        parseCandidate(data.optJSONObject("primary"))?.let(candidates::add)
         data.optJSONArray("tracks")?.let { tracks ->
             for (index in 0 until tracks.length()) {
                 parseCandidate(tracks.optJSONObject(index))?.let(candidates::add)
             }
         }
-        parseCandidate(data.optJSONObject("primary"))?.let(candidates::add)
         val selected = chooseLiriQoCandidate(candidates, metadata, track) ?: return null
         return toMusicLyricsRecord(metadata, selected, track)
     }
