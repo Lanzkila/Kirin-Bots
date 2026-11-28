@@ -162,16 +162,26 @@ async function lookupLyrics(track, { fetchImpl = fetch, useCache = true } = {}) 
     if (cached) cache.delete(key);
   }
 
-  const params = new URLSearchParams({ track_name: title, artist_name: artist });
   const album = String(track?.album || '').trim();
-  if (album) params.set('album_name', album);
   const duration = Math.round(Number(track?.duration || 0));
-  if (duration >= 1 && duration <= 3600) params.set('duration', String(duration));
+  let raw = null;
 
-  let raw = await requestJson(API_BASE + '/api/get?' + params.toString(), fetchImpl);
+  // LRCLIB's exact-signature endpoint requires title, artist, album and duration.
+  if (album && duration >= 1 && duration <= 3600) {
+    const params = new URLSearchParams({
+      track_name: title,
+      artist_name: artist,
+      album_name: album,
+      duration: String(duration)
+    });
+    raw = await requestJson(API_BASE + '/api/get?' + params.toString(), fetchImpl);
+  }
+
   if (!raw) {
-    // A single delayed search is used as a fallback; strict matching avoids wrong tracks.
-    await new Promise(resolve => setTimeout(resolve, 300));
+    // A single delayed search is used when exact metadata is absent or no exact record exists.
+    if (album && duration >= 1 && duration <= 3600) {
+      await new Promise(resolve => setTimeout(resolve, 300));
+    }
     const search = new URLSearchParams({ track_name: title, artist_name: artist });
     const results = await requestJson(API_BASE + '/api/search?' + search.toString(), fetchImpl);
     raw = bestMatch(results, track);
