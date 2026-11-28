@@ -1,0 +1,167 @@
+package com.lanzkila.kirinbots.media
+
+import android.content.Context
+import com.chaquo.python.Python
+import com.chaquo.python.android.AndroidPlatform
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.io.File
+
+/**
+ * Calls the bundled yt-dlp Python package. Extraction and downloads run away from the UI thread.
+ */
+class YtDlpEngine(context: Context) {
+    private val appContext = context.applicationContext
+
+    suspend fun inspect(url: String): JSONObject = withContext(Dispatchers.IO) {
+        val json = JSONObject(module().callAttr("inspect", url).toString())
+        if (json.has("error")) {
+            throw IllegalStateException(json.optString("error", "yt-dlp could not inspect this link."))
+        }
+        json
+    }
+
+    suspend fun download(url: String, audioOnly: Boolean = false): List<File> {
+        if (!audioOnly) return listOf(downloadAdaptive(url))
+        return withContext(Dispatchers.IO) {
+            val outputDir = File(appContext.filesDir, "media/downloads").apply { mkdirs() }
+            val json = JSONObject(
+                module().callAttr("download", url, outputDir.absolutePath, true).toString()
+            )
+            if (json.has("error")) {
+                throw IllegalStateException(json.optString("error", "yt-dlp download failed."))
+            }
+            val paths = json.optJSONArray("files")
+                ?: throw IllegalStateException("yt-dlp returned no output list.")
+            buildList {
+                for (index in 0 until paths.length()) {
+                    val file = File(paths.getString(index)).canonicalFile
+                    require(file.toPath().startsWith(outputDir.canonicalFile.toPath())) {
+                        "yt-dlp returned a file outside the app download directory."
+                    }
+                    if (file.isFile && file.length() > 0L) add(file)
+                }
+            }.also {
+                if (it.isEmpty()) {
+                    throw IllegalStateException("yt-dlp did not produce a downloadable audio file.")
+                }
+            }
+        }
+    }
+
+    /** Download the best stream up to [maxHeight] and mux separate audio/video with Android FFmpeg. */
+    suspend fun downloadAdaptive(url: String, maxHeight: Int = 2160): File = withContext(Dispatchers.IO) {
+        require(maxHeight in 144..4320) { "Maximum video height must be between 144p and 4320p." }
+        val outputDir = File(appContext.filesDir, "media/downloads").apply { mkdirs() }
+        val workDir = File(appContext.cacheDir, "yt-dlp-adaptive-" + java.util.UUID.randomUUID())
+        check(workDir.mkdirs()) { "Could not create a temporary media directory." }
+
+        try {
+            val result = JSONObject(
+                module().callAttr("download_adaptive_streams", url, workDir.absolutePath, maxHeight).toString()
+            )
+            if (result.has("error")) {
+                throw IllegalStateException(result.optString("error", "Adaptive yt-dlp download failed."))
+            }
+
+            val mediaId = result.optString("id")
+                .replace(Regex("[^A-Za-z0-9_-]"), "_")
+                .take(80)
+                .ifBlank { "video" }
+            val outputPrefix = mediaId + "-" + java.util.UUID.randomUUID()
+            when (result.optString("mode")) {
+                "muxed" -> {
+                    val source = checkedWorkFile(result.optString("file"), workDir)
+                    val extension = source.extension
+                        .takeIf { it.matches(Regex("^[A-Za-z0-9]{1,8}$")) }
+                        ?.lowercase(java.util.Locale.ROOT) ?: "mp4"
+                    val target = File(outputDir, "$outputPrefix.$extension")
+                    source.copyTo(target, overwrite = false)
+                    check(target.isFile && target.length() > 0L) {
+                        "yt-dlp muxed output was empty."
+                    }
+                    target
+                }
+                "separate" -> {
+                    val video = checkedWorkFile(result.optString("video_file"), workDir)
+                    val audio = checkedWorkFile(result.optString("audio_file"), workDir)
+                    val target = File(outputDir, "$outputPrefix.mp4")
+                    FfmpegEngine().mergeVideoAudio(video, audio, target)
+                }
+                else -> throw IllegalStateException("yt-dlp returned an unknown adaptive download mode.")
+            }
+        } finally {
+            workDir.deleteRecursively()
+        }
+    }
+
+    private fun checkedWorkFile(path: String, workDir: File): File {
+        require(path.isNotBlank()) { "yt-dlp did not return a stream file." }
+        val file = File(path).canonicalFile
+        require(file.toPath().startsWith(workDir.canonicalFile.toPath())) {
+            "yt-dlp returned a stream outside the temporary media directory."
+        }
+        check(file.isFile && file.length() > 0L) { "yt-dlp stream file is missing or empty." }
+        return file
+    }
+
+
+    suspend fun searchMusic(query: String, limit: Int = 5): List<JSONObject> = withContext(Dispatchers.IO) {
+        require(query.trim().length in 2..180) { "Nama lagu mesti antara 2 hingga 180 aksara." }
+        val result = JSONObject(module().callAttr("search_music", query.trim(), limit.coerceIn(1, 5)).toString())
+        if (result.has("error")) {
+            throw IllegalStateException(result.optString("error", "Carian music gagal."))
+        }
+        val tracks = result.optJSONArray("tracks") ?: return@withContext emptyList()
+        buildList {
+            for (index in 0 until tracks.length()) {
+                val item = tracks.optJSONObject(index) ?: continue
+                if (item.optString("url").startsWith("https://") && item.optString("title").isNotBlank()) {
+                    add(item)
+                }
+            }
+        }
+    }
+
+    /** Resolve a direct audio-only HTTP(S) stream and the extractor's required request headers. */
+    suspend fun resolveAudioStream(url: String): JSONObject = withContext(Dispatchers.IO) {
+        val result = JSONObject(module().callAttr("resolve_audio_stream", url).toString())
+        if (result.has("error")) {
+            throw IllegalStateException(result.optString("error", "Direct audio stream resolution failed."))
+        }
+        val streamUrl = result.optString("url")
+        val parsed = android.net.Uri.parse(streamUrl)
+        require(parsed.scheme in setOf("https", "http") && !parsed.host.isNullOrBlank()) {
+            "yt-dlp did not return a valid HTTP audio stream."
+        }
+        result
+    }
+
+    suspend fun downloadMusic(url: String): File = withContext(Dispatchers.IO) {
+        val outputDir = File(appContext.filesDir, "media/music-cache").apply { mkdirs() }
+        val result = JSONObject(module().callAttr("download_music", url, outputDir.absolutePath).toString())
+        if (result.has("error")) {
+            throw IllegalStateException(result.optString("error", "Muat turun audio gagal."))
+        }
+        val file = File(result.optString("file")).canonicalFile
+        require(file.toPath().startsWith(outputDir.canonicalFile.toPath())) {
+            "yt-dlp returned a music file outside the app cache directory."
+        }
+        check(file.isFile && file.length() > 0L) { "yt-dlp did not produce a music file." }
+        file
+    }
+
+    private fun module() = python().getModule("ytdlp_bridge")
+
+    private fun python(): Python = synchronized(PYTHON_LOCK) {
+        if (!Python.isStarted()) {
+            Python.start(AndroidPlatform(appContext))
+        }
+        Python.getInstance()
+    }
+
+    private companion object {
+        val PYTHON_LOCK = Any()
+    }
+}

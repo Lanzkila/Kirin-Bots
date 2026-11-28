@@ -1,0 +1,1676 @@
+package com.lanzkila.kirinbots.ui
+
+import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Key
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Article
+import androidx.compose.material.icons.filled.PowerSettingsNew
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Update
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.lanzkila.kirinbots.R
+import com.lanzkila.kirinbots.runtime.BotConnectionState
+import com.lanzkila.kirinbots.runtime.RuntimeLogEntry
+import com.lanzkila.kirinbots.runtime.RuntimeLogSeverity
+import com.lanzkila.kirinbots.media.FfmpegLiveConsoleMonitor
+import com.lanzkila.kirinbots.media.FfmpegLiveConsoleSnapshot
+import com.lanzkila.kirinbots.media.FfmpegLiveTask
+import com.lanzkila.kirinbots.media.FfmpegLiveLogLine
+import com.lanzkila.kirinbots.ui.theme.AppThemeMode
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Year
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private enum class Page(val label: String, val icon: androidx.compose.ui.graphics.vector.ImageVector) {
+    HOME("Home", Icons.Default.Home),
+    COMMANDS("Commands", Icons.Default.Code),
+    CONSOLE("Console", Icons.Default.Article),
+    SETTINGS("Settings", Icons.Default.Settings)
+}
+
+private enum class SettingsDestination(
+    val title: String,
+    val description: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    ROOT("Settings", "Preferences and app configuration", Icons.Default.Settings),
+    ABOUT("About", "App version and project information", Icons.Default.Info),
+    TOKENS("Tokens", "Discord, Telegram and Twitch credentials", Icons.Default.Key),
+    THEME("Theme", "System, light or dark appearance", Icons.Default.Palette),
+    ENGINE_UPDATES("Engine Updates", "yt-dlp and FFmpeg versions", Icons.Default.Update)
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun BotManagerScreen(manager: BotManagerViewModel) {
+    val context = LocalContext.current
+    var page by remember { mutableStateOf(Page.HOME) }
+    var pageBeforeSettings by remember { mutableStateOf(Page.HOME) }
+    var settingsDestination by remember { mutableStateOf(SettingsDestination.ROOT) }
+    var settingsDirection by remember { mutableStateOf(1) }
+    var showNavigationMenu by remember { mutableStateOf(false) }
+    var showTokenDialog by remember { mutableStateOf(!manager.hasToken) }
+    var showTelegramTokenDialog by remember { mutableStateOf(false) }
+    var showTwitchCredentialsDialog by remember { mutableStateOf(false) }
+    var showGeminiApiKeyDialog by remember { mutableStateOf(false) }
+
+    val notificationPermission = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            manager.startBot()
+        } else {
+            manager.showError("Benarkan notifikasi supaya status bot boleh dipaparkan semasa berjalan.")
+        }
+    }
+
+    fun startBotWithPermission() {
+        if (!manager.hasToken) {
+            showTokenDialog = true
+            return
+        }
+        if (Build.VERSION.SDK_INT >= 33 &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            manager.startBot()
+        }
+    }
+
+    fun openSettings() {
+        pageBeforeSettings = page
+        settingsDirection = 1
+        settingsDestination = SettingsDestination.ROOT
+        showNavigationMenu = false
+        page = Page.SETTINGS
+    }
+
+    fun openSettingsDestination(destination: SettingsDestination) {
+        settingsDirection = 1
+        settingsDestination = destination
+    }
+
+    fun leaveSettings() {
+        if (settingsDestination != SettingsDestination.ROOT) {
+            settingsDirection = -1
+            settingsDestination = SettingsDestination.ROOT
+        } else {
+            page = pageBeforeSettings
+        }
+    }
+
+    BackHandler(enabled = page == Page.SETTINGS) {
+        leaveSettings()
+    }
+
+    val settingsTitle = settingsDestination.title
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    if (page == Page.SETTINGS) {
+                        IconButton(onClick = ::leaveSettings) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        }
+                    } else {
+                        Box {
+                            IconButton(onClick = { showNavigationMenu = true }) {
+                                Icon(Icons.Default.Menu, contentDescription = "Open menu")
+                            }
+                            DropdownMenu(
+                                expanded = showNavigationMenu,
+                                onDismissRequest = { showNavigationMenu = false }
+                            ) {
+                                DropdownMenuItem(
+                                    text = { Text("Settings") },
+                                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                                    onClick = ::openSettings
+                                )
+                            }
+                        }
+                    }
+                },
+                title = {
+                    if (page == Page.SETTINGS) {
+                        Text(settingsTitle, fontWeight = FontWeight.SemiBold)
+                    } else {
+                        Column {
+                            Text("KirinBots", fontWeight = FontWeight.Bold)
+                            Text(
+                                "ONE LOCAL DISCORD BOT",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                },
+                actions = {
+                    if (page != Page.SETTINGS) {
+                        IconButton(onClick = { manager.refresh() }) {
+                            Icon(Icons.Default.Refresh, contentDescription = "Refresh status")
+                        }
+                    }
+                }
+            )
+        },
+        bottomBar = {
+            if (page != Page.SETTINGS) {
+                NavigationBar {
+                    listOf(Page.HOME, Page.COMMANDS, Page.CONSOLE).forEach { item ->
+                        NavigationBarItem(
+                            selected = page == item,
+                            onClick = { page = item },
+                            icon = { Icon(item.icon, contentDescription = null) },
+                            label = { Text(item.label) }
+                        )
+                    }
+                }
+            }
+        }
+    ) { padding ->
+        if (page == Page.SETTINGS) {
+            AnimatedContent(
+                targetState = settingsDestination,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                transitionSpec = {
+                    if (settingsDirection > 0) {
+                        (slideInHorizontally { width -> width } + fadeIn()) togetherWith
+                            (slideOutHorizontally { width -> -width } + fadeOut())
+                    } else {
+                        (slideInHorizontally { width -> -width } + fadeIn()) togetherWith
+                            (slideOutHorizontally { width -> width } + fadeOut())
+                    }
+                },
+                label = "settings-page-slide"
+            ) { destination ->
+                when (destination) {
+                    SettingsDestination.ROOT -> SettingsLandingPage(
+                        onNavigate = ::openSettingsDestination,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    SettingsDestination.ABOUT -> AboutSettingsPage(Modifier.fillMaxSize())
+                    SettingsDestination.TOKENS -> TokensSettingsPage(
+                        hasToken = manager.hasToken,
+                        discordTokenInvalid = manager.snapshot.state == BotConnectionState.ERROR &&
+                            manager.snapshot.message?.contains("authentication failed", ignoreCase = true) == true,
+                        hasTelegramToken = manager.hasTelegramToken,
+                        hasTwitchCredentials = manager.hasTwitchCredentials,
+                        hasGeminiApiKey = manager.hasGeminiApiKey,
+                        isOnline = manager.isOnline,
+                        isBusy = manager.isBusy,
+                        onSaveToken = { showTokenDialog = true },
+                        onRemoveToken = manager::removeToken,
+                        onSaveTelegramToken = { showTelegramTokenDialog = true },
+                        onRemoveTelegramToken = manager::removeTelegramToken,
+                        onSaveTwitchCredentials = { showTwitchCredentialsDialog = true },
+                        onRemoveTwitchCredentials = manager::removeTwitchCredentials,
+                        onSaveGeminiApiKey = { showGeminiApiKeyDialog = true },
+                        onRemoveGeminiApiKey = manager::removeGeminiApiKey,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    SettingsDestination.THEME -> ThemeSettingsPage(
+                        selected = manager.themeMode,
+                        onSelect = manager::updateThemeMode,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                    SettingsDestination.ENGINE_UPDATES -> EngineUpdatesPage(Modifier.fillMaxSize())
+                }
+            }
+        } else if (page == Page.HOME) {
+            DashboardPage(
+                manager = manager,
+                onStart = ::startBotWithPermission,
+                onOpenSettings = ::openSettings,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 18.dp)
+            )
+        } else {
+            val scrollModifier = if (page == Page.CONSOLE) Modifier else Modifier.verticalScroll(rememberScrollState())
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 18.dp)
+                    .then(scrollModifier),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Spacer(Modifier.height(2.dp))
+                when (page) {
+                    Page.HOME -> Unit
+                    Page.COMMANDS -> CommandsPage()
+                    Page.CONSOLE -> ConsolePage(manager.events, Modifier.weight(1f))
+                    Page.SETTINGS -> Unit
+                }
+            }
+        }
+    }
+
+    if (showTokenDialog) {
+        TokenDialog(
+            onDismiss = { showTokenDialog = false },
+            onSave = { value ->
+                val saved = manager.saveToken(value)
+                if (saved) showTokenDialog = false
+            }
+        )
+    }
+
+    if (showTelegramTokenDialog) {
+        TelegramTokenDialog(
+            onDismiss = { showTelegramTokenDialog = false },
+            onSave = { value ->
+                val saved = manager.saveTelegramToken(value)
+                if (saved) showTelegramTokenDialog = false
+            }
+        )
+    }
+
+    if (showTwitchCredentialsDialog) {
+        TwitchCredentialsDialog(
+            onDismiss = { showTwitchCredentialsDialog = false },
+            onSave = { clientId, clientSecret ->
+                val saved = manager.saveTwitchCredentials(clientId, clientSecret)
+                if (saved) showTwitchCredentialsDialog = false
+            }
+        )
+    }
+    if (showGeminiApiKeyDialog) {
+        GeminiApiKeyDialog(
+            onDismiss = { showGeminiApiKeyDialog = false },
+            onSave = { value ->
+                val saved = manager.saveGeminiApiKey(value)
+                if (saved) showGeminiApiKeyDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun DashboardPage(
+    manager: BotManagerViewModel,
+    onStart: () -> Unit,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val snapshot = manager.snapshot
+    val online = manager.isOnline
+    var currentTimeMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    var consoleIndex by remember { mutableStateOf(0) }
+
+    LaunchedEffect(online, snapshot.runtimeStartedAtMillis) {
+        if (online && snapshot.runtimeStartedAtMillis != null) {
+            while (true) {
+                currentTimeMillis = System.currentTimeMillis()
+                delay(1_000)
+            }
+        } else {
+            currentTimeMillis = System.currentTimeMillis()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(3_500)
+            val count = manager.logs.size
+            if (count > 0) consoleIndex = (consoleIndex + 1) % count
+        }
+    }
+
+    LaunchedEffect(manager.logs.size) {
+        if (manager.logs.isEmpty()) {
+            consoleIndex = 0
+        } else if (consoleIndex >= manager.logs.size) {
+            consoleIndex = manager.logs.lastIndex
+        }
+    }
+
+    val runtimeSeconds = if (online && snapshot.runtimeStartedAtMillis != null) {
+        ((currentTimeMillis - snapshot.runtimeStartedAtMillis) / 1_000L).coerceAtLeast(0L)
+    } else {
+        0L
+    }
+    val runtimeLabel = formatRuntime(runtimeSeconds)
+    val statusLabel = when (snapshot.state) {
+        BotConnectionState.CONNECTED -> "BOT ONLINE"
+        BotConnectionState.STARTING -> "CONNECTING"
+        BotConnectionState.STOPPING -> "STOPPING"
+        BotConnectionState.ERROR -> "CONNECTION ERROR"
+        BotConnectionState.STOPPED -> "BOT OFFLINE"
+    }
+    val serverLabel = snapshot.serverName
+        ?: if (snapshot.serverCount > 0) "Discord server" else "No server connected"
+    val consoleMessage = manager.logs.getOrNull(consoleIndex)
+        ?: manager.errorMessage
+        ?: when (snapshot.state) {
+            BotConnectionState.CONNECTED -> "Bot connected successfully."
+            BotConnectionState.STARTING -> "Connecting to Discord…"
+            BotConnectionState.STOPPING -> "Stopping bot runtime…"
+            BotConnectionState.ERROR -> "Runtime error. Check connection settings."
+            BotConnectionState.STOPPED -> if (manager.hasToken) {
+                "Bot is offline. Tap the circle to start."
+            } else {
+                "Setup required: add your Discord bot token in Settings."
+            }
+        }
+
+    Column(
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "KirinBots",
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Spacer(Modifier.height(7.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Box(
+                    Modifier
+                        .size(9.dp)
+                        .background(
+                            if (online) Color(0xFF52D69A) else MaterialTheme.colorScheme.onSurfaceVariant,
+                            CircleShape
+                        )
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    serverLabel,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.Medium
+                )
+            }
+            if (snapshot.serverCount > 1) {
+                Text(
+                    snapshot.serverCount.toString() + " servers connected",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(Modifier.height(28.dp))
+            Box(
+                modifier = Modifier.size(232.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (online) {
+                    PulseRing()
+                }
+                Column(
+                    modifier = Modifier
+                        .size(182.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (online) MaterialTheme.colorScheme.primaryContainer
+                            else MaterialTheme.colorScheme.surfaceContainerHigh
+                        )
+                        .border(
+                            width = 2.dp,
+                            color = if (online) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant,
+                            shape = CircleShape
+                        )
+                        .clickable(
+                            enabled = !manager.isBusy,
+                            role = Role.Button,
+                            onClickLabel = if (online) "Stop bot" else "Start bot"
+                        ) {
+                            if (online) manager.stopBot() else onStart()
+                        }
+                        .padding(14.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.PowerSettingsNew,
+                        contentDescription = if (online) "Stop bot" else "Start bot",
+                        modifier = Modifier.size(54.dp),
+                        tint = if (online) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        when {
+                            manager.isBusy -> statusLabel
+                            online -> "ON"
+                            else -> "OFF"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = if (online) MaterialTheme.colorScheme.onPrimaryContainer
+                        else MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(7.dp))
+                    Text(
+                        "RUNTIME",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        runtimeLabel,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(24.dp))
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(66.dp),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                )
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(11.dp)
+                ) {
+                    Box(
+                        Modifier
+                            .size(9.dp)
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                    )
+                    AnimatedContent(
+                        targetState = consoleMessage,
+                        modifier = Modifier.weight(1f),
+                        label = "home-mini-console"
+                    ) { message ->
+                        Text(
+                            message,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+        }
+
+        Text(
+            "© Lanzkila • " + Year.now().value,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp, bottom = 8.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+@Composable
+private fun PulseRing() {
+    val transition = rememberInfiniteTransition(label = "kirinbots-runtime-pulse")
+    val pulseScale by transition.animateFloat(
+        initialValue = 0.96f,
+        targetValue = 1.12f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1_350, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse-scale"
+    )
+    val pulseAlpha by transition.animateFloat(
+        initialValue = 0.42f,
+        targetValue = 0.08f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(1_350, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "pulse-alpha"
+    )
+    Box(
+        modifier = Modifier
+            .size(190.dp)
+            .graphicsLayer {
+                scaleX = pulseScale
+                scaleY = pulseScale
+                alpha = pulseAlpha
+            }
+            .border(
+                width = 2.dp,
+                color = MaterialTheme.colorScheme.primary,
+                shape = CircleShape
+            )
+    )
+}
+
+private fun formatRuntime(totalSeconds: Long): String {
+    val hours = totalSeconds / 3_600L
+    val minutes = (totalSeconds % 3_600L) / 60L
+    val seconds = totalSeconds % 60L
+    return hours.toString().padStart(2, '0') + ":" +
+        minutes.toString().padStart(2, '0') + ":" +
+        seconds.toString().padStart(2, '0')
+}
+
+@Composable
+private fun MetricCard(title: String, value: String, modifier: Modifier = Modifier) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun CommandsPage() {
+    val sections = listOf(
+        "GENERAL" to listOf(
+            "/ping" to "Semak respons Gateway Discord.",
+            "/help" to "Lihat senarai arahan Android.",
+            "/userinfo" to "Lihat nama dan ID pengguna.",
+            "/serverinfo" to "Lihat maklumat asas server."
+        ),
+        "SERVER SETUP" to listOf(
+            "/setup" to "Simpan channel welcome, leave, moderation log, error log dan auto role."
+        ),
+        "MODERATION" to listOf(
+            "/warn" to "Beri amaran dan cipta moderation case.",
+            "/warnings" to "Lihat amaran yang direkod untuk ahli.",
+            "/clearwarnings" to "Padam semua amaran ahli.",
+            "/timeout" to "Timeout ahli selama 1 hingga 40320 minit.",
+            "/kick" to "Keluarkan ahli daripada server.",
+            "/ban" to "Ban ahli daripada server.",
+            "/unban" to "Buka sekatan menggunakan Discord User ID.",
+            "/case" to "Lihat satu rekod moderation.",
+            "/cases" to "Lihat rekod moderation seorang ahli.",
+            "/purge" to "Padam 2 hingga 100 mesej terkini dalam text channel.",
+            "/lock" to "Sekat mesej @everyone sambil menyimpan permission asal.",
+            "/unlock" to "Pulihkan permission asal channel yang dikunci KirinBots.",
+            "/slowmode" to "Tetapkan slowmode 0 hingga 21600 saat."
+        ),
+        "AUTOMATION" to listOf(
+            "/automod" to "ON/OFF untuk spam, duplicate, mention spam, Discord invite dan excessive caps.",
+            "/temprole" to "Beri role 1 hingga 525600 minit; role ditarik balik secara automatik.",
+            "/rolemenu create" to "Buat panel hingga lima button supaya ahli boleh tambah/buang role sendiri."
+        ),
+        "COMMUNITY" to listOf(
+            "/suggestconfig setchannel" to "Tetapkan channel yang menerima cadangan.",
+            "/suggestconfig removechannel" to "Kembali menghantar cadangan ke channel semasa.",
+            "/suggest" to "Hantar cadangan sehingga 1500 aksara dengan undian 👍/👎.",
+            "/suggeststatus" to "Moderator boleh tetapkan status pending, accepted atau rejected.",
+            "/ticket panel" to "Buat panel Open Ticket; setiap ahli mendapat channel peribadi.",
+            "/ticket close" to "Pemilik ticket atau moderator boleh menutup ticket."
+        ),
+        "MAL NEWS" to listOf(
+            "/malnews setchannel" to "Tetapkan channel RSS MyAnimeList; aktivasi pertama tidak spam berita lama.",
+            "/malnews removechannel" to "Matikan RSS MyAnimeList tanpa memadam cursor.",
+            "/malnews status" to "Lihat channel, artikel terakhir dan catch-up 48 jam.",
+            "/malnews test" to "Hantar artikel terbaru sebagai ujian melalui notification queue."
+        ),
+        "ANIME FEEDS" to listOf(
+            "/anilist setchannel" to "Tetapkan channel untuk airing notification AniList.",
+            "/anilist add" to "Langgan anime berdasarkan AniList ID.",
+            "/anilist remove" to "Buang satu anime daripada subscription server.",
+            "/anilist list" to "Lihat channel dan senarai subscription.",
+            "/anilist clear" to "Kosongkan subscription; feed kembali kepada semua anime Jepun bukan dewasa.",
+            "/anilist test" to "Uji penghantaran feed melalui notification queue."
+        ),
+        "ANIME" to listOf(
+            "/anime" to "Cari anime dan lihat skor, status serta jadual episod.",
+            "/animecompare" to "Bandingkan skor AniList dan MyAnimeList.",
+            "/countdown" to "Kira masa sebelum episod seterusnya.",
+            "/character" to "Cari watak dan karya popularnya.",
+            "/seiyuu" to "Cari voice actor/staff dan karya popularnya."
+        ),
+        "NOTIFICATIONS" to listOf(
+            "/quiet status" to "Lihat Quiet Hours dan jumlah notifikasi tertunda.",
+            "/quiet set" to "Tetapkan masa senyap dan timezone per server.",
+            "/quiet off" to "Matikan Quiet Hours dan sambung penghantaran queue.",
+            "/quiet flush" to "Paksa hantar notifikasi yang sedang menunggu.",
+            "/notiftest" to "Uji penghantaran; Quiet Hours boleh memasukkannya ke queue.",
+            "/sources" to "Lihat pending queue dan rekod penghantaran terkini."
+        ),
+        "SOCIAL FEEDS" to listOf(
+            "/social add" to "Langgan channel YouTube, Twitch LIVE atau GitHub release melalui link.",
+            "/social list" to "Lihat subscription feed sosial server.",
+            "/social remove" to "Buang sumber sosial.",
+            "/social test" to "Uji penghantaran item feed terkini."
+        ),
+        "TELEGRAM BRIDGE" to listOf(
+            "/telegram add" to "Sambungkan Telegram channel/group ke channel Discord.",
+            "/telegram list" to "Lihat bridge Telegram server.",
+            "/telegram remove" to "Buang bridge dan pending item berkaitan.",
+            "/telegram test" to "Uji penghantaran ke Discord.",
+            "/telegram discover" to "Lihat Telegram chat yang pernah dikesan.",
+            "/telegram status" to "Semak token, poll dan pending delivery."
+        ),
+        "VIDEO" to listOf(
+            "/video" to "Inspect link video dengan yt-dlp: tajuk, platform, uploader, durasi, live status dan views."
+        ),
+        "MUSIC" to listOf(
+            "/play /join" to "Cari audio-only dan sambung bot ke Discord voice.",
+            "/pause /resume /skip /stop" to "Kawal playback muzik.",
+            "/queue /nowplaying /history" to "Lihat queue, track semasa dan history.",
+            "/volume /loop /back /shuffle /autoplay" to "Kawalan volume dan queue.",
+            "/playlist save/load/delete/list" to "Playlist muzik tersimpan per pengguna.",
+            "/favorites toggle/list" to "Simpan dan lihat favourite muzik sendiri.",
+            "/equalizer set/reset/status" to "Tetapkan Bass, Mid dan Treble dari -12 hingga +12 dB.",
+            "/karaoke" to "Vocal reduction ON/OFF untuk lagu seterusnya.",
+            "/musicconfig" to "Tetapkan request channel, 24/7, vote skip dan filter.",
+            "/dj" to "Tetapkan DJ Mode, role dan idle disconnect.",
+            "/mystats /musicstats" to "Statistik listening per-user dan server."
+        ),
+        "LEVELING" to listOf(
+            "/rank" to "Lihat XP, level, progress dan kedudukan ahli.",
+            "/leaderboard" to "Senarai 10 ahli dengan XP tertinggi.",
+            "/reminder" to "Simpan peringatan yang dihantar semula selepas restart.",
+            "/levelrewards" to "Setup/status 20 role ganjaran level; bot perlukan Manage Roles."
+        )
+    )
+
+    Text("COMMANDS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text("Android command port", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+    Text("Arahan didaftarkan apabila bot disambungkan. Arahan moderation memerlukan permission Discord yang sepadan. AutoMod memerlukan Message Content Intent diaktifkan pada Discord Developer Portal.")
+    sections.forEach { section ->
+        Text(section.first, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        section.second.forEach { command ->
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(command.first, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Text(command.second, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+    Text(
+        "Welcome/leave dan auto-role memerlukan Server Members Intent. Leveling menggunakan cooldown chat 60 saat dan 5 XP bagi setiap minit voice penuh. Notifications menggunakan Quiet Hours dan retry queue 48 jam. Music player menggunakan yt-dlp, FFmpeg Opus dan Kord Voice; sesi/settings disimpan dalam music-data.json.",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+}
+
+@Composable
+private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val ffmpegSnapshot by FfmpegLiveConsoleMonitor.snapshot.collectAsState()
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var readingHistory by remember { mutableStateOf(false) }
+    var initialScrollComplete by remember { mutableStateOf(false) }
+    var showFfmpegConsole by remember { mutableStateOf(false) }
+
+    fun copyLogs(onlyFfmpeg: Boolean = false) {
+        val output = buildConsoleLogExport(events, ffmpegSnapshot, onlyFfmpeg)
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+        if (clipboard != null) {
+            clipboard.setPrimaryClip(ClipData.newPlainText("KirinBots logs", output))
+            Toast.makeText(
+                context,
+                if (onlyFfmpeg) "FFmpeg logs copied." else "Runtime and FFmpeg logs copied.",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            Toast.makeText(context, "Clipboard is unavailable.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val layout = listState.layoutInfo
+            val lastVisible = layout.visibleItemsInfo.lastOrNull()?.index ?: -1
+            layout.totalItemsCount > 0 && lastVisible < layout.totalItemsCount - 2
+        }.collect { readingHistory = it }
+    }
+
+    LaunchedEffect(events.lastOrNull()?.id) {
+        if (events.isNotEmpty()) {
+            if (!initialScrollComplete) {
+                listState.scrollToItem(events.lastIndex)
+                initialScrollComplete = true
+            } else if (!readingHistory) {
+                listState.animateScrollToItem(events.lastIndex)
+            }
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("RUNTIME CONSOLE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.weight(1f))
+                Text(events.size.toString() + " / 500 entries", style = MaterialTheme.typography.labelSmall)
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = { showFfmpegConsole = true },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        if (ffmpegSnapshot.tasks.any { it.status == "RUNNING" }) {
+                            "FFmpeg • LIVE"
+                        } else {
+                            "FFmpeg Console"
+                        },
+                        maxLines = 1
+                    )
+                }
+                OutlinedButton(
+                    onClick = { copyLogs() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Copy Logs", maxLines = 1)
+                }
+            }
+
+            if (events.isEmpty()) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+                ) {
+                    Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text("Console is quiet", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Real runtime, Gateway and integration events will appear here when they occur.",
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(events, key = { it.id }) { entry ->
+                        ConsoleEventCard(entry)
+                    }
+                }
+            }
+        }
+
+        if (readingHistory && events.isNotEmpty()) {
+            FloatingActionButton(
+                onClick = {
+                    scope.launch {
+                        listState.animateScrollToItem(events.lastIndex)
+                    }
+                },
+                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+            ) {
+                Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Jump to newest log")
+            }
+        }
+    }
+
+    if (showFfmpegConsole) {
+        FfmpegLiveConsoleDialog(
+            snapshot = ffmpegSnapshot,
+            onDismiss = { showFfmpegConsole = false },
+            onCopyLogs = { copyLogs(onlyFfmpeg = true) }
+        )
+    }
+}
+
+@Composable
+private fun FfmpegLiveConsoleDialog(
+    snapshot: FfmpegLiveConsoleSnapshot,
+    onDismiss: () -> Unit,
+    onCopyLogs: () -> Unit
+) {
+    val logListState = rememberLazyListState()
+    val runningTasks = snapshot.tasks.filter { it.status == "RUNNING" }
+
+    LaunchedEffect(snapshot.lines.lastOrNull()?.id) {
+        if (snapshot.lines.isNotEmpty()) {
+            logListState.animateScrollToItem(snapshot.lines.lastIndex)
+        }
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Text("FFmpeg Live Download", fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (runningTasks.isEmpty()) "Session history and diagnostics"
+                    else runningTasks.size.toString() + " active FFmpeg session(s)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier.fillMaxWidth().heightIn(max = 520.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                if (snapshot.tasks.isEmpty()) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer
+                        )
+                    ) {
+                        Column(
+                            Modifier.fillMaxWidth().padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Text("FFmpeg is idle", fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "Live output will appear here when an audio stream, conversion or video/audio merge starts.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else {
+                    snapshot.tasks.asReversed().take(4).forEach { task ->
+                        FfmpegLiveTaskCard(task)
+                    }
+                }
+
+                Text(
+                    "LIVE OUTPUT",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (snapshot.lines.isEmpty()) {
+                    Text(
+                        "Waiting for FFmpeg output…",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    LazyColumn(
+                        state = logListState,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 120.dp, max = 280.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(snapshot.lines, key = { it.id }) { line ->
+                            FfmpegLiveLogRow(line)
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onCopyLogs) {
+                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(5.dp))
+                    Text("Copy FFmpeg Logs")
+                }
+                TextButton(onClick = onDismiss) {
+                    Text("Close")
+                }
+            }
+        }
+    )
+}
+
+@Composable
+private fun FfmpegLiveTaskCard(task: FfmpegLiveTask) {
+    val running = task.status == "RUNNING"
+    val statusColor = when (task.status) {
+        "COMPLETED", "RECOVERED" -> MaterialTheme.colorScheme.primary
+        "FAILED" -> MaterialTheme.colorScheme.error
+        "CANCELLED" -> MaterialTheme.colorScheme.onSurfaceVariant
+        else -> MaterialTheme.colorScheme.tertiary
+    }
+    val elapsed = (task.updatedAtMillis - task.startedAtMillis).coerceAtLeast(0L)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(11.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    task.title,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2
+                )
+                Text(
+                    if (running) "LIVE" else task.status,
+                    color = statusColor,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Text(
+                "TIME " + formatMediaTime(task.mediaTimeMillis) +
+                    "  •  " + formatLogBytes(task.processedBytes) +
+                    (if (task.speed > 0.0) "  •  " + String.format(Locale.US, "%.2fx", task.speed) else "") +
+                    "  •  ELAPSED " + formatMediaTime(elapsed),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            task.result?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = statusColor)
+            }
+        }
+    }
+}
+
+@Composable
+private fun FfmpegLiveLogRow(line: FfmpegLiveLogLine) {
+    val color = when (line.level) {
+        "ERROR" -> MaterialTheme.colorScheme.error
+        "WARNING" -> MaterialTheme.colorScheme.tertiary
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+        .format(Date(line.timestampMillis))
+    Text(
+        "[$time] [${line.taskTitle}] [${line.level}] ${line.message}",
+        modifier = Modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodySmall,
+        color = color
+    )
+}
+
+private fun formatMediaTime(milliseconds: Long): String {
+    val seconds = (milliseconds / 1_000L).coerceAtLeast(0L)
+    val hours = seconds / 3_600L
+    val minutes = (seconds % 3_600L) / 60L
+    val remainder = seconds % 60L
+    return if (hours > 0L) {
+        hours.toString().padStart(2, '0') + ":" +
+            minutes.toString().padStart(2, '0') + ":" +
+            remainder.toString().padStart(2, '0')
+    } else {
+        minutes.toString().padStart(2, '0') + ":" +
+            remainder.toString().padStart(2, '0')
+    }
+}
+
+private fun formatLogBytes(bytes: Long): String {
+    var value = bytes.toDouble().coerceAtLeast(0.0)
+    val units = listOf("B", "KB", "MB", "GB")
+    var unit = 0
+    while (value >= 1024.0 && unit < units.lastIndex) {
+        value /= 1024.0
+        unit += 1
+    }
+    return String.format(Locale.US, "%.1f %s", value, units[unit])
+}
+
+private fun buildConsoleLogExport(
+    events: List<RuntimeLogEntry>,
+    ffmpeg: FfmpegLiveConsoleSnapshot,
+    onlyFfmpeg: Boolean
+): String = buildString {
+    appendLine("KirinBots " + if (onlyFfmpeg) "FFmpeg Live Download Logs" else "Runtime + FFmpeg Logs")
+    appendLine("Captured: " + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date()))
+    appendLine()
+
+    if (!onlyFfmpeg) {
+        appendLine("=== RUNTIME CONSOLE ===")
+        if (events.isEmpty()) appendLine("No runtime events.")
+        events.forEach { entry ->
+            val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                .format(Date(entry.timestampMillis))
+            appendLine("[$time] [${entry.severity.label}] ${entry.source}: ${entry.message}")
+            entry.diagnosticDetails?.takeIf { it.isNotBlank() }?.let {
+                appendLine(FfmpegLiveConsoleMonitor.sanitizeText(it))
+            }
+        }
+        appendLine()
+    }
+
+    appendLine("=== FFMPEG LIVE CONSOLE ===")
+    if (ffmpeg.tasks.isEmpty() && ffmpeg.lines.isEmpty()) {
+        appendLine("No FFmpeg sessions recorded.")
+    }
+    ffmpeg.tasks.forEach { task ->
+        appendLine(
+            "[${task.status}] ${task.title} | time=${formatMediaTime(task.mediaTimeMillis)}" +
+                " | size=${formatLogBytes(task.processedBytes)}" +
+                (if (task.speed > 0.0) " | speed=${String.format(Locale.US, "%.2fx", task.speed)}" else "") +
+                (task.result?.let { " | $it" } ?: "")
+        )
+    }
+    ffmpeg.lines.forEach { line ->
+        val time = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+            .format(Date(line.timestampMillis))
+        appendLine("[$time] [${line.taskTitle}] [${line.level}] ${FfmpegLiveConsoleMonitor.sanitizeText(line.message)}")
+    }
+}.trim()
+
+@Composable
+private fun ConsoleEventCard(entry: RuntimeLogEntry) {
+    var expanded by remember(entry.id) { mutableStateOf(false) }
+    val cardColor = when (entry.severity) {
+        RuntimeLogSeverity.INFO -> MaterialTheme.colorScheme.surfaceContainer
+        RuntimeLogSeverity.WARNING -> MaterialTheme.colorScheme.secondaryContainer
+        RuntimeLogSeverity.ERROR, RuntimeLogSeverity.FATAL -> MaterialTheme.colorScheme.errorContainer
+    }
+    val severityColor = when (entry.severity) {
+        RuntimeLogSeverity.INFO -> MaterialTheme.colorScheme.primary
+        RuntimeLogSeverity.WARNING -> MaterialTheme.colorScheme.onSecondaryContainer
+        RuntimeLogSeverity.ERROR, RuntimeLogSeverity.FATAL -> MaterialTheme.colorScheme.onErrorContainer
+    }
+    val timestamp = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
+        .format(Date(entry.timestampMillis))
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = cardColor)
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(13.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    entry.severity.label,
+                    color = severityColor,
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.width(9.dp))
+                Text(
+                    entry.source,
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+                Text(timestamp, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(entry.message, style = MaterialTheme.typography.bodyMedium)
+            if (!entry.diagnosticDetails.isNullOrBlank()) {
+                TextButton(
+                    onClick = { expanded = !expanded },
+                    modifier = Modifier.align(Alignment.Start)
+                ) {
+                    Text(if (expanded) "Hide diagnostics" else "Show diagnostics")
+                }
+                if (expanded) {
+                    Card(
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
+                        )
+                    ) {
+                        Text(
+                            entry.diagnosticDetails,
+                            modifier = Modifier.fillMaxWidth().padding(12.dp),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsLandingPage(
+    onNavigate: (SettingsDestination) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        Text("PREFERENCES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Manage KirinBots", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+        Text(
+            "Choose a settings section. Each section opens as its own page.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        SettingsDestination.entries
+            .filter { it != SettingsDestination.ROOT }
+            .forEach { destination ->
+                SettingsOptionCard(destination, onClick = { onNavigate(destination) })
+            }
+    }
+}
+
+@Composable
+private fun SettingsOptionCard(
+    destination: SettingsDestination,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = destination.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(24.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(destination.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(destination.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun AboutSettingsPage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val version = remember(context) {
+        runCatching {
+            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            @Suppress("DEPRECATION")
+            val legacyVersionCode = packageInfo.versionCode.toLong()
+            val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                packageInfo.longVersionCode
+            } else {
+                legacyVersionCode
+            }
+            "Version " + (packageInfo.versionName ?: "Unknown") + " · Build " + versionCode
+        }.getOrElse { "Version unavailable" }
+    }
+    SettingsPageContent(modifier) {
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            Row(
+                Modifier.fillMaxWidth().padding(20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.kirinbots_logo),
+                    contentDescription = "KirinBots logo",
+                    modifier = Modifier.size(76.dp)
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("KirinBots", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                    Text("ONE LOCAL DISCORD BOT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(version, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        SettingsInfoCard("Project", "KirinBots runs one Discord bot locally from your Android device.")
+        SettingsInfoCard("Author", "Lanzkila")
+        SettingsInfoCard("Runtime", "Android foreground service with encrypted local credentials.")
+        SettingsInfoCard("Media engines", "yt-dlp and FFmpeg are bundled with the installed KirinBots release.")
+        SettingsInfoCard("Acknowledgements", "Built with Kord, Kotlin, Jetpack Compose and the Android platform.")
+    }
+}
+
+@Composable
+private fun ThemeSettingsPage(
+    selected: AppThemeMode,
+    onSelect: (AppThemeMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SettingsPageContent(modifier) {
+        Text("APPEARANCE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Choose how KirinBots looks. Your choice is saved on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        AppThemeMode.entries.forEach { mode ->
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(mode) },
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text(mode.title, fontWeight = FontWeight.SemiBold)
+                        Text(mode.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    RadioButton(selected = selected == mode, onClick = { onSelect(mode) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
+    SettingsPageContent(modifier) {
+        Text("MEDIA ENGINES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "Engine packages currently ship with KirinBots. Their versions are updated through an app release.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        EngineInfoCard(
+            title = "yt-dlp",
+            version = "2026.10.26",
+            detail = "Python 3.13 · bundled with the Android app build"
+        )
+        EngineInfoCard(
+            title = "FFmpeg",
+            version = "8.1.9",
+            detail = "Native Android library · included in the app package"
+        )
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+            Text(
+                "Independent in-app engine updates are not available yet. Install a newer KirinBots release to receive updated engine packages.",
+                Modifier.padding(16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+private fun TokensSettingsPage(
+    hasToken: Boolean,
+    discordTokenInvalid: Boolean,
+    hasTelegramToken: Boolean,
+    hasTwitchCredentials: Boolean,
+    hasGeminiApiKey: Boolean,
+    isOnline: Boolean,
+    isBusy: Boolean,
+    onSaveToken: () -> Unit,
+    onRemoveToken: () -> Unit,
+    onSaveTelegramToken: () -> Unit,
+    onRemoveTelegramToken: () -> Unit,
+    onSaveTwitchCredentials: () -> Unit,
+    onRemoveTwitchCredentials: () -> Unit,
+    onSaveGeminiApiKey: () -> Unit,
+    onRemoveGeminiApiKey: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    SettingsPageContent(modifier) {
+        Text("INTEGRATION CREDENTIALS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            "Credentials are encrypted locally with Android Keystore. Saved values are never displayed here.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        CredentialSettingsCard(
+            title = "Discord bot token",
+            saved = hasToken,
+            description = "Required to connect the local Discord bot runtime.",
+            updateLabel = if (hasToken) "Update token" else "Add token",
+            onUpdate = onSaveToken,
+            onRemove = onRemoveToken,
+            removeEnabled = hasToken && !isOnline && !isBusy,
+            invalid = discordTokenInvalid
+        )
+        CredentialSettingsCard(
+            title = "Telegram Bot API token",
+            saved = hasTelegramToken,
+            description = "Optional credential for Telegram channel and group bridges.",
+            updateLabel = if (hasTelegramToken) "Update token" else "Add token",
+            onUpdate = onSaveTelegramToken,
+            onRemove = onRemoveTelegramToken,
+            removeEnabled = hasTelegramToken
+        )
+        CredentialSettingsCard(
+            title = "Twitch API credentials",
+            saved = hasTwitchCredentials,
+            description = "Optional Client ID and Client Secret for Twitch LIVE notifications.",
+            updateLabel = if (hasTwitchCredentials) "Update credentials" else "Add credentials",
+            onUpdate = onSaveTwitchCredentials,
+            onRemove = onRemoveTwitchCredentials,
+            removeEnabled = hasTwitchCredentials
+        )
+        CredentialSettingsCard(
+            title = "Google Gemini API key",
+            saved = hasGeminiApiKey,
+            description = "Optional key for /ai and automatic replies. Saved encrypted on this device only.",
+            updateLabel = if (hasGeminiApiKey) "Update API key" else "Add API key",
+            onUpdate = onSaveGeminiApiKey,
+            onRemove = onRemoveGeminiApiKey,
+            removeEnabled = hasGeminiApiKey
+        )
+        Text(
+            "Never share tokens or place them in screenshots, console logs or source control.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun CredentialSettingsCard(
+    title: String,
+    saved: Boolean,
+    description: String,
+    updateLabel: String,
+    onUpdate: () -> Unit,
+    onRemove: () -> Unit,
+    removeEnabled: Boolean,
+    invalid: Boolean = false
+) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                Text(
+                    when {
+                        invalid -> "INVALID"
+                        saved -> "SAVED"
+                        else -> "NOT SET"
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = when {
+                        invalid -> MaterialTheme.colorScheme.error
+                        saved -> MaterialTheme.colorScheme.primary
+                        else -> MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
+            }
+            Text(description, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+            Button(onClick = onUpdate, modifier = Modifier.fillMaxWidth()) { Text(updateLabel) }
+            OutlinedButton(onClick = onRemove, enabled = removeEnabled, modifier = Modifier.fillMaxWidth()) {
+                Text("Remove")
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsInfoCard(title: String, detail: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(title, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun EngineInfoCard(title: String, version: String, detail: String) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text("Bundled version $version", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
+            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun SettingsPageContent(
+    modifier: Modifier = Modifier,
+    content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 18.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+        content = content
+    )
+}
+
+@Composable
+private fun TokenDialog(
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    var token by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Discord bot token") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Token disimpan secara encrypted pada telefon dan tidak dihantar ke server luar.")
+                OutlinedTextField(
+                    value = token,
+                    onValueChange = { token = it },
+                    label = { Text("Bot token") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(token) }, enabled = token.isNotBlank()) {
+                Text("Save securely")
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+@Composable
+private fun TelegramTokenDialog(
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    var token by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Telegram bot token") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Cipta bot melalui @BotFather. Token disimpan berasingan menggunakan Android Keystore.")
+                OutlinedTextField(
+                    value = token,
+                    onValueChange = { token = it.trim() },
+                    label = { Text("Telegram bot token") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(token) }, enabled = token.isNotBlank()) {
+                Text("Save securely")
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}
+
+ 
+@Composable
+private fun GeminiApiKeyDialog(
+    onDismiss: () -> Unit,
+    onSave: (String) -> Unit
+) {
+    var key by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Google Gemini API key") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Create a key in Google AI Studio. It is encrypted locally with Android Keystore and is never written into source files or backups.")
+                OutlinedTextField(
+                    value = key,
+                    onValueChange = { key = it.trim() },
+                    label = { Text("Gemini API key") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(key) }, enabled = key.length >= 20) { Text("Save securely") }
+        },
+        dismissButton = { OutlinedButton(onClick = onDismiss) { Text("Cancel") } }
+    )
+}
+
+@Composable
+private fun TwitchCredentialsDialog(
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit
+) {
+    var clientId by remember { mutableStateOf("") }
+    var clientSecret by remember { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Twitch API credentials") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text("Create an application in Twitch Developer Console. The Client Secret is encrypted locally and never included in backups.")
+                OutlinedTextField(
+                    value = clientId,
+                    onValueChange = { clientId = it.trim() },
+                    label = { Text("Client ID") },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = clientSecret,
+                    onValueChange = { clientSecret = it.trim() },
+                    label = { Text("Client Secret") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onSave(clientId, clientSecret) }, enabled = clientId.isNotBlank() && clientSecret.isNotBlank()) {
+                Text("Save securely")
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss) { Text("Cancel") }
+        }
+    )
+}

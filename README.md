@@ -1,14 +1,16 @@
 # Kirin Bots
 
-The repository is split into two independent project folders:
+The repository contains two independent implementations:
 
-- **`windows/`** — the original Kirin Discord Bot project. Its tracked files are preserved unchanged; the project is simply grouped under this folder.
-- **`android/`** — the separate Android application workspace. Android work must stay here and must not modify the Windows bot source.
+- **`windows/`** — the original Kirin Bots Discord bot using Node.js and discord.js.
+- **`android/`** — the native Android implementation using Kotlin, Jetpack Compose and Kord.
 
-## Android target
+## Android implementation
 
-- Minimum supported Android version: Android 10 (API 29).
-- Intended runtime: Node.js packaged with the Android app, so users do not need to install Termux separately.
-- The Android folder is currently a scaffold; runtime integration and Android compatibility work have not yet been implemented or tested.
+The Android app runs its own local Discord bot through an Android foreground service. It stores the Discord token with Android Keystore encryption and uses Android-compatible media adapters.
 
-See each folder's README for its scope.
+The Android implementation is a separate Kotlin port. It does **not** package or execute the Windows Node.js runtime. The Windows source remains under `windows/` and is not rewritten by Android changes.
+
+The Android source has been transferred and adapted from the BotsApp implementation. APK packaging and physical-device/Discord acceptance testing have not been performed as part of this source transfer.
+
+See [Android README](android/README.md), [compatibility notes](android/COMPATIBILITY.md) and [port map](android/PORT_MAP.md).

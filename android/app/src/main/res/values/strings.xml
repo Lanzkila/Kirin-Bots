@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Kirin Bots</string>
+    <string name="bot_service_description">Keeps the user-started Discord bot connected while the app is in the background.</string>
+</resources>

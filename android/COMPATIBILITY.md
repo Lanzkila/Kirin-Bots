@@ -1,56 +1,63 @@
-# Android compatibility assessment
+# Kirin Bots Android runtime compatibility
 
-Last checked: 2026-11-12
+This file records the platform compatibility decisions for the Kotlin Android port transferred from BotsApp.
 
-## Decision
+## Runtime architecture
 
-Keep **Plan A: Node.js embedded in the APK**. Do not port the bot to Python at this stage.
+The Android app runs a local Kotlin/Kord bot. It does not embed the Windows Node.js process. One Android foreground service owns the single Discord client, starts and stops it, maintains its persistent notification, and reports runtime state to the Compose UI.
 
-The native Android app is Kotlin + Jetpack Compose. The existing JavaScript bot remains in `../windows/`; Android-specific runtime and process integration must live under this directory.
+The Discord bot token is encrypted with Android Keystore AES-GCM. Telegram, Twitch and Gemini credentials use their own encrypted stores. Secrets must not be written to logs, exported backups or source control.
 
-## Findings from the current Windows bot
+## Platform and build dependencies
 
-The Windows package declares Node.js `>=22.12.0` and currently depends on:
+- Minimum SDK: API 26.
+- Compile SDK: API 37; target SDK: API 36.
+- Java/Kotlin bytecode target: JVM 17.
+- Kotlin Compose compiler plugin: 2.4.21.
+- Android Gradle Plugin: 9.4.0.
+- Gradle distribution: 9.6.0.
+- Chaquopy: 17.2.0 with Python 3.13.
+- Kord: 0.19.0-SNAPSHOT.
+- Koe voice transport: 3.1.0.
+- libdave JNI: 0.2.0, built for `arm64-v8a` and `x86_64`.
+- Android FFmpegKit-compatible dependency: `dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.9`.
 
-| Package / feature | Android assessment | Work needed |
-| --- | --- | --- |
-| `discord.js` | JavaScript runtime dependency; no direct Windows-only API seen in the entry file | Validate WebSocket, TLS, intents and long-running connection on the embedded Node build |
-| `@google/genai` | Node package; exact runtime behavior still needs testing | Run API smoke test on Android |
-| `dotenv`, `rss-parser` | JavaScript packages | Expected to be lower risk; validate filesystem paths and networking |
-| `@napi-rs/canvas` | An Android ARM64 package exists for this native addon | Test the exact lockfile resolution and N-API ABI inside the selected Node runtime; do not assume all Android ABIs are covered |
-| `@discordjs/voice` + `opusscript` | Voice package supports Opus playback, but still needs an Android-compatible audio path | Test native UDP/network behavior, audio output and FFmpeg integration |
-| `yt-dlp` | Called as an external executable by `src/video.js` | Package a compatible Android executable/runtime and invoke it from app-private storage |
-| `ffmpeg` | Checked and launched as an external executable by `src/system.js` and music code | Bundle an Android build, manage executable permissions and validate codecs |
-| `node:child_process` | Used by `src/video.js` and `src/system.js` | Verify it works with app-private executable paths and Android linker restrictions |
+The DAVE JNI helper requires Android NDK 27.2.12479018, CMake 3.26 or newer and Ninja. Local builds which package Chaquopy Python 3.13 must provide a Python 3.13 interpreter.
 
-## Runtime blocker
+## Discord runtime
 
-The upstream `nodejs-mobile` release page currently lists Node.js 18.20.4 as its latest Android-capable packaged release. That is below the Windows bot's declared minimum of 22.12.0, so that prebuilt runtime cannot be dropped into this project unchanged.
+The foreground service owns one Kord client and requests the gateway intents needed by the implemented features:
 
-The upstream Node.js build guide describes Android as an unsupported/experimental platform with no Android CI testing. It documents an Android NDK build path, but a custom build would need to be maintained and tested by this project.
+- `Guilds` for server and command context.
+- `GuildMessages` and `MessageContent` for message events and AutoMod inspection.
+- `GuildMembers` for member join/leave events and configured auto-role assignment.
 
-A community Node 24 Android build may be investigated as an experiment, but it is not treated as a trusted production runtime until its source, build provenance, ABI coverage, security updates and native-addon compatibility are verified.
+Message Content and Server Members are privileged intents and must be enabled for the bot in the Discord Developer Portal.
 
-## Proposed validation order
+Slash-command registration runs after READY. The Android runtime checks existing global and guild command names and creates only missing guild-scoped definitions to avoid duplicate names alongside commands deployed by the Windows bot. Command options and behavior still need controlled-server compatibility tests.
 
-1. Build and smoke-test a Node.js 22.12+ (preferably a maintained Node 24 LTS line) Android runtime for `arm64-v8a`.
-2. Start a trivial JS file from Kotlin and verify `process.version`, HTTPS, TLS, WebSocket and DNS.
-3. Load the existing bot's dependency tree from an Android-only copy; do not edit `../windows/`.
-4. Test `discord.js` login and reconnect behavior with a test bot.
-5. Test `@napi-rs/canvas` image generation.
-6. Test `@discordjs/voice`, `opusscript`, Android audio output and UDP voice connections.
-7. Package and test Android builds of FFmpeg and yt-dlp; replace Windows-only executable assumptions through an Android adapter.
-8. Only after those checks, connect the runtime to an Android foreground service and enable Start/Stop controls in the UI.
+## Media and voice
 
-## Current implementation status
+The yt-dlp bridge embeds Python 3.13 and pins `yt-dlp==2026.10.26`. It does not launch the Windows executable or shell commands. Adaptive video/audio selection and FFmpeg muxing are implemented in source, but codec coverage, storage, cancellation and real-device output still require acceptance testing.
 
-- Android application module: scaffolded.
-- Minimum Android API: 29 (Android 10).
-- Kotlin / Compose interface: scaffolded.
-- Unit tests: added for platform and runtime-readiness contract.
-- Embedded Node.js runtime: not bundled.
-- Discord connection: not implemented.
-- Voice, FFmpeg and yt-dlp: not integrated.
-- APK: a scaffold/debug APK may be built by CI; it is not a working bot APK.
+The music path uses Koe/DAVE and progressive Opus packet delivery. Voice support is not considered fully accepted until audible playback, reconnect, packet timing, audio focus, Bluetooth routing and long-session stability are verified on physical devices and a controlled Discord server.
 
-Python remains a fallback only if the Node.js runtime or critical native dependencies prove impractical after the compatibility tests.
+## Platform lifecycle
+
+- The user starts and stops the bot from the app.
+- Android 13+ notification permission is required for the persistent notification experience.
+- Android battery management may still restrict a long-running service; 24/7 operation is not guaranteed.
+- Secrets must not appear in intents, logs, crash reports or source control.
+- Only the supported 64-bit native ABIs are included.
+
+## Acceptance still required
+
+1. Real Discord login, slash-command visibility/replies and reconnect behavior.
+2. Foreground-service start/stop, notification permission, screen-off and process-death behavior.
+3. Moderation, AutoMod, suggestions, tickets, welcome/leave and role workflows on a controlled server.
+4. Social feeds, Telegram delivery and notification retry behavior on physical devices.
+5. yt-dlp source coverage, adaptive stream downloads, FFmpeg codecs and file storage on each supported ABI.
+6. Audible Discord voice/music, Opus timing, reconnect, audio focus and Bluetooth-route behavior.
+7. Verify FFmpeg licensing notices and source obligations before broad APK distribution.
+
+A source-only transfer is not an acceptance test. No APK was built or published during this port.

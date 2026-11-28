@@ -1,34 +1,39 @@
 # Kirin Bots for Android
 
-Standalone Android application workspace for Kirin Bots.
+Native Android implementation of Kirin Bots, adapted from the Kotlin runtime and UI in BotsApp.
 
-## Project boundaries
+## Architecture
 
-- Keep Android app code, Gradle files, resources, runtime adapters and Android-only dependency copies inside this directory.
-- Keep the original Windows bot under `../windows/`. Android work must not rewrite or move the Windows source.
-- Plan A is to embed Node.js in the APK. Python is only a fallback if a tested Node.js Android runtime cannot support the required bot features.
+- Kotlin + Jetpack Compose interface.
+- Kord handles the Discord Gateway and REST API.
+- A single Android foreground service owns the local Discord bot client.
+- Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
+- yt-dlp is integrated through Chaquopy/Python; media processing uses Android-compatible FFmpegKit adapters.
+- The Android project is isolated inside this directory. The Windows Node.js bot remains under `../windows/` and is not bundled into this app.
 
-## Platform
+## Platform configuration
 
-- Minimum Android version: Android 10 (API 29).
-- Android 11 and newer are included.
-- Compile SDK: Android API 36.
-- Native UI: Kotlin + Jetpack Compose.
-- Goal: no separate Termux installation; the required runtime and command-line tools must be packaged by the APK.
+- Minimum Android: API 26 (Android 8.0).
+- Compile SDK: API 37.
+- Target SDK: API 36.
+- Java/Kotlin target: JVM 17.
+- Native ABIs: `arm64-v8a` and `x86_64`.
+- Native DAVE dependency: Android NDK 27.2.12479018, CMake and Ninja.
+- Embedded Python: Python 3.13 through Chaquopy.
 
-## Current status
+## Project layout
 
-The Android Studio/Gradle app scaffold and initial Compose status screen are in place. The Node.js runtime is **not bundled**, so this is not yet a working bot APK.
+- `app/src/main/java/com/lanzkila/kirinbots/ui/` — Compose screens, state and theme.
+- `app/src/main/java/com/lanzkila/kirinbots/runtime/` — Discord bot lifecycle, commands, data stores and integrations.
+- `app/src/main/java/com/lanzkila/kirinbots/media/` — yt-dlp, FFmpeg and Opus/media adapters.
+- `app/src/main/python/` — Python media bridge.
+- `app/src/test/` — Kotlin and Python tests.
+- `tools/build-dave-android.sh` — Android libdave JNI build helper.
 
-Read [COMPATIBILITY.md](COMPATIBILITY.md) for dependency findings and the ordered runtime test plan.
+## Current state
 
-## Build and test
+The Android source files, Gradle configuration, media bridges and tests have been ported into this directory. The package/application ID is `com.lanzkila.kirinbots`, and the initial Kirin Bots Android version remains `0.1.0 (version code 1)`.
 
-From this directory, with JDK 17, Android SDK API 36 and Gradle 8.14.7 installed:
+No APK has been assembled or published during this transfer. The workflow is source-verification only and runs unit tests; it does not assemble or publish APKs.
 
-```bash
-gradle testDebugUnitTest
-gradle assembleDebug
-```
-
-The GitHub Actions workflow runs both tasks when Android files change. The resulting debug APK is only a scaffold until the Node.js engine and bot integrations are implemented.
+A successful source transfer or unit-test run is not proof of live Discord functionality. Physical-device tests, bot login, foreground-service lifecycle, voice/audio playback, media codec coverage and controlled-server acceptance tests are still required before treating every feature as production-ready.
