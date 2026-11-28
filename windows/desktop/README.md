@@ -100,3 +100,10 @@ Use **Stop** before closing only if you want to stop the bot manually. Closing t
 ## Branch policy
 
 All desktop development and CI builds happen on \`feature/windows-desktop-app\`. Do not merge this work into \`main\` until the Windows installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
+
+
+## Credential and process safety in 0.1.2
+
+The desktop controller serializes Start, Stop, and Restart actions, validates the token before storing it, and stores the token in Windows Credential Manager. Token removal is disabled while the bot is running. The packaged runtime fingerprint includes the desktop shutdown bridge and pinned Node.js version, so a changed bridge is refreshed during the next launch.
+
+**Testing notice:** 0.1.2 is still a development prerelease. Use a dedicated test bot token until the installer and Discord login have been checked on a real Windows machine. Do not treat a successful CI build as proof that the app is stable.
