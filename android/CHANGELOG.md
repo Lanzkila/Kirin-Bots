@@ -4,7 +4,16 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 20:13 MYT_
+_Generated: 28 Nov 2026 • 20:23 MYT_
+
+## 28 Nov 2026 • 20:23 MYT — `f37c885`
+
+**fix(android): save signing key Base64 locally**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f37c8857d7f7fbf67e32846d9fde6128083987ea)
+
+- ✏️ Updated: `android/release notes/0.3.0.md`
+- ✏️ Updated: `android/tools/README.md`
+- ✏️ Updated: `android/tools/copy-signing-keystore-secret.ps1`
 
 ## 28 Nov 2026 • 20:13 MYT — `4e355a9`
 
@@ -734,13 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b30bf3a1a35c762e1cce0fff38f17933e274ad3)
 
 - ➕ Added: `android/Gemfile`
-
-## 28 Nov 2026 • 13:22 MYT — `a7afb7c`
-
-**docs(android): restore Console and Settings specification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7afb7c05dce19f4a559cabf627c5153712df240)
-
-- ➕ Added: `android/docs/ui-part-2.md`
 
 ---
 
