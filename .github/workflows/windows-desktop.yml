@@ -53,15 +53,13 @@ jobs:
         run: npm run prepare:runtime
 
       - name: Install Tauri CLI
-        run: cargo install tauri-cli --version 2.12.6 --locked
+        working-directory: windows/desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
       - name: Build Windows installer
         working-directory: windows/desktop
-        run: cargo tauri build
+        run: npm exec --no -- tauri build
 
-      # GitHub Actions artifact storage can be exhausted by unrelated or older
-      # workflow artifacts. Keep the installer upload best-effort so a valid
-      # Windows build is not reported as failed solely because storage is full.
       - name: Upload Windows installer (best effort)
         uses: actions/upload-artifact@v4
         continue-on-error: true

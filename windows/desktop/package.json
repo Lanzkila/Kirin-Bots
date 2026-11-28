@@ -6,8 +6,8 @@
   "scripts": {
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
     "check": "node --check scripts/prepare-runtime.mjs && node --check runtime-template/desktop-control.cjs && node --check ui/main.js",
-    "dev": "node scripts/prepare-runtime.mjs && cargo tauri dev",
-    "build": "node scripts/prepare-runtime.mjs && cargo tauri build"
+    "dev": "node scripts/prepare-runtime.mjs && tauri dev",
+    "build": "node scripts/prepare-runtime.mjs && tauri build"
   },
   "engines": {
     "node": ">=22.12.0"
