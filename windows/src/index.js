@@ -49,6 +49,23 @@ function musicJoinEmbed(voice, requester) {
     .setTimestamp();
 }
 
+function pingTestEmbed(responseMs, websocketPing) {
+  const websocketValue = Number.isFinite(websocketPing) && websocketPing >= 0
+    ? `${websocketPing} ms`
+    : 'Tidak tersedia';
+
+  return new EmbedBuilder()
+    .setColor(0x57F287)
+    .setTitle('🏓 Ping Test')
+    .setDescription('Pong! Kirin Bot aktif dan berjaya membalas permintaan.')
+    .addFields(
+      { name: 'Respons Bot', value: `${responseMs} ms`, inline: true },
+      { name: 'Discord WebSocket', value: websocketValue, inline: true }
+    )
+    .setFooter({ text: 'Kirin-Bots • Connection Diagnostics' })
+    .setTimestamp();
+}
+
 async function sendLog(guild, title, fields, logColor = color) {
   const id = getSettings(guild.id).logChannelId;
   const channel = id && guild.channels.cache.get(id);
@@ -804,7 +821,12 @@ client.on(Events.InteractionCreate, async interaction => {
       await interaction.reply({ embeds: [new EmbedBuilder().setColor(color).setTitle(`Avatar ${member?.displayName || user.username}`).setURL(image).setImage(image).setFooter({ text: `User ID: ${user.id}` })] });
       return;
     }
-    if (name === 'ping') return interaction.reply(ok(`Pong! ${client.ws.ping}ms`));
+    if (name === 'ping') {
+      const startedAt = Date.now();
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const responseMs = Date.now() - startedAt;
+      return interaction.editReply({ embeds: [pingTestEmbed(responseMs, client.ws.ping)] });
+    }
     if (name === 'help') return interaction.reply({ ...help.payload(interaction.guildId, interaction.user.id), flags: MessageFlags.Ephemeral });
     if (name === 'setup') {
       const patch = {};
