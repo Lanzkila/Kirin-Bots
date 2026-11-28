@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 21:59 MYT_
 
+## 28 Nov 2026 • 21:59 MYT — `a6dd733`
+
+**fix(ui): flatten additional settings surfaces without legacy outlines**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6dd733380577ec5d7056000544213df403de2dc)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+
 ## 28 Nov 2026 • 21:59 MYT — `96aa29b`
 
 **fix(ui): remove legacy neumorphic treatment from all settings pages**  
