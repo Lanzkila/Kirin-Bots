@@ -23,7 +23,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -172,7 +172,7 @@ fun AdditionalSettingsPage(
                     value = "Protected storage",
                     detail = "Bot credentials use the app's existing secure credential stores. These preference switches do not change token encryption."
                 )
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = {
                         context.startActivity(
                             Intent(
@@ -187,7 +187,7 @@ fun AdditionalSettingsPage(
             }
 
             "ADVANCED" -> {
-                OutlinedButton(
+                FilledTonalButton(
                     onClick = { showResetDialog = true },
                     modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium)) {
                     Text("Reset added settings")
@@ -306,7 +306,7 @@ private fun PreferenceSettingRow(
                 )
             } else {
                 Box {
-                    OutlinedButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { menuExpanded = true }) {
+                    FilledTonalButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = { menuExpanded = true }) {
                         Text(currentValue)
                     }
                     DropdownMenu(
