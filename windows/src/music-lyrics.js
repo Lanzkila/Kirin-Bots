@@ -35,11 +35,6 @@ function similarity(left, right) {
   }
   const aa = new Set(a.split(' '));
   const bb = new Set(b.split(' '));
-  const smaller = aa.size <= bb.size ? aa : bb;
-  const larger = smaller === aa ? bb : aa;
-  if ([...smaller].every(token => larger.has(token))) {
-    return 0.72 + (smaller.size / larger.size) * 0.25;
-  }
   const overlap = [...aa].filter(token => bb.has(token)).length;
   return (2 * overlap) / (aa.size + bb.size);
 }
@@ -51,8 +46,8 @@ function bestMatch(records, track) {
   if (!targetTitle || !targetArtist || /^unknown$/i.test(targetArtist)) return null;
 
   const ranked = records.map(record => {
-    const titleScore = similarity(targetTitle, record?.trackName || record?.name);
-    const artistScore = similarity(targetArtist, record?.artistName);
+    const titleScore = titleSimilarity(targetTitle, record?.trackName || record?.name);
+    const artistScore = artistSimilarity(targetArtist, record?.artistName);
     const targetDuration = Number(track?.duration || 0);
     const recordDuration = Number(record?.duration || 0);
     const durationScore = targetDuration > 0 && recordDuration > 0
@@ -67,7 +62,7 @@ function bestMatch(records, track) {
   }).sort((a, b) => b.score - a.score);
 
   const best = ranked[0];
-  if (!best || best.titleScore < 0.72 || best.artistScore < 0.55) return null;
+  if (!best || best.titleScore < 0.72 || best.artistScore < 0.72) return null;
   return best.record;
 }
 
@@ -90,6 +85,25 @@ function toRecord(raw) {
 
 function containsJapaneseScript(value) {
   return /[\u3040-\u30ff\u3400-\u9fff]/u.test(String(value || ''));
+}
+
+function normalizeTitleForMatch(value) {
+  const cleaned = String(value || '')
+    .replace(/\s*[\[(](?:official\s+)?(?:lyric(?:s)?(?:\s+video)?|audio|music\s+video|visuali[sz]er|karaoke|remaster(?:ed)?|album\s+version|radio\s+edit|acoustic(?:\s+version)?|live(?:\s+version)?|sped\s+up|slowed(?:\s+and\s+reverb)?)[^\])]*[\])\s*/gi, ' ')
+    .replace(/\s*[-–—|]\s*(?:official\s+)?(?:lyrics?|audio|music\s+video|visuali[sz]er|karaoke)\b.*$/i, '');
+  return normalize(cleaned);
+}
+
+function normalizeArtistForMatch(value) {
+  return normalize(String(value || '').replace(/\s+(?:feat(?:uring)?|ft)\.?\s+.+$/i, ''));
+}
+
+function titleSimilarity(left, right) {
+  return similarity(normalizeTitleForMatch(left), normalizeTitleForMatch(right));
+}
+
+function artistSimilarity(left, right) {
+  return similarity(normalizeArtistForMatch(left), normalizeArtistForMatch(right));
 }
 
 function formatLrcTimestamp(milliseconds) {
@@ -130,26 +144,27 @@ function chooseLiriQoCandidate(data, track) {
     candidates.push(candidate);
   };
 
-  if (Array.isArray(data?.tracks)) data.tracks.forEach(add);
+  // The API-selected primary is authoritative; remaining tracks are pre-ranked.
   add(data?.primary);
+  if (Array.isArray(data?.tracks)) data.tracks.forEach(add);
   if (!candidates.length) return null;
 
   const metadata = data?.metadata || {};
   const metadataTitle = String(metadata.title || metadata.trackName || '').trim();
   const metadataArtist = String(metadata.artist || metadata.artistName || '').trim();
-  if (metadataTitle && similarity(track.title, metadataTitle) < 0.35 &&
-      containsJapaneseScript(track.title) === containsJapaneseScript(metadataTitle)) return null;
-  if (metadataArtist && similarity(track.author, metadataArtist) < 0.35 &&
-      containsJapaneseScript(track.author) === containsJapaneseScript(metadataArtist)) return null;
+  const hasVideoIdentity = Boolean(youtubeVideoId(track.url));
 
-  const order = liriQoProviderOrder(track);
-  candidates.sort((a, b) => {
-    const ai = order.indexOf(String(a.provider || ''));
-    const bi = order.indexOf(String(b.provider || ''));
-    const ar = ai < 0 ? order.length : ai;
-    const br = bi < 0 ? order.length : bi;
-    return ar - br;
-  });
+  if (metadataTitle && titleSimilarity(track.title, metadataTitle) < 0.72) {
+    const crossScript = containsJapaneseScript(track.title) !== containsJapaneseScript(metadataTitle);
+    if (!crossScript || !hasVideoIdentity) return null;
+  }
+  if (metadataArtist && artistSimilarity(track.author, metadataArtist) < 0.72) {
+    const crossScript = containsJapaneseScript(track.author) !== containsJapaneseScript(metadataArtist);
+    if (!crossScript || !hasVideoIdentity) return null;
+  }
+
+  // LiriQo returns the selected primary and remaining tracks in ranked order.
+  // Do not override its matching decision with a fixed provider preference.
   return candidates[0];
 }
 
@@ -300,7 +315,13 @@ function lyricsPages(record) {
 }
 
 function cacheKey(track) {
-  return [normalize(track?.title), normalize(track?.author), normalize(track?.album)].join('|');
+  return [
+    normalize(track?.title),
+    normalize(track?.author),
+    normalize(track?.album),
+    Math.round(Number(track?.duration || 0)),
+    youtubeVideoId(track?.url) || ''
+  ].join('|');
 }
 
 async function requestJson(url, fetchImpl = fetch) {
@@ -368,6 +389,11 @@ async function lookupLyrics(track, { fetchImpl = fetch, useCache = true } = {}) 
     });
     raw = await requestJson(API_BASE + '/api/get?' + params.toString(), fetchImpl);
   }
+
+  if (raw && (
+    titleSimilarity(title, raw.trackName || raw.name) < 0.72 ||
+    artistSimilarity(artist, raw.artistName) < 0.72
+  )) raw = null;
 
   if (!raw) {
     if (album && duration >= 1 && duration <= 3600) await new Promise(resolve => setTimeout(resolve, 300));
