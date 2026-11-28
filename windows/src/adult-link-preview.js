@@ -24,12 +24,17 @@ function safeHttpUrl(value, base) {
   }
 }
 
-function hostAllowed(hostname, allowedHosts) {
+function allowedHostRoot(hostname, allowedHosts) {
   const host = String(hostname || '').toLowerCase();
-  return (allowedHosts || []).some(entry => {
+  for (const entry of allowedHosts || []) {
     const root = String(entry || '').toLowerCase().replace(/^www\./, '');
-    return root && (host === root || host === 'www.' + root || host.endsWith('.' + root));
-  });
+    if (root && (host === root || host === 'www.' + root || host.endsWith('.' + root))) return root;
+  }
+  return null;
+}
+
+function hostAllowed(hostname, allowedHosts) {
+  return Boolean(allowedHostRoot(hostname, allowedHosts));
 }
 
 function decodeHtml(value) {
@@ -109,6 +114,7 @@ async function fetchPageInfo(rawUrl, allowedHosts = ADULT_HOSTS) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 7000);
   let currentUrl = initialUrl;
+  const sourceRoot = allowedHostRoot(initialUrl.hostname, allowedHosts);
 
   try {
     for (let redirectCount = 0; redirectCount <= 5; redirectCount += 1) {
@@ -126,7 +132,7 @@ async function fetchPageInfo(rawUrl, allowedHosts = ADULT_HOSTS) {
         await response.body?.cancel().catch(() => {});
         if (!location || redirectCount === 5) return {};
         const nextUrl = safeHttpUrl(location, currentUrl.href);
-        if (!nextUrl || !hostAllowed(nextUrl.hostname, allowedHosts)) return {};
+        if (!nextUrl || allowedHostRoot(nextUrl.hostname, allowedHosts) !== sourceRoot) return {};
         currentUrl = nextUrl;
         continue;
       }
