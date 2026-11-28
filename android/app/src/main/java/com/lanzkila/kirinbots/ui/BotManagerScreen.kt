@@ -42,6 +42,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Movie
+import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.FFmpegKitConfig
+import com.arthenica.ffmpegkit.ReturnCode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.TimeUnit
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Info
@@ -1435,33 +1450,549 @@ private fun ThemeSettingsPage(
     }
 }
 
+private enum class EngineManagerSection(
+    val title: String,
+    val description: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+) {
+    STATUS("Engine Status", "Installed versions and device runtime", Icons.Default.Info),
+    UPDATES("Check Updates", "Compare installed versions with upstream releases", Icons.Default.Update),
+    DIAGNOSTICS("Engine Diagnostics", "Test the local Python and FFmpeg engines", Icons.Default.Build),
+    FORMATS("Supported Formats", "See formats and codecs available in this APK", Icons.Default.Movie),
+    HISTORY("Update History", "Recent engine update checks saved on this device", Icons.Default.History),
+    INFORMATION("Engine Information", "Sources, packaging and compatibility details", Icons.Default.Code)
+}
+
+private data class EngineRuntimeSnapshot(
+    val ytDlpVersion: String,
+    val ffmpegVersion: String,
+    val ffmpegKitVersion: String,
+    val pythonVersion: String,
+    val appVersion: String,
+    val supportedAbis: String
+)
+
+private data class EngineVersionCheck(
+    val current: String,
+    val latest: String?,
+    val error: String? = null
+) {
+    val updateAvailable: Boolean
+        get() = latest != null && current.startsWith("Unavailable").not() && isNewerEngineVersion(latest, current)
+}
+
+private data class EngineUpdateSnapshot(
+    val checkedAt: String,
+    val ytDlp: EngineVersionCheck,
+    val ffmpeg: EngineVersionCheck
+)
+
+private data class EngineHistoryItem(
+    val checkedAt: String,
+    val summary: String
+)
+
+private data class EngineFormatSnapshot(
+    val formats: List<String>,
+    val codecs: List<String>
+)
+
+private val engineManagerHttpClient by lazy {
+    OkHttpClient.Builder()
+        .connectTimeout(10, TimeUnit.SECONDS)
+        .readTimeout(12, TimeUnit.SECONDS)
+        .callTimeout(15, TimeUnit.SECONDS)
+        .build()
+}
+
 @Composable
 private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var expandedSection by remember { mutableStateOf(EngineManagerSection.STATUS) }
+
+    var runtime by remember { mutableStateOf<EngineRuntimeSnapshot?>(null) }
+    var statusLoading by remember { mutableStateOf(false) }
+    var updates by remember { mutableStateOf<EngineUpdateSnapshot?>(null) }
+    var updateLoading by remember { mutableStateOf(false) }
+    var diagnostics by remember { mutableStateOf<String?>(null) }
+    var diagnosticsLoading by remember { mutableStateOf(false) }
+    var formats by remember { mutableStateOf<EngineFormatSnapshot?>(null) }
+    var formatsLoading by remember { mutableStateOf(false) }
+    var formatsError by remember { mutableStateOf<String?>(null) }
+    var history by remember(context) { mutableStateOf(loadEngineUpdateHistory(context)) }
+
+    LaunchedEffect(Unit) {
+        statusLoading = true
+        runtime = readEngineRuntimeSnapshot(context)
+        statusLoading = false
+    }
+
     SettingsPageContent(modifier) {
-        Text("MEDIA ENGINES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("ENGINE MANAGER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            "Engine packages currently ship with KirinBots. Their versions are updated through an app release.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            "Manage the media engines bundled with KirinBots. Open a section only when you need it.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodySmall
         )
-        EngineInfoCard(
-            title = "yt-dlp",
-            version = "2026.10.26",
-            detail = "Python 3.13 · bundled with the Android app build"
-        )
-        EngineInfoCard(
-            title = "FFmpeg",
-            version = "8.1.9",
-            detail = "Native Android library · included in the app package"
-        )
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
-            Text(
-                "Independent in-app engine updates are not available yet. Install a newer KirinBots release to receive updated engine packages.",
-                Modifier.padding(16.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+
+        EngineManagerSection.entries.forEach { section ->
+            val isExpanded = expandedSection == section
+            Card(
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
+            ) {
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                expandedSection = if (isExpanded) {
+                                    EngineManagerSection.STATUS.takeUnless { section == EngineManagerSection.STATUS }
+                                } ?: section
+                                else section
+                            }
+                            .padding(horizontal = 14.dp, vertical = 13.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(section.icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            Text(section.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            Text(section.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        Icon(
+                            if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            contentDescription = if (isExpanded) "Collapse section" else "Expand section",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
+                    AnimatedVisibility(visible = isExpanded) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            when (section) {
+                                EngineManagerSection.STATUS -> {
+                                    if (statusLoading && runtime == null) {
+                                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                            CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                            Text("Reading installed engine versions…", style = MaterialTheme.typography.bodySmall)
+                                        }
+                                    } else {
+                                        runtime?.let { snapshot ->
+                                            EngineValueRow("yt-dlp", snapshot.ytDlpVersion, "Bundled Python package")
+                                            EngineValueRow("FFmpeg", snapshot.ffmpegVersion, "Loaded FFmpeg runtime")
+                                            EngineValueRow("FFmpegKit", snapshot.ffmpegKitVersion, "Android native wrapper")
+                                            EngineValueRow("Python", snapshot.pythonVersion, "Chaquopy runtime")
+                                            EngineValueRow("App version", snapshot.appVersion, "Current KirinBots installation")
+                                            EngineValueRow("Device ABI", snapshot.supportedAbis, "Supported native architectures")
+                                        }
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            scope.launch {
+                                                statusLoading = true
+                                                runtime = readEngineRuntimeSnapshot(context)
+                                                statusLoading = false
+                                            }
+                                        },
+                                        enabled = !statusLoading,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(if (statusLoading) "Checking…" else "Refresh engine status")
+                                    }
+                                }
+
+                                EngineManagerSection.UPDATES -> {
+                                    Text(
+                                        "This checks PyPI and Maven Central. A newer engine is reported here, but installation still arrives through a KirinBots APK release.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    updates?.let { result ->
+                                        EngineVersionCheckRow("yt-dlp", result.ytDlp)
+                                        EngineVersionCheckRow("FFmpeg", result.ffmpeg)
+                                        Text("Last checked: " + result.checkedAt, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                updateLoading = true
+                                                val result = checkEngineUpdates(context)
+                                                updates = result
+                                                saveEngineUpdateHistory(context, result)
+                                                history = loadEngineUpdateHistory(context)
+                                                updateLoading = false
+                                            }
+                                        },
+                                        enabled = !updateLoading,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (updateLoading) {
+                                            CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
+                                            Spacer(Modifier.width(9.dp))
+                                        }
+                                        Text(if (updateLoading) "Checking versions…" else "Check for engine updates")
+                                    }
+                                }
+
+                                EngineManagerSection.DIAGNOSTICS -> {
+                                    Text(
+                                        "Runs local checks only. It verifies that yt-dlp can be imported and that FFmpeg can start and access HTTP/HTTPS protocols.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    diagnostics?.let {
+                                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                                            Text(
+                                                it,
+                                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                        }
+                                    }
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                diagnosticsLoading = true
+                                                diagnostics = runEngineDiagnostics(context)
+                                                diagnosticsLoading = false
+                                            }
+                                        },
+                                        enabled = !diagnosticsLoading,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (diagnosticsLoading) {
+                                            CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
+                                            Spacer(Modifier.width(9.dp))
+                                        }
+                                        Text(if (diagnosticsLoading) "Running tests…" else "Run engine diagnostics")
+                                    }
+                                }
+
+                                EngineManagerSection.FORMATS -> {
+                                    Text(
+                                        "Reads FFmpeg's compiled-in muxer, demuxer and codec tables. The list reflects this installed build, not every format supported by desktop FFmpeg.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    formatsError?.let {
+                                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    formats?.let { result ->
+                                        Text("Containers and audio formats", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                                        Text(result.formats.ifEmpty { listOf("No common formats detected") }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                                        Text("Available codecs", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.labelLarge)
+                                        Text(result.codecs.ifEmpty { listOf("No common codecs detected") }.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    OutlinedButton(
+                                        onClick = {
+                                            scope.launch {
+                                                formatsLoading = true
+                                                formatsError = null
+                                                try {
+                                                    formats = inspectEngineFormats()
+                                                } catch (error: Exception) {
+                                                    formatsError = error.message ?: "Could not read FFmpeg format support."
+                                                }
+                                                formatsLoading = false
+                                            }
+                                        },
+                                        enabled = !formatsLoading,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (formatsLoading) {
+                                            CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
+                                            Spacer(Modifier.width(9.dp))
+                                        }
+                                        Text(if (formatsLoading) "Reading capabilities…" else "Inspect supported formats")
+                                    }
+                                }
+
+                                EngineManagerSection.HISTORY -> {
+                                    Text(
+                                        "Only the latest 8 update checks are stored locally on this device. This is a check history, not a record of APK installations.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    if (history.isEmpty()) {
+                                        Text("No update checks yet.", style = MaterialTheme.typography.bodySmall)
+                                    } else {
+                                        history.forEach { item ->
+                                            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                                Text(item.checkedAt, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                                                Text(item.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                    }
+                                }
+
+                                EngineManagerSection.INFORMATION -> {
+                                    EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Installed into the bundled Python 3.13 environment")
+                                    EngineValueRow("yt-dlp pin", "2026.10.26", "Build dependency declared in app/build.gradle.kts")
+                                    EngineValueRow("FFmpeg source", "ffmpeg-kit-maintained", "dev.ffmpegkit-maintained:ffmpeg-kit-full")
+                                    EngineValueRow("FFmpeg package", "8.1.9", "Native Android library packaged inside the APK")
+                                    Text(
+                                        "Both engines are app-bundled. They cannot be replaced independently from this screen; install a newer KirinBots release to receive updated engine packages.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
+
+@Composable
+private fun EngineValueRow(title: String, value: String, detail: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(detail, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(
+            value,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.End
+        )
+    }
+}
+
+@Composable
+private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            Text(
+                when {
+                    result.latest == null -> "UNAVAILABLE"
+                    result.updateAvailable -> "UPDATE AVAILABLE"
+                    else -> "UP TO DATE"
+                },
+                style = MaterialTheme.typography.labelSmall,
+                color = when {
+                    result.latest == null -> MaterialTheme.colorScheme.error
+                    result.updateAvailable -> MaterialTheme.colorScheme.primary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+            )
+        }
+        Text("Installed: " + result.current, style = MaterialTheme.typography.bodySmall)
+        Text(
+            result.latest?.let { "Latest: " + it } ?: (result.error ?: "Latest version could not be checked."),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (result.updateAvailable) {
+            Text("Available with a future KirinBots APK release.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSnapshot = withContext(Dispatchers.IO) {
+    val ytDlpVersion = try {
+        com.lanzkila.kirinbots.media.YtDlpEngine(context).installedVersion()
+    } catch (error: Exception) {
+        "Unavailable: " + (error.message ?: "Python package could not load")
+    }
+    val ffmpegVersion = runCatching { FFmpegKitConfig.getFFmpegVersion() }
+        .getOrElse { "Unavailable: " + (it.message ?: "FFmpeg runtime not loaded") }
+    val ffmpegKitVersion = runCatching { FFmpegKitConfig.getVersion() }
+        .getOrElse { "Unavailable: " + (it.message ?: "FFmpegKit version not loaded") }
+    val appVersion = runCatching {
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "Unknown"
+    }.getOrDefault("Unknown")
+    EngineRuntimeSnapshot(
+        ytDlpVersion = ytDlpVersion,
+        ffmpegVersion = ffmpegVersion,
+        ffmpegKitVersion = ffmpegKitVersion,
+        pythonVersion = "3.13",
+        appVersion = appVersion,
+        supportedAbis = Build.SUPPORTED_ABIS.joinToString(", ").ifBlank { "Unknown" }
+    )
+}
+
+private suspend fun runEngineDiagnostics(context: Context): String = withContext(Dispatchers.IO) {
+    val ytDlpResult = runCatching {
+        com.lanzkila.kirinbots.media.YtDlpEngine(context).installedVersion()
+    }
+    val ffmpegVersionSession = runCatching {
+        FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-version"))
+    }
+    val protocolSession = runCatching {
+        FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-protocols"))
+    }
+
+    buildString {
+        append("yt-dlp import: ")
+        append(ytDlpResult.getOrNull()?.let { "PASS · " + it } ?: ("FAIL · " + (ytDlpResult.exceptionOrNull()?.message ?: "package unavailable")))
+        append("\nFFmpeg execution: ")
+        append(
+            ffmpegVersionSession.getOrNull()?.let {
+                if (ReturnCode.isSuccess(it.returnCode)) "PASS" else "FAIL · exit " + it.returnCode
+            } ?: ("FAIL · " + (ffmpegVersionSession.exceptionOrNull()?.message ?: "could not start"))
+        )
+        val protocolOutput = protocolSession.getOrNull()?.output.orEmpty()
+        val protocolOk = protocolSession.isSuccess && ReturnCode.isSuccess(protocolSession.getOrNull()?.returnCode)
+        val hasHttp = protocolOutput.lineSequence().any { it.trim() == "http" }
+        val hasHttps = protocolOutput.lineSequence().any { it.trim() == "https" }
+        append("\nHTTP protocol: ")
+        append(if (protocolOk && hasHttp) "PASS" else "NOT AVAILABLE")
+        append("\nHTTPS protocol: ")
+        append(if (protocolOk && hasHttps) "PASS" else "NOT AVAILABLE")
+        append("\nLoaded FFmpeg: ")
+        append(runCatching { FFmpegKitConfig.getFFmpegVersion() }.getOrDefault("Unavailable"))
+        append("\nDevice ABI: ")
+        append(Build.SUPPORTED_ABIS.joinToString(", "))
+    }
+}
+
+private suspend fun inspectEngineFormats(): EngineFormatSnapshot = withContext(Dispatchers.IO) {
+    val formatsSession = FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-formats"))
+    check(ReturnCode.isSuccess(formatsSession.returnCode)) { "FFmpeg could not list supported formats." }
+    val codecsSession = FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-codecs"))
+    check(ReturnCode.isSuccess(codecsSession.returnCode)) { "FFmpeg could not list available codecs." }
+
+    val formatOutput = formatsSession.output.orEmpty()
+    val codecOutput = codecsSession.output.orEmpty()
+    val commonFormats = listOf(
+        "MP4" to listOf("mp4", "mov"),
+        "MKV" to listOf("matroska"),
+        "WebM" to listOf("webm"),
+        "MP3" to listOf("mp3"),
+        "AAC" to listOf("adts", "aac"),
+        "Ogg" to listOf("ogg"),
+        "WAV" to listOf("wav"),
+        "FLAC" to listOf("flac")
+    )
+    val foundFormats = commonFormats.filter { entry ->
+        formatOutput.lineSequence().any { line ->
+            val parts = line.trim().split(Regex("\\s+"))
+            parts.size >= 2 &&
+                (parts[0].contains("D") || parts[0].contains("E")) &&
+                entry.second.any { token -> parts[1].split(",").any { it.equals(token, ignoreCase = true) } }
+        }
+    }.map { it.first }
+
+    val commonCodecs = listOf(
+        "H.264" to "h264",
+        "HEVC" to "hevc",
+        "VP9" to "vp9",
+        "AV1" to "av1",
+        "AAC" to "aac",
+        "MP3" to "mp3",
+        "Opus" to "libopus",
+        "FLAC" to "flac"
+    )
+    val foundCodecs = commonCodecs.filter { entry ->
+        codecOutput.lineSequence().any { line ->
+            val parts = line.trim().split(Regex("\\s+"))
+            parts.size >= 2 && parts[1].equals(entry.second, ignoreCase = true)
+        }
+    }.map { it.first }
+    EngineFormatSnapshot(foundFormats, foundCodecs)
+}
+
+private suspend fun checkEngineUpdates(context: Context): EngineUpdateSnapshot = withContext(Dispatchers.IO) {
+    val runtime = readEngineRuntimeSnapshot(context)
+    val ytDlp = try {
+        val json = requestEngineJson("https://pypi.org/pypi/yt-dlp/json")
+        EngineVersionCheck(runtime.ytDlpVersion, json.getJSONObject("info").getString("version"))
+    } catch (error: Exception) {
+        EngineVersionCheck(runtime.ytDlpVersion, null, error.message ?: "PyPI request failed")
+    }
+    val ffmpeg = try {
+        val json = requestEngineJson("https://search.maven.org/solrsearch/select?q=g%3Adev.ffmpegkit-maintained%20AND%20a%3Affmpeg-kit-full&rows=1&wt=json")
+        val docs = json.getJSONObject("response").getJSONArray("docs")
+        val latest = docs.optJSONObject(0)?.optString("latestVersion")?.takeIf { it.isNotBlank() }
+            ?: error("Maven Central did not return the FFmpeg package.")
+        EngineVersionCheck(runtime.ffmpegKitVersion, latest)
+    } catch (error: Exception) {
+        EngineVersionCheck(runtime.ffmpegKitVersion, null, error.message ?: "Maven Central request failed")
+    }
+    EngineUpdateSnapshot(
+        checkedAt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date()),
+        ytDlp = ytDlp,
+        ffmpeg = ffmpeg
+    )
+}
+
+private fun requestEngineJson(url: String): JSONObject {
+    val request = Request.Builder()
+        .url(url)
+        .header("User-Agent", "KirinBots-EngineManager")
+        .get()
+        .build()
+    engineManagerHttpClient.newCall(request).execute().use { response ->
+        check(response.isSuccessful) { "Request failed with HTTP " + response.code }
+        return JSONObject(response.body?.string() ?: error("Empty response from update source."))
+    }
+}
+
+private fun isNewerEngineVersion(latest: String, current: String): Boolean {
+    val latestParts = Regex("\\d+").findAll(latest).mapNotNull { it.value.toLongOrNull() }.toList()
+    val currentParts = Regex("\\d+").findAll(current).mapNotNull { it.value.toLongOrNull() }.toList()
+    if (latestParts.isEmpty() || currentParts.isEmpty()) return latest != current
+    for (index in 0 until maxOf(latestParts.size, currentParts.size)) {
+        val latestPart = latestParts.getOrElse(index) { 0L }
+        val currentPart = currentParts.getOrElse(index) { 0L }
+        if (latestPart != currentPart) return latestPart > currentPart
+    }
+    return false
+}
+
+private fun saveEngineUpdateHistory(context: Context, result: EngineUpdateSnapshot) {
+    fun summary(name: String, check: EngineVersionCheck): String {
+        return name + ": " + check.current + " → " + (check.latest ?: "check failed")
+    }
+    val entry = EngineHistoryItem(
+        checkedAt = result.checkedAt,
+        summary = summary("yt-dlp", result.ytDlp) + " · " + summary("FFmpeg", result.ffmpeg)
+    )
+    val history = (listOf(entry) + loadEngineUpdateHistory(context)).take(8)
+    val json = JSONArray()
+    history.forEach { item ->
+        json.put(JSONObject().put("checkedAt", item.checkedAt).put("summary", item.summary))
+    }
+    context.getSharedPreferences("engine_manager", Context.MODE_PRIVATE)
+        .edit()
+        .putString("update_history", json.toString())
+        .apply()
+}
+
+private fun loadEngineUpdateHistory(context: Context): List<EngineHistoryItem> {
+    val raw = context.getSharedPreferences("engine_manager", Context.MODE_PRIVATE)
+        .getString("update_history", "[]")
+    val json = runCatching { JSONArray(raw) }.getOrElse { JSONArray() }
+    return (0 until json.length()).mapNotNull { index ->
+        val item = json.optJSONObject(index) ?: return@mapNotNull null
+        val date = item.optString("checkedAt")
+        val summary = item.optString("summary")
+        if (date.isBlank() || summary.isBlank()) null else EngineHistoryItem(date, summary)
+    }
+}
+
 
 @Composable
 private fun TokensSettingsPage(
