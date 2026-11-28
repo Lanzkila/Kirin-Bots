@@ -4,7 +4,21 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 00:08 MYT_
+_Generated: 29 Nov 2026 • 00:33 MYT_
+
+## 29 Nov 2026 • 00:33 MYT — `c09a90e`
+
+**chore(android): bump app version to 0.3.5**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c09a90e9c2d2499faf89bc1ecf8822c1838fa549)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 29 Nov 2026 • 00:33 MYT — `e0563f9`
+
+**docs(android): add 0.3.5 ping card release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e0563f926b381c180820a23b18555092a8fe96a2)
+
+- ➕ Added: `android/release notes/0.3.5.md`
 
 ## 29 Nov 2026 • 00:08 MYT — `2be54bb`
 
@@ -735,20 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c2f1120bfa794f13b0e23591de55c42807ae451)
 
 - ➕ Added: `android/release notes/BotsApp/0.7.9.md`
-
-## 28 Nov 2026 • 13:28 MYT — `9980855`
-
-**docs(android): archive BotsApp 0.7.8 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9980855f92b9087904a245f99283a42a46eb4683)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.8.md`
-
-## 28 Nov 2026 • 13:27 MYT — `7905f2d`
-
-**docs(android): archive BotsApp 0.7.7 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7905f2da9f8c94e27dab644cce8d834d2290b3fd)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.7.md`
 
 ---
 
