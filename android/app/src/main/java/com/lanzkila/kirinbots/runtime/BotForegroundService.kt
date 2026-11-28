@@ -30,11 +30,19 @@ import kotlinx.coroutines.launch
 class BotForegroundService : Service() {
     private val serviceScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, error ->
-            val message = "An unexpected background runtime task failed."
-            RuntimeEventMonitor.fatal("Foreground service", message, error)
-            BotRuntimeState.update(
-                BotRuntimeSnapshot(state = BotConnectionState.ERROR, message = message)
-            )
+            if (stopRequested) {
+                RuntimeEventMonitor.warning(
+                    "Foreground service",
+                    "A background failure was suppressed because the bot is already stopping.",
+                    error
+                )
+            } else {
+                val message = "An unexpected background runtime task failed."
+                RuntimeEventMonitor.fatal("Foreground service", message, error)
+                BotRuntimeState.update(
+                    BotRuntimeSnapshot(state = BotConnectionState.ERROR, message = message)
+                )
+            }
         }
     )
     private var runtimeJob: Job? = null
@@ -312,7 +320,11 @@ class BotForegroundService : Service() {
         stopRequested = true
         stopNotificationTicker()
         serviceScope.cancel()
-        if (!foregroundActive) notificationManager().cancel(NOTIFICATION_ID)
+        if (foregroundActive) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            foregroundActive = false
+        }
+        notificationManager().cancel(NOTIFICATION_ID)
         super.onDestroy()
     }
 
