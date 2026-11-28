@@ -13,6 +13,12 @@ from yt_dlp import YoutubeDL
 from music_search import is_topic_upload, rank_music_entries
 
 
+def get_version():
+    """Return the yt-dlp package version bundled in the Chaquopy environment."""
+    from yt_dlp.version import __version__
+    return __version__
+
+
 def _validate_url(url):
     value = str(url or "").strip()
     parsed = urlparse(value)
