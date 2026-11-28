@@ -6,6 +6,20 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:38 MYT_
 
+## 28 Nov 2026 • 14:38 MYT — `b40158d`
+
+**test(windows): cover multilingual lyric providers and Japanese priority**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b40158d6e96a243ecb02a78ca702bbb75ce7812a)
+
+- ✏️ Updated: `windows/test/music-lyrics.test.js`
+
+## 28 Nov 2026 • 14:38 MYT — `ccbd8de`
+
+**test(windows): preserve Japanese script in lyric matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccbd8de1253a0689ec9a728fa4efb9d6a46e5cfb)
+
+- ✏️ Updated: `windows/test/music-lyrics.test.js`
+
 ## 28 Nov 2026 • 14:38 MYT — `fcc4a0f`
 
 **feat(windows): show lyric provider attribution**  
