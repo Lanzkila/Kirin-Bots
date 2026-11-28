@@ -4,7 +4,21 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 07:55 MYT_
+_Generated: 29 Nov 2026 • 07:56 MYT_
+
+## 29 Nov 2026 • 07:56 MYT — `9be9571`
+
+**chore(android): bump Kirin Bots to 0.3.7**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9be9571adf6a4f92b439abeda4ba8a6aeb68d8ac)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 29 Nov 2026 • 07:56 MYT — `9009417`
+
+**docs(android): add 0.3.7 XP rank canvas release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90094173772da65308747afc080c3d34b144617e)
+
+- ➕ Added: `android/release notes/0.3.7.md`
 
 ## 29 Nov 2026 • 07:55 MYT — `c29c8ca`
 
@@ -721,20 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b200ef2a3950d89851179c86639d1f696b50be4e)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommandsTest.kt`
-
-## 28 Nov 2026 • 14:18 MYT — `ba2c101`
-
-**feat(android): add lyrics prefix aliases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba2c10179043b70da52003998e6416012631bf89)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommands.kt`
-
-## 28 Nov 2026 • 14:18 MYT — `3d946a1`
-
-**feat(android): add paginated lyrics panel and commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d946a16bdeef4fae17390c355d42d89e70f22e7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
