@@ -1,0 +1,99 @@
+# 📋 Kirin-Bots Android Auto Changelog
+
+> Automatically generated from Git history by **Kirin-Bots Android Changelog**.
+
+_Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
+
+_Generated: 28 Nov 2026 • 13:15 MYT_
+
+## 28 Nov 2026 • 13:00 MYT — `d478668`
+
+**fix(android): install API 37.0 minor platform**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d478668551046a72a60d15103ba9cad2786e227d)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 28 Nov 2026 • 12:59 MYT — `7bf1b07`
+
+**fix(android): use available Android API 36 SDK**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bf1b07c30abac0242422e1ef87ddc66ff2fa5f0)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 28 Nov 2026 • 12:57 MYT — `ab90921`
+
+**feat(android): port BotsApp Kotlin runtime into Kirin-Bots**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab90921c0580c3748167781f66af69e4c02b701e)
+
+- ✏️ Updated: `android/COMPATIBILITY.md`
+- ➕ Added: `android/PORT_MAP.md`
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/build.gradle.kts`
+- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/data/BotApiClient.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/data/BotModels.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/data/ConnectionStore.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegLiveConsoleMonitor.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicAudioFilters.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/OggOpusPacketAssembler.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AdvancedCommandPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AdvancedDataStore.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedDataStore.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeCommandPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeWatchlistDataStore.kt`
+
+## 12 Nov 2026 • 05:23 MYT — `7872c95`
+
+**Pin Compose BOM compatible with Android Gradle Plugin 8.13.2**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7872c953122e785dea6014054213f200d7a135fa)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 12 Nov 2026 • 05:13 MYT — `3c0bb46`
+
+**Use stable Android SDK 36 and compatible Gradle toolchain**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c0bb4634c929a76f5939c9f2aae38e8b6c31700)
+
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/build.gradle.kts`
+- ✏️ Updated: `android/build.gradle.kts`
+
+## 12 Nov 2026 • 05:01 MYT — `2163025`
+
+**Fix Kotlin compiler options configuration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21630259556d074a61945d8c66a26957c858de25)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 12 Nov 2026 • 05:00 MYT — `e28dca5`
+
+**Scaffold native Android app and runtime compatibility tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e28dca5525b932d8dd7c6feb11a34b0514f65f81)
+
+- ➕ Added: `android/COMPATIBILITY.md`
+- ✏️ Updated: `android/README.md`
+- ➕ Added: `android/app/build.gradle.kts`
+- ➕ Added: `android/app/proguard-rules.pro`
+- ➕ Added: `android/app/src/main/AndroidManifest.xml`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RuntimeReadiness.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RuntimeReadinessTest.kt`
+- ➕ Added: `android/build.gradle.kts`
+- ➕ Added: `android/gradle.properties`
+- ➕ Added: `android/settings.gradle.kts`
+
+## 12 Nov 2026 • 04:49 MYT — `6e73b28`
+
+**Separate Windows bot and Android app workspaces**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e73b281f6e2d02404b661d23f8a7840ed23ca8c)
+
+- ➕ Added: `android/.gitignore`
+- ➕ Added: `android/README.md`
+
+---
+
+_This file is refreshed when android/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._
