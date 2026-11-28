@@ -480,12 +480,15 @@ class MusicCommandPort(context: Context) {
             }
 
             "join" -> {
+                val response = i.deferEphemeralResponse()
                 try {
                     val player = connectForUser(event)
-                    i.respondPublic { content = "✅ Bot masuk ke voice channel <#" + player.voiceId + ">." }
                     refreshPanel(player)
+                    // The join command's visible result is the public Music Player card.
+                    // Remove the private interaction acknowledgement after the card is posted.
+                    response.delete()
                 } catch (error: Exception) {
-                    i.respondEphemeral { content = "❌ " + safe(error.message ?: "Gagal masuk voice.") }
+                    response.respond { content = "❌ " + safe(error.message ?: "Gagal masuk voice.") }
                 }
                 return true
             }
@@ -1042,7 +1045,6 @@ class MusicCommandPort(context: Context) {
                 }
                 "join" -> {
                     val player = connectForUser(kord, guildSnowflake, userId, channelId)
-                    message.channel.createMessage("✅ Bot masuk ke voice channel <#" + player.voiceId + ">.")
                     refreshPanel(player)
                 }
                 "pause", "resume", "skip", "stop", "queue", "nowplaying",
@@ -1843,7 +1845,7 @@ class MusicCommandPort(context: Context) {
         val accent = playerPanelAccent(player, settings, currentPanelKey)
         val existing = player.panelMessage
 
-        if (existing != null) {
+        if (existing != null && existing.channelId == channelId) {
             // Match the Windows refresh loop: do not issue Discord edits when
             // the visible player payload has not changed.
             if (player.renderedPanelKey == currentPanelKey) return@withLock
@@ -1860,6 +1862,11 @@ class MusicCommandPort(context: Context) {
             player.panelMessage = null
             player.renderedPanelKey = null
             RuntimeEventMonitor.warning("Music panel", "Could not update the existing player panel.")
+        } else if (existing != null) {
+            // A join command in another text channel moves the single player card there.
+            runCatching { existing.delete() }
+            player.panelMessage = null
+            player.renderedPanelKey = null
         }
 
         runCatching {
