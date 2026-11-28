@@ -850,13 +850,14 @@ private fun CommandsPage(scrollState: ScrollState) {
     val sectionOffsets = remember { mutableMapOf<String, Int>() }
 
     // Focus the newly opened category instead of retaining the previous
-    // category's scroll position, especially after opening a long command list.
+    // category's scroll position. Wait for the previous section's collapse
+    // animation to finish so the recorded offset is the final layout position.
     LaunchedEffect(expandedSection) {
         val targetSection = expandedSection ?: return@LaunchedEffect
         withFrameNanos { }
-        sectionOffsets[targetSection]?.let { targetOffset ->
-            scrollState.animateScrollTo(targetOffset)
-        }
+        delay(420L)
+        val targetOffset = sectionOffsets[targetSection] ?: return@LaunchedEffect
+        scrollState.animateScrollTo(targetOffset.coerceIn(0, scrollState.maxValue))
     }
 
     Text("COMMANDS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
