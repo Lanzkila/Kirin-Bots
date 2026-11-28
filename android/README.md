@@ -16,7 +16,7 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
 - yt-dlp is integrated through Chaquopy/Python; media processing uses Android-compatible FFmpegKit adapters.
 - The Android project is isolated inside this directory. The Windows Node.js bot remains under `../windows/` and is not bundled into this app.
-- Music lyrics panel uses LRCLIB for plain and timestamped LRC lyrics. Open it from the player controls, `/lyrics` or `~lyrics`; long lyrics are paginated and cached locally in memory.
+- Music lyrics panel uses LiriQo's multi-provider gateway (Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu and KuGou), with LRCLIB as an independent fallback. Japanese-script metadata prioritizes PetitLyrics; other sources are tried for Malay, Indonesian and English songs. The panel displays provider attribution, supports plain/timestamped LRC lyrics, pagination and in-memory caching. Coverage depends on each song's upstream catalog.
 
 ## Platform configuration
 
