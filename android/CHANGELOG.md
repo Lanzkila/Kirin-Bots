@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 18:32 MYT_
 
+## 28 Nov 2026 • 18:32 MYT — `47f7033`
+
+**feat(android): add compact media engine manager**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47f7033befaf15f8ab2c1c339fe16f5facc0a90c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
 ## 28 Nov 2026 • 18:31 MYT — `279c02c`
 
 **feat(android): expose bundled yt-dlp version**  
