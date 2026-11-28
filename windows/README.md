@@ -33,7 +33,7 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 
 ## 2. Jalankan bot
 
-Pasang Node.js 20 atau lebih baru, kemudian buka terminal dalam folder projek:
+Pasang Node.js 22.12 atau lebih baru (selaras dengan `engines` dalam `package.json`), kemudian buka terminal dalam folder projek:
 
 ```bash
 npm install
@@ -52,12 +52,14 @@ TWITCH_CLIENT_ID=
 TWITCH_CLIENT_SECRET=
 ```
 
-Daftarkan slash commands dan hidupkan bot:
+Selepas `.env` siap, daftarkan slash commands kemudian hidupkan bot:
 
 ```bash
 npm run deploy
 npm start
 ```
+
+`npm run deploy` menghantar/menyegerakkan slash commands ke Discord. Jalankan semasa persediaan pertama atau selepas menambah/mengubah slash command. Untuk restart biasa apabila command tidak berubah, cukup jalankan `npm start`.
 
 Selepas bot online, jalankan `/setup` di Discord. Pilih channel welcome, leave, log dan auto-role. Pilihan yang tidak diisi tidak akan mengubah tetapan lama.
 
