@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:40 MYT_
 
+## 28 Nov 2026 • 14:40 MYT — `407a698`
+
+**test(android): cover multi-provider and Japanese lyric sources**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/407a698c4a7f7db03395585a9a68d91cbb6484c7)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
+
 ## 28 Nov 2026 • 14:40 MYT — `481db40`
 
 **feat(android): show lyrics provider attribution in panel**  
