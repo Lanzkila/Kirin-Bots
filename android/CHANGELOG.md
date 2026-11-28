@@ -4,7 +4,42 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 00:33 MYT_
+_Generated: 29 Nov 2026 • 03:38 MYT_
+
+## 29 Nov 2026 • 03:38 MYT — `0f1a06a`
+
+**fix(android music): extract bundled DAVE native library**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f1a06a1fb6df9b50e66a4f6a16edff87ed5f70c)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 29 Nov 2026 • 03:38 MYT — `9b9f0a5`
+
+**fix(android music): pass app context to voice transport**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b9f0a5e38f89d8d40a4e74e11f2a029003b037f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 29 Nov 2026 • 03:38 MYT — `f3250b1`
+
+**fix(android music): resolve bundled DAVE library through native path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3250b1b0a1e794573e1cbe2cfc26dc129094ca0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KoeVoiceTransport.kt`
+
+## 29 Nov 2026 • 03:38 MYT — `690a076`
+
+**chore(android): bump app version to 0.3.6**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/690a076859b17c015e1051bd80cb3aa7421095f4)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 29 Nov 2026 • 03:38 MYT — `ac623dd`
+
+**docs(android): add 0.3.6 music native-loader fix notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac623dded7c1b4411a5d485a916dec5913ea2747)
+
+- ➕ Added: `android/release notes/0.3.6.md`
 
 ## 29 Nov 2026 • 00:33 MYT — `75bc837`
 
@@ -714,41 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f428a68387f4fdfca5201ed320c567be5db695e8)
 
 - ➕ Added: `android/release notes/BotsApp/0.7.15.md`
-
-## 28 Nov 2026 • 13:28 MYT — `ec5d82b`
-
-**docs(android): archive BotsApp 0.7.14 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec5d82be87597025dccb85b7b3f4ceed6038f7ac)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.14.md`
-
-## 28 Nov 2026 • 13:28 MYT — `4193c79`
-
-**docs(android): archive BotsApp 0.7.13 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4193c79f40fc6d886bb21cb0f95f6a7e677d8bfd)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.13.md`
-
-## 28 Nov 2026 • 13:28 MYT — `bf00113`
-
-**docs(android): archive BotsApp 0.7.12 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf001131f5bf68f5d70b2e2a5a83f2d3d4a99b2d)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.12.md`
-
-## 28 Nov 2026 • 13:28 MYT — `69a73c9`
-
-**docs(android): archive BotsApp 0.7.11 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69a73c9f3d6abf3071c2e2bc70eb46317c1fd111)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.11.md`
-
-## 28 Nov 2026 • 13:28 MYT — `6c23970`
-
-**docs(android): archive BotsApp 0.7.10 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c239701505b2207969c18fd22726447390ac933)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.10.md`
 
 ---
 
