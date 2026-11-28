@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:41 MYT_
+_Generated: 28 Nov 2026 • 14:43 MYT_
+
+## 28 Nov 2026 • 14:43 MYT — `83b066a`
+
+**feat(android): use YouTube video IDs for lyrics matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83b066aa32e604e847c937b68850ad2b682b3412)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ## 28 Nov 2026 • 14:41 MYT — `53766fb`
 
