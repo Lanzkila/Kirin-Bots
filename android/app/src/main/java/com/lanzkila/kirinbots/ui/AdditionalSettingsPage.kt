@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lanzkila.kirinbots.runtime.DataBackupManager
+import com.lanzkila.kirinbots.ui.theme.neumorphicSurface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -288,6 +289,7 @@ private fun PreferenceSettingRow(
     var menuExpanded by remember(spec.key) { mutableStateOf(false) }
 
     Card(
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(
@@ -340,6 +342,7 @@ private fun SettingsInfoPanel(
     detail: String
 ) {
     Card(
+        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
     ) {
         Column(

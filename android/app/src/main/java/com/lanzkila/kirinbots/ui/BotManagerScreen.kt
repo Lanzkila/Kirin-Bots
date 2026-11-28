@@ -116,6 +116,7 @@ import com.lanzkila.kirinbots.media.FfmpegLiveConsoleSnapshot
 import com.lanzkila.kirinbots.media.FfmpegLiveTask
 import com.lanzkila.kirinbots.media.FfmpegLiveLogLine
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
+import com.lanzkila.kirinbots.ui.theme.neumorphicSurface
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -617,7 +618,7 @@ private fun DashboardPage(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(66.dp),
+                    .height(66.dp).neumorphicSurface(RoundedCornerShape(18.dp)),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceContainer
@@ -712,7 +713,7 @@ private fun formatRuntime(totalSeconds: Long): String {
 
 @Composable
 private fun MetricCard(title: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -835,7 +836,7 @@ private fun CommandsPage() {
     sections.forEach { section ->
         val expanded = expandedSection == section.first
         Card(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
         ) {
             Column(Modifier.fillMaxWidth()) {
@@ -877,6 +878,7 @@ private fun CommandsPage() {
                     ) {
                         section.second.forEach { command ->
                             Card(
+                                modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
                                 colors = CardDefaults.cardColors(
                                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
                                 )
@@ -993,7 +995,7 @@ private fun ConsolePage(events: List<RuntimeLogEntry>, modifier: Modifier = Modi
 
             if (events.isEmpty()) {
                 Card(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
                 ) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1078,6 +1080,7 @@ private fun FfmpegLiveConsoleDialog(
             ) {
                 if (snapshot.tasks.isEmpty()) {
                     Card(
+                        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer
                         )
@@ -1150,7 +1153,7 @@ private fun FfmpegLiveTaskCard(task: FfmpegLiveTask) {
     }
     val elapsed = (task.updatedAtMillis - task.startedAtMillis).coerceAtLeast(0L)
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().neumorphicSurface(MaterialTheme.shapes.medium),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Column(
@@ -1289,7 +1292,7 @@ private fun ConsoleEventCard(entry: RuntimeLogEntry) {
         .format(Date(entry.timestampMillis))
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().neumorphicSurface(RoundedCornerShape(16.dp)),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = cardColor)
     ) {
@@ -1324,6 +1327,7 @@ private fun ConsoleEventCard(entry: RuntimeLogEntry) {
                 }
                 if (expanded) {
                     Card(
+                        modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
                         )
@@ -1408,7 +1412,7 @@ private fun SettingsOptionCard(
     onClick: () -> Unit
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).neumorphicSurface(RoundedCornerShape(20.dp)),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
@@ -1456,7 +1460,7 @@ private fun AboutSettingsPage(modifier: Modifier = Modifier) {
         }.getOrElse { "Version unavailable" }
     }
     SettingsPageContent(modifier) {
-        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+        Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
             Row(
                 Modifier.fillMaxWidth().padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1493,7 +1497,7 @@ private fun ThemeSettingsPage(
         Text("Choose how KirinBots looks. Your choice is saved on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         AppThemeMode.entries.forEach { mode ->
             Card(
-                modifier = Modifier.fillMaxWidth().clickable { onSelect(mode) },
+                modifier = Modifier.fillMaxWidth().clickable { onSelect(mode) }.neumorphicSurface(MaterialTheme.shapes.medium),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
                 Row(
@@ -1601,6 +1605,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
         EngineManagerSection.entries.forEach { section ->
             val isExpanded = expandedSection == section
             Card(
+                modifier = Modifier.neumorphicSurface(RoundedCornerShape(18.dp)),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
@@ -1714,7 +1719,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     diagnostics?.let {
-                                        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
+                                        Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
                                             Text(
                                                 it,
                                                 modifier = Modifier.fillMaxWidth().padding(12.dp),
@@ -2137,7 +2142,7 @@ private fun CredentialSettingsCard(
     removeEnabled: Boolean,
     invalid: Boolean = false
 ) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -2166,7 +2171,7 @@ private fun CredentialSettingsCard(
 
 @Composable
 private fun SettingsInfoCard(title: String, detail: String) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -2176,7 +2181,7 @@ private fun SettingsInfoCard(title: String, detail: String) {
 
 @Composable
 private fun EngineInfoCard(title: String, version: String, detail: String) {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+    Card(modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text("Bundled version $version", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
