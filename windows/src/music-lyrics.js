@@ -23,11 +23,13 @@ function similarity(left, right) {
   const b = normalize(right);
   if (!a || !b) return 0;
   if (a === b) return 1;
-  if (a.includes(b) || b.includes(a)) {
-    return Math.min(a.length, b.length) / Math.max(a.length, b.length) * 0.9 + 0.1;
-  }
   const aa = new Set(a.split(' '));
   const bb = new Set(b.split(' '));
+  const smaller = aa.size <= bb.size ? aa : bb;
+  const larger = smaller === aa ? bb : aa;
+  if ([...smaller].every(token => larger.has(token))) {
+    return 0.72 + (smaller.size / larger.size) * 0.25;
+  }
   const overlap = [...aa].filter(token => bb.has(token)).length;
   return (2 * overlap) / (aa.size + bb.size);
 }
