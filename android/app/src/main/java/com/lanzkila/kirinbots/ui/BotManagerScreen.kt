@@ -151,10 +151,20 @@ private enum class SettingsDestination(
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
     ROOT("Settings", "Preferences and app configuration", Icons.Default.Settings),
-    ABOUT("About", "App version and project information", Icons.Default.Info),
+    GENERAL("General Settings", "Startup, runtime and app behavior", Icons.Default.Settings),
+    LANGUAGE("Language", "App language preference", Icons.Default.Info),
+    NOTIFICATIONS("Notifications", "Bot status and Android notifications", Icons.Default.Article),
+    MEDIA_PREFERENCES("Media Preferences", "Default quality, formats and download mode", Icons.Default.Movie),
+    ENGINE_UPDATES("Engine Updates", "yt-dlp and FFmpeg versions", Icons.Default.Update),
+    STORAGE("Storage & Cache", "App cache and temporary storage", Icons.Default.History),
+    NETWORK("Network Settings", "Timeout, retry and data preferences", Icons.Default.Refresh),
+    PERFORMANCE("Performance Settings", "Background, concurrency and battery preferences", Icons.Default.Update),
     TOKENS("Tokens", "Discord, Telegram and Twitch credentials", Icons.Default.Key),
+    PRIVACY("Privacy & Security", "Sensitive data and app security", Icons.Default.Key),
+    BACKUP("Backup & Restore", "Back up persistent bot data", Icons.Default.ContentCopy),
+    ADVANCED("Advanced Settings", "Diagnostics and experimental preferences", Icons.Default.Code),
     THEME("Theme", "System, light or dark appearance", Icons.Default.Palette),
-    ENGINE_UPDATES("Engine Updates", "yt-dlp and FFmpeg versions", Icons.Default.Update)
+    ABOUT("About", "App version and project information", Icons.Default.Info)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -332,6 +342,19 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         modifier = Modifier.fillMaxSize()
                     )
                     SettingsDestination.ENGINE_UPDATES -> EngineUpdatesPage(Modifier.fillMaxSize())
+                    SettingsDestination.GENERAL,
+                    SettingsDestination.LANGUAGE,
+                    SettingsDestination.NOTIFICATIONS,
+                    SettingsDestination.MEDIA_PREFERENCES,
+                    SettingsDestination.STORAGE,
+                    SettingsDestination.NETWORK,
+                    SettingsDestination.PERFORMANCE,
+                    SettingsDestination.PRIVACY,
+                    SettingsDestination.BACKUP,
+                    SettingsDestination.ADVANCED -> AdditionalSettingsPage(
+                        pageKey = destination.name,
+                        modifier = Modifier.fillMaxSize()
+                    )
                 }
             }
         } else if (page == Page.HOME) {
@@ -1319,24 +1342,59 @@ private fun SettingsLandingPage(
     onNavigate: (SettingsDestination) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val groups = listOf(
+        "General" to listOf(
+            SettingsDestination.GENERAL,
+            SettingsDestination.LANGUAGE,
+            SettingsDestination.THEME
+        ),
+        "Bot & Notifications" to listOf(SettingsDestination.NOTIFICATIONS),
+        "Media & Engines" to listOf(
+            SettingsDestination.MEDIA_PREFERENCES,
+            SettingsDestination.ENGINE_UPDATES
+        ),
+        "Device & Network" to listOf(
+            SettingsDestination.STORAGE,
+            SettingsDestination.NETWORK,
+            SettingsDestination.PERFORMANCE
+        ),
+        "Security & Credentials" to listOf(
+            SettingsDestination.TOKENS,
+            SettingsDestination.PRIVACY
+        ),
+        "Data Management" to listOf(SettingsDestination.BACKUP),
+        "Advanced & About" to listOf(
+            SettingsDestination.ADVANCED,
+            SettingsDestination.ABOUT
+        )
+    )
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 18.dp, vertical = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("PREFERENCES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Manage KirinBots", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
         Text(
-            "Choose a settings section. Each section opens as its own page.",
+            "Settings are grouped by task. Open a section to see its options.",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        SettingsDestination.entries
-            .filter { it != SettingsDestination.ROOT }
-            .forEach { destination ->
-                SettingsOptionCard(destination, onClick = { onNavigate(destination) })
+        groups.forEach { (groupTitle, destinations) ->
+            Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text(
+                    groupTitle.uppercase(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontWeight = FontWeight.SemiBold
+                )
+                destinations.forEach { destination ->
+                    SettingsOptionCard(destination, onClick = { onNavigate(destination) })
+                }
             }
+        }
     }
 }
 
