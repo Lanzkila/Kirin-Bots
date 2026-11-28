@@ -1,5 +1,5 @@
 // Keep this file as the source of truth for Kirin Bots Android versioning.
 object KirinBotsVersion {
-    const val VERSION_NAME = "0.3.4"
-    const val VERSION_CODE = 7
+    const val VERSION_NAME = "0.3.5"
+    const val VERSION_CODE = 8
 }
