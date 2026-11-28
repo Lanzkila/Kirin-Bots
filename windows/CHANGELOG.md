@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:17 MYT_
+_Generated: 28 Nov 2026 • 14:20 MYT_
+
+## 28 Nov 2026 • 14:20 MYT — `827a3af`
+
+**fix(windows): improve lyrics title variation matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/827a3afa36842aa97691260fac1364ecf1ed3183)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:17 MYT — `bbb0a22`
 
