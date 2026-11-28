@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 14:38 MYT_
 
+## 28 Nov 2026 • 14:38 MYT — `fcc4a0f`
+
+**feat(windows): show lyric provider attribution**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fcc4a0ff9f4c491d1c7b0019c7daaadc63ce7c4c)
+
+- ✏️ Updated: `windows/src/music.js`
+
 ## 28 Nov 2026 • 14:38 MYT — `a46805c`
 
 **feat(windows): add multilingual LiriQo lyrics provider**  
