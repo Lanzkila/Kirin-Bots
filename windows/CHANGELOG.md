@@ -4,7 +4,14 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 00:07 MYT_
+_Generated: 29 Nov 2026 • 00:24 MYT_
+
+## 29 Nov 2026 • 00:24 MYT — `5f4dc17`
+
+**docs(windows): add 2.1.2 ping card release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f4dc1766740428b72f99c8e41eb0543f93bed64)
+
+- ➕ Added: `windows/release notes/2.1.2.md`
 
 ## 29 Nov 2026 • 00:07 MYT — `0c1287a`
 
