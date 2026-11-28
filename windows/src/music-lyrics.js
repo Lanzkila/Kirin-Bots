@@ -137,8 +137,10 @@ function chooseLiriQoCandidate(data, track) {
   const metadata = data?.metadata || {};
   const metadataTitle = String(metadata.title || metadata.trackName || '').trim();
   const metadataArtist = String(metadata.artist || metadata.artistName || '').trim();
-  if (metadataTitle && similarity(track.title, metadataTitle) < 0.35) return null;
-  if (metadataArtist && similarity(track.author, metadataArtist) < 0.35) return null;
+  if (metadataTitle && similarity(track.title, metadataTitle) < 0.35 &&
+      containsJapaneseScript(track.title) === containsJapaneseScript(metadataTitle)) return null;
+  if (metadataArtist && similarity(track.author, metadataArtist) < 0.35 &&
+      containsJapaneseScript(track.author) === containsJapaneseScript(metadataArtist)) return null;
 
   const order = liriQoProviderOrder(track);
   candidates.sort((a, b) => {
