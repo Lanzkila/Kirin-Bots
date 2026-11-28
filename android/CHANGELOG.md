@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 21:53 MYT_
+_Generated: 28 Nov 2026 • 21:56 MYT_
+
+## 28 Nov 2026 • 21:56 MYT — `dfe8e93`
+
+**fix(ui): improve Commands and FFmpeg dialog dark contrast**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dfe8e93e3880b599ca7931c34fa4c39f470801e1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 21:53 MYT — `80c48bc`
 
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d9bad98612dd5eb558b480dcff590975f2c9e74)
 
 - ➕ Added: `android/legacy-server/compose.yaml`
-
-## 28 Nov 2026 • 13:25 MYT — `2bce3c2`
-
-**build(android): preserve legacy controller Dockerfile**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bce3c29baf1093c6be18895726f34dff996bb2b)
-
-- ➕ Added: `android/legacy-server/Dockerfile`
 
 ---
 
