@@ -35,6 +35,20 @@ const color = 0x5865F2;
 const ok = text => ({ content: `✅ ${text}`, ephemeral: true });
 const fail = text => ({ content: `❌ ${text}`, ephemeral: true });
 
+function musicJoinEmbed(voice, requester) {
+  const requesterName = requester?.tag || requester?.username || 'Pengguna';
+  return new EmbedBuilder()
+    .setColor(0x57F287)
+    .setTitle('🎧 Bot Masuk Music Channel')
+    .setDescription(`Bot berjaya masuk ke **${voice.name}**.`)
+    .addFields(
+      { name: 'Voice Channel', value: `<#${voice.id}>`, inline: true },
+      { name: 'Status', value: '✅ Connected', inline: true }
+    )
+    .setFooter({ text: `Diminta oleh ${requesterName}` })
+    .setTimestamp();
+}
+
 async function sendLog(guild, title, fields, logColor = color) {
   const id = getSettings(guild.id).logChannelId;
   const channel = id && guild.channels.cache.get(id);
@@ -216,9 +230,11 @@ client.on(Events.MessageCreate, async message => {
     }
 
     if (name === 'join') {
-      music.join(message);
-      const panel = await message.reply(music.view(message.guildId));
-      music.attach(message.guildId, panel);
+      const voice = music.join(message);
+      await message.reply({
+        embeds: [musicJoinEmbed(voice, message.author)],
+        allowedMentions: { parse: [] }
+      });
       return;
     }
 
@@ -506,9 +522,12 @@ client.on(Events.InteractionCreate, async interaction => {
     const slashAliases = { j:'join', p:'play', u:'pause', r:'resume', k:'skip', s:'stop', q:'queue', l:'loop', n:'nowplaying' };
     const name = slashAliases[interaction.commandName] || interaction.commandName;
     if (name === 'join') {
-      music.join(interaction);
-      const panel = await interaction.reply({ ...music.view(interaction.guildId), fetchReply: true });
-      music.attach(interaction.guildId, panel);
+      const voice = music.join(interaction);
+      await interaction.reply({
+        embeds: [musicJoinEmbed(voice, interaction.user)],
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
       return;
     }
     if (name === 'play') {
