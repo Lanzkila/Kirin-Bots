@@ -60,7 +60,7 @@ bundle exec fastlane android build_apks
 
 Generated files are staged in dist/apk/ with SHA256SUMS.txt.
 
-GitHub Actions keeps source verification separate from packaging. The Build Kirin Bots Android APKs workflow is manual-only and uploads APK artifacts. The Release Kirin Bots Android APK workflow is also manual-only and publishes matching APKs plus the versioned release notes to GitHub Releases. Normal pushes and version bumps do not trigger APK builds or releases.
+GitHub Actions keeps source verification separate from packaging. The Build Kirin Bots Android APKs workflow is manual-only and uploads Universal, arm64-v8a and x86_64 debug APK artifacts. The Release Kirin Bots Android APK workflow is also manual-only and builds then publishes the matching APKs, checksums and versioned release notes to GitHub Releases. Normal pushes and version bumps do not trigger APK builds or releases. Version `0.2.0` is not considered released until that release workflow completes successfully.
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
 
