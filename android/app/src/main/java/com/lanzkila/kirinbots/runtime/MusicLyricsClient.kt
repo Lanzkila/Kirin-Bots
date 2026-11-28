@@ -88,6 +88,28 @@ internal object MusicLyricsFormatter {
                 "lrclib", "qq_portato", "kuwo", "migu", "kugou_legato", "petitlyrics")
         }
 
+    fun youtubeVideoId(value: String?): String? {
+        val uri = android.net.Uri.parse(value.orEmpty())
+        val host = uri.host?.lowercase(Locale.ROOT).orEmpty()
+        var id: String? = null
+        if (host == "youtu.be") {
+            id = uri.pathSegments.firstOrNull()
+        } else if (host in setOf(
+                "youtube.com", "www.youtube.com", "music.youtube.com", "m.youtube.com",
+                "youtube-nocookie.com", "www.youtube-nocookie.com"
+            )
+        ) {
+            id = uri.getQueryParameter("v")
+            if (id.isNullOrBlank()) {
+                val parts = uri.pathSegments
+                if (parts.firstOrNull() in setOf("embed", "shorts", "live", "v")) {
+                    id = parts.getOrNull(1)
+                }
+            }
+        }
+        return id?.takeIf { it.matches(Regex("^[A-Za-z0-9_-]{11}$")) }
+    }
+
     fun formatLrcTimestamp(milliseconds: Double): String {
         val centiseconds = (milliseconds.coerceAtLeast(0.0) / 10.0).toLong()
         val minutes = centiseconds / 6_000L
@@ -333,6 +355,9 @@ internal class MusicLyricsClient {
             "artist=" + encode(track.author.trim()),
             "full=1"
         )
+        MusicLyricsFormatter.youtubeVideoId(track.url)?.let {
+            params += "v=" + encode(it)
+        }
         val duration = track.durationSeconds.toInt()
         if (duration in 1..3600) params += "duration=$duration"
         track.album?.trim()?.takeIf { it.isNotEmpty() }?.let {
