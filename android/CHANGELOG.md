@@ -6,6 +6,20 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 21:47 MYT_
 
+## 28 Nov 2026 • 21:47 MYT — `8eacb2a`
+
+**fix(ui): remove old outlines and improve engine version contrast**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eacb2a90187f52db88c3e51221e98c0d8cc2ba3)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 28 Nov 2026 • 21:47 MYT — `ed89ec6`
+
+**fix(ui): replace leftover outlined settings controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed89ec64f0946a6b2519b4d270ed888b8c68589a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+
 ## 28 Nov 2026 • 21:47 MYT — `3f11aed`
 
 **fix(ui): remove legacy neumorphic outlines and lift dark surfaces**  
@@ -735,20 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b62daddc1e268dab0d3a3d49a639eba82739a582)
 
 - ➕ Added: `android/legacy-server/.dockerignore`
-
-## 28 Nov 2026 • 13:23 MYT — `3163048`
-
-**docs(android): add Kirin Bots 0.1.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3163048771c4399d2930e540c42ae3a0b3d2fe84)
-
-- ➕ Added: `android/release notes/0.1.0.md`
-
-## 28 Nov 2026 • 13:23 MYT — `9f1470b`
-
-**docs(android): restore Fastlane build instructions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f1470b7329afaa97e74121261197b3cb6f6c519)
-
-- ➕ Added: `android/fastlane/README.md`
 
 ---
 
