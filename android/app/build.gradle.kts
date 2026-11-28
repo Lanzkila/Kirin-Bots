@@ -72,6 +72,10 @@ android {
     // Koe brings Netty JARs that repeat this build-only index resource.
     // It is not needed by the Android runtime and must be excluded when merging.
     packaging {
+        jniLibs {
+            // Koe's Lava NativeLibraryLoader opens the installed .so by absolute path.
+            useLegacyPackaging = true
+        }
         resources {
             excludes += listOf(
                 "META-INF/INDEX.LIST",
