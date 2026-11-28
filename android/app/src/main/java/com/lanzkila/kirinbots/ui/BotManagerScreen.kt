@@ -66,7 +66,7 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Article
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Menu
+// import androidx.compose.material.icons.filled.Menu // Hamburger navigation disabled; Settings is directly accessible.
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
@@ -175,7 +175,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     var pageBeforeSettings by remember { mutableStateOf(Page.HOME) }
     var settingsDestination by remember { mutableStateOf(SettingsDestination.ROOT) }
     var settingsDirection by remember { mutableStateOf(1) }
-    var showNavigationMenu by remember { mutableStateOf(false) }
+    // var showNavigationMenu by remember { mutableStateOf(false) } // Hamburger navigation disabled.
     var showTokenDialog by remember { mutableStateOf(!manager.hasToken) }
     var showTelegramTokenDialog by remember { mutableStateOf(false) }
     var showTwitchCredentialsDialog by remember { mutableStateOf(false) }
@@ -209,7 +209,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         pageBeforeSettings = page
         settingsDirection = 1
         settingsDestination = SettingsDestination.ROOT
-        showNavigationMenu = false
+        // showNavigationMenu = false // No hamburger dropdown remains.
         page = Page.SETTINGS
     }
 
@@ -241,21 +241,25 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
                     } else {
-                        Box {
-                            IconButton(onClick = { showNavigationMenu = true }) {
-                                Icon(Icons.Default.Menu, contentDescription = "Open menu")
-                            }
-                            DropdownMenu(
-                                expanded = showNavigationMenu,
-                                onDismissRequest = { showNavigationMenu = false }
-                            ) {
-                                DropdownMenuItem(
-                                    text = { Text("Settings") },
-                                    leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                                    onClick = ::openSettings
-                                )
-                            }
+                        IconButton(onClick = ::openSettings) {
+                            Icon(Icons.Default.Settings, contentDescription = "Open settings")
                         }
+                        // Previous hamburger menu and Settings dropdown were disabled:
+                        // Box {
+                        //     IconButton(onClick = { showNavigationMenu = true }) {
+                        //         Icon(Icons.Default.Menu, contentDescription = "Open menu")
+                        //     }
+                        //     DropdownMenu(
+                        //         expanded = showNavigationMenu,
+                        //         onDismissRequest = { showNavigationMenu = false }
+                        //     ) {
+                        //         DropdownMenuItem(
+                        //             text = { Text("Settings") },
+                        //             leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
+                        //             onClick = ::openSettings
+                        //         )
+                        //     }
+                        // }
                     }
                 },
                 title = {
