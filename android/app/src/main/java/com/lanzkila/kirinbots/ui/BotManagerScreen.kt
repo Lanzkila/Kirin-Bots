@@ -105,6 +105,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -449,6 +450,7 @@ private fun DashboardPage(
 ) {
     val snapshot = manager.snapshot
     val online = manager.isOnline
+    val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     var currentTimeMillis by remember { mutableStateOf(System.currentTimeMillis()) }
     var consoleIndex by remember { mutableStateOf(0) }
 
@@ -569,12 +571,17 @@ private fun DashboardPage(
                         .clip(CircleShape)
                         .background(
                             if (online) MaterialTheme.colorScheme.primaryContainer
+                            else if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
                             else MaterialTheme.colorScheme.surfaceContainerHigh
                         )
+                        .neumorphicSurface(CircleShape)
                         .border(
-                            width = 2.dp,
-                            color = if (online) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.outlineVariant,
+                            width = if (isDarkTheme) 2.5.dp else 2.dp,
+                            color = when {
+                                isDarkTheme -> MaterialTheme.colorScheme.secondary
+                                online -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.outlineVariant
+                            },
                             shape = CircleShape
                         )
                         .clickable(
@@ -592,8 +599,11 @@ private fun DashboardPage(
                         imageVector = Icons.Default.PowerSettingsNew,
                         contentDescription = if (online) "Stop bot" else "Start bot",
                         modifier = Modifier.size(54.dp),
-                        tint = if (online) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.onSurfaceVariant
+                        tint = when {
+                            isDarkTheme -> MaterialTheme.colorScheme.secondary
+                            online -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.onSurfaceVariant
+                        }
                     )
                     Text(
                         when {
@@ -628,7 +638,8 @@ private fun DashboardPage(
                     .height(66.dp).neumorphicSurface(RoundedCornerShape(18.dp)),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainer
+                    containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
+                    else MaterialTheme.colorScheme.surfaceContainer
                 )
             ) {
                 Row(
@@ -641,7 +652,7 @@ private fun DashboardPage(
                     Box(
                         Modifier
                             .size(9.dp)
-                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                            .background(MaterialTheme.colorScheme.tertiary, CircleShape)
                     )
                     AnimatedContent(
                         targetState = consoleMessage,
