@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:42 MYT_
+_Generated: 28 Nov 2026 • 14:43 MYT_
+
+## 28 Nov 2026 • 14:42 MYT — `e316114`
+
+**feat(windows): use YouTube video IDs for lyrics matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e31611405bf84395fbe957eaa4ca3e3f27dda9d9)
+
+- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ## 28 Nov 2026 • 14:42 MYT — `72b7382`
 
