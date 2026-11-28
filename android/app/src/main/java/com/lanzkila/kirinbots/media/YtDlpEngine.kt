@@ -152,6 +152,11 @@ class YtDlpEngine(context: Context) {
         file
     }
 
+    /** Return the version of the yt-dlp package actually bundled in the running Python runtime. */
+    suspend fun installedVersion(): String = withContext(Dispatchers.IO) {
+        python().getModule("yt_dlp.version").getAttr("__version__").toString()
+    }
+
     private fun module() = python().getModule("ytdlp_bridge")
 
     private fun python(): Python = synchronized(PYTHON_LOCK) {
