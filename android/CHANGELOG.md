@@ -2,9 +2,30 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
+_Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:56 MYT_
+_Generated: 29 Nov 2026 • 00:08 MYT_
+
+## 29 Nov 2026 • 00:08 MYT — `2be54bb`
+
+**fix(android music): use separate join notice embed card**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2be54bb1e3423ffb724b6bb823175516555ec554)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 29 Nov 2026 • 00:07 MYT — `5107887`
+
+**docs(android): correct 0.3.4 music join card notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5107887ce4fbc5da75e329c7a5eb20f182e19b99)
+
+- ✏️ Updated: `android/release notes/0.3.4.md`
+
+## 28 Nov 2026 • 23:56 MYT — `51ece42`
+
+**docs(android): clarify join card response behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51ece423127b9734ff52e6eef0281f4d239f7b4b)
+
+- ✏️ Updated: `android/release notes/0.3.4.md`
 
 ## 28 Nov 2026 • 23:56 MYT — `21e89d5`
 
@@ -728,27 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7905f2da9f8c94e27dab644cce8d834d2290b3fd)
 
 - ➕ Added: `android/release notes/BotsApp/0.7.7.md`
-
-## 28 Nov 2026 • 13:27 MYT — `d59ecaf`
-
-**docs(android): archive BotsApp 0.7.6 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d59ecaf41e1c8a249ecd5552db0285d7481249cc)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.6.md`
-
-## 28 Nov 2026 • 13:27 MYT — `5bb8c81`
-
-**docs(android): archive BotsApp 0.7.5 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5bb8c81e2501317eda32238661d84c0120d6ca4d)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.5.md`
-
-## 28 Nov 2026 • 13:27 MYT — `49d7a5b`
-
-**docs(android): archive BotsApp 0.7.4 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/49d7a5b2717cf14dd499a3e26cb811c11dd94936)
-
-- ➕ Added: `android/release notes/BotsApp/0.7.4.md`
 
 ---
 
