@@ -1,6 +1,6 @@
 {
   "name": "kirin-discord-bot",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "private": true,
   "description": "Discord bot umum: welcome, leave, moderation dan logs",
   "main": "src/index.js",
