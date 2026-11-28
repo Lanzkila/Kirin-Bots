@@ -106,12 +106,14 @@ internal object MusicLyricsFormatter {
         val b = normalize(right)
         if (a.isEmpty() || b.isEmpty()) return 0.0
         if (a == b) return 1.0
-        if (a.contains(b) || b.contains(a)) {
-            return minOf(a.length, b.length).toDouble() / maxOf(a.length, b.length) * 0.9 + 0.1
-        }
         val aa = a.split(' ').filter { it.isNotBlank() }.toSet()
         val bb = b.split(' ').filter { it.isNotBlank() }.toSet()
         if (aa.isEmpty() || bb.isEmpty()) return 0.0
+        val smaller = if (aa.size <= bb.size) aa else bb
+        val larger = if (smaller === aa) bb else aa
+        if (smaller.all { it in larger }) {
+            return 0.72 + smaller.size.toDouble() / larger.size * 0.25
+        }
         return 2.0 * aa.intersect(bb).size / (aa.size + bb.size)
     }
 
