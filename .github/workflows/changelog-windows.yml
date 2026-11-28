@@ -6,6 +6,7 @@ on:
     paths:
       - 'windows/**'
       - '.github/workflows/changelog-windows.yml'
+      - '!windows/CHANGELOG.md'
   workflow_dispatch:
 
 concurrency:
@@ -116,7 +117,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m 'chore(changelog): update Windows one-month history [skip ci]'
+          git commit -m 'chore(changelog): update Windows one-month history'
 
           # Rebase the generated file commit; never force-push.
           for attempt in 1 2 3; do
