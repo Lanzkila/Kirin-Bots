@@ -123,8 +123,12 @@ internal object MusicLyricsFormatter {
         val metadata = data.optJSONObject("metadata") ?: JSONObject()
         val title = metadata.optString("title", metadata.optString("trackName")).trim()
         val artist = metadata.optString("artist", metadata.optString("artistName")).trim()
-        if (title.isNotEmpty() && similarity(track.title, title) < 0.35) return null
-        if (artist.isNotEmpty() && similarity(track.author, artist) < 0.35) return null
+        if (title.isNotEmpty() && similarity(track.title, title) < 0.35 &&
+            containsJapaneseScript(track.title) == containsJapaneseScript(title)
+        ) return null
+        if (artist.isNotEmpty() && similarity(track.author, artist) < 0.35 &&
+            containsJapaneseScript(track.author) == containsJapaneseScript(artist)
+        ) return null
 
         val order = liriQoProviderOrder(track)
         return candidates.sortedBy { candidate ->
