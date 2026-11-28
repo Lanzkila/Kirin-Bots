@@ -152,21 +152,24 @@ internal class MusicLyricsClient {
         cache[key]?.takeIf { it.expiresAt > now }?.let { return@withContext it.record }
         cache.remove(key)
 
-        val exactParams = mutableListOf(
-            "track_name=" + encode(title),
-            "artist_name=" + encode(artist)
-        )
-        track.album?.trim()?.takeIf { it.isNotEmpty() }?.let {
-            exactParams += "album_name=" + encode(it)
-        }
-        track.durationSeconds.toInt().takeIf { it in 1..3600 }?.let {
-            exactParams += "duration=" + it
-        }
+        val album = track.album?.trim().orEmpty()
+        val duration = track.durationSeconds.toInt()
+        val hasExactSignature = album.isNotEmpty() && duration in 1..3600
+        var raw: JSONObject? = null
 
-        var raw = requestObject(BASE_URL + "/api/get?" + exactParams.joinToString("&"))
+        // LRCLIB's exact-signature endpoint requires title, artist, album and duration.
+        if (hasExactSignature) {
+            val exactParams = listOf(
+                "track_name=" + encode(title),
+                "artist_name=" + encode(artist),
+                "album_name=" + encode(album),
+                "duration=" + duration
+            )
+            raw = requestObject(BASE_URL + "/api/get?" + exactParams.joinToString("&"))
+        }
         if (raw == null) {
-            // Respect LRCLIB's guidance to keep calls sequential and slightly spaced apart.
-            delay(300)
+            // Search by title and artist if the exact album signature is unavailable or unmatched.
+            if (hasExactSignature) delay(300)
             val searchUrl = BASE_URL + "/api/search?track_name=" + encode(title) +
                 "&artist_name=" + encode(artist)
             val results = requestArray(searchUrl)
