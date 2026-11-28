@@ -4,7 +4,15 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 20:41 MYT_
+_Generated: 28 Nov 2026 • 20:43 MYT_
+
+## 28 Nov 2026 • 20:43 MYT — `d4a170c`
+
+**chore(android): prepare 0.3.1 persistent-signing update**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4a170c53e5ebbcea6b0b83bd0b9cd3c0df18543)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.1.md`
 
 ## 28 Nov 2026 • 20:41 MYT — `ed49ead`
 
@@ -741,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75cc7b9b76c56b9ee481dea4751db4516b663adc)
 
 - ➕ Added: `android/fastlane/Fastfile`
-
-## 28 Nov 2026 • 13:23 MYT — `959d766`
-
-**build(android): restore Fastlane application identity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/959d766a24016a57c949dafc7a152e153dc74c55)
-
-- ➕ Added: `android/fastlane/Appfile`
 
 ---
 
