@@ -12,7 +12,8 @@ const {
   lookupLyrics,
   liriQoProviderOrder,
   toLiriQoRecord,
-  formatLrcTimestamp
+  formatLrcTimestamp,
+  youtubeVideoId
 } = require('../src/music-lyrics');
 
 test('normalizes song and artist metadata consistently', () => {
@@ -84,6 +85,12 @@ test('requests an exact LRCLIB signature with a client identifying User-Agent', 
   assert.equal(result.record.title, 'Song Name');
 });
 
+test('extracts YouTube video IDs for exact lyrics lookups', () => {
+  assert.equal(youtubeVideoId('https://www.youtube.com/watch?v=abcdefghijk'), 'abcdefghijk');
+  assert.equal(youtubeVideoId('https://youtu.be/abcdefghijk?t=30'), 'abcdefghijk');
+  assert.equal(youtubeVideoId('https://example.com/watch?v=abcdefghijk'), null);
+});
+
 test('prioritizes PetitLyrics for Japanese metadata and keeps broad providers for other languages', () => {
   assert.equal(liriQoProviderOrder({ title: 'アイドル', author: 'YOASOBI' })[0], 'petitlyrics');
   assert.equal(liriQoProviderOrder({ title: 'Pulang', author: 'Insomniacks' })[0], 'ytm_line');
@@ -110,7 +117,7 @@ test('selects the Japanese PetitLyrics candidate and preserves its timestamped l
   assert.equal(record.plainLyrics, 'Japanese line');
 });
 
-test('LiriQo lookup sends title, artist and fast mode and returns the provider result', async () => {
+test('LiriQo lookup sends title, artist and full provider mode and returns the provider result', async () => {
   const track = { title: 'Pulang', author: 'Insomniacks', album: 'Single', duration: 220 };
   let requestedUrl;
   const result = await lookupLyrics(track, {
