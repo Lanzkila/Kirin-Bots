@@ -23,6 +23,13 @@ const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload } = require('./music-panel');
+const {
+  DEFAULT_PLAYER_COLOR,
+  RGB_COLORS,
+  normalizeHexColor,
+  resolvePlayerColor,
+  resolveQueueColor
+} = require('./music-colors');
 
 const states = new Map();
 const pending = new Map();
@@ -39,8 +46,6 @@ const AUDIO_FILTERS = {
   karaoke: 'pan=stereo|c0=c0-c1|c1=c1-c0'
 };
 
-const DEFAULT_PLAYER_COLOR = '#5865F2';
-const RGB_COLORS = [0xFF5C8A, 0xFFB347, 0xF5E663, 0x59D98E, 0x45C8FF, 0xB16CFF];
 const SESSION_CHECKPOINT_MS = 30_000;
 const EQ_PRESETS = {
   flat: { bass: 0, mid: 0, treble: 0 },
@@ -51,23 +56,13 @@ const EQ_PRESETS = {
 };
 
 
-function normalizeHexColor(value) {
-  const raw = String(value || '').trim();
-  if (!raw || /^default$/i.test(raw)) return DEFAULT_PLAYER_COLOR;
-  const match = /^#?([0-9a-f]{6})$/i.exec(raw);
-  if (!match) throw new Error('Gunakan HEX 6 digit, contoh #7C5CFF, atau `rgb` / `default` untuk warna RGB.');
-  return `#${match[1].toUpperCase()}`;
-}
-
 function playerSkin(gid) {
   const cfg = musicSettings(gid);
   return cfg.playerColorMode === 'rgb' ? 'RGB' : normalizeHexColor(cfg.playerColor || DEFAULT_PLAYER_COLOR);
 }
 
 function playerColor(gid) {
-  const hex = playerSkin(gid);
-  if (hex === 'RGB') return RGB_COLORS[state(gid).accentIndex];
-  return Number.parseInt(hex.slice(1), 16);
+  return resolvePlayerColor(musicSettings(gid), state(gid).accentIndex);
 }
 
 function clampDb(value) {
@@ -544,11 +539,10 @@ function panelPhase(s) {
   return isPaused(s) ? 'paused' : 'playing';
 }
 
-function view(gid) {
-  const s = state(gid);
+function playerPanelPayload(gid, s = state(gid)) {
   const skin = playerSkin(gid);
   const payload = panelPayload(s, {
-    phase: panelPhase(s), color: skin === 'RGB' ? 0x5865F2 : playerColor(gid),
+    phase: panelPhase(s), color: playerColor(gid),
     voteSkip: Boolean(musicSettings(gid).voteSkip),
     twentyFourSeven: Boolean(musicSettings(gid).twentyFourSeven),
     resumeAvailable: !s.current && !s.queue.length && Boolean(getResumeSession(gid))
@@ -562,6 +556,18 @@ function view(gid) {
     payload.components[0].accent_color = RGB_COLORS[s.accentIndex];
   }
   return payload;
+}
+
+function activePlayerColor(gid) {
+  const s = state(gid);
+  // Resolve the next panel accent for the current player state before coloring queue embeds.
+  // This keeps queue receipts and the visible player on the same RGB/HEX accent.
+  playerPanelPayload(gid, s);
+  return playerColor(gid);
+}
+
+function view(gid) {
+  return playerPanelPayload(gid);
 }
 
 
@@ -592,7 +598,7 @@ function queueCard(track, gid, options = {}) {
   const cancelled = options.status === 'cancelled';
 
   const embed = new EmbedBuilder()
-    .setColor(cancelled ? 0xED4245 : 0x5865F2)
+    .setColor(cancelled ? 0xED4245 : activePlayerColor(gid))
     .setAuthor({
       name: cancelled
         ? '❌ Request Dibatalkan'
@@ -631,7 +637,7 @@ function queueView(gid) {
   return {
     embeds: [
       new EmbedBuilder()
-        .setColor(0x5865F2)
+        .setColor(activePlayerColor(gid))
         .setTitle('📜 Music Queue')
         .setDescription(rows.join('\n') || 'Queue kosong.')
         .setFooter({ text: `${s.queue.length} menunggu • ${s.history.length} dalam history` })
