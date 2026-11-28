@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 21:59 MYT_
+_Generated: 28 Nov 2026 • 22:01 MYT_
+
+## 28 Nov 2026 • 22:01 MYT — `3f6d482`
+
+**fix(ui): remove legacy surface from settings back button**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f6d482ef1d47ffb48143d4c90785a7a9dc3aa39)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 28 Nov 2026 • 21:59 MYT — `a6dd733`
 
@@ -742,20 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7297062b20feeaf6bcd489b3786eed7e5be8aefe)
 
 - ➕ Added: `android/legacy-server/src/commands.js`
-
-## 28 Nov 2026 • 13:25 MYT — `d160d6c`
-
-**feat(android): preserve legacy controller source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d160d6c23120cdf2197e6c375f8f0f34efa83089)
-
-- ➕ Added: `android/legacy-server/src/bot-runtime.js`
-
-## 28 Nov 2026 • 13:25 MYT — `05cf297`
-
-**feat(android): preserve legacy controller source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05cf297dfeb56804c8c49d13d4f19f36fd69b709)
-
-- ➕ Added: `android/legacy-server/src/auth.js`
 
 ---
 
