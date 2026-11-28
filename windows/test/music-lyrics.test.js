@@ -117,7 +117,7 @@ test('LiriQo lookup sends title, artist and fast mode and returns the provider r
     useCache: false,
     fetchImpl: async (url, options) => {
       requestedUrl = new URL(url);
-      assert.match(options.headers['User-Agent'], /^Kirin-Bots\\//);
+      assert.ok(options.headers['User-Agent'].startsWith('Kirin-Bots/'));
       return {
         ok: true,
         status: 200,
