@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 23:48 MYT_
+_Generated: 28 Nov 2026 • 23:49 MYT_
+
+## 28 Nov 2026 • 23:49 MYT — `2769b06`
+
+**docs(windows): record successful 2.1.1 CI checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2769b062a701eda541dce6284b92bcce95f523e8)
+
+- ✏️ Updated: `windows/release notes/2.1.1.md`
 
 ## 28 Nov 2026 • 23:48 MYT — `0cf7cba`
 
