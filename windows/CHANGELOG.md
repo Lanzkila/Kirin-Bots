@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 22:10 MYT_
 
+## 28 Nov 2026 • 22:10 MYT — `27d8e79`
+
+**test(music): update lyrics tests for primary matching and suffix normalization**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/27d8e79d30a4b359c410036206c386b62f559b97)
+
+- ✏️ Updated: `windows/test/music-lyrics.test.js`
+
 ## 28 Nov 2026 • 22:10 MYT — `87e592d`
 
 **fix(music): expose title matching helper for unit tests**  
