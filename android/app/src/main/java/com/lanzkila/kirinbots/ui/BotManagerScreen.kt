@@ -245,7 +245,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             TopAppBar(
                 navigationIcon = {
                     if (page == Page.SETTINGS) {
-                        IconButton( modifier = Modifier.neumorphicSurface(MaterialTheme.shapes.medium), onClick = ::leaveSettings) {
+                        IconButton(onClick = ::leaveSettings) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
                     } else {
