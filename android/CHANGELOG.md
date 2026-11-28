@@ -6,6 +6,13 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 22:09 MYT_
 
+## 28 Nov 2026 • 22:09 MYT — `988d241`
+
+**test(android music): cover Malay lyric matching and LiriQo ranking**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/988d2412201c23b17e07abeb6287ef1e4630bbe7)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
+
 ## 28 Nov 2026 • 22:09 MYT — `5e59788`
 
 **fix(music): normalize lyric title version suffixes safely**  
@@ -742,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4fe65ef9cd51cd7578f763e2525c0a4214233acd)
 
 - ➕ Added: `android/legacy-server/README.md`
-
-## 28 Nov 2026 • 13:26 MYT — `a552cf0`
-
-**build(android): preserve legacy controller package metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a552cf06d72c6d94c35694cdda6cffb406c963d9)
-
-- ➕ Added: `android/legacy-server/package.json`
 
 ---
 
