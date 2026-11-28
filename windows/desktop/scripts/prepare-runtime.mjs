@@ -29,7 +29,15 @@ async function sha256(file) {
 
 async function ensureNodeRuntime() {
   const nodeExe = join(nodeRuntimeDir, 'node.exe');
-  if (existsSync(nodeExe)) return nodeExe;
+  if (existsSync(nodeExe)) {
+    try {
+      const installedVersion = execFileSync(nodeExe, ['--version'], { encoding: 'utf8' }).trim();
+      if (installedVersion === `v${NODE_VERSION}`) return nodeExe;
+    } catch {
+      // Replace an invalid or incompatible cached runtime below.
+    }
+    await rm(nodeRuntimeDir, { recursive: true, force: true });
+  }
   if (process.platform !== 'win32') {
     throw new Error('Node runtime packaging is Windows-only. Run this script from Windows x64.');
   }
@@ -110,12 +118,16 @@ async function prepareBotRuntime() {
   const hash = createHash('sha256');
   await fingerprintDirectory(join(botRuntimeDir, 'src'), hash);
   hash.update(await readFile(join(botRuntimeDir, 'package.json')));
+  hash.update(await readFile(join(botRuntimeDir, 'desktop-control.cjs')));
+  hash.update(NODE_VERSION);
   const lockFile = join(windowsDir, 'package-lock.json');
   if (existsSync(lockFile)) hash.update(await readFile(lockFile));
   const fingerprint = hash.digest('hex');
+  const desktopPackage = JSON.parse(await readFile(join(desktopDir, 'package.json'), 'utf8'));
   const manifest = {
-    desktopVersion: '0.1.0',
+    desktopVersion: desktopPackage.version,
     botVersion: JSON.parse(await readFile(join(botRuntimeDir, 'package.json'), 'utf8')).version,
+    nodeVersion: NODE_VERSION,
     fingerprint
   };
   await writeFile(join(botRuntimeDir, 'runtime-manifest.json'), JSON.stringify(manifest, null, 2));
