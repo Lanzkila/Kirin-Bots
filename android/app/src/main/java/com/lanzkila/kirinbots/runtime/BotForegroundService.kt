@@ -55,6 +55,9 @@ class BotForegroundService : Service() {
     @Volatile
     private var foregroundActive = false
 
+    @Volatile
+    private var preserveErrorStateOnStop = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -65,6 +68,7 @@ class BotForegroundService : Service() {
                 // new Service instance just to deliver it even when the bot is
                 // already OFF; do not turn that into a new notification.
                 stopRequested = true
+                preserveErrorStateOnStop = false
                 if (foregroundActive || runtimeJob?.isActive == true || runtime != null) {
                     stopBot(startId)
                 } else {
@@ -85,6 +89,7 @@ class BotForegroundService : Service() {
     private fun startBot(startId: Int) {
         if (runtimeJob?.isActive == true || foregroundActive) return
         stopRequested = false
+        preserveErrorStateOnStop = false
         stopNotificationTicker()
         RuntimeEventMonitor.info("Runtime", "Local Discord bot startup requested.")
 
@@ -116,6 +121,19 @@ class BotForegroundService : Service() {
             // progress. Once OFF was requested, ignore all late callbacks.
             if (stopRequested || !foregroundActive) return@DiscordBotRuntime
             BotRuntimeState.update(snapshot)
+            if (snapshot.state == BotConnectionState.ERROR) {
+                // Fatal Gateway closes/retry exhaustion must not leave an idle
+                // foreground service updating a failure notification forever.
+                preserveErrorStateOnStop = true
+                stopRequested = true
+                stopNotificationTicker()
+                RuntimeEventMonitor.info(
+                    "Runtime",
+                    "Discord Gateway entered a fatal state; stopping the foreground runtime."
+                )
+                runtimeJob?.cancel()
+                return@DiscordBotRuntime
+            }
             if (snapshot.state == BotConnectionState.CONNECTED) {
                 startNotificationTicker()
             } else {
@@ -153,7 +171,9 @@ class BotForegroundService : Service() {
                 stopNotificationTicker()
                 runtime = null
                 runtimeJob = null
-                if (stopRequested || BotRuntimeState.snapshot.value.state != BotConnectionState.ERROR) {
+                if (!preserveErrorStateOnStop &&
+                    (stopRequested || BotRuntimeState.snapshot.value.state != BotConnectionState.ERROR)
+                ) {
                     BotRuntimeState.update(BotRuntimeSnapshot(state = BotConnectionState.STOPPED))
                 }
                 if (foregroundActive) {
@@ -170,6 +190,7 @@ class BotForegroundService : Service() {
         // Set the guard synchronously before starting suspend shutdown so no
         // late Gateway callback can recreate a failure notification.
         stopRequested = true
+        preserveErrorStateOnStop = false
         stopNotificationTicker()
         serviceScope.launch {
             if (foregroundActive) {
