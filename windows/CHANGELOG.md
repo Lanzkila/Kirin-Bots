@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:46 MYT_
+_Generated: 28 Nov 2026 • 14:55 MYT_
+
+## 28 Nov 2026 • 14:55 MYT — `9b9c1b7`
+
+**docs(windows): clarify command deployment and Node requirement**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b9c1b7dcfaf67640532c3c9ee82a763a73164d4)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 28 Nov 2026 • 14:46 MYT — `4c97a4f`
 
