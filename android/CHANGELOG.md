@@ -4,7 +4,21 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:54 MYT_
+_Generated: 28 Nov 2026 • 18:23 MYT_
+
+## 28 Nov 2026 • 18:22 MYT — `352b25d`
+
+**feat(android): make command categories single-open dropdowns**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/352b25dcaf822e384e535a14ca1a288479e9c9b2)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 28 Nov 2026 • 14:54 MYT — `84a8a48`
+
+**docs(android): document 0.2.0 release candidate**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84a8a483a06a250ba9b3576ca5b896e1edd7f05f)
+
+- ✏️ Updated: `android/README.md`
 
 ## 28 Nov 2026 • 14:54 MYT — `6bc9d48`
 
