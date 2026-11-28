@@ -33,6 +33,35 @@ test('search fallback selects matching title and artist rather than unrelated re
   assert.equal(bestMatch([{ trackName: 'Idol', artistName: 'Another Singer' }], track), null);
 });
 
+test('rejects a short Malay title that only partially overlaps a different song', () => {
+  const track = { title: 'Cinta', author: 'Insomniacks', duration: 210 };
+  assert.equal(bestMatch([
+    { trackName: 'Cinta Kita', artistName: 'Insomniacks', duration: 210 }
+  ], track), null);
+});
+
+test('accepts a genuine title when only an official-audio suffix differs', () => {
+  const track = { title: 'Pulang', author: 'Insomniacks', duration: 220 };
+  const result = bestMatch([
+    { trackName: 'Pulang (Official Audio)', artistName: 'Insomniacks', duration: 220 }
+  ], track);
+  assert.equal(result.trackName, 'Pulang (Official Audio)');
+});
+
+test('uses LiriQo primary instead of overriding it with the local YouTube Music preference', () => {
+  const track = { title: 'Pulang', author: 'Insomniacks', album: 'Single', duration: 220 };
+  const record = toLiriQoRecord({
+    metadata: { title: 'Pulang', artist: 'Insomniacks', album: 'Single', duration: 220 },
+    primary: { provider: 'netease', plain: 'Lyrics selected by LiriQo primary' },
+    tracks: [
+      { provider: 'ytm_line', plain: 'Different provider lyrics from list' },
+      { provider: 'netease', plain: 'Duplicate ranked candidate' }
+    ]
+  }, track);
+  assert.equal(record.providerId, 'netease');
+  assert.equal(record.plainLyrics, 'Lyrics selected by LiriQo primary');
+});
+
 test('converts LRCLIB records and keeps synced LRC when available', () => {
   const record = toRecord({
     id: 12,
