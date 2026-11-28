@@ -111,7 +111,8 @@ client.on(Events.MessageCreate, async message => {
     status:'status', animecompare:'animecompare', compare:'animecompare', help:'help',
     voteskip:'voteskip', mystats:'mystats', musicstats:'musicstats', mstats:'musicstats', character:'character', char:'character', seiyuu:'seiyuu',
     animerandom:'animerandom', randomanime:'animerandom', countdown:'countdown', changelog:'changelog',
-    equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke'
+    equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke',
+    lyrics:'lyrics', lyric:'lyrics', lirik:'lyrics'
   };
   const name = aliases[match[1].toLowerCase()];
   if (!name) return;
