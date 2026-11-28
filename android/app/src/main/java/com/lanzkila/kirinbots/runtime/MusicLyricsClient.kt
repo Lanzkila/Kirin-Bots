@@ -112,13 +112,24 @@ internal object MusicLyricsFormatter {
         Regex("[\\u3040-\\u30FF\\u3400-\\u9FFF]").containsMatchIn(value.orEmpty())
 
     private fun normalizeTitleForMatch(value: String): String {
-        val cleaned = value.replace(
-            Regex(
-                """\s*(?:[-–—|:]?\s*)?[\[(]?(?:official\s+)?(?:lyrics?|lyric\s+video|audio|music\s+video|visualizer|karaoke|remaster(?:ed)?|album\s+version|radio\s+edit|acoustic(?:\s+version)?|live(?:\s+version)?|sped\s+up|slowed(?:\s+and\s+reverb)?)[\]\)]?\s*$""",
-                RegexOption.IGNORE_CASE
-            ),
-            ""
+        val suffixes = listOf(
+            "slowed and reverb", "official audio", "music video", "lyric video",
+            "album version", "radio edit", "acoustic version", "live version",
+            "sped up", "visualizer", "karaoke", "remastered", "remaster",
+            "lyrics", "lyric", "audio"
         )
+        var cleaned = value.trim()
+        var changed = true
+        while (changed) {
+            changed = false
+            val candidate = cleaned.lowercase(Locale.ROOT)
+                .trimEnd(')', ']', ' ', '-', '–', '—', ':', '|')
+            val suffix = suffixes.firstOrNull { candidate.endsWith(it) }
+            if (suffix != null && candidate.length > suffix.length) {
+                cleaned = candidate.dropLast(suffix.length).trimEnd().trimEnd('(', '[').trim()
+                changed = true
+            }
+        }
         return normalize(cleaned)
     }
 
