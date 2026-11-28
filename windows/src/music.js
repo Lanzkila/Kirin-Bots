@@ -542,7 +542,7 @@ function panelPhase(s) {
 function playerPanelPayload(gid, s = state(gid)) {
   const skin = playerSkin(gid);
   const payload = panelPayload(s, {
-    phase: panelPhase(s), color: playerColor(gid),
+    phase: panelPhase(s), color: skin === 'RGB' ? 0x5865F2 : playerColor(gid),
     voteSkip: Boolean(musicSettings(gid).voteSkip),
     twentyFourSeven: Boolean(musicSettings(gid).twentyFourSeven),
     resumeAvailable: !s.current && !s.queue.length && Boolean(getResumeSession(gid))
