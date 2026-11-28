@@ -56,6 +56,10 @@ jobs:
         working-directory: windows/desktop
         run: npm run prepare:runtime
 
+      - name: Test Rust desktop controller
+        working-directory: windows/desktop/src-tauri
+        run: cargo test
+
       - name: Install Tauri CLI
         working-directory: windows/desktop
         run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
