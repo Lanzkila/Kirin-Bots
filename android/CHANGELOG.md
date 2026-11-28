@@ -4,7 +4,14 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:22 MYT_
+_Generated: 28 Nov 2026 • 14:39 MYT_
+
+## 28 Nov 2026 • 14:39 MYT — `b035bda`
+
+**feat(android): add multilingual LiriQo lyrics provider**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b035bda0006f65580e6f40e848d96a8ef5b7ed8a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ## 28 Nov 2026 • 14:22 MYT — `621f33a`
 
