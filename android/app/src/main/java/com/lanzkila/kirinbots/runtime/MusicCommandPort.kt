@@ -2007,8 +2007,8 @@ class MusicCommandPort(context: Context) {
             color = panel.accent
             title = "🎤 Lyrics • " + safe(panel.record.trackName).take(170)
             description = lyricText + "\n\n-# Page " + (panel.page + 1) + "/" + panel.pages.size +
-                " • " + (if (!panel.record.syncedLyrics.isNullOrBlank()) "Synced LRC" else "Plain lyrics") +
-                " • LRCLIB"
+                " • " + (if (!panel.record.syncedLyrics.isNullOrBlank()) "Synced lyrics" else "Plain lyrics") +
+                " • " + safe(panel.record.providerName)
         }
         actionRow {
             interactionButton(ButtonStyle.Secondary, "music:lyrics:prev:" + panel.token) {
