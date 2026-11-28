@@ -6,6 +6,20 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 22:08 MYT_
 
+## 28 Nov 2026 • 22:08 MYT — `be6be07`
+
+**fix(android music): use selected LiriQo primary result first**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be6be077488ec6386a52a1dca8c583f78f090b47)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
+## 28 Nov 2026 • 22:08 MYT — `d4c2f48`
+
+**fix(android music): trust LiriQo matched result instead of fixed provider order**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4c2f4895910dc371aa05b8aa19ed8b4dd0b8ea4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
 ## 28 Nov 2026 • 22:08 MYT — `ab10f9b`
 
 **fix(android music): add stricter title and artist matching**  
@@ -735,20 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ee21fe9379a9b7a97c098888cdba16f781dbe47)
 
 - ➕ Added: `android/legacy-server/test/auth.test.js`
-
-## 28 Nov 2026 • 13:26 MYT — `3dddfea`
-
-**feat(android): preserve legacy controller entry point**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3dddfeadbab576062cc7f42d573a7dad17b54723)
-
-- ➕ Added: `android/legacy-server/src/index.js`
-
-## 28 Nov 2026 • 13:25 MYT — `55fd1c1`
-
-**feat(android): preserve legacy controller source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/55fd1c142c8b39aa0d63ec1a17b5a4557fccbccb)
-
-- ➕ Added: `android/legacy-server/src/logger.js`
 
 ---
 
