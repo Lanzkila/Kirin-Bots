@@ -9,7 +9,10 @@ const {
   toRecord,
   splitPages,
   lyricsPages,
-  lookupLyrics
+  lookupLyrics,
+  liriQoProviderOrder,
+  toLiriQoRecord,
+  formatLrcTimestamp
 } = require('../src/music-lyrics');
 
 test('normalizes song and artist metadata consistently', () => {
@@ -79,4 +82,62 @@ test('requests an exact LRCLIB signature with a client identifying User-Agent', 
   assert.equal(capturedUrl.searchParams.get('duration'), '180');
   assert.match(capturedHeaders['User-Agent'], /^Kirin-Bots\//);
   assert.equal(result.record.title, 'Song Name');
+});
+
+test('prioritizes PetitLyrics for Japanese metadata and keeps broad providers for other languages', () => {
+  assert.equal(liriQoProviderOrder({ title: 'アイドル', author: 'YOASOBI' })[0], 'petitlyrics');
+  assert.equal(liriQoProviderOrder({ title: 'Pulang', author: 'Insomniacks' })[0], 'ytm_line');
+  assert.equal(formatLrcTimestamp(12345), '[00:12.34]');
+});
+
+test('selects the Japanese PetitLyrics candidate and preserves its timestamped lines', () => {
+  const track = { title: 'アイドル', author: 'YOASOBI', album: 'THE BOOK 3', duration: 210 };
+  const record = toLiriQoRecord({
+    metadata: { title: 'アイドル', artist: 'YOASOBI', album: 'THE BOOK 3', duration: 210 },
+    primary: { provider: 'ytm_line', upstreamProvider: 'LyricFind', plain: 'YTM line' },
+    tracks: [
+      { provider: 'ytm_line', upstreamProvider: 'LyricFind', plain: 'YTM line' },
+      {
+        provider: 'petitlyrics',
+        upstreamProvider: 'PetitLyrics',
+        timed: [{ start: 12345, end: 15000, text: 'Japanese line' }]
+      }
+    ]
+  }, track);
+  assert.equal(record.providerId, 'petitlyrics');
+  assert.equal(record.providerName, 'PetitLyrics (LiriQo)');
+  assert.equal(record.syncedLyrics, '[00:12.34]Japanese line');
+  assert.equal(record.plainLyrics, 'Japanese line');
+});
+
+test('LiriQo lookup sends title, artist and fast mode and returns the provider result', async () => {
+  const track = { title: 'Pulang', author: 'Insomniacks', album: 'Single', duration: 220 };
+  let requestedUrl;
+  const result = await lookupLyrics(track, {
+    useCache: false,
+    fetchImpl: async (url, options) => {
+      requestedUrl = new URL(url);
+      assert.match(options.headers['User-Agent'], /^Kirin-Bots\\//);
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({
+          metadata: { title: 'Pulang', artist: 'Insomniacks', album: 'Single', duration: 220 },
+          primary: {
+            provider: 'ytm_line',
+            upstreamProvider: 'LyricFind',
+            timed: [{ start: 1000, text: 'Line one' }]
+          },
+          tracks: []
+        })
+      };
+    }
+  });
+  assert.equal(requestedUrl.hostname, 'api.liriqo-alfarrizi.my.id');
+  assert.equal(requestedUrl.searchParams.get('title'), 'Pulang');
+  assert.equal(requestedUrl.searchParams.get('artist'), 'Insomniacks');
+  assert.equal(requestedUrl.searchParams.get('fast'), '1');
+  assert.equal(result.record.providerId, 'ytm_line');
+  assert.equal(result.record.syncedLyrics, '[00:01.00]Line one');
 });
