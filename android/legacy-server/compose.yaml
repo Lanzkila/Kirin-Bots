@@ -1,0 +1,13 @@
+services:
+  kirin-bots-legacy-controller:
+    build: .
+    container_name: kirin-bots-legacy-controller
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      # Keep the API private; terminate HTTPS at your reverse proxy.
+      - "127.0.0.1:3000:3000"
+    init: true
+    security_opt:
+      - no-new-privileges:true
