@@ -4,7 +4,21 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 22:08 MYT_
+_Generated: 28 Nov 2026 • 22:09 MYT_
+
+## 28 Nov 2026 • 22:08 MYT — `2e57b23`
+
+**fix(android music): prevent cross-track lyric cache and fallback matches**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e57b23f6b85313f2cba1302380a765bcff9124d)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
+
+## 28 Nov 2026 • 22:08 MYT — `f78cb04`
+
+**fix(android music): tighten lyric title and artist matching scores**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f78cb04889f58d676da801f257c8ddfea2974375)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ## 28 Nov 2026 • 22:08 MYT — `be6be07`
 
@@ -735,20 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/740b5f47022450672be22a8e9b2f1f6551cdb463)
 
 - ➕ Added: `android/legacy-server/test/runtime.test.js`
-
-## 28 Nov 2026 • 13:26 MYT — `30ab97f`
-
-**test(android): preserve legacy controller regression tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/30ab97f5f50fff6ce272d982bb631b6e13a6f212)
-
-- ➕ Added: `android/legacy-server/test/commands.test.js`
-
-## 28 Nov 2026 • 13:26 MYT — `0ee21fe`
-
-**test(android): preserve legacy controller regression tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ee21fe9379a9b7a97c098888cdba16f781dbe47)
-
-- ➕ Added: `android/legacy-server/test/auth.test.js`
 
 ---
 
