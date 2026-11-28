@@ -634,7 +634,7 @@ private fun DashboardPage(
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(66.dp)),
+                    .height(66.dp),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(
                     containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
@@ -924,8 +924,7 @@ private fun CommandsPage(scrollState: ScrollState) {
                                 exit = fadeOut(animationSpec = tween(durationMillis = 120))
                             ) {
                                 Card(
-                                modifier = Modifier,
-                                colors = CardDefaults.cardColors(
+                                                    colors = CardDefaults.cardColors(
                                     containerColor = if (isDarkTheme) MaterialTheme.colorScheme.surfaceContainerHighest
                                     else MaterialTheme.colorScheme.surfaceContainerHigh
                                 )
