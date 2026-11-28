@@ -16,7 +16,6 @@ function hostMatches(host, hosts) { return hosts.some(item => host === item || h
 function classifyAdult(url) {
   const host = url.hostname.toLowerCase();
   for (const [kind, hosts] of Object.entries(ADULT_HOSTS)) if (hostMatches(host, hosts)) return kind;
-  if (/hentainexus/i.test(host) || /hentaifox/i.test(host)) return 'manga';
   return null;
 }
 function classifyL4D2(url) {
