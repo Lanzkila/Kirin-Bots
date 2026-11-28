@@ -6,6 +6,41 @@ _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
 _Generated: 28 Nov 2026 • 13:26 MYT_
 
+## 28 Nov 2026 • 13:26 MYT — `a552cf0`
+
+**build(android): preserve legacy controller package metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a552cf06d72c6d94c35694cdda6cffb406c963d9)
+
+- ➕ Added: `android/legacy-server/package.json`
+
+## 28 Nov 2026 • 13:26 MYT — `740b5f4`
+
+**test(android): preserve legacy controller regression tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/740b5f47022450672be22a8e9b2f1f6551cdb463)
+
+- ➕ Added: `android/legacy-server/test/runtime.test.js`
+
+## 28 Nov 2026 • 13:26 MYT — `30ab97f`
+
+**test(android): preserve legacy controller regression tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/30ab97f5f50fff6ce272d982bb631b6e13a6f212)
+
+- ➕ Added: `android/legacy-server/test/commands.test.js`
+
+## 28 Nov 2026 • 13:26 MYT — `0ee21fe`
+
+**test(android): preserve legacy controller regression tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ee21fe9379a9b7a97c098888cdba16f781dbe47)
+
+- ➕ Added: `android/legacy-server/test/auth.test.js`
+
+## 28 Nov 2026 • 13:26 MYT — `3dddfea`
+
+**feat(android): preserve legacy controller entry point**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3dddfeadbab576062cc7f42d573a7dad17b54723)
+
+- ➕ Added: `android/legacy-server/src/index.js`
+
 ## 28 Nov 2026 • 13:25 MYT — `55fd1c1`
 
 **feat(android): preserve legacy controller source**  
@@ -26,34 +61,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d160d6c23120cdf2197e6c375f8f0f34efa83089)
 
 - ➕ Added: `android/legacy-server/src/bot-runtime.js`
-
-## 28 Nov 2026 • 13:25 MYT — `05cf297`
-
-**feat(android): preserve legacy controller source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05cf297dfeb56804c8c49d13d4f19f36fd69b709)
-
-- ➕ Added: `android/legacy-server/src/auth.js`
-
-## 28 Nov 2026 • 13:25 MYT — `1d9bad9`
-
-**build(android): preserve legacy controller compose file**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d9bad98612dd5eb558b480dcff590975f2c9e74)
-
-- ➕ Added: `android/legacy-server/compose.yaml`
-
-## 28 Nov 2026 • 13:25 MYT — `2bce3c2`
-
-**build(android): preserve legacy controller Dockerfile**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bce3c29baf1093c6be18895726f34dff996bb2b)
-
-- ➕ Added: `android/legacy-server/Dockerfile`
-
-## 28 Nov 2026 • 13:25 MYT — `a1b2db8`
-
-**docs(android): preserve legacy controller environment template**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1b2db8394ed3530584ec06d2c6ba287c51045fa)
-
-- ➕ Added: `android/legacy-server/.env.example`
 
 ## 28 Nov 2026 • 13:25 MYT — `05cf297`
 
