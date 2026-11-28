@@ -1,7 +1,5 @@
 package com.lanzkila.kirinbots.runtime
 
-import org.json.JSONArray
-import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -9,6 +7,21 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MusicLyricsClientTest {
+    private fun track(
+        title: String = "Song Title",
+        artist: String = "Artist Name",
+        url: String = "https://www.youtube.com/watch?v=abcdefghijk",
+        duration: Double = 180.0,
+        album: String? = "Album"
+    ) = MusicTrack(
+        id = "track",
+        url = url,
+        title = title,
+        durationSeconds = duration,
+        author = artist,
+        album = album
+    )
+
     @Test
     fun prefersSyncedLyricsAndKeepsTimestampLines() {
         val record = MusicLyricsRecord(
@@ -33,14 +46,12 @@ class MusicLyricsClientTest {
             null, "Song", "Artist", "", 180.0, false, "Verse one\nVerse two", null
         )
         assertEquals(listOf("Verse one\nVerse two"), MusicLyricsFormatter.pages(plain))
-
-        val instrumental = plain.copy(instrumental = true)
-        assertTrue(MusicLyricsFormatter.pages(instrumental).isEmpty())
+        assertTrue(MusicLyricsFormatter.pages(plain.copy(instrumental = true)).isEmpty())
     }
 
     @Test
     fun splitsLongLyricsAcrossPagesWithoutExceedingLimit() {
-        val source = (1..40).joinToString("\n") { "Line $it • " + "lyrics ".repeat(5) }
+        val source = (1..40).joinToString("\n") { ("Line $it • " + "lyrics ".repeat(5)).trimEnd() }
         val pages = MusicLyricsFormatter.splitPages(source, maxChars = 180)
         assertTrue(pages.size > 1)
         assertTrue(pages.all { it.length <= 180 })
@@ -49,91 +60,67 @@ class MusicLyricsClientTest {
 
     @Test
     fun selectsOnlyCandidatesWithMatchingTrackAndArtist() {
-        val track = MusicTrack(
-            id = "track",
-            url = "https://example.test/song",
-            title = "Song Title",
-            durationSeconds = 180.0,
-            author = "Artist Name"
+        val selected = MusicLyricsFormatter.bestMatchIndex(
+            listOf(
+                LyricsSearchCandidate(0, "Song Title", "Wrong Artist", 180.0),
+                LyricsSearchCandidate(1, "Song Title", "Artist Name", 181.0)
+            ),
+            track()
         )
-        val results = JSONArray()
-            .put(JSONObject().put("trackName", "Song Title").put("artistName", "Wrong Artist").put("duration", 180))
-            .put(JSONObject().put("trackName", "Song Title").put("artistName", "Artist Name").put("duration", 181))
-
-        val selected = MusicLyricsFormatter.bestMatch(results, track)
-        assertEquals("Artist Name", selected?.optString("artistName"))
+        assertEquals(1, selected)
         assertNull(
-            MusicLyricsFormatter.bestMatch(
-                JSONArray().put(JSONObject().put("trackName", "Song Title").put("artistName", "Wrong Artist")),
-                track
+            MusicLyricsFormatter.bestMatchIndex(
+                listOf(LyricsSearchCandidate(0, "Song Title", "Wrong Artist", 180.0)),
+                track()
             )
         )
     }
 
     @Test
     fun extractsYoutubeVideoIdFromSupportedTrackUrls() {
-        assertEquals(
-            "abcdefghijk",
-            MusicLyricsFormatter.youtubeVideoId("https://www.youtube.com/watch?v=abcdefghijk")
-        )
-        assertEquals(
-            "abcdefghijk",
-            MusicLyricsFormatter.youtubeVideoId("https://youtu.be/abcdefghijk?t=30")
-        )
+        assertEquals("abcdefghijk", MusicLyricsFormatter.youtubeVideoId(
+            "https://www.youtube.com/watch?v=abcdefghijk"
+        ))
+        assertEquals("abcdefghijk", MusicLyricsFormatter.youtubeVideoId(
+            "https://youtu.be/abcdefghijk?t=30"
+        ))
+        assertEquals("abcdefghijk", MusicLyricsFormatter.youtubeVideoId(
+            "https://music.youtube.com/watch?v=abcdefghijk"
+        ))
         assertNull(MusicLyricsFormatter.youtubeVideoId("https://example.com/watch?v=abcdefghijk"))
     }
 
     @Test
-    fun prioritizesJapanesePetitLyricsAndUsesLrcTimestamps() {
-        val japanese = MusicTrack(
-            id = "jp-track",
-            url = "https://www.youtube.com/watch?v=abcdefghi",
-            title = "アイドル",
-            durationSeconds = 210.0,
-            author = "YOASOBI"
-        )
+    fun prioritizesPetitLyricsForJapaneseAndUsesBroaderSourcesForOtherLanguages() {
+        val japanese = track(title = "アイドル", artist = "YOASOBI")
         assertTrue(MusicLyricsFormatter.containsJapaneseScript(japanese.title))
         assertEquals("petitlyrics", MusicLyricsFormatter.liriQoProviderOrder(japanese).first())
-        assertEquals("ytm_line", MusicLyricsFormatter.liriQoProviderOrder(
-            japanese.copy(title = "Pulang", author = "Insomniacks")
-        ).first())
+        assertEquals(
+            "ytm_line",
+            MusicLyricsFormatter.liriQoProviderOrder(track(title = "Pulang", artist = "Insomniacks")).first()
+        )
         assertEquals("[00:12.34]", MusicLyricsFormatter.formatLrcTimestamp(12_345.0))
     }
 
     @Test
-    fun choosesPetitLyricsForJapaneseTracksAndKeepsProviderAttribution() {
-        val track = MusicTrack(
-            id = "jp-track",
-            url = "https://www.youtube.com/watch?v=abcdefghi",
-            title = "アイドル",
-            durationSeconds = 210.0,
-            author = "YOASOBI"
+    fun choosesPetitLyricsForJapaneseTracksAndPreservesProviderAttribution() {
+        val japanese = track(title = "アイドル", artist = "YOASOBI")
+        val metadata = LiriQoMetadata("アイドル", "YOASOBI", "THE BOOK 3", 210.0)
+        val candidates = listOf(
+            LiriQoCandidate(
+                provider = "ytm_line",
+                upstreamProvider = "LyricFind",
+                plain = "YouTube Music line"
+            ),
+            LiriQoCandidate(
+                provider = "petitlyrics",
+                upstreamProvider = "PetitLyrics",
+                timed = listOf(LiriQoTimedLine(12_345.0, "Japanese line"))
+            )
         )
-        val data = JSONObject()
-            .put("metadata", JSONObject()
-                .put("title", "アイドル")
-                .put("artist", "YOASOBI")
-                .put("album", "THE BOOK 3")
-                .put("duration", 210))
-            .put("primary", JSONObject()
-                .put("provider", "ytm_line")
-                .put("upstreamProvider", "LyricFind")
-                .put("plain", "YouTube Music line"))
-            .put("tracks", JSONArray()
-                .put(JSONObject()
-                    .put("provider", "ytm_line")
-                    .put("upstreamProvider", "LyricFind")
-                    .put("plain", "YouTube Music line"))
-                .put(JSONObject()
-                    .put("provider", "petitlyrics")
-                    .put("upstreamProvider", "PetitLyrics")
-                    .put("timed", JSONArray().put(JSONObject()
-                        .put("start", 12_345)
-                        .put("end", 15_000)
-                        .put("text", "Japanese line")))))
-
-        val record = MusicLyricsFormatter.toLiriQoRecord(data, track)
-        assertEquals("petitlyrics", record?.providerId)
+        val chosen = MusicLyricsFormatter.chooseLiriQoCandidate(candidates, metadata, japanese)
+        assertEquals("petitlyrics", chosen?.provider)
+        val record = chosen?.let { MusicLyricsFormatter.toMusicLyricsRecord(metadata, it, japanese) }
         assertEquals("PetitLyrics (LiriQo)", record?.providerName)
         assertEquals("[00:12.34]Japanese line", record?.syncedLyrics)
         assertEquals("Japanese line", record?.plainLyrics)
@@ -141,36 +128,43 @@ class MusicLyricsClientTest {
     }
 
     @Test
-    fun rejectsLiriQoMetadataThatDoesNotMatchRequestedTrack() {
-        val track = MusicTrack(
-            id = "jp-track",
-            url = "https://www.youtube.com/watch?v=abcdefghi",
-            title = "アイドル",
-            durationSeconds = 210.0,
-            author = "YOASOBI"
-        )
-        val wrong = JSONObject()
-            .put("metadata", JSONObject().put("title", "Different Song").put("artist", "Wrong Artist"))
-            .put("primary", JSONObject().put("provider", "petitlyrics").put("plain", "Wrong lyrics"))
-        assertNull(MusicLyricsFormatter.toLiriQoRecord(wrong, track))
+    fun rejectsProviderMetadataThatDoesNotMatchRequestedTrack() {
+        val japanese = track(title = "アイドル", artist = "YOASOBI")
+        val wrongMetadata = LiriQoMetadata("Different Song", "Wrong Artist", durationSeconds = 210.0)
+        val wrongCandidate = listOf(LiriQoCandidate(provider = "petitlyrics", plain = "Wrong lyrics"))
+        assertNull(MusicLyricsFormatter.chooseLiriQoCandidate(wrongCandidate, wrongMetadata, japanese))
     }
 
-
     @Test
-    fun acceptsRomanizedMetadataForJapaneseScriptQueries() {
-        val track = MusicTrack(
-            id = "jp-track",
-            url = "https://www.youtube.com/watch?v=abcdefghi",
-            title = "アイドル",
-            durationSeconds = 210.0,
-            author = "YOASOBI"
+    fun acceptsRomanizedMetadataForJapaneseYoutubeVideoMatches() {
+        val japanese = track(title = "アイドル", artist = "YOASOBI")
+        val romanizedMetadata = LiriQoMetadata("Idol", "YOASOBI")
+        val candidate = LiriQoCandidate(provider = "ytm_line", plain = "Matched line")
+        val chosen = MusicLyricsFormatter.chooseLiriQoCandidate(
+            listOf(candidate), romanizedMetadata, japanese
         )
-        val response = JSONObject()
-            .put("metadata", JSONObject().put("title", "Idol").put("artist", "YOASOBI"))
-            .put("primary", JSONObject().put("provider", "ytm_line").put("plain", "Matched line"))
-        val record = MusicLyricsFormatter.toLiriQoRecord(response, track)
+        val record = chosen?.let {
+            MusicLyricsFormatter.toMusicLyricsRecord(romanizedMetadata, it, japanese)
+        }
         assertEquals("Idol", record?.trackName)
         assertEquals("ytm_line", record?.providerId)
+    }
+
+    @Test
+    fun doesNotRelaxCrossScriptMatchingWithoutYoutubeVideoIdentity() {
+        val japaneseWithoutVideo = track(
+            title = "アイドル",
+            artist = "YOASOBI",
+            url = "https://example.com/song"
+        )
+        val romanizedMetadata = LiriQoMetadata("Idol", "YOASOBI")
+        assertNull(
+            MusicLyricsFormatter.chooseLiriQoCandidate(
+                listOf(LiriQoCandidate(provider = "ytm_line", plain = "Line")),
+                romanizedMetadata,
+                japaneseWithoutVideo
+            )
+        )
     }
 
     @Test
