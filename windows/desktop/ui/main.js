@@ -105,7 +105,7 @@ function updateActionButtons() {
   elements.startButton.disabled = actionBusy || running || !runtimeReady || (!tokenSaved && !tokenEntered);
   elements.stopButton.disabled = actionBusy || !running;
   elements.restartButton.disabled = actionBusy || !running;
-  elements.saveToken.disabled = actionBusy || !tokenEntered;
+  elements.saveToken.disabled = actionBusy || running || !tokenEntered;
   elements.removeToken.disabled = actionBusy || !tokenSaved || running;
 }
 
