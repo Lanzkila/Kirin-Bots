@@ -4,7 +4,28 @@
 
 _Period: **28 Oct 2026 — 28 Nov 2026** (rolling one-month window)_
 
-_Generated: 28 Nov 2026 • 14:16 MYT_
+_Generated: 28 Nov 2026 • 14:17 MYT_
+
+## 28 Nov 2026 • 14:16 MYT — `5db742f`
+
+**feat(windows): add lyrics prefix command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5db742facc62f07c881092076367b8bcef8682eb)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 28 Nov 2026 • 14:16 MYT — `6dace33`
+
+**feat(windows): register lyrics slash command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6dace3389d9776332235b5bc25b1d609d163e4ea)
+
+- ✏️ Updated: `windows/src/commands.js`
+
+## 28 Nov 2026 • 14:16 MYT — `84cbec3`
+
+**feat(windows): add lyrics shortcut to music player menu**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84cbec3c787c6e3ce9966dda25af34e1b5b77f32)
+
+- ✏️ Updated: `windows/src/music-panel.js`
 
 ## 28 Nov 2026 • 14:16 MYT — `7a4f498`
 
