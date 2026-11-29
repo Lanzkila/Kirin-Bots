@@ -68,7 +68,11 @@ class MalNewsSyncClient(context: Context) {
         }
 
         var synced = 0
-        for (guildId in store.allGuildIds()) {
+        // Capture records that existed locally before applying cloud updates. A local
+        // deletion may leave an empty record after a successful push; do not reapply
+        // the older cloud snapshot for that record later in this same sync pass.
+        val localIds = store.allGuildIds().toSet()
+        for (guildId in localIds) {
             val local = store.settings(guildId)
             val cloud = remote[guildId]
             val hasLocal = local.channelId != null || local.roleId != null ||
@@ -88,7 +92,6 @@ class MalNewsSyncClient(context: Context) {
             }
         }
 
-        val localIds = store.allGuildIds().toSet()
         for ((guildId, cloud) in remote) {
             if (guildId !in localIds) {
                 store.applyRemote(guildId, cloud)

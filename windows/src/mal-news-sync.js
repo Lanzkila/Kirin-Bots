@@ -115,12 +115,13 @@ async function syncGuilds(db) {
   }
 
   for (const [guildId, settings] of remote) {
+    // Existing local MAL records were already merged above. Do not reapply the
+    // pre-write snapshot here, or it could undo a successful local patch.
+    if (localRoot.guilds?.[guildId]?.malNews) continue;
     const guild = db.guild(guildId);
     guild.malNews ||= {};
-    if (!guild.malNews.syncDirty) {
-      applyGuild(guild.malNews, settings);
-      synced++;
-    }
+    applyGuild(guild.malNews, settings);
+    synced++;
   }
   db.write();
   return { configured: true, synced, fetchedAt: state.feed?.fetchedAt || null, feedCount: state.feed?.items?.length || 0 };

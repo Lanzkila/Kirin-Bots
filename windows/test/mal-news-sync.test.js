@@ -176,3 +176,37 @@ test('a channel-only edit patches only the channel and preserves the remote role
     assert.equal(local.syncDirty, false);
   } finally { restoreEnvironment(); }
 });
+
+test('does not reapply the pre-write cloud snapshot after a successful local sync', async () => {
+  useCloudCredentials();
+  const guildId = '12345678901234567';
+  const root = { guilds: {
+    [guildId]: { malNews: {
+      channelId: '33333333333333333',
+      roleId: '22222222222222222',
+      lastGuid: 'news-2',
+      lastSeenAt: 2222,
+      syncDirty: true,
+      syncPending: { channelId: '33333333333333333' }
+    } }
+  } };
+  global.fetch = async (url, options = {}) => {
+    const path = new URL(url).pathname;
+    if (path === '/v1/mal-news/state') return response({
+      ok: true, feed: null, lease: null,
+      guilds: [{ guildId, settings: { channelId: '11111111111111111', roleId: '22222222222222222', lastGuid: 'news-2', lastSeenAt: 2222 } }]
+    });
+    if (path === '/v1/mal-news/guild/' + guildId) {
+      const patch = JSON.parse(options.body).settings;
+      return response({ ok: true, settings: { channelId: '33333333333333333', roleId: '22222222222222222', lastGuid: 'news-2', lastSeenAt: 2222, ...patch } });
+    }
+    throw new Error('Unexpected request: ' + path);
+  };
+  const db = { read: () => root, write() {}, guild: id => root.guilds[id] };
+  try {
+    await sync.syncGuilds(db);
+    assert.equal(root.guilds[guildId].malNews.channelId, '33333333333333333');
+    assert.equal(root.guilds[guildId].malNews.roleId, '22222222222222222');
+    assert.equal(root.guilds[guildId].malNews.syncDirty, false);
+  } finally { restoreEnvironment(); }
+});
