@@ -4,7 +4,15 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:38 MYT_
+_Generated: 29 Nov 2026 • 11:55 MYT_
+
+## 29 Nov 2026 • 11:54 MYT — `5153cb9`
+
+**fix(android): avoid sync toggle setter clash**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5153cb9cd6fc9373ad83248578e84bdef0a165c7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
 
 ## 29 Nov 2026 • 11:38 MYT — `68fb326`
 
@@ -739,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/481db40c18233b58279d4edabd24883a3e10e34d)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 28 Nov 2026 • 14:39 MYT — `b035bda`
-
-**feat(android): add multilingual LiriQo lyrics provider**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b035bda0006f65580e6f40e848d96a8ef5b7ed8a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ---
 
