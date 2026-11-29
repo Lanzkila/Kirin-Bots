@@ -4,7 +4,15 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:32 MYT_
+_Generated: 29 Nov 2026 • 11:36 MYT_
+
+## 29 Nov 2026 • 11:36 MYT — `4893226`
+
+**fix(sync): merge only changed MAL News settings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48932266f0e584fe71389bbcd5dbb0defe3e50d4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
 
 ## 29 Nov 2026 • 11:31 MYT — `08d6333`
 
@@ -738,13 +746,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9deda9879733c53d8da3af5aef22a56a504392d)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:19 MYT — `1bc50f8`
-
-**docs(android): document music lyrics panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1bc50f8b2dac796cbb1f644803234665c985a05f)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
