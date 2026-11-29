@@ -4,7 +4,14 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:37 MYT_
+_Generated: 29 Nov 2026 • 11:38 MYT_
+
+## 29 Nov 2026 • 11:38 MYT — `68fb326`
+
+**fix(android): handle missing sync endpoint safely**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68fb326c2ce45ae81c720eb1f8b3e8e11ef2d021)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
 
 ## 29 Nov 2026 • 11:37 MYT — `d8e3801`
 
@@ -737,13 +744,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **feat(android): add multilingual LiriQo lyrics provider**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b035bda0006f65580e6f40e848d96a8ef5b7ed8a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:22 MYT — `621f33a`
-
-**fix(android): guard LRCLIB exact lookups with complete signature**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/621f33a7a02cc04120201f2c5826b8279250fc5e)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
