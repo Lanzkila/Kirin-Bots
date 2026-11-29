@@ -74,7 +74,7 @@ npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
 The Application ID and Test Server ID are not secrets. They are saved in `%APPDATA%\com.lanzkila.kirinbots.desktop\desktop-settings.json`. If the Test Server ID is left blank, global slash-command propagation may take time.
 
-Optional bot integrations can be configured in a `.env` file inside `%APPDATA%\com.lanzkila.kirinbots.desktop\bot\` (for example `GEMINI_API_KEY`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`, `BOT_TIMEZONE`, or `BOT_OWNER_ID`). Do not put `DISCORD_TOKEN`, `CLIENT_ID`, or `GUILD_ID` there: the desktop app handles the bot token through Windows Credential Manager and the Discord IDs through Settings. Set FFmpeg and yt-dlp paths through the Settings fields. Restart the bot after changing the `.env` file.
+To reuse your existing terminal bot integrations, open **Settings** and choose **Import existing .env**. Select the `.env` file you already use with the Windows bot. The app copies it into `%APPDATA%\com.lanzkila.kirinbots.desktop\bot\.env`; the source file is left untouched. Values such as `GEMINI_API_KEY`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`, `BOT_TIMEZONE`, and `BOT_OWNER_ID` are preserved. `DISCORD_TOKEN`, `CLIENT_ID`, and `GUILD_ID` entries are excluded during import because the token is stored in Windows Credential Manager and the Discord IDs are managed in Desktop Settings. Existing `FFMPEG_PATH` and `YTDLP_PATH` entries are preserved; non-empty Settings fields take precedence. The imported file stays in this Windows user profile and is never added to the GitHub repository. Stop the bot before importing, then start it again to load the updated configuration.
 
 ## Development
 

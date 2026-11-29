@@ -304,6 +304,13 @@ The original bot engine remains separate from this application.</pre>
                 </div>
               </div>
               <p class="panel-footnote">A Test Server ID deploys commands to that server for faster testing; leave it blank for global registration. Leave media paths blank to use executables already available in Windows PATH. FFmpeg and yt-dlp are not bundled.</p>
+
+              <div class="credential-footer config-footer">
+                <span id="env-state" class="helper-text">Optional API integrations can be imported from your existing bot .env file.</span>
+                <button id="import-env" class="button secondary-button compact-button" type="button">Import existing .env</button>
+              </div>
+              <p class="panel-footnote">Import your current Windows bot .env to carry over Gemini, Twitch, Telegram and other integration settings. The file is copied into this desktop profile only; Discord token and command IDs are excluded and remain managed by this app.</p>
+
             </article>
           </div>
         </section>

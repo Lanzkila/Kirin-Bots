@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use keyring::Entry;
+use rfd::FileDialog;
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, OpenOptions},
@@ -119,6 +120,33 @@ fn validate_executable_path(value: &str, label: &str) -> Result<String, String> 
     }
     Ok(path.to_string_lossy().into_owned())
 }
+fn sanitize_imported_env(content: &str) -> (String, usize) {
+    let mut lines = Vec::new();
+    let mut removed = 0usize;
+
+    for line in content.lines() {
+        let candidate = line.trim_start();
+        let candidate = candidate.strip_prefix("export ").unwrap_or(candidate);
+        let key = candidate
+            .split_once('=')
+            .map(|(key, _)| key.trim())
+            .unwrap_or("");
+
+        if matches!(key, "DISCORD_TOKEN" | "CLIENT_ID" | "GUILD_ID") {
+            lines.push(format!("# {key} is managed by Kirin Bots Desktop."));
+            removed += 1;
+        } else {
+            lines.push(line.to_string());
+        }
+    }
+
+    let mut sanitized = lines.join("\n");
+    if content.ends_with('\n') {
+        sanitized.push('\n');
+    }
+    (sanitized, removed)
+}
+
 fn log_path(app: &AppHandle) -> Result<PathBuf, String> {
     let directory = app_data_dir(app)?.join("logs");
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
@@ -375,6 +403,60 @@ fn bot_save_token(token: String, manager: State<'_, BotManager>) -> Result<(), S
     credential_entry()?
         .set_password(token)
         .map_err(|error| format!("Gagal menyimpan token ke Windows Credential Manager: {error}"))
+}
+
+#[tauri::command]
+fn bot_import_env(app: AppHandle, manager: State<'_, BotManager>) -> Result<String, String> {
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
+
+    let Some(source) = FileDialog::new()
+        .set_title("Select your existing Kirin Bots .env file")
+        .pick_file()
+    else {
+        return Ok("Import cancelled.".to_string());
+    };
+
+    let source_content = fs::read_to_string(&source)
+        .map_err(|error| format!("Tidak dapat membaca fail .env yang dipilih: {error}"))?;
+    let runtime = runtime_root(&app)?;
+    let bot_dir = materialize_bot(&app, &runtime)?;
+    let destination = bot_dir.join(".env");
+
+    if destination.is_file()
+        && source.canonicalize().ok() == destination.canonicalize().ok()
+    {
+        return Ok("The selected .env is already connected to this desktop app.".to_string());
+    }
+
+    if destination.is_file() {
+        let mut suffix = 0usize;
+        let backup = loop {
+            let candidate = if suffix == 0 {
+                bot_dir.join(".env.backup")
+            } else {
+                bot_dir.join(format!(".env.backup.{suffix}"))
+            };
+            if !candidate.exists() {
+                break candidate;
+            }
+            suffix += 1;
+        };
+        fs::copy(&destination, &backup)
+            .map_err(|error| format!("Tidak dapat membuat backup .env lama: {error}"))?;
+    }
+
+    let (safe_content, removed) = sanitize_imported_env(&source_content);
+    fs::write(&destination, safe_content)
+        .map_err(|error| format!("Tidak dapat menyimpan .env ke folder desktop: {error}"))?;
+
+    append_log(&app, &format!(
+        "[Desktop] Imported local .env; {removed} desktop-managed entries were excluded."
+    ));
+
+    Ok(format!(
+        "Existing .env imported. {removed} Discord credential/ID entries were excluded because Desktop Settings and Windows Credential Manager manage them. Restart the bot to load the imported integrations."
+    ))
 }
 
 #[tauri::command]
@@ -638,6 +720,7 @@ fn main() {
             bot_stop,
             bot_restart,
             bot_save_token,
+            bot_import_env,
             bot_clear_token,
             bot_get_settings,
             bot_save_settings,
@@ -656,8 +739,21 @@ fn main() {
 }
 #[cfg(test)]
 mod log_tail_tests {
-    use super::read_log_tail;
+    use super::{read_log_tail, sanitize_imported_env};
     use std::{fs, path::PathBuf};
+
+    #[test]
+    fn imported_env_keeps_integrations_but_excludes_desktop_managed_secrets() {
+        let source = "DISCORD_TOKEN=private-token\nCLIENT_ID=12345678901234567\nGUILD_ID=12345678901234567\nGEMINI_API_KEY=keep-this\nTELEGRAM_BOT_TOKEN=also-keep\n";
+        let (sanitized, removed) = sanitize_imported_env(source);
+        assert_eq!(removed, 3);
+        assert!(!sanitized.contains("private-token"));
+        assert!(!sanitized.contains("DISCORD_TOKEN="));
+        assert!(!sanitized.contains("CLIENT_ID="));
+        assert!(!sanitized.contains("GUILD_ID="));
+        assert!(sanitized.contains("GEMINI_API_KEY=keep-this"));
+        assert!(sanitized.contains("TELEGRAM_BOT_TOKEN=also-keep"));
+    }
 
     #[test]
     fn keeps_only_the_latest_four_hundred_lines() {

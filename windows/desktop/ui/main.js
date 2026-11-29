@@ -35,7 +35,9 @@ const elements = {
   ytdlpPath: document.getElementById('ytdlp-path'),
   saveSettings: document.getElementById('save-settings'),
   deployCommands: document.getElementById('deploy-commands'),
-  settingsState: document.getElementById('settings-state')
+  settingsState: document.getElementById('settings-state'),
+  importEnv: document.getElementById('import-env'),
+  envState: document.getElementById('env-state')
 };
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
@@ -116,6 +118,7 @@ function updateActionButtons() {
   elements.removeToken.disabled = actionBusy || !tokenSaved || running;
   const clientIdReady = /^[0-9]{17,20}$/.test(elements.clientId.value.trim());
   elements.saveSettings.disabled = actionBusy || running;
+  elements.importEnv.disabled = actionBusy || running;
   elements.deployCommands.disabled = actionBusy || running || !tokenSaved || !clientIdReady;
 }
 
@@ -261,6 +264,24 @@ elements.removeToken.addEventListener('click', async () => {
   } catch (error) {
     toast('Could not remove token: ' + error);
   } finally {
+    await refreshStatus();
+    setBusy(false);
+  }
+});
+
+elements.importEnv.addEventListener('click', async () => {
+  if (!window.confirm('Import your existing bot .env file into this Windows desktop profile? The selected file stays on this PC. DISCORD_TOKEN, CLIENT_ID and GUILD_ID entries are excluded because Desktop manages them separately.')) return;
+  setBusy(true);
+  elements.envState.textContent = 'Choose your existing .env file…';
+  try {
+    const result = await invoke('bot_import_env');
+    elements.envState.textContent = result;
+    if (result !== 'Import cancelled.') toast(result);
+  } catch (error) {
+    elements.envState.textContent = 'Could not import the .env file.';
+    toast('Could not import .env: ' + error);
+  } finally {
+    await refreshLogs();
     await refreshStatus();
     setBusy(false);
   }
