@@ -153,7 +153,7 @@ class MalNewsSyncClient(context: Context) {
 
     private suspend fun request(path: String, method: String = "GET", body: JSONObject? = null): JSONObject =
         withContext(Dispatchers.IO) {
-            val endpoint = config.endpoint().trimEnd('/')
+            val endpoint = config.endpoint().orEmpty().trimEnd('/')
             val token = config.token().orEmpty()
             require(endpoint.isNotBlank() && token.isNotBlank()) {
                 "Tetapkan Worker URL dan sync token dalam Settings → Cloud Sync."
