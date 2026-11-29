@@ -82,7 +82,7 @@ fun MalNewsSyncSettingsPage(
             }
             Switch(
                 checked = manager.malNewsAutoSyncEnabled,
-                onCheckedChange = manager::setMalNewsAutoSyncEnabled
+                onCheckedChange = manager::updateMalNewsAutoSyncEnabled
             )
         }
         Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {

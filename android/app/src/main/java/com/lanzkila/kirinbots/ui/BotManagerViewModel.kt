@@ -179,7 +179,7 @@ class BotManagerViewModel(context: Context) {
         }.isSuccess
     }
 
-    fun setMalNewsAutoSyncEnabled(enabled: Boolean) {
+    fun updateMalNewsAutoSyncEnabled(enabled: Boolean) {
         malNewsSyncConfigStore.setEnabled(enabled)
         malNewsAutoSyncEnabled = enabled
         malNewsSyncStatus = if (enabled) "Automatic sync enabled." else "Automatic sync paused. Manual Sync Now remains available."
