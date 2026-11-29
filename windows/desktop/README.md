@@ -34,15 +34,14 @@ Not included in this desktop update:
 - APK bundling is intentionally deferred until the desktop app is stable.
 - A custom installer wizard theme is separate from the in-app dashboard and is not part of this update.
 
-## Rolling Windows test build
+## Versioned Windows desktop prerelease
 
-The latest standalone Windows installer is published to the [Kirin Bots Desktop Test prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-test).
+The Windows desktop 0.1.4 installer is published as the [Kirin Bots Desktop v0.1.4 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.4).
 
-- The release is always the same prerelease and uses the fixed tag \`desktop-test\`.
-- Each successful build from \`feature/windows-desktop-app\` moves the tag to the latest commit and replaces \`Kirin-Bots-Desktop-Setup.exe\`.
-- \`SHA256SUMS.txt\` contains the installer checksum.
-- Download the same asset again for each test; older test installers are not kept as separate release versions.
-- This is a standalone Windows installer release. Android APK assets are not added to it.
+- The versioned release contains `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS.txt`.
+- The `desktop-test` release remains a rolling CI test channel and is replaced by successful Windows branch builds.
+- Versioned desktop builds remain prereleases until the app has been tested on a real Windows PC.
+- Android APK assets remain separate from the Windows installer.
 
 ## Requirements
 
@@ -66,7 +65,7 @@ npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
 ## First-run setup
 
-1. Create the bot application in the [Discord Developer Portal](https://discord.com/developers/applications), enable Server Members Intent and Message Content Intent, and invite the bot with the permissions required by the commands you plan to use.
+1. Use your existing bot application in the [Discord Developer Portal](https://discord.com/developers/applications). Check Server Members Intent and Message Content Intent, and make sure the bot is already invited to your server with the permissions required by the commands you plan to use. A second bot or token is not required.
 2. Open **Settings**, paste the bot token and save it. The token is stored in Windows Credential Manager.
 3. Enter the Discord **Application ID**. Optionally enter a **Test Server ID** to register commands to one server while testing. Save the desktop settings.
 4. Select **Sync slash commands**. With a Test Server ID, commands are registered to that server; without one, commands are registered globally.
@@ -123,8 +122,14 @@ Use **Stop** before closing only if you want to stop the bot manually. Closing t
 All desktop development and CI builds happen on \`feature/windows-desktop-app\`. Do not merge this work into \`main\` until the Windows installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
 
 
-## Credential and process safety in 0.1.2
+## Credential and process safety
 
 The desktop controller serializes Start, Stop, and Restart actions, validates the token before storing it, and stores the token in Windows Credential Manager. Token removal is disabled while the bot is running. The packaged runtime fingerprint includes the desktop shutdown bridge and pinned Node.js version, so a changed bridge is refreshed during the next launch.
 
-**Testing notice:** 0.1.2 is still a development prerelease. Use a dedicated test bot token until the installer and Discord login have been checked on a real Windows machine. Do not treat a successful CI build as proof that the app is stable.
+## Version 0.1.4 testing notes
+
+- The desktop version is synchronized across the npm package, Rust package, Tauri bundle and UI.
+- Import an existing Windows bot `.env` from Settings to reuse Gemini, Twitch, Telegram and other integration settings. The original file is left untouched, desktop-managed Discord values are filtered out, and an existing desktop `.env` is backed up before replacement.
+- Reuse your own existing Discord bot application, token and server. No second bot is needed.
+- Stop the terminal instance before starting the desktop instance with the same token.
+- This release remains a testing prerelease until real Windows, Discord login, command sync, voice playback and persistence checks are completed. A successful CI build alone does not prove those runtime behaviors.
