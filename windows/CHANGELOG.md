@@ -4,7 +4,23 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:39 MYT_
+_Generated: 29 Nov 2026 • 16:21 MYT_
+
+## 29 Nov 2026 • 16:21 MYT — `b2f80fb`
+
+**feat(sync): synchronize Windows and Android bot data**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2f80fbf5180692ee41e92193afb1244e0b00bd6)
+
+- ✏️ Updated: `windows/README.md`
+- ✏️ Updated: `windows/package-lock.json`
+- ✏️ Updated: `windows/package.json`
+- ➕ Added: `windows/release notes/2.2.0.md`
+- ➕ Added: `windows/src/cross-platform-sync.js`
+- ✏️ Updated: `windows/src/index.js`
+- ✏️ Updated: `windows/src/mal-news.js`
+- ✏️ Updated: `windows/src/notification-center.js`
+- ✏️ Updated: `windows/src/telegram-bridge.js`
+- ➕ Added: `windows/test/cross-platform-sync.test.js`
 
 ## 29 Nov 2026 • 11:39 MYT — `d677374`
 
