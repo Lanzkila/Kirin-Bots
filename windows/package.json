@@ -1,13 +1,13 @@
 {
   "name": "kirin-discord-bot",
-  "version": "2.1.3",
+  "version": "2.2.0",
   "private": true,
   "description": "Discord bot umum: welcome, leave, moderation dan logs",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
     "deploy": "node src/deploy-commands.js",
-    "check": "node --check src/index.js && node --check src/mal-news.js && node --check src/mal-news-sync.js && node --check src/music.js && node --check src/music-panel.js && node --check src/music-colors.js && node --check src/music-lyrics.js && node --check src/deploy-commands.js && node --check src/l4d2.js && node --check src/l4d2-commands.js && node --check src/adult-link-preview.js && node --check src/adult-publisher.js && node --check src/adult-commands.js && node --check src/auto-link-publisher.js",
+    "check": "node --check src/index.js && node --check src/mal-news.js && node --check src/mal-news-sync.js && node --check src/cross-platform-sync.js && node --check src/telegram-bridge.js && node --check src/notification-center.js && node --check src/music.js && node --check src/music-panel.js && node --check src/music-colors.js && node --check src/music-lyrics.js && node --check src/deploy-commands.js && node --check src/l4d2.js && node --check src/l4d2-commands.js && node --check src/adult-link-preview.js && node --check src/adult-publisher.js && node --check src/adult-commands.js && node --check src/auto-link-publisher.js",
     "test": "node --test"
   },
   "engines": {

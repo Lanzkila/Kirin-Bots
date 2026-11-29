@@ -58,6 +58,11 @@ function read() {
 
 let state = read();
 
+function reload() {
+  state = read();
+  return state;
+}
+
 function write() {
   ensureDataFile();
   const temp = `${DATA_FILE}.tmp`;
@@ -584,6 +589,7 @@ function stats(guildId = null) {
 
 module.exports = {
   interaction,
+  reload,
   poll,
   resolveSource,
   health,

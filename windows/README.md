@@ -118,9 +118,11 @@ Use the /l4d2 map or /l4d2 addon command to publish your own L4D2 map and add-on
 
 See [Windows Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
 
-## Cross-platform MAL News Sync
+## Cross-platform Data Sync
 
-Windows can share the MAL News channel, notification role, article cursor and loaded RSS snapshot with the Android app through the Cloudflare Worker in ../sync-service/README.md.
+Windows and Android share server settings, moderation warnings, community configuration, tickets/suggestions/role menus, leveling XP/rank, music settings/history/playlists/session snapshots, AniList subscriptions, social and RSS feed cursors, Telegram bridges and notification settings. User-wide favourites, personal anime watchlists, Telegram discovery and update cursor are synchronized separately. Local attachments/media and API credentials remain on their original device.
+
+The Cloudflare Worker and first-time deployment instructions are in ../sync-service/README.md.
 
 Add these values to the local .env file (do not commit the sync token):
 
@@ -129,6 +131,6 @@ KIRIN_SYNC_URL=https://your-worker.workers.dev
 KIRIN_SYNC_TOKEN=the-same-32-plus-character-secret-used-on-Android
 ```
 
-Run npm run deploy once after updating the bot source so Discord receives the /malnews sync subcommand. Then start the Windows bot normally. Windows uses automatic cloud sync and the shared slash command; Android additionally has Settings → Cloud Sync → Sync Now.
+Run npm run deploy once after updating the bot source so Discord receives the /malnews sync subcommand. The command synchronizes shared server data and MAL News. Automatic sync runs on startup and periodically while the bot is running. Android also provides Settings → Cloud Sync → Sync Now.
 
 Only the platform holding the shared producer lease fetches MyAnimeList RSS. The other platform consumes the stored snapshot. If the producer goes offline, its lease expires and the other platform can take over. Do not run two clients with the same Discord bot token at the same time; stop one platform before starting the other.

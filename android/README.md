@@ -39,9 +39,9 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 
 ## Current state
 
-The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current source version is `0.3.8` (version code 11); it becomes a published release only after the versioned APK release workflow succeeds.
+The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current source version is `0.3.9` (version code 12); it becomes a published release only after the versioned APK release workflow succeeds.
 
-No APK has been assembled or published during this transfer. The workflow is source-verification only and runs unit tests; it does not assemble or publish APKs.
+The push verification workflow runs unit tests and assembles a debug APK for validation. It does not publish a release or upload a user-facing APK artifact. The separate manual Build APKs and Release APK workflows handle those actions.
 
 A successful source transfer or unit-test run is not proof of live Discord functionality. Physical-device tests, bot login, foreground-service lifecycle, voice/audio playback, media codec coverage and controlled-server acceptance tests are still required before treating every feature as production-ready.
 
@@ -64,9 +64,9 @@ GitHub Actions keeps source verification separate from packaging. The Build Kiri
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
 
-## Cross-platform MAL News Sync
+## Cross-platform Data Sync
 
-Cloud Sync connects this Kotlin runtime to the Windows Node.js bot through the shared Worker documented in ../sync-service/README.md.
+Cloud Sync connects the Android Kotlin runtime to the Windows Node.js bot through the shared Cloudflare Worker documented in ../sync-service/README.md. It synchronizes per-server settings, moderation warnings/cases, community features, leveling XP/rank and rewards, music settings/history/queue/playlists, AniList subscriptions/reminders, social and RSS feed cursors, Telegram bridges, notification settings/queues, personal watchlists and music favourites.
 
 1. Deploy the Worker and D1 database using the sync-service instructions.
 2. Open Settings → Data Management → Cloud Sync.
@@ -74,11 +74,11 @@ Cloud Sync connects this Kotlin runtime to the Windows Node.js bot through the s
 4. Save the settings and keep Automatic Sync enabled.
 5. Use Sync Now in Settings or /malnews sync in Discord whenever you want to synchronize immediately.
 
-The shared snapshot has one producer at a time. A consumer uses the stored RSS result rather than fetching the feed itself; it can take over only after the producer lease expires. When Cloud Sync is configured but Automatic Sync is paused, scheduled MAL News polling also pauses to avoid creating an independent feed. The Discord bot token and other API credentials remain local and are never uploaded to this service.
+MAL News keeps a separate single-producer lease: only the lease holder fetches RSS, while the other platform reads the stored snapshot. Revision-aware snapshots use a local baseline so edits made while one device is offline can be reconciled without replaying the same changes. Cloud Sync never uploads Discord, Telegram, Gemini, Twitch or Worker credentials. Local media and notification attachments remain on their original device.
 
 Only one platform should run the same Discord bot token at a time. Stop the Windows bot before starting the Android bot, or vice versa.
 
-The current shared-storage integration covers MAL News settings and its RSS snapshot. The generic namespaced sync API is a foundation for migrating other persistent bot data; other modules are not automatically synchronized yet.
+Automatic sync runs while the bot is active; the Settings Sync Now action and Discord `/malnews sync` command also synchronize the wider data package immediately. Keep the same Worker URL and sync token on both platforms. The same Discord bot token must not be connected from Windows and Android at the same time.
 
 ## Legacy hosted controller
 

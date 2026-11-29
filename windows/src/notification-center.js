@@ -56,6 +56,12 @@ let state = readState();
 let previousHeartbeatAt = state.runtime.lastHeartbeatAt || null;
 let flushing = false;
 
+function reload() {
+  state = readState();
+  previousHeartbeatAt = state.runtime.lastHeartbeatAt || null;
+  return state;
+}
+
 function write() {
   ensureFiles();
   const temp = `${DATA_FILE}.tmp`;
@@ -628,6 +634,7 @@ async function interaction(i, deps = {}) {
 
 module.exports = {
   interaction,
+  reload,
   wrapClient,
   sendOrQueue,
   flush,

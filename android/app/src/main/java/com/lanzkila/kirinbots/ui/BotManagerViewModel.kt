@@ -203,7 +203,8 @@ class BotManagerViewModel(context: Context) {
                 }
                 val fetched = summary.fetchedAt?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(it)) }
                     ?: "no feed snapshot yet"
-                malNewsSyncStatus = "Sync complete · ${summary.syncedGuilds} server(s) · ${summary.articleCount} cached article(s) · $fetched"
+                malNewsSyncStatus = "Sync complete · ${summary.crossPlatformGuilds} data server(s) · ${summary.syncedGuilds} MAL News server(s) · ${summary.articleCount} cached article(s) · $fetched" +
+                    (summary.crossPlatformErrors.takeIf { it.isNotEmpty() }?.let { " · Errors: " + it.size } ?: "")
             } catch (error: Exception) {
                 malNewsSyncStatus = error.message ?: "Cloud Sync failed. Check the Worker URL and token."
             } finally {

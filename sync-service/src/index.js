@@ -201,13 +201,36 @@ async function genericSync(env, request, namespace, recordKey) {
   }
   if (request.method === "PUT") {
     const body = await readBody(request);
+    if (!Object.prototype.hasOwnProperty.call(body, "payload")) return error("Sync payload is required.", 400);
     const payloadJson = JSON.stringify(body.payload);
     if (payloadJson.length > MAX_BODY_BYTES) return error("Sync record is too large.", 413);
     const now = Date.now();
-    await env.DB.prepare(
-      "INSERT INTO sync_records (namespace, record_key, payload_json, revision, updated_at) VALUES (?, ?, ?, 1, ?) " +
-      "ON CONFLICT(namespace, record_key) DO UPDATE SET payload_json = excluded.payload_json, revision = sync_records.revision + 1, updated_at = excluded.updated_at"
-    ).bind(namespace, recordKey, payloadJson, now).run();
+    const expected = Number.isInteger(body.expectedRevision) ? body.expectedRevision : null;
+    if (expected !== null) {
+      const current = await env.DB.prepare(
+        "SELECT revision FROM sync_records WHERE namespace = ? AND record_key = ?"
+      ).bind(namespace, recordKey).first();
+      const currentRevision = Number(current?.revision || 0);
+      if (currentRevision !== expected) {
+        return json({ ok: false, conflict: true, revision: currentRevision }, 409);
+      }
+      if (currentRevision === 0) {
+        const inserted = await env.DB.prepare(
+          "INSERT INTO sync_records (namespace, record_key, payload_json, revision, updated_at) VALUES (?, ?, ?, 1, ?) ON CONFLICT(namespace, record_key) DO NOTHING"
+        ).bind(namespace, recordKey, payloadJson, now).run();
+        if (Number(inserted.meta?.changes || 0) !== 1) return error("Sync record changed during write.", 409);
+      } else {
+        const updated = await env.DB.prepare(
+          "UPDATE sync_records SET payload_json = ?, revision = revision + 1, updated_at = ? WHERE namespace = ? AND record_key = ? AND revision = ?"
+        ).bind(payloadJson, now, namespace, recordKey, expected).run();
+        if (Number(updated.meta?.changes || 0) !== 1) return error("Sync record changed during write.", 409);
+      }
+    } else {
+      await env.DB.prepare(
+        "INSERT INTO sync_records (namespace, record_key, payload_json, revision, updated_at) VALUES (?, ?, ?, 1, ?) " +
+        "ON CONFLICT(namespace, record_key) DO UPDATE SET payload_json = excluded.payload_json, revision = sync_records.revision + 1, updated_at = excluded.updated_at"
+      ).bind(namespace, recordKey, payloadJson, now).run();
+    }
     const row = await env.DB.prepare(
       "SELECT revision, updated_at FROM sync_records WHERE namespace = ? AND record_key = ?"
     ).bind(namespace, recordKey).first();

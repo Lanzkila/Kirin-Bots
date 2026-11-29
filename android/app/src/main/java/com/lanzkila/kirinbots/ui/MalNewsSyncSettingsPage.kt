@@ -38,9 +38,9 @@ fun MalNewsSyncSettingsPage(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("Cross-Platform MAL News Sync", style = MaterialTheme.typography.titleLarge)
+        Text("Cross-Platform Data Sync", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Use the same Cloudflare Worker URL and sync token on Windows and Android. The token is encrypted with Android Keystore.",
+            "Sync server settings, music data, XP/rank, community features, AniList, RSS/social feeds, Telegram bridges and notification settings between Windows and Android. Use the same Worker URL and token; Android encrypts the token with Keystore.",
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         OutlinedTextField(
@@ -75,7 +75,7 @@ fun MalNewsSyncSettingsPage(
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text("Automatic Sync", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Sync settings and the shared news snapshot while the bot is running.",
+                    "Sync saved bot data automatically while the bot is running. MAL News uses its shared feed lease separately.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall
                 )

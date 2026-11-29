@@ -2,12 +2,14 @@
 
 This service provides the shared storage used by the Windows Node.js bot and the Android Kotlin bot. It is designed for the single-bot / personal-server setup.
 
-## Current scope
+## Shared data scope
 
 - Shared MyAnimeList News RSS snapshot.
-- Shared per-Discord-server MAL News channel, role and article cursor.
-- One renewable producer lease. The platform holding the lease is the only platform allowed to fetch MyAnimeList RSS. Other platforms consume the stored snapshot.
-- A generic namespaced record endpoint for later migration of other bot stores. Other features are not automatically synced until their stores are explicitly connected to it.
+- Shared per-Discord-server snapshots for core settings, moderation warnings, community features, leveling XP/rank, music settings and saved library, AniList, social/RSS feeds, Telegram bridges and notification settings.
+- User-wide music favourites and personal anime watchlists, plus Telegram discovery state, retry queue and global update cursor.
+- Revision-checked namespaced records with local baselines to reconcile changes made while either platform is offline.
+- One renewable MAL News producer lease. Only the platform holding the lease fetches MyAnimeList RSS; the other platform consumes the shared snapshot.
+- Secrets and credentials remain local. Active Discord Gateway connections and local media/attachment files are not transferred.
 
 ## Deploy
 
@@ -38,7 +40,7 @@ Do not commit the token. The existing desktop \`.env\` importer keeps non-Discor
 
 Open **Settings → Cloud Sync**, enter the same Worker URL and token, save them, keep Auto Sync enabled and use **Sync Now** for an immediate settings pull/push. The token is encrypted with Android Keystore.
 
-Both platforms also provide \`/malnews sync\` in Discord. The command synchronizes settings and the shared feed metadata; it does not force a new RSS request while an existing snapshot is available.
+Both platforms also provide \`/malnews sync\` in Discord. The command synchronizes saved bot data and MAL News metadata; it does not force a new RSS request while an existing snapshot is available.
 
 ## Producer / consumer behavior
 

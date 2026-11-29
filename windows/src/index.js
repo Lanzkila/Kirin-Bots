@@ -8,6 +8,7 @@ const advanced = require('./advanced');
 const music = require('./music');
 const anilist = require('./anilist');
 const malNews = require('./mal-news');
+const crossPlatformSync = require('./cross-platform-sync');
 const social = require('./social');
 const telegramBridge = require('./telegram-bridge');
 const video = require('./video');
@@ -94,6 +95,9 @@ client.once(Events.ClientReady, ready => {
   errorLog.setClient(client);
   ready.user.setActivity('/help', { type: ActivityType.Playing });
   const notifyClient = source => notificationCenter.wrapClient(client, source);
+  crossPlatformSync.syncAll(client).then(result => {
+    if (result.configured) console.log('Cloud Sync: ' + result.synced + ' server(s) synced.' + (result.errors.length ? ' Errors: ' + result.errors.length : ''));
+  }).catch(error => console.error('Cloud Sync startup:', error.message));
   advanced.restore(client).catch(console.error);
   notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
   advanced.poll(notifyClient('Notify / Reminder')).catch(console.error);
@@ -105,6 +109,9 @@ client.once(Events.ClientReady, ready => {
   healthWatch.poll(client).catch(console.error);
   music.offerResume(client).catch(console.error);
   setInterval(() => advanced.checkpointVoice(client).catch(console.error), 60_000);
+  setInterval(() => crossPlatformSync.syncAll(client).then(result => {
+    if (result.errors.length) console.warn('Cloud Sync:', result.errors.join(' | '));
+  }).catch(error => console.error('Cloud Sync:', error.message)), 60_000);
   setInterval(() => notificationCenter.poll(client).catch(console.error), 60_000);
   setInterval(() => advanced.poll(notifyClient('Notify / Reminder')).catch(console.error), 5 * 60_000);
   setInterval(() => anilist.poll(notifyClient('AniList')).catch(console.error), 5 * 60_000);

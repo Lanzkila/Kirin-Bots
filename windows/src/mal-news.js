@@ -7,6 +7,7 @@ const {
 const db = require('./advanced-store');
 const errorLog = require('./error-log');
 const sync = require('./mal-news-sync');
+const crossPlatformSync = require('./cross-platform-sync');
 
 const FEED = 'https://myanimelist.net/rss/news.xml';
 const FETCH_TIMEOUT_MS = 15_000;
@@ -313,10 +314,12 @@ async function interaction(i) {
   }
   if (sub === 'sync') {
     await i.deferReply({ flags: MessageFlags.Ephemeral });
+    const dataResult = await crossPlatformSync.syncAll(i.client);
     const result = await sync.syncNow(db);
     if (!result.configured) return i.editReply('⚠️ Cloud Sync belum dikonfigurasi. Isi KIRIN_SYNC_URL dan KIRIN_SYNC_TOKEN dalam .env Windows.');
+    const errors = dataResult.errors?.length ? ' · Ralat data: **' + dataResult.errors.length + '**' : '';
     const loadedAt = result.fetchedAt ? `<t:${Math.floor(result.fetchedAt / 1000)}:R>` : 'belum ada snapshot';
-    return i.editReply('✅ MAL News sync selesai. Server diselaraskan: **' + result.synced + '** · Snapshot: **' + loadedAt + '** · Artikel tersimpan: **' + (result.feedCount || 0) + '**.');
+    return i.editReply('✅ Cloud Sync selesai. Data server: **' + (dataResult.synced || 0) + '** · MAL News server: **' + result.synced + '** · Snapshot: **' + loadedAt + '** · Artikel: **' + (result.feedCount || 0) + '**' + errors + '.');
   }
   if (sub === 'status') {
     return reply(`**Channel:** ${s.channelId ? `<#${s.channelId}>` : 'belum ditetapkan'}\n**Role:** ${s.roleId ? `<@&${s.roleId}>` : 'tiada'}\n**Artikel terakhir:** ${s.lastGuid ? 'sudah direkod' : 'belum direkod'}`);

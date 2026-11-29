@@ -58,7 +58,8 @@ data class TelegramPendingDelivery(
     val expiresAt: Long,
     val attempts: Int,
     val lastError: String?,
-    val media: TelegramMediaAttachment? = null
+    val media: TelegramMediaAttachment? = null,
+    val messageId: Long = 0L
 )
 
 /** Per-phone Telegram bridge configuration, discovery cache and 48-hour delivery queue. */
@@ -164,6 +165,7 @@ class TelegramBridgeDataStore(context: Context) {
                             .put("publishedAt", message.publishedAt)
                             .put("publicUrl", message.publicUrl ?: JSONObject.NULL)
                             .put("media", message.media?.toJson() ?: JSONObject.NULL)
+                            .put("messageId", message.messageId)
                             .put("expiresAt", message.publishedAt + CATCHUP_WINDOW_MS)
                             .put("attempts", 0)
                             .put("lastError", JSONObject.NULL)
@@ -331,7 +333,7 @@ class TelegramBridgeDataStore(context: Context) {
             id, guildId, bridgeId, optLong("updateId"), chatId,
             optString("title", "Telegram"), optString("text"), publishedAt,
             optNullableString("publicUrl"), expiresAt, optInt("attempts"),
-            optNullableString("lastError"), optJSONObject("media")?.toMediaAttachment()
+            optNullableString("lastError"), optJSONObject("media")?.toMediaAttachment(), optLong("messageId")
         )
     }
 

@@ -107,6 +107,132 @@ class ServerConfigTransferStore(context: Context) {
         return target
     }
 
+    /** Stable cloud snapshot. MAL News remains on its dedicated lease/snapshot endpoint. */
+    fun snapshot(guildId: String): JSONObject {
+        val file = export(guildId)
+        return try {
+            JSONObject(file.readText(Charsets.UTF_8)).also { payload ->
+                payload.optJSONObject("sections")?.remove("mal-news-data.json")
+                payload.optJSONObject("extras")?.remove("mal-news-data.json")
+                payload.optJSONObject("extras")?.remove("telegram-bridge-data.json")
+                listOf("core", "music", "features", "advanced", "createdAt", "exportedAt").forEach(payload::remove)
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    /** Guild IDs with saved app data, including modules not currently enabled in Discord. */
+    fun guildIds(): Set<String> {
+        val result = linkedSetOf<String>()
+        for (name in ALLOWED_FILES) {
+            if (name == "mal-news-data.json") continue
+            val file = File(filesDir, name)
+            if (!file.isFile) continue
+            val root = runCatching { JSONObject(file.readText(Charsets.UTF_8)) }.getOrNull() ?: continue
+            val guilds = root.optJSONObject("guilds") ?: continue
+            val keys = guilds.keys()
+            while (keys.hasNext()) keys.next().takeIf(ID_PATTERN::matches)?.let(result::add)
+        }
+        return result
+    }
+
+    fun importSnapshot(guildId: String, payload: JSONObject): Int = import(guildId, payload)
+
+    /** User-wide data and Telegram polling cursor shared independently of guild snapshots. */
+    fun globalSnapshot(): JSONObject {
+        fun read(name: String): JSONObject {
+            val file = File(filesDir, name)
+            return runCatching {
+                if (file.isFile) JSONObject(file.readText(Charsets.UTF_8)) else JSONObject()
+            }.getOrElse { JSONObject() }
+        }
+        val music = read("music-data.json")
+        val watchlists = read("anime-watchlist-data.json")
+        val telegram = read("telegram-bridge-data.json")
+        val leveling = read("leveling-data.json")
+        val telegramState = JSONObject()
+            .put("lastUpdateId", if (telegram.has("lastUpdateId")) telegram.opt("lastUpdateId") else JSONObject.NULL)
+            .put("seenChats", telegram.optJSONArray("seenChats") ?: JSONArray())
+            .put("pending", telegram.optJSONArray("pending") ?: JSONArray())
+        return JSONObject()
+            .put("format", "kirin-bot-global-state")
+            .put("version", 1)
+            .put("musicUsers", music.optJSONObject("users") ?: JSONObject())
+            .put("watchlists", watchlists.optJSONObject("users") ?: JSONObject())
+            .put("nextReminderId", leveling.optLong("nextReminderId", 0L))
+            .put("telegram", telegramState)
+    }
+
+    /** Imports the already-merged global snapshot; no bot/API credentials are part of it. */
+    fun importGlobal(payload: JSONObject): Int {
+        require(payload.optString("format") == "kirin-bot-global-state") { "Unsupported global sync format." }
+        var imported = 0
+        val musicFile = File(filesDir, "music-data.json")
+        val musicAtomic = AtomicFile(musicFile)
+        val musicRoot = readRoot(musicAtomic, musicFile)
+        val incomingMusicUsers = payload.optJSONObject("musicUsers")
+        if (incomingMusicUsers != null) {
+            val existingUsers = musicRoot.optJSONObject("users") ?: JSONObject()
+            val users = JSONObject()
+            val keys = incomingMusicUsers.keys()
+            while (keys.hasNext()) {
+                val userId = keys.next()
+                val incoming = incomingMusicUsers.optJSONObject(userId) ?: continue
+                val user = existingUsers.optJSONObject(userId)?.let { JSONObject(it.toString()) } ?: JSONObject()
+                if (incoming.has("favorites")) user.put("favorites", JSONArray(incoming.optJSONArray("favorites")?.toString() ?: "[]"))
+                users.put(userId, user)
+            }
+            musicRoot.put("users", users)
+            writeAtomic(musicAtomic, musicRoot)
+            imported++
+        }
+
+        val watchlistFile = File(filesDir, "anime-watchlist-data.json")
+        val watchlistAtomic = AtomicFile(watchlistFile)
+        val watchlistRoot = readRoot(watchlistAtomic, watchlistFile)
+        val incomingWatchlists = payload.optJSONObject("watchlists")
+        if (incomingWatchlists != null) {
+            val users = JSONObject()
+            val keys = incomingWatchlists.keys()
+            while (keys.hasNext()) {
+                val userId = keys.next()
+                val incoming = incomingWatchlists.optJSONArray(userId) ?: continue
+                users.put(userId, JSONArray(incoming.toString()))
+            }
+            watchlistRoot.put("users", users)
+            writeAtomic(watchlistAtomic, watchlistRoot)
+            imported++
+        }
+
+        val levelingFile = File(filesDir, "leveling-data.json")
+        val levelingAtomic = AtomicFile(levelingFile)
+        val levelingRoot = readRoot(levelingAtomic, levelingFile)
+        levelingRoot.put("nextReminderId", maxOf(
+            levelingRoot.optLong("nextReminderId", 0L),
+            payload.optLong("nextReminderId", 0L)
+        ))
+        writeAtomic(levelingAtomic, levelingRoot)
+        imported++
+
+        val telegramFile = File(filesDir, "telegram-bridge-data.json")
+        val telegramAtomic = AtomicFile(telegramFile)
+        val telegramRoot = readRoot(telegramAtomic, telegramFile)
+        val incomingTelegram = payload.optJSONObject("telegram")
+        if (incomingTelegram != null) {
+            if (incomingTelegram.has("lastUpdateId")) {
+                val incoming = if (incomingTelegram.isNull("lastUpdateId")) -1L else incomingTelegram.optLong("lastUpdateId", -1L)
+                val existing = if (!telegramRoot.has("lastUpdateId") || telegramRoot.isNull("lastUpdateId")) -1L else telegramRoot.optLong("lastUpdateId", -1L)
+                if (incoming >= 0L) telegramRoot.put("lastUpdateId", maxOf(existing, incoming))
+            }
+            incomingTelegram.optJSONArray("seenChats")?.let { telegramRoot.put("seenChats", JSONArray(it.toString())) }
+            incomingTelegram.optJSONArray("pending")?.let { telegramRoot.put("pending", JSONArray(it.toString())) }
+            writeAtomic(telegramAtomic, telegramRoot)
+            imported++
+        }
+        return imported
+    }
+
     fun import(guildId: String, payload: JSONObject): Int {
         require(ID_PATTERN.matches(guildId)) { "Invalid Discord server ID." }
         require(payload.optString("format") == "kirin-bot-config") { "Unsupported Kirin Bot config format." }

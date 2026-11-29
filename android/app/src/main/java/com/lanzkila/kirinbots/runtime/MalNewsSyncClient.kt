@@ -16,7 +16,9 @@ import java.util.concurrent.TimeUnit
 data class MalNewsSyncSummary(
     val syncedGuilds: Int,
     val fetchedAt: Long?,
-    val articleCount: Int
+    val articleCount: Int,
+    val crossPlatformGuilds: Int = 0,
+    val crossPlatformErrors: List<String> = emptyList()
 )
 
 /** REST client for the shared MAL News snapshot, guild settings and producer lease. */
@@ -42,6 +44,7 @@ class MalNewsSyncClient(context: Context) {
 
     suspend fun syncNow(): MalNewsSyncSummary {
         require(config.isConfigured()) { "Cloud Sync belum dikonfigurasi. Tetapkan Worker URL dan sync token dalam Settings." }
+        val crossPlatform = CrossPlatformSyncPort(appContext).syncAll()
         val synced = synchronizeGuildSettings()
         request("/v1/mal-news/lease", "POST", JSONObject()
             .put("ownerId", ownerId)
@@ -51,7 +54,9 @@ class MalNewsSyncClient(context: Context) {
         return MalNewsSyncSummary(
             syncedGuilds = synced,
             fetchedAt = feed?.optLong("fetchedAt")?.takeIf { it > 0L },
-            articleCount = feed?.optJSONArray("items")?.length() ?: 0
+            articleCount = feed?.optJSONArray("items")?.length() ?: 0,
+            crossPlatformGuilds = crossPlatform.syncedGuilds,
+            crossPlatformErrors = crossPlatform.errors
         )
     }
 
