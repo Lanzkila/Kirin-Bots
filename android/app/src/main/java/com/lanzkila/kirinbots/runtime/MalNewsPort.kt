@@ -113,7 +113,12 @@ class MalNewsPort(context: android.content.Context) {
                         "⚠️ Cloud Sync gagal atau belum dikonfigurasi. Semak Settings → Cloud Sync dan sambungan internet."
                     } else {
                         val loadedAt = result.fetchedAt?.div(1000L)?.let { "<t:$it:R>" } ?: "belum ada snapshot"
-                        "✅ Cloud Sync selesai. Data server: **${result.crossPlatformGuilds}** · MAL News server: **${result.syncedGuilds}** · Snapshot: **$loadedAt** · Artikel: **${result.articleCount}**." + (result.crossPlatformErrors.isNotEmpty() ? " ⚠️ Ralat data: **${result.crossPlatformErrors.size}**." : "")
+                        "✅ Cloud Sync selesai. Data server: **${result.crossPlatformGuilds}** · MAL News server: **${result.syncedGuilds}** · Snapshot: **$loadedAt** · Artikel: **${result.articleCount}**." +
+                            if (result.crossPlatformErrors.isNotEmpty()) {
+                                " ⚠️ Ralat data: **${result.crossPlatformErrors.size}**."
+                            } else {
+                                ""
+                            }
                     }
                 }
             }
