@@ -4,7 +4,24 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 07:57 MYT_
+_Generated: 29 Nov 2026 • 11:32 MYT_
+
+## 29 Nov 2026 • 11:31 MYT — `08d6333`
+
+**feat(sync): add shared MAL News storage across platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08d63333b8dee65291bb57c05b1ea0746b371281)
+
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncConfigStore.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.8.md`
 
 ## 29 Nov 2026 • 07:57 MYT — `a261397`
 
@@ -728,13 +745,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1bc50f8b2dac796cbb1f644803234665c985a05f)
 
 - ✏️ Updated: `android/README.md`
-
-## 28 Nov 2026 • 14:19 MYT — `a3dfd40`
-
-**test(android): cover lyrics matching and pagination**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3dfd4021c05bad8e315898ca2a698a505e1887b)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ---
 
