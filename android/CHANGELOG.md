@@ -4,7 +4,14 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:36 MYT_
+_Generated: 29 Nov 2026 • 11:37 MYT_
+
+## 29 Nov 2026 • 11:37 MYT — `d8e3801`
+
+**fix(sync): preserve merged state across sync passes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d8e3801add11c75e7dce630cafd1d4af5186ccdd)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
 
 ## 29 Nov 2026 • 11:36 MYT — `4893226`
 
@@ -737,13 +744,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(android): guard LRCLIB exact lookups with complete signature**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/621f33a7a02cc04120201f2c5826b8279250fc5e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:20 MYT — `f9deda9`
-
-**fix(android): improve lyrics title variation matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9deda9879733c53d8da3af5aef22a56a504392d)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
