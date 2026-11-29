@@ -329,7 +329,7 @@ class DiscordBotRuntime(
                         runCatching { aniListFeedCommands.poll(kord, notificationCommands) }
                             .onFailure { error -> RuntimeEventMonitor.error("AniList", "Airing feed polling failed.", error) }
                     }
-                    if (now - malNewsCheckAt >= 10L * 60L * 1000L) {
+                    if (now - malNewsCheckAt >= 60L * 1000L) {
                         malNewsCheckAt = now
                         runCatching { malNewsCommands.poll(kord, notificationCommands) }
                             .onFailure { error -> RuntimeEventMonitor.error("MyAnimeList", "RSS polling failed.", error) }

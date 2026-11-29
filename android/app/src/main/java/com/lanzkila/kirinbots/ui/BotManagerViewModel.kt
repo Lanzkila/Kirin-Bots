@@ -12,6 +12,8 @@ import com.lanzkila.kirinbots.runtime.RuntimeEventMonitor
 import com.lanzkila.kirinbots.runtime.RuntimeLogEntry
 import com.lanzkila.kirinbots.runtime.BotTokenStore
 import com.lanzkila.kirinbots.runtime.GeminiApiKeyStore
+import com.lanzkila.kirinbots.runtime.MalNewsSyncConfigStore
+import com.lanzkila.kirinbots.runtime.MalNewsSyncClient
 import com.lanzkila.kirinbots.runtime.TelegramBotTokenStore
 import com.lanzkila.kirinbots.runtime.TwitchCredentialsStore
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
@@ -19,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -29,6 +32,7 @@ class BotManagerViewModel(context: Context) {
     private val telegramTokenStore = TelegramBotTokenStore(appContext)
     private val twitchCredentialsStore = TwitchCredentialsStore(appContext)
     private val geminiApiKeyStore = GeminiApiKeyStore(appContext)
+    private val malNewsSyncConfigStore = MalNewsSyncConfigStore(appContext)
     private val uiPreferences = appContext.getSharedPreferences("kirinbots_ui", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
@@ -41,6 +45,16 @@ class BotManagerViewModel(context: Context) {
     var hasTwitchCredentials by mutableStateOf(twitchCredentialsStore.hasCredentials())
         private set
     var hasGeminiApiKey by mutableStateOf(geminiApiKeyStore.hasKey())
+        private set
+    var malNewsSyncEndpoint by mutableStateOf(malNewsSyncConfigStore.endpoint().orEmpty())
+        private set
+    var malNewsAutoSyncEnabled by mutableStateOf(malNewsSyncConfigStore.isEnabled())
+        private set
+    var hasMalNewsSyncConfig by mutableStateOf(runCatching { malNewsSyncConfigStore.isConfigured() }.getOrDefault(false))
+        private set
+    var malNewsSyncBusy by mutableStateOf(false)
+        private set
+    var malNewsSyncStatus by mutableStateOf("Cloud Sync has not been configured.")
         private set
     var themeMode by mutableStateOf(AppThemeMode.fromStoredValue(uiPreferences.getString("theme_mode", null)))
         private set
@@ -152,6 +166,52 @@ class BotManagerViewModel(context: Context) {
         errorMessage = null
     }
 
+    fun saveMalNewsSyncConfig(endpoint: String, token: String): Boolean {
+        return runCatching {
+            malNewsSyncConfigStore.save(endpoint, token)
+            malNewsSyncEndpoint = malNewsSyncConfigStore.endpoint().orEmpty()
+            hasMalNewsSyncConfig = true
+            malNewsSyncStatus = "Cloud Sync credentials saved securely on this device."
+            errorMessage = null
+        }.onFailure {
+            errorMessage = it.message ?: "Could not save MAL News Sync settings."
+            malNewsSyncStatus = errorMessage.orEmpty()
+        }.isSuccess
+    }
+
+    fun setMalNewsAutoSyncEnabled(enabled: Boolean) {
+        malNewsSyncConfigStore.setEnabled(enabled)
+        malNewsAutoSyncEnabled = enabled
+        malNewsSyncStatus = if (enabled) "Automatic sync enabled." else "Automatic sync paused. Manual Sync Now remains available."
+    }
+
+    fun clearMalNewsSyncConfig() {
+        malNewsSyncConfigStore.clear()
+        malNewsSyncEndpoint = ""
+        hasMalNewsSyncConfig = false
+        malNewsSyncStatus = "Cloud Sync credentials removed from this device."
+    }
+
+    fun syncMalNewsNow() {
+        if (malNewsSyncBusy) return
+        scope.launch {
+            malNewsSyncBusy = true
+            malNewsSyncStatus = "Synchronizing MAL News settings and shared snapshot…"
+            try {
+                val summary = withContext(Dispatchers.IO) {
+                    MalNewsSyncClient(appContext).syncNow()
+                }
+                val fetched = summary.fetchedAt?.let { java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(it)) }
+                    ?: "no feed snapshot yet"
+                malNewsSyncStatus = "Sync complete · ${summary.syncedGuilds} server(s) · ${summary.articleCount} cached article(s) · $fetched"
+            } catch (error: Exception) {
+                malNewsSyncStatus = error.message ?: "Cloud Sync failed. Check the Worker URL and token."
+            } finally {
+                malNewsSyncBusy = false
+            }
+        }
+    }
+
     fun startBot() {
         if (!tokenStore.hasToken()) {
             hasToken = false
@@ -181,6 +241,9 @@ class BotManagerViewModel(context: Context) {
         hasTelegramToken = telegramTokenStore.hasToken()
         hasTwitchCredentials = twitchCredentialsStore.hasCredentials()
         hasGeminiApiKey = geminiApiKeyStore.hasKey()
+        malNewsSyncEndpoint = malNewsSyncConfigStore.endpoint().orEmpty()
+        malNewsAutoSyncEnabled = malNewsSyncConfigStore.isEnabled()
+        hasMalNewsSyncConfig = runCatching { malNewsSyncConfigStore.isConfigured() }.getOrDefault(false)
         snapshot = BotRuntimeState.snapshot.value
     }
 

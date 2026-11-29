@@ -26,3 +26,7 @@ See [Android README](android/README.md), [compatibility notes](android/COMPATIBI
 Android source verification is separate from APK packaging. The workflows **Build Kirin Bots Android APKs** and **Release Kirin Bots Android APK** are manual-only; normal commits and version bumps do not trigger APK packaging or GitHub Releases. See [Android README](android/README.md) for Fastlane setup, ABI outputs and the release-note rule.
 
 The old hosted-controller prototype is archived under [android/legacy-server](android/legacy-server/README.md). It is not required by the local Android bot runtime.
+
+## Cross-platform data storage
+
+The Windows and Android bot runtimes remain platform-specific, but the shared sync service in sync-service/README.md provides common Cloudflare D1 storage. The first connected feature is MAL News: one platform loads the RSS snapshot and the other consumes the same stored result. Other persistent bot stores can be migrated to the generic namespaced API in later steps.

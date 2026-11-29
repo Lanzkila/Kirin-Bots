@@ -39,7 +39,7 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 
 ## Current state
 
-The Android source files, Gradle configuration, media bridges and tests have been ported into this directory. The package/application ID is `com.lanzkila.kirinbots`, and the initial Kirin Bots Android version remains `0.1.0 (version code 1)`.
+The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current source version is `0.3.8` (version code 11); it becomes a published release only after the versioned APK release workflow succeeds.
 
 No APK has been assembled or published during this transfer. The workflow is source-verification only and runs unit tests; it does not assemble or publish APKs.
 
@@ -63,6 +63,22 @@ Generated files are staged in dist/apk/ with SHA256SUMS.txt.
 GitHub Actions keeps source verification separate from packaging. The Build Kirin Bots Android APKs workflow is manual-only and uploads Universal, arm64-v8a and x86_64 debug APK artifacts. The Release Kirin Bots Android APK workflow is also manual-only and builds then publishes the matching APKs, checksums and versioned release notes to GitHub Releases. Normal pushes and version bumps do not trigger APK builds or releases. Version `0.2.0` is not considered released until that release workflow completes successfully.
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
+
+## Cross-platform MAL News Sync
+
+Cloud Sync connects this Kotlin runtime to the Windows Node.js bot through the shared Worker documented in ../sync-service/README.md.
+
+1. Deploy the Worker and D1 database using the sync-service instructions.
+2. Open Settings → Data Management → Cloud Sync.
+3. Enter the Worker URL and the same shared sync token configured in the Windows .env.
+4. Save the settings and keep Automatic Sync enabled.
+5. Use Sync Now in Settings or /malnews sync in Discord whenever you want to synchronize immediately.
+
+The shared snapshot has one producer at a time. A consumer uses the stored RSS result rather than fetching the feed itself; it can take over only after the producer lease expires. When Cloud Sync is configured but Automatic Sync is paused, scheduled MAL News polling also pauses to avoid creating an independent feed. The Discord bot token and other API credentials remain local and are never uploaded to this service.
+
+Only one platform should run the same Discord bot token at a time. Stop the Windows bot before starting the Android bot, or vice versa.
+
+The current shared-storage integration covers MAL News settings and its RSS snapshot. The generic namespaced sync API is a foundation for migrating other persistent bot data; other modules are not automatically synchronized yet.
 
 ## Legacy hosted controller
 

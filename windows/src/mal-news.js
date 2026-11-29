@@ -6,6 +6,7 @@ const {
 } = require('discord.js');
 const db = require('./advanced-store');
 const errorLog = require('./error-log');
+const sync = require('./mal-news-sync');
 
 const FEED = 'https://myanimelist.net/rss/news.xml';
 const FETCH_TIMEOUT_MS = 15_000;
@@ -31,8 +32,9 @@ const parser = new Parser({ customFields: { item: [['media:thumbnail', 'thumbnai
 
 function settings(guildId) {
   const g = db.guild(guildId);
-  const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null };
+  const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null, syncDirty: false };
   if (state.lastSeenAt === undefined) state.lastSeenAt = null;
+  if (state.syncDirty === undefined) state.syncDirty = false;
   return state;
 }
 
@@ -181,6 +183,10 @@ function itemTime(item) {
 
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
+async function loadNews() {
+  return sync.sharedFeed(latest);
+}
+
 function thumbnailUrl(item) {
   return webUrl(typeof item.thumbnail === 'string' ? item.thumbnail : item.thumbnail?.url || item.thumbnail?.$?.url);
 }
@@ -283,22 +289,33 @@ async function interaction(i) {
   if (sub === 'setchannel') {
     s.channelId = i.options.getChannel('channel', true).id;
     db.write();
-    return reply('✅ Channel berita MyAnimeList disimpan. Berita baru diperiksa setiap 10 minit.');
+    const synced = await sync.saveGuild(db, i.guildId, s);
+    return reply('✅ Channel berita MyAnimeList disimpan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'removechannel') {
     s.channelId = null;
     db.write();
-    return reply('✅ Berita MyAnimeList dimatikan.');
+    const synced = await sync.saveGuild(db, i.guildId, s);
+    return reply('✅ Berita MyAnimeList dimatikan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'setrole') {
     s.roleId = i.options.getRole('role', true).id;
     db.write();
-    return reply('✅ Role ping berita disimpan.');
+    const synced = await sync.saveGuild(db, i.guildId, s);
+    return reply('✅ Role ping berita disimpan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'removerole') {
     s.roleId = null;
     db.write();
-    return reply('✅ Role ping berita dibuang.');
+    const synced = await sync.saveGuild(db, i.guildId, s);
+    return reply('✅ Role ping berita dibuang.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
+  }
+  if (sub === 'sync') {
+    await i.deferReply({ flags: MessageFlags.Ephemeral });
+    const result = await sync.syncNow(db);
+    if (!result.configured) return i.editReply('⚠️ Cloud Sync belum dikonfigurasi. Isi KIRIN_SYNC_URL dan KIRIN_SYNC_TOKEN dalam .env Windows.');
+    const loadedAt = result.fetchedAt ? `<t:${Math.floor(result.fetchedAt / 1000)}:R>` : 'belum ada snapshot';
+    return i.editReply('✅ MAL News sync selesai. Server diselaraskan: **' + result.synced + '** · Snapshot: **' + loadedAt + '** · Artikel tersimpan: **' + (result.feedCount || 0) + '**.');
   }
   if (sub === 'status') {
     return reply(`**Channel:** ${s.channelId ? `<#${s.channelId}>` : 'belum ditetapkan'}\n**Role:** ${s.roleId ? `<@&${s.roleId}>` : 'tiada'}\n**Artikel terakhir:** ${s.lastGuid ? 'sudah direkod' : 'belum direkod'}`);
@@ -310,7 +327,8 @@ async function interaction(i) {
   const channel = i.guild.channels.cache.get(s.channelId);
   if (!channel?.isTextBased()) return i.editReply('❌ Channel tersimpan tidak dijumpai. Tetapkan semula.');
 
-  const newest = (await latest())[0];
+  const shared = await loadNews();
+  const newest = shared.items[0];
   const item = newest && await enrich(newest);
   if (!item) return i.editReply('❌ Feed MyAnimeList kosong buat masa ini.');
 
@@ -323,15 +341,21 @@ async function interaction(i) {
 }
 
 let polling = false;
+let lastLocalPollAt = 0;
 async function poll(client) {
   if (polling) return;
   polling = true;
 
   try {
+    const cloudEnabled = sync.isConfigured();
+    if (!cloudEnabled && Date.now() - lastLocalPollAt < 10 * 60_000) return;
+    if (!cloudEnabled) lastLocalPollAt = Date.now();
+    if (cloudEnabled) await sync.syncGuilds(db);
     const guilds = Object.entries(db.read().guilds).filter(([, g]) => g.malNews?.channelId);
     if (!guilds.length) return;
 
-    const items = await latest();
+    const shared = await loadNews();
+    const items = shared.items;
     if (!items.length) return;
 
     const cutoff = Date.now() - CATCHUP_WINDOW_MS;
@@ -346,10 +370,11 @@ async function poll(client) {
 
       // Kali pertama channel MAL News diaktifkan: rekod item semasa sebagai baseline
       // tanpa menghantar sejarah sebelum konfigurasi dibuat.
-      if (!s.lastGuid && !s.lastSeenAt) {
+      if ((!s.lastGuid && !s.lastSeenAt) || s.lastGuid === 'baseline_pending') {
         s.lastGuid = newestId;
         s.lastSeenAt = newestTime || Date.now();
         db.write();
+        await sync.updateCursor(db, guildId, s);
         continue;
       }
 
@@ -388,6 +413,7 @@ async function poll(client) {
         s.lastGuid = itemId(item);
         s.lastSeenAt = itemTime(item) || Date.now();
         db.write();
+        await sync.updateCursor(db, guildId, s);
         await wait(750);
       }
 
@@ -396,6 +422,7 @@ async function poll(client) {
         s.lastGuid = newestId;
         s.lastSeenAt = newestTime || Date.now();
         db.write();
+        await sync.updateCursor(db, guildId, s);
       }
     }
   } catch (error) {

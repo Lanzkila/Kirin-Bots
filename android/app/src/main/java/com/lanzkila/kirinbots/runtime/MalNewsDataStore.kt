@@ -10,7 +10,8 @@ data class MalNewsGuildSettings(
     val channelId: String? = null,
     val lastGuid: String? = null,
     val lastSeenAt: Long? = null,
-    val roleId: String? = null
+    val roleId: String? = null,
+    val syncDirty: Boolean = false
 )
 
 class MalNewsDataStore(context: Context) {
@@ -22,10 +23,12 @@ class MalNewsDataStore(context: Context) {
             channelId = guild.optString("channelId").takeIf { it.isNotBlank() },
             lastGuid = guild.optString("lastGuid").takeIf { it.isNotBlank() },
             lastSeenAt = guild.optLong("lastSeenAt").takeIf { it > 0L },
-            roleId = guild.optString("roleId").takeIf { it.isNotBlank() }
+            roleId = guild.optString("roleId").takeIf { it.isNotBlank() },
+            syncDirty = guild.optBoolean("syncDirty", false)
         )
     }
 
+    /** Guilds with active news channels; used by the delivery loop. */
     fun guildIds(): List<String> = synchronized(LOCK) {
         val guilds = readRoot().optJSONObject("guilds") ?: return@synchronized emptyList()
         val ids = mutableListOf<String>()
@@ -33,6 +36,24 @@ class MalNewsDataStore(context: Context) {
         while (iterator.hasNext()) {
             val id = iterator.next()
             if (guilds.optJSONObject(id)?.optString("channelId").orEmpty().isNotBlank()) ids += id
+        }
+        ids
+    }
+
+    /** Includes role-only, cursor-only and pending records so they can be synchronized. */
+    fun allGuildIds(): List<String> = synchronized(LOCK) {
+        val guilds = readRoot().optJSONObject("guilds") ?: return@synchronized emptyList()
+        val ids = mutableListOf<String>()
+        val iterator = guilds.keys()
+        while (iterator.hasNext()) {
+            val id = iterator.next()
+            val guild = guilds.optJSONObject(id) ?: continue
+            if (guild.optBoolean("syncDirty") ||
+                guild.optString("channelId").isNotBlank() ||
+                guild.optString("roleId").isNotBlank() ||
+                guild.optString("lastGuid").isNotBlank() ||
+                guild.optLong("lastSeenAt") > 0L
+            ) ids += id
         }
         ids
     }
@@ -50,11 +71,36 @@ class MalNewsDataStore(context: Context) {
         guild.put("lastSeenAt", publishedAt)
     }
 
-    private fun mutate(guildId: String, action: (JSONObject) -> Unit) = synchronized(LOCK) {
+    fun markDirty(guildId: String) = mutate(guildId) { }
+
+    fun markSynced(guildId: String) = mutate(guildId, markDirty = false) { guild ->
+        guild.put("syncDirty", false)
+    }
+
+    /** Cloud state is authoritative unless the local record has a pending offline edit. */
+    fun applyRemote(guildId: String, remote: JSONObject) = mutate(guildId, markDirty = false) { guild ->
+        putNullable(guild, "channelId", remote.optString("channelId").takeIf { it.isNotBlank() })
+        putNullable(guild, "roleId", remote.optString("roleId").takeIf { it.isNotBlank() })
+        putNullable(guild, "lastGuid", remote.optString("lastGuid").takeIf { it.isNotBlank() })
+        val lastSeenAt = remote.optLong("lastSeenAt").takeIf { it > 0L }
+        if (lastSeenAt == null) guild.remove("lastSeenAt") else guild.put("lastSeenAt", lastSeenAt)
+        guild.put("syncDirty", false)
+    }
+
+    private fun putNullable(target: JSONObject, key: String, value: String?) {
+        if (value == null) target.remove(key) else target.put(key, value)
+    }
+
+    private fun mutate(
+        guildId: String,
+        markDirty: Boolean = true,
+        action: (JSONObject) -> Unit
+    ) = synchronized(LOCK) {
         val root = readRoot()
         val guilds = root.optJSONObject("guilds") ?: JSONObject().also { root.put("guilds", it) }
         val guild = guilds.optJSONObject(guildId) ?: JSONObject().also { guilds.put(guildId, it) }
         action(guild)
+        if (markDirty) guild.put("syncDirty", true)
         writeRoot(root)
     }
 

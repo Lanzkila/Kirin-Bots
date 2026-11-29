@@ -108,7 +108,8 @@ client.once(Events.ClientReady, ready => {
   setInterval(() => notificationCenter.poll(client).catch(console.error), 60_000);
   setInterval(() => advanced.poll(notifyClient('Notify / Reminder')).catch(console.error), 5 * 60_000);
   setInterval(() => anilist.poll(notifyClient('AniList')).catch(console.error), 5 * 60_000);
-  setInterval(() => malNews.poll(notifyClient('MAL News')).catch(console.error), 10 * 60_000);
+  // Poll the cloud lease frequently; the shared RSS snapshot itself refreshes every 10 minutes.
+  setInterval(() => malNews.poll(notifyClient('MAL News')).catch(console.error), 60_000);
   setInterval(() => social.poll(notifyClient('Social')).catch(console.error), 5 * 60_000);
   setInterval(() => telegramBridge.poll(notifyClient('Telegram')).catch(console.error), 15_000);
   setInterval(() => community.poll(client).catch(console.error), 60_000);

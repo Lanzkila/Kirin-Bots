@@ -117,3 +117,18 @@ Use the /l4d2 map or /l4d2 addon command to publish your own L4D2 map and add-on
 ## Changelog
 
 See [Windows Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
+
+## Cross-platform MAL News Sync
+
+Windows can share the MAL News channel, notification role, article cursor and loaded RSS snapshot with the Android app through the Cloudflare Worker in ../sync-service/README.md.
+
+Add these values to the local .env file (do not commit the sync token):
+
+```dotenv
+KIRIN_SYNC_URL=https://your-worker.workers.dev
+KIRIN_SYNC_TOKEN=the-same-32-plus-character-secret-used-on-Android
+```
+
+Run npm run deploy once after updating the bot source so Discord receives the /malnews sync subcommand. Then start the Windows bot normally. Windows uses automatic cloud sync and the shared slash command; Android additionally has Settings → Cloud Sync → Sync Now.
+
+Only the platform holding the shared producer lease fetches MyAnimeList RSS. The other platform consumes the stored snapshot. If the producer goes offline, its lease expires and the other platform can take over. Do not run two clients with the same Discord bot token at the same time; stop one platform before starting the other.

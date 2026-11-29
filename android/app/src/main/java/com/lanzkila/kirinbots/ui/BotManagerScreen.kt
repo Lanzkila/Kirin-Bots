@@ -171,6 +171,7 @@ private enum class SettingsDestination(
     BACKUP("Backup & Restore", "Back up persistent bot data", Icons.Default.ContentCopy),
     ADVANCED("Advanced Settings", "Diagnostics and experimental preferences", Icons.Default.Code),
     THEME("Theme", "System, light or dark appearance", Icons.Default.Palette),
+    CLOUD_SYNC("Cloud Sync", "Share MAL News settings and feed snapshots across platforms", Icons.Default.Refresh),
     ABOUT("About", "App version and project information", Icons.Default.Info)
 }
 
@@ -353,6 +354,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         modifier = Modifier.fillMaxSize()
                     )
                     SettingsDestination.ENGINE_UPDATES -> EngineUpdatesPage(Modifier.fillMaxSize())
+                    SettingsDestination.CLOUD_SYNC -> MalNewsSyncSettingsPage(manager, Modifier.fillMaxSize())
                     SettingsDestination.GENERAL,
                     SettingsDestination.LANGUAGE,
                     SettingsDestination.NOTIFICATIONS,
@@ -1465,7 +1467,7 @@ private fun SettingsLandingPage(
             SettingsDestination.TOKENS,
             SettingsDestination.PRIVACY
         ),
-        "Data Management" to listOf(SettingsDestination.BACKUP),
+        "Data Management" to listOf(SettingsDestination.BACKUP, SettingsDestination.CLOUD_SYNC),
         "Advanced & About" to listOf(
             SettingsDestination.ADVANCED,
             SettingsDestination.ABOUT
