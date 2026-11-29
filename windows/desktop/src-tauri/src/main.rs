@@ -282,7 +282,7 @@ fn validate_token(token: &str) -> Result<&str, String> {
 
 #[cfg(test)]
 mod token_tests {
-    use super::validate_token;
+    use super::{validate_token, valid_snowflake};
 
     #[test]
     fn accepts_a_non_empty_token_without_whitespace() {
