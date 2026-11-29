@@ -4,7 +4,15 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:36 MYT_
+_Generated: 29 Nov 2026 • 11:37 MYT_
+
+## 29 Nov 2026 • 11:37 MYT — `d8e3801`
+
+**fix(sync): preserve merged state across sync passes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d8e3801add11c75e7dce630cafd1d4af5186ccdd)
+
+- ✏️ Updated: `windows/src/mal-news-sync.js`
+- ✏️ Updated: `windows/test/mal-news-sync.test.js`
 
 ## 29 Nov 2026 • 11:36 MYT — `4893226`
 
