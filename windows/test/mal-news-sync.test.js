@@ -66,7 +66,7 @@ test('uses local RSS only when Cloud Sync has not been configured at all', async
   delete process.env.KIRIN_SYNC_TOKEN;
   let localLoads = 0;
   try {
-    const items = await sync.sharedFeed(async () => { localLoads++; return [{ title: 'local' }]; });
+    const snapshot = await sync.sharedFeed(async () => { localLoads++; return [{ title: 'local' }]; });
     assert.equal(localLoads, 1);
     assert.deepEqual(items, [{ title: 'local' }]);
   } finally { restoreEnvironment(); }
@@ -94,10 +94,10 @@ test('a consumer uses the existing cloud snapshot without fetching RSS again', a
     throw new Error('Unexpected request: ' + path);
   };
   try {
-    const items = await sync.sharedFeed(async () => { localLoads++; return []; });
+    const snapshot = await sync.sharedFeed(async () => { localLoads++; return []; });
     assert.equal(localLoads, 0);
-    assert.equal(items[0].title, 'Loaded by the other platform');
-    assert.equal(items[0].guid, 'mal-98765');
+    assert.equal(snapshot.items[0].title, 'Loaded by the other platform');
+    assert.equal(snapshot.items[0].guid, 'mal-98765');
   } finally { restoreEnvironment(); }
 });
 
@@ -133,7 +133,7 @@ test('the platform that acquires an expired lease loads and publishes one new sn
     assert.equal(published[0].ownerId.startsWith('windows-'), true);
     assert.equal(published[0].leaseToken, 'lease-test-token');
     assert.equal(published[0].items[0].guid, 'mal-11111');
-    assert.equal(items[0].guid, 'mal-11111');
+    assert.equal(snapshot.items[0].guid, 'mal-11111');
   } finally { restoreEnvironment(); }
 });
 
