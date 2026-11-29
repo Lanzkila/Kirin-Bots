@@ -4,7 +4,24 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:55 MYT_
+_Generated: 29 Nov 2026 • 16:21 MYT_
+
+## 29 Nov 2026 • 16:21 MYT — `b2f80fb`
+
+**feat(sync): synchronize Windows and Android bot data**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2f80fbf5180692ee41e92193afb1244e0b00bd6)
+
+- ✏️ Updated: `android/README.md`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/CrossPlatformSyncPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgeDataStore.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.9.md`
 
 ## 29 Nov 2026 • 11:54 MYT — `5153cb9`
 
@@ -740,13 +757,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/407a698c4a7f7db03395585a9a68d91cbb6484c7)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 14:40 MYT — `481db40`
-
-**feat(android): show lyrics provider attribution in panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/481db40c18233b58279d4edabd24883a3e10e34d)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
