@@ -4,7 +4,17 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 16:21 MYT_
+_Generated: 29 Nov 2026 • 16:59 MYT_
+
+## 29 Nov 2026 • 16:59 MYT — `aec9d75`
+
+**fix(android): repair MAL News sync compilation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aec9d75dbb079b3254324abbb97be0cba2b3676f)
+
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.10.md`
 
 ## 29 Nov 2026 • 16:21 MYT — `b2f80fb`
 
@@ -750,13 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3e6c33cfc666cd95c697ff97bf87db167864924)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:40 MYT — `407a698`
-
-**test(android): cover multi-provider and Japanese lyric sources**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/407a698c4a7f7db03395585a9a68d91cbb6484c7)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ---
 
