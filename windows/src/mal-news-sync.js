@@ -50,6 +50,7 @@ function applyGuild(target, source) {
   target.lastGuid = source.lastGuid || null;
   target.lastSeenAt = Number(source.lastSeenAt || 0) || null;
   target.syncDirty = false;
+  target.syncPending = {};
 }
 
 function serialiseItem(item) {
@@ -100,8 +101,12 @@ async function syncGuilds(db) {
     const remoteSettings = remote.get(guildId);
     const hasLocal = Boolean(local.channelId || local.roleId || local.lastGuid || local.lastSeenAt);
     if (local.syncDirty || (!remoteSettings && hasLocal)) {
-      const result = await request('/v1/mal-news/guild/' + guildId, 'PUT', { settings: exportGuild(local) });
-      applyGuild(local, result.settings || exportGuild(local));
+      const queued = local.syncPending && Object.keys(local.syncPending).length
+        ? local.syncPending
+        : exportGuild(local);
+      const patch = remoteSettings ? queued : exportGuild(local);
+      const result = await request('/v1/mal-news/guild/' + guildId, 'PUT', { settings: patch });
+      applyGuild(local, result.settings || { ...exportGuild(local), ...patch });
       synced++;
     } else if (remoteSettings) {
       applyGuild(local, remoteSettings);
@@ -121,15 +126,21 @@ async function syncGuilds(db) {
   return { configured: true, synced, fetchedAt: state.feed?.fetchedAt || null, feedCount: state.feed?.items?.length || 0 };
 }
 
-async function saveGuild(db, guildId, settings) {
-  if (!isConfigured()) return false;
+async function saveGuild(db, guildId, settings, patch) {
+  const pending = { ...(settings.syncPending || {}), ...(patch || exportGuild(settings)) };
+  settings.syncPending = pending;
+  settings.syncDirty = true;
+  db.write();
   try {
-    const result = await request('/v1/mal-news/guild/' + guildId, 'PUT', { settings: exportGuild(settings) });
-    applyGuild(settings, result.settings || exportGuild(settings));
+    if (!isConfigured()) return false;
+    const state = await getState();
+    const exists = (state.guilds || []).some(row => row.guildId === guildId);
+    const payload = exists ? pending : exportGuild(settings);
+    const result = await request('/v1/mal-news/guild/' + guildId, 'PUT', { settings: payload });
+    applyGuild(settings, result.settings || { ...exportGuild(settings), ...payload });
     db.write();
     return true;
   } catch (error) {
-    settings.syncDirty = true;
     db.write();
     console.warn('MAL News sync pending:', error.message);
     return false;
@@ -137,7 +148,10 @@ async function saveGuild(db, guildId, settings) {
 }
 
 async function updateCursor(db, guildId, settings) {
-  return saveGuild(db, guildId, settings);
+  return saveGuild(db, guildId, settings, {
+    lastGuid: settings.lastGuid || null,
+    lastSeenAt: Number(settings.lastSeenAt || 0) || null
+  });
 }
 
 async function sharedFeed(loadLocal) {

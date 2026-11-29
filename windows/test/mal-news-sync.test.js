@@ -136,3 +136,43 @@ test('the platform that acquires an expired lease loads and publishes one new sn
     assert.equal(items[0].guid, 'mal-11111');
   } finally { restoreEnvironment(); }
 });
+
+test('keeps local configuration edits marked dirty while Cloud Sync is not configured', async () => {
+  delete process.env.KIRIN_SYNC_URL;
+  delete process.env.KIRIN_SYNC_TOKEN;
+  let writes = 0;
+  const db = { write: () => { writes++; } };
+  const settings = { channelId: '12345678901234567', roleId: null, lastGuid: 'news-1', lastSeenAt: 1234, syncDirty: false };
+  try {
+    const saved = await sync.saveGuild(db, '12345678901234567', settings);
+    assert.equal(saved, false);
+    assert.equal(settings.syncDirty, true);
+    assert.equal(writes, 1);
+  } finally { restoreEnvironment(); }
+});
+
+test('a channel-only edit patches only the channel and preserves the remote role', async () => {
+  useCloudCredentials();
+  const guildId = '12345678901234567';
+  const remoteSettings = { channelId: '11111111111111111', roleId: '22222222222222222', lastGuid: 'news-2', lastSeenAt: 2222 };
+  let putSettings = null;
+  global.fetch = async (url, options = {}) => {
+    const path = new URL(url).pathname;
+    if (path === '/v1/mal-news/state') return response({ ok: true, feed: null, lease: null, guilds: [{ guildId, settings: remoteSettings }] });
+    if (path === '/v1/mal-news/guild/' + guildId) {
+      putSettings = JSON.parse(options.body).settings;
+      return response({ ok: true, settings: { ...remoteSettings, ...putSettings } });
+    }
+    throw new Error('Unexpected request: ' + path);
+  };
+  const db = { write() {} };
+  const local = { channelId: '33333333333333333', roleId: null, lastGuid: null, lastSeenAt: null, syncDirty: false, syncPending: {} };
+  try {
+    const saved = await sync.saveGuild(db, guildId, local, { channelId: local.channelId });
+    assert.equal(saved, true);
+    assert.deepEqual(putSettings, { channelId: '33333333333333333' });
+    assert.equal(local.roleId, '22222222222222222');
+    assert.equal(local.lastGuid, 'news-2');
+    assert.equal(local.syncDirty, false);
+  } finally { restoreEnvironment(); }
+});

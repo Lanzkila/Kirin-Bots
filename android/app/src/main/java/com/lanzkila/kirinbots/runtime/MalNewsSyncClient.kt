@@ -74,10 +74,11 @@ class MalNewsSyncClient(context: Context) {
             val hasLocal = local.channelId != null || local.roleId != null ||
                 local.lastGuid != null || local.lastSeenAt != null
             if (local.syncDirty || (cloud == null && hasLocal)) {
+                val patch = if (cloud == null) encodeSettings(local) else local.pendingPatch ?: encodeSettings(local)
                 val result = request(
                     "/v1/mal-news/guild/$guildId",
                     "PUT",
-                    JSONObject().put("settings", encodeSettings(local))
+                    JSONObject().put("settings", patch)
                 )
                 store.applyRemote(guildId, result.optJSONObject("settings") ?: encodeSettings(local))
                 synced++
@@ -100,13 +101,7 @@ class MalNewsSyncClient(context: Context) {
     suspend fun pushGuild(guildId: String): Boolean {
         if (!shouldAutoSync()) return false
         return runCatching {
-            val local = store.settings(guildId)
-            val result = request(
-                "/v1/mal-news/guild/$guildId",
-                "PUT",
-                JSONObject().put("settings", encodeSettings(local))
-            )
-            store.applyRemote(guildId, result.optJSONObject("settings") ?: encodeSettings(local))
+            synchronizeGuildSettings()
         }.isSuccess
     }
 
@@ -148,10 +143,10 @@ class MalNewsSyncClient(context: Context) {
     }
 
     private fun encodeSettings(settings: MalNewsGuildSettings): JSONObject = JSONObject()
-        .put("channelId", settings.channelId)
-        .put("roleId", settings.roleId)
-        .put("lastGuid", settings.lastGuid)
-        .put("lastSeenAt", settings.lastSeenAt)
+        .put("channelId", settings.channelId ?: JSONObject.NULL)
+        .put("roleId", settings.roleId ?: JSONObject.NULL)
+        .put("lastGuid", settings.lastGuid ?: JSONObject.NULL)
+        .put("lastSeenAt", settings.lastSeenAt ?: JSONObject.NULL)
 
     private suspend fun request(path: String, method: String = "GET", body: JSONObject? = null): JSONObject =
         withContext(Dispatchers.IO) {

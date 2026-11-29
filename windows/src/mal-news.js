@@ -32,9 +32,10 @@ const parser = new Parser({ customFields: { item: [['media:thumbnail', 'thumbnai
 
 function settings(guildId) {
   const g = db.guild(guildId);
-  const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null, syncDirty: false };
+  const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null, syncDirty: false, syncPending: {} };
   if (state.lastSeenAt === undefined) state.lastSeenAt = null;
   if (state.syncDirty === undefined) state.syncDirty = false;
+  if (!state.syncPending || typeof state.syncPending !== 'object') state.syncPending = {};
   return state;
 }
 
@@ -289,25 +290,25 @@ async function interaction(i) {
   if (sub === 'setchannel') {
     s.channelId = i.options.getChannel('channel', true).id;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s);
+    const synced = await sync.saveGuild(db, i.guildId, s, { channelId: s.channelId });
     return reply('✅ Channel berita MyAnimeList disimpan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'removechannel') {
     s.channelId = null;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s);
+    const synced = await sync.saveGuild(db, i.guildId, s, { channelId: null });
     return reply('✅ Berita MyAnimeList dimatikan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'setrole') {
     s.roleId = i.options.getRole('role', true).id;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s);
+    const synced = await sync.saveGuild(db, i.guildId, s, { roleId: s.roleId });
     return reply('✅ Role ping berita disimpan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'removerole') {
     s.roleId = null;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s);
+    const synced = await sync.saveGuild(db, i.guildId, s, { roleId: null });
     return reply('✅ Role ping berita dibuang.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
   }
   if (sub === 'sync') {
