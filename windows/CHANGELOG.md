@@ -4,7 +4,16 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:31 MYT_
+_Generated: 29 Nov 2026 • 11:36 MYT_
+
+## 29 Nov 2026 • 11:36 MYT — `4893226`
+
+**fix(sync): merge only changed MAL News settings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48932266f0e584fe71389bbcd5dbb0defe3e50d4)
+
+- ✏️ Updated: `windows/src/mal-news-sync.js`
+- ✏️ Updated: `windows/src/mal-news.js`
+- ✏️ Updated: `windows/test/mal-news-sync.test.js`
 
 ## 29 Nov 2026 • 11:31 MYT — `08d6333`
 
