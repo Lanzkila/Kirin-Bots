@@ -83,6 +83,32 @@ jobs:
           $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  Kirin-Bots-Desktop-Setup.exe" | Set-Content -Path "release-assets/SHA256SUMS.txt" -Encoding ascii
 
+      - name: Check whether this desktop version needs a release
+        id: desktop-release
+        if: github.ref == 'refs/heads/feature/windows-desktop-app' && github.event_name == 'push'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require("node:fs");
+            const { owner, repo } = context.repo;
+            const version = JSON.parse(
+              fs.readFileSync("windows/desktop/package.json", "utf8")
+            ).version;
+            if (!/^\d+\.\d+\.\d+$/.test(version)) {
+              throw new Error("Desktop package version must use semantic versioning.");
+            }
+            const tag = `desktop-v${version}`;
+            let exists = false;
+            try {
+              await github.rest.repos.getReleaseByTag({ owner, repo, tag });
+              exists = true;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            core.setOutput("version", version);
+            core.setOutput("tag", tag);
+            core.setOutput("publish", exists ? "false" : "true");
+
       - name: Move rolling desktop test tag to this commit
         if: github.ref == 'refs/heads/feature/windows-desktop-app' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/github-script@v8
@@ -125,6 +151,23 @@ jobs:
             - This is a development prerelease, not a stable release.
             - The standalone Windows installer is replaced on each successful desktop build.
             - Android APK assets remain on their own stable releases and are not bundled here.
+          prerelease: true
+          draft: false
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/Kirin-Bots-Desktop-Setup.exe
+            release-assets/SHA256SUMS.txt
+
+      - name: Publish versioned Windows desktop prerelease
+        if: github.ref == 'refs/heads/feature/windows-desktop-app' && github.event_name == 'push' && steps.desktop-release.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.desktop-release.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Kirin Bots Desktop v${{ steps.desktop-release.outputs.version }}
+          body_path: windows/desktop/release notes/${{ steps.desktop-release.outputs.version }}.md
           prerelease: true
           draft: false
           make_latest: false
