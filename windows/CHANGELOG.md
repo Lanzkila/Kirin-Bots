@@ -4,7 +4,14 @@
 
 _Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 11:38 MYT_
+_Generated: 29 Nov 2026 • 11:39 MYT_
+
+## 29 Nov 2026 • 11:39 MYT — `d677374`
+
+**test(sync): correct producer and fallback assertions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d677374334b10d0c75ca5b9b930d3af34b48e232)
+
+- ✏️ Updated: `windows/test/mal-news-sync.test.js`
 
 ## 29 Nov 2026 • 11:38 MYT — `dced482`
 
