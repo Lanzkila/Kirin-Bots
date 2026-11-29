@@ -66,7 +66,7 @@ test('uses local RSS only when Cloud Sync has not been configured at all', async
   delete process.env.KIRIN_SYNC_TOKEN;
   let localLoads = 0;
   try {
-    const snapshot = await sync.sharedFeed(async () => { localLoads++; return [{ title: 'local' }]; });
+    const items = await sync.sharedFeed(async () => { localLoads++; return [{ title: 'local' }]; });
     assert.equal(localLoads, 1);
     assert.deepEqual(items, [{ title: 'local' }]);
   } finally { restoreEnvironment(); }
@@ -118,7 +118,7 @@ test('the platform that acquires an expired lease loads and publishes one new sn
     throw new Error('Unexpected request: ' + path);
   };
   try {
-    const items = await sync.sharedFeed(async () => {
+    const snapshot = await sync.sharedFeed(async () => {
       localLoads++;
       return [{
         title: 'Loaded by takeover platform',
