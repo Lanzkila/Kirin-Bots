@@ -586,7 +586,7 @@ fn bot_deploy_commands(app: AppHandle, manager: State<'_, BotManager>) -> Result
         .env("DISCORD_TOKEN", token)
         .env("CLIENT_ID", &settings.client_id);
     if settings.guild_id.is_empty() {
-        command.env_remove("GUILD_ID");
+        command.env("GUILD_ID", "");
     } else {
         command.env("GUILD_ID", &settings.guild_id);
     }

@@ -74,7 +74,7 @@ npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
 The Application ID and Test Server ID are not secrets. They are saved in `%APPDATA%\com.lanzkila.kirinbots.desktop\desktop-settings.json`. If the Test Server ID is left blank, global slash-command propagation may take time.
 
-Optional bot integrations that use environment variables can be configured in a `.env` file inside `%APPDATA%\com.lanzkila.kirinbots.desktop\bot\`. Keep the Discord token out of that file; the desktop app supplies it from Windows Credential Manager. Use the variable names documented in [the existing Windows bot README](../README.md). Restart the bot after changing the `.env` file.
+Optional bot integrations can be configured in a `.env` file inside `%APPDATA%\com.lanzkila.kirinbots.desktop\bot\` (for example `GEMINI_API_KEY`, `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET`, `TELEGRAM_BOT_TOKEN`, `BOT_TIMEZONE`, or `BOT_OWNER_ID`). Do not put `DISCORD_TOKEN`, `CLIENT_ID`, or `GUILD_ID` there: the desktop app handles the bot token through Windows Credential Manager and the Discord IDs through Settings. Set FFmpeg and yt-dlp paths through the Settings fields. Restart the bot after changing the `.env` file.
 
 ## Development
 
