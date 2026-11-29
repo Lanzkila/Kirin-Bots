@@ -1,14 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use keyring::Entry;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, OpenOptions},
-    io::{BufRead, BufReader, Read, Write},
+    io::{BufRead, BufReader, Read, Seek, SeekFrom, Write},
     net::{SocketAddr, TcpListener, TcpStream},
     path::{Path, PathBuf},
     process::{Child, Command, Stdio},
-    sync::Mutex,
+    sync::{Mutex, OnceLock},
     thread,
     time::{Duration, Instant},
 };
@@ -19,6 +19,8 @@ use std::os::windows::process::CommandExt;
 const CREDENTIAL_SERVICE: &str = "com.lanzkila.kirinbots.desktop";
 const CREDENTIAL_USER: &str = "discord-token";
 const CREATE_NO_WINDOW: u32 = 0x08000000;
+const MAX_LOG_BYTES: u64 = 8 * 1024 * 1024;
+static LOG_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
 #[derive(Default)]
 struct BotManager {
@@ -32,12 +34,22 @@ struct ManagedBot {
     pid: u32,
 }
 
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(default)]
+struct DesktopSettings {
+    client_id: String,
+    guild_id: String,
+    ffmpeg_path: String,
+    ytdlp_path: String,
+}
+
 #[derive(Serialize)]
 struct BotStatus {
     running: bool,
     pid: Option<u32>,
     token_saved: bool,
     runtime_ready: bool,
+    client_id_configured: bool,
     ffmpeg_ready: bool,
     ytdlp_ready: bool,
     log_path: String,
@@ -71,6 +83,42 @@ fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(path)
 }
 
+fn settings_path(app: &AppHandle) -> Result<PathBuf, String> {
+    Ok(app_data_dir(app)?.join("desktop-settings.json"))
+}
+
+fn load_desktop_settings(app: &AppHandle) -> Result<DesktopSettings, String> {
+    let path = settings_path(app)?;
+    match fs::read_to_string(path) {
+        Ok(content) => serde_json::from_str(&content)
+            .map_err(|error| format!("Desktop settings tidak sah: {error}")),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(DesktopSettings::default()),
+        Err(error) => Err(format!("Tidak dapat membaca desktop settings: {error}")),
+    }
+}
+
+fn save_desktop_settings(app: &AppHandle, settings: &DesktopSettings) -> Result<(), String> {
+    let path = settings_path(app)?;
+    let content = serde_json::to_vec_pretty(settings)
+        .map_err(|error| format!("Tidak dapat serialize desktop settings: {error}"))?;
+    fs::write(path, content).map_err(|error| format!("Tidak dapat menyimpan desktop settings: {error}"))
+}
+
+fn valid_snowflake(value: &str) -> bool {
+    (17..=20).contains(&value.len()) && value.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+fn validate_executable_path(value: &str, label: &str) -> Result<String, String> {
+    let value = value.trim().trim_matches('"');
+    if value.is_empty() {
+        return Ok(String::new());
+    }
+    let path = Path::new(value);
+    if !path.is_file() {
+        return Err(format!("{label} executable tidak dijumpai: {value}"));
+    }
+    Ok(path.to_string_lossy().into_owned())
+}
 fn log_path(app: &AppHandle) -> Result<PathBuf, String> {
     let directory = app_data_dir(app)?.join("logs");
     fs::create_dir_all(&directory).map_err(|error| error.to_string())?;
@@ -78,12 +126,42 @@ fn log_path(app: &AppHandle) -> Result<PathBuf, String> {
 }
 
 fn append_log_to(path: &Path, line: &str) {
+    let _guard = LOG_LOCK.get_or_init(|| Mutex::new(())).lock().ok();
     if let Some(parent) = path.parent() {
         let _ = fs::create_dir_all(parent);
+    }
+    if fs::metadata(path).map(|metadata| metadata.len() > MAX_LOG_BYTES).unwrap_or(false) {
+        let rotated = PathBuf::from(format!("{}.1", path.display()));
+        let _ = fs::remove_file(&rotated);
+        let _ = fs::rename(path, rotated);
     }
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = writeln!(file, "{line}");
     }
+}
+
+fn read_log_tail(path: &Path) -> Result<String, String> {
+    if !path.is_file() {
+        return Ok(String::new());
+    }
+    let mut file = fs::File::open(path).map_err(|error| error.to_string())?;
+    let length = file.metadata().map_err(|error| error.to_string())?.len();
+    const MAX_READ_BYTES: u64 = 512 * 1024;
+    let start = length.saturating_sub(MAX_READ_BYTES);
+    file.seek(SeekFrom::Start(start)).map_err(|error| error.to_string())?;
+    let mut content = String::new();
+    let mut bytes = Vec::new();
+    file.read_to_end(&mut bytes).map_err(|error| error.to_string())?;
+    let mut content = String::from_utf8_lossy(&bytes).into_owned();
+    if start > 0 {
+        content = match content.find('\n') {
+            Some(index) => content[index + 1..].to_string(),
+            None => String::new(),
+        };
+    }
+    let lines: Vec<&str> = content.lines().collect();
+    let first = lines.len().saturating_sub(400);
+    Ok(lines[first..].join("\n"))
 }
 
 fn append_log(app: &AppHandle, line: &str) {
@@ -223,6 +301,16 @@ mod token_tests {
         assert!(validate_token("token\nvalue").is_err());
         assert!(validate_token(&"x".repeat(2049)).is_err());
     }
+
+    #[test]
+    fn validates_discord_snowflake_ids() {
+        assert!(valid_snowflake("12345678901234567"));
+        assert!(valid_snowflake("12345678901234567890"));
+        assert!(!valid_snowflake(""));
+        assert!(!valid_snowflake("1234567890123456"));
+        assert!(!valid_snowflake("12345678901234567x"));
+        assert!(!valid_snowflake("123456789012345678901"));
+    }
 }
 
 fn ensure_bot_stopped(manager: &BotManager) -> Result<(), String> {
@@ -238,6 +326,45 @@ fn ensure_bot_stopped(manager: &BotManager) -> Result<(), String> {
         *guard = None;
     }
     Ok(())
+}
+
+#[tauri::command]
+fn bot_get_settings(app: AppHandle) -> Result<DesktopSettings, String> {
+    load_desktop_settings(&app)
+}
+
+#[tauri::command]
+fn bot_save_settings(
+    app: AppHandle,
+    manager: State<'_, BotManager>,
+    client_id: String,
+    guild_id: String,
+    ffmpeg_path: String,
+    ytdlp_path: String,
+) -> Result<DesktopSettings, String> {
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
+
+    let client_id = client_id.trim().to_string();
+    let guild_id = guild_id.trim().to_string();
+    if !client_id.is_empty() && !valid_snowflake(&client_id) {
+        return Err("Discord Application ID mesti mengandungi 17–20 digit.".to_string());
+    }
+    if !guild_id.is_empty() && !valid_snowflake(&guild_id) {
+        return Err("Discord Test Server ID mesti mengandungi 17–20 digit.".to_string());
+    }
+    if !guild_id.is_empty() && client_id.is_empty() {
+        return Err("Isi Discord Application ID sebelum menetapkan Test Server ID.".to_string());
+    }
+
+    let settings = DesktopSettings {
+        client_id,
+        guild_id,
+        ffmpeg_path: validate_executable_path(&ffmpeg_path, "FFmpeg")?,
+        ytdlp_path: validate_executable_path(&ytdlp_path, "yt-dlp")?,
+    };
+    save_desktop_settings(&app, &settings)?;
+    Ok(settings)
 }
 
 #[tauri::command]
@@ -294,14 +421,16 @@ fn bot_status(app: AppHandle, manager: State<'_, BotManager>) -> Result<BotStatu
         })
         .unwrap_or(false);
     let token_saved = credential_entry().and_then(|entry| entry.get_password().map_err(|error| error.to_string())).is_ok();
+    let settings = load_desktop_settings(&app)?;
 
     Ok(BotStatus {
         running,
         pid,
         token_saved,
         runtime_ready,
-        ffmpeg_ready: command_available("ffmpeg"),
-        ytdlp_ready: command_available("yt-dlp"),
+        client_id_configured: valid_snowflake(&settings.client_id),
+        ffmpeg_ready: if settings.ffmpeg_path.is_empty() { command_available("ffmpeg") } else { Path::new(&settings.ffmpeg_path).is_file() },
+        ytdlp_ready: if settings.ytdlp_path.is_empty() { command_available("yt-dlp") } else { Path::new(&settings.ytdlp_path).is_file() },
         log_path: log_path(&app)?.display().to_string(),
     })
 }
@@ -311,6 +440,7 @@ fn start_bot(app: &AppHandle, manager: &BotManager) -> Result<(), String> {
     let token = saved_token()?;
     let runtime = runtime_root(app)?;
     let bot_dir = materialize_bot(app, &runtime)?;
+    let settings = load_desktop_settings(app)?;
     let node_exe = runtime.join("node").join("node.exe");
     if !node_exe.is_file() {
         return Err("node.exe tidak dijumpai. Jalankan npm run prepare:runtime.".to_string());
@@ -340,6 +470,13 @@ fn start_bot(app: &AppHandle, manager: &BotManager) -> Result<(), String> {
         .env("KIRIN_DESKTOP_CONTROL_PORT", control_port.to_string())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
+
+    if !settings.ffmpeg_path.is_empty() {
+        command.env("FFMPEG_PATH", &settings.ffmpeg_path);
+    }
+    if !settings.ytdlp_path.is_empty() {
+        command.env("YTDLP_PATH", &settings.ytdlp_path);
+    }
 
     #[cfg(windows)]
     command.creation_flags(CREATE_NO_WINDOW);
@@ -427,15 +564,69 @@ fn bot_restart(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), Str
 }
 
 #[tauri::command]
+fn bot_deploy_commands(app: AppHandle, manager: State<'_, BotManager>) -> Result<String, String> {
+    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
+    let settings = load_desktop_settings(&app)?;
+    if !valid_snowflake(&settings.client_id) {
+        return Err("Isi Discord Application ID dalam Settings dahulu.".to_string());
+    }
+    let token = saved_token()?;
+    let runtime = runtime_root(&app)?;
+    let bot_dir = materialize_bot(&app, &runtime)?;
+    let node_exe = runtime.join("node").join("node.exe");
+    if !node_exe.is_file() {
+        return Err("node.exe tidak dijumpai dalam desktop runtime.".to_string());
+    }
+
+    let mut command = Command::new(&node_exe);
+    command
+        .arg("src/deploy-commands.js")
+        .current_dir(&bot_dir)
+        .env("DISCORD_TOKEN", token)
+        .env("CLIENT_ID", &settings.client_id);
+    if settings.guild_id.is_empty() {
+        command.env_remove("GUILD_ID");
+    } else {
+        command.env("GUILD_ID", &settings.guild_id);
+    }
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    append_log(&app, "[Desktop] Registering Discord slash commands.");
+    let output = command.output().map_err(|error| format!("Gagal menjalankan command deploy: {error}"))?;
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    let logs = log_path(&app)?;
+    for line in stdout.lines() {
+        append_log_to(&logs, &format!("[Deploy] {line}"));
+    }
+    for line in stderr.lines() {
+        append_log_to(&logs, &format!("[Deploy] {line}"));
+    }
+
+    if !output.status.success() {
+        let detail = if !stderr.is_empty() { stderr } else { stdout };
+        let detail: String = detail.chars().take(3500).collect();
+        return Err(if detail.is_empty() {
+            "Discord command deployment gagal tanpa maklumat tambahan. Semak Runtime Console.".to_string()
+        } else {
+            format!("Discord command deployment gagal: {detail}")
+        });
+    }
+    Ok(if stdout.is_empty() {
+        "Slash commands berjaya disegerakkan.".to_string()
+    } else {
+        stdout
+    })
+}
+#[tauri::command]
 fn bot_read_logs(app: AppHandle) -> Result<String, String> {
     let path = log_path(&app)?;
     if !path.is_file() {
         return Ok(String::new());
     }
-    let content = fs::read_to_string(path).map_err(|error| error.to_string())?;
-    let lines: Vec<&str> = content.lines().collect();
-    let start = lines.len().saturating_sub(400);
-    Ok(lines[start..].join("\n"))
+    read_log_tail(&path)
 }
 
 fn main() {
@@ -448,6 +639,9 @@ fn main() {
             bot_restart,
             bot_save_token,
             bot_clear_token,
+            bot_get_settings,
+            bot_save_settings,
+            bot_deploy_commands,
             bot_read_logs
         ])
         .on_window_event(|window, event| {
@@ -459,4 +653,37 @@ fn main() {
         })
         .run(tauri::generate_context!())
         .expect("error while running Kirin Bots Desktop");
+}
+#[cfg(test)]
+mod log_tail_tests {
+    use super::read_log_tail;
+    use std::{fs, path::PathBuf};
+
+    #[test]
+    fn keeps_only_the_latest_four_hundred_lines() {
+        let path: PathBuf = std::env::temp_dir()
+            .join(format!("kirin-bots-log-tail-{}.log", std::process::id()));
+        let content = (0..450).map(|line| line.to_string()).collect::<Vec<_>>().join("\n");
+        fs::write(&path, content).unwrap();
+        let tail = read_log_tail(&path).unwrap();
+        let lines: Vec<&str> = tail.lines().collect();
+        assert_eq!(lines.len(), 400);
+        assert_eq!(lines.first(), Some(&"50"));
+        assert_eq!(lines.last(), Some(&"449"));
+        let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn accepts_optional_media_paths_and_rejects_missing_files() {
+        assert_eq!(super::validate_executable_path("", "FFmpeg").unwrap(), "");
+        let path = std::env::temp_dir()
+            .join(format!("kirin-bots-media-path-{}.exe", std::process::id()));
+        fs::write(&path, b"test").unwrap();
+        let quoted = format!("\"{}\"", path.display());
+        let resolved = super::validate_executable_path(&quoted, "FFmpeg").unwrap();
+        assert_eq!(resolved, path.to_string_lossy().into_owned());
+        let missing = format!("{}.missing", path.display());
+        assert!(super::validate_executable_path(&missing, "FFmpeg").is_err());
+        let _ = fs::remove_file(path);
+    }
 }

@@ -17,8 +17,10 @@ The UI is built locally with HTML, CSS, and JavaScript. It does not load remote 
 ## Current desktop scope
 
 - Tauri 2 desktop window with responsive Kirin Bots dashboard.
-- Bot status, process ID, and rolling console log.
+- Bot status, process ID, and rolling console log with bounded display and log rotation.
 - Discord token stored with Windows Credential Manager (not a plaintext config file).
+- Slash commands can be registered from Settings using the Discord Application ID and an optional test server ID.
+- FFmpeg and yt-dlp executable paths can be configured from Settings or resolved from Windows PATH.
 - Node.js 24.17.0 x64 runtime is downloaded and checksum-verified during packaging.
 - Existing bot source and production npm dependencies are copied into the installer resources.
 - FFmpeg and yt-dlp availability is detected from Windows PATH. They are not bundled yet.
@@ -42,9 +44,16 @@ The latest standalone Windows installer is published to the [Kirin Bots Desktop 
 - Download the same asset again for each test; older test installers are not kept as separate release versions.
 - This is a standalone Windows installer release. Android APK assets are not added to it.
 
-## Prerequisites
+## Requirements
+
+**To run the installed app:**
 
 - Windows 10/11 x64.
+- Microsoft Edge WebView2 Runtime.
+- FFmpeg and yt-dlp available on Windows PATH or configured with their executable paths in Settings for music/video features.
+
+**To build the desktop app from source:**
+
 - Node.js 22.12 or newer.
 - Rust stable and the Visual Studio C++ Build Tools.
 - WebView2 Runtime.
@@ -54,6 +63,18 @@ Install the matching Tauri CLI wrapper once from \`windows/desktop\`:
 ~~~powershell
 npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 ~~~
+
+## First-run setup
+
+1. Create the bot application in the [Discord Developer Portal](https://discord.com/developers/applications), enable Server Members Intent and Message Content Intent, and invite the bot with the permissions required by the commands you plan to use.
+2. Open **Settings**, paste the bot token and save it. The token is stored in Windows Credential Manager.
+3. Enter the Discord **Application ID**. Optionally enter a **Test Server ID** to register commands to one server while testing. Save the desktop settings.
+4. Select **Sync slash commands**. With a Test Server ID, commands are registered to that server; without one, commands are registered globally.
+5. Add the full paths to `ffmpeg.exe` and `yt-dlp.exe` when they are not already available through Windows PATH. Save settings, then start the bot from Overview.
+
+The Application ID and Test Server ID are not secrets. They are saved in `%APPDATA%\com.lanzkila.kirinbots.desktop\desktop-settings.json`. If the Test Server ID is left blank, global slash-command propagation may take time.
+
+Optional bot integrations that use environment variables can be configured in a `.env` file inside `%APPDATA%\com.lanzkila.kirinbots.desktop\bot\`. Keep the Discord token out of that file; the desktop app supplies it from Windows Credential Manager. Use the variable names documented in [the existing Windows bot README](../README.md). Restart the bot after changing the `.env` file.
 
 ## Development
 
@@ -92,8 +113,8 @@ The installer contains the desktop application, its own Node.js runtime, the exi
 ## Data and credentials
 
 - Discord token: Windows Credential Manager, service \`com.lanzkila.kirinbots.desktop\`.
-- Bot files and persistent bot data: \`%APPDATA%\\com.lanzkila.kirinbots.desktop\\bot\\\`.
-- Desktop log: \`%APPDATA%\\com.lanzkila.kirinbots.desktop\\logs\\bot.log\`.
+- Bot files and persistent bot data: \`%APPDATA%\com.lanzkila.kirinbots.desktop\bot\\`.
+- Desktop log: \`%APPDATA%\com.lanzkila.kirinbots.desktop\logs\bot.log\`.
 
 Use **Stop** before closing only if you want to stop the bot manually. Closing the desktop window also requests graceful shutdown so the existing Music Player checkpoint and other SIGINT cleanup can run.
 

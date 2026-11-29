@@ -356,6 +356,18 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .data-label { color: #7d8aa5; font-size: 8px; font-weight: 850; letter-spacing: .9px; }
 .data-location code { display: block; overflow-wrap: anywhere; padding: 10px 11px; border: 1px solid rgba(153,170,212,.09); border-radius: 8px; color: #b8c6e2; background: #0b1425; font: 9px/1.5 "Cascadia Code", Consolas, monospace; }
 .data-panel .panel-footnote { margin-top: 18px; }
+.desktop-config-panel { grid-column: 1 / -1; min-height: 0; }
+.config-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 18px; }
+.config-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.config-field input {
+  width: 100%; min-height: 36px; padding: 0 11px;
+  border: 1px solid rgba(211,220,249,.13); border-radius: 8px;
+  color: #e8ecf7; background: rgba(8,15,30,.42); outline: none;
+  font-size: 10px;
+}
+.config-field input:focus { border-color: rgba(160,147,255,.58); box-shadow: 0 0 0 3px rgba(139,124,255,.1); }
+.config-footer { margin-top: 16px; }
+.desktop-config-panel .panel-footnote { margin-top: 11px; max-width: 900px; }
 .toast {
   position: fixed;
   right: 25px;
@@ -379,6 +391,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 @media (max-width: 1100px) {
   .sidebar { width: 210px; flex-basis: 210px; }
   .overview-grid, .settings-grid { grid-template-columns: 1fr; }
+  .config-fields-grid { grid-template-columns: 1fr; }
   .hero-art { right: 9%; }
 }
 @media (max-width: 860px) {

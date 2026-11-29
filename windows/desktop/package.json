@@ -5,7 +5,7 @@
   "description": "Kirin Bots Windows desktop launcher",
   "scripts": {
     "prepare:runtime": "node scripts/prepare-runtime.mjs",
-    "check": "node --check scripts/prepare-runtime.mjs && node --check runtime-template/desktop-control.cjs && node --check ui/main.js",
+    "check": "node --check scripts/prepare-runtime.mjs && node --check scripts/check-ui.mjs && node --check runtime-template/desktop-control.cjs && node --check ui/main.js && node scripts/check-ui.mjs",
     "dev": "node scripts/prepare-runtime.mjs && tauri dev",
     "build": "node scripts/prepare-runtime.mjs && tauri build"
   },

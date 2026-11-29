@@ -267,6 +267,44 @@ The original bot engine remains separate from this application.</pre>
               </div>
               <p class="panel-footnote">Desktop data is separate from the existing terminal installation. No files from another installation are changed or imported automatically.</p>
             </article>
+            <article class="panel desktop-config-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">BOT INTEGRATIONS</span>
+                  <h3>Commands &amp; media tools</h3>
+                </div>
+                <span class="panel-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+                </span>
+              </div>
+              <p class="panel-description">Configure Discord command registration and the media executables used by the existing bot engine.</p>
+              <div class="config-fields-grid">
+                <div class="config-field">
+                  <label class="field-label" for="client-id">Discord Application ID</label>
+                  <input id="client-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Application ID from Discord Developer Portal">
+                </div>
+                <div class="config-field">
+                  <label class="field-label" for="guild-id">Test Server ID (optional)</label>
+                  <input id="guild-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Leave blank for global commands">
+                </div>
+                <div class="config-field">
+                  <label class="field-label" for="ffmpeg-path">FFmpeg executable path (optional)</label>
+                  <input id="ffmpeg-path" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Tools\ffmpeg\bin\ffmpeg.exe">
+                </div>
+                <div class="config-field">
+                  <label class="field-label" for="ytdlp-path">yt-dlp executable path (optional)</label>
+                  <input id="ytdlp-path" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Tools\yt-dlp\yt-dlp.exe">
+                </div>
+              </div>
+              <div class="credential-footer config-footer">
+                <span id="settings-state" class="helper-text">Settings are stored locally on this PC.</span>
+                <div class="inline-actions">
+                  <button id="save-settings" class="button secondary-button compact-button" type="button">Save settings</button>
+                  <button id="deploy-commands" class="button primary-button compact-button" type="button" disabled>Sync slash commands</button>
+                </div>
+              </div>
+              <p class="panel-footnote">A Test Server ID deploys commands to that server for faster testing; leave it blank for global registration. Leave media paths blank to use executables already available in Windows PATH. FFmpeg and yt-dlp are not bundled.</p>
+            </article>
           </div>
         </section>
 

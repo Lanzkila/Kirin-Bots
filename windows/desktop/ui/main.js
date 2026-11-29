@@ -28,7 +28,14 @@ const elements = {
   consoleOutput: document.getElementById('console-output'),
   overviewLogPreview: document.getElementById('overview-log-preview'),
   logState: document.getElementById('log-state'),
-  toast: document.getElementById('toast')
+  toast: document.getElementById('toast'),
+  clientId: document.getElementById('client-id'),
+  guildId: document.getElementById('guild-id'),
+  ffmpegPath: document.getElementById('ffmpeg-path'),
+  ytdlpPath: document.getElementById('ytdlp-path'),
+  saveSettings: document.getElementById('save-settings'),
+  deployCommands: document.getElementById('deploy-commands'),
+  settingsState: document.getElementById('settings-state')
 };
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
@@ -107,6 +114,9 @@ function updateActionButtons() {
   elements.restartButton.disabled = actionBusy || !running;
   elements.saveToken.disabled = actionBusy || running || !tokenEntered;
   elements.removeToken.disabled = actionBusy || !tokenSaved || running;
+  const clientIdReady = /^[0-9]{17,20}$/.test(elements.clientId.value.trim());
+  elements.saveSettings.disabled = actionBusy || running;
+  elements.deployCommands.disabled = actionBusy || running || !tokenSaved || !clientIdReady;
 }
 
 function setBusy(busy) {
@@ -131,6 +141,23 @@ async function refreshLogs() {
     elements.overviewLogPreview.textContent = 'Unable to read the latest runtime output.';
   } finally {
     logInFlight = false;
+  }
+}
+
+async function refreshDesktopSettings() {
+  if (!invoke) return;
+  try {
+    const settings = await invoke('bot_get_settings');
+    elements.clientId.value = settings.client_id || '';
+    elements.guildId.value = settings.guild_id || '';
+    elements.ffmpegPath.value = settings.ffmpeg_path || '';
+    elements.ytdlpPath.value = settings.ytdlp_path || '';
+    elements.settingsState.textContent = settings.guild_id
+      ? 'Saved locally · slash commands target the selected test server.'
+      : 'Saved locally · slash commands will be registered globally.';
+    updateActionButtons();
+  } catch (error) {
+    elements.settingsState.textContent = 'Unable to load desktop settings: ' + error;
   }
 }
 
@@ -197,6 +224,9 @@ document.getElementById('open-console').addEventListener('click', () => setActiv
 document.getElementById('open-console-bottom').addEventListener('click', () => setActiveView('console'));
 
 elements.tokenInput.addEventListener('input', updateActionButtons);
+for (const input of [elements.clientId, elements.guildId, elements.ffmpegPath, elements.ytdlpPath]) {
+  input.addEventListener('input', updateActionButtons);
+}
 
 elements.toggleToken.addEventListener('click', () => {
   const reveal = elements.tokenInput.type === 'password';
@@ -230,6 +260,54 @@ elements.removeToken.addEventListener('click', async () => {
     toast('Saved token removed.');
   } catch (error) {
     toast('Could not remove token: ' + error);
+  } finally {
+    await refreshStatus();
+    setBusy(false);
+  }
+});
+
+elements.saveSettings.addEventListener('click', async () => {
+  setBusy(true);
+  try {
+    const settings = await invoke('bot_save_settings', {
+      clientId: elements.clientId.value.trim(),
+      guildId: elements.guildId.value.trim(),
+      ffmpegPath: elements.ffmpegPath.value.trim(),
+      ytdlpPath: elements.ytdlpPath.value.trim()
+    });
+    elements.clientId.value = settings.client_id || '';
+    elements.guildId.value = settings.guild_id || '';
+    elements.ffmpegPath.value = settings.ffmpeg_path || '';
+    elements.ytdlpPath.value = settings.ytdlp_path || '';
+    elements.settingsState.textContent = 'Settings saved on this PC.';
+    toast('Desktop settings saved.');
+  } catch (error) {
+    toast('Could not save desktop settings: ' + error);
+  } finally {
+    await refreshStatus();
+    setBusy(false);
+  }
+});
+
+elements.deployCommands.addEventListener('click', async () => {
+  if (!window.confirm('Register or replace the slash commands for this Discord application?')) return;
+  setBusy(true);
+  elements.settingsState.textContent = 'Contacting Discord and registering slash commands…';
+  try {
+    await invoke('bot_save_settings', {
+      clientId: elements.clientId.value.trim(),
+      guildId: elements.guildId.value.trim(),
+      ffmpegPath: elements.ffmpegPath.value.trim(),
+      ytdlpPath: elements.ytdlpPath.value.trim()
+    });
+    const result = await invoke('bot_deploy_commands');
+    elements.settingsState.textContent = result;
+    toast(result);
+    await refreshLogs();
+  } catch (error) {
+    elements.settingsState.textContent = 'Command deployment failed. Check Runtime Console for details.';
+    toast('Could not sync slash commands: ' + error);
+    await refreshLogs();
   } finally {
     await refreshStatus();
     setBusy(false);
@@ -299,6 +377,7 @@ if (!invoke) {
   setActiveView('overview');
   refreshStatus();
   refreshLogs();
+  refreshDesktopSettings();
   statusTimer = setInterval(refreshStatus, 5000);
   logTimer = setInterval(refreshLogs, 5000);
 }
