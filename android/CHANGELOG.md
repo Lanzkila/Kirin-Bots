@@ -4,7 +4,15 @@
 
 _Period: **02 Nov 2026 — 02 Dec 2026** (rolling one-month window)_
 
-_Generated: 02 Dec 2026 • 00:14 MYT_
+_Generated: 02 Dec 2026 • 00:50 MYT_
+
+## 02 Dec 2026 • 00:49 MYT — `7e25ee4`
+
+**fix(android): skip optional twolame native extension**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e25ee412bfcc48e485dc7dde89cfa67326d5a3d)
+
+- ✏️ Updated: `android/release notes/0.3.12.md`
+- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
 
 ## 02 Dec 2026 • 00:14 MYT — `0b8c458`
 
@@ -766,13 +774,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/315fbdb4a3dd07b7e88832f6ed45d3b03b8b7b75)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 14:45 MYT — `a9556e6`
-
-**refactor(android): make lyrics provider matching JVM-testable**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a9556e675228ead3ca5b8804b40a156c7af401ae)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ---
 
