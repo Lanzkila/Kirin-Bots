@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
+_Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 16:59 MYT_
+_Generated: 01 Dec 2026 • 19:25 MYT_
+
+## 01 Dec 2026 • 19:25 MYT — `bbc8b89`
+
+**feat(android): add five ABI APK variants**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbc8b89c6d7ba036625a2b82e96423f235afd806)
+
+- ✏️ Updated: `android/.gitignore`
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/build.gradle.kts`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/fastlane/Fastfile`
+- ➕ Added: `android/release notes/0.3.11.md`
+- ✏️ Updated: `android/tools/build-dave-android.sh`
+- ➕ Added: `android/tools/build-ffmpeg-android.sh`
 
 ## 29 Nov 2026 • 16:59 MYT — `aec9d75`
 
@@ -751,13 +765,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(android): allow Japanese and romanized lyric title matching**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc0384b38199b77c1210b3b381b8933ed2e84fc1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:41 MYT — `e3e6c33`
-
-**feat(android): request complete multilingual provider results**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3e6c33cfc666cd95c697ff97bf87db167864924)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
