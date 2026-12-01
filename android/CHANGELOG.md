@@ -4,7 +4,18 @@
 
 _Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
 
-_Generated: 01 Dec 2026 • 19:25 MYT_
+_Generated: 01 Dec 2026 • 23:51 MYT_
+
+## 01 Dec 2026 • 23:51 MYT — `9c008bd`
+
+**feat(android): add adult and l4d2 publishers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c008bdbce49641bd7e2f4bbf64bb201185c5244)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ContentPublisherCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.12.md`
 
 ## 01 Dec 2026 • 19:25 MYT — `bbc8b89`
 
@@ -760,13 +771,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/53766fb479f7159bfcfc32720db324e21a2a9a67)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 14:41 MYT — `fc0384b`
-
-**fix(android): allow Japanese and romanized lyric title matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc0384b38199b77c1210b3b381b8933ed2e84fc1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ---
 
