@@ -95,13 +95,14 @@ fi
     --disable-lib-leptonica \
     --disable-lib-snappy \
     --disable-lib-soxr \
+    --disable-lib-twolame \
     --disable-lib-srt \
     --disable-lib-chromaprint; then
     echo "FFmpegKit Android build failed. Recent dependency build logs:" >&2
     while IFS= read -r logfile; do
       echo "===== $logfile =====" >&2
       tail -n 80 "$logfile" >&2
-    done < <(find . -type f -name build.log -printf '%T@ %p\\n' | sort -nr | head -n 3 | cut -d' ' -f2-)
+    done < <(find . -type f -name build.log -printf '%T@ %p\n' | sort -nr | head -n 3 | cut -d' ' -f2-)
     exit 1
   fi
 )
