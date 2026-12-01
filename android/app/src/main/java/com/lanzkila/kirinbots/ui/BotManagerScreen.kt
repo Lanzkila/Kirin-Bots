@@ -841,6 +841,15 @@ private fun CommandsPage(scrollState: ScrollState) {
             "/dj" to "Tetapkan DJ Mode, role dan idle disconnect.",
             "/mystats /musicstats" to "Statistik listening per-user dan server."
         ),
+        "CONTENT PUBLISHERS" to listOf(
+            "/adult cosplay" to "Post kad cosplay dengan nama, penerangan, pautan sumber dan maklumat karakter/cosplayer. Wajib channel Age-Restricted (18+).",
+            "/adult manga" to "Post kad manga dengan sinopsis, pautan sumber, author, artist, genre dan chapter.",
+            "/adult video" to "Post kad video dengan penerangan, pautan sumber, creator, kategori dan durasi."
+        ),
+        "L4D2 COMMUNITY" to listOf(
+            "/l4d2 map" to "Post kad map atau campaign Left 4 Dead 2 dengan map code, jumlah map, creator dan pautan Workshop/sumber.",
+            "/l4d2 addon" to "Post kad addon Left 4 Dead 2 dengan kategori, author, version, tarikh kemas kini dan pautan download."
+        ),
         "LEVELING" to listOf(
             "/rank" to "Lihat XP, level, progress dan kedudukan ahli.",
             "/leaderboard" to "Senarai 10 ahli dengan XP tertinggi.",

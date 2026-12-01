@@ -56,6 +56,7 @@ class DiscordBotRuntime(
     private val telegramBridgeCommands = TelegramBridgePort(context.applicationContext)
     private val videoCommands = VideoCommandPort(context.applicationContext)
     private val autoLinkPublisher = AutoLinkPublisherPort()
+    private val contentPublisherCommands = ContentPublisherCommandPort()
     private val musicCommands = MusicCommandPort(context.applicationContext)
     private val backupManager = DataBackupManager(context.applicationContext)
     private val ownerCommands = OwnerCommandPort(context.applicationContext, token)
@@ -374,7 +375,7 @@ class DiscordBotRuntime(
                 .onEach { event ->
                     try {
                         val handled = if (event is GuildChatInputCommandInteractionCreateEvent) {
-                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
+                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
                         } else {
                             false
                         }
@@ -442,6 +443,7 @@ class DiscordBotRuntime(
         socialFeedCommands.register(kord, guildId, existingNames)
         genericRssCommands.register(kord, guildId, existingNames)
         telegramBridgeCommands.register(kord, guildId, existingNames)
+        contentPublisherCommands.register(kord, guildId, existingNames)
         videoCommands.register(kord, guildId, existingNames)
         musicCommands.register(kord, guildId, existingNames)
         ownerCommands.register(kord, guildId, existingNames)
