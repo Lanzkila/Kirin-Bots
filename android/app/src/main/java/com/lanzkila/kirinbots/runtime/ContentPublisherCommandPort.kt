@@ -197,13 +197,14 @@ class ContentPublisherCommandPort {
         }
 
         val response = interaction.deferEphemeralResponse()
+        val safeLink = card.link
         try {
             channel.createMessage {
                 embeds = mutableListOf(embed)
-                if (!card.link.isNullOrBlank()) {
+                if (!safeLink.isNullOrBlank()) {
                     components = mutableListOf<MessageComponentBuilder>(
                         ActionRowBuilder().apply {
-                            linkButton(card.link) { label = card.button }
+                            linkButton(safeLink) { label = card.button }
                         }
                     )
                 }
