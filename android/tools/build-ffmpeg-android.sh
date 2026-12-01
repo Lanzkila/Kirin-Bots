@@ -92,6 +92,7 @@ fi
     --disable-lib-gnutls \
     --disable-lib-tesseract \
     --disable-lib-leptonica \
+    --disable-lib-snappy \
     --disable-lib-srt \
     --disable-lib-chromaprint
 )
