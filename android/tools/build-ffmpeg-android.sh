@@ -84,17 +84,26 @@ fi
 
 (
   cd "$FFMPEG_BUILD_DIR"
-  # Keep the original LGPL full codec set. Do not enable GPL-only codecs or
-  # the separate paid OCR/SRT/fingerprinting features.
-  ./android.sh --full \
+  # Keep the original LGPL codec set and Android media integration. Optional
+  # extensions that fail against the current NDK/runner toolchain are omitted;
+  # FFmpeg's built-in swresample remains available for audio resampling.
+  if ! ./android.sh --full \
     --enable-android-media-codec \
     --enable-android-zlib \
     --disable-lib-gnutls \
     --disable-lib-tesseract \
     --disable-lib-leptonica \
     --disable-lib-snappy \
+    --disable-lib-soxr \
     --disable-lib-srt \
-    --disable-lib-chromaprint
+    --disable-lib-chromaprint; then
+    echo "FFmpegKit Android build failed. Recent dependency build logs:" >&2
+    while IFS= read -r logfile; do
+      echo "===== $logfile =====" >&2
+      tail -n 80 "$logfile" >&2
+    done < <(find . -type f -name build.log -printf '%T@ %p\\n' | sort -nr | head -n 3 | cut -d' ' -f2-)
+    exit 1
+  fi
 )
 
 SOURCE_AAR="$FFMPEG_BUILD_DIR/prebuilt/bundle-android-aar/ffmpeg-kit/ffmpeg-kit.aar"
