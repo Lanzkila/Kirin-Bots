@@ -4,7 +4,15 @@
 
 _Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
 
-_Generated: 01 Dec 2026 • 23:52 MYT_
+_Generated: 01 Dec 2026 • 23:54 MYT_
+
+## 01 Dec 2026 • 23:54 MYT — `3ca65cf`
+
+**fix(android): skip optional snappy in FFmpegKit build**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ca65cf585545862a43a223468819ae61910ee56)
+
+- ✏️ Updated: `android/release notes/0.3.12.md`
+- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
 
 ## 01 Dec 2026 • 23:52 MYT — `db706ab`
 
@@ -764,13 +772,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14e131c741b9dc9f10752a16978987ed1c5225c5)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 14:43 MYT — `83b066a`
-
-**feat(android): use YouTube video IDs for lyrics matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83b066aa32e604e847c937b68850ad2b682b3412)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ---
 
