@@ -20,7 +20,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release(android):'))
     name: Build and publish Android ABI APKs
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     env:
       ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
       ANDROID_SIGNING_KEY_ALIAS: kirinbots
@@ -87,10 +87,10 @@ jobs:
           keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_SIGNING_PASSWORD" -alias "$ANDROID_SIGNING_KEY_ALIAS" >/dev/null
           echo "ANDROID_SIGNING_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
-      - name: Set up Python 3.13
+      - name: Set up Python 3.11
         uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: "3.11"
 
       - name: Set up Ruby and Fastlane
         uses: ruby/setup-ruby@v1
@@ -106,10 +106,33 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK 37.0
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+        run: sdkmanager "platforms;android-37.0" "platforms;android-35" "build-tools;36.0.0"
 
       - name: Install Android NDK and CMake
         run: sdkmanager "ndk;27.2.12479018" "cmake;3.31.0"
+
+      - name: Cache all-ABI FFmpegKit AAR
+        id: ffmpeg-aar-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            android/app/libs/ffmpeg-kit-full-4abi.aar
+            android/app/libs/ffmpeg-kit-full-4abi.aar.version
+          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-all-four-abis-v1
+
+      - name: Install FFmpeg native build dependencies
+        if: steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf automake libtool pkg-config curl git \
+            build-essential yasm nasm gperf texinfo bison ragel \
+            python3 python3-pip unzip zip wget meson ninja-build \
+            doxygen cmake autogen autopoint groff gtk-doc-tools libtasn1-bin
+
+      - name: Build and verify FFmpegKit for all four Android ABIs
+        working-directory: android
+        run: bash tools/build-ffmpeg-android.sh
 
       - name: Install Ninja for native DAVE build
         run: sudo apt-get update && sudo apt-get install -y ninja-build
@@ -132,7 +155,9 @@ jobs:
         run: |
           set -euo pipefail
           test -s "android/dist/apk/KirinBots-$VERSION_NAME-universal.apk"
+          test -s "android/dist/apk/KirinBots-$VERSION_NAME-armeabi-v7a.apk"
           test -s "android/dist/apk/KirinBots-$VERSION_NAME-arm64-v8a.apk"
+          test -s "android/dist/apk/KirinBots-$VERSION_NAME-x86.apk"
           test -s "android/dist/apk/KirinBots-$VERSION_NAME-x86_64.apk"
           test -s android/dist/apk/SHA256SUMS.txt
 
@@ -143,13 +168,17 @@ jobs:
         run: |
           set -euo pipefail
           UNIVERSAL="android/dist/apk/KirinBots-$VERSION_NAME-universal.apk"
+          ARMEABI_V7A="android/dist/apk/KirinBots-$VERSION_NAME-armeabi-v7a.apk"
           ARM64="android/dist/apk/KirinBots-$VERSION_NAME-arm64-v8a.apk"
+          X86="android/dist/apk/KirinBots-$VERSION_NAME-x86.apk"
           X86_64="android/dist/apk/KirinBots-$VERSION_NAME-x86_64.apk"
           CHECKSUMS="android/dist/apk/SHA256SUMS.txt"
 
           ASSETS=(
             "$UNIVERSAL"
+            "$ARMEABI_V7A"
             "$ARM64"
+            "$X86"
             "$X86_64"
             "$CHECKSUMS#KirinBots-$VERSION_NAME-SHA256SUMS.txt"
           )

@@ -18,3 +18,5 @@ npm-debug.log*
 vendor/bundle/
 dist/
 signing/
+app/libs/ffmpeg-kit-full-4abi.aar
+app/libs/ffmpeg-kit-full-4abi.aar.version

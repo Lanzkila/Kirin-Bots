@@ -24,9 +24,10 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - Compile SDK: API 37.
 - Target SDK: API 36.
 - Java/Kotlin target: JVM 17.
-- Native ABIs: `arm64-v8a` and `x86_64`.
+- Native ABIs: `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`; the full package produces four ABI APKs plus one universal APK.
 - Native DAVE dependency: Android NDK 27.2.12479018, CMake and Ninja.
-- Embedded Python: Python 3.13 through Chaquopy.
+- Embedded Python: Python 3.11 through Chaquopy, retaining support for the 32-bit ABI targets.
+- FFmpegKit 8.1.9 is source-built for all four ABIs for the complete five-APK package; DAVE JNI is built for the same ABI set.
 
 ## Project layout
 
@@ -35,11 +36,12 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - `app/src/main/java/com/lanzkila/kirinbots/media/` — yt-dlp, FFmpeg and Opus/media adapters.
 - `app/src/main/python/` — Python media bridge.
 - `app/src/test/` — Kotlin and Python tests.
-- `tools/build-dave-android.sh` — Android libdave JNI build helper.
+- `tools/build-dave-android.sh` — Android libdave JNI build helper for the selected ABI set.
+- `tools/build-ffmpeg-android.sh` — builds and checks the four-ABI LGPL FFmpegKit AAR.
 
 ## Current state
 
-The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current source version is `0.3.10` (version code 13); it becomes a published release only after the versioned APK release workflow succeeds.
+The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current source version is `0.3.11` (version code 14); it becomes a published release only after the versioned APK release workflow succeeds.
 
 The push verification workflow runs unit tests and assembles a debug APK for validation. It does not publish a release or upload a user-facing APK artifact. The separate manual Build APKs and Release APK workflows handle those actions.
 
@@ -51,16 +53,17 @@ See [Android Changelog](CHANGELOG.md) for the automatically generated history of
 
 ## Build and release tools
 
-Fastlane is pinned in the Android workspace Gemfile. To stage Universal, arm64-v8a and x86_64 debug APKs locally, install Ruby 3.3, Bundler, Java 17, Python 3.13, Android SDK 37.0, NDK 27.2.12479018, CMake 3.31.0 and Ninja, then run from this directory:
+Fastlane is pinned in the Android workspace Gemfile. To stage the complete five-APK set (Universal, armeabi-v7a, arm64-v8a, x86 and x86_64), install Ruby 3.3, Bundler, Java 17, Python 3.11, Android SDK 35 and 37.0, NDK 27.2.12479018, CMake 3.31.0, Ninja and the FFmpeg source-build prerequisites. The FFmpeg source build runs on Linux/macOS; on Windows use WSL2 Ubuntu. Run from this directory:
 
 ```bash
 bundle install
+bash tools/build-ffmpeg-android.sh
 bundle exec fastlane android build_apks
 ```
 
-Generated files are staged in dist/apk/ with SHA256SUMS.txt.
+The FFmpeg build script creates `app/libs/ffmpeg-kit-full-4abi.aar` (ignored by Git) from the pinned 8.1.9 source tag. It verifies that all four ABI directories are present before Gradle selects the five-output package. Without that local AAR, Gradle deliberately falls back to the published 64-bit FFmpegKit dependency and builds only the existing 64-bit pair plus Universal. Generated APKs are staged in `dist/apk/` with `SHA256SUMS.txt`.
 
-GitHub Actions keeps source verification separate from packaging. The Build Kirin Bots Android APKs workflow is manual-only and uploads Universal, arm64-v8a and x86_64 debug APK artifacts. The Release Kirin Bots Android APK workflow is also manual-only and builds then publishes the matching APKs, checksums and versioned release notes to GitHub Releases. Normal pushes and version bumps do not trigger APK builds or releases. Version `0.3.10` is not considered released until that release workflow completes successfully.
+GitHub Actions keeps source verification separate from packaging. The Android source verification workflow builds and checks all five debug APK variants. The manual Build Kirin Bots Android APKs workflow uploads the five APKs and checksums as an artifact. The manual Release Kirin Bots Android APK workflow builds and publishes the same five APKs, checksums and versioned release notes to GitHub Releases. Normal pushes and version bumps do not publish APKs. Version `0.3.11` is not considered released until that release workflow completes successfully.
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
 

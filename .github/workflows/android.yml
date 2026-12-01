@@ -31,6 +31,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -41,10 +42,10 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Python 3.13
+      - name: Set up Python 3.11
         uses: actions/setup-python@v6
         with:
-          python-version: "3.13"
+          python-version: "3.11"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -53,7 +54,30 @@ jobs:
           packages: platform-tools
 
       - name: Install Android SDK 37.0
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.31.0"
+        run: sdkmanager "platforms;android-37.0" "platforms;android-35" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.31.0"
+
+      - name: Cache all-ABI FFmpegKit AAR
+        id: ffmpeg-aar-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            android/app/libs/ffmpeg-kit-full-4abi.aar
+            android/app/libs/ffmpeg-kit-full-4abi.aar.version
+          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-all-four-abis-v1
+
+      - name: Install FFmpeg native build dependencies
+        if: steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf automake libtool pkg-config curl git \
+            build-essential yasm nasm gperf texinfo bison ragel \
+            python3 python3-pip unzip zip wget meson ninja-build \
+            doxygen cmake autogen autopoint groff gtk-doc-tools libtasn1-bin
+
+      - name: Build and verify FFmpegKit for all four Android ABIs
+        working-directory: android
+        run: bash tools/build-ffmpeg-android.sh
 
       - name: Add Android CMake and Ninja to PATH
         run: echo "$ANDROID_HOME/cmake/3.31.0/bin" >> "$GITHUB_PATH"
@@ -67,11 +91,11 @@ jobs:
         working-directory: android
         env:
           PYTHONPATH: app/src/main/python
-        run: python3.13 -m unittest discover -s app/src/test/python -p 'test_*.py' -v
+        run: python3.11 -m unittest discover -s app/src/test/python -p 'test_*.py' -v
 
       - name: Validate Android Python bridge syntax
         working-directory: android
-        run: python3.13 -m py_compile app/src/main/python/ytdlp_bridge.py app/src/main/python/music_search.py
+        run: python3.11 -m py_compile app/src/main/python/ytdlp_bridge.py app/src/main/python/music_search.py
 
       - name: Run Android unit tests only
         working-directory: android
@@ -84,30 +108,54 @@ jobs:
       - name: Verify DAVE native libraries in generated APKs
         working-directory: android
         run: |
+          test -s app/build/generated/dave-jniLibs/armeabi-v7a/libdave-jvm.so
           test -s app/build/generated/dave-jniLibs/arm64-v8a/libdave-jvm.so
+          test -s app/build/generated/dave-jniLibs/x86/libdave-jvm.so
           test -s app/build/generated/dave-jniLibs/x86_64/libdave-jvm.so
-          python3.13 - <<'PY'
+          python3.11 - <<'PY'
+          import json
           from pathlib import Path
           from zipfile import ZipFile
 
-          apks = list(Path("app/build/outputs/apk/debug").glob("*.apk"))
-          if not apks:
-              raise SystemExit("No debug APKs were produced.")
+          output_dir = Path("app/build/outputs/apk/debug")
+          metadata_path = output_dir / "output-metadata.json"
+          if not metadata_path.is_file():
+              raise SystemExit("Gradle APK output metadata is missing.")
 
-          packaged = set()
-          for apk in apks:
+          metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+          expected_abis = {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"}
+          outputs = {}
+          for element in metadata.get("elements", []):
+              filters = element.get("filters", [])
+              abi = next(
+                  (item["value"] for item in filters if item.get("filterType") == "ABI"),
+                  "universal",
+              )
+              outputs[abi] = output_dir / element["outputFile"]
+
+          expected_variants = expected_abis | {"universal"}
+          if set(outputs) != expected_variants:
+              raise SystemExit(
+                  "Expected five APK variants; got: " + ", ".join(sorted(outputs))
+              )
+
+          for variant, apk in outputs.items():
+              if not apk.is_file():
+                  raise SystemExit(f"Missing APK for {variant}: {apk}")
+              abis_to_check = expected_abis if variant == "universal" else {variant}
               with ZipFile(apk) as bundle:
-                  packaged.update(
-                      item for item in bundle.namelist()
-                      if item.endswith("/libdave-jvm.so")
-                  )
+                  names = set(bundle.namelist())
+              for abi in abis_to_check:
+                  required = {
+                      f"lib/{abi}/libdave-jvm.so",
+                      f"lib/{abi}/libavcodec.so",
+                  }
+                  missing = sorted(required - names)
+                  if missing:
+                      raise SystemExit(
+                          f"{variant} APK is missing native libraries for {abi}: "
+                          + ", ".join(missing)
+                      )
 
-          required = {
-              "lib/arm64-v8a/libdave-jvm.so",
-              "lib/x86_64/libdave-jvm.so",
-          }
-          missing = sorted(required - packaged)
-          if missing:
-              raise SystemExit("Missing DAVE libraries in APK output: " + ", ".join(missing))
-          print("Verified DAVE native libraries:", ", ".join(sorted(required)))
+          print("Verified five APK variants and DAVE/FFmpeg native libraries for all four ABIs.")
           PY

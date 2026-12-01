@@ -18,6 +18,15 @@ val appVersionCode = Regex("""VERSION_CODE\s*=\s*(\d+)""")
     .find(versionSource)?.groupValues?.get(1)?.toInt()
     ?: error("VERSION_CODE missing from buildsrc/version.kt")
 
+// A locally generated FFmpegKit AAR enables all four Android ABIs. Without it,
+// Gradle intentionally falls back to the published 64-bit-only AAR.
+val allAbiFfmpegAar = layout.projectDirectory.file("libs/ffmpeg-kit-full-4abi.aar").asFile
+val supportedAndroidAbis = if (allAbiFfmpegAar.isFile) {
+    listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+} else {
+    listOf("arm64-v8a", "x86_64")
+}
+
 android {
     namespace = "com.lanzkila.kirinbots"
     compileSdk {
@@ -33,8 +42,8 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         ndk {
-            // Chaquopy 3.13 supports these 64-bit Android ABIs.
-            abiFilters += listOf("arm64-v8a", "x86_64")
+            // Chaquopy 3.11 supports all four Android ABIs.
+            abiFilters += supportedAndroidAbis
         }
     }
 
@@ -59,12 +68,13 @@ android {
         }
     }
 
-    // Produce one APK per supported ABI plus a combined universal APK.
+    // Four ABI-specific APKs plus one combined universal APK when the local
+    // all-ABI FFmpegKit AAR is present; otherwise keep the published 64-bit pair.
     splits {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a", "x86_64")
+            include(*supportedAndroidAbis.toTypedArray())
             isUniversalApk = true
         }
     }
@@ -93,8 +103,8 @@ android {
 
 chaquopy {
     defaultConfig {
-        version = "3.13"
-        buildPython("python3.13")
+        version = "3.11"
+        buildPython("python3.11")
         pip {
             install("yt-dlp==2026.10.26")
         }
@@ -107,13 +117,19 @@ android.sourceSets.getByName("main").jniLibs.srcDir(daveJniOutputDirectory)
 
 val buildDaveAndroidNatives = tasks.register<Exec>("buildDaveAndroidNatives") {
     group = "build"
-    description = "Build Discord DAVE JNI libraries for arm64-v8a and x86_64."
+    description = "Build Discord DAVE JNI libraries for ${supportedAndroidAbis.joinToString()}."
     val buildScript = rootProject.file("tools/build-dave-android.sh")
     inputs.file(buildScript)
     inputs.property("libdaveVersion", "0.2.0")
+    inputs.property("androidAbis", supportedAndroidAbis.joinToString(","))
     outputs.dir(daveJniOutputDirectory)
     doFirst {
-        commandLine("bash", buildScript.absolutePath, daveJniOutputDirectory.absolutePath)
+        commandLine(
+            "bash",
+            buildScript.absolutePath,
+            daveJniOutputDirectory.absolutePath,
+            supportedAndroidAbis.joinToString(",")
+        )
     }
 }
 
@@ -139,7 +155,13 @@ dependencies {
     // Koe replaces Kord Voice transport and implements current Discord Voice/DAVE.
     implementation("moe.kyokobot.koe:core:3.1.0")
     implementation("moe.kyokobot.libdave:impl-jni:0.2.0")
-    implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.9")
+    // The locally built AAR does not carry Maven POM transitives.
+    implementation("com.arthenica:smart-exception-java:0.2.1")
+    if (allAbiFfmpegAar.isFile) {
+        implementation(files(allAbiFfmpegAar))
+    } else {
+        implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.9")
+    }
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
 }

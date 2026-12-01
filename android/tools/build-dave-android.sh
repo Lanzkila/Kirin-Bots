@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build Discord's official libdave-jvm JNI bindings for the Android ABIs used by KirinBots.
+# Build Discord's official libdave-jvm JNI bindings for the selected Android ABIs.
 # The upstream JNI target only needs Android's jni.h; linking a desktop JVM is invalid
 # when building an Android shared library, so the CMake patch below supplies an
 # interface-only JNI target for Android builds.
@@ -19,6 +19,22 @@ if [[ -z "$NDK_ROOT" || ! -f "$NDK_ROOT/build/cmake/android.toolchain.cmake" ]];
   echo "Android NDK $NDK_VERSION was not found. Set ANDROID_NDK_HOME or ANDROID_SDK_ROOT." >&2
   exit 1
 fi
+
+ABI_CSV="${2:-arm64-v8a,x86_64}"
+IFS=',' read -r -a ABIS <<< "$ABI_CSV"
+if [[ ${#ABIS[@]} -eq 0 ]]; then
+  echo "At least one Android ABI must be specified." >&2
+  exit 1
+fi
+for ABI in "${ABIS[@]}"; do
+  case "$ABI" in
+    armeabi-v7a|arm64-v8a|x86|x86_64) ;;
+    *)
+      echo "Unsupported Android ABI: $ABI" >&2
+      exit 1
+      ;;
+  esac
+done
 
 CMAKE_BIN="$(command -v cmake || true)"
 if [[ -n "$SDK_ROOT" && -x "$SDK_ROOT/cmake/3.31.0/bin/cmake" ]]; then
@@ -53,7 +69,16 @@ WORK_DIR="$ROOT_DIR/app/build/tmp/libdave-jvm-$LIBDAVE_VERSION"
 SOURCE_DIR="$WORK_DIR/source"
 ARCHIVE="$WORK_DIR/libdave-jvm-$LIBDAVE_VERSION.tar.gz"
 BUILD_ROOT="$WORK_DIR/build"
-mkdir -p "$WORK_DIR" "$OUTPUT_DIR"
+mkdir -p "$WORK_DIR"
+case "$OUTPUT_DIR" in
+  "$ROOT_DIR/app/build/"*) ;;
+  *)
+    echo "Refusing to clear DAVE output outside android/app/build: $OUTPUT_DIR" >&2
+    exit 1
+    ;;
+esac
+rm -rf "$OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR"
 
 if [[ ! -f "$ARCHIVE" ]]; then
   curl --fail --location --retry 3 --silent --show-error \
@@ -191,7 +216,7 @@ else:
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
 PY
 
-for ABI in arm64-v8a x86_64; do
+for ABI in "${ABIS[@]}"; do
   BUILD_DIR="$BUILD_ROOT/$ABI"
   DEST_DIR="$OUTPUT_DIR/$ABI"
   mkdir -p "$DEST_DIR"

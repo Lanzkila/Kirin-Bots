@@ -18,7 +18,7 @@ def stage_split_apks(variant)
   UI.user_error!("Gradle APK metadata not found: #{metadata_path}") unless File.file?(metadata_path)
 
   metadata = JSON.parse(File.read(metadata_path))
-  expected = ["universal", "arm64-v8a", "x86_64"]
+  expected = ["universal", "armeabi-v7a", "arm64-v8a", "x86", "x86_64"]
   staged = {}
 
   metadata.fetch("elements").each do |element|
@@ -61,8 +61,10 @@ def stage_split_apks(variant)
 end
 
 platform :android do
-  desc "Build and stage Universal, arm64-v8a and x86_64 debug APKs"
+  desc "Build and stage Universal plus all four Android ABI debug APKs"
   lane :build_apks do
+    sh("bash", File.expand_path("../tools/build-ffmpeg-android.sh", __dir__))
+
     gradle(
       task: "assembleDebug",
       project_dir: File.expand_path("..", __dir__),
