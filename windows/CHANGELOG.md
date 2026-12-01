@@ -2,9 +2,35 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **29 Oct 2026 — 29 Nov 2026** (rolling one-month window)_
+_Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
 
-_Generated: 29 Nov 2026 • 16:21 MYT_
+_Generated: 01 Dec 2026 • 18:50 MYT_
+
+## 01 Dec 2026 • 18:50 MYT — `a8a0f08`
+
+**feat(windows): bring desktop app into main**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8a0f08dc45d01d6429cc562cd7f31f6444d7157)
+
+- ✏️ Updated: `windows/README.md`
+- ➕ Added: `windows/desktop/.gitignore`
+- ➕ Added: `windows/desktop/README.md`
+- ➕ Added: `windows/desktop/package.json`
+- ➕ Added: `windows/desktop/release notes/0.1.0.md`
+- ➕ Added: `windows/desktop/release notes/0.1.1.md`
+- ➕ Added: `windows/desktop/release notes/0.1.2.md`
+- ➕ Added: `windows/desktop/release notes/0.1.3.md`
+- ➕ Added: `windows/desktop/release notes/0.1.4.md`
+- ➕ Added: `windows/desktop/runtime-template/desktop-control.cjs`
+- ➕ Added: `windows/desktop/scripts/check-ui.mjs`
+- ➕ Added: `windows/desktop/scripts/prepare-runtime.mjs`
+- ➕ Added: `windows/desktop/src-tauri/Cargo.toml`
+- ➕ Added: `windows/desktop/src-tauri/build.rs`
+- ➕ Added: `windows/desktop/src-tauri/capabilities/default.json`
+- ➕ Added: `windows/desktop/src-tauri/icons/icon.ico`
+- ➕ Added: `windows/desktop/src-tauri/src/main.rs`
+- ➕ Added: `windows/desktop/src-tauri/tauri.conf.json`
+- ➕ Added: `windows/desktop/ui/index.html`
+- ➕ Added: `windows/desktop/ui/main.js`
 
 ## 29 Nov 2026 • 16:21 MYT — `b2f80fb`
 
