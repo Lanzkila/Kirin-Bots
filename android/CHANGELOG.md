@@ -2,9 +2,17 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
+_Period: **02 Nov 2026 — 02 Dec 2026** (rolling one-month window)_
 
-_Generated: 01 Dec 2026 • 23:54 MYT_
+_Generated: 02 Dec 2026 • 00:14 MYT_
+
+## 02 Dec 2026 • 00:14 MYT — `0b8c458`
+
+**fix(android): skip optional soxr native extension**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0b8c458e8d2689a0ae6c7d4b41eaa0ad06ae804c)
+
+- ✏️ Updated: `android/release notes/0.3.12.md`
+- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
 
 ## 01 Dec 2026 • 23:54 MYT — `3ca65cf`
 
@@ -765,13 +773,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a9556e675228ead3ca5b8804b40a156c7af401ae)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:43 MYT — `14e131c`
-
-**test: cover YouTube ID lyric lookup hints**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14e131c741b9dc9f10752a16978987ed1c5225c5)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ---
 
