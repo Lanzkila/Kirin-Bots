@@ -1,6 +1,6 @@
 # Kirin Discord Bot v2
 
-Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderation.
+Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderation. Windows desktop shell berasaskan Tauri turut tersedia di [desktop/](desktop/README.md) dan menggunakan bot yang sama.
 
 ## Fungsi
 

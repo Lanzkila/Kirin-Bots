@@ -1,0 +1,163 @@
+name: Kirin Bots Windows Desktop
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "windows/desktop/**"
+      - "windows/src/**"
+      - "windows/package.json"
+      - "windows/package-lock.json"
+      - ".github/workflows/windows-desktop.yml"
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "windows/desktop/**"
+      - "windows/src/**"
+      - "windows/package.json"
+      - "windows/package-lock.json"
+      - ".github/workflows/windows-desktop.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop-build:
+    name: Build Kirin Bots Desktop (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Remove obsolete rolling desktop test release
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            try {
+              const release = await github.rest.repos.getReleaseByTag({
+                owner,
+                repo,
+                tag: "desktop-test"
+              });
+              await github.rest.repos.deleteRelease({
+                owner,
+                repo,
+                release_id: release.data.id
+              });
+              core.info("Deleted obsolete Kirin Bots Desktop Test prerelease.");
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.info("No obsolete desktop-test release exists.");
+            }
+
+            try {
+              await github.rest.git.deleteRef({
+                owner,
+                repo,
+                ref: "tags/desktop-test"
+              });
+              core.info("Deleted obsolete desktop-test tag.");
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.info("No obsolete desktop-test tag exists.");
+            }
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install existing bot production dependencies
+        working-directory: windows
+        run: npm ci --omit=dev
+
+      - name: Run existing bot test suite
+        working-directory: windows
+        run: npm test
+
+      - name: Check desktop JavaScript
+        working-directory: windows/desktop
+        run: npm run check
+
+      - name: Prepare bundled bot and Node.js runtime
+        working-directory: windows/desktop
+        run: npm run prepare:runtime
+
+      - name: Test Rust desktop controller
+        working-directory: windows/desktop/src-tauri
+        run: cargo test
+
+      - name: Install Tauri CLI
+        working-directory: windows/desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Build Windows installer
+        working-directory: windows/desktop
+        run: npm exec --no -- tauri build
+
+      - name: Prepare versioned standalone release assets
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "windows/desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File | Select-Object -First 1
+          if (-not $installer) {
+            throw "NSIS installer was not generated."
+          }
+
+          New-Item -ItemType Directory -Force -Path "release-assets" | Out-Null
+          $target = Join-Path "release-assets" "Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installer.FullName $target -Force
+
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Kirin-Bots-Desktop-Setup.exe" | Set-Content -Path "release-assets/SHA256SUMS.txt" -Encoding ascii
+
+      - name: Check whether this desktop version needs a release
+        id: desktop-release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require("node:fs");
+            const { owner, repo } = context.repo;
+            const version = JSON.parse(
+              fs.readFileSync("windows/desktop/package.json", "utf8")
+            ).version;
+            if (!/^\d+\.\d+\.\d+$/.test(version)) {
+              throw new Error("Desktop package version must use semantic versioning.");
+            }
+            const tag = `desktop-v${version}`;
+            let exists = false;
+            try {
+              await github.rest.repos.getReleaseByTag({ owner, repo, tag });
+              exists = true;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+            core.setOutput("version", version);
+            core.setOutput("tag", tag);
+            core.setOutput("publish", exists ? "false" : "true");
+
+      - name: Publish versioned Windows desktop prerelease
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && steps.desktop-release.outputs.publish == 'true'
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.desktop-release.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Kirin Bots Desktop v${{ steps.desktop-release.outputs.version }}
+          body_path: windows/desktop/release notes/${{ steps.desktop-release.outputs.version }}.md
+          prerelease: true
+          draft: false
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/Kirin-Bots-Desktop-Setup.exe
+            release-assets/SHA256SUMS.txt
