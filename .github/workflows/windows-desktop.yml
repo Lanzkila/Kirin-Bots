@@ -33,41 +33,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Remove obsolete rolling desktop test release
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-        uses: actions/github-script@v8
-        with:
-          script: |
-            const { owner, repo } = context.repo;
-            try {
-              const release = await github.rest.repos.getReleaseByTag({
-                owner,
-                repo,
-                tag: "desktop-test"
-              });
-              await github.rest.repos.deleteRelease({
-                owner,
-                repo,
-                release_id: release.data.id
-              });
-              core.info("Deleted obsolete Kirin Bots Desktop Test prerelease.");
-            } catch (error) {
-              if (error.status !== 404) throw error;
-              core.info("No obsolete desktop-test release exists.");
-            }
-
-            try {
-              await github.rest.git.deleteRef({
-                owner,
-                repo,
-                ref: "tags/desktop-test"
-              });
-              core.info("Deleted obsolete desktop-test tag.");
-            } catch (error) {
-              if (error.status !== 404) throw error;
-              core.info("No obsolete desktop-test tag exists.");
-            }
-
       - uses: actions/setup-node@v5
         with:
           node-version: "24.17.0"
