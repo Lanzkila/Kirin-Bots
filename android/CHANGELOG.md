@@ -4,7 +4,14 @@
 
 _Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
 
-_Generated: 01 Dec 2026 • 23:51 MYT_
+_Generated: 01 Dec 2026 • 23:52 MYT_
+
+## 01 Dec 2026 • 23:52 MYT — `db706ab`
+
+**fix(android): keep publisher image and optional action links**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db706ab19df4ffdb554d653d0218550efd6b7044)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ContentPublisherCommandPort.kt`
 
 ## 01 Dec 2026 • 23:51 MYT — `9c008bd`
 
@@ -764,13 +771,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83b066aa32e604e847c937b68850ad2b682b3412)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:41 MYT — `53766fb`
-
-**test(android): cover romanized Japanese lyric metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/53766fb479f7159bfcfc32720db324e21a2a9a67)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ---
 
