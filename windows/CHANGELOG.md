@@ -6,6 +6,13 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:33 MYT_
 
+## 08 Dec 2026 • 02:33 MYT — `834258d`
+
+**Implement stable Windows in-app update flow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/834258d655fcd25fb3577cfc06654e1f072553f5)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
+
 ## 08 Dec 2026 • 02:32 MYT — `593abed`
 
 **Add Windows stable updater dependencies**  
@@ -761,19 +768,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f18e6910a9600f9133e8a3314675e8c0d8e1513a)
 
 - ✏️ Updated: `windows/src/l4d2.js`
-
-## 25 Nov 2026 • 22:35 MYT — `b90609f`
-
-**feat(l4d2): add local map dashboard and Steam Workshop feed**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b90609f178dda64af9d91626981975257d30f6f4)
-
-- ➕ Added: `windows/L4D2.md`
-- ✏️ Updated: `windows/README.md`
-- ✏️ Updated: `windows/package.json`
-- ✏️ Updated: `windows/src/commands.js`
-- ✏️ Updated: `windows/src/index.js`
-- ➕ Added: `windows/src/l4d2-commands.js`
-- ➕ Added: `windows/src/l4d2.js`
 
 ---
 
