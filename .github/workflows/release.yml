@@ -359,6 +359,7 @@ jobs:
       - name: Publish or update the combined release
         env:
           GH_TOKEN: ${{ github.token }}
+          ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
           RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
           RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
           RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
