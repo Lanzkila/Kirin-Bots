@@ -4,7 +4,21 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:34 MYT_
+_Generated: 08 Dec 2026 • 02:35 MYT_
+
+## 08 Dec 2026 • 02:34 MYT — `14f2b6e`
+
+**Wire manual and automatic Windows stable update checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14f2b6ea16a6cd2322d5e8a1143be396902a380d)
+
+- ✏️ Updated: `windows/desktop/ui/main.js`
+
+## 08 Dec 2026 • 02:34 MYT — `89f7248`
+
+**Style stable app update panel and popup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89f724822a27f8bebf77556997725118ddb37599)
+
+- ✏️ Updated: `windows/desktop/ui/style.css`
 
 ## 08 Dec 2026 • 02:33 MYT — `acab31f`
 
@@ -748,24 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(l4d2): validate destination before deferring post**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c4161d44b5ce0eeaeff8b9b74e0b267a5a8f695)
-
-- ✏️ Updated: `windows/src/l4d2.js`
-
-## 27 Nov 2026 • 20:39 MYT — `3ca253e`
-
-**feat(l4d2): switch to manual map and addon publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ca253e3850a3e39e1f82ebb7d77346218f90c77)
-
-- ✏️ Updated: `windows/L4D2.md`
-- ✏️ Updated: `windows/README.md`
-- ✏️ Updated: `windows/src/index.js`
-- ✏️ Updated: `windows/src/l4d2-commands.js`
-- ✏️ Updated: `windows/src/l4d2.js`
-
-## 25 Nov 2026 • 22:37 MYT — `be064e7`
-
-**fix(l4d2): defer slow map and Workshop interactions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be064e7c772f03da613a1849cd7ada7e993d3137)
 
 - ✏️ Updated: `windows/src/l4d2.js`
 
