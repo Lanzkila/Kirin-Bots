@@ -31,6 +31,6 @@ Android source verification is separate from APK packaging. The workflows **Buil
 
 The old hosted-controller prototype is archived under [android/legacy-server](android/legacy-server/README.md). It is not required by the local Android bot runtime.
 
-## Cross-platform data storage
+## Platform-local data
 
-The Windows and Android bot runtimes remain platform-specific, but the shared sync service in sync-service/README.md provides common Cloudflare D1 storage. The first connected feature is MAL News: one platform loads the RSS snapshot and the other consumes the same stored result. Other persistent bot stores can be migrated to the generic namespaced API in later steps.
+The Android and Windows bot runtimes are independent and use their own local data stores. The current architecture does not require a shared Cloudflare Worker, D1 database or cross-platform data-sync service.
