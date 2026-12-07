@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:37 MYT_
+_Generated: 08 Dec 2026 • 02:38 MYT_
+
+## 08 Dec 2026 • 02:38 MYT — `c30f691`
+
+**Keep Android stable auto checks active while app is open**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c30f6910b1e86efa45deb4cc6e5ac8d29145e145)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 08 Dec 2026 • 02:37 MYT — `fe20d53`
 
@@ -759,18 +766,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02f3d34c8caaa575d1768ccc0e48b1ddd68a8ee0)
 
 - ✏️ Updated: `android/tools/generate-signing-keystore.ps1`
-
-## 28 Nov 2026 • 20:02 MYT — `ba7f9f2`
-
-**build(android): add persistent APK signing setup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba7f9f21f2aebd6e31a5eb594f80564d2fa4431a)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-- ✏️ Updated: `android/release notes/0.3.0.md`
-- ➕ Added: `android/signing/.gitignore`
-- ➕ Added: `android/signing/README.md`
-- ➕ Added: `android/tools/copy-signing-keystore-secret.ps1`
-- ➕ Added: `android/tools/generate-signing-keystore.ps1`
 
 ---
 
