@@ -234,7 +234,7 @@ object AppUpdateManager {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, APK_MIME_TYPE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            .setClipData(ClipData.newRawUri("Kirin Bots update", uri))
+        intent.clipData = ClipData.newRawUri("Kirin Bots update", uri)
         context.startActivity(intent)
     }
 
