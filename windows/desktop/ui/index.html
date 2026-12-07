@@ -354,6 +354,29 @@ The original bot engine remains separate from this application.</pre>
               <p class="panel-footnote">Import your current Windows bot .env to carry over Gemini, Twitch, Telegram and other integration settings. The file is copied into this desktop profile only; Discord token and command IDs are excluded and remain managed by this app.</p>
 
             </article>
+            <article class="panel app-update-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">APPLICATION RELEASE</span>
+                  <h3>App Updates</h3>
+                </div>
+                <span class="panel-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 16a8 8 0 0 0 13.5 2.2L20 16M4 17v-5h5"/><path d="M19.1 8A8 8 0 0 0 5.6 5.8L4 8"/></svg>
+                </span>
+              </div>
+              <p class="panel-description">Check the latest published stable Windows desktop release. Drafts and prereleases are never offered.</p>
+              <label class="update-toggle-row" for="auto-update-checks">
+                <span>
+                  <strong>Automatic update checks</strong>
+                  <small>Check once every 24 hours when Kirin Bots starts.</small>
+                </span>
+                <input id="auto-update-checks" type="checkbox" checked>
+              </label>
+              <div class="credential-footer config-footer">
+                <span id="app-update-status" class="helper-text">Stable release channel · Not checked yet</span>
+                <button id="check-app-updates" class="button secondary-button compact-button" type="button">Check now</button>
+              </div>
+            </article>
           </div>
         </section>
 
@@ -364,6 +387,26 @@ The original bot engine remains separate from this application.</pre>
       </main>
     </div>
   </div>
+  <dialog id="app-update-dialog" class="update-dialog" aria-labelledby="update-dialog-title">
+    <div class="update-dialog-content">
+      <span class="section-overline">STABLE RELEASE</span>
+      <h2 id="update-dialog-title">Kirin Bots update available</h2>
+      <div class="update-version-row">
+        <span>New version</span>
+        <strong id="update-version">—</strong>
+      </div>
+      <p id="update-release-date" class="update-release-date"></p>
+      <div id="update-release-notes" class="update-release-notes">Release notes are unavailable.</div>
+      <div class="update-download-status">
+        <progress id="app-update-progress" max="100" value="0"></progress>
+        <p id="update-dialog-status">Ready to download the stable update.</p>
+      </div>
+      <div class="update-dialog-actions">
+        <button id="close-update-dialog" class="button secondary-button" type="button">Later</button>
+        <button id="install-app-update" class="button primary-button" type="button">Download and update</button>
+      </div>
+    </div>
+  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="main.js"></script>
 </body>
