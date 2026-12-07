@@ -405,7 +405,7 @@ async function poll(client) {
         s.lastGuid = newestId;
         s.lastSeenAt = newestTime || Date.now();
         db.write();
-        }
+      }
     }
   } catch (error) {
     console.error('MAL news:', error.message);
