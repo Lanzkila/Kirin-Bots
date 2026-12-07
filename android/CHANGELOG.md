@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:31 MYT_
+_Generated: 08 Dec 2026 • 02:32 MYT_
+
+## 08 Dec 2026 • 02:31 MYT — `4bf9847`
+
+**Connect Android update popup and auto-check controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4bf9847db222b466f2c47f14ab2af87d1fec92c3)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 08 Dec 2026 • 02:31 MYT — `7ffdb40`
 
@@ -764,16 +771,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **style(android): apply neumorphism light and dark app-wide**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e7e738631d521ffacd2349985d403be4718e5f4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
-- ✏️ Updated: `android/release notes/0.3.0.md`
-
-## 28 Nov 2026 • 19:19 MYT — `422a1c0`
-
-**feat(android): add experimental neumorphism theme**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/422a1c07eb2a118919a440a453ce24448a1f4690)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
