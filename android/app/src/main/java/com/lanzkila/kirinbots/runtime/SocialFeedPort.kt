@@ -36,6 +36,7 @@ import java.util.concurrent.TimeUnit
 /** Android-native YouTube, Twitch LIVE and GitHub release feeds with durable catch-up. */
 class SocialFeedPort(context: android.content.Context) {
     private val store = SocialFeedDataStore(context.applicationContext)
+    private val notificationFeed = UnifiedNotificationDataStore(context.applicationContext)
     private val twitchCredentials = TwitchCredentialsStore(context.applicationContext)
     @Volatile private var twitchAccessToken: String? = null
     @Volatile private var twitchAccessTokenClientId: String? = null
@@ -273,6 +274,23 @@ class SocialFeedPort(context: android.content.Context) {
                                 source.roleId?.let(::listOf).orEmpty()
                             )
                             if (!result.sent && !result.queued) break
+                            runCatching {
+                                notificationFeed.record(
+                                    platform = source.type,
+                                    title = item.title,
+                                    body = item.description,
+                                    source = item.author,
+                                    url = item.link,
+                                    imageUrl = item.imageUrl,
+                                    publishedAt = item.publishedAt,
+                                    key = item.key,
+                                    guildId = guildId.toString(),
+                                    channelId = source.channelId,
+                                    queued = result.queued
+                                )
+                            }.onFailure { error ->
+                                Log.w(TAG, "Could not persist a social notification card.", error)
+                            }
                             store.updateState(
                                 guildId, source.id, item.key,
                                 item.publishedAt ?: checkedAt, System.currentTimeMillis()
@@ -424,7 +442,9 @@ class SocialFeedPort(context: android.content.Context) {
                 author = author,
                 link = "https://www.twitch.tv/" + login,
                 description = game + " · " + viewers + " penonton",
-                publishedAt = started
+                publishedAt = started,
+                imageUrl = live.optString("thumbnail_url").takeIf { it.startsWith("https://") }
+                    ?.replace("{width}", "440")?.replace("{height}", "248")
             )
         )
     }
@@ -506,7 +526,8 @@ class SocialFeedPort(context: android.content.Context) {
                                     data["published"].orEmpty().ifBlank {
                                         data["updated"].orEmpty().ifBlank { data["pubdate"].orEmpty() }
                                     }
-                                )
+                                ),
+                                imageUrl = if (source.type == TYPE_YOUTUBE) youtubeThumbnail(link) else null
                             )
                         }
                         current = null
@@ -528,6 +549,13 @@ class SocialFeedPort(context: android.content.Context) {
             TYPE_TWITCH -> value.takeIf { host == "twitch.tv" || host == "m.twitch.tv" }
             else -> null
         }
+    }
+
+    private fun youtubeThumbnail(link: String): String? {
+        val videoId = Regex("""(?:[?&]v=|youtu\.be/)([A-Za-z0-9_-]{11})""")
+            .find(link)?.groupValues?.get(1)
+            ?: return null
+        return "https://i.ytimg.com/vi/" + videoId + "/hqdefault.jpg"
     }
 
     private fun parseDate(value: String): Long? {
@@ -607,7 +635,8 @@ class SocialFeedPort(context: android.content.Context) {
         val author: String,
         val link: String,
         val description: String,
-        val publishedAt: Long?
+        val publishedAt: Long?,
+        val imageUrl: String? = null
     )
 
     private companion object {

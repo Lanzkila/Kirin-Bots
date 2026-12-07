@@ -39,6 +39,7 @@ class TelegramBridgePort(context: android.content.Context) {
     private val cacheDir = context.applicationContext.cacheDir
     private val tokenStore = TelegramBotTokenStore(context.applicationContext)
     private val store = TelegramBridgeDataStore(context.applicationContext)
+    private val notificationFeed = UnifiedNotificationDataStore(context.applicationContext)
     private val http = OkHttpClient.Builder()
         .callTimeout(45, TimeUnit.SECONDS)
         .connectTimeout(8, TimeUnit.SECONDS)
@@ -289,8 +290,10 @@ class TelegramBridgePort(context: android.content.Context) {
                 val result = notifications.sendOrQueue(
                     kord, item.guildId, bridge.discordChannelId, "telegram", content, allowedRoleIds
                 )
-                if (result.sent || result.queued) store.markDelivered(item.id)
-                else store.markFailure(item.id, "Discord channel unavailable or send failed.")
+                if (result.sent || result.queued) {
+                    recordNotification(item, bridge, result.queued)
+                    store.markDelivered(item.id)
+                } else store.markFailure(item.id, "Discord channel unavailable or send failed.")
                 continue
             }
 
@@ -303,6 +306,7 @@ class TelegramBridgePort(context: android.content.Context) {
             if (file != null) {
                 try {
                     if (sendWithMedia(kord, bridge, item, file, content)) {
+                        recordNotification(item, bridge, queued = false)
                         store.markDelivered(item.id)
                         continue
                     }
@@ -316,8 +320,10 @@ class TelegramBridgePort(context: android.content.Context) {
             val result = notifications.sendOrQueue(
                 kord, item.guildId, bridge.discordChannelId, "telegram", fallback, allowedRoleIds
             )
-            if (result.sent || result.queued) store.markDelivered(item.id)
-            else store.markFailure(item.id, warning)
+            if (result.sent || result.queued) {
+                recordNotification(item, bridge, result.queued, fallback)
+                store.markDelivered(item.id)
+            } else store.markFailure(item.id, warning)
         }
     }
 
@@ -577,6 +583,30 @@ class TelegramBridgePort(context: android.content.Context) {
             return false
         }
         return true
+    }
+
+    private fun recordNotification(
+        item: TelegramPendingDelivery,
+        bridge: TelegramBridgeEntry,
+        queued: Boolean,
+        body: String = item.text.ifBlank { item.media?.label.orEmpty() }
+    ) {
+        runCatching {
+            notificationFeed.record(
+                platform = "telegram",
+                title = item.title,
+                body = body,
+                source = item.title,
+                url = item.publicUrl,
+                publishedAt = item.publishedAt,
+                key = item.chatId + ":" + item.messageId,
+                guildId = item.guildId,
+                channelId = bridge.discordChannelId,
+                queued = queued
+            )
+        }.onFailure { error ->
+            Log.w(TAG, "Could not persist a Telegram notification card.", error)
+        }
     }
 
     private fun safeError(error: Throwable): String {
