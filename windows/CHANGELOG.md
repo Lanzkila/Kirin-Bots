@@ -4,7 +4,42 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:44 MYT_
+_Generated: 08 Dec 2026 • 03:45 MYT_
+
+## 08 Dec 2026 • 03:45 MYT — `97eec04`
+
+**docs: refresh Windows desktop release reference**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eec04c073ff8a0a6b498d67e59f80d2f41e3ec)
+
+- ✏️ Updated: `windows/desktop/README.md`
+
+## 08 Dec 2026 • 03:45 MYT — `2c1da56`
+
+**release(windows): align Tauri bundle to 0.1.6**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2c1da56c8fff4814ff00d4392a9410ff0664486f)
+
+- ✏️ Updated: `windows/desktop/src-tauri/tauri.conf.json`
+
+## 08 Dec 2026 • 03:44 MYT — `568fc9f`
+
+**release(windows): prepare desktop version 0.1.6**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/568fc9f4955677c6e062ca109e27ce6527d07e44)
+
+- ✏️ Updated: `windows/desktop/package.json`
+
+## 08 Dec 2026 • 03:44 MYT — `67cd360`
+
+**release(windows): align Rust package to 0.1.6**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67cd360c9bf05ea122b630e0040e552cf58fd794)
+
+- ✏️ Updated: `windows/desktop/src-tauri/Cargo.toml`
+
+## 08 Dec 2026 • 03:44 MYT — `e476eda`
+
+**fix: remove deleted sync files from Windows syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e476eda8391cab08e195960e1ea96130f835a4ba)
+
+- ✏️ Updated: `windows/package.json`
 
 ## 08 Dec 2026 • 03:33 MYT — `3c33b46`
 
@@ -738,41 +773,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d653e5917f90cbc0581b52cebb2b8f5d9faa2f80)
 
 - ✏️ Updated: `windows/ADULT.md`
-
-## 27 Nov 2026 • 21:54 MYT — `52609e2`
-
-**Add Hentai Anime auto-embed sources**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/52609e277ba054f2a1e4797718902725a376e962)
-
-- ✏️ Updated: `windows/src/auto-link-publisher.js`
-
-## 27 Nov 2026 • 21:37 MYT — `4eb7b0a`
-
-**Improve L4D2 link classification and channel matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4eb7b0a4b4185be17961b3ff815672aa0ee8025c)
-
-- ✏️ Updated: `windows/src/auto-link-publisher.js`
-
-## 27 Nov 2026 • 21:37 MYT — `514c9cd`
-
-**Document automatic age-restricted link publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/514c9cdb362d3d98d37149d46d616d29b6bce136)
-
-- ✏️ Updated: `windows/ADULT.md`
-
-## 27 Nov 2026 • 21:37 MYT — `a6ed160`
-
-**Document automatic Steam and GameMaps publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6ed160a32389bfd45abe13a904262063d48667d)
-
-- ✏️ Updated: `windows/L4D2.md`
-
-## 27 Nov 2026 • 21:37 MYT — `9834024`
-
-**Add auto link publisher syntax check**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9834024ba1e89fc2673f3e3c299732831ddbc1e6)
-
-- ✏️ Updated: `windows/package.json`
 
 ---
 
