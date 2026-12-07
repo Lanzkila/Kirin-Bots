@@ -13,7 +13,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import org.json.JSONArray
+import okhttp3.Response
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
@@ -26,89 +27,112 @@ data class AndroidAppUpdate(
     val releaseNotes: String,
     val publishedAt: String,
     val apkName: String,
-    val apkUrl: String,
+    val apkAssetId: Long,
     val apkSizeBytes: Long,
     val sha256: String
 )
 
+private data class UpdateServiceConfig(
+    val baseUrl: String,
+    val token: String
+) {
+    fun assetUrl(platform: String, tagName: String, assetId: Long): String =
+        baseUrl + "/v1/app-updates/" + platform + "/releases/" +
+            Uri.encode(tagName) + "/assets/" + assetId
+}
+
 /**
- * Stable GitHub Release updater for sideloaded Android builds.
+ * Stable Android updater backed by the authenticated Cloud Sync Worker.
  *
- * The APK is downloaded in-app, SHA-256 checked against the release checksum,
- * and checked for the expected package name, higher versionCode and identical
- * signing certificate before Android's package installer is opened.
+ * The Worker keeps the private GitHub read token secret and returns short-lived
+ * GitHub asset redirects. This app only stores the existing Cloud Sync bearer
+ * token, downloads the selected APK, verifies SHA-256 and signing identity,
+ * then opens Android's package installer for the final user confirmation.
  */
 object AppUpdateManager {
-    private const val RELEASES_URL = "https://api.github.com/repos/Lanzkila/Kirin-Bots/releases?per_page=100"
-    private const val CHECKSUM_ASSET = "SHA256SUMS-ANDROID.txt"
+    private const val UPDATE_SERVICE_PATH = "/v1/app-updates/android"
     private const val FILE_PROVIDER_SUFFIX = ".fileprovider"
     private const val MAX_APK_BYTES = 500L * 1024L * 1024L
     private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
-    private val stableTagPattern = Regex("^v(\\d+)\\.(\\d+)\\.(\\d+)$")
+    private val stableTagPattern = Regex("""^v(\d+)\.(\d+)\.(\d+)$""")
+    private val trustedAssetHosts = setOf(
+        "release-assets.githubusercontent.com",
+        "objects.githubusercontent.com",
+        "github-cloud.s3.amazonaws.com"
+    )
 
     private val httpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(45, TimeUnit.SECONDS)
-            .callTimeout(90, TimeUnit.SECONDS)
+            .readTimeout(90, TimeUnit.SECONDS)
+            .callTimeout(10, TimeUnit.MINUTES)
+            .followRedirects(false)
+            .followSslRedirects(false)
             .build()
     }
 
     suspend fun checkForStableUpdate(context: Context): AndroidAppUpdate? = withContext(Dispatchers.IO) {
+        val service = updateServiceConfig(context)
         val installedVersion = installedPackageInfo(context).versionName.orEmpty()
         require(installedVersion.isNotBlank()) { "Versi aplikasi terpasang tidak dapat dibaca." }
 
-        val releases = JSONArray(downloadText(RELEASES_URL))
-        val candidates = buildList {
-            for (index in 0 until releases.length()) {
-                val release = releases.optJSONObject(index) ?: continue
-                if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue
+        val response = requestWorkerJson(service, UPDATE_SERVICE_PATH)
+        check(response.optBoolean("ok")) {
+            response.optString("error").ifBlank { "Worker tidak dapat menyemak release Android." }
+        }
+        val release = response.optJSONObject("release") ?: return@withContext null
 
-                val tag = release.optString("tag_name")
-                val match = stableTagPattern.matchEntire(tag) ?: continue
-                val version = match.groupValues.drop(1).joinToString(".")
-                if (compareAppVersions(version, installedVersion) <= 0) continue
+        val tagName = release.optString("tagName")
+        val match = stableTagPattern.matchEntire(tagName)
+            ?: throw IllegalStateException("Worker returned an invalid stable Android release tag.")
+        val version = match.groupValues.drop(1).joinToString(".")
+        require(release.optString("version") == version) {
+            "Versi release Android tidak sepadan dengan tag stable."
+        }
+        if (compareAppVersions(version, installedVersion) <= 0) return@withContext null
 
-                val assets = release.optJSONArray("assets") ?: continue
-                val assetByName = buildMap {
-                    for (assetIndex in 0 until assets.length()) {
-                        val asset = assets.optJSONObject(assetIndex) ?: continue
-                        val name = asset.optString("name")
-                        val url = asset.optString("browser_download_url")
-                        if (name.isNotBlank() && url.startsWith("https://")) {
-                            put(name, asset)
-                        }
-                    }
-                }
-
-                val selectedApk = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
-                    assetByName["KirinBots-$version-$abi.apk"]
-                } ?: assetByName["KirinBots-$version-universal.apk"]
-                    ?: continue
-
-                val checksumAsset = assetByName[CHECKSUM_ASSET] ?: continue
-                val apkName = selectedApk.optString("name")
-                val checksumText = downloadText(checksumAsset.optString("browser_download_url"))
-                val expectedHash = parseReleaseChecksum(checksumText, apkName) ?: continue
-                val apkUrl = selectedApk.optString("browser_download_url")
-                if (!apkUrl.startsWith("https://")) continue
-
-                add(
-                    AndroidAppUpdate(
-                        version = version,
-                        tagName = tag,
-                        releaseNotes = release.optString("body").take(8_000),
-                        publishedAt = release.optString("published_at"),
-                        apkName = apkName,
-                        apkUrl = apkUrl,
-                        apkSizeBytes = selectedApk.optLong("size", 0L),
-                        sha256 = expectedHash
-                    )
-                )
+        val assets = release.optJSONArray("assets")
+            ?: throw IllegalStateException("Stable Android release tidak mempunyai senarai asset.")
+        val assetByName = buildMap {
+            for (index in 0 until assets.length()) {
+                val asset = assets.optJSONObject(index) ?: continue
+                val name = asset.optString("name")
+                val id = asset.optLong("id", -1L)
+                if (name.isNotBlank() && id > 0L) put(name, asset)
             }
         }
 
-        candidates.maxWithOrNull { left, right -> compareAppVersions(left.version, right.version) }
+        val selectedApk = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
+            assetByName["KirinBots-" + version + "-" + abi + ".apk"]
+        } ?: assetByName["KirinBots-" + version + "-universal.apk"]
+            ?: throw IllegalStateException("Stable Android release tidak menyediakan APK untuk ABI telefon ini.")
+
+        val checksumAsset = assetByName["SHA256SUMS-ANDROID.txt"]
+            ?: assetByName["SHA256SUMS.txt"]
+            ?: throw IllegalStateException("Stable Android release tidak mempunyai SHA256SUMS file.")
+
+        val apkName = selectedApk.optString("name")
+        val expectedHash = parseReleaseChecksum(
+            downloadReleaseAssetText(service, tagName, checksumAsset.optLong("id", -1L)),
+            apkName
+        ) ?: throw IllegalStateException("Checksum APK tiada dalam manifest release.")
+
+        val apkAssetId = selectedApk.optLong("id", -1L)
+        val apkSize = selectedApk.optLong("size", 0L)
+        require(apkAssetId > 0L && apkSize in 1..MAX_APK_BYTES) {
+            "Metadata APK stable release tidak sah."
+        }
+
+        AndroidAppUpdate(
+            version = version,
+            tagName = tagName,
+            releaseNotes = release.optString("releaseNotes").take(8_000),
+            publishedAt = release.optString("publishedAt"),
+            apkName = apkName,
+            apkAssetId = apkAssetId,
+            apkSizeBytes = apkSize,
+            sha256 = expectedHash
+        )
     }
 
     suspend fun downloadAndVerify(
@@ -123,11 +147,7 @@ object AppUpdateManager {
             "Checksum release tidak sah."
         }
 
-        val parsedUrl = Uri.parse(update.apkUrl)
-        require(parsedUrl.scheme == "https" && parsedUrl.host.equals("github.com", ignoreCase = true)) {
-            "URL APK release bukan daripada GitHub yang dibenarkan."
-        }
-
+        val service = updateServiceConfig(context)
         val directory = File(context.cacheDir, "app-updates")
         if (!directory.isDirectory && !directory.mkdirs()) {
             throw IllegalStateException("Tidak dapat menyediakan folder kemas kini.")
@@ -138,16 +158,15 @@ object AppUpdateManager {
         partial.delete()
 
         try {
-            val request = Request.Builder()
-                .url(update.apkUrl)
-                .header("Accept", "application/octet-stream")
-                .header("User-Agent", "Kirin-Bots-Android-Updater")
-                .get()
-                .build()
-
-            httpClient.newCall(request).execute().use { response ->
-                check(response.isSuccessful) { "Muat turun APK gagal (HTTP ${response.code})." }
-                val body = response.body ?: error("Server tidak menghantar kandungan APK.")
+            val response = openReleaseAsset(
+                service,
+                service.assetUrl("android", update.tagName, update.apkAssetId)
+            )
+            response.use { assetResponse ->
+                check(assetResponse.isSuccessful) {
+                    "Muat turun APK gagal (HTTP " + assetResponse.code + ")."
+                }
+                val body = assetResponse.body ?: error("Worker tidak menghantar kandungan APK.")
                 val contentLength = body.contentLength()
                 if (contentLength > MAX_APK_BYTES) {
                     throw IllegalStateException("APK melebihi had saiz yang dibenarkan.")
@@ -197,6 +216,12 @@ object AppUpdateManager {
             if (!partial.renameTo(destination)) {
                 throw IllegalStateException("Tidak dapat menyimpan APK kemas kini yang telah disahkan.")
             }
+            directory.listFiles()
+                ?.filter { file ->
+                    file.isFile && file != destination &&
+                        (file.name.endsWith(".apk", ignoreCase = true) || file.name.endsWith(".part", ignoreCase = true))
+                }
+                ?.forEach { it.delete() }
             onProgress(100)
             destination
         } catch (error: Exception) {
@@ -215,7 +240,7 @@ object AppUpdateManager {
         }
         val intent = Intent(
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-            Uri.parse("package:${context.packageName}")
+            Uri.parse("package:" + context.packageName)
         ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
     }
@@ -236,6 +261,85 @@ object AppUpdateManager {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .setClipData(ClipData.newRawUri("Kirin Bots update", uri))
         context.startActivity(intent)
+    }
+
+    private fun updateServiceConfig(context: Context): UpdateServiceConfig {
+        val store = MalNewsSyncConfigStore(context.applicationContext)
+        val endpoint = store.endpoint()?.trim()?.trimEnd('/').orEmpty()
+        val token = store.token().orEmpty()
+        require(endpoint.isNotBlank() && token.length >= 32) {
+            "Configure Cloud Sync Worker URL dan token dahulu. Update aplikasi menggunakan Worker yang sama untuk akses release private."
+        }
+        val uri = Uri.parse(endpoint)
+        require(uri.scheme == "https" && !uri.host.isNullOrBlank() &&
+            uri.query == null && uri.fragment == null &&
+            (uri.path.isNullOrBlank() || uri.path == "/")
+        ) { "Cloud Sync Worker URL tidak sah untuk pemeriksaan update." }
+        return UpdateServiceConfig(endpoint, token)
+    }
+
+    private fun requestWorkerJson(config: UpdateServiceConfig, path: String): JSONObject {
+        val request = Request.Builder()
+            .url(config.baseUrl + path)
+            .header("Accept", "application/json")
+            .header("Authorization", "Bearer " + config.token)
+            .header("User-Agent", "Kirin-Bots-Android-Updater")
+            .get()
+            .build()
+        httpClient.newCall(request).execute().use { response ->
+            check(response.isSuccessful) {
+                "Update Worker request gagal (HTTP " + response.code + "). Semak GITHUB_RELEASES_TOKEN pada Worker."
+            }
+            return JSONObject(response.body?.string() ?: error("Update Worker returned an empty response."))
+        }
+    }
+
+    private fun downloadReleaseAssetText(
+        config: UpdateServiceConfig,
+        tagName: String,
+        assetId: Long
+    ): String {
+        val response = openReleaseAsset(config, config.assetUrl("android", tagName, assetId))
+        response.use {
+            check(it.isSuccessful) { "Gagal membaca checksum release (HTTP " + it.code + ")." }
+            return it.body?.string() ?: throw IllegalStateException("Checksum release kosong.")
+        }
+    }
+
+    private fun openReleaseAsset(config: UpdateServiceConfig, workerUrl: String): Response {
+        val workerRequest = Request.Builder()
+            .url(workerUrl)
+            .header("Accept", "application/octet-stream")
+            .header("Authorization", "Bearer " + config.token)
+            .header("User-Agent", "Kirin-Bots-Android-Updater")
+            .get()
+            .build()
+        val workerResponse = httpClient.newCall(workerRequest).execute()
+
+        if (workerResponse.code in 300..399) {
+            val location = workerResponse.header("Location")
+            workerResponse.close()
+            require(!location.isNullOrBlank()) { "Update Worker tidak memberikan URL asset sementara." }
+            val target = Uri.parse(location)
+            val host = target.host?.lowercase(Locale.ROOT).orEmpty()
+            require(target.scheme == "https" &&
+                (host.endsWith(".githubusercontent.com") || host == "github-cloud.s3.amazonaws.com")
+            ) { "Update Worker memberikan redirect asset yang tidak dipercayai." }
+
+            val redirectRequest = Request.Builder()
+                .url(location)
+                .header("User-Agent", "Kirin-Bots-Android-Updater")
+                .get()
+                .build()
+            return httpClient.newCall(redirectRequest).execute()
+        }
+
+        if (!workerResponse.isSuccessful) {
+            val status = workerResponse.code
+            workerResponse.close()
+            throw IllegalStateException("Update Worker gagal mendapatkan asset (HTTP " + status + ").")
+        }
+        return workerResponse
     }
 
     private fun verifyApkCompatibility(context: Context, apk: File) {
@@ -314,23 +418,6 @@ object AppUpdateManager {
         }.toSet()
     }
 
-    private fun downloadText(url: String): String {
-        val parsedUrl = Uri.parse(url)
-        require(parsedUrl.scheme == "https" && parsedUrl.host?.lowercase(Locale.ROOT) in setOf("api.github.com", "github.com")) {
-            "URL metadata release bukan daripada GitHub yang dibenarkan."
-        }
-        val request = Request.Builder()
-            .url(url)
-            .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "Kirin-Bots-Android-Updater")
-            .get()
-            .build()
-        httpClient.newCall(request).execute().use { response ->
-            check(response.isSuccessful) { "GitHub release request failed (HTTP ${response.code})." }
-            return response.body?.string()
-                ?: throw IllegalStateException("GitHub returned an empty release response.")
-        }
-    }
 }
 
 internal fun compareAppVersions(left: String, right: String): Int {
@@ -346,7 +433,7 @@ internal fun compareAppVersions(left: String, right: String): Int {
 
 internal fun parseReleaseChecksum(checksumText: String, assetName: String): String? {
     for (line in checksumText.lineSequence()) {
-        val parts = line.trim().split(Regex("\\s+"), limit = 2)
+        val parts = line.trim().split(Regex("""\s+"""), limit = 2)
         if (parts.size != 2) continue
         val filename = parts[1].trim().removePrefix("*")
         val hash = parts[0].lowercase(Locale.ROOT)
