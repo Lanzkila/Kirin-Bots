@@ -198,17 +198,18 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                 val response = interaction.deferEphemeralResponse()
                 var file: File? = null
                 try {
-                    file = createServerBackup(interaction.guildId.toString())
-                    if (file.length() > MAX_UPLOAD_BYTES) {
+                    val backupFile = createServerBackup(interaction.guildId.toString())
+                    file = backupFile
+                    if (backupFile.length() > MAX_UPLOAD_BYTES) {
                         response.respond {
-                            content = "Backup konfigurasi server bersaiz " + formatBytes(file.length()) +
+                            content = "Backup konfigurasi server bersaiz " + formatBytes(backupFile.length()) +
                                 " dan melebihi had attachment 8 MiB."
                         }
                     } else {
-                        val sent = upload(interaction.channelId.toString(), file,
+                        val sent = upload(interaction.channelId.toString(), backupFile,
                             "Server-scoped KirinBots backup. Token, API keys, personal watchlists and other servers are excluded.")
                         response.respond {
-                            content = if (sent) "Backup konfigurasi server dihantar: " + file.name + " · " + formatBytes(file.length())
+                            content = if (sent) "Backup konfigurasi server dihantar: " + backupFile.name + " · " + formatBytes(backupFile.length())
                             else "Backup ZIP dibuat tetapi Discord gagal menerima attachment. Cuba semula."
                         }
                     }
@@ -230,14 +231,15 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                         val response = interaction.deferEphemeralResponse()
                         var file: File? = null
                         try {
-                            file = configs.export(interaction.guildId.toString())
-                            if (file.length() > MAX_UPLOAD_BYTES) {
+                            val exportFile = configs.export(interaction.guildId.toString())
+                            file = exportFile
+                            if (exportFile.length() > MAX_UPLOAD_BYTES) {
                                 response.respond { content = "Config export terlalu besar untuk Discord attachment." }
                             } else {
-                                val sent = upload(interaction.channelId.toString(), file,
+                                val sent = upload(interaction.channelId.toString(), exportFile,
                                     "KirinBots server config export. Credentials and tokens are not included.")
                                 response.respond {
-                                    content = if (sent) "Config server diexport: " + file.name
+                                    content = if (sent) "Config server diexport: " + exportFile.name
                                     else "Gagal menghantar config. Cuba semula."
                                 }
                             }
