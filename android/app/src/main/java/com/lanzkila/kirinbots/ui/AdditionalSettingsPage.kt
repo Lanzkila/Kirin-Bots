@@ -354,7 +354,7 @@ private fun additionalSettingsTitle(pageKey: String): String = when (pageKey) {
     "GENERAL" -> "General Settings"
     "LANGUAGE" -> "Language"
     "NOTIFICATIONS" -> "Notifications"
-    "MEDIA_PREFERENCES" -> "Media Preferences"
+    // "MEDIA_PREFERENCES" -> "Media Preferences" // Disabled: no active route.
     "STORAGE" -> "Storage & Cache"
     "NETWORK" -> "Network Settings"
     "PERFORMANCE" -> "Performance Settings"
@@ -368,7 +368,7 @@ private fun additionalSettingsDescription(pageKey: String): String = when (pageK
     "GENERAL" -> "Set your preferred startup and runtime behavior."
     "LANGUAGE" -> "Choose the language preference to use when the app's translations are connected."
     "NOTIFICATIONS" -> "Manage Android notification permission and choose the event types you want to receive when those event notifications are supported."
-    "MEDIA_PREFERENCES" -> "Choose default media quality, formats and download behavior for compatible commands."
+    // "MEDIA_PREFERENCES" -> "Choose default media quality, formats and download behavior for compatible commands." // Disabled: not wired to server playback.
     "STORAGE" -> "Review temporary app cache and clear it without touching persistent bot data."
     "NETWORK" -> "Set preferred connection limits and data usage behavior for compatible network tasks."
     "PERFORMANCE" -> "Save device performance preferences for compatible background and media tasks."
@@ -397,14 +397,14 @@ private fun additionalSettingsFor(pageKey: String): List<AppSettingSpec> = when 
         AppSettingSpec("notification_sound", "Notification sound", "Saved preference for future event notifications.", "true"),
         AppSettingSpec("notification_vibration", "Vibration", "Saved preference for future event notifications.", "true")
     )
-    "MEDIA_PREFERENCES" -> listOf(
-        AppSettingSpec("default_video_quality", "Default video quality", "Preferred quality for compatible media commands.", "Best available", listOf("Best available", "1080p", "720p", "480p", "360p")),
-        AppSettingSpec("default_audio_quality", "Default audio bitrate", "Preferred audio bitrate for compatible media commands.", "Best", listOf("Best", "320 kbps", "192 kbps", "128 kbps")),
-        AppSettingSpec("preferred_video_format", "Preferred video format", "Container preference for compatible media commands.", "Auto", listOf("Auto", "MP4", "MKV", "WebM")),
-        AppSettingSpec("preferred_audio_format", "Preferred audio format", "Container preference for compatible media commands.", "Auto", listOf("Auto", "MP3", "Opus", "AAC", "FLAC")),
-        AppSettingSpec("default_download_mode", "Default download mode", "Preferred mode for compatible media commands.", "Ask every time", listOf("Ask every time", "Video", "Audio")),
-        AppSettingSpec("auto_merge_media", "Auto merge audio and video", "Saved preference; only commands that read this value will apply it.", "true")
-    )
+//     "MEDIA_PREFERENCES" -> listOf(
+//         AppSettingSpec("default_video_quality", "Default video quality", "Preferred quality for compatible media commands.", "Best available", listOf("Best available", "1080p", "720p", "480p", "360p")),
+//         AppSettingSpec("default_audio_quality", "Default audio bitrate", "Preferred audio bitrate for compatible media commands.", "Best", listOf("Best", "320 kbps", "192 kbps", "128 kbps")),
+//         AppSettingSpec("preferred_video_format", "Preferred video format", "Container preference for compatible media commands.", "Auto", listOf("Auto", "MP4", "MKV", "WebM")),
+//         AppSettingSpec("preferred_audio_format", "Preferred audio format", "Container preference for compatible media commands.", "Auto", listOf("Auto", "MP3", "Opus", "AAC", "FLAC")),
+//         AppSettingSpec("default_download_mode", "Default download mode", "Preferred mode for compatible media commands.", "Ask every time", listOf("Ask every time", "Video", "Audio")),
+//         AppSettingSpec("auto_merge_media", "Auto merge audio and video", "Saved preference; only commands that read this value will apply it.", "true")
+//     )
     "NETWORK" -> listOf(
         AppSettingSpec("connection_timeout", "Connection timeout", "Preferred timeout for compatible network tasks.", "30 seconds", listOf("15 seconds", "30 seconds", "60 seconds", "120 seconds")),
         AppSettingSpec("retry_attempts", "Retry attempts", "Preferred retry count for compatible network tasks.", "3", listOf("0", "1", "2", "3", "5")),

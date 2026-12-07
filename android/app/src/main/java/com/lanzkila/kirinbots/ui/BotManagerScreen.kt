@@ -163,7 +163,7 @@ private enum class SettingsDestination(
     GENERAL("General Settings", "Startup, runtime and app behavior", Icons.Default.Settings),
     LANGUAGE("Language", "App language preference", Icons.Default.Info),
     NOTIFICATIONS("Notifications", "Bot status and Android notifications", Icons.Default.Article),
-    MEDIA_PREFERENCES("Media Preferences", "Default quality, formats and download mode", Icons.Default.Movie),
+    // MEDIA_PREFERENCES("Media Preferences", "Default quality, formats and download mode", Icons.Default.Movie), // Disabled: not connected to server music playback.
     ENGINE_UPDATES("Engine Updates", "yt-dlp and FFmpeg versions", Icons.Default.Update),
     STORAGE("Storage & Cache", "App cache and temporary storage", Icons.Default.History),
     NETWORK("Network Settings", "Timeout, retry and data preferences", Icons.Default.Refresh),
@@ -360,7 +360,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     SettingsDestination.GENERAL,
                     SettingsDestination.LANGUAGE,
                     SettingsDestination.NOTIFICATIONS,
-                    SettingsDestination.MEDIA_PREFERENCES,
+                    // SettingsDestination.MEDIA_PREFERENCES, // Disabled: not connected to server music playback.
                     SettingsDestination.STORAGE,
                     SettingsDestination.NETWORK,
                     SettingsDestination.PERFORMANCE,
@@ -1471,7 +1471,7 @@ private fun SettingsLandingPage(
         ),
         "Bot & Notifications" to listOf(SettingsDestination.NOTIFICATIONS),
         "Media & Engines" to listOf(
-            SettingsDestination.MEDIA_PREFERENCES,
+            // SettingsDestination.MEDIA_PREFERENCES, // Disabled: not connected to server music playback.
             SettingsDestination.ENGINE_UPDATES
         ),
         "Device & Network" to listOf(
