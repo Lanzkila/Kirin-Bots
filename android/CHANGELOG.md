@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:51 MYT_
+_Generated: 08 Dec 2026 • 03:54 MYT_
+
+## 08 Dec 2026 • 03:53 MYT — `1f506ac`
+
+**docs(android): track preserved local config transfer and compile fixes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f506acd31b48d73a0cbf2214b9ea530a327da30)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 08 Dec 2026 • 03:51 MYT — `77a0227`
 
@@ -753,13 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d3b6aff7407644e6503037b87569e3c7573ff0e)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 23:16 MYT — `73a57de`
-
-**revert(android ui): restore original Material theme**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73a57decf1af1715aebc407f534fcba6fa3a45c1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
 
 ---
 
