@@ -1,6 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use futures_util::StreamExt;
 use keyring::Entry;
+use semver::Version;
+use sha2::{Digest, Sha256};
 use rfd::FileDialog;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -13,7 +16,8 @@ use std::{
     thread,
     time::{Duration, Instant},
 };
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
+use tokio::io::AsyncWriteExt;
 #[cfg(windows)]
 use std::os::windows::process::CommandExt;
 
@@ -763,6 +767,361 @@ fn bot_read_notifications(app: AppHandle) -> Result<Vec<serde_json::Value>, Stri
     Ok(root.get("notifications").and_then(serde_json::Value::as_array).cloned().unwrap_or_default())
 }
 
+#[derive(Debug, Deserialize)]
+struct GithubReleaseAsset {
+    name: String,
+    browser_download_url: String,
+    size: u64,
+}
+
+#[derive(Debug, Deserialize)]
+struct GithubRelease {
+    tag_name: String,
+    draft: bool,
+    prerelease: bool,
+    published_at: Option<String>,
+    body: Option<String>,
+    assets: Vec<GithubReleaseAsset>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct AppUpdateInfo {
+    current_version: String,
+    latest_version: String,
+    release_tag: String,
+    release_notes: String,
+    published_at: Option<String>,
+    installer_size_bytes: u64,
+}
+
+const GITHUB_RELEASES_API: &str =
+    "https://api.github.com/repos/Lanzkila/Kirin-Bots/releases?per_page=100";
+const WINDOWS_INSTALLER_ASSET: &str = "Kirin-Bots-Desktop-Setup.exe";
+const WINDOWS_CHECKSUM_ASSET: &str = "SHA256SUMS-WINDOWS.txt";
+const MAX_WINDOWS_INSTALLER_BYTES: u64 = 1024 * 1024 * 1024;
+
+fn app_update_http_client() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
+        .user_agent("Kirin-Bots-Desktop-Updater")
+        .connect_timeout(Duration::from_secs(15))
+        .timeout(Duration::from_secs(300))
+        .build()
+        .map_err(|error| format!("Could not prepare the update network client: {error}"))
+}
+
+fn stable_windows_version(tag: &str) -> Option<Version> {
+    let value = tag.strip_prefix("desktop-v")?;
+    let version = Version::parse(value).ok()?;
+    if !version.pre.is_empty() || !version.build.is_empty() {
+        return None;
+    }
+    Some(version)
+}
+
+async fn latest_stable_windows_release(
+    client: &reqwest::Client,
+) -> Result<Option<(GithubRelease, Version)>, String> {
+    let response = client
+        .get(GITHUB_RELEASES_API)
+        .header("Accept", "application/vnd.github+json")
+        .send()
+        .await
+        .map_err(|error| format!("Could not check GitHub stable releases: {error}"))?;
+
+    if !response.status().is_success() {
+        return Err(format!(
+            "GitHub release check failed with HTTP {}.",
+            response.status()
+        ));
+    }
+
+    let releases: Vec<GithubRelease> = response
+        .json()
+        .await
+        .map_err(|error| format!("GitHub returned invalid release metadata: {error}"))?;
+
+    Ok(releases
+        .into_iter()
+        .filter_map(|release| {
+            if release.draft || release.prerelease {
+                return None;
+            }
+            let version = stable_windows_version(&release.tag_name)?;
+            Some((release, version))
+        })
+        .max_by(|left, right| left.1.cmp(&right.1)))
+}
+
+fn find_release_asset<'a>(
+    release: &'a GithubRelease,
+    expected_name: &str,
+) -> Result<&'a GithubReleaseAsset, String> {
+    let asset = release
+        .assets
+        .iter()
+        .find(|asset| asset.name == expected_name)
+        .ok_or_else(|| format!("Stable release is missing {expected_name}."))?;
+
+    if !asset
+        .browser_download_url
+        .starts_with("https://github.com/Lanzkila/Kirin-Bots/releases/download/")
+    {
+        return Err("GitHub returned an unexpected update asset URL.".to_string());
+    }
+    Ok(asset)
+}
+
+fn parse_release_checksum(content: &str, expected_name: &str) -> Option<String> {
+    for line in content.lines() {
+        let mut fields = line.split_whitespace();
+        let hash = fields.next()?.to_ascii_lowercase();
+        let name = fields.next()?.trim_start_matches('*');
+        if name == expected_name
+            && hash.len() == 64
+            && hash.bytes().all(|byte| byte.is_ascii_hexdigit())
+        {
+            return Some(hash);
+        }
+    }
+    None
+}
+
+async fn check_for_stable_windows_update(
+    current_version: &str,
+) -> Result<Option<AppUpdateInfo>, String> {
+    let current = Version::parse(current_version)
+        .map_err(|error| format!("Installed desktop version is invalid: {error}"))?;
+    let client = app_update_http_client()?;
+    let Some((release, latest)) = latest_stable_windows_release(&client).await? else {
+        return Ok(None);
+    };
+
+    if latest <= current {
+        return Ok(None);
+    }
+
+    let installer = find_release_asset(&release, WINDOWS_INSTALLER_ASSET)?;
+    if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
+        return Err("Stable Windows installer has an invalid file size.".to_string());
+    }
+
+    Ok(Some(AppUpdateInfo {
+        current_version: current.to_string(),
+        latest_version: latest.to_string(),
+        release_tag: release.tag_name,
+        release_notes: release.body.unwrap_or_default().chars().take(12_000).collect(),
+        published_at: release.published_at,
+        installer_size_bytes: installer.size,
+    }))
+}
+
+async fn download_windows_update(
+    app: &AppHandle,
+    client: &reqwest::Client,
+    release: &GithubRelease,
+) -> Result<PathBuf, String> {
+    let installer = find_release_asset(release, WINDOWS_INSTALLER_ASSET)?;
+    let checksum_asset = find_release_asset(release, WINDOWS_CHECKSUM_ASSET)?;
+
+    if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
+        return Err("Stable Windows installer has an invalid file size.".to_string());
+    }
+
+    let checksum_response = client
+        .get(&checksum_asset.browser_download_url)
+        .send()
+        .await
+        .map_err(|error| format!("Could not download the Windows release checksum: {error}"))?;
+    if !checksum_response.status().is_success() {
+        return Err(format!(
+            "Windows release checksum request failed with HTTP {}.",
+            checksum_response.status()
+        ));
+    }
+    let checksum_text = checksum_response
+        .text()
+        .await
+        .map_err(|error| format!("Could not read the Windows release checksum: {error}"))?;
+    let expected_hash = parse_release_checksum(&checksum_text, WINDOWS_INSTALLER_ASSET)
+        .ok_or_else(|| "The Windows release checksum does not contain the installer hash.".to_string())?;
+
+    let update_directory = app_data_dir(app)?.join("updates");
+    fs::create_dir_all(&update_directory)
+        .map_err(|error| format!("Could not create the update folder: {error}"))?;
+    let installer_path = update_directory.join(WINDOWS_INSTALLER_ASSET);
+    let partial_path = update_directory.join(format!("{WINDOWS_INSTALLER_ASSET}.part"));
+    let _ = fs::remove_file(&partial_path);
+
+    let response = client
+        .get(&installer.browser_download_url)
+        .header("Accept", "application/octet-stream")
+        .send()
+        .await
+        .map_err(|error| format!("Could not download the Windows installer: {error}"))?;
+    if !response.status().is_success() {
+        return Err(format!(
+            "Windows installer download failed with HTTP {}.",
+            response.status()
+        ));
+    }
+    if let Some(content_length) = response.content_length() {
+        if content_length != installer.size {
+            return Err("Downloaded installer size does not match GitHub release metadata.".to_string());
+        }
+    }
+
+    let mut output = tokio::fs::File::create(&partial_path)
+        .await
+        .map_err(|error| format!("Could not create the installer file: {error}"))?;
+    let mut stream = response.bytes_stream();
+    let mut digest = Sha256::new();
+    let mut downloaded = 0_u64;
+
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk.map_err(|error| format!("Windows installer download failed: {error}"))?;
+        downloaded = downloaded.saturating_add(chunk.len() as u64);
+        if downloaded > installer.size || downloaded > MAX_WINDOWS_INSTALLER_BYTES {
+            let _ = tokio::fs::remove_file(&partial_path).await;
+            return Err("Windows installer download exceeded the advertised file size.".to_string());
+        }
+        digest.update(&chunk);
+        output
+            .write_all(&chunk)
+            .await
+            .map_err(|error| format!("Could not write the Windows installer: {error}"))?;
+
+        let percent = ((downloaded.saturating_mul(100)) / installer.size).min(100);
+        let _ = app.emit(
+            "app-update-progress",
+            serde_json::json!({
+                "downloadedBytes": downloaded,
+                "totalBytes": installer.size,
+                "percent": percent
+            }),
+        );
+    }
+
+    output
+        .flush()
+        .await
+        .map_err(|error| format!("Could not flush the Windows installer to disk: {error}"))?;
+    drop(output);
+
+    if downloaded != installer.size {
+        let _ = tokio::fs::remove_file(&partial_path).await;
+        return Err("Windows installer download is incomplete.".to_string());
+    }
+
+    let actual_hash = format!("{:x}", digest.finalize());
+    if actual_hash != expected_hash {
+        let _ = tokio::fs::remove_file(&partial_path).await;
+        return Err("Windows installer SHA-256 verification failed. The update was rejected.".to_string());
+    }
+
+    if installer_path.exists() {
+        tokio::fs::remove_file(&installer_path)
+            .await
+            .map_err(|error| format!("Could not replace the previous installer: {error}"))?;
+    }
+    tokio::fs::rename(&partial_path, &installer_path)
+        .await
+        .map_err(|error| format!("Could not finalize the verified installer: {error}"))?;
+
+    let _ = app.emit(
+        "app-update-progress",
+        serde_json::json!({
+            "downloadedBytes": downloaded,
+            "totalBytes": installer.size,
+            "percent": 100
+        }),
+    );
+    Ok(installer_path)
+}
+
+#[cfg(windows)]
+fn schedule_windows_update_after_exit(
+    app: &AppHandle,
+    installer_path: &Path,
+) -> Result<(), String> {
+    let app_executable = std::env::current_exe()
+        .map_err(|error| format!("Could not locate the desktop executable: {error}"))?;
+    let update_directory = installer_path
+        .parent()
+        .ok_or_else(|| "The update installer folder is invalid.".to_string())?;
+    let launcher_path = update_directory.join("apply-windows-update.cmd");
+    let installer_text = installer_path.to_string_lossy();
+    let app_executable_text = app_executable.to_string_lossy();
+
+    let script = format!(
+        "@echo off\r\ntimeout /t 2 /nobreak >nul\r\nstart \"\" /wait \"{}\" /S\r\nif errorlevel 1 goto cleanup\r\nstart \"\" \"{}\"\r\n:cleanup\r\ndel \"%~f0\"\r\n",
+        installer_text, app_executable_text
+    );
+    fs::write(&launcher_path, script)
+        .map_err(|error| format!("Could not prepare the Windows update launcher: {error}"))?;
+
+    let mut command = Command::new("cmd.exe");
+    command
+        .arg("/D")
+        .arg("/C")
+        .arg(format!("\"{}\"", launcher_path.display()))
+        .creation_flags(CREATE_NO_WINDOW);
+    command
+        .spawn()
+        .map_err(|error| format!("Could not start the Windows update launcher: {error}"))?;
+
+    append_log(app, "[Desktop] Verified stable update downloaded; starting NSIS installer after shutdown.");
+    app.exit(0);
+    Ok(())
+}
+
+#[tauri::command]
+async fn check_app_update(app: AppHandle) -> Result<Option<AppUpdateInfo>, String> {
+    let current_version = app.package_info().version.to_string();
+    check_for_stable_windows_update(&current_version).await
+}
+
+#[tauri::command]
+async fn install_app_update(
+    app: AppHandle,
+    manager: State<'_, BotManager>,
+    version: String,
+) -> Result<(), String> {
+    let current_version = app.package_info().version.to_string();
+    let client = app_update_http_client()?;
+    let Some((release, latest)) = latest_stable_windows_release(&client).await? else {
+        return Err("No published stable Windows release is available.".to_string());
+    };
+
+    if latest.to_string() != version {
+        return Err("The stable release changed after the update check. Check for updates again.".to_string());
+    }
+    if latest <= Version::parse(&current_version).map_err(|error| error.to_string())? {
+        return Err("The installed Windows version is already current.".to_string());
+    }
+
+    let installer_path = download_windows_update(&app, &client, &release).await?;
+
+    {
+        let _operation = manager
+            .operation
+            .lock()
+            .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+        stop_bot_process(&manager, &app)?;
+    }
+
+    #[cfg(windows)]
+    schedule_windows_update_after_exit(&app, &installer_path)?;
+
+    #[cfg(not(windows))]
+    {
+        let _ = installer_path;
+        return Err("In-app installer updates are only supported on Windows.".to_string());
+    }
+
+    Ok(())
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(BotManager::default())
@@ -778,7 +1137,9 @@ fn main() {
             bot_save_settings,
             bot_deploy_commands,
             bot_read_logs,
-            bot_read_notifications
+            bot_read_notifications,
+            check_app_update,
+            install_app_update
         ])
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {
