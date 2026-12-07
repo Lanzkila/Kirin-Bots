@@ -1,6 +1,8 @@
 Android sync retirement and 0.3.14 preparation — WIP (2026-12-08)
 - [DONE] Remove the shared Cloud Sync service and active Android/Windows sync integrations.
 - [DONE] Remove obsolete sync flags, pending patches and remote-merge methods from the Android MAL News store.
+- [DONE] Preserve manual per-server /backup and /config export/import while removing cloud snapshot/global-sync APIs.
+- [DONE] Fix Owner Console nullable file handling and Android updater Intent clip-data construction after compile review.
 - [DONE] Remove stale Sync checks from the root CI workflow and Windows npm syntax-check script.
 - [DONE] Replace the root README's Cloudflare D1 description with platform-local storage documentation.
 - [DONE] Preserve the Android 48-hour notification queue and disabled Media Preferences declarations/settings through their existing `//` comments.
