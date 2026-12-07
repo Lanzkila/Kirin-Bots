@@ -97,6 +97,7 @@ let notificationsInFlight = false;
 let notificationItems = [];
 let notificationFilter = 'all';
 let notificationsTimer = null;
+let appUpdateTimer = null;
 let appUpdateCheckInFlight = false;
 let appUpdateInstallInFlight = false;
 let availableAppUpdate = null;
@@ -791,6 +792,7 @@ if (!invoke) {
   refreshLogs();
   refreshDesktopSettings();
   setTimeout(() => { runAutomaticAppUpdateCheck(); }, 3500);
+  appUpdateTimer = setInterval(runAutomaticAppUpdateCheck, APP_UPDATE_CHECK_INTERVAL_MS);
   statusTimer = setInterval(refreshStatus, 5000);
   logTimer = setInterval(refreshLogs, 5000);
   notificationsTimer = setInterval(() => {
@@ -803,4 +805,5 @@ window.addEventListener('beforeunload', () => {
   clearInterval(statusTimer);
   clearInterval(logTimer);
   clearInterval(notificationsTimer);
+  clearInterval(appUpdateTimer);
 });
