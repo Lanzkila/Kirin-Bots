@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:49 MYT_
+_Generated: 08 Dec 2026 • 02:51 MYT_
+
+## 08 Dec 2026 • 02:51 MYT — `e2627b0`
+
+**Fix Android package installer Intent clip data**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2627b01955998496c779ef9102f4eca5d992c6b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 08 Dec 2026 • 02:49 MYT — `f055258`
 
@@ -745,13 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed89ec64f0946a6b2519b4d270ed888b8c68589a)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 28 Nov 2026 • 21:47 MYT — `3f11aed`
-
-**fix(ui): remove legacy neumorphic outlines and lift dark surfaces**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f11aed425742e4340342357d7a47b407e6eb0d4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
 
 ---
 
