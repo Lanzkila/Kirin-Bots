@@ -4,7 +4,23 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:41 MYT_
+_Generated: 07 Dec 2026 • 21:53 MYT_
+
+## 07 Dec 2026 • 21:52 MYT — `018aa4e`
+
+**release: bump Windows and Android notification inbox versions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018aa4e0edac803b6e80b67cb47fcebff97a5693)
+
+- ✏️ Updated: `windows/desktop/package.json`
+- ➕ Added: `windows/desktop/release notes/0.1.5.md`
+- ✏️ Updated: `windows/desktop/src-tauri/Cargo.toml`
+- ✏️ Updated: `windows/desktop/src-tauri/tauri.conf.json`
+- ✏️ Updated: `windows/desktop/ui/index.html`
+- ✏️ Updated: `windows/docs/roadmap.txt`
+- ✏️ Updated: `windows/src/notification-feed.js`
+- ✏️ Updated: `windows/src/social.js`
+- ✏️ Updated: `windows/src/telegram-bridge.js`
+- ✏️ Updated: `windows/test/notification-feed.test.js`
 
 ## 07 Dec 2026 • 21:40 MYT — `70451ea`
 
