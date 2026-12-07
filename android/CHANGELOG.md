@@ -4,7 +4,63 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:45 MYT_
+_Generated: 08 Dec 2026 • 03:51 MYT_
+
+## 08 Dec 2026 • 03:50 MYT — `671ea9a`
+
+**fix(android): set updater intent clip data with intent property**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/671ea9a34be7089a0169a0e5cd45856d1147b388)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 08 Dec 2026 • 03:50 MYT — `0c5a4f8`
+
+**fix(android): preserve owner backup and config transfer compile**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c5a4f834f62cbc9f31db33a53d347057c941c0c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/OwnerCommandPort.kt`
+
+## 08 Dec 2026 • 03:50 MYT — `0ab8e17`
+
+**android: restore local server config backup and import export without cloud sync**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ab8e17784619ea664d1236307d067454ee49516)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
+
+## 08 Dec 2026 • 03:48 MYT — `87046a6`
+
+**docs: align Android release instructions and roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87046a636c3d08a6c117b2545e27b30735682d37)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 08 Dec 2026 • 03:47 MYT — `4dd6848`
+
+**docs: align Android release instructions and roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dd68481cf511df27b8b23cc796c13498203f115)
+
+- ✏️ Updated: `android/README.md`
+
+## 08 Dec 2026 • 03:46 MYT — `09c4aeb`
+
+**android: scrub obsolete MAL News sync metadata from existing local data**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09c4aeb2c5e47d4b8991198949e065e4d83038e6)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
+
+## 08 Dec 2026 • 03:46 MYT — `85c12dd`
+
+**docs: update platform roadmap after sync retirement and version preparation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85c12dd015a0e2d502be692863f872c1a89599c6)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 08 Dec 2026 • 03:46 MYT — `ea6bff0`
+
+**docs(android): add release notes for 0.3.14**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea6bff09d5079d0b46d62bf36627c0b40b414a19)
+
+- ➕ Added: `android/release notes/0.3.14.md`
 
 ## 08 Dec 2026 • 03:44 MYT — `ae2bcb2`
 
@@ -704,62 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d40d19ea56bc637975ea55ed0ccf28a687d931f)
 
 - ➕ Added: `android/release notes/0.3.2.md`
-
-## 28 Nov 2026 • 22:17 MYT — `e965bbf`
-
-**test(android music): avoid Android JSON stub in local unit test**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e965bbf04382c52489571c5ec9e715425577b10e)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 22:13 MYT — `8560fb7`
-
-**fix(android music): avoid invalid regex in lyric title matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8560fb7968a1f723eac1b2f0a3cc46f5608061af)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:09 MYT — `988d241`
-
-**test(android music): cover Malay lyric matching and LiriQo ranking**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/988d2412201c23b17e07abeb6287ef1e4630bbe7)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
-
-## 28 Nov 2026 • 22:09 MYT — `5e59788`
-
-**fix(music): normalize lyric title version suffixes safely**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e59788af8e68d1eadb97a6bde69c7b330a958c9)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:08 MYT — `2e57b23`
-
-**fix(android music): prevent cross-track lyric cache and fallback matches**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e57b23f6b85313f2cba1302380a765bcff9124d)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:08 MYT — `f78cb04`
-
-**fix(android music): tighten lyric title and artist matching scores**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f78cb04889f58d676da801f257c8ddfea2974375)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:08 MYT — `be6be07`
-
-**fix(android music): use selected LiriQo primary result first**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be6be077488ec6386a52a1dca8c583f78f090b47)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:08 MYT — `d4c2f48`
-
-**fix(android music): trust LiriQo matched result instead of fixed provider order**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4c2f4895910dc371aa05b8aa19ed8b4dd0b8ea4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
 
 ---
 
