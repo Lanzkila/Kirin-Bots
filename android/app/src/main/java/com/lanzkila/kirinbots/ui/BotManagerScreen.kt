@@ -214,8 +214,10 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         appUpdateScope.launch {
             appUpdateChecking = true
             appUpdateStatus = "Checking the latest stable Android release…"
+            var checkCompleted = false
             try {
                 val latest = AppUpdateManager.checkForStableUpdate(context)
+                checkCompleted = true
                 appUpdateInfo = latest
                 if (latest != null) {
                     appUpdateStatus = "Stable version ${latest.version} is available."
@@ -226,9 +228,11 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             } catch (error: Exception) {
                 appUpdateStatus = "Update check failed: " + (error.message ?: "Unknown error")
             } finally {
-                appUpdatePreferences.edit()
-                    .putLong("last_stable_check_at", System.currentTimeMillis())
-                    .apply()
+                if (checkCompleted) {
+                    appUpdatePreferences.edit()
+                        .putLong("last_stable_check_at", System.currentTimeMillis())
+                        .apply()
+                }
                 appUpdateChecking = false
             }
         }
