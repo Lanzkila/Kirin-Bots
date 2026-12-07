@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:31 MYT_
+_Generated: 08 Dec 2026 • 03:44 MYT_
+
+## 08 Dec 2026 • 03:32 MYT — `8529b45`
+
+**cleanup: clear obsolete Android cross-platform sync credentials**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8529b453b910216e9ccf2476df5872aa2a197644)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
 
 ## 08 Dec 2026 • 03:31 MYT — `9f83913`
 
@@ -753,13 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f6d482ef1d47ffb48143d4c90785a7a9dc3aa39)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 21:59 MYT — `a6dd733`
-
-**fix(ui): flatten additional settings surfaces without legacy outlines**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6dd733380577ec5d7056000544213df403de2dc)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 
 ---
 
