@@ -2,9 +2,26 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **02 Nov 2026 — 02 Dec 2026** (rolling one-month window)_
+_Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 02 Dec 2026 • 00:50 MYT_
+_Generated: 07 Dec 2026 • 21:45 MYT_
+
+## 07 Dec 2026 • 21:45 MYT — `488e01b`
+
+**feat(android): persist unified social notification events**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/488e01b6816e07114916ee1a1a4c7bf2f1afd348)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/SocialFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationDataStore.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationPolicyTest.kt`
+
+## 07 Dec 2026 • 21:40 MYT — `70451ea`
+
+**feat(notifications): persist social and Telegram events**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70451eaa5f97a28ce02db974d1ece1df83b2d173)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 02 Dec 2026 • 00:49 MYT — `7e25ee4`
 
@@ -760,20 +777,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d42b0d12fb41be2a2834f9d3f0e0ee2dcb84827e)
 
 - ✏️ Updated: `android/README.md`
-
-## 28 Nov 2026 • 14:46 MYT — `fe1d694`
-
-**fix(android): refine provider formatting and Japanese source order**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe1d69467b06d8bdc1e430d2fa60b527dedf2086)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 14:46 MYT — `315fbdb`
-
-**test(android): use pure Kotlin fixtures for lyric providers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/315fbdb4a3dd07b7e88832f6ed45d3b03b8b7b75)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicLyricsClientTest.kt`
 
 ---
 
