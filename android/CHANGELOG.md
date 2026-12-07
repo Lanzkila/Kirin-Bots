@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 01:50 MYT_
+_Generated: 08 Dec 2026 • 02:30 MYT_
+
+## 08 Dec 2026 • 02:30 MYT — `e2cb936`
+
+**Add stable Android in-app update manager**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2cb93613d801bf8d3009297450f83bfaa653721)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 08 Dec 2026 • 01:50 MYT — `8b615f5`
 
@@ -775,13 +782,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9ff944490d5413eab6a3a2f5becd8134c1c21789)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 18:34 MYT — `9fbbded`
-
-**fix(android): read yt-dlp version through Python bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9fbbdedf5c168069ad4c478797f060d33dc48ef4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
 
 ---
 
