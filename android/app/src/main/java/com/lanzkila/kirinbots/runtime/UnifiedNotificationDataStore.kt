@@ -59,7 +59,11 @@ class UnifiedNotificationDataStore(context: Context) {
         val safeImage = UnifiedNotificationPolicy.safeImageUrl(imageUrl)
         val eventTime = (publishedAt ?: now).takeIf { it > 0L }?.coerceAtMost(now + MAX_FUTURE_SKEW_MS) ?: now
         val identityKey = UnifiedNotificationPolicy.clean(key, 240).ifBlank { safeUrl.orEmpty() }
-        val identity = listOf(safePlatform, safeSource, identityKey, safeTitle, eventTime.toString()).joinToString("|")
+        val identity = if (identityKey.isNotBlank()) {
+            listOf(safePlatform, safeSource, identityKey).joinToString("|")
+        } else {
+            listOf(safePlatform, safeSource, safeUrl.orEmpty(), safeTitle, eventTime.toString()).joinToString("|")
+        }
         val item = UnifiedNotificationEntry(
             id = UnifiedNotificationPolicy.hash(identity),
             platform = safePlatform,

@@ -376,14 +376,18 @@ async function poll(client) {
 
           for (const item of unseen) {
             const delivery = await channel.send(message(source, item));
-            notificationFeed.record({
-              platform: source.type, title: item.title,
-              body: item.description || item.author || '',
-              source: item.author || source.source || source.url,
-              url: item.link, imageUrl: item.image, publishedAt: itemTime(item),
-              key: item.key, guildId, channelId: source.channelId,
-              status: delivery?.queued ? 'queued' : 'sent'
-            });
+            try {
+              notificationFeed.record({
+                platform: source.type, title: item.title,
+                body: item.description || item.author || '',
+                source: item.author || source.source || source.url,
+                url: item.link, imageUrl: item.image, publishedAt: itemTime(item),
+                key: item.key, guildId, channelId: source.channelId,
+                status: delivery?.queued ? 'queued' : 'sent'
+              });
+            } catch (feedError) {
+              console.error('Social notification history could not be saved:', feedError.message);
+            }
             source.lastKey = item.key;
             source.lastSeenAt = itemTime(item) || Date.now();
             db.write();

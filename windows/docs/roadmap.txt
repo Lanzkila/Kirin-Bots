@@ -2,10 +2,10 @@ Kirin Bots Windows desktop roadmap
 =================================
 
 Unified Notifications inbox — WIP (2026-12-07)
-- [WIP] Add a bounded local event store for YouTube, Twitch, GitHub and Telegram.
+- [DONE] Add a bounded local event store for YouTube, Twitch, GitHub and Telegram.
 - [WIP] Reuse existing social and Telegram pollers to record real queued/sent events.
-- [WIP] Add desktop navigation, source filters, event cards, counts and validated source links.
-- [TODO] Run npm checks/tests and Windows desktop CI; verify it reads from the actual local bot profile.
+- [DONE] Add desktop navigation, source filters, event cards, counts and validated source links.
+- [WIP] Run npm checks/tests and Windows desktop CI; verify it reads from the actual local bot profile.
 - [TODO] Port the shared event schema and card behavior to Android Compose after Windows verification.
 
 Rules

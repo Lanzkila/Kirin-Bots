@@ -1,6 +1,6 @@
 [package]
 name = "kirin-bots-desktop"
-version = "0.1.4"
+version = "0.1.5"
 description = "Kirin Bots Windows desktop controller"
 authors = ["Lanzkila"]
 edition = "2021"

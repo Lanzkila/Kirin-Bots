@@ -366,18 +366,22 @@ async function deliverPending(client) {
       }
 
       const delivery = await channel.send(await buildDiscordPayload(bridge, item.message));
-      notificationFeed.record({
-        platform: 'telegram',
-        title: item.message?.chat?.title || bridge.title || 'Telegram',
-        body: messageText(item.message),
-        source: item.message?.chat?.title || bridge.title || item.telegramChatId,
-        url: publicPostUrl(item.message),
-        key: String(item.telegramChatId) + ':' + String(item.message?.message_id || item.updateId),
-        publishedAt: messageTime(item.message),
-        guildId: item.guildId,
-        channelId: bridge.discordChannelId,
-        status: delivery?.queued ? 'queued' : 'sent'
-      });
+      try {
+        notificationFeed.record({
+          platform: 'telegram',
+          title: item.message?.chat?.title || bridge.title || 'Telegram',
+          body: messageText(item.message),
+          source: item.message?.chat?.title || bridge.title || String(item.message?.chat?.id || item.updateId),
+          url: publicPostUrl(item.message),
+          key: String(item.message?.chat?.id || item.updateId) + ':' + String(item.message?.message_id || item.updateId),
+          publishedAt: messageTime(item.message),
+          guildId: item.guildId,
+          channelId: bridge.discordChannelId,
+          status: delivery?.queued ? 'queued' : 'sent'
+        });
+      } catch (feedError) {
+        console.error('Telegram notification history could not be saved:', feedError.message);
+      }
       bridge.lastDeliveredUpdateId = item.updateId;
       bridge.lastDeliveredMessageId = item.message?.message_id || null;
       bridge.lastSentAt = Date.now();
