@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:52 MYT_
+_Generated: 08 Dec 2026 • 02:54 MYT_
+
+## 08 Dec 2026 • 02:53 MYT — `923a4fb`
+
+**Check stable updates immediately when Windows auto-check is enabled**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/923a4fbb02d4bd50fb7fb9e03e09d65ff0763636)
+
+- ✏️ Updated: `windows/desktop/ui/main.js`
 
 ## 08 Dec 2026 • 02:52 MYT — `d1d9799`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4168b6f3b43163ea616d7ae1e3f60596b5f2c03)
 
 - ✏️ Updated: `windows/package.json`
-
-## 27 Nov 2026 • 21:15 MYT — `b1a5497`
-
-**Route adult publisher interactions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1a5497616d98ce2ad57c527f16a3d350bcf1111)
-
-- ✏️ Updated: `windows/src/index.js`
 
 ---
 
