@@ -1,22 +1,18 @@
-name: Kirin Bots Unified App Release
+name: Kirin Bots App Release
 
-run-name: >-
-  Kirin Bots Release — Android ${{ inputs.android && 'ON' || 'OFF' }} /
-  Windows ${{ inputs.windows && 'ON' || 'OFF' }}
+run-name: Kirin Bots Release — ${{ inputs.platform }}
 
 on:
   workflow_dispatch:
     inputs:
-      android:
-        description: Build and publish Android APK variants
-        type: boolean
+      platform:
+        description: Select one application to build and publish
+        type: choice
         required: true
-        default: true
-      windows:
-        description: Build and publish the Windows desktop installer
-        type: boolean
-        required: true
-        default: true
+        default: Android
+        options:
+          - Android
+          - Windows
 
 permissions:
   contents: write
@@ -44,8 +40,7 @@ jobs:
       - name: Validate selected platforms and version metadata
         id: versions
         env:
-          BUILD_ANDROID: ${{ inputs.android }}
-          BUILD_WINDOWS: ${{ inputs.windows }}
+          BUILD_PLATFORM: ${{ inputs.platform }}
         shell: bash
         run: |
           set -euo pipefail
@@ -53,12 +48,15 @@ jobs:
             echo "::error::Run this release workflow from the main branch."
             exit 1
           fi
-          if [[ "$BUILD_ANDROID" != "true" && "$BUILD_WINDOWS" != "true" ]]; then
-            echo "::error::Select Android, Windows, or both."
+          if [[ "$BUILD_PLATFORM" != "Android" && "$BUILD_PLATFORM" != "Windows" ]]; then
+            echo "::error::Select exactly one platform: Android or Windows."
             exit 1
           fi
 
-          ANDROID_VERSION="$(python3 - <<'PY'
+          ANDROID_VERSION=""
+          WINDOWS_PACKAGE_VERSION=""
+          if [[ "$BUILD_PLATFORM" == "Android" ]]; then
+            ANDROID_VERSION="$(python3 - <<'PY'
           import pathlib, re
           source = pathlib.Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
           match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source)
@@ -67,39 +65,32 @@ jobs:
           print(match.group(1))
           PY
           )"
-          WINDOWS_PACKAGE_VERSION="$(python3 - <<'PY'
-          import json
-          from pathlib import Path
-          print(json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))["version"])
-          PY
-          )"
-          WINDOWS_TAURI_VERSION="$(python3 - <<'PY'
-          import json
-          from pathlib import Path
-          print(json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"])
-          PY
-          )"
-
-          for VERSION in "$ANDROID_VERSION" "$WINDOWS_PACKAGE_VERSION" "$WINDOWS_TAURI_VERSION"; do
-            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-              echo "::error::Invalid semantic version: $VERSION"; exit 1;
+            [[ "$ANDROID_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+              echo "::error::Invalid Android semantic version: $ANDROID_VERSION"; exit 1;
             }
-          done
-          [[ "$WINDOWS_PACKAGE_VERSION" == "$WINDOWS_TAURI_VERSION" ]] || {
-            echo "::error::Windows package.json and Tauri versions do not match."; exit 1;
-          }
-
-          if [[ "$BUILD_ANDROID" == "true" && "$BUILD_WINDOWS" == "true" ]]; then
-            RELEASE_NOTES_PATH="release notes/${ANDROID_VERSION}-${WINDOWS_PACKAGE_VERSION}.md"
-            RELEASE_TAG="kirin-bots-android-${ANDROID_VERSION}-windows-${WINDOWS_PACKAGE_VERSION}"
-            RELEASE_TITLE="Kirin Bots Release — Android ${ANDROID_VERSION} / Windows ${WINDOWS_PACKAGE_VERSION}"
-            RELEASE_PRERELEASE="true"
-          elif [[ "$BUILD_ANDROID" == "true" ]]; then
             RELEASE_NOTES_PATH="android/release notes/${ANDROID_VERSION}.md"
             RELEASE_TAG="v${ANDROID_VERSION}"
             RELEASE_TITLE="Kirin Bots ${ANDROID_VERSION}"
             RELEASE_PRERELEASE="false"
           else
+            WINDOWS_PACKAGE_VERSION="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))["version"])
+          PY
+          )"
+            WINDOWS_TAURI_VERSION="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8")["version"])
+          PY
+          )"
+            [[ "$WINDOWS_PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+              echo "::error::Invalid Windows semantic version: $WINDOWS_PACKAGE_VERSION"; exit 1;
+            }
+            [[ "$WINDOWS_PACKAGE_VERSION" == "$WINDOWS_TAURI_VERSION" ]] || {
+              echo "::error::Windows package.json and Tauri versions do not match."; exit 1;
+            }
             RELEASE_NOTES_PATH="windows/desktop/release notes/${WINDOWS_PACKAGE_VERSION}.md"
             RELEASE_TAG="desktop-v${WINDOWS_PACKAGE_VERSION}"
             RELEASE_TITLE="Kirin Bots Desktop v${WINDOWS_PACKAGE_VERSION}"
@@ -108,9 +99,6 @@ jobs:
 
           if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
             echo "::error::Required release notes file is missing: $RELEASE_NOTES_PATH"
-            if [[ "$BUILD_ANDROID" == "true" && "$BUILD_WINDOWS" == "true" ]]; then
-              echo "::error::For Both, create the combined notes at root/release notes/${ANDROID_VERSION}-${WINDOWS_PACKAGE_VERSION}.md"
-            fi
             exit 1
           fi
 
@@ -126,7 +114,7 @@ jobs:
   build-android:
     name: Build Android APKs
     needs: validate
-    if: ${{ inputs.android == true }}
+    if: ${{ inputs.platform == 'Android' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -249,7 +237,7 @@ jobs:
   build-windows:
     name: Build Windows desktop installer
     needs: validate
-    if: ${{ inputs.windows == true }}
+    if: ${{ inputs.platform == 'Windows' }}
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -315,7 +303,7 @@ jobs:
           retention-days: 3
 
   publish-release:
-    name: Publish one combined GitHub Release
+    name: Publish selected app release
     needs: [validate, build-android, build-windows]
     if: >-
       ${{ always() &&
@@ -356,7 +344,7 @@ jobs:
             exit 1
           fi
 
-      - name: Publish or update the combined release
+      - name: Publish or update selected app release
         env:
           GH_TOKEN: ${{ github.token }}
           ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
