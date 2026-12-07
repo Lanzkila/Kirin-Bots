@@ -7,7 +7,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "db:local": "wrangler d1 migrations apply kirin-bots-sync --local",
-    "db:remote": "wrangler d1 migrations apply kirin-bots-sync --remote"
+    "db:remote": "wrangler d1 migrations apply kirin-bots-sync --remote",
+    "test": "node --test"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
