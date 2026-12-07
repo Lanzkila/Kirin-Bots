@@ -4,7 +4,15 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:45 MYT_
+_Generated: 07 Dec 2026 • 21:49 MYT_
+
+## 07 Dec 2026 • 21:49 MYT — `019ae53`
+
+**feat(android): add unified social notifications screen**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/019ae5309cde51c24786865c22a4c70dac45c9a4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
 
 ## 07 Dec 2026 • 21:45 MYT — `488e01b`
 
@@ -770,13 +778,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea3c3d3e83b247e6e7164c07fa32c7c34f1637f3)
 
 - ➕ Added: `android/release notes/0.2.0.md`
-
-## 28 Nov 2026 • 14:46 MYT — `d42b0d1`
-
-**docs(android): document multilingual lyrics providers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d42b0d12fb41be2a2834f9d3f0e0ee2dcb84827e)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
