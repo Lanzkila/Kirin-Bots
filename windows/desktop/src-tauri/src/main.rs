@@ -768,34 +768,20 @@ fn bot_read_notifications(app: AppHandle) -> Result<Vec<serde_json::Value>, Stri
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdateServiceAsset {
-    id: u64,
+struct GithubReleaseAsset {
     name: String,
+    browser_download_url: String,
     size: u64,
 }
 
 #[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-struct UpdateServiceRelease {
-    version: String,
+struct GithubRelease {
     tag_name: String,
-    release_notes: Option<String>,
+    draft: bool,
+    prerelease: bool,
     published_at: Option<String>,
-    assets: Vec<UpdateServiceAsset>,
-}
-
-#[derive(Debug, Deserialize)]
-struct UpdateServiceResponse {
-    ok: bool,
-    release: Option<UpdateServiceRelease>,
-    error: Option<String>,
-}
-
-#[derive(Debug)]
-struct UpdateServiceConfig {
-    base_url: String,
-    token: String,
+    body: Option<String>,
+    assets: Vec<GithubReleaseAsset>,
 }
 
 #[derive(Debug, Serialize)]
@@ -809,8 +795,10 @@ struct AppUpdateInfo {
     installer_size_bytes: u64,
 }
 
+const GITHUB_RELEASES_API: &str =
+    "https://api.github.com/repos/Lanzkila/Kirin-Bots/releases?per_page=100";
 const WINDOWS_INSTALLER_ASSET: &str = "Kirin-Bots-Desktop-Setup.exe";
-const WINDOWS_CHECKSUM_ASSETS: [&str; 2] = ["SHA256SUMS-WINDOWS.txt", "SHA256SUMS.txt"];
+const WINDOWS_CHECKSUM_ASSET: &str = "SHA256SUMS-WINDOWS.txt";
 const MAX_WINDOWS_INSTALLER_BYTES: u64 = 1024 * 1024 * 1024;
 
 struct PartialUpdateGuard(PathBuf);
@@ -821,84 +809,11 @@ impl Drop for PartialUpdateGuard {
     }
 }
 
-fn dotenv_value(content: &str, expected_key: &str) -> Option<String> {
-    let mut selected = None;
-    for line in content.lines() {
-        let mut candidate = line.trim();
-        if candidate.is_empty() || candidate.starts_with('#') {
-            continue;
-        }
-        if let Some(exported) = candidate.strip_prefix("export ") {
-            candidate = exported.trim_start();
-        }
-        let Some((key, raw_value)) = candidate.split_once('=') else {
-            continue;
-        };
-        if key.trim() != expected_key {
-            continue;
-        }
-
-        let raw_value = raw_value.trim();
-        let value = if let Some(quoted) = raw_value.strip_prefix('"') {
-            quoted.split_once('"').map(|(value, _)| value.to_string())
-        } else if let Some(quoted) = raw_value.strip_prefix('\'') {
-            quoted.split_once('\'').map(|(value, _)| value.to_string())
-        } else {
-            Some(
-                raw_value
-                    .split_once(" #")
-                    .map(|(value, _)| value)
-                    .unwrap_or(raw_value)
-                    .trim()
-                    .to_string(),
-            )
-        };
-        if let Some(value) = value.filter(|value| !value.is_empty()) {
-            selected = Some(value);
-        }
-    }
-    selected
-}
-
-fn update_service_config(app: &AppHandle) -> Result<UpdateServiceConfig, String> {
-    let env_path = app_data_dir(app)?.join("bot").join(".env");
-    let content = fs::read_to_string(&env_path).map_err(|_| {
-        "Import your Windows bot .env containing KIRIN_SYNC_URL and KIRIN_SYNC_TOKEN in Settings first."
-            .to_string()
-    })?;
-    let endpoint = dotenv_value(&content, "KIRIN_SYNC_URL")
-        .ok_or_else(|| "KIRIN_SYNC_URL is missing from the imported bot .env file.".to_string())?;
-    let token = dotenv_value(&content, "KIRIN_SYNC_TOKEN")
-        .ok_or_else(|| "KIRIN_SYNC_TOKEN is missing from the imported bot .env file.".to_string())?;
-
-    let parsed = reqwest::Url::parse(&endpoint)
-        .map_err(|_| "KIRIN_SYNC_URL must be a valid HTTPS Worker URL.".to_string())?;
-    if parsed.scheme() != "https"
-        || parsed.host_str().is_none()
-        || parsed.query().is_some()
-        || parsed.fragment().is_some()
-        || parsed.path() != "/"
-        || !parsed.username().is_empty()
-        || parsed.password().is_some()
-    {
-        return Err("KIRIN_SYNC_URL must be an HTTPS Worker base URL without a path, query or credentials.".to_string());
-    }
-    if !(32..=256).contains(&token.len()) {
-        return Err("KIRIN_SYNC_TOKEN must contain between 32 and 256 characters.".to_string());
-    }
-
-    Ok(UpdateServiceConfig {
-        base_url: endpoint.trim().trim_end_matches('/').to_string(),
-        token,
-    })
-}
-
 fn app_update_http_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .user_agent("Kirin-Bots-Desktop-Updater")
         .connect_timeout(Duration::from_secs(15))
-        .timeout(Duration::from_secs(900))
-        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(300))
         .build()
         .map_err(|error| format!("Could not prepare the update network client: {error}"))
 }
@@ -914,68 +829,55 @@ fn stable_windows_version(tag: &str) -> Option<Version> {
 
 async fn latest_stable_windows_release(
     client: &reqwest::Client,
-    service: &UpdateServiceConfig,
-) -> Result<Option<(UpdateServiceRelease, Version)>, String> {
+) -> Result<Option<(GithubRelease, Version)>, String> {
     let response = client
-        .get(format!("{}/v1/app-updates/windows", service.base_url))
-        .bearer_auth(&service.token)
-        .header("Accept", "application/json")
+        .get(GITHUB_RELEASES_API)
+        .header("Accept", "application/vnd.github+json")
         .send()
         .await
-        .map_err(|error| format!("Could not check stable Windows updates through Cloud Sync: {error}"))?;
+        .map_err(|error| format!("Could not check GitHub stable releases: {error}"))?;
 
     if !response.status().is_success() {
-        let status = response.status();
-        let detail = response.text().await.unwrap_or_default();
         return Err(format!(
-            "Update Worker request failed with HTTP {status}: {}",
-            detail.chars().take(240).collect::<String>()
+            "GitHub release check failed with HTTP {}.",
+            response.status()
         ));
     }
 
-    let payload: UpdateServiceResponse = response
+    let releases: Vec<GithubRelease> = response
         .json()
         .await
-        .map_err(|error| format!("Update Worker returned invalid release metadata: {error}"))?;
-    if !payload.ok {
-        return Err(payload.error.unwrap_or_else(|| "Update Worker could not read stable releases.".to_string()));
-    }
+        .map_err(|error| format!("GitHub returned invalid release metadata: {error}"))?;
 
-    let Some(release) = payload.release else {
-        return Ok(None);
-    };
-    let version = stable_windows_version(&release.tag_name)
-        .ok_or_else(|| "Update Worker returned a non-stable Windows release tag.".to_string())?;
-    if version.to_string() != release.version {
-        return Err("Windows release version does not match its stable tag.".to_string());
-    }
-
-    Ok(Some((release, version)))
+    Ok(releases
+        .into_iter()
+        .filter_map(|release| {
+            if release.draft || release.prerelease {
+                return None;
+            }
+            let version = stable_windows_version(&release.tag_name)?;
+            Some((release, version))
+        })
+        .max_by(|left, right| left.1.cmp(&right.1)))
 }
 
 fn find_release_asset<'a>(
-    release: &'a UpdateServiceRelease,
+    release: &'a GithubRelease,
     expected_name: &str,
-) -> Result<&'a UpdateServiceAsset, String> {
+) -> Result<&'a GithubReleaseAsset, String> {
     let asset = release
         .assets
         .iter()
         .find(|asset| asset.name == expected_name)
         .ok_or_else(|| format!("Stable release is missing {expected_name}."))?;
-    if asset.id == 0 || asset.size == 0 {
-        return Err(format!("Stable release asset metadata is invalid for {expected_name}."));
+
+    if !asset
+        .browser_download_url
+        .starts_with("https://github.com/Lanzkila/Kirin-Bots/releases/download/")
+    {
+        return Err("GitHub returned an unexpected update asset URL.".to_string());
     }
     Ok(asset)
-}
-
-fn find_windows_checksum_asset(
-    release: &UpdateServiceRelease,
-) -> Result<&UpdateServiceAsset, String> {
-    WINDOWS_CHECKSUM_ASSETS
-        .iter()
-        .find_map(|name| release.assets.iter().find(|asset| asset.name == *name))
-        .filter(|asset| asset.id > 0 && asset.size > 0)
-        .ok_or_else(|| "Stable Windows release is missing SHA256SUMS-WINDOWS.txt.".to_string())
 }
 
 fn parse_release_checksum(content: &str, expected_name: &str) -> Option<String> {
@@ -999,86 +901,13 @@ fn parse_release_checksum(content: &str, expected_name: &str) -> Option<String> 
     None
 }
 
-fn update_asset_worker_url(
-    service: &UpdateServiceConfig,
-    release: &UpdateServiceRelease,
-    asset: &UpdateServiceAsset,
-) -> String {
-    format!(
-        "{}/v1/app-updates/windows/releases/{}/assets/{}",
-        service.base_url, release.tag_name, asset.id
-    )
-}
-
-async fn request_release_asset(
-    client: &reqwest::Client,
-    service: &UpdateServiceConfig,
-    release: &UpdateServiceRelease,
-    asset: &UpdateServiceAsset,
-) -> Result<reqwest::Response, String> {
-    let worker_url = update_asset_worker_url(service, release, asset);
-    let response = client
-        .get(worker_url)
-        .bearer_auth(&service.token)
-        .header("Accept", "application/octet-stream")
-        .send()
-        .await
-        .map_err(|error| format!("Could not request the private Windows release asset: {error}"))?;
-
-    let status = response.status();
-    if matches!(status.as_u16(), 301 | 302 | 303 | 307 | 308) {
-        let location = response
-            .headers()
-            .get(reqwest::header::LOCATION)
-            .and_then(|value| value.to_str().ok())
-            .ok_or_else(|| "Update Worker did not provide a signed GitHub asset URL.".to_string())?
-            .to_string();
-        drop(response);
-
-        let target = reqwest::Url::parse(&location)
-            .map_err(|_| "Update Worker returned an invalid asset redirect URL.".to_string())?;
-        let host = target.host_str().unwrap_or_default();
-        let trusted_host = host.ends_with(".githubusercontent.com")
-            || host == "github-cloud.s3.amazonaws.com";
-        if target.scheme() != "https" || !trusted_host {
-            return Err("Update Worker returned an untrusted GitHub asset redirect.".to_string());
-        }
-
-        let redirected = client
-            .get(target)
-            .header("Accept", "application/octet-stream")
-            .send()
-            .await
-            .map_err(|error| format!("Could not download the signed release asset: {error}"))?;
-        if !redirected.status().is_success() {
-            return Err(format!(
-                "GitHub release asset download failed with HTTP {}.",
-                redirected.status()
-            ));
-        }
-        return Ok(redirected);
-    }
-
-    if !status.is_success() {
-        let detail = response.text().await.unwrap_or_default();
-        return Err(format!(
-            "Update Worker asset request failed with HTTP {status}: {}",
-            detail.chars().take(240).collect::<String>()
-        ));
-    }
-
-    Ok(response)
-}
-
 async fn check_for_stable_windows_update(
-    app: &AppHandle,
     current_version: &str,
 ) -> Result<Option<AppUpdateInfo>, String> {
     let current = Version::parse(current_version)
         .map_err(|error| format!("Installed desktop version is invalid: {error}"))?;
-    let service = update_service_config(app)?;
     let client = app_update_http_client()?;
-    let Some((release, latest)) = latest_stable_windows_release(&client, &service).await? else {
+    let Some((release, latest)) = latest_stable_windows_release(&client).await? else {
         return Ok(None);
     };
 
@@ -1087,16 +916,15 @@ async fn check_for_stable_windows_update(
     }
 
     let installer = find_release_asset(&release, WINDOWS_INSTALLER_ASSET)?;
-    let _checksum = find_windows_checksum_asset(&release)?;
-    if installer.size > MAX_WINDOWS_INSTALLER_BYTES {
-        return Err("Stable Windows installer exceeds the 1 GB safety limit.".to_string());
+    if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
+        return Err("Stable Windows installer has an invalid file size.".to_string());
     }
 
     Ok(Some(AppUpdateInfo {
         current_version: current.to_string(),
         latest_version: latest.to_string(),
         release_tag: release.tag_name,
-        release_notes: release.release_notes.unwrap_or_default().chars().take(12_000).collect(),
+        release_notes: release.body.unwrap_or_default().chars().take(12_000).collect(),
         published_at: release.published_at,
         installer_size_bytes: installer.size,
     }))
@@ -1105,17 +933,26 @@ async fn check_for_stable_windows_update(
 async fn download_windows_update(
     app: &AppHandle,
     client: &reqwest::Client,
-    service: &UpdateServiceConfig,
-    release: &UpdateServiceRelease,
+    release: &GithubRelease,
 ) -> Result<PathBuf, String> {
     let installer = find_release_asset(release, WINDOWS_INSTALLER_ASSET)?;
-    let checksum_asset = find_windows_checksum_asset(release)?;
+    let checksum_asset = find_release_asset(release, WINDOWS_CHECKSUM_ASSET)?;
 
-    if installer.size > MAX_WINDOWS_INSTALLER_BYTES {
-        return Err("Stable Windows installer exceeds the 1 GB safety limit.".to_string());
+    if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
+        return Err("Stable Windows installer has an invalid file size.".to_string());
     }
 
-    let checksum_response = request_release_asset(client, service, release, checksum_asset).await?;
+    let checksum_response = client
+        .get(&checksum_asset.browser_download_url)
+        .send()
+        .await
+        .map_err(|error| format!("Could not download the Windows release checksum: {error}"))?;
+    if !checksum_response.status().is_success() {
+        return Err(format!(
+            "Windows release checksum request failed with HTTP {}.",
+            checksum_response.status()
+        ));
+    }
     let checksum_text = checksum_response
         .text()
         .await
@@ -1131,10 +968,21 @@ async fn download_windows_update(
     let _ = fs::remove_file(&partial_path);
     let _partial_cleanup = PartialUpdateGuard(partial_path.clone());
 
-    let response = request_release_asset(client, service, release, installer).await?;
+    let response = client
+        .get(&installer.browser_download_url)
+        .header("Accept", "application/octet-stream")
+        .send()
+        .await
+        .map_err(|error| format!("Could not download the Windows installer: {error}"))?;
+    if !response.status().is_success() {
+        return Err(format!(
+            "Windows installer download failed with HTTP {}.",
+            response.status()
+        ));
+    }
     if let Some(content_length) = response.content_length() {
         if content_length != installer.size {
-            return Err("Downloaded installer size does not match the release metadata.".to_string());
+            return Err("Downloaded installer size does not match GitHub release metadata.".to_string());
         }
     }
 
@@ -1144,12 +992,12 @@ async fn download_windows_update(
     let mut stream = response.bytes_stream();
     let mut digest = Sha256::new();
     let mut downloaded = 0_u64;
-    let mut last_progress = u64::MAX;
 
     while let Some(chunk) = stream.next().await {
         let chunk = chunk.map_err(|error| format!("Windows installer download failed: {error}"))?;
         downloaded = downloaded.saturating_add(chunk.len() as u64);
         if downloaded > installer.size || downloaded > MAX_WINDOWS_INSTALLER_BYTES {
+            let _ = tokio::fs::remove_file(&partial_path).await;
             return Err("Windows installer download exceeded the advertised file size.".to_string());
         }
         digest.update(&chunk);
@@ -1159,17 +1007,14 @@ async fn download_windows_update(
             .map_err(|error| format!("Could not write the Windows installer: {error}"))?;
 
         let percent = ((downloaded.saturating_mul(100)) / installer.size).min(100);
-        if percent != last_progress {
-            last_progress = percent;
-            let _ = app.emit(
-                "app-update-progress",
-                serde_json::json!({
-                    "downloadedBytes": downloaded,
-                    "totalBytes": installer.size,
-                    "percent": percent
-                }),
-            );
-        }
+        let _ = app.emit(
+            "app-update-progress",
+            serde_json::json!({
+                "downloadedBytes": downloaded,
+                "totalBytes": installer.size,
+                "percent": percent
+            }),
+        );
     }
 
     output
@@ -1179,11 +1024,13 @@ async fn download_windows_update(
     drop(output);
 
     if downloaded != installer.size {
+        let _ = tokio::fs::remove_file(&partial_path).await;
         return Err("Windows installer download is incomplete.".to_string());
     }
 
     let actual_hash = format!("{:x}", digest.finalize());
     if actual_hash != expected_hash {
+        let _ = tokio::fs::remove_file(&partial_path).await;
         return Err("Windows installer SHA-256 verification failed. The update was rejected.".to_string());
     }
 
@@ -1246,7 +1093,7 @@ fn schedule_windows_update_after_exit(
 #[tauri::command]
 async fn check_app_update(app: AppHandle) -> Result<Option<AppUpdateInfo>, String> {
     let current_version = app.package_info().version.to_string();
-    check_for_stable_windows_update(&app, &current_version).await
+    check_for_stable_windows_update(&current_version).await
 }
 
 #[tauri::command]
@@ -1256,9 +1103,8 @@ async fn install_app_update(
     version: String,
 ) -> Result<(), String> {
     let current_version = app.package_info().version.to_string();
-    let service = update_service_config(&app)?;
     let client = app_update_http_client()?;
-    let Some((release, latest)) = latest_stable_windows_release(&client, &service).await? else {
+    let Some((release, latest)) = latest_stable_windows_release(&client).await? else {
         return Err("No published stable Windows release is available.".to_string());
     };
 
@@ -1269,7 +1115,7 @@ async fn install_app_update(
         return Err("The installed Windows version is already current.".to_string());
     }
 
-    let installer_path = download_windows_update(&app, &client, &service, &release).await?;
+    let installer_path = download_windows_update(&app, &client, &release).await?;
 
     {
         let _operation = manager
@@ -1368,28 +1214,7 @@ mod log_tail_tests {
 }
 #[cfg(test)]
 mod app_update_tests {
-    use super::{dotenv_value, parse_release_checksum, stable_windows_version};
-
-    #[test]
-    fn reads_sync_credentials_from_imported_dotenv_without_logging_them() {
-        let content = concat!(
-            "# Worker config\n",
-            "export KIRIN_SYNC_URL=\"https://kirin-bots-sync.example.workers.dev\"\n",
-            "KIRIN_SYNC_TOKEN='abcdefghijklmnopqrstuvwxyz0123456789'\n",
-            "UNRELATED=value\n",
-            "KIRIN_SYNC_URL=https://override.example.workers.dev # local override\n"
-        );
-
-        assert_eq!(
-            dotenv_value(content, "KIRIN_SYNC_URL"),
-            Some("https://override.example.workers.dev".to_string())
-        );
-        assert_eq!(
-            dotenv_value(content, "KIRIN_SYNC_TOKEN"),
-            Some("abcdefghijklmnopqrstuvwxyz0123456789".to_string())
-        );
-        assert_eq!(dotenv_value(content, "MISSING_KEY"), None);
-    }
+    use super::{parse_release_checksum, stable_windows_version};
 
     #[test]
     fn selects_only_the_requested_windows_installer_checksum() {
