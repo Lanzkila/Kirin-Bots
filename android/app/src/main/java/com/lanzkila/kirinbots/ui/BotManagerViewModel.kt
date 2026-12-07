@@ -19,6 +19,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import java.security.KeyStore
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -65,6 +66,7 @@ class BotManagerViewModel(context: Context) {
         get() = snapshot.state == BotConnectionState.CONNECTED
 
     init {
+        clearLegacyCrossPlatformSyncConfig()
         scope.launch {
             RuntimeEventMonitor.entries.collect { nextEntries ->
                 events = nextEntries
@@ -80,6 +82,20 @@ class BotManagerViewModel(context: Context) {
                         errorMessage = null
                     }
                 }
+            }
+        }
+    }
+
+    private fun clearLegacyCrossPlatformSyncConfig() {
+        appContext.getSharedPreferences("kirinbots_mal_news_sync", Context.MODE_PRIVATE)
+            .edit()
+            .clear()
+            .apply()
+
+        runCatching {
+            KeyStore.getInstance("AndroidKeyStore").apply {
+                load(null)
+                deleteEntry("KirinBots.MalNewsSync.v1")
             }
         }
     }
