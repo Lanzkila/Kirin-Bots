@@ -4,7 +4,21 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:44 MYT_
+_Generated: 08 Dec 2026 • 03:45 MYT_
+
+## 08 Dec 2026 • 03:44 MYT — `ae2bcb2`
+
+**release(android): prepare version 0.3.14**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae2bcb2c5666a3d96d66610eec1a9356cf8f1060)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 08 Dec 2026 • 03:44 MYT — `7beda72`
+
+**remove obsolete sync metadata from Android MAL News store**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7beda7220e0bfb1b5c61c325f8b2531417dd2963)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
 
 ## 08 Dec 2026 • 03:32 MYT — `8529b45`
 
@@ -746,20 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4c2f4895910dc371aa05b8aa19ed8b4dd0b8ea4)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:08 MYT — `ab10f9b`
-
-**fix(android music): add stricter title and artist matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab10f9b8c1a4245d58c392f58981d6b20043634f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicLyricsClient.kt`
-
-## 28 Nov 2026 • 22:01 MYT — `3f6d482`
-
-**fix(ui): remove legacy surface from settings back button**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f6d482ef1d47ffb48143d4c90785a7a9dc3aa39)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
