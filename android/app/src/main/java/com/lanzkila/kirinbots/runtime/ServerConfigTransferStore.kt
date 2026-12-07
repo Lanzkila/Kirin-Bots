@@ -7,7 +7,7 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 
-/** Server-scoped config transfer compatible with both Kirin-Bots Windows and KirinBots Android. */
+/** Explicit per-server JSON backup/export and import. No background or remote synchronization. */
 class ServerConfigTransferStore(context: Context) {
     private val filesDir = context.applicationContext.filesDir
     private val exportDir = File(context.applicationContext.cacheDir, "server-config-export")
@@ -43,7 +43,7 @@ class ServerConfigTransferStore(context: Context) {
             if (filtered.length() > 0) extras.put(name, filtered)
         }
 
-        // Keep the Android-native sections and include the Windows v1 field names as well.
+        // Keep Android-native sections and legacy Windows v1 field names for manual config migration.
         val bot = sections.optJSONObject("bot-data.json") ?: JSONObject()
         val music = sections.optJSONObject("music-data.json") ?: JSONObject()
         val community = sections.optJSONObject("community-data.json") ?: JSONObject()
