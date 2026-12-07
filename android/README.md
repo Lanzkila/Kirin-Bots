@@ -41,9 +41,9 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 
 ## Current state
 
-The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current source version is `0.3.11` (version code 14); it becomes a published release only after the versioned APK release workflow succeeds.
+The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current prepared source version is `0.3.14` (version code 17). It is not a published release until the unified App Release workflow completes.
 
-The push verification workflow runs unit tests and assembles a debug APK for validation. It does not publish a release or upload a user-facing APK artifact. The separate manual Build APKs and Release APK workflows handle those actions.
+The push verification workflow runs unit tests and assembles debug APKs for validation; it does not publish releases or upload APK artifacts. The separate manual Build APKs workflow uploads debug APK artifacts. The unified App Release workflow builds and publishes signed APK assets when dispatched for Android or when the dedicated Android release trigger file is changed.
 
 A successful source transfer or unit-test run is not proof of live Discord functionality. Physical-device tests, bot login, foreground-service lifecycle, voice/audio playback, media codec coverage and controlled-server acceptance tests are still required before treating every feature as production-ready.
 
@@ -75,7 +75,7 @@ bundle exec fastlane android build_apks
 
 The FFmpeg build script creates `app/libs/ffmpeg-kit-full-4abi.aar` (ignored by Git) from the pinned 8.1.9 source tag. It verifies that all four ABI directories are present before Gradle selects the five-output package. Without that local AAR, Gradle deliberately falls back to the published 64-bit FFmpegKit dependency and builds only the existing 64-bit pair plus Universal. Generated APKs are staged in `dist/apk/` with `SHA256SUMS.txt`.
 
-GitHub Actions keeps source verification separate from packaging. The Android source verification workflow builds and checks all five debug APK variants. The manual Build Kirin Bots Android APKs workflow uploads the five APKs and checksums as an artifact. The manual Release Kirin Bots Android APK workflow builds and publishes the same five APKs, checksums and versioned release notes to GitHub Releases. Normal pushes and version bumps do not publish APKs. Version `0.3.11` is not considered released until that release workflow completes successfully.
+GitHub Actions keeps source verification separate from packaging and publishing. The Android source verification workflow tests the code and checks all five debug APK variants. The manual Build Kirin Bots Android APKs workflow uploads five debug APKs and checksums as an artifact. The unified Kirin Bots App Release workflow can be dispatched with Android or Windows selected, or triggered by the dedicated Android release trigger file. For Android it stages VERSION_NAME and VERSION_CODE, builds five signed ABI APKs, requires matching release notes, and publishes tag `vX.Y.Z` as a prerelease for testing. Promote the prerelease to stable only after device and Discord acceptance. Ordinary source pushes and version bumps do not publish releases.
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
 
