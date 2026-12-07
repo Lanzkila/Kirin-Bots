@@ -281,10 +281,12 @@ object AppUpdateManager {
             .get()
             .build()
         httpClient.newCall(request).execute().use { response ->
+            val responseBody = response.body?.string().orEmpty()
             check(response.isSuccessful) {
-                "Update Worker request gagal (HTTP " + response.code + "). Semak GITHUB_RELEASES_TOKEN pada Worker."
+                val detail = responseBody.take(240).ifBlank { response.message }
+                "Update Worker request gagal (HTTP " + response.code + "): " + detail
             }
-            return JSONObject(response.body?.string() ?: error("Update Worker returned an empty response."))
+            return JSONObject(responseBody.ifBlank { error("Update Worker returned an empty response.") })
         }
     }
 
