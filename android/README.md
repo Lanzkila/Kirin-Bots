@@ -49,15 +49,15 @@ A successful source transfer or unit-test run is not proof of live Discord funct
 
 ## Application updates
 
-Open **Settings → Advanced & About → About → App Updates** to check the stable Android release channel.
+Open **Settings → Data Management → Cloud Sync** and save the Worker URL plus `SYNC_API_TOKEN` first. The private GitHub release reader must also be configured on Cloudflare as `GITHUB_RELEASES_TOKEN`; this token never goes into the APK. Then open **Settings → Advanced & About → About → App Updates**.
 
-- **Check for updates** performs a manual check against published, non-draft, non-prerelease GitHub Releases tagged `vMAJOR.MINOR.PATCH`.
+- **Check for updates** performs a manual check against published, non-draft, non-prerelease Android releases tagged `vMAJOR.MINOR.PATCH` through the authenticated Cloud Sync Worker.
 - **Automatically check stable updates** is enabled by default and checks at startup, then every 24 hours while the app remains open.
 - When an update is found, Kirin Bots opens an in-app update dialog with release notes. Selecting **Update sekarang** downloads the matching ABI APK (or Universal APK), verifies its SHA-256 checksum, package ID, higher version code and signing certificate, then opens Android's package installer.
 - Android still requires the user to allow installation from Kirin Bots and confirm the system installation prompt. The updater never installs an APK silently.
 - This GitHub sideload updater is intended for builds signed with the same release key. It is not Google Play In-App Updates; Play-distributed builds should use the Google Play update flow instead.
 
-The release workflow attaches `SHA256SUMS-ANDROID.txt` with the APK assets. The updater ignores prereleases and drafts.
+The release workflow attaches `SHA256SUMS-ANDROID.txt` with the APK assets. The updater ignores prereleases and drafts. On Android 8 and newer, allow Kirin Bots to request package installs once; Android still asks the user to confirm each installation.
 
 ## Changelog
 
