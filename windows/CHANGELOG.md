@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:39 MYT_
+_Generated: 08 Dec 2026 • 02:41 MYT_
+
+## 08 Dec 2026 • 02:40 MYT — `20fc83d`
+
+**Disable updater controls outside Tauri desktop runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20fc83d83d3671803900da8b057fea0cad525e96)
+
+- ✏️ Updated: `windows/desktop/ui/main.js`
 
 ## 08 Dec 2026 • 02:39 MYT — `734210f`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eae24f1df908731b27210bd8d018fcb70aade4d8)
 
 - ➕ Added: `windows/src/adult.js`
-
-## 27 Nov 2026 • 20:46 MYT — `d756ca0`
-
-**Fix publisher confirmation line break**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d756ca0af77526923b5a87021e9e771ab9ce13ad)
-
-- ✏️ Updated: `windows/src/l4d2.js`
 
 ---
 
