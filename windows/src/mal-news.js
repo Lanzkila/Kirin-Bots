@@ -6,8 +6,6 @@ const {
 } = require('discord.js');
 const db = require('./advanced-store');
 const errorLog = require('./error-log');
-const sync = require('./mal-news-sync');
-const crossPlatformSync = require('./cross-platform-sync');
 
 const FEED = 'https://myanimelist.net/rss/news.xml';
 const FETCH_TIMEOUT_MS = 15_000;
@@ -33,10 +31,8 @@ const parser = new Parser({ customFields: { item: [['media:thumbnail', 'thumbnai
 
 function settings(guildId) {
   const g = db.guild(guildId);
-  const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null, syncDirty: false, syncPending: {} };
+  const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null };
   if (state.lastSeenAt === undefined) state.lastSeenAt = null;
-  if (state.syncDirty === undefined) state.syncDirty = false;
-  if (!state.syncPending || typeof state.syncPending !== 'object') state.syncPending = {};
   return state;
 }
 
@@ -186,7 +182,7 @@ function itemTime(item) {
 function wait(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
 
 async function loadNews() {
-  return sync.sharedFeed(latest);
+  return { items: await latest(), fetchedAt: Date.now(), source: 'local' };
 }
 
 function thumbnailUrl(item) {
@@ -291,35 +287,22 @@ async function interaction(i) {
   if (sub === 'setchannel') {
     s.channelId = i.options.getChannel('channel', true).id;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s, { channelId: s.channelId });
-    return reply('✅ Channel berita MyAnimeList disimpan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
+    return reply('✅ Channel berita MyAnimeList disimpan.');
   }
   if (sub === 'removechannel') {
     s.channelId = null;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s, { channelId: null });
-    return reply('✅ Berita MyAnimeList dimatikan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
+    return reply('✅ Berita MyAnimeList dimatikan.');
   }
   if (sub === 'setrole') {
     s.roleId = i.options.getRole('role', true).id;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s, { roleId: s.roleId });
-    return reply('✅ Role ping berita disimpan.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
+    return reply('✅ Role ping berita disimpan.');
   }
   if (sub === 'removerole') {
     s.roleId = null;
     db.write();
-    const synced = await sync.saveGuild(db, i.guildId, s, { roleId: null });
-    return reply('✅ Role ping berita dibuang.' + (synced ? ' Cloud Sync dikemas kini.' : ' Sync cloud akan dicuba semula apabila tersedia.'));
-  }
-  if (sub === 'sync') {
-    await i.deferReply({ flags: MessageFlags.Ephemeral });
-    const dataResult = await crossPlatformSync.syncAll(i.client);
-    const result = await sync.syncNow(db);
-    if (!result.configured) return i.editReply('⚠️ Cloud Sync belum dikonfigurasi. Isi KIRIN_SYNC_URL dan KIRIN_SYNC_TOKEN dalam .env Windows.');
-    const errors = dataResult.errors?.length ? ' · Ralat data: **' + dataResult.errors.length + '**' : '';
-    const loadedAt = result.fetchedAt ? `<t:${Math.floor(result.fetchedAt / 1000)}:R>` : 'belum ada snapshot';
-    return i.editReply('✅ Cloud Sync selesai. Data server: **' + (dataResult.synced || 0) + '** · MAL News server: **' + result.synced + '** · Snapshot: **' + loadedAt + '** · Artikel: **' + (result.feedCount || 0) + '**' + errors + '.');
+    return reply('✅ Role ping berita dibuang.');
   }
   if (sub === 'status') {
     return reply(`**Channel:** ${s.channelId ? `<#${s.channelId}>` : 'belum ditetapkan'}\n**Role:** ${s.roleId ? `<@&${s.roleId}>` : 'tiada'}\n**Artikel terakhir:** ${s.lastGuid ? 'sudah direkod' : 'belum direkod'}`);
@@ -351,10 +334,8 @@ async function poll(client) {
   polling = true;
 
   try {
-    const cloudEnabled = sync.isConfigured();
-    if (!cloudEnabled && Date.now() - lastLocalPollAt < 10 * 60_000) return;
-    if (!cloudEnabled) lastLocalPollAt = Date.now();
-    if (cloudEnabled) await sync.syncGuilds(db);
+    if (Date.now() - lastLocalPollAt < 10 * 60_000) return;
+    lastLocalPollAt = Date.now();
     const guilds = Object.entries(db.read().guilds).filter(([, g]) => g.malNews?.channelId);
     if (!guilds.length) return;
 
@@ -378,7 +359,6 @@ async function poll(client) {
         s.lastGuid = newestId;
         s.lastSeenAt = newestTime || Date.now();
         db.write();
-        await sync.updateCursor(db, guildId, s);
         continue;
       }
 
@@ -417,7 +397,6 @@ async function poll(client) {
         s.lastGuid = itemId(item);
         s.lastSeenAt = itemTime(item) || Date.now();
         db.write();
-        await sync.updateCursor(db, guildId, s);
         await wait(750);
       }
 
@@ -426,8 +405,7 @@ async function poll(client) {
         s.lastGuid = newestId;
         s.lastSeenAt = newestTime || Date.now();
         db.write();
-        await sync.updateCursor(db, guildId, s);
-      }
+        }
     }
   } catch (error) {
     console.error('MAL news:', error.message);

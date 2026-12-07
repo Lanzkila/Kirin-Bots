@@ -17,8 +17,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParser
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.StringReader
 import java.time.Instant
 import java.time.ZonedDateTime
@@ -28,7 +26,6 @@ import java.util.concurrent.TimeUnit
 /** MyAnimeList RSS news reader with 48-hour catch-up and per-server cursor. */
 class MalNewsPort(context: android.content.Context) {
     private val store = MalNewsDataStore(context.applicationContext)
-    private val syncClient = MalNewsSyncClient(context.applicationContext)
     private var lastLocalPollAt = 0L
     private val http = OkHttpClient.Builder()
         .callTimeout(FETCH_TIMEOUT_MS, TimeUnit.MILLISECONDS)
@@ -48,7 +45,6 @@ class MalNewsPort(context: android.content.Context) {
             }
             subCommand("removerole", "Buang role ping berita MAL")
             subCommand("status", "Semak channel dan artikel terakhir")
-            subCommand("sync", "Sync tetapan dan snapshot berita antara platform")
             subCommand("test", "Hantar artikel terbaru sebagai ujian")
         }
         existingNames += "malnews"
@@ -67,7 +63,7 @@ class MalNewsPort(context: android.content.Context) {
                 if (!requireManageGuild(event)) return true
                 store.setChannel(guildId, event.interaction.channelId.toString())
                 store.updateCursor(guildId, "baseline_pending", 0L)
-                syncClient.pushGuild(guildId)
+
                 event.interaction.respondEphemeral {
                     content = "✅ Channel MAL News disimpan. Artikel semasa akan dijadikan baseline; berita baharu diperiksa setiap 10 minit."
                 }
@@ -79,20 +75,20 @@ class MalNewsPort(context: android.content.Context) {
                     event.interaction.respondEphemeral { content = "Pilih role yang sah." }
                 } else {
                     store.setRole(guildId, roleId)
-                    syncClient.pushGuild(guildId)
+
                     event.interaction.respondEphemeral { content = "✅ Role ping MAL disimpan: <@&$roleId>." }
                 }
             }
             "removerole" -> {
                 if (!requireManageGuild(event)) return true
                 store.setRole(guildId, null)
-                syncClient.pushGuild(guildId)
+
                 event.interaction.respondEphemeral { content = "✅ Role ping MAL dibuang." }
             }
             "removechannel" -> {
                 if (!requireManageGuild(event)) return true
                 store.setChannel(guildId, null)
-                syncClient.pushGuild(guildId)
+
                 event.interaction.respondEphemeral { content = "✅ MyAnimeList News dimatikan. Cursor terakhir dikekalkan." }
             }
             "status" -> {
@@ -102,24 +98,6 @@ class MalNewsPort(context: android.content.Context) {
                         "\n**Role ping:** " + (settings.roleId?.let { "<@&$it>" } ?: "tiada") +
                         "\n**Artikel terakhir:** " + (settings.lastGuid?.takeIf { it != "baseline_pending" } ?: "belum direkod") +
                         "\n**Catch-up:** 48 jam · **Poll:** 10 minit."
-                }
-            }
-            "sync" -> {
-                if (!requireManageGuild(event)) return true
-                val response = event.interaction.deferEphemeralResponse()
-                val result = runCatching { syncClient.syncNow() }.getOrNull()
-                response.respond {
-                    content = if (result == null) {
-                        "⚠️ Cloud Sync gagal atau belum dikonfigurasi. Semak Settings → Cloud Sync dan sambungan internet."
-                    } else {
-                        val loadedAt = result.fetchedAt?.div(1000L)?.let { "<t:$it:R>" } ?: "belum ada snapshot"
-                        "✅ Cloud Sync selesai. Data server: **${result.crossPlatformGuilds}** · MAL News server: **${result.syncedGuilds}** · Snapshot: **$loadedAt** · Artikel: **${result.articleCount}**." +
-                            if (result.crossPlatformErrors.isNotEmpty()) {
-                                " ⚠️ Ralat data: **${result.crossPlatformErrors.size}**."
-                            } else {
-                                ""
-                            }
-                    }
                 }
             }
             "test" -> {
@@ -148,7 +126,7 @@ class MalNewsPort(context: android.content.Context) {
                 }
             }
             else -> event.interaction.respondEphemeral {
-                content = "Gunakan /malnews setchannel, removechannel, setrole, removerole, status, sync atau test."
+                content = "Gunakan /malnews setchannel, removechannel, setrole, removerole, status atau test."
             }
         }
         return true
@@ -158,13 +136,8 @@ class MalNewsPort(context: android.content.Context) {
         if (polling) return
         polling = true
         try {
-            val cloudConfigured = syncClient.hasConfiguration()
-            // If Cloud Sync is configured but auto sync is paused, do not fall back
-            // to an independent RSS fetch. Manual /malnews sync remains available.
-            if (cloudConfigured && !syncClient.autoSyncEnabled()) return
-            if (!cloudConfigured && System.currentTimeMillis() - lastLocalPollAt < POLL_INTERVAL_MS) return
-            if (!cloudConfigured) lastLocalPollAt = System.currentTimeMillis()
-            if (cloudConfigured) syncClient.synchronizeGuildSettings()
+            if (System.currentTimeMillis() - lastLocalPollAt < POLL_INTERVAL_MS) return
+            lastLocalPollAt = System.currentTimeMillis()
             if (store.guildIds().isEmpty()) return
             val items = latestForDelivery()
             if (items.isEmpty()) return
@@ -177,7 +150,7 @@ class MalNewsPort(context: android.content.Context) {
                 val channelId = settings.channelId ?: continue
                 if (settings.lastGuid == null || settings.lastGuid == "baseline_pending") {
                     store.updateCursor(guildId, newestId, newestTime)
-                    syncClient.pushGuild(guildId)
+
                     continue
                 }
 
@@ -197,7 +170,7 @@ class MalNewsPort(context: android.content.Context) {
                 if (fresh.isEmpty()) {
                     if (settings.lastGuid != newestId && (newestTime < cutoff || position < 0)) {
                         store.updateCursor(guildId, newestId, newestTime)
-                        syncClient.pushGuild(guildId)
+
                     }
                     continue
                 }
@@ -210,7 +183,7 @@ class MalNewsPort(context: android.content.Context) {
                     )
                     if (result.sent || result.queued) {
                         store.updateCursor(guildId, itemId(article), article.publishedAt ?: newestTime)
-                        syncClient.pushGuild(guildId)
+
                         delay(SEND_SPACING_MS)
                     } else {
                         break
@@ -224,37 +197,7 @@ class MalNewsPort(context: android.content.Context) {
         }
     }
 
-    private suspend fun latestForDelivery(): List<MalNewsArticle> {
-        if (!syncClient.hasConfiguration()) return latest()
-        val shared = syncClient.sharedFeed {
-            JSONArray().apply {
-                latest().forEach { article ->
-                    put(JSONObject()
-                        .put("title", article.title)
-                        .put("link", article.link)
-                        .put("guid", article.guid)
-                        .put("description", article.description)
-                        .put("publishedAt", article.publishedAt))
-                }
-            }
-        }
-        return buildList {
-            for (index in 0 until shared.length()) {
-                val item = shared.optJSONObject(index) ?: continue
-                val title = item.optString("title")
-                val link = item.optString("link")
-                val guid = item.optString("guid").ifBlank { link }
-                if (title.isBlank() || link.isBlank() || guid.isBlank()) continue
-                add(MalNewsArticle(
-                    title = title,
-                    link = link,
-                    guid = guid,
-                    description = item.optString("description"),
-                    publishedAt = item.optLong("publishedAt").takeIf { it > 0L }
-                ))
-            }
-        }.sortedByDescending { it.publishedAt ?: 0L }
-    }
+    private suspend fun latestForDelivery(): List<MalNewsArticle> = latest()
 
     private suspend fun latest(): List<MalNewsArticle> = withContext(Dispatchers.IO) {
         val request = Request.Builder()

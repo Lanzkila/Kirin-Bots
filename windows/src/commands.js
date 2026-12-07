@@ -75,7 +75,6 @@ const commands = [
     .addSubcommand(s => s.setName('setrole').setDescription('Tetapkan role yang akan di-ping').addRoleOption(o => o.setName('role').setDescription('Role berita MAL').setRequired(true)))
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role ping berita'))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan berita MAL'))
-    .addSubcommand(s => s.setName('sync').setDescription('Sync tetapan dan snapshot MAL News antara platform'))
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
   new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi sosial/RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah sumber').addStringOption(o => o.setName('type').setDescription('Jenis sumber').setRequired(true).addChoices({name:'YouTube',value:'youtube'},{name:'Twitch live',value:'twitch'},{name:'GitHub releases',value:'github'},{name:'RSS/MAL/Telegram/TikTok',value:'rss'})).addStringOption(o => o.setName('source').setDescription('Channel ID, Twitch login, owner/repo, atau URL feed').setRequired(true)).addChannelOption(o => o.setName('channel').setDescription('Channel tujuan').addChannelTypes(ChannelType.GuildText).setRequired(true)))

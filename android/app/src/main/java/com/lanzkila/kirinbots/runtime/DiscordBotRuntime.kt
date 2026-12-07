@@ -60,7 +60,6 @@ class DiscordBotRuntime(
     private val musicCommands = MusicCommandPort(context.applicationContext)
     private val backupManager = DataBackupManager(context.applicationContext)
     private val ownerCommands = OwnerCommandPort(context.applicationContext, token)
-    private val crossPlatformSync = CrossPlatformSyncPort(context.applicationContext)
 
     @Volatile
     private var client: Kord? = null
@@ -166,14 +165,6 @@ class DiscordBotRuntime(
                             .onFailure { error ->
                                 RuntimeEventMonitor.error("Slash command setup", "Slash command registration failed for a Discord server.", error)
                             }
-                    }
-                    if (crossPlatformSync.shouldAutoSync()) {
-                        runCatching { crossPlatformSync.syncAll(event.guildIds.map { it.toString() }) }
-                            .onSuccess { result ->
-                                RuntimeEventMonitor.info("Cloud Sync", "Initial data sync completed for " + result.syncedGuilds + " server(s).")
-                                result.errors.forEach { RuntimeEventMonitor.warning("Cloud Sync", it) }
-                            }
-                            .onFailure { error -> RuntimeEventMonitor.warning("Cloud Sync", "Initial cross-platform sync failed; local data remains available.", error) }
                     }
                     runCatching { communityCommands.restore(kord) }
                         .onFailure { error -> RuntimeEventMonitor.error("Community", "Community state restore failed.", error) }
@@ -325,11 +316,6 @@ class DiscordBotRuntime(
                 var genericRssCheckAt = 0L
                 while (isActive) {
                     delay(60_000)
-                    if (crossPlatformSync.shouldAutoSync()) {
-                        runCatching { crossPlatformSync.syncAll() }
-                            .onSuccess { result -> result.errors.forEach { RuntimeEventMonitor.warning("Cloud Sync", it) } }
-                            .onFailure { error -> RuntimeEventMonitor.warning("Cloud Sync", "Periodic cross-platform sync failed; local data remains available.", error) }
-                    }
                     runCatching { communityCommands.poll(kord) }
                         .onFailure { error -> RuntimeEventMonitor.error("Temporary roles", "Role expiry check failed.", error) }
                     runCatching { levelingCommands.poll(kord) }

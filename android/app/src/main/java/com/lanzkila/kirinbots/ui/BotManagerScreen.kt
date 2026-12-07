@@ -177,7 +177,6 @@ private enum class SettingsDestination(
     BACKUP("Backup & Restore", "Back up persistent bot data", Icons.Default.ContentCopy),
     ADVANCED("Advanced Settings", "Diagnostics and experimental preferences", Icons.Default.Code),
     THEME("Theme", "System, light or dark appearance", Icons.Default.Palette),
-    CLOUD_SYNC("Cloud Sync", "Share MAL News settings and feed snapshots across platforms", Icons.Default.Refresh),
     ABOUT("About", "App version and project information", Icons.Default.Info)
 }
 
@@ -428,7 +427,6 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         modifier = Modifier.fillMaxSize()
                     )
                     SettingsDestination.ENGINE_UPDATES -> EngineUpdatesPage(Modifier.fillMaxSize())
-                    SettingsDestination.CLOUD_SYNC -> MalNewsSyncSettingsPage(manager, Modifier.fillMaxSize())
                     SettingsDestination.GENERAL,
                     SettingsDestination.LANGUAGE,
                     SettingsDestination.NOTIFICATIONS,
@@ -1591,7 +1589,7 @@ private fun SettingsLandingPage(
             SettingsDestination.TOKENS,
             SettingsDestination.PRIVACY
         ),
-        "Data Management" to listOf(SettingsDestination.BACKUP, SettingsDestination.CLOUD_SYNC),
+        "Data Management" to listOf(SettingsDestination.BACKUP),
         "Advanced & About" to listOf(
             SettingsDestination.ADVANCED,
             SettingsDestination.ABOUT
@@ -1733,7 +1731,7 @@ private fun AboutSettingsPage(
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
-                    "Only published stable Android releases are offered. Configure the Cloud Sync Worker URL and token in Settings → Data Management → Cloud Sync first. APK checksum, package ID, version code and signing certificate are verified before installation.",
+                    "Only published stable Android releases are offered. APK checksum, package ID, version code and signing certificate are verified before installation.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

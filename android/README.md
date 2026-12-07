@@ -49,9 +49,9 @@ A successful source transfer or unit-test run is not proof of live Discord funct
 
 ## Application updates
 
-Open **Settings → Data Management → Cloud Sync** and save the Worker URL plus `SYNC_API_TOKEN` first. The private GitHub release reader must also be configured on Cloudflare as `GITHUB_RELEASES_TOKEN`; this token never goes into the APK. Then open **Settings → Advanced & About → About → App Updates**.
+Open **Settings → Advanced & About → About → App Updates** to check the latest published stable Android release.
 
-- **Check for updates** performs a manual check against published, non-draft, non-prerelease Android releases tagged `vMAJOR.MINOR.PATCH` through the authenticated Cloud Sync Worker.
+- **Check for updates** performs a manual check against published, non-draft, non-prerelease Android releases tagged `vMAJOR.MINOR.PATCH` directly through the GitHub Releases API.
 - **Automatically check stable updates** is enabled by default and checks at startup, then every 24 hours while the app remains open.
 - When an update is found, Kirin Bots opens an in-app update dialog with release notes. Selecting **Update sekarang** downloads the matching ABI APK (or Universal APK), verifies its SHA-256 checksum, package ID, higher version code and signing certificate, then opens Android's package installer.
 - Android still requires the user to allow installation from Kirin Bots and confirm the system installation prompt. The updater never installs an APK silently.
@@ -78,22 +78,6 @@ The FFmpeg build script creates `app/libs/ffmpeg-kit-full-4abi.aar` (ignored by 
 GitHub Actions keeps source verification separate from packaging. The Android source verification workflow builds and checks all five debug APK variants. The manual Build Kirin Bots Android APKs workflow uploads the five APKs and checksums as an artifact. The manual Release Kirin Bots Android APK workflow builds and publishes the same five APKs, checksums and versioned release notes to GitHub Releases. Normal pushes and version bumps do not publish APKs. Version `0.3.11` is not considered released until that release workflow completes successfully.
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
-
-## Cross-platform Data Sync
-
-Cloud Sync connects the Android Kotlin runtime to the Windows Node.js bot through the shared Cloudflare Worker documented in ../sync-service/README.md. It synchronizes per-server settings, moderation warnings/cases, community features, leveling XP/rank and rewards, music settings/history/queue/playlists, AniList subscriptions/reminders, social and RSS feed cursors, Telegram bridges, notification settings/queues, personal watchlists and music favourites.
-
-1. Deploy the Worker and D1 database using the sync-service instructions.
-2. Open Settings → Data Management → Cloud Sync.
-3. Enter the Worker URL and the same shared sync token configured in the Windows .env.
-4. Save the settings and keep Automatic Sync enabled.
-5. Use Sync Now in Settings or /malnews sync in Discord whenever you want to synchronize immediately.
-
-MAL News keeps a separate single-producer lease: only the lease holder fetches RSS, while the other platform reads the stored snapshot. Revision-aware snapshots use a local baseline so edits made while one device is offline can be reconciled without replaying the same changes. Cloud Sync never uploads Discord, Telegram, Gemini, Twitch or Worker credentials. Local media and notification attachments remain on their original device.
-
-Only one platform should run the same Discord bot token at a time. Stop the Windows bot before starting the Android bot, or vice versa.
-
-Automatic sync runs while the bot is active; the Settings Sync Now action and Discord `/malnews sync` command also synchronize the wider data package immediately. Keep the same Worker URL and sync token on both platforms. The same Discord bot token must not be connected from Windows and Android at the same time.
 
 ## Legacy hosted controller
 
