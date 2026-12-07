@@ -274,6 +274,16 @@ function compareVersionParts(left, right) {
   return 0;
 }
 
+function selectLatestStableRelease(platform, releases) {
+  if (!UPDATE_ASSETS[platform] || !Array.isArray(releases)) return null;
+  const candidates = releases
+    .filter(release => release && !release.draft && !release.prerelease)
+    .map(release => ({ release, version: stableReleaseVersion(platform, release.tag_name) }))
+    .filter(entry => entry.version)
+    .sort((left, right) => compareVersionParts(right.version.parts, left.version.parts));
+  return candidates[0] || null;
+}
+
 function isAllowedUpdateAsset(platform, version, assetName) {
   const config = UPDATE_ASSETS[platform];
   if (!config) return false;
@@ -311,13 +321,7 @@ async function loadLatestStableRelease(env, platform) {
   const releases = await response.json();
   if (!Array.isArray(releases)) throw new Error("GitHub returned an invalid release list.");
 
-  const candidates = releases
-    .filter(release => release && !release.draft && !release.prerelease)
-    .map(release => ({ release, version: stableReleaseVersion(platform, release.tag_name) }))
-    .filter(entry => entry.version)
-    .sort((left, right) => compareVersionParts(right.version.parts, left.version.parts));
-
-  return candidates[0] || null;
+  return selectLatestStableRelease(platform, releases);
 }
 
 async function loadStableReleaseByTag(env, platform, tagName) {
@@ -468,3 +472,5 @@ export default {
     }
   }
 };
+
+export { stableReleaseVersion, compareVersionParts, selectLatestStableRelease, isAllowedUpdateAsset };
