@@ -13,9 +13,14 @@ Add or update `.github/triggers/android-release.trigger` on `main` to start an A
 
 ## Windows desktop
 
-Add or update `.github/triggers/windows-release.trigger` on `main` to start a Windows-only release. The workflow compares `windows/desktop/package.json` and `windows/desktop/src-tauri/tauri.conf.json` against published `desktop-vX.Y.Z` releases, including prereleases. It uses the newer source version or advances the latest desktop patch version. Both version files are staged consistently before building.
+The Windows trigger file is provisioned as a disabled placeholder:
 
-The matching file `windows/desktop/release notes/X.Y.Z.md` must exist before the trigger is pushed. Desktop releases remain prereleases, matching the existing desktop release policy.
+- `.github/triggers/windows-release.trigger`
+- `enabled: false`
+
+It does not build or publish anything while disabled. When the next Windows release is ready, first add the matching release notes (currently expected to be `windows/desktop/release notes/0.1.6.md`), then change `enabled: false` to `enabled: true` in a dedicated commit on `main`. That commit starts a Windows-only release.
+
+The workflow compares `windows/desktop/package.json` and `windows/desktop/src-tauri/tauri.conf.json` against published `desktop-vX.Y.Z` releases, including prereleases. It uses the newer source version or advances the latest desktop patch version. Both version files are staged consistently before building. Desktop releases remain prereleases, matching the existing desktop release policy.
 
 ## Duplicate protection
 
