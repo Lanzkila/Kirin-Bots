@@ -6,6 +6,7 @@ const {
 } = require('discord.js');
 const db = require('./advanced-store');
 const errorLog = require('./error-log');
+const notificationFeed = require('./notification-feed');
 
 const parser = new Parser();
 const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x8B949E };
@@ -374,7 +375,15 @@ async function poll(client) {
           if (!channel?.isTextBased()) continue;
 
           for (const item of unseen) {
-            await channel.send(message(source, item));
+            const delivery = await channel.send(message(source, item));
+            notificationFeed.record({
+              platform: source.type, title: item.title,
+              body: item.description || item.author || '',
+              source: item.author || source.source || source.url,
+              url: item.link, imageUrl: item.image, publishedAt: itemTime(item),
+              key: item.key, guildId, channelId: source.channelId,
+              status: delivery?.queued ? 'queued' : 'sent'
+            });
             source.lastKey = item.key;
             source.lastSeenAt = itemTime(item) || Date.now();
             db.write();

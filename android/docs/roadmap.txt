@@ -242,3 +242,11 @@ UI planning — Part 2 (implemented in v0.7.5; device verification pending)
 - [x] Pass backend tests, Android unit tests and Universal/ARM64/x86_64 Fastlane staging in CI run #45558921874.
 - [ ] Verify /play voice-channel join and audible playback on a real Android device and controlled Discord server.
 - Note: v0.7.6 tag was published before the code commits landed. Install v0.7.7 for the complete fix.
+
+
+Unified social notification panel — WIP (2026-12-07)
+- [WIP] Windows desktop inbox has a dedicated view for YouTube, Twitch, GitHub and Telegram.
+- [WIP] Store real delivery and Quiet Hours queue events in a bounded local feed; no mock items.
+- [TODO] Verify Windows UI, persistence, deduplication, link validation and desktop build.
+- [TODO] Port the shared event schema and inbox UI to Android Compose without duplicating feed polling.
+- [TODO] Run Windows checks and Android build/tests before marking this feature complete.
