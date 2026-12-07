@@ -4,7 +4,14 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:52 MYT_
+_Generated: 07 Dec 2026 • 21:54 MYT_
+
+## 07 Dec 2026 • 21:54 MYT — `ab30373`
+
+**fix(android): show queued Telegram media notifications**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab303730f1a0063cd508a28163576bc18501f284)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
 
 ## 07 Dec 2026 • 21:52 MYT — `018aa4e`
 
@@ -774,13 +781,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84a8a483a06a250ba9b3576ca5b896e1edd7f05f)
 
 - ✏️ Updated: `android/README.md`
-
-## 28 Nov 2026 • 14:54 MYT — `6bc9d48`
-
-**chore(android): bump Kirin-Bots Android to 0.2.0**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bc9d48376f08f0554f803a9bd6dec434843bd48)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
