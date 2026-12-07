@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:48 MYT_
+_Generated: 08 Dec 2026 • 02:49 MYT_
+
+## 08 Dec 2026 • 02:49 MYT — `c9dc442`
+
+**Document Windows update service configuration in UI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9dc4424ca40f6d022e356a8891928e3cda8545d)
+
+- ✏️ Updated: `windows/desktop/ui/index.html`
 
 ## 08 Dec 2026 • 02:48 MYT — `86ac950`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1bfde5c47bf281dbb95e5a4ed8ae60a7ecd1f5b)
 
 - ➕ Added: `windows/src/adult-commands.js`
-
-## 27 Nov 2026 • 21:14 MYT — `57b8a12`
-
-**Add adult collection embed publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57b8a123edcc018c6b321718884ea528cbb36bf5)
-
-- ➕ Added: `windows/src/adult-publisher.js`
 
 ---
 
