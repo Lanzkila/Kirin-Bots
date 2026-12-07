@@ -34,6 +34,8 @@ jobs:
       windows_version: ${{ steps.versions.outputs.windows_version }}
       release_tag: ${{ steps.versions.outputs.release_tag }}
       release_title: ${{ steps.versions.outputs.release_title }}
+      release_notes_path: ${{ steps.versions.outputs.release_notes_path }}
+      release_prerelease: ${{ steps.versions.outputs.release_prerelease }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -87,26 +89,38 @@ jobs:
             echo "::error::Windows package.json and Tauri versions do not match."; exit 1;
           }
 
-          if [[ "$BUILD_ANDROID" == "true" ]]; then
-            [[ -s "android/release notes/${ANDROID_VERSION}.md" ]] || {
-              echo "::error::Android release notes are missing for $ANDROID_VERSION."; exit 1;
-            }
-          fi
-          if [[ "$BUILD_WINDOWS" == "true" ]]; then
-            [[ -s "windows/desktop/release notes/${WINDOWS_PACKAGE_VERSION}.md" ]] || {
-              echo "::error::Windows release notes are missing for $WINDOWS_PACKAGE_VERSION."; exit 1;
-            }
+          if [[ "$BUILD_ANDROID" == "true" && "$BUILD_WINDOWS" == "true" ]]; then
+            RELEASE_NOTES_PATH="release notes/${ANDROID_VERSION}-${WINDOWS_PACKAGE_VERSION}.md"
+            RELEASE_TAG="kirin-bots-android-${ANDROID_VERSION}-windows-${WINDOWS_PACKAGE_VERSION}"
+            RELEASE_TITLE="Kirin Bots Release — Android ${ANDROID_VERSION} / Windows ${WINDOWS_PACKAGE_VERSION}"
+            RELEASE_PRERELEASE="true"
+          elif [[ "$BUILD_ANDROID" == "true" ]]; then
+            RELEASE_NOTES_PATH="android/release notes/${ANDROID_VERSION}.md"
+            RELEASE_TAG="v${ANDROID_VERSION}"
+            RELEASE_TITLE="Kirin Bots ${ANDROID_VERSION}"
+            RELEASE_PRERELEASE="false"
+          else
+            RELEASE_NOTES_PATH="windows/desktop/release notes/${WINDOWS_PACKAGE_VERSION}.md"
+            RELEASE_TAG="desktop-v${WINDOWS_PACKAGE_VERSION}"
+            RELEASE_TITLE="Kirin Bots Desktop v${WINDOWS_PACKAGE_VERSION}"
+            RELEASE_PRERELEASE="true"
           fi
 
-          # Either platform can be built first; the other can add assets to
-          # this same release later while both application versions stay equal.
-          RELEASE_TAG="kirin-bots-android-${ANDROID_VERSION}-windows-${WINDOWS_PACKAGE_VERSION}"
-          RELEASE_TITLE="Kirin Bots Release — Android ${ANDROID_VERSION} / Windows ${WINDOWS_PACKAGE_VERSION}"
+          if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
+            echo "::error::Required release notes file is missing: $RELEASE_NOTES_PATH"
+            if [[ "$BUILD_ANDROID" == "true" && "$BUILD_WINDOWS" == "true" ]]; then
+              echo "::error::For Both, create the combined notes at root/release notes/${ANDROID_VERSION}-${WINDOWS_PACKAGE_VERSION}.md"
+            fi
+            exit 1
+          fi
+
           {
             echo "android_version=$ANDROID_VERSION"
             echo "windows_version=$WINDOWS_PACKAGE_VERSION"
             echo "release_tag=$RELEASE_TAG"
             echo "release_title=$RELEASE_TITLE"
+            echo "release_notes_path=$RELEASE_NOTES_PATH"
+            echo "release_prerelease=$RELEASE_PRERELEASE"
           } >> "$GITHUB_OUTPUT"
 
   build-android:
@@ -331,64 +345,24 @@ jobs:
           printf 'Found %s release asset(s):\n' "${#ASSET_FILES[@]}"
           printf ' - %s\n' "${ASSET_FILES[@]}"
 
-      - name: Prepare combined release notes
+      - name: Verify selected release notes
         env:
-          ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
-          WINDOWS_VERSION: ${{ needs.validate.outputs.windows_version }}
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
         shell: bash
         run: |
           set -euo pipefail
-          {
-            echo "# Kirin Bots Unified Release"
-            echo
-            echo "| Platform | App version |"
-            echo "|---|---:|"
-            echo "| Android | $ANDROID_VERSION |"
-            echo "| Windows | $WINDOWS_VERSION |"
-            echo
-            echo "> Android APKs and the Windows installer share this GitHub Release entry. Only selected platforms are rebuilt on each workflow run."
-            echo
-            if [[ -d release-assets/android ]]; then
-              echo "## Android build assets"
-              echo
-              echo "- Universal APK"
-              echo "- armeabi-v7a APK"
-              echo "- arm64-v8a APK"
-              echo "- x86 APK"
-              echo "- x86_64 APK"
-              echo "- Android SHA-256 checksums"
-              echo
-            fi
-            if [[ -d release-assets/windows ]]; then
-              echo "## Windows build assets"
-              echo
-              echo "- Windows x64 NSIS installer"
-              echo "- Windows SHA-256 checksums"
-              echo
-            fi
-            if [[ -s "android/release notes/${ANDROID_VERSION}.md" ]]; then
-              echo "---"
-              echo
-              echo "## Android release notes"
-              echo
-              sed '1{/^# /d;}' "android/release notes/${ANDROID_VERSION}.md"
-              echo
-            fi
-            if [[ -s "windows/desktop/release notes/${WINDOWS_VERSION}.md" ]]; then
-              echo "---"
-              echo
-              echo "## Windows release notes"
-              echo
-              sed '1{/^# /d;}' "windows/desktop/release notes/${WINDOWS_VERSION}.md"
-              echo
-            fi
-          } > RELEASE_NOTES.md
+          if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
+            echo "::error::Selected release notes are missing: $RELEASE_NOTES_PATH"
+            exit 1
+          fi
 
       - name: Publish or update the combined release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
           RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+          RELEASE_PRERELEASE: ${{ needs.validate.outputs.release_prerelease }}
         shell: bash
         run: |
           set -euo pipefail
@@ -406,12 +380,19 @@ jobs:
           fi
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file RELEASE_NOTES.md
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
             gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
           else
             # Leave --target unset to avoid requiring Workflows: write.
-            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
-              --title "$RELEASE_TITLE" \
-              --notes-file RELEASE_NOTES.md
+            if [[ "$RELEASE_PRERELEASE" == "true" ]]; then
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH" \
+                --prerelease
+            else
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH"
+            fi
           fi
           echo "Published unified release: $RELEASE_TAG"
