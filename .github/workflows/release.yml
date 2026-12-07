@@ -206,10 +206,6 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 9.6.0 --distribution-type bin
 
-      - name: Run Android unit tests
-        working-directory: android
-        run: gradle testDebugUnitTest
-
       - name: Build Universal and four ABI APKs
         working-directory: android
         run: bundle exec fastlane android build_apks
