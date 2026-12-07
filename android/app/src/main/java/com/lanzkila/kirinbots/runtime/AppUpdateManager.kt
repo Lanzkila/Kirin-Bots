@@ -55,12 +55,6 @@ object AppUpdateManager {
     private const val MAX_APK_BYTES = 500L * 1024L * 1024L
     private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
     private val stableTagPattern = Regex("""^v(\d+)\.(\d+)\.(\d+)$""")
-    private val trustedAssetHosts = setOf(
-        "release-assets.githubusercontent.com",
-        "objects.githubusercontent.com",
-        "github-cloud.s3.amazonaws.com"
-    )
-
     private val httpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
@@ -259,7 +253,7 @@ object AppUpdateManager {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, APK_MIME_TYPE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            .setClipData(ClipData.newRawUri("Kirin Bots update", uri))
+        intent.clipData = ClipData.newRawUri("Kirin Bots update", uri)
         context.startActivity(intent)
     }
 
