@@ -6,6 +6,13 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:38 MYT_
 
+## 08 Dec 2026 • 02:38 MYT — `05ddb84`
+
+**Clean up partial Windows update downloads on failure**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05ddb84d8604d129ded16f76eae35eac0b5253f3)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
+
 ## 08 Dec 2026 • 02:38 MYT — `cd54ab7`
 
 **Repeat Windows stable update checks every 24 hours**  
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/478ea66edac0c1cb0cbd4149806fc1017ec8bc89)
 
 - ✏️ Updated: `windows/L4D2.md`
-
-## 27 Nov 2026 • 20:46 MYT — `a3f8142`
-
-**Add map and addon metadata fields**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3f814219db08082c8cf2804b0d80a76e4553c5d)
-
-- ✏️ Updated: `windows/src/l4d2-commands.js`
 
 ---
 
