@@ -6,6 +6,20 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:37 MYT_
 
+## 08 Dec 2026 • 02:37 MYT — `fe20d53`
+
+**Add Android stable updater unit tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe20d534edaf2ffa930f3718d139d55bc6fa7e14)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
+
+## 08 Dec 2026 • 02:37 MYT — `49fb757`
+
+**Retry Android update checks after network failures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/49fb75778d82de9827d5e55f35ddeb886ae9b5a0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
 ## 08 Dec 2026 • 02:37 MYT — `2898ceb`
 
 **Harden Android stable updater progress and URL validation**  
@@ -757,22 +771,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `android/signing/README.md`
 - ➕ Added: `android/tools/copy-signing-keystore-secret.ps1`
 - ➕ Added: `android/tools/generate-signing-keystore.ps1`
-
-## 28 Nov 2026 • 19:56 MYT — `54656bf`
-
-**style(android): stagger command card reveal animations**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54656bf3bdae023eacce11b1de77765778bf6367)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/release notes/0.3.0.md`
-
-## 28 Nov 2026 • 19:48 MYT — `7f3cb91`
-
-**fix(android): focus newly opened command categories**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f3cb91e2015354453de5f12415904ab3f8ac81b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/release notes/0.3.0.md`
 
 ---
 
