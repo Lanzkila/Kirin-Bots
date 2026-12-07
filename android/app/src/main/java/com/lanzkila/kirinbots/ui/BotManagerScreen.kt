@@ -1733,7 +1733,7 @@ private fun AboutSettingsPage(
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
-                    "Only published stable Android releases are offered. APK checksum, package ID, version code and signing certificate are verified before installation.",
+                    "Only published stable Android releases are offered. Configure the Cloud Sync Worker URL and token in Settings → Data Management → Cloud Sync first. APK checksum, package ID, version code and signing certificate are verified before installation.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
