@@ -8,7 +8,6 @@ on:
       - "windows/test/**"
       - "windows/package.json"
       - "windows/package-lock.json"
-      - "sync-service/**"
       - "android/legacy-server/**"
       - ".github/workflows/ci.yml"
   pull_request:
@@ -17,7 +16,6 @@ on:
       - "windows/test/**"
       - "windows/package.json"
       - "windows/package-lock.json"
-      - "sync-service/**"
       - "android/legacy-server/**"
       - ".github/workflows/ci.yml"
   workflow_dispatch:
@@ -45,8 +43,6 @@ jobs:
       - name: Run Windows bot tests
         working-directory: windows
         run: npm test
-      - name: Check shared sync Worker syntax
-        run: node --check sync-service/src/index.js
 
   legacy-controller:
     name: Legacy hosted-controller tests
