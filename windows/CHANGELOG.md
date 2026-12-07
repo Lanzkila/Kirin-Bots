@@ -4,7 +4,21 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:45 MYT_
+_Generated: 08 Dec 2026 • 03:50 MYT_
+
+## 08 Dec 2026 • 03:46 MYT — `c391f7c`
+
+**docs: update platform roadmap after sync retirement and version preparation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c391f7c36cfa79d60d88e16d282aebe5571eab37)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
+## 08 Dec 2026 • 03:46 MYT — `3c118a4`
+
+**docs(windows): add desktop release notes for 0.1.6**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c118a40dfcc3ca922f2c362c4967ac65583fbc9)
+
+- ➕ Added: `windows/desktop/release notes/0.1.6.md`
 
 ## 08 Dec 2026 • 03:45 MYT — `97eec04`
 
@@ -759,20 +773,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f717503f654403bd07be5d35e850bbe8a98036b6)
 
 - ➕ Added: `windows/src/adult-link-preview.js`
-
-## 28 Nov 2026 • 12:44 MYT — `1187153`
-
-**fix(windows): repair escaped newlines in interaction handler**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1187153d764a3d73d3bf5d30946f11d86e46981c)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 27 Nov 2026 • 21:55 MYT — `d653e59`
-
-**Document Hentai Anime auto-embed category**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d653e5917f90cbc0581b52cebb2b8f5d9faa2f80)
-
-- ✏️ Updated: `windows/ADULT.md`
 
 ---
 
