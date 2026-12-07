@@ -1,115 +1,176 @@
-name: Release Kirin Bots Android APK
+name: Kirin Bots Unified App Release
 
-# Manual dispatch remains available. A deliberately marked release commit can
-# also publish the APKs without using the Actions artifact-storage quota.
+run-name: >-
+  Kirin Bots Release — Android ${{ inputs.android && 'ON' || 'OFF' }} /
+  Windows ${{ inputs.windows && 'ON' || 'OFF' }}
+
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/release.yml"
-      - "android/release notes/**"
-      - "android/fastlane/Fastfile"
+    inputs:
+      android:
+        description: Build and publish Android APK variants
+        type: boolean
+        required: true
+        default: true
+      windows:
+        description: Build and publish the Windows desktop installer
+        type: boolean
+        required: true
+        default: true
 
 permissions:
   contents: write
 
+concurrency:
+  group: kirin-bots-unified-release
+  cancel-in-progress: false
+
 jobs:
-  release:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.event.head_commit.message, 'release(android):'))
-    name: Build and publish Android ABI APKs
+  validate:
+    name: Validate release selection and versions
+    runs-on: ubuntu-latest
+    outputs:
+      android_version: ${{ steps.versions.outputs.android_version }}
+      windows_version: ${{ steps.versions.outputs.windows_version }}
+      release_tag: ${{ steps.versions.outputs.release_tag }}
+      release_title: ${{ steps.versions.outputs.release_title }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Validate selected platforms and version metadata
+        id: versions
+        env:
+          BUILD_ANDROID: ${{ inputs.android }}
+          BUILD_WINDOWS: ${{ inputs.windows }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Run this release workflow from the main branch."
+            exit 1
+          fi
+          if [[ "$BUILD_ANDROID" != "true" && "$BUILD_WINDOWS" != "true" ]]; then
+            echo "::error::Select Android, Windows, or both."
+            exit 1
+          fi
+
+          ANDROID_VERSION="$(python3 - <<'PY'
+          import pathlib, re
+          source = pathlib.Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
+          match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source)
+          if not match:
+              raise SystemExit("VERSION_NAME missing from android/buildsrc/version.kt")
+          print(match.group(1))
+          PY
+          )"
+          WINDOWS_PACKAGE_VERSION="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))["version"])
+          PY
+          )"
+          WINDOWS_TAURI_VERSION="$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          print(json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"])
+          PY
+          )"
+
+          for VERSION in "$ANDROID_VERSION" "$WINDOWS_PACKAGE_VERSION" "$WINDOWS_TAURI_VERSION"; do
+            [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+              echo "::error::Invalid semantic version: $VERSION"; exit 1;
+            }
+          done
+          [[ "$WINDOWS_PACKAGE_VERSION" == "$WINDOWS_TAURI_VERSION" ]] || {
+            echo "::error::Windows package.json and Tauri versions do not match."; exit 1;
+          }
+
+          if [[ "$BUILD_ANDROID" == "true" ]]; then
+            [[ -s "android/release notes/${ANDROID_VERSION}.md" ]] || {
+              echo "::error::Android release notes are missing for $ANDROID_VERSION."; exit 1;
+            }
+          fi
+          if [[ "$BUILD_WINDOWS" == "true" ]]; then
+            [[ -s "windows/desktop/release notes/${WINDOWS_PACKAGE_VERSION}.md" ]] || {
+              echo "::error::Windows release notes are missing for $WINDOWS_PACKAGE_VERSION."; exit 1;
+            }
+          fi
+
+          # Either platform can be built first; the other can add assets to
+          # this same release later while both application versions stay equal.
+          RELEASE_TAG="kirin-bots-android-${ANDROID_VERSION}-windows-${WINDOWS_PACKAGE_VERSION}"
+          RELEASE_TITLE="Kirin Bots Release — Android ${ANDROID_VERSION} / Windows ${WINDOWS_PACKAGE_VERSION}"
+          {
+            echo "android_version=$ANDROID_VERSION"
+            echo "windows_version=$WINDOWS_PACKAGE_VERSION"
+            echo "release_tag=$RELEASE_TAG"
+            echo "release_title=$RELEASE_TITLE"
+          } >> "$GITHUB_OUTPUT"
+
+  build-android:
+    name: Build Android APKs
+    needs: validate
+    if: ${{ inputs.android == true }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
       ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
       ANDROID_SIGNING_KEY_ALIAS: kirinbots
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
 
-      - name: Verify Android version and release notes
-        shell: bash
-        run: |
-          set -euo pipefail
-          VERSION_NAME="$(sed -n 's/.*VERSION_NAME = "\([^"]*\)".*/\1/p' android/buildsrc/version.kt)"
-          if [[ -z "$VERSION_NAME" ]]; then
-            echo "::error::Could not read VERSION_NAME from android/buildsrc/version.kt"
-            exit 1
-          fi
-
-          NOTES_FILE="android/release notes/${VERSION_NAME}.md"
-          if [[ ! -f "$NOTES_FILE" ]]; then
-            echo "::error::Missing release notes: $NOTES_FILE"
-            exit 1
-          fi
-
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            RELEASE_TAG="$GITHUB_REF_NAME"
-          else
-            RELEASE_TAG="v$VERSION_NAME"
-          fi
-
-          TAG_VERSION="${RELEASE_TAG#v}"
-          if [[ "$TAG_VERSION" != "$VERSION_NAME" ]]; then
-            echo "::error::Tag $RELEASE_TAG does not match Android app version $VERSION_NAME"
-            exit 1
-          fi
-
-          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          echo "NOTES_FILE=$NOTES_FILE" >> "$GITHUB_ENV"
-          echo "RELEASE_TAG=$RELEASE_TAG" >> "$GITHUB_ENV"
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
-      - name: Configure persistent Android signing key
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: platform-tools
+
+      - name: Install Android SDK, NDK and CMake
+        run: |
+          sdkmanager \
+            "platforms;android-37.0" \
+            "platforms;android-35" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.31.0"
+
+      - name: Configure Android signing key
         env:
           ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
         shell: bash
         run: |
           set -euo pipefail
-          if [[ -z "${ANDROID_SIGNING_PASSWORD:-}" || -z "${ANDROID_SIGNING_KEYSTORE_BASE64:-}" ]]; then
-            echo "::error::Missing Android signing secrets. Add ANDROID_SIGNING_KEYSTORE_BASE64 and ANDROID_SIGNING_PASSWORD in repository Actions secrets."
+          if [[ -z "$ANDROID_SIGNING_PASSWORD" || -z "$ANDROID_SIGNING_KEYSTORE_BASE64" ]]; then
+            echo "::error::Missing ANDROID_SIGNING_KEYSTORE_BASE64 or ANDROID_SIGNING_PASSWORD secret."
             exit 1
           fi
-
           KEYSTORE_PATH="$GITHUB_WORKSPACE/android/signing/kirin-bots-upload.jks"
           mkdir -p "$(dirname "$KEYSTORE_PATH")"
           printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
           chmod 600 "$KEYSTORE_PATH"
           test -s "$KEYSTORE_PATH"
-          keytool -list -keystore "$KEYSTORE_PATH" -storepass "$ANDROID_SIGNING_PASSWORD" -alias "$ANDROID_SIGNING_KEY_ALIAS" >/dev/null
+          keytool -list -keystore "$KEYSTORE_PATH" \
+            -storepass "$ANDROID_SIGNING_PASSWORD" \
+            -alias "$ANDROID_SIGNING_KEY_ALIAS" >/dev/null
           echo "ANDROID_SIGNING_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
-      - name: Set up Python 3.11
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.11"
-
-      - name: Set up Ruby and Fastlane
-        uses: ruby/setup-ruby@v1
+      - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
           bundler-cache: true
           working-directory: android
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          accept-android-sdk-licenses: true
-          packages: platform-tools
-
-      - name: Install Android SDK 37.0
-        run: sdkmanager "platforms;android-37.0" "platforms;android-35" "build-tools;36.0.0"
-
-      - name: Install Android NDK and CMake
-        run: sdkmanager "ndk;27.2.12479018" "cmake;3.31.0"
 
       - name: Cache all-ABI FFmpegKit AAR
         id: ffmpeg-aar-cache
@@ -120,7 +181,7 @@ jobs:
             android/app/libs/ffmpeg-kit-full-4abi.aar.version
           key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-all-four-abis-v1
 
-      - name: Install FFmpeg native build dependencies
+      - name: Install FFmpeg build dependencies
         if: steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update
@@ -130,15 +191,14 @@ jobs:
             python3 python3-pip unzip zip wget meson ninja-build \
             doxygen cmake autogen autopoint groff gtk-doc-tools libtasn1-bin
 
-      - name: Build and verify FFmpegKit for all four Android ABIs
-        working-directory: android
-        run: bash tools/build-ffmpeg-android.sh
-
-      - name: Install Ninja for native DAVE build
+      - name: Install Ninja when FFmpeg cache is restored
+        if: steps.ffmpeg-aar-cache.outputs.cache-hit == 'true'
         run: sudo apt-get update && sudo apt-get install -y ninja-build
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
+      - name: Add Android CMake to PATH
+        run: echo "$ANDROID_HOME/cmake/3.31.0/bin" >> "$GITHUB_PATH"
+
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.6.0"
 
@@ -146,62 +206,216 @@ jobs:
         working-directory: android
         run: gradle wrapper --gradle-version 9.6.0 --distribution-type bin
 
-      - name: Build all supported ABI APKs with Fastlane
+      - name: Run Android unit tests
+        working-directory: android
+        run: gradle testDebugUnitTest
+
+      - name: Build Universal and four ABI APKs
         working-directory: android
         run: bundle exec fastlane android build_apks
 
-      - name: Verify release APK set
+      - name: Verify and stage Android APKs
         shell: bash
         run: |
           set -euo pipefail
-          test -s "android/dist/apk/KirinBots-$VERSION_NAME-universal.apk"
-          test -s "android/dist/apk/KirinBots-$VERSION_NAME-armeabi-v7a.apk"
-          test -s "android/dist/apk/KirinBots-$VERSION_NAME-arm64-v8a.apk"
-          test -s "android/dist/apk/KirinBots-$VERSION_NAME-x86.apk"
-          test -s "android/dist/apk/KirinBots-$VERSION_NAME-x86_64.apk"
-          test -s android/dist/apk/SHA256SUMS.txt
+          VERSION="${{ needs.validate.outputs.android_version }}"
+          APK_DIR="android/dist/apk"
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK="$APK_DIR/KirinBots-$VERSION-$ABI.apk"
+            [[ -s "$APK" ]] || { echo "::error::Missing APK: $APK"; exit 1; }
+          done
+          test -s "$APK_DIR/SHA256SUMS.txt"
+          mkdir -p release-assets/android
+          cp "$APK_DIR"/*.apk release-assets/android/
+          cp "$APK_DIR/SHA256SUMS.txt" release-assets/android/SHA256SUMS-ANDROID.txt
 
-      - name: Publish APKs to GitHub Releases
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kirin-bots-android-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 3
+
+  build-windows:
+    name: Build Windows desktop installer
+    needs: validate
+    if: ${{ inputs.windows == true }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bot production dependencies
+        working-directory: windows
+        run: npm ci --omit=dev
+
+      - name: Run Windows bot tests
+        working-directory: windows
+        run: npm test
+
+      - name: Check desktop JavaScript
+        working-directory: windows/desktop
+        run: npm run check
+
+      - name: Prepare bundled bot and Node.js runtime
+        working-directory: windows/desktop
+        run: npm run prepare:runtime
+
+      - name: Test Rust desktop controller
+        working-directory: windows/desktop/src-tauri
+        run: cargo test
+
+      - name: Install pinned Tauri CLI
+        working-directory: windows/desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Build Windows installer
+        working-directory: windows/desktop
+        run: npm exec --no -- tauri build
+
+      - name: Verify and stage Windows installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "windows/desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
+            Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer was not generated." }
+
+          New-Item -ItemType Directory -Force -Path "release-assets/windows" | Out-Null
+          $target = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installer.FullName $target -Force
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Kirin-Bots-Desktop-Setup.exe" |
+            Set-Content -Path "release-assets/windows/SHA256SUMS-WINDOWS.txt" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kirin-bots-windows-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-release:
+    name: Publish one combined GitHub Release
+    needs: [validate, build-android, build-windows]
+    if: >-
+      ${{ always() &&
+          needs.validate.result == 'success' &&
+          (needs.build-android.result == 'success' || needs.build-android.result == 'skipped') &&
+          (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify downloaded assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ASSET_FILES < <(find release-assets -type f -print | sort)
+          if (( ${#ASSET_FILES[@]} == 0 )); then
+            echo "::error::No release assets were produced."
+            exit 1
+          fi
+          printf 'Found %s release asset(s):\n' "${#ASSET_FILES[@]}"
+          printf ' - %s\n' "${ASSET_FILES[@]}"
+
+      - name: Prepare combined release notes
+        env:
+          ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
+          WINDOWS_VERSION: ${{ needs.validate.outputs.windows_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "# Kirin Bots Unified Release"
+            echo
+            echo "| Platform | App version |"
+            echo "|---|---:|"
+            echo "| Android | $ANDROID_VERSION |"
+            echo "| Windows | $WINDOWS_VERSION |"
+            echo
+            echo "> Android APKs and the Windows installer share this GitHub Release entry. Only selected platforms are rebuilt on each workflow run."
+            echo
+            if [[ -d release-assets/android ]]; then
+              echo "## Android build assets"
+              echo
+              echo "- Universal APK"
+              echo "- armeabi-v7a APK"
+              echo "- arm64-v8a APK"
+              echo "- x86 APK"
+              echo "- x86_64 APK"
+              echo "- Android SHA-256 checksums"
+              echo
+            fi
+            if [[ -d release-assets/windows ]]; then
+              echo "## Windows build assets"
+              echo
+              echo "- Windows x64 NSIS installer"
+              echo "- Windows SHA-256 checksums"
+              echo
+            fi
+            if [[ -s "android/release notes/${ANDROID_VERSION}.md" ]]; then
+              echo "---"
+              echo
+              echo "## Android release notes"
+              echo
+              sed '1{/^# /d;}' "android/release notes/${ANDROID_VERSION}.md"
+              echo
+            fi
+            if [[ -s "windows/desktop/release notes/${WINDOWS_VERSION}.md" ]]; then
+              echo "---"
+              echo
+              echo "## Windows release notes"
+              echo
+              sed '1{/^# /d;}' "windows/desktop/release notes/${WINDOWS_VERSION}.md"
+              echo
+            fi
+          } > RELEASE_NOTES.md
+
+      - name: Publish or update the combined release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
+          RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
         shell: bash
         run: |
           set -euo pipefail
-          UNIVERSAL="android/dist/apk/KirinBots-$VERSION_NAME-universal.apk"
-          ARMEABI_V7A="android/dist/apk/KirinBots-$VERSION_NAME-armeabi-v7a.apk"
-          ARM64="android/dist/apk/KirinBots-$VERSION_NAME-arm64-v8a.apk"
-          X86="android/dist/apk/KirinBots-$VERSION_NAME-x86.apk"
-          X86_64="android/dist/apk/KirinBots-$VERSION_NAME-x86_64.apk"
-          CHECKSUMS="android/dist/apk/SHA256SUMS.txt"
-
-          ASSETS=(
-            "$UNIVERSAL"
-            "$ARMEABI_V7A"
-            "$ARM64"
-            "$X86"
-            "$X86_64"
-            "$CHECKSUMS#KirinBots-$VERSION_NAME-SHA256SUMS.txt"
-          )
+          shopt -s nullglob
+          ASSETS=()
+          for asset in release-assets/android/*.apk \
+                       release-assets/android/SHA256SUMS-ANDROID.txt \
+                       release-assets/windows/*.exe \
+                       release-assets/windows/SHA256SUMS-WINDOWS.txt; do
+            [[ -f "$asset" ]] && ASSETS+=("$asset")
+          done
+          if (( ${#ASSETS[@]} == 0 )); then
+            echo "::error::No APK or installer assets are available for publishing."
+            exit 1
+          fi
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --title "Kirin Bots $VERSION_NAME" --notes-file "$NOTES_FILE"
-
-            # Remove previous asset names so the same 0.3.6 release contains
-            # only the cleaned APK filenames after this replacement.
-            for LEGACY_ASSET in \
-              "KirinBots-$VERSION_NAME-universal-debug.apk" \
-              "KirinBots-$VERSION_NAME-arm64-v8a-debug.apk" \
-              "KirinBots-$VERSION_NAME-x86_64-debug.apk"; do
-              if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$LEGACY_ASSET"; then
-                gh release delete-asset "$RELEASE_TAG" "$LEGACY_ASSET" --yes
-              fi
-            done
-
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file RELEASE_NOTES.md
             gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
           else
-            # Let GitHub target the default branch HEAD. Explicitly targeting
-            # an older commit that changes .github/workflows requires the
-            # unavailable Workflows: write permission on GITHUB_TOKEN.
+            # Leave --target unset to avoid requiring Workflows: write.
             gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
-              --title "Kirin Bots $VERSION_NAME" --notes-file "$NOTES_FILE"
+              --title "$RELEASE_TITLE" \
+              --notes-file RELEASE_NOTES.md
           fi
+          echo "Published unified release: $RELEASE_TAG"
