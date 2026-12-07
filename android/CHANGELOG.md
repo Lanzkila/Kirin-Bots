@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:46 MYT_
+_Generated: 08 Dec 2026 • 02:49 MYT_
+
+## 08 Dec 2026 • 02:49 MYT — `f055258`
+
+**Explain Worker requirement in Android update settings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f055258fd312374668c750abfd825f08de05fb93)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 08 Dec 2026 • 02:46 MYT — `c559376`
 
@@ -745,14 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f11aed425742e4340342357d7a47b407e6eb0d4)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
-
-## 28 Nov 2026 • 20:43 MYT — `d4a170c`
-
-**chore(android): prepare 0.3.1 persistent-signing update**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4a170c53e5ebbcea6b0b83bd0b9cd3c0df18543)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.1.md`
 
 ---
 
