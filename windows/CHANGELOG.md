@@ -2,9 +2,19 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
+_Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:53 MYT_
+_Generated: 08 Dec 2026 • 01:40 MYT_
+
+## 08 Dec 2026 • 01:40 MYT — `effd8be`
+
+**Add desktop runtime log copying and failure diagnostics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/effd8be37c3e4e92f02549af5507f4f9ac82dbf3)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `windows/desktop/ui/index.html`
+- ✏️ Updated: `windows/desktop/ui/main.js`
+- ✏️ Updated: `windows/desktop/ui/style.css`
 
 ## 07 Dec 2026 • 21:52 MYT — `018aa4e`
 
