@@ -6,6 +6,13 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:38 MYT_
 
+## 08 Dec 2026 • 02:38 MYT — `8dde6d5`
+
+**Simplify Android updater checksum unit test**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8dde6d56e2062b80a48793cbefbf6af8544a5d93)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
+
 ## 08 Dec 2026 • 02:38 MYT — `c30f691`
 
 **Keep Android stable auto checks active while app is open**  
@@ -758,13 +765,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `android/tools/copy-signing-keystore-secret.cmd`
 - ✏️ Updated: `android/tools/copy-signing-keystore-secret.ps1`
 - ➕ Added: `android/tools/generate-signing-keystore.cmd`
-- ✏️ Updated: `android/tools/generate-signing-keystore.ps1`
-
-## 28 Nov 2026 • 20:02 MYT — `02f3d34`
-
-**fix(android): make keystore generation fully preset**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02f3d34c8caaa575d1768ccc0e48b1ddd68a8ee0)
-
 - ✏️ Updated: `android/tools/generate-signing-keystore.ps1`
 
 ---
