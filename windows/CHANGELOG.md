@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 01:40 MYT_
+_Generated: 08 Dec 2026 • 02:33 MYT_
+
+## 08 Dec 2026 • 02:32 MYT — `593abed`
+
+**Add Windows stable updater dependencies**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/593abed82a3ba7ff1614f72167fd2c99dc7aabac)
+
+- ✏️ Updated: `windows/desktop/src-tauri/Cargo.toml`
 
 ## 08 Dec 2026 • 01:40 MYT — `effd8be`
 
@@ -767,32 +774,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows/src/index.js`
 - ➕ Added: `windows/src/l4d2-commands.js`
 - ➕ Added: `windows/src/l4d2.js`
-
-## 12 Nov 2026 • 04:49 MYT — `6e73b28`
-
-**Separate Windows bot and Android app workspaces**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e73b281f6e2d02404b661d23f8a7840ed23ca8c)
-
-- ➕ Added: `windows/.gitignore`
-- ➕ Added: `windows/README.md`
-- ➕ Added: `windows/data/.gitkeep`
-- ➕ Added: `windows/data/advanced.json`
-- ➕ Added: `windows/data/music.json`
-- ➕ Added: `windows/package-lock.json`
-- ➕ Added: `windows/package.json`
-- ➕ Added: `windows/src/advanced-store.js`
-- ➕ Added: `windows/src/advanced.js`
-- ➕ Added: `windows/src/anilist-feed.js`
-- ➕ Added: `windows/src/anilist.js`
-- ➕ Added: `windows/src/anime-cards.js`
-- ➕ Added: `windows/src/anime-compare.js`
-- ➕ Added: `windows/src/anime-tools.js`
-- ➕ Added: `windows/src/commands.js`
-- ➕ Added: `windows/src/community.js`
-- ➕ Added: `windows/src/deploy-commands.js`
-- ➕ Added: `windows/src/error-log.js`
-- ➕ Added: `windows/src/feature-commands.js`
-- ➕ Added: `windows/src/feature-store.js`
 
 ---
 
