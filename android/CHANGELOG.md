@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:32 MYT_
+_Generated: 08 Dec 2026 • 02:37 MYT_
+
+## 08 Dec 2026 • 02:37 MYT — `2898ceb`
+
+**Harden Android stable updater progress and URL validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2898ceb6b22807f5642ce55b8448c9e3a22d30f3)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 08 Dec 2026 • 02:31 MYT — `4bf9847`
 
@@ -765,16 +772,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f3cb91e2015354453de5f12415904ab3f8ac81b)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/release notes/0.3.0.md`
-
-## 28 Nov 2026 • 19:40 MYT — `4e7e738`
-
-**style(android): apply neumorphism light and dark app-wide**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e7e738631d521ffacd2349985d403be4718e5f4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
 - ✏️ Updated: `android/release notes/0.3.0.md`
 
 ---
