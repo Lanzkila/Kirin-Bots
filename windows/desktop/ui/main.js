@@ -756,6 +756,9 @@ elements.autoUpdateChecks.addEventListener('change', () => {
   setAppUpdateStatus(elements.autoUpdateChecks.checked
     ? 'Automatic stable update checks are enabled.'
     : 'Automatic stable update checks are disabled. Manual checks remain available.');
+  if (elements.autoUpdateChecks.checked) {
+    checkForAppUpdates(false);
+  }
 });
 elements.installAppUpdate.addEventListener('click', installAvailableAppUpdate);
 elements.closeUpdateDialog.addEventListener('click', () => {
