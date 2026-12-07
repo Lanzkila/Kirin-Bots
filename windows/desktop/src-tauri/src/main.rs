@@ -1368,7 +1368,28 @@ mod log_tail_tests {
 }
 #[cfg(test)]
 mod app_update_tests {
-    use super::{parse_release_checksum, stable_windows_version};
+    use super::{dotenv_value, parse_release_checksum, stable_windows_version};
+
+    #[test]
+    fn reads_sync_credentials_from_imported_dotenv_without_logging_them() {
+        let content = concat!(
+            "# Worker config\n",
+            "export KIRIN_SYNC_URL=\"https://kirin-bots-sync.example.workers.dev\"\n",
+            "KIRIN_SYNC_TOKEN='abcdefghijklmnopqrstuvwxyz0123456789'\n",
+            "UNRELATED=value\n",
+            "KIRIN_SYNC_URL=https://override.example.workers.dev # local override\n"
+        );
+
+        assert_eq!(
+            dotenv_value(content, "KIRIN_SYNC_URL"),
+            Some("https://override.example.workers.dev".to_string())
+        );
+        assert_eq!(
+            dotenv_value(content, "KIRIN_SYNC_TOKEN"),
+            Some("abcdefghijklmnopqrstuvwxyz0123456789".to_string())
+        );
+        assert_eq!(dotenv_value(content, "MISSING_KEY"), None);
+    }
 
     #[test]
     fn selects_only_the_requested_windows_installer_checksum() {
