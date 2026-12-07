@@ -4,7 +4,21 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 23:37 MYT_
+_Generated: 07 Dec 2026 • 23:46 MYT_
+
+## 07 Dec 2026 • 23:46 MYT — `25fac66`
+
+**revert(android): remove premature 0.3.14 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25fac66577e85b6a0e11b7b85dd246062e9b7eac)
+
+- ➖ Deleted: `android/release notes/0.3.14.md`
+
+## 07 Dec 2026 • 23:46 MYT — `4ec632c`
+
+**revert(android): restore standalone version 0.3.13**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ec632c71bd3b4adf715dd3b65bd683a8cbe568b)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
 
 ## 07 Dec 2026 • 23:36 MYT — `147723b`
 
@@ -767,20 +781,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7839f4820a8faf990fac7ea60f7182472d9ab079)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 18:32 MYT — `47f7033`
-
-**feat(android): add compact media engine manager**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47f7033befaf15f8ab2c1c339fe16f5facc0a90c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 18:31 MYT — `279c02c`
-
-**feat(android): expose bundled yt-dlp version**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/279c02c6e104af437427f0ba7436bde188a3fc4f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
 
 ---
 
