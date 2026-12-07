@@ -4,7 +4,21 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:38 MYT_
+_Generated: 08 Dec 2026 • 02:40 MYT_
+
+## 08 Dec 2026 • 02:40 MYT — `5a5b1a5`
+
+**Remove unused updater import**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5a5b1a54d9f5230365a59fccd0de796fa847a081)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 08 Dec 2026 • 02:38 MYT — `f7807dc`
+
+**Document Android stable in-app update flow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7807dc8e66aa087af346a3c91f1fcdb4c597edc)
+
+- ✏️ Updated: `android/README.md`
 
 ## 08 Dec 2026 • 02:38 MYT — `8dde6d5`
 
@@ -744,28 +758,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➖ Deleted: `android/tools/copy-signing-keystore-secret.ps1`
 - ➖ Deleted: `android/tools/generate-signing-keystore.cmd`
 - ➖ Deleted: `android/tools/generate-signing-keystore.ps1`
-
-## 28 Nov 2026 • 20:23 MYT — `f37c885`
-
-**fix(android): save signing key Base64 locally**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f37c8857d7f7fbf67e32846d9fde6128083987ea)
-
-- ✏️ Updated: `android/release notes/0.3.0.md`
-- ✏️ Updated: `android/tools/README.md`
-- ✏️ Updated: `android/tools/copy-signing-keystore-secret.ps1`
-
-## 28 Nov 2026 • 20:13 MYT — `4e355a9`
-
-**fix(android): harden Windows keystore setup scripts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e355a92fa6c16088fc32ce339c38c398b5f94df)
-
-- ✏️ Updated: `android/.gitignore`
-- ✏️ Updated: `android/release notes/0.3.0.md`
-- ➕ Added: `android/tools/README.md`
-- ➕ Added: `android/tools/copy-signing-keystore-secret.cmd`
-- ✏️ Updated: `android/tools/copy-signing-keystore-secret.ps1`
-- ➕ Added: `android/tools/generate-signing-keystore.cmd`
-- ✏️ Updated: `android/tools/generate-signing-keystore.ps1`
 
 ---
 
