@@ -16,9 +16,10 @@ class AppUpdateManagerTest {
     fun readsOnlyTheRequestedApkChecksum() {
         val expectedName = "KirinBots-0.3.14-arm64-v8a.apk"
         val expectedHash = "a".repeat(64)
+        val otherHash = "b".repeat(64)
         val checksumFile = buildString {
             appendLine("not a valid checksum entry")
-            appendLine("${"b".repeat(64)}  Another.apk")
+            appendLine("$otherHash  Another.apk")
             appendLine("$expectedHash *$expectedName")
         }
 
