@@ -66,6 +66,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Article
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.PowerSettingsNew
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 // import androidx.compose.material.icons.filled.Menu // Hamburger navigation disabled; Settings is directly accessible.
@@ -149,6 +150,7 @@ private enum class Page(val label: String, val icon: androidx.compose.ui.graphic
     HOME("Home", Icons.Default.Home),
     COMMANDS("Commands", Icons.Default.Code),
     CONSOLE("Console", Icons.Default.Article),
+    NOTIFICATIONS("Notifications", Icons.Default.Notifications),
     SETTINGS("Settings", Icons.Default.Settings)
 }
 
@@ -296,7 +298,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         bottomBar = {
             if (page != Page.SETTINGS) {
                 NavigationBar {
-                    listOf(Page.HOME, Page.COMMANDS, Page.CONSOLE).forEach { item ->
+                    listOf(Page.HOME, Page.COMMANDS, Page.CONSOLE, Page.NOTIFICATIONS).forEach { item ->
                         NavigationBarItem(
                             selected = page == item,
                             onClick = { page = item },
@@ -370,6 +372,10 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     )
                 }
             }
+        } else if (page == Page.NOTIFICATIONS) {
+            NotificationFeedPage(
+                modifier = Modifier.fillMaxSize().padding(padding)
+            )
         } else if (page == Page.HOME) {
             DashboardPage(
                 manager = manager,
@@ -396,6 +402,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     Page.HOME -> Unit
                     Page.COMMANDS -> CommandsPage(pageScrollState)
                     Page.CONSOLE -> ConsolePage(manager.events, Modifier.weight(1f))
+                    Page.NOTIFICATIONS -> Unit
                     Page.SETTINGS -> Unit
                 }
             }
