@@ -6,6 +6,20 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 03:51 MYT_
 
+## 08 Dec 2026 • 03:51 MYT — `77a0227`
+
+**docs(android): document preserved manual config backup tools**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77a0227bb40361af9f054ccc48315d6689bca9f5)
+
+- ✏️ Updated: `android/release notes/0.3.14.md`
+
+## 08 Dec 2026 • 03:51 MYT — `2adc6f8`
+
+**docs(android): clarify local config transfer is manual only**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2adc6f89a2a6989f81fba878e20111bd75a543d1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
+
 ## 08 Dec 2026 • 03:50 MYT — `671ea9a`
 
 **fix(android): set updater intent clip data with intent property**  
@@ -746,20 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73a57decf1af1715aebc407f534fcba6fa3a45c1)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
-
-## 28 Nov 2026 • 22:21 MYT — `c8a308f`
-
-**chore(android): bump Kirin-Bots Android to 0.3.2**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8a308fde2774e20bf0c49f5ebb0dbe86472bf46)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 28 Nov 2026 • 22:21 MYT — `1d40d19`
-
-**docs(android): add Kirin-Bots 0.3.2 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d40d19ea56bc637975ea55ed0ccf28a687d931f)
-
-- ➕ Added: `android/release notes/0.3.2.md`
 
 ---
 
