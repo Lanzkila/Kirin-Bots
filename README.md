@@ -27,7 +27,7 @@ See [Android README](android/README.md), [compatibility notes](android/COMPATIBI
 
 ## Android build and release
 
-Android source verification is separate from APK packaging. The workflows **Build Kirin Bots Android APKs** and **Release Kirin Bots Android APK** are manual-only; normal commits and version bumps do not trigger APK packaging or GitHub Releases. See [Android README](android/README.md) for Fastlane setup, ABI outputs and the release-note rule.
+Android source verification is separate from packaging and publishing. The manual **Build Kirin Bots Android APKs** workflow uploads debug APKs as CI artifacts. The unified **Kirin Bots App Release** workflow can be dispatched with Android or Windows selected, or activated by a dedicated platform trigger file; it publishes versioned prereleases for testing. Ordinary source commits and version bumps do not publish releases. See [Android README](android/README.md) for Fastlane setup, ABI outputs and release-note requirements.
 
 The old hosted-controller prototype is archived under [android/legacy-server](android/legacy-server/README.md). It is not required by the local Android bot runtime.
 
