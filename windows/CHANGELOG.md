@@ -4,7 +4,19 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:39 MYT_
+_Generated: 07 Dec 2026 • 21:41 MYT_
+
+## 07 Dec 2026 • 21:40 MYT — `70451ea`
+
+**feat(notifications): persist social and Telegram events**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70451eaa5f97a28ce02db974d1ece1df83b2d173)
+
+- ➕ Added: `windows/docs/roadmap.txt`
+- ✏️ Updated: `windows/package.json`
+- ➕ Added: `windows/src/notification-feed.js`
+- ✏️ Updated: `windows/src/social.js`
+- ✏️ Updated: `windows/src/telegram-bridge.js`
+- ➕ Added: `windows/test/notification-feed.test.js`
 
 ## 07 Dec 2026 • 21:39 MYT — `47de78e`
 
