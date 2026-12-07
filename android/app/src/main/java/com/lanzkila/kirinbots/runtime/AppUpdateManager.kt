@@ -343,4 +343,4 @@ internal fun parseReleaseChecksum(checksumText: String, assetName: String): Stri
     return null
 }
 
-private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(Locale.ROOT, it) }
+private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(Locale.ROOT, it.toInt() and 0xff) }
