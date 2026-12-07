@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:40 MYT_
+_Generated: 08 Dec 2026 • 02:46 MYT_
+
+## 08 Dec 2026 • 02:46 MYT — `c559376`
+
+**Route Android app updates through authenticated Cloud Sync Worker**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c5593765e12a4ef6aa775bab38204b1b5df3c118)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 08 Dec 2026 • 02:40 MYT — `5a5b1a5`
 
@@ -746,18 +753,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ➕ Added: `android/release notes/0.3.1.md`
-
-## 28 Nov 2026 • 20:41 MYT — `ed49ead`
-
-**chore(android): remove one-time keystore setup scripts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed49ead90cf6e49227263b464f0348d292648383)
-
-- ✏️ Updated: `android/release notes/0.3.0.md`
-- ➖ Deleted: `android/tools/README.md`
-- ➖ Deleted: `android/tools/copy-signing-keystore-secret.cmd`
-- ➖ Deleted: `android/tools/copy-signing-keystore-secret.ps1`
-- ➖ Deleted: `android/tools/generate-signing-keystore.cmd`
-- ➖ Deleted: `android/tools/generate-signing-keystore.ps1`
 
 ---
 
