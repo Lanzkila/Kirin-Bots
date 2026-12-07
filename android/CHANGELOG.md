@@ -4,7 +4,17 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:49 MYT_
+_Generated: 07 Dec 2026 • 21:52 MYT_
+
+## 07 Dec 2026 • 21:52 MYT — `018aa4e`
+
+**release: bump Windows and Android notification inbox versions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018aa4e0edac803b6e80b67cb47fcebff97a5693)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationDataStore.kt`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ➕ Added: `android/release notes/0.3.13.md`
 
 ## 07 Dec 2026 • 21:49 MYT — `019ae53`
 
@@ -771,13 +781,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bc9d48376f08f0554f803a9bd6dec434843bd48)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 28 Nov 2026 • 14:54 MYT — `ea3c3d3`
-
-**docs(android): add Kirin-Bots 0.2.0 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea3c3d3e83b247e6e7164c07fa32c7c34f1637f3)
-
-- ➕ Added: `android/release notes/0.2.0.md`
 
 ---
 
