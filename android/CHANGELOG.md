@@ -4,7 +4,21 @@
 
 _Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 21:54 MYT_
+_Generated: 07 Dec 2026 • 23:37 MYT_
+
+## 07 Dec 2026 • 23:36 MYT — `147723b`
+
+**docs(android): add release notes for 0.3.14**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/147723b5ef7c3ba4a21a4edc080372b400f35944)
+
+- ➕ Added: `android/release notes/0.3.14.md`
+
+## 07 Dec 2026 • 23:36 MYT — `7f8712b`
+
+**release(android): bump version to 0.3.14**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f8712b629886b47a3cc9b0fb5370af7f0c1583e)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
 
 ## 07 Dec 2026 • 21:54 MYT — `ab30373`
 
@@ -767,20 +781,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/279c02c6e104af437427f0ba7436bde188a3fc4f)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-
-## 28 Nov 2026 • 18:22 MYT — `352b25d`
-
-**feat(android): make command categories single-open dropdowns**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/352b25dcaf822e384e535a14ca1a288479e9c9b2)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 14:54 MYT — `84a8a48`
-
-**docs(android): document 0.2.0 release candidate**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84a8a483a06a250ba9b3576ca5b896e1edd7f05f)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
