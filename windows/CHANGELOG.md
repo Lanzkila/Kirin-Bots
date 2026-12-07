@@ -4,7 +4,51 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:54 MYT_
+_Generated: 08 Dec 2026 • 03:44 MYT_
+
+## 08 Dec 2026 • 03:33 MYT — `3c33b46`
+
+**cleanup: persist removal of legacy MAL sync metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c33b465e457a50fcb41500e54fb51155617ee90)
+
+- ✏️ Updated: `windows/src/mal-news.js`
+
+## 08 Dec 2026 • 03:32 MYT — `58b054b`
+
+**cleanup: remove legacy MAL sync metadata from local state**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58b054b2d634c04e22fd2272f06e2eb229caa027)
+
+- ✏️ Updated: `windows/src/mal-news.js`
+
+## 08 Dec 2026 • 03:28 MYT — `06af8c0`
+
+**style: normalize local MAL News polling block**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/06af8c05064eb70b0ec51bef0cd379fe0aeba978)
+
+- ✏️ Updated: `windows/src/mal-news.js`
+
+## 08 Dec 2026 • 03:26 MYT — `1b8b3ec`
+
+**Remove Cloud Sync service and cross-platform sync logic**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b8b3ecd679e1865b5dd96f5a8e2cda53587c8cc)
+
+- ✏️ Updated: `windows/README.md`
+- ✏️ Updated: `windows/desktop/README.md`
+- ✏️ Updated: `windows/desktop/ui/index.html`
+- ✏️ Updated: `windows/src/commands.js`
+- ➖ Deleted: `windows/src/cross-platform-sync.js`
+- ✏️ Updated: `windows/src/index.js`
+- ➖ Deleted: `windows/src/mal-news-sync.js`
+- ✏️ Updated: `windows/src/mal-news.js`
+- ➖ Deleted: `windows/test/cross-platform-sync.test.js`
+- ➖ Deleted: `windows/test/mal-news-sync.test.js`
+
+## 08 Dec 2026 • 03:22 MYT — `97c3d11`
+
+**revert: remove Cloud Sync dependency from app updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97c3d11c8a7d8be5ddf9becf458bb0d4047bcce2)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ## 08 Dec 2026 • 02:53 MYT — `923a4fb`
 
@@ -727,41 +771,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Add auto link publisher syntax check**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9834024ba1e89fc2673f3e3c299732831ddbc1e6)
-
-- ✏️ Updated: `windows/package.json`
-
-## 27 Nov 2026 • 21:36 MYT — `d278d3f`
-
-**Enable automatic Adult and L4D2 link embeds**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d278d3fd767ec95f897f7c9d35ff2cc72e735c65)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 27 Nov 2026 • 21:36 MYT — `f1a724f`
-
-**Add automatic Adult and L4D2 link publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f1a724ffeb9299ba0dc92b3fe57d637f616ffc22)
-
-- ➕ Added: `windows/src/auto-link-publisher.js`
-
-## 27 Nov 2026 • 21:15 MYT — `7c1c29c`
-
-**Connect adult publisher command handler**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c1c29c4b492cb3de31edab125b8c810de26dbd1)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 27 Nov 2026 • 21:15 MYT — `0ad210b`
-
-**Document adult collection publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ad210bceecdb3b9070eee823bc5e0bbde66d44e)
-
-- ➕ Added: `windows/ADULT.md`
-
-## 27 Nov 2026 • 21:15 MYT — `e4168b6`
-
-**Add adult publisher syntax checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4168b6f3b43163ea616d7ae1e3f60596b5f2c03)
 
 - ✏️ Updated: `windows/package.json`
 
