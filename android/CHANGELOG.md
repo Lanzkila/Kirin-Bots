@@ -4,7 +4,43 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:55 MYT_
+_Generated: 08 Dec 2026 • 03:31 MYT_
+
+## 08 Dec 2026 • 03:31 MYT — `9f83913`
+
+**Remove unused cross-platform config transfer implementation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f8391316977c03659a5fd23edc7e4a0d9671c21)
+
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
+
+## 08 Dec 2026 • 03:27 MYT — `c4245fc`
+
+**clean: remove unused MAL News logging remnants after local-only mode**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4245fc55806cc5f3d6972b18d9e8293fccdb351)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+
+## 08 Dec 2026 • 03:26 MYT — `1b8b3ec`
+
+**Remove Cloud Sync service and cross-platform sync logic**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b8b3ecd679e1865b5dd96f5a8e2cda53587c8cc)
+
+- ✏️ Updated: `android/README.md`
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/CrossPlatformSyncPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncConfigStore.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
+
+## 08 Dec 2026 • 03:22 MYT — `661aff9`
+
+**revert: remove Cloud Sync dependency from app updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/661aff9898e32c964f42b0af09230794aa6be1ae)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 08 Dec 2026 • 02:55 MYT — `ad9887c`
 
@@ -724,34 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6dd733380577ec5d7056000544213df403de2dc)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 28 Nov 2026 • 21:59 MYT — `96aa29b`
-
-**fix(ui): remove legacy neumorphic treatment from all settings pages**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96aa29b19be92d6cc92e1a41220ab10f81df1736)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 21:56 MYT — `dfe8e93`
-
-**fix(ui): improve Commands and FFmpeg dialog dark contrast**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dfe8e93e3880b599ca7931c34fa4c39f470801e1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 21:53 MYT — `80c48bc`
-
-**fix(ui): remove legacy neumorphic outlines from console**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/80c48bc51f36941b2e8333c12915f5e47872c889)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 21:51 MYT — `3a46586`
-
-**fix(ui): improve home power switch and mini console contrast**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a465869db5baf679b39e8b973195328b2991b65)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
