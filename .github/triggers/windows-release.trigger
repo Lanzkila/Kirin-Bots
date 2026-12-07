@@ -1,4 +1,4 @@
-# Dormant Windows release trigger. Keep disabled until release notes are ready.
+# Dormant Windows release trigger. Enable only after 0.1.6 release notes are ready.
 enabled: false
 platform: Windows
 current_release: desktop-v0.1.5
