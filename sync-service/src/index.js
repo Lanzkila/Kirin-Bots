@@ -245,8 +245,10 @@ const GITHUB_API_BASE = "https://api.github.com";
 const UPDATE_ASSETS = {
   android: {
     checksumNames: new Set(["SHA256SUMS-ANDROID.txt", "SHA256SUMS.txt"]),
-    apkPattern: version => new RegExp("^KirinBots-" + version.replace(/\\./g, "\\\\.") +
-      "-(?:armeabi-v7a|arm64-v8a|x86|x86_64|universal)\\\\.apk$")
+    apkNames(version) {
+      return ["armeabi-v7a", "arm64-v8a", "x86", "x86_64", "universal"]
+        .map(abi => "KirinBots-" + version + "-" + abi + ".apk");
+    }
   },
   windows: {
     checksumNames: new Set(["SHA256SUMS-WINDOWS.txt", "SHA256SUMS.txt"]),
@@ -256,8 +258,8 @@ const UPDATE_ASSETS = {
 
 function stableReleaseVersion(platform, tagName) {
   const pattern = platform === "android"
-    ? /^v(\\d+)\\.(\\d+)\\.(\\d+)$/
-    : /^desktop-v(\\d+)\\.(\\d+)\\.(\\d+)$/;
+    ? /^v(\d+)\.(\d+)\.(\d+)$/
+    : /^desktop-v(\d+)\.(\d+)\.(\d+)$/;
   const match = pattern.exec(String(tagName || ""));
   if (!match) return null;
   const parts = match.slice(1).map(part => Number(part));
@@ -276,7 +278,7 @@ function isAllowedUpdateAsset(platform, version, assetName) {
   const config = UPDATE_ASSETS[platform];
   if (!config) return false;
   if (config.checksumNames.has(assetName)) return true;
-  if (platform === "android") return config.apkPattern(version).test(assetName);
+  if (platform === "android") return config.apkNames(version).includes(assetName);
   return assetName === config.installerName;
 }
 
@@ -367,7 +369,7 @@ async function updateReleaseMetadata(env, platform) {
 
 async function proxyStableReleaseAsset(request, env, platform, tagName, assetId) {
   if (request.method !== "GET") return error("Method not allowed.", 405);
-  if (!/^\\d{1,20}$/.test(assetId)) return error("Invalid update asset ID.", 400);
+  if (!/^\d{1,20}$/.test(assetId)) return error("Invalid update asset ID.", 400);
 
   const entry = await loadStableReleaseByTag(env, platform, tagName);
   if (!entry) return error("The requested stable release is not available.", 404);
@@ -428,13 +430,20 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, "");
     try {
-      const updateMetadataMatch = path.match(/^\\/v1\\/app-updates\\/(android|windows)$/);
-      if (updateMetadataMatch && request.method === "GET") {
-        return updateReleaseMetadata(env, updateMetadataMatch[1]);
+      const updateMetadataMatch = path.match(/^\/v1\/app-updates\/(android|windows)$/);
+      if (updateMetadataMatch) {
+        if (request.method !== "GET") return error("Method not allowed.", 405);
+        if (String(env.GITHUB_RELEASES_TOKEN || "").trim().length < 20) {
+          return error("The private GitHub release proxy is not configured.", 503);
+        }
+        return await updateReleaseMetadata(env, updateMetadataMatch[1]);
       }
-      const updateAssetMatch = path.match(/^\\/v1\\/app-updates\\/(android|windows)\\/releases\\/([^/]+)\\/assets\\/(\\d+)$/);
+      const updateAssetMatch = path.match(/^\/v1\/app-updates\/(android|windows)\/releases\/([^/]+)\/assets\/(\d+)$/);
       if (updateAssetMatch) {
-        return proxyStableReleaseAsset(
+        if (String(env.GITHUB_RELEASES_TOKEN || "").trim().length < 20) {
+          return error("The private GitHub release proxy is not configured.", 503);
+        }
+        return await proxyStableReleaseAsset(
           request,
           env,
           updateAssetMatch[1],
