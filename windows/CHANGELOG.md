@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:33 MYT_
+_Generated: 08 Dec 2026 • 02:34 MYT_
+
+## 08 Dec 2026 • 02:33 MYT — `acab31f`
+
+**Add Windows app update controls and popup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/acab31f987b044903fb5ae94032fd1f5478266b5)
+
+- ✏️ Updated: `windows/desktop/ui/index.html`
 
 ## 08 Dec 2026 • 02:33 MYT — `834258d`
 
@@ -759,13 +766,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(l4d2): defer slow map and Workshop interactions**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be064e7c772f03da613a1849cd7ada7e993d3137)
-
-- ✏️ Updated: `windows/src/l4d2.js`
-
-## 25 Nov 2026 • 22:36 MYT — `f18e691`
-
-**fix(l4d2): complete Steam Workshop profile query parameters**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f18e6910a9600f9133e8a3314675e8c0d8e1513a)
 
 - ✏️ Updated: `windows/src/l4d2.js`
 
