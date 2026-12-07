@@ -1,6 +1,5 @@
 package com.lanzkila.kirinbots.runtime
 
-import android.util.Log
 import android.util.Xml
 import dev.kord.common.entity.Permission
 import dev.kord.common.entity.Snowflake
@@ -63,7 +62,6 @@ class MalNewsPort(context: android.content.Context) {
                 if (!requireManageGuild(event)) return true
                 store.setChannel(guildId, event.interaction.channelId.toString())
                 store.updateCursor(guildId, "baseline_pending", 0L)
-
                 event.interaction.respondEphemeral {
                     content = "✅ Channel MAL News disimpan. Artikel semasa akan dijadikan baseline; berita baharu diperiksa setiap 10 minit."
                 }
@@ -75,20 +73,17 @@ class MalNewsPort(context: android.content.Context) {
                     event.interaction.respondEphemeral { content = "Pilih role yang sah." }
                 } else {
                     store.setRole(guildId, roleId)
-
                     event.interaction.respondEphemeral { content = "✅ Role ping MAL disimpan: <@&$roleId>." }
                 }
             }
             "removerole" -> {
                 if (!requireManageGuild(event)) return true
                 store.setRole(guildId, null)
-
                 event.interaction.respondEphemeral { content = "✅ Role ping MAL dibuang." }
             }
             "removechannel" -> {
                 if (!requireManageGuild(event)) return true
                 store.setChannel(guildId, null)
-
                 event.interaction.respondEphemeral { content = "✅ MyAnimeList News dimatikan. Cursor terakhir dikekalkan." }
             }
             "status" -> {
@@ -150,7 +145,6 @@ class MalNewsPort(context: android.content.Context) {
                 val channelId = settings.channelId ?: continue
                 if (settings.lastGuid == null || settings.lastGuid == "baseline_pending") {
                     store.updateCursor(guildId, newestId, newestTime)
-
                     continue
                 }
 
@@ -183,7 +177,6 @@ class MalNewsPort(context: android.content.Context) {
                     )
                     if (result.sent || result.queued) {
                         store.updateCursor(guildId, itemId(article), article.publishedAt ?: newestTime)
-
                         delay(SEND_SPACING_MS)
                     } else {
                         break
@@ -323,7 +316,6 @@ class MalNewsPort(context: android.content.Context) {
     )
 
     private companion object {
-        const val TAG = "KirinBotsMALNews"
         const val FEED_URL = "https://myanimelist.net/rss/news.xml"
         const val FETCH_TIMEOUT_MS = 15_000L
         const val CATCHUP_WINDOW_MS = 48L * 60L * 60L * 1000L
