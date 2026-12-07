@@ -2,6 +2,13 @@ Kirin Bots roadmap
 ================
 
 Direction
+
+Release automation — WIP
+- [WIP] One unified GitHub release workflow supports automatic Android and Windows version triggers, isolated by platform-specific trigger files.
+- [WIP] Android resolves the next stable vX.Y.Z and stages VERSION_CODE; Windows resolves the next desktop-vX.Y.Z and stages package.json plus Tauri metadata.
+- [TODO] Verify the automatic Android 0.3.13 build and release. Windows desktop v0.1.5 already exists; do not trigger or republish it again.
+- [TODO] Prepare Windows release notes for the next resolved desktop version before using its trigger.
+
 - Android APK is the phone version of Lanzkila/Kirin-Bots.
 - Use windows/src in Lanzkila/Kirin-Bots as the reference for bot behavior and feature scope.
 - Run exactly one bot instance locally on the phone; no VPS/backend is required for the intended APK.
