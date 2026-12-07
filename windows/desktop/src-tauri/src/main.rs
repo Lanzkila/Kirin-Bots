@@ -875,8 +875,14 @@ fn find_release_asset<'a>(
 fn parse_release_checksum(content: &str, expected_name: &str) -> Option<String> {
     for line in content.lines() {
         let mut fields = line.split_whitespace();
-        let hash = fields.next()?.to_ascii_lowercase();
-        let name = fields.next()?.trim_start_matches('*');
+        let Some(hash_field) = fields.next() else {
+            continue;
+        };
+        let Some(name_field) = fields.next() else {
+            continue;
+        };
+        let hash = hash_field.to_ascii_lowercase();
+        let name = name_field.trim_start_matches('*');
         if name == expected_name
             && hash.len() == 64
             && hash.bytes().all(|byte| byte.is_ascii_hexdigit())
@@ -1195,5 +1201,33 @@ mod log_tail_tests {
         let missing = format!("{}.missing", path.display());
         assert!(super::validate_executable_path(&missing, "FFmpeg").is_err());
         let _ = fs::remove_file(path);
+    }
+}
+#[cfg(test)]
+mod app_update_tests {
+    use super::{parse_release_checksum, stable_windows_version};
+
+    #[test]
+    fn selects_only_the_requested_windows_installer_checksum() {
+        let hash = "a".repeat(64);
+        let other = "b".repeat(64);
+        let sums = format!(
+            "invalid line\n{other}  another-file.exe\n{hash}  Kirin-Bots-Desktop-Setup.exe\n"
+        );
+        assert_eq!(
+            parse_release_checksum(&sums, "Kirin-Bots-Desktop-Setup.exe"),
+            Some(hash)
+        );
+        assert_eq!(parse_release_checksum(&sums, "not-present.exe"), None);
+    }
+
+    #[test]
+    fn rejects_prerelease_and_unrelated_windows_tags() {
+        assert_eq!(
+            stable_windows_version("desktop-v0.2.0").map(|value| value.to_string()),
+            Some("0.2.0".to_string())
+        );
+        assert!(stable_windows_version("desktop-v0.2.0-rc.1").is_none());
+        assert!(stable_windows_version("v0.2.0").is_none());
     }
 }
