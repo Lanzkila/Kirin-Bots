@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:35 MYT_
+_Generated: 08 Dec 2026 • 02:38 MYT_
+
+## 08 Dec 2026 • 02:38 MYT — `cd54ab7`
+
+**Repeat Windows stable update checks every 24 hours**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd54ab7a41bae6f70ee63a45f26effe1f8b2e6ae)
+
+- ✏️ Updated: `windows/desktop/ui/main.js`
 
 ## 08 Dec 2026 • 02:35 MYT — `d9b5040`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3f814219db08082c8cf2804b0d80a76e4553c5d)
 
 - ✏️ Updated: `windows/src/l4d2-commands.js`
-
-## 27 Nov 2026 • 20:45 MYT — `147f012`
-
-**Expand L4D2 publisher embed cards**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/147f012c429bccc547056dfa0a5877e757edc679)
-
-- ✏️ Updated: `windows/src/l4d2.js`
 
 ---
 
