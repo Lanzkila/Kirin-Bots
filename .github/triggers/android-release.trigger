@@ -1,4 +1,4 @@
-Trigger automatic Kirin Bots Android stable release.
-Release notes: android/release notes/0.3.13.md
+Trigger automatic Kirin Bots Android 0.3.14 prerelease build.
+Release notes: android/release notes/0.3.14.md
 Scope: Android only. Do not rebuild or republish the existing Windows desktop release.
-Purpose: Publish unified YouTube, Twitch, GitHub and Telegram notifications.
+Purpose: Verify the unified YouTube, Twitch, GitHub and Telegram notification runtime before stable promotion.
