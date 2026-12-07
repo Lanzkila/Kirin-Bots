@@ -6,6 +6,13 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:35 MYT_
 
+## 08 Dec 2026 • 02:35 MYT — `d9b5040`
+
+**Harden Windows checksum parsing and add updater tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9b5040d4fb4409ec3d8fb7858811c46b4a27ee4)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
+
 ## 08 Dec 2026 • 02:34 MYT — `14f2b6e`
 
 **Wire manual and automatic Windows stable update checks**  
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Expand L4D2 publisher embed cards**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/147f012c429bccc547056dfa0a5877e757edc679)
-
-- ✏️ Updated: `windows/src/l4d2.js`
-
-## 27 Nov 2026 • 20:40 MYT — `1c4161d`
-
-**fix(l4d2): validate destination before deferring post**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c4161d44b5ce0eeaeff8b9b74e0b267a5a8f695)
 
 - ✏️ Updated: `windows/src/l4d2.js`
 
