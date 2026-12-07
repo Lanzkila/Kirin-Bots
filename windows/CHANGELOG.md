@@ -2,9 +2,19 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **01 Nov 2026 — 01 Dec 2026** (rolling one-month window)_
+_Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
 
-_Generated: 01 Dec 2026 • 18:50 MYT_
+_Generated: 07 Dec 2026 • 21:39 MYT_
+
+## 07 Dec 2026 • 21:39 MYT — `47de78e`
+
+**feat(desktop): add unified notifications inbox UI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47de78ec0f3e41eb8d2ed2dc09654b60d39518b0)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `windows/desktop/ui/index.html`
+- ✏️ Updated: `windows/desktop/ui/main.js`
+- ✏️ Updated: `windows/desktop/ui/style.css`
 
 ## 01 Dec 2026 • 18:50 MYT — `a8a0f08`
 
