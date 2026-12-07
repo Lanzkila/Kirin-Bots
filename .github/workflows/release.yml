@@ -33,6 +33,7 @@ jobs:
     name: Resolve release platform and next version
     runs-on: ubuntu-latest
     outputs:
+      should_release: ${{ steps.versions.outputs.should_release }}
       build_android: ${{ steps.versions.outputs.build_android }}
       build_windows: ${{ steps.versions.outputs.build_windows }}
       android_version: ${{ steps.versions.outputs.android_version }}
@@ -75,8 +76,495 @@ jobs:
             CHANGED_PATHS="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
             ANDROID_TRIGGER=false
             WINDOWS_TRIGGER=false
+
+            # Android retains its existing one-file push trigger.
             grep -Fxq ".github/triggers/android-release.trigger" <<< "$CHANGED_PATHS" && ANDROID_TRIGGER=true || true
-            grep -Fxq ".github/triggers/windows-release.trigger" <<< "$CHANGED_PATHS" && WINDOWS_TRIGGER=true || true
+
+            # Windows stays dormant until explicitly armed in a dedicated commit.
+            if grep -Fxq ".github/triggers/windows-release.trigger" <<< "$CHANGED_PATHS"; then
+              if [[ -f ".github/triggers/windows-release.trigger" ]] &&
+                 grep -Eq '^[[:space:]]*enabled:[[:space:]]*true[[:space:]]*
+          fi
+
+          if [[ "$SELECTED_PLATFORM" != "Android" && "$SELECTED_PLATFORM" != "Windows" ]]; then
+            echo "::error::Select exactly one platform: Android or Windows."
+            exit 1
+          fi
+
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+          export SELECTED_PLATFORM
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          selected = os.environ["SELECTED_PLATFORM"]
+          releases = json.loads(
+              subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases?per_page=100"],
+                  text=True,
+              )
+          )
+
+          version_re = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+
+          def parse_version(value: str, label: str) -> tuple[int, int, int]:
+              match = version_re.fullmatch(value)
+              if not match:
+                  raise SystemExit(f"Invalid {label} semantic version: {value}")
+              return tuple(map(int, match.groups()))
+
+          def next_version(source, published):
+              if not published:
+                  return source
+              latest = max(published)
+              if source > latest:
+                  return source
+              return (latest[0], latest[1], latest[2] + 1)
+
+          if selected == "Android":
+              source_text = Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
+              name_match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source_text)
+              code_match = re.search(r"VERSION_CODE\s*=\s*(\d+)", source_text)
+              if not name_match or not code_match:
+                  raise SystemExit("Android VERSION_NAME or VERSION_CODE is missing from android/buildsrc/version.kt")
+
+              source_version = parse_version(name_match.group(1), "Android")
+              source_code = int(code_match.group(1))
+              published = []
+              release_re = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+              for release in releases:
+                  if release.get("draft") or release.get("prerelease"):
+                      continue
+                  match = release_re.fullmatch(release.get("tag_name", ""))
+                  if match:
+                      published.append(tuple(map(int, match.groups())))
+
+              resolved = next_version(source_version, published)
+              if resolved == source_version:
+                  version_code = source_code
+              else:
+                  if resolved[:2] != source_version[:2]:
+                      raise SystemExit(
+                          "Auto versioning crossed Android major/minor. Update VERSION_NAME and VERSION_CODE "
+                          "manually in android/buildsrc/version.kt before triggering another release."
+                      )
+                  version_code = source_code + (resolved[2] - source_version[2])
+              if version_code <= source_code and resolved != source_version:
+                  raise SystemExit("Resolved Android versionCode did not advance.")
+
+              version = ".".join(map(str, resolved))
+              notes_path = f"android/release notes/{version}.md"
+              if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
+                  raise SystemExit(f"Required Android release notes are missing: {notes_path}")
+
+              values = {
+                  "build_android": "true",
+                  "build_windows": "false",
+                  "android_version": version,
+                  "android_version_code": str(version_code),
+                  "windows_version": "",
+                  "release_tag": f"v{version}",
+                  "release_title": f"Kirin Bots {version}",
+                  "release_notes_path": notes_path,
+                  "release_prerelease": "false",
+              }
+          else:
+              package = json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))
+              tauri = json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+              package_version = parse_version(package.get("version", ""), "Windows package.json")
+              tauri_version = parse_version(tauri.get("version", ""), "Windows Tauri")
+              if package_version != tauri_version:
+                  raise SystemExit("Windows package.json and Tauri versions do not match.")
+
+              published = []
+              release_re = re.compile(r"^desktop-v(\d+)\.(\d+)\.(\d+)$")
+              for release in releases:
+                  if release.get("draft"):
+                      continue
+                  match = release_re.fullmatch(release.get("tag_name", ""))
+                  if match:
+                      published.append(tuple(map(int, match.groups())))
+
+              resolved = next_version(package_version, published)
+              version = ".".join(map(str, resolved))
+              notes_path = f"windows/desktop/release notes/{version}.md"
+              if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
+                  raise SystemExit(f"Required Windows release notes are missing: {notes_path}")
+
+              values = {
+                  "build_android": "false",
+                  "build_windows": "true",
+                  "android_version": "",
+                  "android_version_code": "",
+                  "windows_version": version,
+                  "release_tag": f"desktop-v{version}",
+                  "release_title": f"Kirin Bots Desktop v{version}",
+                  "release_notes_path": notes_path,
+                  "release_prerelease": "true",
+              }
+
+          output = Path(os.environ["GITHUB_OUTPUT"])
+          with output.open("a", encoding="utf-8") as stream:
+              for key, value in values.items():
+                  stream.write(f"{key}={value}\n")
+
+          print(f"Selected platform: {selected}")
+          print(f"Resolved release tag: {values['release_tag']}")
+          print(f"Release notes: {values['release_notes_path']}")
+          if values["android_version"]:
+              print(f"Android versionCode: {values['android_version_code']}")
+
+  build-android:
+    name: Build Android APKs
+    needs: validate
+    if: ${{ needs.validate.outputs.should_release == 'true' && needs.validate.outputs.build_android == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+      ANDROID_SIGNING_KEY_ALIAS: kirinbots
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Stage resolved Android release version
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.android_version }}
+          RELEASE_VERSION_CODE: ${{ needs.validate.outputs.android_version_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("android/buildsrc/version.kt")
+          content = path.read_text(encoding="utf-8")
+          content, name_count = re.subn(
+              r'(VERSION_NAME\s*=\s*")[^"]+(")',
+              lambda match: match.group(1) + os.environ["RELEASE_VERSION"] + match.group(2),
+              content,
+              count=1,
+          )
+          content, code_count = re.subn(
+              r"(VERSION_CODE\s*=\s*)\d+",
+              lambda match: match.group(1) + os.environ["RELEASE_VERSION_CODE"],
+              content,
+              count=1,
+          )
+          if name_count != 1 or code_count != 1:
+              raise SystemExit("Could not stage Android release version metadata.")
+          path.write_text(content, encoding="utf-8")
+          print(f"Staged Android {os.environ['RELEASE_VERSION']} ({os.environ['RELEASE_VERSION_CODE']}).")
+          PY
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: platform-tools
+
+      - name: Install Android SDK, NDK and CMake
+        run: |
+          sdkmanager \
+            "platforms;android-37.0" \
+            "platforms;android-35" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.31.0"
+
+      - name: Configure Android signing key
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_SIGNING_PASSWORD" || -z "$ANDROID_SIGNING_KEYSTORE_BASE64" ]]; then
+            echo "::error::Missing ANDROID_SIGNING_KEYSTORE_BASE64 or ANDROID_SIGNING_PASSWORD secret."
+            exit 1
+          fi
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/android/signing/kirin-bots-upload.jks"
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" \
+            -storepass "$ANDROID_SIGNING_PASSWORD" \
+            -alias "$ANDROID_SIGNING_KEY_ALIAS" >/dev/null
+          echo "ANDROID_SIGNING_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: android
+
+      - name: Cache all-ABI FFmpegKit AAR
+        id: ffmpeg-aar-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            android/app/libs/ffmpeg-kit-full-4abi.aar
+            android/app/libs/ffmpeg-kit-full-4abi.aar.version
+          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-all-four-abis-v1
+
+      - name: Install FFmpeg build dependencies
+        if: steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            autoconf automake libtool pkg-config curl git \
+            build-essential yasm nasm gperf texinfo bison ragel \
+            python3 python3-pip unzip zip wget meson ninja-build \
+            doxygen cmake autogen autopoint groff gtk-doc-tools libtasn1-bin
+
+      - name: Install Ninja when FFmpeg cache is restored
+        if: steps.ffmpeg-aar-cache.outputs.cache-hit == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Add Android CMake to PATH
+        run: echo "$ANDROID_HOME/cmake/3.31.0/bin" >> "$GITHUB_PATH"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Generate Gradle wrapper
+        working-directory: android
+        run: gradle wrapper --gradle-version 9.6.0 --distribution-type bin
+
+      - name: Build Universal and four ABI APKs
+        working-directory: android
+        run: bundle exec fastlane android build_apks
+
+      - name: Verify and stage Android APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="${{ needs.validate.outputs.android_version }}"
+          APK_DIR="android/dist/apk"
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK="$APK_DIR/KirinBots-$VERSION-$ABI.apk"
+            [[ -s "$APK" ]] || { echo "::error::Missing APK: $APK"; exit 1; }
+          done
+          test -s "$APK_DIR/SHA256SUMS.txt"
+          mkdir -p release-assets/android
+          cp "$APK_DIR"/*.apk release-assets/android/
+          cp "$APK_DIR/SHA256SUMS.txt" release-assets/android/SHA256SUMS-ANDROID.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kirin-bots-android-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 3
+
+  build-windows:
+    name: Build Windows desktop installer
+    needs: validate
+    if: ${{ needs.validate.outputs.should_release == 'true' && needs.validate.outputs.build_windows == 'true' }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Stage resolved Windows release version
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.windows_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"]
+          for filename in (
+              "windows/desktop/package.json",
+              "windows/desktop/src-tauri/tauri.conf.json",
+          ):
+              path = Path(filename)
+              data = json.loads(path.read_text(encoding="utf-8"))
+              data["version"] = version
+              path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+              print(f"Staged {filename}: {version}")
+          PY
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bot production dependencies
+        working-directory: windows
+        run: npm ci --omit=dev
+
+      - name: Run Windows bot tests
+        working-directory: windows
+        run: npm test
+
+      - name: Check desktop JavaScript
+        working-directory: windows/desktop
+        run: npm run check
+
+      - name: Prepare bundled bot and Node.js runtime
+        working-directory: windows/desktop
+        run: npm run prepare:runtime
+
+      - name: Test Rust desktop controller
+        working-directory: windows/desktop/src-tauri
+        run: cargo test
+
+      - name: Install pinned Tauri CLI
+        working-directory: windows/desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Build Windows installer
+        working-directory: windows/desktop
+        run: npm exec --no -- tauri build
+
+      - name: Verify and stage Windows installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "windows/desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
+            Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer was not generated." }
+
+          New-Item -ItemType Directory -Force -Path "release-assets/windows" | Out-Null
+          $target = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installer.FullName $target -Force
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Kirin-Bots-Desktop-Setup.exe" |
+            Set-Content -Path "release-assets/windows/SHA256SUMS-WINDOWS.txt" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kirin-bots-windows-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-release:
+    name: Publish selected app release
+    needs: [validate, build-android, build-windows]
+    if: >-
+      ${{ always() &&
+          needs.validate.result == 'success' &&
+          needs.validate.outputs.should_release == 'true' &&
+          (needs.build-android.result == 'success' || needs.build-android.result == 'skipped') &&
+          (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify downloaded assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ASSET_FILES < <(find release-assets -type f -print | sort)
+          if (( ${#ASSET_FILES[@]} == 0 )); then
+            echo "::error::No release assets were produced."
+            exit 1
+          fi
+          printf 'Found %s release asset(s):\n' "${#ASSET_FILES[@]}"
+          printf ' - %s\n' "${ASSET_FILES[@]}"
+
+      - name: Verify selected release notes
+        env:
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
+            echo "::error::Selected release notes are missing: $RELEASE_NOTES_PATH"
+            exit 1
+          fi
+
+      - name: Publish or update selected app release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
+          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
+          RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+          RELEASE_PRERELEASE: ${{ needs.validate.outputs.release_prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ASSETS=()
+          for asset in release-assets/android/*.apk \
+                       release-assets/android/SHA256SUMS-ANDROID.txt \
+                       release-assets/windows/*.exe \
+                       release-assets/windows/SHA256SUMS-WINDOWS.txt; do
+            [[ -f "$asset" ]] && ASSETS+=("$asset")
+          done
+          if (( ${#ASSETS[@]} == 0 )); then
+            echo "::error::No APK or installer assets are available for publishing."
+            exit 1
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
+
+            # Preserve the Android release cleanup from the original APK workflow.
+            if [[ "$RELEASE_TAG" == v* ]]; then
+              for LEGACY_ASSET in \
+                "KirinBots-${ANDROID_VERSION}-universal-debug.apk" \
+                "KirinBots-${ANDROID_VERSION}-arm64-v8a-debug.apk" \
+                "KirinBots-${ANDROID_VERSION}-x86_64-debug.apk"; do
+                if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$LEGACY_ASSET"; then
+                  gh release delete-asset "$RELEASE_TAG" "$LEGACY_ASSET" --yes
+                fi
+              done
+            fi
+
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            # Leave --target unset to avoid requiring Workflows: write.
+            if [[ "$RELEASE_PRERELEASE" == "true" ]]; then
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH" \
+                --prerelease
+            else
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH"
+            fi
+          fi
+          echo "Published unified release: $RELEASE_TAG"
+ ".github/triggers/windows-release.trigger"; then
+                WINDOWS_TRIGGER=true
+              fi
+            fi
 
             if [[ "$ANDROID_TRIGGER" == "true" && "$WINDOWS_TRIGGER" == "true" ]]; then
               echo "::error::Use one platform trigger per commit to prevent accidental duplicate cross-platform releases."
@@ -86,8 +574,13 @@ jobs:
             elif [[ "$WINDOWS_TRIGGER" == "true" ]]; then
               SELECTED_PLATFORM="Windows"
             else
-              echo "::error::Push did not modify a recognized release trigger file."
-              exit 1
+              echo "::notice::Windows release trigger is disabled. No release will be created."
+              {
+                echo "should_release=false"
+                echo "build_android=false"
+                echo "build_windows=false"
+              } >> "$GITHUB_OUTPUT"
+              exit 0
             fi
           fi
 
