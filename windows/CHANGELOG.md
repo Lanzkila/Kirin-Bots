@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:41 MYT_
+_Generated: 08 Dec 2026 • 02:48 MYT_
+
+## 08 Dec 2026 • 02:48 MYT — `86ac950`
+
+**Route Windows app updates through authenticated Cloud Sync Worker**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/86ac950e3da5bf099155b92da8487952084e2351)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ## 08 Dec 2026 • 02:40 MYT — `20fc83d`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57b8a123edcc018c6b321718884ea528cbb36bf5)
 
 - ➕ Added: `windows/src/adult-publisher.js`
-
-## 27 Nov 2026 • 21:12 MYT — `eae24f1`
-
-**Add age-restricted Adult embed publisher**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eae24f1df908731b27210bd8d018fcb70aade4d8)
-
-- ➕ Added: `windows/src/adult.js`
 
 ---
 
