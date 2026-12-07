@@ -4,7 +4,21 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:51 MYT_
+_Generated: 08 Dec 2026 • 02:55 MYT_
+
+## 08 Dec 2026 • 02:55 MYT — `ad9887c`
+
+**Show actionable Android updater Worker errors**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad9887c45b3333c18485ed3a8a6bb81d3fcdf785)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 08 Dec 2026 • 02:51 MYT — `6fd9ccc`
+
+**Document Android updater Cloud Sync requirements**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fd9ccc199bc229c9d8b184e052623ec67550ae8)
+
+- ✏️ Updated: `android/README.md`
 
 ## 08 Dec 2026 • 02:51 MYT — `e2627b0`
 
@@ -738,20 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a465869db5baf679b39e8b973195328b2991b65)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 21:47 MYT — `8eacb2a`
-
-**fix(ui): remove old outlines and improve engine version contrast**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eacb2a90187f52db88c3e51221e98c0d8cc2ba3)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 21:47 MYT — `ed89ec6`
-
-**fix(ui): replace leftover outlined settings controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed89ec64f0946a6b2519b4d270ed888b8c68589a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 
 ---
 
