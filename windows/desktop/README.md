@@ -27,6 +27,19 @@ The UI is built locally with HTML, CSS, and JavaScript. It does not load remote 
 - Bot data is written to the current Windows user's application data directory, not into the install folder.
 - The bot's original \`windows/src\` handlers are not rewritten.
 
+
+## Application updates
+
+Open **Settings → App Updates**.
+
+- **Check now** checks published, non-draft, non-prerelease Windows releases using the \`desktop-vMAJOR.MINOR.PATCH\` tag format.
+- **Automatic update checks** is enabled by default and checks at startup, then every 24 hours while the desktop app remains open.
+- When a stable update is found, the popup shows the version and release notes. Selecting **Download and update** downloads \`Kirin-Bots-Desktop-Setup.exe\`, verifies its size and SHA-256 against \`SHA256SUMS-WINDOWS.txt\`, gracefully stops the bot, runs the NSIS installer after the app exits, and reopens Kirin Bots.
+- The update is never installed before the user accepts the popup. The bot is stopped only after the installer has downloaded and passed verification.
+- The checksum is supplied by the same GitHub Release over HTTPS; this implementation does not use a separate Tauri updater signing key.
+
+Windows release workflow builds are currently published as prereleases for testing. They will not be offered by this updater until the release is promoted to a stable release on GitHub.
+
 Not included in this desktop update:
 
 - FFmpeg and yt-dlp are not bundled. They must already be available through Windows PATH for music/media commands to work.
