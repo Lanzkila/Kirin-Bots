@@ -6,6 +6,27 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:30 MYT_
 
+## 08 Dec 2026 • 02:30 MYT — `bd345e9`
+
+**Add restricted FileProvider path for verified update APKs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bd345e94daaf86c763da36577be94971cc8e354a)
+
+- ➕ Added: `android/app/src/main/res/xml/app_update_paths.xml`
+
+## 08 Dec 2026 • 02:30 MYT — `9b84625`
+
+**Harden update APK digest formatting**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b846254196dc0addaeeeb0b3e51e265b4ff02d2)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 08 Dec 2026 • 02:30 MYT — `464d590`
+
+**Register secure APK update installer**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/464d590797fd7cd81e5be4d9fdaf74fc4bb2de9a)
+
+- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
+
 ## 08 Dec 2026 • 02:30 MYT — `e2cb936`
 
 **Add stable Android in-app update manager**  
@@ -759,29 +780,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 - ✏️ Updated: `android/release notes/0.3.0.md`
-
-## 28 Nov 2026 • 19:03 MYT — `7f28e44`
-
-**chore(android): prepare 0.3.0 release notes and version**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f28e44d62885585e42e8d8a3c27f3540aabcd44)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.0.md`
-
-## 28 Nov 2026 • 18:56 MYT — `3ace4d8`
-
-**feat(android): expand and group app settings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ace4d88f7c24adb40404258f48c070fb0ab8ab9)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 18:35 MYT — `9ff9444`
-
-**fix(android): avoid Build icon name collision**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9ff944490d5413eab6a3a2f5becd8134c1c21789)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
