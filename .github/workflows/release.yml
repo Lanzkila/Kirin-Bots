@@ -1,6 +1,6 @@
 name: Kirin Bots App Release
 
-run-name: Kirin Bots Release — ${{ inputs.platform }}
+run-name: ${{ github.event_name == 'push' && format('Kirin Bots Auto Release — {0}', github.event.head_commit.message) || format('Kirin Bots Release — {0}', inputs.platform) }}
 
 on:
   workflow_dispatch:
@@ -14,6 +14,13 @@ on:
           - Android
           - Windows
 
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/android-release.trigger"
+      - ".github/triggers/windows-release.trigger"
+
 permissions:
   contents: write
 
@@ -23,10 +30,13 @@ concurrency:
 
 jobs:
   validate:
-    name: Validate release selection and versions
+    name: Resolve release platform and next version
     runs-on: ubuntu-latest
     outputs:
+      build_android: ${{ steps.versions.outputs.build_android }}
+      build_windows: ${{ steps.versions.outputs.build_windows }}
       android_version: ${{ steps.versions.outputs.android_version }}
+      android_version_code: ${{ steps.versions.outputs.android_version_code }}
       windows_version: ${{ steps.versions.outputs.windows_version }}
       release_tag: ${{ steps.versions.outputs.release_tag }}
       release_title: ${{ steps.versions.outputs.release_title }}
@@ -36,11 +46,16 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
+          fetch-depth: 0
 
-      - name: Validate selected platforms and version metadata
+      - name: Detect release trigger and resolve next version
         id: versions
         env:
-          BUILD_PLATFORM: ${{ inputs.platform }}
+          BUILD_EVENT: ${{ github.event_name }}
+          INPUT_PLATFORM: ${{ inputs.platform || '' }}
+          BEFORE_SHA: ${{ github.event.before || '' }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
@@ -48,73 +63,169 @@ jobs:
             echo "::error::Run this release workflow from the main branch."
             exit 1
           fi
-          if [[ "$BUILD_PLATFORM" != "Android" && "$BUILD_PLATFORM" != "Windows" ]]; then
+
+          if [[ "$BUILD_EVENT" == "workflow_dispatch" ]]; then
+            SELECTED_PLATFORM="$INPUT_PLATFORM"
+          else
+            if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
+              echo "::error::Cannot resolve the previous push commit for the release trigger."
+              exit 1
+            fi
+
+            CHANGED_PATHS="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
+            ANDROID_TRIGGER=false
+            WINDOWS_TRIGGER=false
+            grep -Fxq ".github/triggers/android-release.trigger" <<< "$CHANGED_PATHS" && ANDROID_TRIGGER=true || true
+            grep -Fxq ".github/triggers/windows-release.trigger" <<< "$CHANGED_PATHS" && WINDOWS_TRIGGER=true || true
+
+            if [[ "$ANDROID_TRIGGER" == "true" && "$WINDOWS_TRIGGER" == "true" ]]; then
+              echo "::error::Use one platform trigger per commit to prevent accidental duplicate cross-platform releases."
+              exit 1
+            elif [[ "$ANDROID_TRIGGER" == "true" ]]; then
+              SELECTED_PLATFORM="Android"
+            elif [[ "$WINDOWS_TRIGGER" == "true" ]]; then
+              SELECTED_PLATFORM="Windows"
+            else
+              echo "::error::Push did not modify a recognized release trigger file."
+              exit 1
+            fi
+          fi
+
+          if [[ "$SELECTED_PLATFORM" != "Android" && "$SELECTED_PLATFORM" != "Windows" ]]; then
             echo "::error::Select exactly one platform: Android or Windows."
             exit 1
           fi
 
-          ANDROID_VERSION=""
-          WINDOWS_PACKAGE_VERSION=""
-          if [[ "$BUILD_PLATFORM" == "Android" ]]; then
-            ANDROID_VERSION="$(python3 - <<'PY'
-          import pathlib, re
-          source = pathlib.Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
-          match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source)
-          if not match:
-              raise SystemExit("VERSION_NAME missing from android/buildsrc/version.kt")
-          print(match.group(1))
-          PY
-          )"
-            [[ "$ANDROID_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-              echo "::error::Invalid Android semantic version: $ANDROID_VERSION"; exit 1;
-            }
-            RELEASE_NOTES_PATH="android/release notes/${ANDROID_VERSION}.md"
-            RELEASE_TAG="v${ANDROID_VERSION}"
-            RELEASE_TITLE="Kirin Bots ${ANDROID_VERSION}"
-            RELEASE_PRERELEASE="false"
-          else
-            WINDOWS_PACKAGE_VERSION="$(python3 - <<'PY'
+          export SELECTED_PLATFORM
+          python3 - <<'PY'
           import json
+          import os
+          import re
+          import subprocess
           from pathlib import Path
-          print(json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))["version"])
-          PY
-          )"
-            WINDOWS_TAURI_VERSION="$(python3 - <<'PY'
-          import json
-          from pathlib import Path
-          print(json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))["version"])
-          PY
-          )"
-            [[ "$WINDOWS_PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-              echo "::error::Invalid Windows semantic version: $WINDOWS_PACKAGE_VERSION"; exit 1;
-            }
-            [[ "$WINDOWS_PACKAGE_VERSION" == "$WINDOWS_TAURI_VERSION" ]] || {
-              echo "::error::Windows package.json and Tauri versions do not match."; exit 1;
-            }
-            RELEASE_NOTES_PATH="windows/desktop/release notes/${WINDOWS_PACKAGE_VERSION}.md"
-            RELEASE_TAG="desktop-v${WINDOWS_PACKAGE_VERSION}"
-            RELEASE_TITLE="Kirin Bots Desktop v${WINDOWS_PACKAGE_VERSION}"
-            RELEASE_PRERELEASE="true"
-          fi
 
-          if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
-            echo "::error::Required release notes file is missing: $RELEASE_NOTES_PATH"
-            exit 1
-          fi
+          repo = os.environ["GITHUB_REPOSITORY"]
+          selected = os.environ["SELECTED_PLATFORM"]
+          releases = json.loads(
+              subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases?per_page=100"],
+                  text=True,
+              )
+          )
 
-          {
-            echo "android_version=$ANDROID_VERSION"
-            echo "windows_version=$WINDOWS_PACKAGE_VERSION"
-            echo "release_tag=$RELEASE_TAG"
-            echo "release_title=$RELEASE_TITLE"
-            echo "release_notes_path=$RELEASE_NOTES_PATH"
-            echo "release_prerelease=$RELEASE_PRERELEASE"
-          } >> "$GITHUB_OUTPUT"
+          version_re = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+
+          def parse_version(value: str, label: str) -> tuple[int, int, int]:
+              match = version_re.fullmatch(value)
+              if not match:
+                  raise SystemExit(f"Invalid {label} semantic version: {value}")
+              return tuple(map(int, match.groups()))
+
+          def next_version(source, published):
+              if not published:
+                  return source
+              latest = max(published)
+              if source > latest:
+                  return source
+              return (latest[0], latest[1], latest[2] + 1)
+
+          if selected == "Android":
+              source_text = Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
+              name_match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source_text)
+              code_match = re.search(r"VERSION_CODE\s*=\s*(\d+)", source_text)
+              if not name_match or not code_match:
+                  raise SystemExit("Android VERSION_NAME or VERSION_CODE is missing from android/buildsrc/version.kt")
+
+              source_version = parse_version(name_match.group(1), "Android")
+              source_code = int(code_match.group(1))
+              published = []
+              release_re = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
+              for release in releases:
+                  if release.get("draft") or release.get("prerelease"):
+                      continue
+                  match = release_re.fullmatch(release.get("tag_name", ""))
+                  if match:
+                      published.append(tuple(map(int, match.groups())))
+
+              resolved = next_version(source_version, published)
+              if resolved == source_version:
+                  version_code = source_code
+              else:
+                  if resolved[:2] != source_version[:2]:
+                      raise SystemExit(
+                          "Auto versioning crossed Android major/minor. Update VERSION_NAME and VERSION_CODE "
+                          "manually in android/buildsrc/version.kt before triggering another release."
+                      )
+                  version_code = source_code + (resolved[2] - source_version[2])
+              if version_code <= source_code and resolved != source_version:
+                  raise SystemExit("Resolved Android versionCode did not advance.")
+
+              version = ".".join(map(str, resolved))
+              notes_path = f"android/release notes/{version}.md"
+              if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
+                  raise SystemExit(f"Required Android release notes are missing: {notes_path}")
+
+              values = {
+                  "build_android": "true",
+                  "build_windows": "false",
+                  "android_version": version,
+                  "android_version_code": str(version_code),
+                  "windows_version": "",
+                  "release_tag": f"v{version}",
+                  "release_title": f"Kirin Bots {version}",
+                  "release_notes_path": notes_path,
+                  "release_prerelease": "false",
+              }
+          else:
+              package = json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))
+              tauri = json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+              package_version = parse_version(package.get("version", ""), "Windows package.json")
+              tauri_version = parse_version(tauri.get("version", ""), "Windows Tauri")
+              if package_version != tauri_version:
+                  raise SystemExit("Windows package.json and Tauri versions do not match.")
+
+              published = []
+              release_re = re.compile(r"^desktop-v(\d+)\.(\d+)\.(\d+)$")
+              for release in releases:
+                  if release.get("draft"):
+                      continue
+                  match = release_re.fullmatch(release.get("tag_name", ""))
+                  if match:
+                      published.append(tuple(map(int, match.groups())))
+
+              resolved = next_version(package_version, published)
+              version = ".".join(map(str, resolved))
+              notes_path = f"windows/desktop/release notes/{version}.md"
+              if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
+                  raise SystemExit(f"Required Windows release notes are missing: {notes_path}")
+
+              values = {
+                  "build_android": "false",
+                  "build_windows": "true",
+                  "android_version": "",
+                  "android_version_code": "",
+                  "windows_version": version,
+                  "release_tag": f"desktop-v{version}",
+                  "release_title": f"Kirin Bots Desktop v{version}",
+                  "release_notes_path": notes_path,
+                  "release_prerelease": "true",
+              }
+
+          output = Path(os.environ["GITHUB_OUTPUT"])
+          with output.open("a", encoding="utf-8") as stream:
+              for key, value in values.items():
+                  stream.write(f"{key}={value}\n")
+
+          print(f"Selected platform: {selected}")
+          print(f"Resolved release tag: {values['release_tag']}")
+          print(f"Release notes: {values['release_notes_path']}")
+          if values["android_version"]:
+              print(f"Android versionCode: {values['android_version_code']}")
 
   build-android:
     name: Build Android APKs
     needs: validate
-    if: ${{ inputs.platform == 'Android' }}
+    if: ${{ needs.validate.outputs.build_android == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
@@ -124,6 +235,38 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
+
+      - name: Stage resolved Android release version
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.android_version }}
+          RELEASE_VERSION_CODE: ${{ needs.validate.outputs.android_version_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("android/buildsrc/version.kt")
+          content = path.read_text(encoding="utf-8")
+          content, name_count = re.subn(
+              r'(VERSION_NAME\s*=\s*")[^"]+(")',
+              lambda match: match.group(1) + os.environ["RELEASE_VERSION"] + match.group(2),
+              content,
+              count=1,
+          )
+          content, code_count = re.subn(
+              r"(VERSION_CODE\s*=\s*)\d+",
+              lambda match: match.group(1) + os.environ["RELEASE_VERSION_CODE"],
+              content,
+              count=1,
+          )
+          if name_count != 1 or code_count != 1:
+              raise SystemExit("Could not stage Android release version metadata.")
+          path.write_text(content, encoding="utf-8")
+          print(f"Staged Android {os.environ['RELEASE_VERSION']} ({os.environ['RELEASE_VERSION_CODE']}).")
+          PY
 
       - uses: actions/setup-java@v5
         with:
@@ -237,13 +380,36 @@ jobs:
   build-windows:
     name: Build Windows desktop installer
     needs: validate
-    if: ${{ inputs.platform == 'Windows' }}
+    if: ${{ needs.validate.outputs.build_windows == 'true' }}
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
+
+      - name: Stage resolved Windows release version
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.windows_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"]
+          for filename in (
+              "windows/desktop/package.json",
+              "windows/desktop/src-tauri/tauri.conf.json",
+          ):
+              path = Path(filename)
+              data = json.loads(path.read_text(encoding="utf-8"))
+              data["version"] = version
+              path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+              print(f"Staged {filename}: {version}")
+          PY
 
       - uses: actions/setup-node@v5
         with:
