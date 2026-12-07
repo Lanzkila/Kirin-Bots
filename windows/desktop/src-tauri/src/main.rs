@@ -801,6 +801,14 @@ const WINDOWS_INSTALLER_ASSET: &str = "Kirin-Bots-Desktop-Setup.exe";
 const WINDOWS_CHECKSUM_ASSET: &str = "SHA256SUMS-WINDOWS.txt";
 const MAX_WINDOWS_INSTALLER_BYTES: u64 = 1024 * 1024 * 1024;
 
+struct PartialUpdateGuard(PathBuf);
+
+impl Drop for PartialUpdateGuard {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.0);
+    }
+}
+
 fn app_update_http_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         .user_agent("Kirin-Bots-Desktop-Updater")
@@ -958,6 +966,7 @@ async fn download_windows_update(
     let installer_path = update_directory.join(WINDOWS_INSTALLER_ASSET);
     let partial_path = update_directory.join(format!("{WINDOWS_INSTALLER_ASSET}.part"));
     let _ = fs::remove_file(&partial_path);
+    let _partial_cleanup = PartialUpdateGuard(partial_path.clone());
 
     let response = client
         .get(&installer.browser_download_url)
