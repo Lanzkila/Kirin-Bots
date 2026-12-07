@@ -23,7 +23,23 @@ Requires a Cloudflare account, Wrangler and a D1 database.
 6. Set the Worker secret: \`npx wrangler secret put SYNC_API_TOKEN\`.
 7. Deploy: \`npm run deploy\`.
 
+7. Create a **GitHub fine-grained personal access token** for the private \`Lanzkila/Kirin-Bots\` repository with **Contents: Read-only** permission.
+8. Store that token only as a Cloudflare Worker secret: \`npx wrangler secret put GITHUB_RELEASES_TOKEN\`.
+9. Deploy or redeploy the Worker: \`npm run deploy\`.
+
 The deployed Worker URL becomes \`KIRIN_SYNC_URL\`, for example \`https://kirin-bots-sync.<your-subdomain>.workers.dev\`. Do not include \`/v1\` at the end.
+
+
+## Private application update proxy
+
+The updater uses the same Worker URL and \`SYNC_API_TOKEN\` already configured for Cloud Sync. Because the Kirin-Bots GitHub repository is private, the Worker reads GitHub releases with its server-side \`GITHUB_RELEASES_TOKEN\` secret and never exposes that token to clients.
+
+- Android requests \`GET /v1/app-updates/android\`; Windows requests \`GET /v1/app-updates/windows\`.
+- The Worker returns only the latest non-draft, non-prerelease release for the matching platform tag (\`vMAJOR.MINOR.PATCH\` for Android and \`desktop-vMAJOR.MINOR.PATCH\` for Windows).
+- Asset downloads go through \`/v1/app-updates/{platform}/releases/{tag}/assets/{assetId}\`. The Worker verifies that the requested asset belongs to that exact stable release, then returns a short-lived GitHub download redirect.
+- The client verifies the downloaded checksum before Android opens Package Installer or Windows starts the NSIS update process.
+
+For the fine-grained GitHub token, grant access to this repository only and keep repository contents permission read-only. If the Worker secret is missing or has insufficient permissions, the app update check returns an error; it will not fall back to embedding a GitHub token in the app.
 
 ## Windows
 
