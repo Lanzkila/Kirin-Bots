@@ -33,6 +33,8 @@ function settings(guildId) {
   const g = db.guild(guildId);
   const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null };
   if (state.lastSeenAt === undefined) state.lastSeenAt = null;
+  delete state.syncDirty;
+  delete state.syncPending;
   return state;
 }
 
