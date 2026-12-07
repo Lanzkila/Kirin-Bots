@@ -45,7 +45,18 @@ const elements = {
   notificationCountYoutube: document.getElementById('notification-count-youtube'),
   notificationCountTwitch: document.getElementById('notification-count-twitch'),
   notificationCountGithub: document.getElementById('notification-count-github'),
-  notificationCountTelegram: document.getElementById('notification-count-telegram')
+  notificationCountTelegram: document.getElementById('notification-count-telegram'),
+  checkAppUpdates: document.getElementById('check-app-updates'),
+  autoUpdateChecks: document.getElementById('auto-update-checks'),
+  appUpdateStatus: document.getElementById('app-update-status'),
+  updateDialog: document.getElementById('app-update-dialog'),
+  updateVersion: document.getElementById('update-version'),
+  updateReleaseDate: document.getElementById('update-release-date'),
+  updateReleaseNotes: document.getElementById('update-release-notes'),
+  appUpdateProgress: document.getElementById('app-update-progress'),
+  updateDialogStatus: document.getElementById('update-dialog-status'),
+  installAppUpdate: document.getElementById('install-app-update'),
+  closeUpdateDialog: document.getElementById('close-update-dialog')
 };
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
@@ -86,6 +97,109 @@ let notificationsInFlight = false;
 let notificationItems = [];
 let notificationFilter = 'all';
 let notificationsTimer = null;
+let appUpdateCheckInFlight = false;
+let appUpdateInstallInFlight = false;
+let availableAppUpdate = null;
+const APP_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
+const APP_UPDATE_LAST_CHECK_KEY = 'kirinbots.desktop.lastStableUpdateCheck';
+const APP_UPDATE_AUTO_CHECK_KEY = 'kirinbots.desktop.autoStableUpdateCheck';
+
+function formatUpdateSize(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value <= 0) return 'Unknown size';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let size = value;
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  return size.toFixed(index === 0 ? 0 : 1) + ' ' + units[index];
+}
+
+function setAppUpdateStatus(message) {
+  if (elements.appUpdateStatus) elements.appUpdateStatus.textContent = message;
+}
+
+function showAppUpdateDialog(update) {
+  availableAppUpdate = update;
+  elements.updateVersion.textContent = update.latestVersion || 'Unknown';
+  elements.updateReleaseNotes.textContent = update.releaseNotes?.trim() || 'No release notes were provided.';
+  elements.updateReleaseDate.textContent = update.publishedAt
+    ? 'Published ' + new Date(update.publishedAt).toLocaleDateString()
+    : '';
+  elements.appUpdateProgress.value = 0;
+  elements.appUpdateProgress.hidden = true;
+  elements.updateDialogStatus.textContent = 'Stable update package · ' + formatUpdateSize(update.installerSizeBytes);
+  elements.installAppUpdate.disabled = false;
+  elements.installAppUpdate.textContent = 'Download and update';
+  elements.closeUpdateDialog.disabled = false;
+  if (!elements.updateDialog.open) elements.updateDialog.showModal();
+}
+
+async function checkForAppUpdates(manual = false) {
+  if (!invoke || appUpdateCheckInFlight) return;
+  appUpdateCheckInFlight = true;
+  elements.checkAppUpdates.disabled = true;
+  elements.checkAppUpdates.textContent = 'Checking…';
+  setAppUpdateStatus('Checking published stable Windows releases…');
+
+  try {
+    const update = await invoke('check_app_update');
+    try { localStorage.setItem(APP_UPDATE_LAST_CHECK_KEY, String(Date.now())); } catch {}
+
+    if (!update) {
+      availableAppUpdate = null;
+      setAppUpdateStatus('No newer stable Windows release is available.');
+      if (manual) toast('Kirin Bots is already up to date on the stable channel.');
+      return;
+    }
+
+    showAppUpdateDialog(update);
+    setAppUpdateStatus('Stable version ' + update.latestVersion + ' is available.');
+  } catch (error) {
+    const message = String(error?.message || error).slice(0, 220);
+    setAppUpdateStatus('Update check failed: ' + message);
+    if (manual) toast('Could not check stable updates: ' + message);
+  } finally {
+    appUpdateCheckInFlight = false;
+    elements.checkAppUpdates.disabled = false;
+    elements.checkAppUpdates.textContent = 'Check now';
+  }
+}
+
+async function installAvailableAppUpdate() {
+  if (!invoke || !availableAppUpdate || appUpdateInstallInFlight) return;
+  appUpdateInstallInFlight = true;
+  elements.installAppUpdate.disabled = true;
+  elements.closeUpdateDialog.disabled = true;
+  elements.installAppUpdate.textContent = 'Preparing update…';
+  elements.appUpdateProgress.hidden = false;
+  elements.appUpdateProgress.value = 0;
+  elements.updateDialogStatus.textContent = 'Downloading and verifying the stable installer…';
+  setAppUpdateStatus('Downloading stable version ' + availableAppUpdate.latestVersion + '…');
+
+  try {
+    await invoke('install_app_update', { version: availableAppUpdate.latestVersion });
+  } catch (error) {
+    const message = String(error?.message || error).slice(0, 240);
+    elements.updateDialogStatus.textContent = 'Update failed: ' + message;
+    setAppUpdateStatus('Update failed: ' + message);
+    elements.installAppUpdate.disabled = false;
+    elements.closeUpdateDialog.disabled = false;
+    elements.installAppUpdate.textContent = 'Try again';
+    appUpdateInstallInFlight = false;
+  }
+}
+
+async function runAutomaticAppUpdateCheck() {
+  if (!elements.autoUpdateChecks?.checked) return;
+  let lastCheck = 0;
+  try { lastCheck = Number(localStorage.getItem(APP_UPDATE_LAST_CHECK_KEY) || 0); } catch {}
+  if (Date.now() - lastCheck < APP_UPDATE_CHECK_INTERVAL_MS) return;
+  await checkForAppUpdates(false);
+}
+
 
 function toast(message) {
   elements.toast.textContent = message;
@@ -629,6 +743,40 @@ elements.restartButton.addEventListener('click', async () => {
 elements.copyLogs.addEventListener('click', copyLogs);
 document.getElementById('refresh-logs').addEventListener('click', refreshLogs);
 
+elements.checkAppUpdates.addEventListener('click', () => checkForAppUpdates(true));
+elements.autoUpdateChecks.checked = (() => {
+  try { return localStorage.getItem(APP_UPDATE_AUTO_CHECK_KEY) !== 'false'; }
+  catch { return true; }
+})();
+elements.autoUpdateChecks.addEventListener('change', () => {
+  try {
+    localStorage.setItem(APP_UPDATE_AUTO_CHECK_KEY, elements.autoUpdateChecks.checked ? 'true' : 'false');
+  } catch {}
+  setAppUpdateStatus(elements.autoUpdateChecks.checked
+    ? 'Automatic stable update checks are enabled.'
+    : 'Automatic stable update checks are disabled. Manual checks remain available.');
+});
+elements.installAppUpdate.addEventListener('click', installAvailableAppUpdate);
+elements.closeUpdateDialog.addEventListener('click', () => {
+  if (!appUpdateInstallInFlight && elements.updateDialog.open) elements.updateDialog.close();
+});
+
+const tauriEvent = window.__TAURI__?.event;
+if (tauriEvent?.listen) {
+  tauriEvent.listen('app-update-progress', event => {
+    const payload = event?.payload || {};
+    const percent = Number(payload.percent);
+    if (Number.isFinite(percent)) {
+      elements.appUpdateProgress.hidden = false;
+      elements.appUpdateProgress.value = Math.max(0, Math.min(100, percent));
+      elements.updateDialogStatus.textContent = 'Downloading installer… ' + Math.round(percent) + '%';
+      elements.installAppUpdate.textContent = 'Downloading…';
+    }
+  }).catch(error => {
+    setAppUpdateStatus('Update progress listener unavailable: ' + String(error).slice(0, 120));
+  });
+}
+
 if (!invoke) {
   toast('Tauri desktop bridge is unavailable. Launch this UI from the desktop application.');
   elements.startButton.disabled = true;
@@ -642,6 +790,7 @@ if (!invoke) {
   refreshStatus();
   refreshLogs();
   refreshDesktopSettings();
+  setTimeout(() => { runAutomaticAppUpdateCheck(); }, 3500);
   statusTimer = setInterval(refreshStatus, 5000);
   logTimer = setInterval(refreshLogs, 5000);
   notificationsTimer = setInterval(() => {
