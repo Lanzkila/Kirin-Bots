@@ -10,7 +10,7 @@ Create one Markdown file for each exact pair of app versions:
 
 Current version pair:
 
-`0.3.14-0.1.5.md`
+`0.3.13-0.1.5.md`
 
 The workflow selects the matching file automatically. It fails validation when the combined note for the selected version pair is missing.
 
