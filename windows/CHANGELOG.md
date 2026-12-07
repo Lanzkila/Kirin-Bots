@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:38 MYT_
+_Generated: 08 Dec 2026 • 02:39 MYT_
+
+## 08 Dec 2026 • 02:39 MYT — `734210f`
+
+**Document Windows stable in-app update flow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/734210f08e194362b7cbeaae4016b11f6df61295)
+
+- ✏️ Updated: `windows/desktop/README.md`
 
 ## 08 Dec 2026 • 02:38 MYT — `05ddb84`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d756ca0af77526923b5a87021e9e771ab9ce13ad)
 
 - ✏️ Updated: `windows/src/l4d2.js`
-
-## 27 Nov 2026 • 20:46 MYT — `478ea66`
-
-**Document expanded L4D2 card layouts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/478ea66edac0c1cb0cbd4149806fc1017ec8bc89)
-
-- ✏️ Updated: `windows/L4D2.md`
 
 ---
 
