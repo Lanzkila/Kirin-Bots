@@ -1,0 +1,38 @@
+name: One-time cleanup Android 0.3.14 binaries
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/cleanup-android-0.3.14.yml
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove Android 0.3.14 release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for asset_id in 847206371 847206374 847206385 847206384 847206383 847206611; do
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}"
+            echo "Deleted release asset ${asset_id}"
+          done
+
+      - name: Remove temporary Actions artifact ZIPs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for artifact_id in 16099637505 16098623232 16082298171; do
+            gh api --method DELETE "repos/${GITHUB_REPOSITORY}/actions/artifacts/${artifact_id}"
+            echo "Deleted Actions artifact ${artifact_id}"
+          done
