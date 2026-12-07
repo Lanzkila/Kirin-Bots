@@ -96,6 +96,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -114,6 +115,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.lanzkila.kirinbots.R
 import com.lanzkila.kirinbots.runtime.BotConnectionState
+import com.lanzkila.kirinbots.runtime.AndroidAppUpdate
+import com.lanzkila.kirinbots.runtime.AppUpdateManager
 import com.lanzkila.kirinbots.runtime.RuntimeLogEntry
 import com.lanzkila.kirinbots.runtime.RuntimeLogSeverity
 import com.lanzkila.kirinbots.media.FfmpegLiveConsoleMonitor
@@ -121,6 +124,7 @@ import com.lanzkila.kirinbots.media.FfmpegLiveConsoleSnapshot
 import com.lanzkila.kirinbots.media.FfmpegLiveTask
 import com.lanzkila.kirinbots.media.FfmpegLiveLogLine
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
+import com.lanzkila.kirinbots.ui.AppUpdateDialog
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -190,6 +194,54 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     var showTelegramTokenDialog by remember { mutableStateOf(false) }
     var showTwitchCredentialsDialog by remember { mutableStateOf(false) }
     var showGeminiApiKeyDialog by remember { mutableStateOf(false) }
+
+    val appUpdatePreferences = remember(context) {
+        context.getSharedPreferences("kirinbots_app_updates", Context.MODE_PRIVATE)
+    }
+    val appUpdateScope = rememberCoroutineScope()
+    var autoAppUpdateChecks by remember {
+        mutableStateOf(appUpdatePreferences.getBoolean("auto_check_stable_updates", true))
+    }
+    var appUpdateInfo by remember { mutableStateOf<AndroidAppUpdate?>(null) }
+    var showAppUpdateDialog by remember { mutableStateOf(false) }
+    var appUpdateChecking by remember { mutableStateOf(false) }
+    var appUpdateDownloading by remember { mutableStateOf(false) }
+    var appUpdateProgress by remember { mutableStateOf(0) }
+    var appUpdateStatus by remember { mutableStateOf<String?>(null) }
+
+    fun checkForAppUpdates() {
+        if (appUpdateChecking || appUpdateDownloading) return
+        appUpdateScope.launch {
+            appUpdateChecking = true
+            appUpdateStatus = "Checking the latest stable Android release…"
+            try {
+                val latest = AppUpdateManager.checkForStableUpdate(context)
+                appUpdateInfo = latest
+                if (latest != null) {
+                    appUpdateStatus = "Stable version ${latest.version} is available."
+                    showAppUpdateDialog = true
+                } else {
+                    appUpdateStatus = "Kirin Bots is already using the latest stable version."
+                }
+            } catch (error: Exception) {
+                appUpdateStatus = "Update check failed: " + (error.message ?: "Unknown error")
+            } finally {
+                appUpdatePreferences.edit()
+                    .putLong("last_stable_check_at", System.currentTimeMillis())
+                    .apply()
+                appUpdateChecking = false
+            }
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        val lastCheck = appUpdatePreferences.getLong("last_stable_check_at", 0L)
+        val oneDayMillis = 24L * 60L * 60L * 1000L
+        if (autoAppUpdateChecks && System.currentTimeMillis() - lastCheck >= oneDayMillis) {
+            delay(2_500L)
+            checkForAppUpdates()
+        }
+    }
 
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -330,7 +382,17 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         onNavigate = ::openSettingsDestination,
                         modifier = Modifier.fillMaxSize()
                     )
-                    SettingsDestination.ABOUT -> AboutSettingsPage(Modifier.fillMaxSize())
+                    SettingsDestination.ABOUT -> AboutSettingsPage(
+                        autoCheckEnabled = autoAppUpdateChecks,
+                        onAutoCheckChange = { enabled ->
+                            autoAppUpdateChecks = enabled
+                            appUpdatePreferences.edit().putBoolean("auto_check_stable_updates", enabled).apply()
+                        },
+                        checkingUpdates = appUpdateChecking,
+                        updateStatus = appUpdateStatus,
+                        onCheckUpdates = ::checkForAppUpdates,
+                        modifier = Modifier.fillMaxSize()
+                    )
                     SettingsDestination.TOKENS -> TokensSettingsPage(
                         hasToken = manager.hasToken,
                         discordTokenInvalid = manager.snapshot.state == BotConnectionState.ERROR &&
@@ -444,6 +506,42 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             onSave = { value ->
                 val saved = manager.saveGeminiApiKey(value)
                 if (saved) showGeminiApiKeyDialog = false
+            }
+        )
+    }
+
+    val pendingAppUpdate = appUpdateInfo
+    if (showAppUpdateDialog && pendingAppUpdate != null) {
+        AppUpdateDialog(
+            update = pendingAppUpdate,
+            downloading = appUpdateDownloading,
+            progress = appUpdateProgress,
+            status = appUpdateStatus,
+            onDismiss = { showAppUpdateDialog = false },
+            onUpdate = {
+                if (!AppUpdateManager.canRequestInstallPermission(context)) {
+                    appUpdateStatus = "Allow Kirin Bots to install APKs from this source, then return and tap Update again."
+                    runCatching { AppUpdateManager.openInstallPermissionSettings(context) }
+                        .onFailure { appUpdateStatus = it.message ?: "Unable to open Android install permission settings." }
+                } else if (!appUpdateDownloading) {
+                    appUpdateScope.launch {
+                        appUpdateDownloading = true
+                        appUpdateProgress = 0
+                        appUpdateStatus = "Downloading and verifying the release APK…"
+                        try {
+                            val apk = AppUpdateManager.downloadAndVerify(context, pendingAppUpdate) { progress ->
+                                appUpdateProgress = progress
+                            }
+                            appUpdateStatus = "APK verified. Opening Android package installer…"
+                            showAppUpdateDialog = false
+                            AppUpdateManager.launchPackageInstaller(context, apk)
+                        } catch (error: Exception) {
+                            appUpdateStatus = error.message ?: "The update could not be installed."
+                        } finally {
+                            appUpdateDownloading = false
+                        }
+                    }
+                }
             }
         )
     }
@@ -1557,7 +1655,14 @@ private fun SettingsOptionCard(
 }
 
 @Composable
-private fun AboutSettingsPage(modifier: Modifier = Modifier) {
+private fun AboutSettingsPage(
+    autoCheckEnabled: Boolean,
+    onAutoCheckChange: (Boolean) -> Unit,
+    checkingUpdates: Boolean,
+    updateStatus: String?,
+    onCheckUpdates: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val version = remember(context) {
         runCatching {
@@ -1589,6 +1694,39 @@ private fun AboutSettingsPage(modifier: Modifier = Modifier) {
                     Text("ONE LOCAL DISCORD BOT", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(version, color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
                 }
+            }
+        }
+        SettingsInfoCard("Project", "KirinBots runs one Discord bot locally from your Android device.")
+        SettingsInfoCard("Author", "Lanzkila")
+        SettingsInfoCard("Runtime", "Android foreground service with encrypted local credentials.")
+        SettingsInfoCard("Media engines", "yt-dlp and FFmpeg are bundled with the installed KirinBots release.")
+        Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("APP UPDATES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Automatically check stable updates", fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Check once every 24 hours. Updates are offered in a popup and are never installed without your approval.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(checked = autoCheckEnabled, onCheckedChange = onAutoCheckChange)
+                }
+                Button(onClick = onCheckUpdates, enabled = !checkingUpdates, modifier = Modifier.fillMaxWidth()) {
+                    if (checkingUpdates) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    else Icon(Icons.Default.Update, contentDescription = null)
+                    Text(if (checkingUpdates) "Checking stable release…" else "Check for updates")
+                }
+                updateStatus?.let {
+                    Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(
+                    "Only published stable Android releases are offered. APK checksum, package ID, version code and signing certificate are verified before installation.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
         SettingsInfoCard("Project", "KirinBots runs one Discord bot locally from your Android device.")
