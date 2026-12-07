@@ -33,8 +33,14 @@ function settings(guildId) {
   const g = db.guild(guildId);
   const state = g.malNews ||= { channelId: null, roleId: null, lastGuid: null, lastSeenAt: null };
   if (state.lastSeenAt === undefined) state.lastSeenAt = null;
-  delete state.syncDirty;
-  delete state.syncPending;
+  const hadLegacySyncState =
+    Object.prototype.hasOwnProperty.call(state, 'syncDirty') ||
+    Object.prototype.hasOwnProperty.call(state, 'syncPending');
+  if (hadLegacySyncState) {
+    delete state.syncDirty;
+    delete state.syncPending;
+    db.write();
+  }
   return state;
 }
 
