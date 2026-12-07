@@ -33,6 +33,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 6 5 6-5 6M12 18h8"/></svg>
           <span>Runtime Console</span>
         </button>
+        <button class="nav-link" type="button" data-view-target="notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+          <span>Notifications</span>
+        </button>
         <button class="nav-link" type="button" data-view-target="settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.8 3.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.3 1.5h-3.6l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.8-3.1 1.1-.9a7.5 7.5 0 0 1 0-1.8l-1.1-.9 1.8-3.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h3.6l.3 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.8 3.1-1.1.9a7.5 7.5 0 0 1 0 1.8Z"/></svg>
           <span>Settings</span>
@@ -211,6 +215,38 @@
             <pre id="console-output" class="console-output">Kirin Bots Desktop is ready.
 The original bot engine remains separate from this application.</pre>
           </article>
+        </section>
+
+        
+        <section class="view" id="view-notifications" data-view="notifications" hidden>
+          <div class="section-heading notification-page-heading">
+            <div><span class="section-overline">SOCIAL INBOX</span><h2>Notifications</h2><p>One timeline for YouTube, Twitch, GitHub and Telegram updates received by this bot.</p></div>
+            <button class="button quiet-button" id="refresh-notifications" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>Refresh
+            </button>
+          </div>
+          <div class="notification-summary" aria-label="Notification counts">
+            <div class="notification-summary-main"><span class="section-overline">RECENT ACTIVITY</span><strong id="notification-count-total">0</strong><small>saved events</small></div>
+            <div class="notification-counts">
+              <span class="notification-count youtube"><i></i>YouTube <b id="notification-count-youtube">0</b></span>
+              <span class="notification-count twitch"><i></i>Twitch <b id="notification-count-twitch">0</b></span>
+              <span class="notification-count github"><i></i>GitHub <b id="notification-count-github">0</b></span>
+              <span class="notification-count telegram"><i></i>Telegram <b id="notification-count-telegram">0</b></span>
+            </div>
+          </div>
+          <div class="notification-toolbar">
+            <div class="notification-filters" role="group" aria-label="Filter notifications">
+              <button class="notification-filter is-active" type="button" data-notification-filter="all" aria-pressed="true">All</button>
+              <button class="notification-filter" type="button" data-notification-filter="youtube" aria-pressed="false">YouTube</button>
+              <button class="notification-filter" type="button" data-notification-filter="twitch" aria-pressed="false">Twitch</button>
+              <button class="notification-filter" type="button" data-notification-filter="github" aria-pressed="false">GitHub</button>
+              <button class="notification-filter" type="button" data-notification-filter="telegram" aria-pressed="false">Telegram</button>
+            </div>
+            <span class="notification-load-state" id="notification-load-state" role="status">Loading notifications…</span>
+          </div>
+          <div class="notification-list" id="notification-list" aria-live="polite">
+            <div class="notification-empty"><span class="notification-empty-mark">N</span><strong>No notifications yet</strong><p>New social updates will appear here after the bot receives them.</p></div>
+          </div>
         </section>
 
         <section class="view" id="view-settings" data-view="settings" hidden>

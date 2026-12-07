@@ -711,6 +711,19 @@ fn bot_read_logs(app: AppHandle) -> Result<String, String> {
     read_log_tail(&path)
 }
 
+#[tauri::command]
+fn bot_read_notifications(app: AppHandle) -> Result<Vec<serde_json::Value>, String> {
+    let path = app_data_dir(&app)?.join("bot").join("data").join("notification-feed.json");
+    let content = match fs::read_to_string(path) {
+        Ok(content) => content,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(error) => return Err(format!("Tidak dapat membaca notification feed: {error}")),
+    };
+    let root: serde_json::Value = serde_json::from_str(&content)
+        .map_err(|error| format!("Fail notification feed tidak sah: {error}"))?;
+    Ok(root.get("notifications").and_then(serde_json::Value::as_array).cloned().unwrap_or_default())
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(BotManager::default())
@@ -725,7 +738,8 @@ fn main() {
             bot_get_settings,
             bot_save_settings,
             bot_deploy_commands,
-            bot_read_logs
+            bot_read_logs,
+            bot_read_notifications
         ])
         .on_window_event(|window, event| {
             if matches!(event, tauri::WindowEvent::CloseRequested { .. }) {

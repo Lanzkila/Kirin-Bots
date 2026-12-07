@@ -37,7 +37,14 @@ const elements = {
   deployCommands: document.getElementById('deploy-commands'),
   settingsState: document.getElementById('settings-state'),
   importEnv: document.getElementById('import-env'),
-  envState: document.getElementById('env-state')
+  envState: document.getElementById('env-state'),
+  notificationList: document.getElementById('notification-list'),
+  notificationLoadState: document.getElementById('notification-load-state'),
+  notificationCountTotal: document.getElementById('notification-count-total'),
+  notificationCountYoutube: document.getElementById('notification-count-youtube'),
+  notificationCountTwitch: document.getElementById('notification-count-twitch'),
+  notificationCountGithub: document.getElementById('notification-count-github'),
+  notificationCountTelegram: document.getElementById('notification-count-telegram')
 };
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
@@ -52,6 +59,11 @@ const pageDetails = {
     eyebrow: 'KIRIN BOTS / DIAGNOSTICS',
     title: 'Runtime Console',
     subtitle: 'Inspect output from the existing Kirin Bots process.'
+  },
+  notifications: {
+    eyebrow: 'KIRIN BOTS / SOCIAL INBOX',
+    title: 'Notifications',
+    subtitle: 'One timeline for YouTube, Twitch, GitHub and Telegram.'
   },
   settings: {
     eyebrow: 'KIRIN BOTS / PREFERENCES',
@@ -68,6 +80,10 @@ let statusInFlight = false;
 let logInFlight = false;
 let statusErrorVisible = false;
 let lastStatus = null;
+let notificationsInFlight = false;
+let notificationItems = [];
+let notificationFilter = 'all';
+let notificationsTimer = null;
 
 function toast(message) {
   elements.toast.textContent = message;
@@ -96,6 +112,7 @@ function setActiveView(viewName) {
   elements.pageEyebrow.textContent = details.eyebrow;
   elements.pageTitle.textContent = details.title;
   elements.pageSubtitle.textContent = details.subtitle;
+  if (viewName === 'notifications') refreshNotifications();
 }
 
 function setComponentState(element, available, availableText = 'Ready', unavailableText = 'Missing') {
@@ -146,6 +163,156 @@ async function refreshLogs() {
     logInFlight = false;
   }
 }
+
+
+
+const notificationPlatforms = ['youtube', 'twitch', 'github', 'telegram'];
+const notificationLabels = { youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', telegram: 'Telegram' };
+const notificationLinkHosts = {
+  youtube: ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be'],
+  twitch: ['twitch.tv', 'www.twitch.tv', 'm.twitch.tv'],
+  github: ['github.com', 'www.github.com'],
+  telegram: ['t.me', 'www.t.me', 'telegram.me', 'www.telegram.me']
+};
+const notificationImageHosts = ['i.ytimg.com', 'static-cdn.jtvnw.net', 'avatars.githubusercontent.com', 'user-images.githubusercontent.com'];
+
+function safeNotificationUrl(value, allowedHosts) {
+  if (typeof value !== 'string' || value.length > 2048) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || !allowedHosts.includes(url.hostname.toLowerCase())) return null;
+    return url.href;
+  } catch { return null; }
+}
+function formatNotificationTime(value) {
+  const timestamp = Number(value);
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return 'Time unavailable';
+  return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp));
+}
+function updateNotificationCounts(items) {
+  elements.notificationCountTotal.textContent = String(items.length);
+  for (const platform of notificationPlatforms) {
+    const count = items.filter(item => item.platform === platform).length;
+    const target = elements['notificationCount' + platform[0].toUpperCase() + platform.slice(1)];
+    if (target) target.textContent = String(count);
+  }
+}
+function createNotificationCard(item) {
+  const platform = notificationPlatforms.includes(item.platform) ? item.platform : 'unknown';
+  const card = document.createElement('article');
+  card.className = 'notification-card platform-' + platform;
+  const visual = document.createElement('div');
+  visual.className = 'notification-card-visual';
+  const imageUrl = safeNotificationUrl(item.imageUrl, notificationImageHosts);
+  if (imageUrl) {
+    const image = document.createElement('img');
+    image.src = imageUrl;
+    image.alt = '';
+    image.loading = 'lazy';
+    image.referrerPolicy = 'no-referrer';
+    image.addEventListener('error', () => { image.remove(); visual.classList.add('is-empty'); }, { once: true });
+    visual.append(image);
+  } else {
+    visual.classList.add('is-empty');
+    const initials = document.createElement('span');
+    initials.textContent = platform === 'github' ? 'GH' : platform === 'telegram' ? 'TG' : platform.slice(0, 2).toUpperCase();
+    visual.append(initials);
+  }
+  const content = document.createElement('div');
+  content.className = 'notification-card-content';
+  const meta = document.createElement('div');
+  meta.className = 'notification-card-meta';
+  const label = document.createElement('span');
+  label.className = 'notification-platform-label ' + platform;
+  label.textContent = notificationLabels[platform] || 'Notification';
+  const status = document.createElement('span');
+  status.className = 'notification-status ' + (item.status === 'queued' ? 'queued' : 'sent');
+  status.textContent = item.status === 'queued' ? 'Quiet Hours queue' : 'Delivered';
+  const time = document.createElement('time');
+  const epoch = Number(item.publishedAt);
+  if (Number.isFinite(epoch) && epoch > 0) time.dateTime = new Date(epoch).toISOString();
+  time.textContent = formatNotificationTime(item.publishedAt);
+  meta.append(label, status, time);
+  const title = document.createElement('h3');
+  title.textContent = String(item.title || 'Untitled update').slice(0, 180);
+  const source = document.createElement('p');
+  source.className = 'notification-card-source';
+  source.textContent = String(item.source || notificationLabels[platform] || '').slice(0, 180);
+  const body = document.createElement('p');
+  body.className = 'notification-card-body';
+  body.textContent = String(item.body || '').slice(0, 1600);
+  const footer = document.createElement('div');
+  footer.className = 'notification-card-footer';
+  if (item.channelId) {
+    const channel = document.createElement('span');
+    channel.textContent = 'Discord channel · ' + String(item.channelId).slice(0, 24);
+    footer.append(channel);
+  }
+  const sourceUrl = safeNotificationUrl(item.url, notificationLinkHosts[platform] || []);
+  if (sourceUrl) {
+    const link = document.createElement('a');
+    link.className = 'notification-open-link';
+    link.href = sourceUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Open ' + (notificationLabels[platform] || 'source');
+    footer.append(link);
+  }
+  content.append(meta, title);
+  if (source.textContent) content.append(source);
+  if (body.textContent) content.append(body);
+  content.append(footer);
+  card.append(visual, content);
+  return card;
+}
+function renderNotifications() {
+  const countable = notificationItems.filter(item => notificationPlatforms.includes(item.platform));
+  updateNotificationCounts(countable);
+  const visible = notificationFilter === 'all' ? countable : countable.filter(item => item.platform === notificationFilter);
+  elements.notificationList.replaceChildren();
+  if (!visible.length) {
+    const empty = document.createElement('div');
+    empty.className = 'notification-empty';
+    const mark = document.createElement('span');
+    mark.className = 'notification-empty-mark';
+    mark.textContent = 'N';
+    const heading = document.createElement('strong');
+    heading.textContent = notificationFilter === 'all' ? 'No notifications yet' : 'No ' + notificationLabels[notificationFilter] + ' updates yet';
+    const text = document.createElement('p');
+    text.textContent = 'New updates appear here after the bot receives them. Existing subscriptions and Telegram bridges are kept unchanged.';
+    empty.append(mark, heading, text);
+    elements.notificationList.append(empty);
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  for (const item of visible) fragment.append(createNotificationCard(item));
+  elements.notificationList.append(fragment);
+}
+async function refreshNotifications() {
+  if (!invoke || notificationsInFlight) return;
+  notificationsInFlight = true;
+  elements.notificationLoadState.textContent = 'Refreshing…';
+  try {
+    const result = await invoke('bot_read_notifications');
+    notificationItems = Array.isArray(result) ? result : [];
+    renderNotifications();
+    elements.notificationLoadState.textContent = notificationItems.length + ' recent event' + (notificationItems.length === 1 ? '' : 's') + ' · refreshed ' + new Date().toLocaleTimeString();
+  } catch (error) {
+    elements.notificationLoadState.textContent = 'Could not load notifications: ' + String(error).slice(0, 160);
+  } finally { notificationsInFlight = false; }
+}
+for (const filter of document.querySelectorAll('[data-notification-filter]')) {
+  filter.addEventListener('click', () => {
+    notificationFilter = filter.dataset.notificationFilter || 'all';
+    for (const button of document.querySelectorAll('[data-notification-filter]')) {
+      const active = button === filter;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+    renderNotifications();
+  });
+}
+document.getElementById('refresh-notifications').addEventListener('click', refreshNotifications);
 
 async function refreshDesktopSettings() {
   if (!invoke) return;
@@ -401,10 +568,14 @@ if (!invoke) {
   refreshDesktopSettings();
   statusTimer = setInterval(refreshStatus, 5000);
   logTimer = setInterval(refreshLogs, 5000);
+  notificationsTimer = setInterval(() => {
+    if (!document.getElementById('view-notifications').hidden) refreshNotifications();
+  }, 15000);
 }
 
 window.addEventListener('beforeunload', () => {
   clearTimeout(toastTimer);
   clearInterval(statusTimer);
   clearInterval(logTimer);
+  clearInterval(notificationsTimer);
 });
