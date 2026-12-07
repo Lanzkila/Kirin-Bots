@@ -190,7 +190,7 @@ jobs:
                   "release_tag": f"v{version}",
                   "release_title": f"Kirin Bots {version}",
                   "release_notes_path": notes_path,
-                  "release_prerelease": "false",
+                  "release_prerelease": "true",
               }
           else:
               package = json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))
