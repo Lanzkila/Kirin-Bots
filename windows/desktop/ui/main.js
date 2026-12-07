@@ -785,6 +785,10 @@ if (!invoke) {
   elements.restartButton.disabled = true;
   elements.saveToken.disabled = true;
   elements.removeToken.disabled = true;
+  elements.checkAppUpdates.disabled = true;
+  elements.autoUpdateChecks.disabled = true;
+  elements.installAppUpdate.disabled = true;
+  elements.closeUpdateDialog.disabled = true;
 } else {
   updateActionButtons();
   setActiveView('overview');
