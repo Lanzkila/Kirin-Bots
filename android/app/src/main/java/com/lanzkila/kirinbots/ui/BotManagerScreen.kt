@@ -238,12 +238,18 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         }
     }
 
-    LaunchedEffect(Unit) {
-        val lastCheck = appUpdatePreferences.getLong("last_stable_check_at", 0L)
-        val oneDayMillis = 24L * 60L * 60L * 1000L
-        if (autoAppUpdateChecks && System.currentTimeMillis() - lastCheck >= oneDayMillis) {
-            delay(2_500L)
+    LaunchedEffect(autoAppUpdateChecks) {
+        if (autoAppUpdateChecks) {
+            val oneDayMillis = 24L * 60L * 60L * 1000L
+            val lastCheck = appUpdatePreferences.getLong("last_stable_check_at", 0L)
+            val elapsed = System.currentTimeMillis() - lastCheck
+            val initialDelay = if (lastCheck == 0L) 2_500L else (oneDayMillis - elapsed).coerceAtLeast(0L)
+            delay(initialDelay)
             checkForAppUpdates()
+            while (true) {
+                delay(oneDayMillis)
+                checkForAppUpdates()
+            }
         }
     }
 
