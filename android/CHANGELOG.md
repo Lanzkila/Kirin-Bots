@@ -6,6 +6,13 @@ _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
 _Generated: 08 Dec 2026 • 02:31 MYT_
 
+## 08 Dec 2026 • 02:31 MYT — `7ffdb40`
+
+**Add Android stable update popup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7ffdb405ad236c091e874710a1261444b5e66d41)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
+
 ## 08 Dec 2026 • 02:30 MYT — `bd345e9`
 
 **Add restricted FileProvider path for verified update APKs**  
@@ -771,14 +778,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
-- ✏️ Updated: `android/release notes/0.3.0.md`
-
-## 28 Nov 2026 • 19:10 MYT — `8652a7e`
-
-**feat(android): move settings out of hamburger menu**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8652a7e986cfd87525b3cdf216db4c3b206b45f7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 - ✏️ Updated: `android/release notes/0.3.0.md`
 
 ---
