@@ -1,3 +1,13 @@
+Windows sync retirement and Desktop 0.1.6 preparation — WIP (2026-12-08)
+- [DONE] Remove the shared Cloud Sync service and active Windows sync modules.
+- [DONE] Remove stale npm and CI checks that referenced deleted Sync files.
+- [DONE] Keep MAL News on the existing local RSS feed and per-server cursors.
+- [DONE] Preserve the original Windows 48-hour local notification queue.
+- [DONE] Align desktop npm, Rust package and Tauri bundle versions to 0.1.6.
+- [DONE] Add matching Desktop 0.1.6 release notes.
+- [WIP] Run Windows bot tests, desktop JavaScript checks, Rust tests and installer CI.
+- [TODO] Verify the installer and bot behavior on a real Windows PC before promoting the prerelease.
+
 Kirin Bots Windows desktop roadmap
 =================================
 
