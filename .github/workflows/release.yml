@@ -83,7 +83,27 @@ jobs:
             # Windows stays dormant until explicitly armed in a dedicated commit.
             if grep -Fxq ".github/triggers/windows-release.trigger" <<< "$CHANGED_PATHS"; then
               if [[ -f ".github/triggers/windows-release.trigger" ]] &&
-                 grep -Eq '^[[:space:]]*enabled:[[:space:]]*true[[:space:]]*
+                 grep -Fxq "enabled: true" ".github/triggers/windows-release.trigger"; then
+                WINDOWS_TRIGGER=true
+              fi
+            fi
+
+            if [[ "$ANDROID_TRIGGER" == "true" && "$WINDOWS_TRIGGER" == "true" ]]; then
+              echo "::error::Use one platform trigger per commit to prevent accidental duplicate cross-platform releases."
+              exit 1
+            elif [[ "$ANDROID_TRIGGER" == "true" ]]; then
+              SELECTED_PLATFORM="Android"
+            elif [[ "$WINDOWS_TRIGGER" == "true" ]]; then
+              SELECTED_PLATFORM="Windows"
+            else
+              echo "::notice::Windows release trigger is disabled. No release will be created."
+              {
+                echo "should_release=false"
+                echo "build_android=false"
+                echo "build_windows=false"
+              } >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
 
           if [[ "$SELECTED_PLATFORM" != "Android" && "$SELECTED_PLATFORM" != "Windows" ]]; then
