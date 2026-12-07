@@ -299,7 +299,10 @@ class TelegramBridgePort(context: android.content.Context) {
 
             // Attachments stay in Telegram's own durable queue during Quiet Hours.
             // The shared notification queue is text-only and must not discard media.
-            if (notifications.isQuietHoursActive(item.guildId)) continue
+            if (notifications.isQuietHoursActive(item.guildId)) {
+                recordNotification(item, bridge, queued = true)
+                continue
+            }
 
             val download = downloadMedia(media)
             val file = download.file
