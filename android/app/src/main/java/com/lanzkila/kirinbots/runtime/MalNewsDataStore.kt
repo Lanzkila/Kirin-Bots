@@ -16,6 +16,30 @@ data class MalNewsGuildSettings(
 class MalNewsDataStore(context: Context) {
     private val file = AtomicFile(File(context.applicationContext.filesDir, "mal-news-data.json"))
 
+    init {
+        removeLegacySyncMetadata()
+    }
+
+    /**
+     * One-time local migration for data written by older builds.
+     * This only deletes obsolete fields; it performs no network or cross-device work.
+     */
+    private fun removeLegacySyncMetadata() = synchronized(LOCK) {
+        val root = readRoot()
+        val guilds = root.optJSONObject("guilds") ?: return@synchronized
+        var changed = false
+        val iterator = guilds.keys()
+        while (iterator.hasNext()) {
+            val guild = guilds.optJSONObject(iterator.next()) ?: continue
+            if (guild.has("syncDirty") || guild.has("syncPending")) {
+                guild.remove("syncDirty")
+                guild.remove("syncPending")
+                changed = true
+            }
+        }
+        if (changed) writeRoot(root)
+    }
+
     fun settings(guildId: String): MalNewsGuildSettings = synchronized(LOCK) {
         val guild = readRoot().optJSONObject("guilds")?.optJSONObject(guildId) ?: JSONObject()
         MalNewsGuildSettings(
