@@ -239,9 +239,188 @@ async function genericSync(env, request, namespace, recordKey) {
   return error("Method not allowed.", 405);
 }
 
+
+const GITHUB_REPOSITORY = "Lanzkila/Kirin-Bots";
+const GITHUB_API_BASE = "https://api.github.com";
+const UPDATE_ASSETS = {
+  android: {
+    checksumNames: new Set(["SHA256SUMS-ANDROID.txt", "SHA256SUMS.txt"]),
+    apkPattern: version => new RegExp("^KirinBots-" + version.replace(/\\./g, "\\\\.") +
+      "-(?:armeabi-v7a|arm64-v8a|x86|x86_64|universal)\\\\.apk$")
+  },
+  windows: {
+    checksumNames: new Set(["SHA256SUMS-WINDOWS.txt", "SHA256SUMS.txt"]),
+    installerName: "Kirin-Bots-Desktop-Setup.exe"
+  }
+};
+
+function stableReleaseVersion(platform, tagName) {
+  const pattern = platform === "android"
+    ? /^v(\\d+)\\.(\\d+)\\.(\\d+)$/
+    : /^desktop-v(\\d+)\\.(\\d+)\\.(\\d+)$/;
+  const match = pattern.exec(String(tagName || ""));
+  if (!match) return null;
+  const parts = match.slice(1).map(part => Number(part));
+  if (parts.some(part => !Number.isSafeInteger(part) || part < 0)) return null;
+  return { text: parts.join("."), parts };
+}
+
+function compareVersionParts(left, right) {
+  for (let index = 0; index < 3; index++) {
+    if (left[index] !== right[index]) return left[index] - right[index];
+  }
+  return 0;
+}
+
+function isAllowedUpdateAsset(platform, version, assetName) {
+  const config = UPDATE_ASSETS[platform];
+  if (!config) return false;
+  if (config.checksumNames.has(assetName)) return true;
+  if (platform === "android") return config.apkPattern(version).test(assetName);
+  return assetName === config.installerName;
+}
+
+async function githubRequest(env, path, accept = "application/vnd.github+json", options = {}) {
+  const token = String(env.GITHUB_RELEASES_TOKEN || "").trim();
+  if (token.length < 20) {
+    throw new Error("The private GitHub release proxy is not configured. Set GITHUB_RELEASES_TOKEN on the Worker.");
+  }
+  return fetch(GITHUB_API_BASE + path, {
+    ...options,
+    headers: {
+      "Accept": accept,
+      "Authorization": "Bearer " + token,
+      "User-Agent": "Kirin-Bots-Update-Proxy",
+      "X-GitHub-Api-Version": "2022-11-28",
+      ...(options.headers || {})
+    }
+  });
+}
+
+async function loadLatestStableRelease(env, platform) {
+  if (!UPDATE_ASSETS[platform]) return null;
+  const response = await githubRequest(
+    env,
+    "/repos/" + GITHUB_REPOSITORY + "/releases?per_page=100"
+  );
+  if (!response.ok) {
+    throw new Error("GitHub release listing failed with HTTP " + response.status + ".");
+  }
+  const releases = await response.json();
+  if (!Array.isArray(releases)) throw new Error("GitHub returned an invalid release list.");
+
+  const candidates = releases
+    .filter(release => release && !release.draft && !release.prerelease)
+    .map(release => ({ release, version: stableReleaseVersion(platform, release.tag_name) }))
+    .filter(entry => entry.version)
+    .sort((left, right) => compareVersionParts(right.version.parts, left.version.parts));
+
+  return candidates[0] || null;
+}
+
+async function loadStableReleaseByTag(env, platform, tagName) {
+  const version = stableReleaseVersion(platform, tagName);
+  if (!version) return null;
+  const response = await githubRequest(
+    env,
+    "/repos/" + GITHUB_REPOSITORY + "/releases/tags/" + encodeURIComponent(tagName)
+  );
+  if (response.status === 404) return null;
+  if (!response.ok) {
+    throw new Error("GitHub release lookup failed with HTTP " + response.status + ".");
+  }
+  const release = await response.json();
+  if (!release || release.draft || release.prerelease ||
+      stableReleaseVersion(platform, release.tag_name)?.text !== version.text) {
+    return null;
+  }
+  return { release, version };
+}
+
+async function updateReleaseMetadata(env, platform) {
+  const entry = await loadLatestStableRelease(env, platform);
+  if (!entry) return json({ ok: true, release: null });
+
+  const { release } = entry;
+  const assets = Array.isArray(release.assets) ? release.assets : [];
+  const allowedAssets = assets
+    .filter(asset => Number.isSafeInteger(asset.id) && asset.id > 0 &&
+      Number.isSafeInteger(asset.size) && asset.size > 0 &&
+      isAllowedUpdateAsset(platform, entry.version.text, String(asset.name || "")))
+    .map(asset => ({
+      id: asset.id,
+      name: String(asset.name),
+      size: asset.size
+    }));
+
+  return json({
+    ok: true,
+    release: {
+      version: entry.version.text,
+      tagName: release.tag_name,
+      releaseNotes: String(release.body || "").slice(0, 12000),
+      publishedAt: release.published_at || null,
+      assets: allowedAssets
+    }
+  });
+}
+
+async function proxyStableReleaseAsset(request, env, platform, tagName, assetId) {
+  if (request.method !== "GET") return error("Method not allowed.", 405);
+  if (!/^\\d{1,20}$/.test(assetId)) return error("Invalid update asset ID.", 400);
+
+  const entry = await loadStableReleaseByTag(env, platform, tagName);
+  if (!entry) return error("The requested stable release is not available.", 404);
+
+  const assets = Array.isArray(entry.release.assets) ? entry.release.assets : [];
+  const asset = assets.find(item => String(item.id) === assetId);
+  if (!asset || !isAllowedUpdateAsset(platform, entry.version.text, String(asset.name || ""))) {
+    return error("The requested asset is not part of this stable application release.", 404);
+  }
+
+  const response = await githubRequest(
+    env,
+    "/repos/" + GITHUB_REPOSITORY + "/releases/assets/" + assetId,
+    "application/octet-stream",
+    { redirect: "manual" }
+  );
+
+  if ([301, 302, 303, 307, 308].includes(response.status)) {
+    const location = response.headers.get("location");
+    if (!location) return error("GitHub did not provide a signed asset URL.", 502);
+    let target;
+    try { target = new URL(location); } catch { return error("GitHub returned an invalid asset URL.", 502); }
+    const allowedHost = target.protocol === "https:" &&
+      (target.hostname.endsWith(".githubusercontent.com") ||
+       target.hostname === "github-cloud.s3.amazonaws.com");
+    if (!allowedHost) return error("GitHub returned an untrusted asset redirect.", 502);
+    return new Response(null, {
+      status: 302,
+      headers: {
+        "location": target.toString(),
+        "cache-control": "no-store",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      }
+    });
+  }
+
+  if (!response.ok || !response.body) {
+    return error("GitHub release asset download failed with HTTP " + response.status + ".", 502);
+  }
+
+  const headers = new Headers({
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "content-type": response.headers.get("content-type") || "application/octet-stream"
+  });
+  const length = response.headers.get("content-length");
+  if (length) headers.set("content-length", length);
+  return new Response(response.body, { status: 200, headers });
+}
+
 export default {
   async fetch(request, env) {
-    if (!env.DB) return error("Database binding is missing.", 503);
     if (!validToken(request, env)) {
       const missing = String(env.SYNC_API_TOKEN || "").length < 32;
       return error(missing ? "Sync service is not configured." : "Unauthorized.", missing ? 503 : 401);
@@ -249,6 +428,21 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/$/, "");
     try {
+      const updateMetadataMatch = path.match(/^\\/v1\\/app-updates\\/(android|windows)$/);
+      if (updateMetadataMatch && request.method === "GET") {
+        return updateReleaseMetadata(env, updateMetadataMatch[1]);
+      }
+      const updateAssetMatch = path.match(/^\\/v1\\/app-updates\\/(android|windows)\\/releases\\/([^/]+)\\/assets\\/(\\d+)$/);
+      if (updateAssetMatch) {
+        return proxyStableReleaseAsset(
+          request,
+          env,
+          updateAssetMatch[1],
+          decodeURIComponent(updateAssetMatch[2]),
+          updateAssetMatch[3]
+        );
+      }
+      if (!env.DB) return error("Database binding is missing.", 503);
       if (path === "/v1/health" && request.method === "GET") {
         return json({ ok: true, service: "kirin-bots-sync", time: Date.now() });
       }
