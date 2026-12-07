@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:49 MYT_
+_Generated: 08 Dec 2026 • 02:51 MYT_
+
+## 08 Dec 2026 • 02:51 MYT — `9e81e6e`
+
+**Document Windows updater Cloud Sync requirements**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9e81e6eecbbca744308ae82a577df0df01dc49c0)
+
+- ✏️ Updated: `windows/desktop/README.md`
 
 ## 08 Dec 2026 • 02:49 MYT — `c9dc442`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea009b62b84996b0d43a3114ed8354d835333ac7)
 
 - ✏️ Updated: `windows/src/commands.js`
-
-## 27 Nov 2026 • 21:14 MYT — `a1bfde5`
-
-**Add cosplay manga and video publisher commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1bfde5c47bf281dbb95e5a4ed8ae60a7ecd1f5b)
-
-- ➕ Added: `windows/src/adult-commands.js`
 
 ---
 
