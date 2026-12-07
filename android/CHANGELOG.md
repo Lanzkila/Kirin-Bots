@@ -2,9 +2,24 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **07 Nov 2026 — 07 Dec 2026** (rolling one-month window)_
+_Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 07 Dec 2026 • 23:46 MYT_
+_Generated: 08 Dec 2026 • 01:50 MYT_
+
+## 08 Dec 2026 • 01:50 MYT — `8b615f5`
+
+**Disable unused Android media preferences menu**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b615f55864d64ef2eefd588ec0935e12d9496e9)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 08 Dec 2026 • 00:28 MYT — `318b098`
+
+**docs(roadmap): track automatic release trigger work**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/318b0986ecc11973c3b78016ac7f13705447b9a3)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 07 Dec 2026 • 23:46 MYT — `25fac66`
 
@@ -767,20 +782,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9fbbdedf5c168069ad4c478797f060d33dc48ef4)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-
-## 28 Nov 2026 • 18:34 MYT — `73dfc38`
-
-**feat(android): expose yt-dlp version from Python bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73dfc381a65de4d8d16f8610b8d6f1fe9481bd55)
-
-- ✏️ Updated: `android/app/src/main/python/ytdlp_bridge.py`
-
-## 28 Nov 2026 • 18:33 MYT — `7839f48`
-
-**fix(android): correct engine manager accordion and version checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7839f4820a8faf990fac7ea60f7182472d9ab079)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
