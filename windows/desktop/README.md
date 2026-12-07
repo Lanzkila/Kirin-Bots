@@ -30,7 +30,7 @@ The UI is built locally with HTML, CSS, and JavaScript. It does not load remote 
 
 ## Application updates
 
-Open **Settings → App Updates**.
+Import the Windows bot `.env` containing `KIRIN_SYNC_URL` and `KIRIN_SYNC_TOKEN` via **Settings → Import existing .env**. The Cloudflare Worker must have `GITHUB_RELEASES_TOKEN` configured as a Worker secret (fine-grained GitHub token, read-only Contents access to this repository). The GitHub token stays on Cloudflare; the desktop app only uses the existing sync token. Then open **Settings → App Updates**.
 
 - **Check now** checks published, non-draft, non-prerelease Windows releases using the \`desktop-vMAJOR.MINOR.PATCH\` tag format.
 - **Automatic update checks** is enabled by default and checks at startup, then every 24 hours while the desktop app remains open.
