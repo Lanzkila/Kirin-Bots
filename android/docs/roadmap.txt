@@ -1,3 +1,19 @@
+Android sync retirement and 0.3.14 preparation — WIP (2026-12-08)
+- [DONE] Remove the shared Cloud Sync service and active Android/Windows sync integrations.
+- [DONE] Remove obsolete sync flags, pending patches and remote-merge methods from the Android MAL News store.
+- [DONE] Remove stale Sync checks from the root CI workflow and Windows npm syntax-check script.
+- [DONE] Replace the root README's Cloudflare D1 description with platform-local storage documentation.
+- [DONE] Preserve the Android 48-hour notification queue and disabled Media Preferences declarations/settings through their existing `//` comments.
+- [DONE] Prepare Android 0.3.14 release notes and set VERSION_CODE to 17.
+- [WIP] Verify Android unit tests and debug APK build through Android source verification.
+- [TODO] Confirm Android runtime behavior and notification delivery on a physical device and controlled Discord server.
+
+Release preparation — WIP
+- [DONE] Set Android source version to 0.3.14 (versionCode 17).
+- [DONE] Create matching Android release notes at `release notes/0.3.14.md`.
+- [WIP] Android release workflow now stages a prerelease for testing; promote only after acceptance tests pass.
+- [TODO] Do not mark the Android version ready until CI and device/server verification pass.
+
 Kirin Bots roadmap
 ================
 
