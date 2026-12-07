@@ -49,9 +49,9 @@ Not included in this desktop update:
 
 ## Versioned Windows desktop prerelease
 
-The Windows desktop 0.1.4 installer is published as the [Kirin Bots Desktop v0.1.4 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.4).
+The Windows desktop 0.1.5 installer is published as the [Kirin Bots Desktop v0.1.5 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.5).
 
-- The versioned release contains `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS.txt`.
+- The versioned release contains `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS-WINDOWS.txt`.
 - The duplicate rolling test release has been retired; use the versioned release only.
 - Versioned desktop builds remain prereleases until the app has been tested on a real Windows PC.
 - Android APK assets remain separate from the Windows installer.
@@ -138,7 +138,7 @@ The Windows desktop app is maintained on `main` under `windows/desktop/`. Deskto
 
 The desktop controller serializes Start, Stop, and Restart actions, validates the token before storing it, and stores the token in Windows Credential Manager. Token removal is disabled while the bot is running. The packaged runtime fingerprint includes the desktop shutdown bridge and pinned Node.js version, so a changed bridge is refreshed during the next launch.
 
-## Version 0.1.4 testing notes
+## Version 0.1.5 testing notes
 
 - The desktop version is synchronized across the npm package, Rust package, Tauri bundle and UI.
 - Import an existing Windows bot `.env` from Settings to reuse Gemini, Twitch, Telegram and other integration settings. The original file is left untouched, desktop-managed Discord values are filtered out, and an existing desktop `.env` is backed up before replacement.
