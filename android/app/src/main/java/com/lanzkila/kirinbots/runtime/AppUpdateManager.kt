@@ -124,6 +124,11 @@ object AppUpdateManager {
             "Checksum release tidak sah."
         }
 
+        val parsedUrl = Uri.parse(update.apkUrl)
+        require(parsedUrl.scheme == "https" && parsedUrl.host.equals("github.com", ignoreCase = true)) {
+            "URL APK release bukan daripada GitHub yang dibenarkan."
+        }
+
         val directory = File(context.cacheDir, "app-updates")
         if (!directory.isDirectory && !directory.mkdirs()) {
             throw IllegalStateException("Tidak dapat menyediakan folder kemas kini.")
@@ -154,6 +159,7 @@ object AppUpdateManager {
 
                 val digest = MessageDigest.getInstance("SHA-256")
                 var totalBytes = 0L
+                var lastReportedProgress = -1
                 body.byteStream().use { input ->
                     FileOutputStream(partial).use { output ->
                         val buffer = ByteArray(DEFAULT_BUFFER_SIZE * 16)
@@ -167,7 +173,10 @@ object AppUpdateManager {
                             digest.update(buffer, 0, read)
                             output.write(buffer, 0, read)
                             val progress = ((totalBytes * 100L) / update.apkSizeBytes).toInt().coerceIn(0, 100)
-                            onProgress(progress)
+                            if (progress != lastReportedProgress) {
+                                lastReportedProgress = progress
+                                withContext(Dispatchers.Main.immediate) { onProgress(progress) }
+                            }
                         }
                         output.fd.sync()
                     }
@@ -307,6 +316,10 @@ object AppUpdateManager {
     }
 
     private fun downloadText(url: String): String {
+        val parsedUrl = Uri.parse(url)
+        require(parsedUrl.scheme == "https" && parsedUrl.host?.lowercase(Locale.ROOT) in setOf("api.github.com", "github.com")) {
+            "URL metadata release bukan daripada GitHub yang dibenarkan."
+        }
         val request = Request.Builder()
             .url(url)
             .header("Accept", "application/vnd.github+json")
