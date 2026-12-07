@@ -198,6 +198,17 @@ fn append_log(app: &AppHandle, line: &str) {
     }
 }
 
+fn log_command_error(app: &AppHandle, action: &str, error: &str) {
+    let compact = error
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .collect::<Vec<_>>()
+        .join(" | ");
+    let detail: String = compact.chars().take(3000).collect();
+    append_log(app, &format!("[Desktop][ERROR] {action}: {detail}"));
+}
+
 fn capture_output<R: Read + Send + 'static>(stream: R, path: PathBuf, label: &'static str) {
     thread::spawn(move || {
         let reader = BufReader::new(stream);
@@ -628,79 +639,107 @@ fn stop_bot_process(manager: &BotManager, app: &AppHandle) -> Result<(), String>
 
 #[tauri::command]
 fn bot_start(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
-    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    start_bot(&app, &manager)
+    let result = (|| {
+        let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+        start_bot(&app, &manager)
+    })();
+
+    if let Err(error) = &result {
+        log_command_error(&app, "Bot start failed", error);
+    }
+    result
 }
 
 #[tauri::command]
 fn bot_stop(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
-    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    stop_bot_process(&manager, &app)
+    let result = (|| {
+        let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+        stop_bot_process(&manager, &app)
+    })();
+
+    if let Err(error) = &result {
+        log_command_error(&app, "Bot stop failed", error);
+    }
+    result
 }
 
 #[tauri::command]
 fn bot_restart(app: AppHandle, manager: State<'_, BotManager>) -> Result<(), String> {
-    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    stop_bot_process(&manager, &app)?;
-    start_bot(&app, &manager)
+    let result = (|| {
+        let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+        stop_bot_process(&manager, &app)?;
+        start_bot(&app, &manager)
+    })();
+
+    if let Err(error) = &result {
+        log_command_error(&app, "Bot restart failed", error);
+    }
+    result
 }
 
 #[tauri::command]
 fn bot_deploy_commands(app: AppHandle, manager: State<'_, BotManager>) -> Result<String, String> {
-    let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    ensure_bot_stopped(&manager)?;
-    let settings = load_desktop_settings(&app)?;
-    if !valid_snowflake(&settings.client_id) {
-        return Err("Isi Discord Application ID dalam Settings dahulu.".to_string());
-    }
-    let token = saved_token()?;
-    let runtime = runtime_root(&app)?;
-    let bot_dir = materialize_bot(&app, &runtime)?;
-    let node_exe = runtime.join("node").join("node.exe");
-    if !node_exe.is_file() {
-        return Err("node.exe tidak dijumpai dalam desktop runtime.".to_string());
-    }
+    let result = (|| -> Result<String, String> {
+            let _operation = manager.operation.lock().map_err(|_| "Bot operation lock poisoned.".to_string())?;
+            ensure_bot_stopped(&manager)?;
+            let settings = load_desktop_settings(&app)?;
+            if !valid_snowflake(&settings.client_id) {
+                return Err("Isi Discord Application ID dalam Settings dahulu.".to_string());
+            }
+            let token = saved_token()?;
+            let runtime = runtime_root(&app)?;
+            let bot_dir = materialize_bot(&app, &runtime)?;
+            let node_exe = runtime.join("node").join("node.exe");
+            if !node_exe.is_file() {
+                return Err("node.exe tidak dijumpai dalam desktop runtime.".to_string());
+            }
+        
+            let mut command = Command::new(&node_exe);
+            command
+                .arg("src/deploy-commands.js")
+                .current_dir(&bot_dir)
+                .env("DISCORD_TOKEN", token)
+                .env("CLIENT_ID", &settings.client_id);
+            if settings.guild_id.is_empty() {
+                command.env("GUILD_ID", "");
+            } else {
+                command.env("GUILD_ID", &settings.guild_id);
+            }
+            #[cfg(windows)]
+            command.creation_flags(CREATE_NO_WINDOW);
+        
+            append_log(&app, "[Desktop] Registering Discord slash commands.");
+            let output = command.output().map_err(|error| format!("Gagal menjalankan command deploy: {error}"))?;
+            let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+            let logs = log_path(&app)?;
+            for line in stdout.lines() {
+                append_log_to(&logs, &format!("[Deploy] {line}"));
+            }
+            for line in stderr.lines() {
+                append_log_to(&logs, &format!("[Deploy] {line}"));
+            }
+        
+            if !output.status.success() {
+                let detail = if !stderr.is_empty() { stderr } else { stdout };
+                let detail: String = detail.chars().take(3500).collect();
+                return Err(if detail.is_empty() {
+                    "Discord command deployment gagal tanpa maklumat tambahan. Semak Runtime Console.".to_string()
+                } else {
+                    format!("Discord command deployment gagal: {detail}")
+                });
+            }
+            Ok(if stdout.is_empty() {
+                "Slash commands berjaya disegerakkan.".to_string()
+            } else {
+                stdout
+            })
+    })();
 
-    let mut command = Command::new(&node_exe);
-    command
-        .arg("src/deploy-commands.js")
-        .current_dir(&bot_dir)
-        .env("DISCORD_TOKEN", token)
-        .env("CLIENT_ID", &settings.client_id);
-    if settings.guild_id.is_empty() {
-        command.env("GUILD_ID", "");
-    } else {
-        command.env("GUILD_ID", &settings.guild_id);
+    if let Err(error) = &result {
+        log_command_error(&app, "Slash-command deployment failed", error);
     }
-    #[cfg(windows)]
-    command.creation_flags(CREATE_NO_WINDOW);
-
-    append_log(&app, "[Desktop] Registering Discord slash commands.");
-    let output = command.output().map_err(|error| format!("Gagal menjalankan command deploy: {error}"))?;
-    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
-    let logs = log_path(&app)?;
-    for line in stdout.lines() {
-        append_log_to(&logs, &format!("[Deploy] {line}"));
-    }
-    for line in stderr.lines() {
-        append_log_to(&logs, &format!("[Deploy] {line}"));
-    }
-
-    if !output.status.success() {
-        let detail = if !stderr.is_empty() { stderr } else { stdout };
-        let detail: String = detail.chars().take(3500).collect();
-        return Err(if detail.is_empty() {
-            "Discord command deployment gagal tanpa maklumat tambahan. Semak Runtime Console.".to_string()
-        } else {
-            format!("Discord command deployment gagal: {detail}")
-        });
-    }
-    Ok(if stdout.is_empty() {
-        "Slash commands berjaya disegerakkan.".to_string()
-    } else {
-        stdout
-    })
+    result
 }
 #[tauri::command]
 fn bot_read_logs(app: AppHandle) -> Result<String, String> {

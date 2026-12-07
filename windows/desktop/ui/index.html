@@ -194,10 +194,16 @@
               <h2>Runtime console</h2>
               <p>Live output from the existing Kirin Bots process.</p>
             </div>
-            <button class="button quiet-button" id="refresh-logs" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>
-              Refresh logs
-            </button>
+            <div class="console-actions">
+              <button class="button quiet-button" id="copy-logs" type="button" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
+                Copy logs
+              </button>
+              <button class="button quiet-button" id="refresh-logs" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>
+                Refresh logs
+              </button>
+            </div>
           </div>
           <article class="panel console-panel">
             <div class="console-toolbar">

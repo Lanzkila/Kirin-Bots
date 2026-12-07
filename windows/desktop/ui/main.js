@@ -28,6 +28,7 @@ const elements = {
   consoleOutput: document.getElementById('console-output'),
   overviewLogPreview: document.getElementById('overview-log-preview'),
   logState: document.getElementById('log-state'),
+  copyLogs: document.getElementById('copy-logs'),
   toast: document.getElementById('toast'),
   clientId: document.getElementById('client-id'),
   guildId: document.getElementById('guild-id'),
@@ -78,6 +79,7 @@ let logTimer;
 let actionBusy = false;
 let statusInFlight = false;
 let logInFlight = false;
+let latestLogContent = '';
 let statusErrorVisible = false;
 let lastStatus = null;
 let notificationsInFlight = false;
@@ -145,22 +147,94 @@ function setBusy(busy) {
 }
 
 async function refreshLogs() {
-  if (!invoke || logInFlight) return;
+  if (!invoke) return latestLogContent;
+  if (logInFlight) return latestLogContent;
   logInFlight = true;
   try {
     const content = await invoke('bot_read_logs');
-    const safeContent = content || 'No bot output yet. Start the bot to see logs.';
+    latestLogContent = typeof content === 'string' ? content : '';
+    const safeContent = latestLogContent || 'No bot output yet. Start the bot to see logs.';
     elements.consoleOutput.textContent = safeContent;
-    elements.logState.textContent = content ? 'Latest output' : 'Waiting for bot output';
+    elements.logState.textContent = latestLogContent ? 'Latest output' : 'Waiting for bot output';
 
     const lines = safeContent.split(/\r?\n/);
     elements.overviewLogPreview.textContent = lines.slice(-4).join('\n');
     elements.consoleOutput.scrollTop = elements.consoleOutput.scrollHeight;
+    elements.copyLogs.disabled = !latestLogContent.trim();
+    return latestLogContent;
   } catch (error) {
     elements.logState.textContent = String(error);
     elements.overviewLogPreview.textContent = 'Unable to read the latest runtime output.';
+    elements.copyLogs.disabled = !latestLogContent.trim();
+    return latestLogContent;
   } finally {
     logInFlight = false;
+  }
+}
+
+function buildRuntimeLogExport(content) {
+  return [
+    'Kirin Bots Desktop — Runtime Logs',
+    'Captured: ' + new Date().toISOString(),
+    'Source: local desktop runtime',
+    '',
+    content.trim()
+  ].join('\n');
+}
+
+async function writeClipboard(text) {
+  let clipboardError = null;
+
+  if (navigator.clipboard && window.isSecureContext) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch (error) {
+      clipboardError = error;
+    }
+  }
+
+  const temporary = document.createElement('textarea');
+  temporary.value = text;
+  temporary.setAttribute('readonly', '');
+  temporary.style.position = 'fixed';
+  temporary.style.opacity = '0';
+  temporary.style.pointerEvents = 'none';
+  document.body.appendChild(temporary);
+  temporary.focus();
+  temporary.select();
+  temporary.setSelectionRange(0, temporary.value.length);
+
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } finally {
+    temporary.remove();
+  }
+
+  if (!copied) {
+    const detail = clipboardError ? ': ' + String(clipboardError) : '';
+    throw new Error('Clipboard access is unavailable' + detail);
+  }
+}
+
+async function copyLogs() {
+  if (!invoke || !elements.copyLogs || elements.copyLogs.disabled) return;
+
+  elements.copyLogs.disabled = true;
+  try {
+    const content = await refreshLogs();
+    if (!content.trim()) {
+      toast('No runtime logs are available to copy yet.');
+      return;
+    }
+
+    await writeClipboard(buildRuntimeLogExport(content));
+    toast('Runtime logs copied to clipboard.');
+  } catch (error) {
+    toast('Unable to copy runtime logs: ' + String(error).slice(0, 180));
+  } finally {
+    elements.copyLogs.disabled = !latestLogContent.trim();
   }
 }
 
@@ -519,6 +593,7 @@ elements.startButton.addEventListener('click', async () => {
     toast('Could not start bot: ' + error);
   } finally {
     await refreshStatus();
+    await refreshLogs();
     setBusy(false);
   }
 });
@@ -551,6 +626,7 @@ elements.restartButton.addEventListener('click', async () => {
   }
 });
 
+elements.copyLogs.addEventListener('click', copyLogs);
 document.getElementById('refresh-logs').addEventListener('click', refreshLogs);
 
 if (!invoke) {
