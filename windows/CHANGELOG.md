@@ -4,7 +4,14 @@
 
 _Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 02:51 MYT_
+_Generated: 08 Dec 2026 • 02:52 MYT_
+
+## 08 Dec 2026 • 02:52 MYT — `d1d9799`
+
+**Test Windows updater Cloud Sync credential parsing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1d9799015386cc9d8a9b4b0ec876a2527632272)
+
+- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ## 08 Dec 2026 • 02:51 MYT — `9e81e6e`
 
@@ -757,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1a5497616d98ce2ad57c527f16a3d350bcf1111)
 
 - ✏️ Updated: `windows/src/index.js`
-
-## 27 Nov 2026 • 21:15 MYT — `ea009b6`
-
-**Register adult publisher slash commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea009b62b84996b0d43a3114ed8354d835333ac7)
-
-- ✏️ Updated: `windows/src/commands.js`
 
 ---
 
