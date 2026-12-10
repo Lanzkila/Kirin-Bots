@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
+_Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:54 MYT_
+_Generated: 11 Dec 2026 • 00:15 MYT_
+
+## 11 Dec 2026 • 00:15 MYT — `c8e6e6e`
+
+**fix(android): remove duplicate guild slash commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8e6e6e280d4291617dbf771690ba00d8bd7d7fe)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ## 08 Dec 2026 • 03:53 MYT — `1f506ac`
 
@@ -751,13 +758,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(android): repair Card syntax after neumorphism revert**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/451fc8e588d82d7a51ab4b2724b5688f0740c7a6)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 28 Nov 2026 • 23:16 MYT — `1d3b6af`
-
-**revert(android ui): remove neumorphic surface modifiers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d3b6aff7407644e6503037b87569e3c7573ff0e)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
