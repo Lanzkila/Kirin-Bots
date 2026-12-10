@@ -4,6 +4,7 @@ import android.content.Context
 import dev.kord.common.entity.Snowflake
 import dev.kord.common.Color
 import dev.kord.core.Kord
+import dev.kord.core.behavior.ChatInputCommandBehavior
 import dev.kord.core.behavior.interaction.respondEphemeral
 import dev.kord.core.behavior.interaction.respondPublic
 import dev.kord.core.behavior.interaction.response.respond
@@ -154,17 +155,28 @@ class DiscordBotRuntime(
                             runtimeStartedAtMillis = System.currentTimeMillis()
                         )
                     )
-                    val globalCommandNames = runCatching {
-                        kord.getGlobalApplicationCommands().toList().map { it.name }.toSet()
+                    val globalCommands = runCatching {
+                        kord.getGlobalApplicationCommands().toList()
                     }.getOrElse { error ->
                         RuntimeEventMonitor.error("Slash command setup", "Could not read global slash commands; skipped guild registration to avoid duplicates.", error)
                         return@onEach
                     }
+                    val globalCommandNames = globalCommands.map { it.name }.toSet()
+                    val globalSlashCommandNames = globalCommands
+                        .filter { it is ChatInputCommandBehavior }
+                        .map { it.name.lowercase() }
+                        .toSet()
                     event.guildIds.forEach { guildId ->
-                        runCatching { registerGuildCommands(kord, guildId, globalCommandNames) }
-                            .onFailure { error ->
-                                RuntimeEventMonitor.error("Slash command setup", "Slash command registration failed for a Discord server.", error)
-                            }
+                        runCatching {
+                            registerGuildCommands(
+                                kord,
+                                guildId,
+                                globalCommandNames,
+                                globalSlashCommandNames
+                            )
+                        }.onFailure { error ->
+                            RuntimeEventMonitor.error("Slash command setup", "Slash command registration failed for a Discord server.", error)
+                        }
                     }
                     runCatching { communityCommands.restore(kord) }
                         .onFailure { error -> RuntimeEventMonitor.error("Community", "Community state restore failed.", error) }
@@ -412,10 +424,41 @@ class DiscordBotRuntime(
     private suspend fun registerGuildCommands(
         kord: Kord,
         guildId: Snowflake,
-        globalCommandNames: Set<String>
+        globalCommandNames: Set<String>,
+        globalSlashCommandNames: Set<String>
     ) {
+        val existingGuildCommands = kord.getGuildApplicationCommands(guildId).toList()
+        val existingGuildCommandNames = mutableSetOf<String>()
+
+        existingGuildCommands.forEach { command ->
+            val isDuplicateGlobalSlashCommand =
+                command is ChatInputCommandBehavior &&
+                    command.name.lowercase() in globalSlashCommandNames
+
+            if (!isDuplicateGlobalSlashCommand) {
+                existingGuildCommandNames += command.name
+                return@forEach
+            }
+
+            runCatching { command.delete() }
+                .onSuccess {
+                    RuntimeEventMonitor.info(
+                        "Slash command cleanup",
+                        "Removed stale guild-scoped duplicate '/${command.name}' because the global slash command is active."
+                    )
+                }
+                .onFailure { error ->
+                    existingGuildCommandNames += command.name
+                    RuntimeEventMonitor.warning(
+                        "Slash command cleanup",
+                        "Could not remove stale guild-scoped duplicate '/${command.name}'.",
+                        error
+                    )
+                }
+        }
+
         val existingNames = globalCommandNames.toMutableSet().apply {
-            addAll(kord.getGuildApplicationCommands(guildId).toList().map { it.name })
+            addAll(existingGuildCommandNames)
         }
 
         serverCommands.register(kord, guildId, existingNames)
