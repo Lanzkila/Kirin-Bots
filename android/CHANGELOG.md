@@ -4,7 +4,28 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:44 MYT_
+_Generated: 12 Dec 2026 • 00:53 MYT_
+
+## 12 Dec 2026 • 00:53 MYT — `f72ef12`
+
+**Correct large-frame resume position tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f72ef12a0ca561ef7b17924188658885b1ade8ae)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
+
+## 12 Dec 2026 • 00:53 MYT — `954888b`
+
+**Fix overflow-safe voice playback resume calculation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/954888b1e184ce1f2c725ffaf2b4f16f7f129913)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
+
+## 12 Dec 2026 • 00:45 MYT — `758c517`
+
+**docs(android): track Discord voice recovery fix**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/758c5173eab71ea6a46f0aaafac5c20d19f608bf)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 12 Dec 2026 • 00:44 MYT — `bb672c7`
 
@@ -739,27 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **chore(android): bump app version to 0.3.6**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/690a076859b17c015e1051bd80cb3aa7421095f4)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 29 Nov 2026 • 03:38 MYT — `ac623dd`
-
-**docs(android): add 0.3.6 music native-loader fix notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac623dded7c1b4411a5d485a916dec5913ea2747)
-
-- ➕ Added: `android/release notes/0.3.6.md`
-
-## 29 Nov 2026 • 00:33 MYT — `75bc837`
-
-**feat(android): port ping test embed card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75bc8378bda4ab5f360d123683d52159622b798b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-
-## 29 Nov 2026 • 00:33 MYT — `c09a90e`
-
-**chore(android): bump app version to 0.3.5**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c09a90e9c2d2499faf89bc1ecf8822c1838fa549)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
 
