@@ -57,6 +57,13 @@ class MusicVoiceReconnectPolicyTest {
                 deliveredFrames = 100L
             )
         )
+        assertEquals(
+            Long.MAX_VALUE,
+            MusicVoiceReconnectPolicy.resumePositionSeconds(
+                positionOffsetSeconds = 0L,
+                deliveredFrames = Long.MAX_VALUE
+            )
+        )
         assertTrue(MusicVoiceReconnectPolicy.maxAttempts < 10)
     }
 }
