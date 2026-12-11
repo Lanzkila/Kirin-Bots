@@ -4,7 +4,28 @@
 
 _Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
 
-_Generated: 11 Dec 2026 • 08:12 MYT_
+_Generated: 11 Dec 2026 • 08:27 MYT_
+
+## 11 Dec 2026 • 08:26 MYT — `e254e66`
+
+**docs(windows): remove unused 2.2.1 audit entry**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e254e666787fc304cef28e91a993415ecf6ca1cc)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
+## 11 Dec 2026 • 08:26 MYT — `f3fba14`
+
+**revert(windows): restore package lock to 2.2.0**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3fba147ee28ca86b73e72ab3430fe16ddf317a6)
+
+- ✏️ Updated: `windows/package-lock.json`
+
+## 11 Dec 2026 • 08:26 MYT — `afe5a87`
+
+**revert(windows): cancel version-only 2.2.1 bump**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/afe5a8758e5c64e4dd81dc29c4c105272f9379db)
+
+- ✏️ Updated: `windows/package.json`
 
 ## 11 Dec 2026 • 08:12 MYT — `90fc778`
 
@@ -755,27 +776,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/053d2c5860a8a98e1d3eb53398e05a51146260ad)
 
 - ✏️ Updated: `windows/package.json`
-
-## 28 Nov 2026 • 13:08 MYT — `482d1a4`
-
-**docs(windows): clarify adult preview image override**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/482d1a46a8dee38fda775d3c2a270866a576a963)
-
-- ✏️ Updated: `windows/src/adult-commands.js`
-
-## 28 Nov 2026 • 13:08 MYT — `1b32d62`
-
-**fix(windows): add metadata preview to adult commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b32d62185a4232a7544bf2ec7d00d9f4bf94847)
-
-- ✏️ Updated: `windows/src/adult-publisher.js`
-
-## 28 Nov 2026 • 13:08 MYT — `87ebcdf`
-
-**fix(windows): improve adult and L4D2 link previews**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87ebcdf1a9032abeb2d3b3b3a37f08100d601f26)
-
-- ✏️ Updated: `windows/src/auto-link-publisher.js`
 
 ---
 
