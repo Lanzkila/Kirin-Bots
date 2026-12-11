@@ -1,3 +1,9 @@
+Android Console diagnostic copy action — WIP (2026-12-12)
+- [DONE] Add a Copy Logs action inside each expanded Show diagnostics panel.
+- [DONE] Include the event timestamp, severity, source, message and sanitized diagnostic details in the clipboard payload.
+- [TODO] Verify Android compilation and unit tests in CI.
+- [TODO] Verify clipboard copy behavior on a physical Android device.
+
 Android duplicate slash-command fix and 0.3.15 preparation — WIP (2026-12-11)
 - [DONE] Remove stale Guild-scoped chat-input commands whose names duplicate active Global slash commands.
 - [DONE] Preserve guild-only commands and skip Guild registration when Global command discovery fails.
