@@ -6,6 +6,13 @@ _Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
 
 _Generated: 11 Dec 2026 • 08:27 MYT_
 
+## 11 Dec 2026 • 08:27 MYT — `5399ad2`
+
+**docs(windows): remove unused 2.2.1 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5399ad2dec1c9eae701774d799ae9c97f777d3a7)
+
+- ➖ Deleted: `windows/release notes/2.2.1.md`
+
 ## 11 Dec 2026 • 08:26 MYT — `e254e66`
 
 **docs(windows): remove unused 2.2.1 audit entry**  
@@ -769,13 +776,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13355dde1a590282e00e139e9caa660ba846e672)
 
 - ✏️ Updated: `windows/ADULT.md`
-
-## 28 Nov 2026 • 13:08 MYT — `053d2c5`
-
-**test(windows): include adult preview resolver in syntax check**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/053d2c5860a8a98e1d3eb53398e05a51146260ad)
-
-- ✏️ Updated: `windows/package.json`
 
 ---
 
