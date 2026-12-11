@@ -143,6 +143,7 @@ class MusicCommandPort(context: Context) {
         @Volatile var idle: Job? = null
         @Volatile var checkpoint: Job? = null
         @Volatile var reconnect: Job? = null
+        @Volatile var expectedVoiceDisconnectUntilMillis = 0L
         val voiceConnectionEpoch = AtomicLong(0L)
         val voiceConnectionMutex = Mutex()
         val voiceRecoveryMutex = Mutex()
@@ -1328,6 +1329,16 @@ class MusicCommandPort(context: Context) {
 
         if (state.userId == kord.selfId) {
             val newChannel = state.channelId?.toString()
+            if (newChannel == null &&
+                System.currentTimeMillis() < player.expectedVoiceDisconnectUntilMillis
+            ) {
+                RuntimeEventMonitor.info(
+                    "Music voice",
+                    "Ignored the temporary voice leave requested for session recovery."
+                )
+                return
+            }
+            if (newChannel != null) player.expectedVoiceDisconnectUntilMillis = 0L
             if (newChannel == null || newChannel != currentVoiceId) {
                 player.lastVoiceId = currentVoiceId
                 val targetChannel = newChannel ?: currentVoiceId
@@ -2643,12 +2654,11 @@ class MusicCommandPort(context: Context) {
                     if (!isActive || player.stopped) return@withLock
 
                     try {
-                        // Request a fresh Voice State / Voice Server update on Kord,
-                        // then create a new Koe Gateway and UDP session in the same channel.
-                        player.connection = null
-                        player.voiceTransportReady = false
-                        voiceTransport.destroyConnection(guildId)
+                        // A fresh join is required to receive a new voice token/session.
+                        resetVoiceSessionForRecovery(player, kord, targetChannel)
+                        delay(400L)
                         connectState(player, kord, Snowflake(targetChannel))
+                        player.expectedVoiceDisconnectUntilMillis = 0L
 
                         if (interruptedTrack != null &&
                             player.current === interruptedTrack &&
@@ -2685,6 +2695,7 @@ class MusicCommandPort(context: Context) {
                     }
                 }
 
+                player.expectedVoiceDisconnectUntilMillis = 0L
                 val failureMessage =
                     "Discord Voice could not be restored after " +
                         MusicVoiceReconnectPolicy.maxAttempts + " attempts."
@@ -2708,6 +2719,22 @@ class MusicCommandPort(context: Context) {
                 refreshPanel(player)
             }
         }
+    }
+
+    private suspend fun resetVoiceSessionForRecovery(
+        player: Player,
+        kord: Kord,
+        targetChannel: String
+    ) = player.voiceConnectionMutex.withLock {
+        if (player.stopped || player.voiceId != targetChannel) {
+            throw CancellationException("Voice recovery is no longer required.")
+        }
+        player.expectedVoiceDisconnectUntilMillis =
+            System.currentTimeMillis() + VOICE_STATE_RESET_SUPPRESSION_MS
+        player.voiceConnectionEpoch.incrementAndGet()
+        player.connection = null
+        player.voiceTransportReady = false
+        voiceTransport.leave(kord, Snowflake(player.guildId))
     }
 
     private suspend fun disconnectVoice(player: Player, leaveChannel: Boolean) =
@@ -3475,6 +3502,7 @@ class MusicCommandPort(context: Context) {
         const val TAG = "KirinBotsMusic"
         const val MAX_QUEUE = 100
         const val FRAME_MS = 20L
+        const val VOICE_STATE_RESET_SUPPRESSION_MS = 45_000L
         const val CHECKPOINT_MS = 30_000L
         const val SELECTION_TTL_MS = 5 * 60_000L
         const val LYRICS_TTL_MS = 15 * 60_000L
