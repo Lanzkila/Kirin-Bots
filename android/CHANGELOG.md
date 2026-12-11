@@ -4,7 +4,14 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:29 MYT_
+_Generated: 12 Dec 2026 • 00:35 MYT_
+
+## 12 Dec 2026 • 00:35 MYT — `2dfa5cf`
+
+**feat(android): copy expanded runtime diagnostics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2dfa5cf52cb34d3a9890ea917daddef2c9c30667)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 12 Dec 2026 • 00:26 MYT — `4aab742`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/677a30a7a2a665db672152297fdd8882e890dd58)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 28 Nov 2026 • 23:44 MYT — `eb8b11a`
-
-**docs(android): add Kirin-Bots 0.3.4 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb8b11a3b1db5dd877c5932e7ea1cf67ebf433f4)
-
-- ➕ Added: `android/release notes/0.3.4.md`
 
 ---
 
