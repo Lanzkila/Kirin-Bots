@@ -2,9 +2,19 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **08 Nov 2026 — 08 Dec 2026** (rolling one-month window)_
+_Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
 
-_Generated: 08 Dec 2026 • 03:52 MYT_
+_Generated: 11 Dec 2026 • 08:12 MYT_
+
+## 11 Dec 2026 • 08:12 MYT — `90fc778`
+
+**chore(windows): record command audit and bump version to 2.2.1**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90fc778cf86812f0b974eab3d3d223f9cffc7404)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+- ✏️ Updated: `windows/package-lock.json`
+- ✏️ Updated: `windows/package.json`
+- ➕ Added: `windows/release notes/2.2.1.md`
 
 ## 08 Dec 2026 • 03:46 MYT — `c391f7c`
 
@@ -766,13 +776,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87ebcdf1a9032abeb2d3b3b3a37f08100d601f26)
 
 - ✏️ Updated: `windows/src/auto-link-publisher.js`
-
-## 28 Nov 2026 • 13:08 MYT — `f717503`
-
-**feat(windows): add shared adult link preview resolver**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f717503f654403bd07be5d35e850bbe8a98036b6)
-
-- ➕ Added: `windows/src/adult-link-preview.js`
 
 ---
 
