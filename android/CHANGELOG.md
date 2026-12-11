@@ -4,7 +4,16 @@
 
 _Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
 
-_Generated: 11 Dec 2026 • 00:15 MYT_
+_Generated: 11 Dec 2026 • 08:15 MYT_
+
+## 11 Dec 2026 • 08:15 MYT — `fc93a92`
+
+**release(android): prepare 0.3.15 with duplicate command fix**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc93a9234481f1945b6c393adecd6bd1470eb868)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ➕ Added: `android/release notes/0.3.15.md`
 
 ## 11 Dec 2026 • 00:15 MYT — `c8e6e6e`
 
@@ -753,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/88c7b941cedf940ef07844c4d5a7f1733e2155d5)
 
 - ➕ Added: `android/release notes/0.3.3.md`
-
-## 28 Nov 2026 • 23:21 MYT — `451fc8e`
-
-**fix(android): repair Card syntax after neumorphism revert**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/451fc8e588d82d7a51ab4b2724b5688f0740c7a6)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
