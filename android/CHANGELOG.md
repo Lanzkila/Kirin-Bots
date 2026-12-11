@@ -4,7 +4,14 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:21 MYT_
+_Generated: 12 Dec 2026 • 00:29 MYT_
+
+## 12 Dec 2026 • 00:26 MYT — `4aab742`
+
+**fix(android): preserve command name type compatibility**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4aab742c4bf086613b36cee4da65696e1c29f5c2)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ## 12 Dec 2026 • 00:21 MYT — `35a415a`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb8b11a3b1db5dd877c5932e7ea1cf67ebf433f4)
 
 - ➕ Added: `android/release notes/0.3.4.md`
-
-## 28 Nov 2026 • 23:29 MYT — `9dd0bd1`
-
-**chore(android): bump Kirin-Bots Android to 0.3.3**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9dd0bd15f420d08f5ed203f5849977b58d75c4df)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
