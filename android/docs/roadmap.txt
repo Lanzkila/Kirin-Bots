@@ -1,3 +1,11 @@
+Android duplicate slash-command fix and 0.3.15 preparation — WIP (2026-12-11)
+- [DONE] Remove stale Guild-scoped chat-input commands whose names duplicate active Global slash commands.
+- [DONE] Preserve guild-only commands and skip Guild registration when Global command discovery fails.
+- [DONE] Verify Android unit tests, Python tests, debug APK builds and DAVE native libraries in CI (run #153).
+- [DONE] Set Android source version to 0.3.15 (versionCode 18) and add matching release notes.
+- [TODO] Verify duplicate cleanup and command availability on the user's live Discord server after installing the new APK.
+- [TODO] Run the signed all-ABI release build and retain it as a prerelease for device testing before any stable promotion.
+
 Android sync retirement and 0.3.14 preparation — WIP (2026-12-08)
 - [DONE] Remove the shared Cloud Sync service and active Android/Windows sync integrations.
 - [DONE] Remove obsolete sync flags, pending patches and remote-merge methods from the Android MAL News store.
