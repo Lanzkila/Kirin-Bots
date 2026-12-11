@@ -4,7 +4,21 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:35 MYT_
+_Generated: 12 Dec 2026 • 00:41 MYT_
+
+## 12 Dec 2026 • 00:41 MYT — `cecae57`
+
+**feat(android): add bounded voice reconnect policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cecae57a1806e03246aa57347b3f478dda9d02a2)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
+
+## 12 Dec 2026 • 00:35 MYT — `f7065ac`
+
+**docs(android): track diagnostic log copy action**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7065ac0d36b370382a6a966ad53757d71e2f5e0)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 12 Dec 2026 • 00:35 MYT — `2dfa5cf`
 
@@ -748,20 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d8d66ba125a6e6d5914f55ea57ea66449daccb3)
 
 - ✏️ Updated: `android/release notes/0.3.4.md`
-
-## 28 Nov 2026 • 23:44 MYT — `f5d8512`
-
-**chore(android): bump Kirin-Bots Android to 0.3.4**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5d8512169251c563bd9f38db2c960be298b0b2d)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 28 Nov 2026 • 23:44 MYT — `677a30a`
-
-**feat(android music): show player card after slash join**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/677a30a7a2a665db672152297fdd8882e890dd58)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
