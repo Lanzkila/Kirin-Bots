@@ -1343,27 +1343,33 @@ class MusicCommandPort(context: Context) {
                 player.lastVoiceId = targetChannel
                 player.reconnect?.cancel()
                 player.reconnect = scope.launch {
-                    var lastError: Throwable? = null
-                    for (attempt in 1..5) {
-                        delay((attempt * 1_500L).coerceAtMost(7_500L))
-                        if (player.voiceId != targetChannel || player.connection != null ||
-                            (player.current == null && player.queue.isEmpty())
-                        ) return@launch
-                        try {
-                            val guild = kord.getGuild(state.guildId)
-                            val channel = guild.getChannel(Snowflake(targetChannel)) as? BaseVoiceChannelBehavior
-                                ?: throw IllegalStateException("Music voice channel is no longer available.")
-                            player.client = kord
-                            connectState(player, kord, channel.id)
-                            RuntimeEventMonitor.info("Music voice", "Voice connection restored for the active music session.")
-                            refreshPanel(player)
-                            return@launch
-                        } catch (error: Exception) {
-                            lastError = error
-                            RuntimeEventMonitor.warning("Music voice", "Voice reconnect attempt $attempt failed.", error)
+                    player.voiceRecoveryMutex.withLock {
+                        var lastError: Throwable? = null
+                        for (attempt in 1..5) {
+                            delay((attempt * 1_500L).coerceAtMost(7_500L))
+                            if (!isActive || player.voiceId != targetChannel ||
+                                player.connection != null ||
+                                (player.current == null && player.queue.isEmpty())
+                            ) return@withLock
+                            try {
+                                val guild = kord.getGuild(state.guildId)
+                                val channel = guild.getChannel(Snowflake(targetChannel)) as? BaseVoiceChannelBehavior
+                                    ?: throw IllegalStateException("Music voice channel is no longer available.")
+                                player.client = kord
+                                connectState(player, kord, channel.id)
+                                RuntimeEventMonitor.info("Music voice", "Voice connection restored for the active music session.")
+                                refreshPanel(player)
+                                return@withLock
+                            } catch (error: Exception) {
+                                if (error is CancellationException) throw error
+                                lastError = error
+                                RuntimeEventMonitor.warning("Music voice", "Voice reconnect attempt $attempt failed.", error)
+                            }
+                        }
+                        lastError?.let {
+                            RuntimeEventMonitor.error("Music voice", "Voice reconnect attempts were exhausted.", it)
                         }
                     }
-                    lastError?.let { RuntimeEventMonitor.error("Music voice", "Voice reconnect attempts were exhausted.", it) }
                 }
                 RuntimeEventMonitor.warning("Music voice", "The bot voice connection changed; attempting to restore playback.")
                 return
@@ -2452,7 +2458,12 @@ class MusicCommandPort(context: Context) {
         player.voiceId = channelId
         player.lastVoiceId = channelId
         player.textId = textChannelId.toString()
-        if (player.connection == null) connectState(player, kord, channel.id)
+        if (player.connection == null || !player.voiceTransportReady) {
+            connectState(player, kord, channel.id)
+            if (player.current != null && player.playbackFailed) {
+                restartCurrentStream(player)
+            }
+        }
         cancelIdle(player)
         startCheckpoint(player)
         return player
@@ -2660,6 +2671,7 @@ class MusicCommandPort(context: Context) {
                         refreshPanel(player)
                         return@withLock
                     } catch (reconnectError: Exception) {
+                        if (reconnectError is CancellationException) throw reconnectError
                         lastError = reconnectError
                         player.voiceTransportReady = false
                         player.connection = null
@@ -3001,6 +3013,8 @@ class MusicCommandPort(context: Context) {
         player.finished = -1
         player.notified = -1
         player.playbackFailed = false
+        player.lastPlaybackError = null
+        player.provider.dispose()
         launchTrackProducer(player, track, generation)
         save(player)
         scope.launch { refreshPanel(player) }
