@@ -2737,19 +2737,21 @@ class MusicCommandPort(context: Context) {
         voiceTransport.leave(kord, Snowflake(player.guildId))
     }
 
-    private suspend fun disconnectVoice(player: Player, leaveChannel: Boolean) =
-        player.voiceConnectionMutex.withLock {
-            // Invalidate listener callbacks before intentionally closing Koe.
-            player.voiceConnectionEpoch.incrementAndGet()
-            player.connection = null
-            player.voiceTransportReady = false
-            val guildId = Snowflake(player.guildId)
-            if (leaveChannel) {
-                voiceTransport.leave(player.client, guildId)
-            } else {
-                voiceTransport.destroyConnection(guildId)
-            }
+    private suspend fun disconnectVoice(player: Player, leaveChannel: Boolean) {
+        // Invalidate callbacks before intentionally closing Koe. This must not
+        // wait for voiceConnectionMutex because a pending connect may be waiting
+        // for a Gateway event that this disconnect invalidates.
+        player.voiceConnectionEpoch.incrementAndGet()
+        player.expectedVoiceDisconnectUntilMillis = 0L
+        player.connection = null
+        player.voiceTransportReady = false
+        val guildId = Snowflake(player.guildId)
+        if (leaveChannel) {
+            voiceTransport.leave(player.client, guildId)
+        } else {
+            voiceTransport.destroyConnection(guildId)
         }
+    }
 
     private suspend fun restoreForUser(event: GuildChatInputCommandInteractionCreateEvent) =
         restoreForUser(event.kord, event.interaction.guildId, event.interaction.user.id, event.interaction.channelId)
