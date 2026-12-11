@@ -166,7 +166,7 @@ class DiscordBotRuntime(
                         .map { normalizeCommandName(it.name) }
                         .toSet()
                     val globalSlashCommandNames = globalCommands
-                        .filterIsInstance<ChatInputCommandBehavior>()
+                        .filter { it is ChatInputCommandBehavior }
                         .map { normalizeCommandName(it.name) }
                         .toSet()
                     event.guildIds.forEach { guildId ->
