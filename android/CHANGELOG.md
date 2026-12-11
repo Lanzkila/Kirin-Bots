@@ -4,7 +4,14 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:42 MYT_
+_Generated: 12 Dec 2026 • 00:43 MYT_
+
+## 12 Dec 2026 • 00:42 MYT — `f9f45f4`
+
+**fix(android): serialize voice recovery and manual resume**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9f45f4123e482fd435de942b3a1651d7184dde8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 12 Dec 2026 • 00:42 MYT — `28b8a03`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51ece423127b9734ff52e6eef0281f4d239f7b4b)
 
 - ✏️ Updated: `android/release notes/0.3.4.md`
-
-## 28 Nov 2026 • 23:56 MYT — `21e89d5`
-
-**fix(android music): make join response the player card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21e89d57f3d7daa243e643ef624c9c4fae651ce8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
