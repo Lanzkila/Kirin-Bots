@@ -4,7 +4,21 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:53 MYT_
+_Generated: 12 Dec 2026 • 01:06 MYT_
+
+## 12 Dec 2026 • 01:05 MYT — `7248f9d`
+
+**chore(android): bump version to 0.3.16**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7248f9daa950519628c71e3ffe760cf8b3bcf20f)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 12 Dec 2026 • 01:03 MYT — `d633055`
+
+**docs: record successful Android source verification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d633055e94e466887fee6dd4f34e52278e5c6dd1)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 12 Dec 2026 • 00:53 MYT — `f72ef12`
 
@@ -748,20 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b9f0a5e38f89d8d40a4e74e11f2a029003b037f)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 29 Nov 2026 • 03:38 MYT — `f3250b1`
-
-**fix(android music): resolve bundled DAVE library through native path**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3250b1b0a1e794573e1cbe2cfc26dc129094ca0)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KoeVoiceTransport.kt`
-
-## 29 Nov 2026 • 03:38 MYT — `690a076`
-
-**chore(android): bump app version to 0.3.6**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/690a076859b17c015e1051bd80cb3aa7421095f4)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
