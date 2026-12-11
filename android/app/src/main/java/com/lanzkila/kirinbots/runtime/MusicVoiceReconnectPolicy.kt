@@ -32,9 +32,12 @@ internal object MusicVoiceReconnectPolicy {
         val frameDuration = frameDurationMillis.coerceAtLeast(0L)
         if (frames == 0L || frameDuration == 0L) return offset
 
-        val wholeSeconds = frames / 1_000L * frameDuration
-        val remainingMillis = frames % 1_000L * frameDuration
-        val progressSeconds = wholeSeconds + remainingMillis / 1_000L
+        val progressMillis = if (frames > Long.MAX_VALUE / frameDuration) {
+            Long.MAX_VALUE
+        } else {
+            frames * frameDuration
+        }
+        val progressSeconds = progressMillis / 1_000L
         return if (Long.MAX_VALUE - offset < progressSeconds) {
             Long.MAX_VALUE
         } else {
