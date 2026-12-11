@@ -6,6 +6,8 @@ Android Discord Voice Gateway recovery — WIP (2026-12-12)
 - [DONE] Add serialized, bounded reconnect attempts with exponential backoff and a visible playback failure state if recovery is exhausted.
 - [DONE] Add unit tests for bounded retry delays and overflow-safe playback position restoration.
 - [DONE] Verify Android source CI, debug APK build and DAVE library checks in CI run #167.
+- [DONE] Prepare Android 0.3.16 (versionCode 19) release metadata and matching release notes.
+- [WIP] Build, sign and publish all five APK variants plus SHA-256 manifest to the v0.3.16 prerelease.
 - [TODO] Verify audible playback resumes after a transient Discord voice DNS/WebSocket failure on a physical Android device and controlled Discord server.
 - [TODO] Verify skip, stop, pause, user channel changes and shutdown remain safe while voice recovery is running.
 
@@ -21,7 +23,7 @@ Android duplicate slash-command fix and 0.3.15 preparation — WIP (2026-12-11)
 - [DONE] Verify Android unit tests, Python tests, debug APK builds and DAVE native libraries in CI (run #153).
 - [DONE] Set Android source version to 0.3.15 (versionCode 18) and add matching release notes.
 - [TODO] Verify duplicate cleanup and command availability on the user's live Discord server after installing the new APK.
-- [TODO] Run the signed all-ABI release build and retain it as a prerelease for device testing before any stable promotion.
+- [DONE] Publish the signed all-ABI v0.3.15 APK release to GitHub Releases.
 
 Android sync retirement and 0.3.14 preparation — WIP (2026-12-08)
 - [DONE] Remove the shared Cloud Sync service and active Android/Windows sync integrations.
@@ -50,6 +52,8 @@ Release automation — WIP
 - [DONE] One unified GitHub release workflow supports manual platform selection and dedicated Android/Windows trigger files.
 - [DONE] Android release staging resolves its version and VERSION_CODE from Android source metadata and requires matching release notes.
 - [DONE] Windows release staging checks package.json/Tauri metadata and requires matching desktop release notes.
+- [DONE] Publish Android v0.3.15 as the stable GitHub release.
+- [WIP] Build and publish Android v0.3.16 as a prerelease for physical-device acceptance; promote only after voice recovery tests pass.
 - [WIP] Verify Android 0.3.14 (versionCode 17) prerelease build and Windows Desktop 0.1.6 prerelease build through their respective CI jobs.
 - [TODO] Promote either prerelease only after its platform-specific device/desktop and Discord acceptance checks pass.
 
