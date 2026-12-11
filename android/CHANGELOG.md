@@ -6,6 +6,13 @@ _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
 _Generated: 12 Dec 2026 • 00:44 MYT_
 
+## 12 Dec 2026 • 00:44 MYT — `bb672c7`
+
+**fix(android): avoid voice disconnect connection-lock deadlock**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bb672c70c3ce0d438de59d029a0ee4e05eedfb73)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
 ## 12 Dec 2026 • 00:44 MYT — `0ac5f0b`
 
 **test(android): cover saturated playback resume position**  
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c09a90e9c2d2499faf89bc1ecf8822c1838fa549)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 29 Nov 2026 • 00:33 MYT — `e0563f9`
-
-**docs(android): add 0.3.5 ping card release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e0563f926b381c180820a23b18555092a8fe96a2)
-
-- ➕ Added: `android/release notes/0.3.5.md`
 
 ---
 
