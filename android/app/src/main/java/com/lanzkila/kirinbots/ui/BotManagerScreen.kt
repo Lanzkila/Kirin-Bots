@@ -1492,6 +1492,7 @@ private fun buildConsoleLogExport(
 
 @Composable
 private fun ConsoleEventCard(entry: RuntimeLogEntry) {
+    val context = LocalContext.current
     var expanded by remember(entry.id) { mutableStateOf(false) }
     val isDarkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
     val cardColor = when (entry.severity) {
@@ -1551,12 +1552,74 @@ private fun ConsoleEventCard(entry: RuntimeLogEntry) {
                             else MaterialTheme.colorScheme.surface.copy(alpha = 0.72f)
                         )
                     ) {
-                        Text(
-                            entry.diagnosticDetails,
-                            modifier = Modifier.fillMaxWidth().padding(12.dp),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
+                        Column(
+                            modifier = Modifier.fillMaxWidth().padding(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    "DIAGNOSTIC DETAILS",
+                                    modifier = Modifier.weight(1f),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                TextButton(
+                                    onClick = {
+                                        val diagnosticLog = buildString {
+                                            appendLine("KirinBots Runtime Diagnostic")
+                                            appendLine(
+                                                "Timestamp: " + SimpleDateFormat(
+                                                    "yyyy-MM-dd HH:mm:ss",
+                                                    Locale.getDefault()
+                                                ).format(Date(entry.timestampMillis))
+                                            )
+                                            appendLine("Severity: " + entry.severity.label)
+                                            appendLine("Source: " + entry.source)
+                                            appendLine("Message: " + entry.message)
+                                            appendLine()
+                                            appendLine("=== DIAGNOSTIC DETAILS ===")
+                                            append(FfmpegLiveConsoleMonitor.sanitizeText(entry.diagnosticDetails.orEmpty()))
+                                        }.trim()
+
+                                        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                                        if (clipboard != null) {
+                                            clipboard.setPrimaryClip(
+                                                ClipData.newPlainText("KirinBots diagnostic log", diagnosticLog)
+                                            )
+                                            Toast.makeText(
+                                                context,
+                                                "Diagnostic logs copied.",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else {
+                                            Toast.makeText(
+                                                context,
+                                                "Clipboard is unavailable.",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        Icons.Default.ContentCopy,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(5.dp))
+                                    Text("Copy Logs")
+                                }
+                            }
+                            Text(
+                                entry.diagnosticDetails,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp, vertical = 4.dp),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 }
             }
