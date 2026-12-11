@@ -4,7 +4,14 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:41 MYT_
+_Generated: 12 Dec 2026 • 00:42 MYT_
+
+## 12 Dec 2026 • 00:42 MYT — `28b8a03`
+
+**fix(android): recover dropped Discord voice sessions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28b8a03ac023f89634751655b08e374026807ea5)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 12 Dec 2026 • 00:41 MYT — `cdd7f9b`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21e89d57f3d7daa243e643ef624c9c4fae651ce8)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 28 Nov 2026 • 23:49 MYT — `9d48172`
-
-**docs(android): record successful 0.3.4 verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d48172627c943cb2b0df9938fccae1d6e5e2809)
-
-- ✏️ Updated: `android/release notes/0.3.4.md`
 
 ---
 
