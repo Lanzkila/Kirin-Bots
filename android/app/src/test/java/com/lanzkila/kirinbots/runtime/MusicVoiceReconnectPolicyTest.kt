@@ -49,7 +49,7 @@ class MusicVoiceReconnectPolicyTest {
     }
 
     @Test
-    fun resumePositionDoesNotOverflowForLargeOffsets() {
+    fun resumePositionDoesNotOverflowForLargeOffsetsAndFrameCounts() {
         assertEquals(
             Long.MAX_VALUE,
             MusicVoiceReconnectPolicy.resumePositionSeconds(
@@ -58,10 +58,18 @@ class MusicVoiceReconnectPolicyTest {
             )
         )
         assertEquals(
-            Long.MAX_VALUE,
+            Long.MAX_VALUE / 50L,
             MusicVoiceReconnectPolicy.resumePositionSeconds(
                 positionOffsetSeconds = 0L,
                 deliveredFrames = Long.MAX_VALUE
+            )
+        )
+        assertEquals(
+            Long.MAX_VALUE,
+            MusicVoiceReconnectPolicy.resumePositionSeconds(
+                positionOffsetSeconds = 0L,
+                deliveredFrames = Long.MAX_VALUE,
+                frameDurationMillis = Long.MAX_VALUE
             )
         )
         assertTrue(MusicVoiceReconnectPolicy.maxAttempts < 10)
