@@ -6,6 +6,13 @@ _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
 _Generated: 12 Dec 2026 • 00:41 MYT_
 
+## 12 Dec 2026 • 00:41 MYT — `cdd7f9b`
+
+**test(android): cover voice reconnect retry policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cdd7f9b8340009203a06ca979dbc39f89a1c5b3d)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
+
 ## 12 Dec 2026 • 00:41 MYT — `cecae57`
 
 **feat(android): add bounded voice reconnect policy**  
@@ -753,13 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(android): record successful 0.3.4 verification**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d48172627c943cb2b0df9938fccae1d6e5e2809)
-
-- ✏️ Updated: `android/release notes/0.3.4.md`
-
-## 28 Nov 2026 • 23:47 MYT — `3d8d66b`
-
-**docs(android): note Windows music join-card parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d8d66ba125a6e6d5914f55ea57ea66449daccb3)
 
 - ✏️ Updated: `android/release notes/0.3.4.md`
 
