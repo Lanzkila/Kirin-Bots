@@ -1,3 +1,8 @@
+Windows slash-command audit and 2.2.1 preparation — WIP (2026-12-11)
+- [DONE] Review all four Windows slash-command definition modules.
+- [DONE] Verify 90 top-level command definitions have 90 unique names; no duplicate definitions found and no command was removed.
+- [TODO] Verify the live Discord Global/Guild command registrations against the target server before considering any remote cleanup.
+- [TODO] Run Windows bot tests and desktop/runtime checks before publishing a release.
 Windows sync retirement and Desktop 0.1.6 preparation — WIP (2026-12-08)
 - [DONE] Remove the shared Cloud Sync service and active Windows sync modules.
 - [DONE] Remove stale npm and CI checks that referenced deleted Sync files.
