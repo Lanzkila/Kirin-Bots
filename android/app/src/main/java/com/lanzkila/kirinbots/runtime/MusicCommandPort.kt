@@ -143,6 +143,9 @@ class MusicCommandPort(context: Context) {
         @Volatile var idle: Job? = null
         @Volatile var checkpoint: Job? = null
         @Volatile var reconnect: Job? = null
+        val voiceConnectionEpoch = AtomicLong(0L)
+        val voiceConnectionMutex = Mutex()
+        val voiceRecoveryMutex = Mutex()
         val votes = ConcurrentHashMap.newKeySet<String>()
         val advanceMutex = Mutex()
 
@@ -155,7 +158,7 @@ class MusicCommandPort(context: Context) {
             }
 
             override fun canProvide(): Boolean {
-                if (!opusSupported || paused) return false
+                if (!opusSupported || paused || !voiceTransportReady) return false
 
                 val buffered = pendingFrame.get()
                 if (buffered != null) {
@@ -179,7 +182,7 @@ class MusicCommandPort(context: Context) {
             }
 
             override fun provideFrame(buffer: ByteBuf): Boolean {
-                if (paused) return false
+                if (paused || !voiceTransportReady) return false
                 val selected = pendingFrame.getAndSet(null) ?: return false
                 if (selected.generation != generation) return false
 
@@ -2459,74 +2462,255 @@ class MusicCommandPort(context: Context) {
 
     private fun player(guildId: String): Player = players.computeIfAbsent(guildId) { Player(it) }
 
-    private suspend fun connectState(player: Player, kord: Kord, channelId: Snowflake) {
-        if (player.connection != null && player.voiceTransportReady) return
-        player.voiceId = channelId.toString()
-        player.lastVoiceId = channelId.toString()
-        player.client = kord
+    private suspend fun connectState(player: Player, kord: Kord, channelId: Snowflake) =
+        player.voiceConnectionMutex.withLock {
+            if (player.connection != null && player.voiceTransportReady) return@withLock
 
-        player.voiceTransportReady = false
-        val mediaConnection = voiceTransport.connect(
-            kord = kord,
-            guildId = Snowflake(player.guildId),
-            channelId = channelId,
-            audioSender = player.provider,
-            listener = object : KoeEventListener {
-                override fun gatewayReady(target: InetSocketAddress, ssrc: Int) {
-                    logVoiceTrace(player, "Koe voice Gateway is ready; UDP target discovered.")
-                    RuntimeEventMonitor.info("Music voice", "Koe voice Gateway is ready.")
+            player.voiceId = channelId.toString()
+            player.lastVoiceId = channelId.toString()
+            player.client = kord
+            player.voiceTransportReady = false
+
+            // Invalidate callbacks from any stale MediaConnection before creating
+            // a replacement. Koe may report gatewayClosed after destroyConnection.
+            val connectionEpoch = player.voiceConnectionEpoch.incrementAndGet()
+            player.connection = null
+            voiceTransport.destroyConnection(Snowflake(player.guildId))
+
+            try {
+                val mediaConnection = voiceTransport.connect(
+                    kord = kord,
+                    guildId = Snowflake(player.guildId),
+                    channelId = channelId,
+                    audioSender = player.provider,
+                    listener = object : KoeEventListener {
+                        override fun gatewayReady(target: InetSocketAddress, ssrc: Int) {
+                            if (player.voiceConnectionEpoch.get() != connectionEpoch) return
+                            logVoiceTrace(player, "Koe voice Gateway is ready; UDP target discovered.")
+                            RuntimeEventMonitor.info("Music voice", "Koe voice Gateway is ready.")
+                        }
+
+                        override fun gatewayError(cause: Throwable) {
+                            handleVoiceTransportLoss(
+                                player = player,
+                                kord = kord,
+                                connectionEpoch = connectionEpoch,
+                                message = "Koe voice Gateway error: " +
+                                    (cause.message ?: cause.javaClass.simpleName),
+                                error = cause
+                            )
+                        }
+
+                        override fun gatewayClosed(code: Int, reason: String?, byRemote: Boolean) {
+                            handleVoiceTransportLoss(
+                                player = player,
+                                kord = kord,
+                                connectionEpoch = connectionEpoch,
+                                message = "Koe voice Gateway closed (code=$code, remote=$byRemote): " +
+                                    (reason ?: "no reason")
+                            )
+                        }
+
+                        override fun sessionLost(code: Int, reason: String?) {
+                            handleVoiceTransportLoss(
+                                player = player,
+                                kord = kord,
+                                connectionEpoch = connectionEpoch,
+                                message = "Discord voice session lost (code=$code): " +
+                                    (reason ?: "no reason")
+                            )
+                        }
+
+                        override fun externalIPDiscovered(address: InetSocketAddress) {
+                            if (player.voiceConnectionEpoch.get() != connectionEpoch) return
+                            logVoiceTrace(player, "Koe discovered the Discord voice UDP endpoint.")
+                        }
+                    }
+                )
+
+                if (player.voiceConnectionEpoch.get() != connectionEpoch) {
+                    mediaConnection.close()
+                    voiceTransport.destroyConnection(Snowflake(player.guildId))
+                    throw IllegalStateException("Discord voice connection closed during setup.")
                 }
 
-                override fun gatewayError(cause: Throwable) {
+                player.connection = mediaConnection
+                player.voiceTransportReady = true
+                player.lastPlaybackError = null
+                logVoiceTrace(player, "Koe connected to Discord voice Gateway and UDP is ready.")
+                RuntimeEventMonitor.info("Music voice", "Koe voice transport connected and UDP-ready.")
+                startCheckpoint(player)
+            } catch (error: Exception) {
+                if (player.voiceConnectionEpoch.compareAndSet(connectionEpoch, connectionEpoch + 1L)) {
+                    player.connection = null
                     player.voiceTransportReady = false
-                    logVoiceTrace(
-                        player,
-                        "Koe voice Gateway error: " + (cause.message ?: cause.javaClass.simpleName),
-                        "ERROR"
-                    )
-                    RuntimeEventMonitor.error("Music voice", "Koe voice Gateway error.", cause)
+                    voiceTransport.destroyConnection(Snowflake(player.guildId))
                 }
-
-                override fun gatewayClosed(code: Int, reason: String?, byRemote: Boolean) {
-                    player.voiceTransportReady = false
-                    logVoiceTrace(
-                        player,
-                        "Koe voice Gateway closed (code=$code, remote=$byRemote): " + (reason ?: "no reason"),
-                        "WARNING"
-                    )
-                }
-
-                override fun sessionLost(code: Int, reason: String?) {
-                    player.voiceTransportReady = false
-                    logVoiceTrace(
-                        player,
-                        "Discord voice session lost (code=$code): " + (reason ?: "no reason"),
-                        "ERROR"
-                    )
-                }
-
-                override fun externalIPDiscovered(address: InetSocketAddress) {
-                    logVoiceTrace(player, "Koe discovered the Discord voice UDP endpoint.")
-                }
+                throw error
             }
-        )
-        player.connection = mediaConnection
-        player.voiceTransportReady = true
-        logVoiceTrace(player, "Koe connected to Discord voice Gateway and UDP is ready.")
-        RuntimeEventMonitor.info("Music voice", "Koe voice transport connected and UDP-ready.")
-        startCheckpoint(player)
+        }
+
+    /**
+     * Koe reports voice Gateway failures independently from Kord's main Gateway.
+     * Retire the failed connection, preserve the current track position, and
+     * reconnect without restarting the Android bot runtime.
+     */
+    private fun handleVoiceTransportLoss(
+        player: Player,
+        kord: Kord,
+        connectionEpoch: Long,
+        message: String,
+        error: Throwable? = null
+    ) {
+        // gatewayError, gatewayClosed and sessionLost can all fire for one socket.
+        // Only the first callback for this connection is allowed to start recovery.
+        if (!player.voiceConnectionEpoch.compareAndSet(connectionEpoch, connectionEpoch + 1L)) return
+
+        player.voiceTransportReady = false
+        player.connection = null
+        logVoiceTrace(player, message, if (error == null) "WARNING" else "ERROR")
+        if (error == null) {
+            RuntimeEventMonitor.warning("Music voice", message)
+        } else {
+            RuntimeEventMonitor.error("Music voice", message, error)
+        }
+        voiceTransport.destroyConnection(Snowflake(player.guildId))
+
+        val targetChannel = (player.voiceId ?: player.lastVoiceId)
+            ?.takeIf { it.isNotBlank() } ?: return
+        if (player.stopped || player.voiceEmpty) {
+            scope.launch { refreshPanel(player) }
+            return
+        }
+
+        player.voiceId = targetChannel
+        player.lastVoiceId = targetChannel
+
+        val interruptedTrack = player.current
+        val resumeGeneration = if (interruptedTrack != null) {
+            player.positionOffsetSeconds = MusicVoiceReconnectPolicy.resumePositionSeconds(
+                positionOffsetSeconds = player.positionOffsetSeconds,
+                deliveredFrames = player.delivered.get(),
+                frameDurationMillis = FRAME_MS
+            )
+            player.generation += 1L
+            player.producer?.cancel()
+            player.producer = null
+            player.provider.dispose()
+            while (player.frames.tryReceive().getOrNull() != null) Unit
+            player.delivered.set(0L)
+            player.finished = -1L
+            player.notified = -1L
+            player.playbackFailed = false
+            player.lastPlaybackError = "Discord Voice disconnected; restoring playback."
+            save(player)
+            player.generation
+        } else {
+            null
+        }
+
+        player.reconnect?.cancel()
+        player.reconnect = scope.launch {
+            player.voiceRecoveryMutex.withLock {
+                var lastError: Throwable? = null
+                val guildId = Snowflake(player.guildId)
+
+                for (attempt in 1..MusicVoiceReconnectPolicy.maxAttempts) {
+                    if (!isActive || player.stopped) return@withLock
+                    if (player.voiceId != targetChannel && player.lastVoiceId != targetChannel) {
+                        return@withLock
+                    }
+                    if (player.current == null && player.queue.isEmpty() &&
+                        !store.settings(player.guildId).twentyFourSeven
+                    ) {
+                        return@withLock
+                    }
+
+                    val retryDelay = MusicVoiceReconnectPolicy.delayBeforeAttempt(attempt)
+                        ?: break
+                    delay(retryDelay)
+                    if (!isActive || player.stopped) return@withLock
+
+                    try {
+                        // Request a fresh Voice State / Voice Server update on Kord,
+                        // then create a new Koe Gateway and UDP session in the same channel.
+                        player.connection = null
+                        player.voiceTransportReady = false
+                        voiceTransport.destroyConnection(guildId)
+                        connectState(player, kord, Snowflake(targetChannel))
+
+                        if (interruptedTrack != null &&
+                            player.current === interruptedTrack &&
+                            resumeGeneration != null &&
+                            player.generation == resumeGeneration
+                        ) {
+                            player.playbackFailed = false
+                            player.lastPlaybackError = null
+                            launchTrackProducer(player, interruptedTrack, resumeGeneration)
+                        } else if (player.current == null && player.queue.isNotEmpty()) {
+                            playNext(player)
+                        }
+
+                        player.lastPlaybackError = null
+                        val restoredMessage =
+                            "Discord Voice connection restored; playback resumed from " +
+                                time(player.positionOffsetSeconds) + "."
+                        logVoiceTrace(player, restoredMessage)
+                        RuntimeEventMonitor.info("Music voice", restoredMessage)
+                        refreshPanel(player)
+                        return@withLock
+                    } catch (reconnectError: Exception) {
+                        lastError = reconnectError
+                        player.voiceTransportReady = false
+                        player.connection = null
+                        voiceTransport.destroyConnection(guildId)
+                        RuntimeEventMonitor.warning(
+                            "Music voice",
+                            "Voice reconnect attempt $attempt/" +
+                                MusicVoiceReconnectPolicy.maxAttempts + " failed.",
+                            reconnectError
+                        )
+                    }
+                }
+
+                val failureMessage =
+                    "Discord Voice could not be restored after " +
+                        MusicVoiceReconnectPolicy.maxAttempts + " attempts."
+                if (player.current === interruptedTrack && resumeGeneration != null &&
+                    player.generation == resumeGeneration
+                ) {
+                    player.playbackFailed = true
+                    player.lastPlaybackError = failureMessage
+                    player.producer?.cancel()
+                    player.producer = null
+                    player.provider.dispose()
+                    while (player.frames.tryReceive().getOrNull() != null) Unit
+                    finishVoiceTrace(player, false, failureMessage)
+                    save(player)
+                }
+                RuntimeEventMonitor.error(
+                    "Music voice",
+                    failureMessage,
+                    lastError ?: IllegalStateException(failureMessage)
+                )
+                refreshPanel(player)
+            }
+        }
     }
 
-    private suspend fun disconnectVoice(player: Player, leaveChannel: Boolean) {
-        val guildId = Snowflake(player.guildId)
-        if (leaveChannel) {
-            voiceTransport.leave(player.client, guildId)
-        } else {
-            voiceTransport.destroyConnection(guildId)
+    private suspend fun disconnectVoice(player: Player, leaveChannel: Boolean) =
+        player.voiceConnectionMutex.withLock {
+            // Invalidate listener callbacks before intentionally closing Koe.
+            player.voiceConnectionEpoch.incrementAndGet()
+            player.connection = null
+            player.voiceTransportReady = false
+            val guildId = Snowflake(player.guildId)
+            if (leaveChannel) {
+                voiceTransport.leave(player.client, guildId)
+            } else {
+                voiceTransport.destroyConnection(guildId)
+            }
         }
-        player.connection = null
-        player.voiceTransportReady = false
-    }
 
     private suspend fun restoreForUser(event: GuildChatInputCommandInteractionCreateEvent) =
         restoreForUser(event.kord, event.interaction.guildId, event.interaction.user.id, event.interaction.channelId)
