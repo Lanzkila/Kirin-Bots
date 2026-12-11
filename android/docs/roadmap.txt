@@ -7,7 +7,7 @@ Android Discord Voice Gateway recovery — WIP (2026-12-12)
 - [DONE] Add unit tests for bounded retry delays and overflow-safe playback position restoration.
 - [DONE] Verify Android source CI, debug APK build and DAVE library checks in CI run #167.
 - [DONE] Prepare Android 0.3.16 (versionCode 19) release metadata and matching release notes.
-- [WIP] Build, sign and publish all five APK variants plus SHA-256 manifest to the v0.3.16 prerelease.
+- [DONE] Build, sign and publish all five APK variants plus SHA-256 manifest to the v0.3.16 prerelease in GitHub Actions run #42.
 - [TODO] Verify audible playback resumes after a transient Discord voice DNS/WebSocket failure on a physical Android device and controlled Discord server.
 - [TODO] Verify skip, stop, pause, user channel changes and shutdown remain safe while voice recovery is running.
 
