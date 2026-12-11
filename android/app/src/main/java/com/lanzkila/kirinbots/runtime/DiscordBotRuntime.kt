@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
+import java.util.Locale
 
 /**
  * Kotlin Discord runtime for the on-device Kirin-Bots port.
@@ -161,10 +162,12 @@ class DiscordBotRuntime(
                         RuntimeEventMonitor.error("Slash command setup", "Could not read global slash commands; skipped guild registration to avoid duplicates.", error)
                         return@onEach
                     }
-                    val globalCommandNames = globalCommands.map { it.name }.toSet()
+                    val globalCommandNames = globalCommands
+                        .map { normalizeCommandName(it.name) }
+                        .toSet()
                     val globalSlashCommandNames = globalCommands
-                        .filter { it is ChatInputCommandBehavior }
-                        .map { it.name.lowercase() }
+                        .filterIsInstance<ChatInputCommandBehavior>()
+                        .map { normalizeCommandName(it.name) }
                         .toSet()
                     event.guildIds.forEach { guildId ->
                         runCatching {
@@ -429,29 +432,42 @@ class DiscordBotRuntime(
     ) {
         val existingGuildCommands = kord.getGuildApplicationCommands(guildId).toList()
         val existingGuildCommandNames = mutableSetOf<String>()
+        val seenGuildSlashCommandNames = mutableSetOf<String>()
+        var removedDuplicateCount = 0
 
         existingGuildCommands.forEach { command ->
-            val isDuplicateGlobalSlashCommand =
-                command is ChatInputCommandBehavior &&
-                    command.name.lowercase() in globalSlashCommandNames
+            val commandName = normalizeCommandName(command.name)
+            val isSlashCommand = command is ChatInputCommandBehavior
+            val duplicatesGlobal = isSlashCommand && commandName in globalSlashCommandNames
+            val duplicatesGuild = isSlashCommand &&
+                !duplicatesGlobal &&
+                !seenGuildSlashCommandNames.add(commandName)
 
-            if (!isDuplicateGlobalSlashCommand) {
-                existingGuildCommandNames += command.name
+            if (!duplicatesGlobal && !duplicatesGuild) {
+                existingGuildCommandNames += commandName
                 return@forEach
+            }
+
+            val duplicateSource = if (duplicatesGlobal) {
+                "the active global slash command"
+            } else {
+                "another guild-scoped slash command"
             }
 
             runCatching { command.delete() }
                 .onSuccess {
+                    removedDuplicateCount += 1
                     RuntimeEventMonitor.info(
                         "Slash command cleanup",
-                        "Removed stale guild-scoped duplicate '/${command.name}' because the global slash command is active."
+                        "Removed duplicate guild-scoped '/$commandName' because $duplicateSource already exists."
                     )
                 }
                 .onFailure { error ->
-                    existingGuildCommandNames += command.name
+                    // Keep the name reserved so registration cannot add yet another copy.
+                    existingGuildCommandNames += commandName
                     RuntimeEventMonitor.warning(
                         "Slash command cleanup",
-                        "Could not remove stale guild-scoped duplicate '/${command.name}'.",
+                        "Could not remove duplicate guild-scoped '/$commandName'; skipped creating another copy.",
                         error
                     )
                 }
@@ -478,8 +494,14 @@ class DiscordBotRuntime(
         ownerCommands.register(kord, guildId, existingNames)
         registerStarterCommands(kord, guildId, existingNames)
 
-        RuntimeEventMonitor.info("Slash command setup", "Registered " + existingNames.size + " slash commands.")
+        RuntimeEventMonitor.info(
+            "Slash command setup",
+            "Registered ${existingNames.size} slash commands; removed ${removedDuplicateCount} duplicate guild command(s)."
+        )
     }
+
+    private fun normalizeCommandName(name: String): String =
+        name.trim().lowercase(Locale.ROOT)
 
     private suspend fun registerStarterCommands(
         kord: Kord,
