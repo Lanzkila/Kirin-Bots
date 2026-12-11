@@ -6,6 +6,20 @@ _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
 _Generated: 12 Dec 2026 • 00:44 MYT_
 
+## 12 Dec 2026 • 00:44 MYT — `0ac5f0b`
+
+**test(android): cover saturated playback resume position**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ac5f0bb785f7b6c0e8003740152645341c29fb7)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
+
+## 12 Dec 2026 • 00:44 MYT — `c587665`
+
+**fix(android): saturate recovered playback position math**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c58766503b4c4c0d2aa3db8489c2ad064e96458e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
+
 ## 12 Dec 2026 • 00:43 MYT — `83bd445`
 
 **fix(android): rejoin voice channel for fresh session tokens**  
@@ -748,20 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e0563f926b381c180820a23b18555092a8fe96a2)
 
 - ➕ Added: `android/release notes/0.3.5.md`
-
-## 29 Nov 2026 • 00:08 MYT — `2be54bb`
-
-**fix(android music): use separate join notice embed card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2be54bb1e3423ffb724b6bb823175516555ec554)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 29 Nov 2026 • 00:07 MYT — `5107887`
-
-**docs(android): correct 0.3.4 music join card notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5107887ce4fbc5da75e329c7a5eb20f182e19b99)
-
-- ✏️ Updated: `android/release notes/0.3.4.md`
 
 ---
 
