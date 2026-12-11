@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
+_Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 11 Dec 2026 • 08:15 MYT_
+_Generated: 12 Dec 2026 • 00:21 MYT_
+
+## 12 Dec 2026 • 00:21 MYT — `35a415a`
+
+**fix(android): remove duplicate guild slash commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35a415a46de2f6675c799bc064d376e00282b1ef)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ## 11 Dec 2026 • 08:15 MYT — `fc93a92`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9dd0bd15f420d08f5ed203f5849977b58d75c4df)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 28 Nov 2026 • 23:29 MYT — `88c7b94`
-
-**docs(android): add Kirin-Bots 0.3.3 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/88c7b941cedf940ef07844c4d5a7f1733e2155d5)
-
-- ➕ Added: `android/release notes/0.3.3.md`
 
 ---
 
