@@ -4,7 +4,14 @@
 
 _Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 00:43 MYT_
+_Generated: 12 Dec 2026 • 00:44 MYT_
+
+## 12 Dec 2026 • 00:43 MYT — `83bd445`
+
+**fix(android): rejoin voice channel for fresh session tokens**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83bd44505125aa1ceb8dbfa478745ca918345d20)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 12 Dec 2026 • 00:42 MYT — `f9f45f4`
 
@@ -753,13 +760,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(android): correct 0.3.4 music join card notes**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5107887ce4fbc5da75e329c7a5eb20f182e19b99)
-
-- ✏️ Updated: `android/release notes/0.3.4.md`
-
-## 28 Nov 2026 • 23:56 MYT — `51ece42`
-
-**docs(android): clarify join card response behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51ece423127b9734ff52e6eef0281f4d239f7b4b)
 
 - ✏️ Updated: `android/release notes/0.3.4.md`
 
