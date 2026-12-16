@@ -55,13 +55,18 @@ function createKirinBackup(options = {}) {
   if (!Array.isArray(stores)) fail('INVALID_ARGUMENT', 'stores must be an array of explicitly selected store snapshots.');
   if (options.registry) validateStoresAgainstRegistry(stores, options.registry);
 
+  if (stores.length > 4096) fail('ZIP_LIMIT', 'Store count exceeds the manifest limit.');
   const files = new Map();
   const entries = [];
+  let totalPayloadBytes = 0;
   for (const store of stores) {
     if (!store || typeof store !== 'object') fail('INVALID_ARGUMENT', 'Each store snapshot must be an object.');
     const path = validateArchivePath(expectedStorePath(scope, store.storeId));
     if (!Number.isInteger(store.schemaVersion) || store.schemaVersion < 1) fail('INVALID_ARGUMENT', 'Each store needs a positive schemaVersion.');
     const payload = Buffer.from(stableJson(store.data), 'utf8');
+    if (payload.length > 16 * 1024 * 1024) fail('ZIP_LIMIT', 'A single store exceeds 16 MiB.');
+    totalPayloadBytes += payload.length;
+    if (totalPayloadBytes > 64 * 1024 * 1024) fail('ZIP_LIMIT', 'Combined store data exceeds 64 MiB.');
     const entry = {
       path,
       storeId: store.storeId,
