@@ -2,9 +2,58 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **12 Nov 2026 — 12 Dec 2026** (rolling one-month window)_
+_Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 12 Dec 2026 • 01:06 MYT_
+_Generated: 16 Dec 2026 • 16:29 MYT_
+
+## 16 Dec 2026 • 16:29 MYT — `e178bdc`
+
+**feat(android): add Kotlin Discord Presence policy and runtime controller**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e178bdccea40c2db6a84afbbae6ffb5c0a9016d4)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
+
+## 16 Dec 2026 • 16:28 MYT — `70a98dd`
+
+**docs(android): start Presence parity roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70a98dd1c82951eb905990f610cb269572d798bf)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:23 MYT — `2bcdfc9`
+
+**[skip ci] docs: split Presence roadmap across three platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:17 MYT — `d4cabe1`
+
+**docs(android): track Discord Presence integration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4cabe12f9cce716a0ee2c866d1bca6a6cac0cd8)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 12 Dec 2026 • 01:18 MYT — `b478f1e`
+
+**docs(android): mark 0.3.16 prerelease published**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b478f1e12521f88315d6854d5549a7216a601f3f)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 12 Dec 2026 • 01:06 MYT — `eeac405`
+
+**docs(android): track 0.3.16 voice recovery release**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eeac405919ce91f7c15e20e026856f01bfde84de)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 12 Dec 2026 • 01:06 MYT — `0060ee2`
+
+**docs(android): add 0.3.16 voice recovery release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0060ee2fd9a6ef4b597663d3de17a44656c951a6)
+
+- ➕ Added: `android/release notes/0.3.16.md`
 
 ## 12 Dec 2026 • 01:05 MYT — `7248f9d`
 
@@ -713,55 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f95ea339f2ea6c090918ba7f27321b25459085b8)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
-
-## 29 Nov 2026 • 04:44 MYT — `582ad0f`
-
-**fix(android): restore command category focus auto-scroll**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/582ad0f45552aeb396ae0c2cbae7c1bb4ec32914)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 29 Nov 2026 • 04:44 MYT — `aea01e9`
-
-**docs(android): record command focus and OFF notification fixes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aea01e99f188ac14b172322f9a4af4840465163b)
-
-- ✏️ Updated: `android/release notes/0.3.6.md`
-
-## 29 Nov 2026 • 04:37 MYT — `74146a1`
-
-**build(android): simplify 0.3.6 APK filenames**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/74146a1e3a56ff18068492bb58afa771d5437c00)
-
-- ✏️ Updated: `android/fastlane/Fastfile`
-
-## 29 Nov 2026 • 04:37 MYT — `9a08c29`
-
-**docs(android): note 0.3.6 APK asset rename**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9a08c2977e5d4a0253b4921651fc50d399805a96)
-
-- ✏️ Updated: `android/release notes/0.3.6.md`
-
-## 29 Nov 2026 • 04:06 MYT — `3b73bf6`
-
-**release(android): publish Kirin Bots 0.3.6 APKs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b73bf600acd9f4639687008b207692b4f29fd82)
-
-- ✏️ Updated: `android/release notes/0.3.6.md`
-
-## 29 Nov 2026 • 03:38 MYT — `0f1a06a`
-
-**fix(android music): extract bundled DAVE native library**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f1a06a1fb6df9b50e66a4f6a16edff87ed5f70c)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 29 Nov 2026 • 03:38 MYT — `9b9f0a5`
-
-**fix(android music): pass app context to voice transport**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b9f0a5e38f89d8d40a4e74e11f2a029003b037f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
