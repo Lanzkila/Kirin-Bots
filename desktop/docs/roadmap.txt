@@ -10,17 +10,6 @@ Universal KirinBackup (.kbu) Desktop integration plan — recorded 2026-12-16
 - [TODO] Verify bot OFF/startup/restart, bridge disconnect, backup completion, restore shutdown/restart and rollback on a real Windows PC.
 - Scope boundary: Desktop owns no backup file registry, serialization engine or independent bot runtime.
 
-
-Universal KirinBackup (.kbu) Desktop integration plan — recorded 2026-12-16
-- [DONE] Record Desktop's integration boundary in [`docs/kbackup-format.md`](../../docs/kbackup-format.md) and the delivery sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
-- [DONE] Confirm Desktop remains a Tauri UI/controller over the existing Windows NodeJS bot process.
-- [TODO] Wait for the Windows NodeJS registry, .kbu engine and restore API to pass their tests before adding Desktop controls.
-- [TODO] Add create/list/inspect/restore UI that sends requests through the existing local control bridge.
-- [TODO] Display validation failures, skipped optional stores, schema migrations and restore preview without exposing credential values.
-- [TODO] Verify bot OFF/startup/restart, bridge disconnect, backup completion, restore shutdown/restart and rollback on a real Windows PC.
-- Scope boundary: Desktop owns no backup file registry, serialization engine or independent bot runtime.
-
-
 Kirin Bots universal backup — Desktop integration pending (2026-12-16)
 - [DONE] Define the shared `KirinBots.KirinBackup` (`.kbu`) v1 format in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Record cross-platform implementation and test gates in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
