@@ -51,7 +51,7 @@ Not included in this desktop update:
 
 ## Versioned Windows desktop prerelease
 
-The Windows desktop 0.1.5 installer is published as the [Kirin Bots Desktop v0.1.5 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.5).
+The Windows desktop 0.1.6 installer is published as the [Kirin Bots Desktop v0.1.6 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.6). This is a testing prerelease; complete the real-Windows-PC acceptance checks below before treating it as stable.
 
 - The versioned release contains `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS-WINDOWS.txt`.
 - The duplicate rolling test release has been retired; use the versioned release only.
@@ -141,10 +141,10 @@ The Windows desktop app is maintained on `main` under the repository-root `deskt
 
 The desktop controller serializes Start, Stop, and Restart actions, validates the token before storing it, and stores the token in Windows Credential Manager. Token removal is disabled while the bot is running. The packaged runtime fingerprint includes the desktop shutdown bridge and pinned Node.js version, so a changed bridge is refreshed during the next launch.
 
-## Version 0.1.5 testing notes
+## Version 0.1.6 testing notes
 
 - The desktop version is synchronized across the npm package, Rust package, Tauri bundle and UI.
 - Import an existing Windows bot `.env` from Settings to reuse Gemini, Twitch, Telegram and other integration settings. The original file is left untouched, desktop-managed Discord values are filtered out, and an existing desktop `.env` is backed up before replacement.
 - Reuse your own existing Discord bot application, token and server. No second bot is needed.
 - Stop the terminal instance before starting the desktop instance with the same token.
-- This release remains a testing prerelease until real Windows, Discord login, command sync, voice playback and persistence checks are completed. A successful CI build alone does not prove those runtime behaviors.
+- This 0.1.6 release is a testing prerelease. Real Windows installation, Discord login, command sync, Presence updates, voice playback and persistence still require manual acceptance. The successful CI build confirms compilation and installer packaging, not those live runtime behaviors.
