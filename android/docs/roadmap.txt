@@ -1,3 +1,19 @@
+Cross-platform Discord Presence / Activity — planned (2026-12-16)
+- [TODO] Wait for the NodeJS source/runtime Presence contract and command behavior to be implemented and verified before porting the Android side.
+- [TODO] Implement matching Presence state/configuration behavior in Kotlin/Kord; preserve the Android single-local-runtime architecture.
+- [TODO] Add a Presence icon button immediately beside the existing Refresh button in the Android app header.
+- [TODO] Open Presence settings with a slide transition into a full-page destination, not a small popup or dialog.
+- [TODO] Provide Manual/Auto mode, activity type/text, idle rotation interval, current activity preview and Reset controls consistent with the raw source and Windows App.
+- [TODO] Apply activity changes from actual Android runtime events (music playing/paused/stopped and Voice reconnecting/recovered), and restore the correct activity after Gateway READY/reconnect.
+- [TODO] Persist Android Presence preferences using the app's existing private storage conventions; never store Discord tokens in Presence configuration.
+- [TODO] Add unit/UI tests for configuration validation, persistence, state transitions, lifecycle/timer cleanup and header navigation.
+- [TODO] Verify activity updates and recovery behavior on a physical Android device with a controlled Discord server; only then mark the Android phase DONE.
+
+Implementation dependency
+- Raw NodeJS source/runtime and the `/presence` command are the source behavior reference.
+- Windows App integration follows the raw-source implementation.
+- Android UI/runtime integration follows the same Presence contract; retain Kotlin/Kord-native implementation.
+
 Android Discord Voice Gateway recovery — WIP (2026-12-12)
 - [DONE] Detect Koe voice Gateway errors, unexpected closes and lost voice sessions separately from the main Discord Gateway.
 - [DONE] Stop feeding stale Opus frames while the voice transport is unavailable.
