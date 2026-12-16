@@ -1,37 +1,34 @@
-# KirinBots.KirinBackup Core (.kbu)
+# KirinBots.KirinBackup Core
 
-This directory contains the standalone raw backup-format core. It has no Android, Discord, Tauri, UI, credential-store or application-data dependencies.
+This folder is the raw, standalone reference implementation for the universal `.kbu` archive. It is intentionally independent of Android UI, Windows bot commands and Desktop UI.
 
-## Current responsibility
+## Ownership across the three surfaces
 
-- Create a .kbu ZIP archive from an explicit list of already-approved JSON stores.
-- Validate the universal manifest, scope, canonical paths, SHA-256 checksum list, payload sizes and JSON encoding.
-- Reject duplicate entries, path traversal, malformed ZIP records, unsupported compression/encryption and unsafe archive sizes.
-- Inspect unknown optional stores as skipped and reject unknown required stores when the caller supplies its supported store registry.
-- Return validated store data in memory; the caller remains responsible for staging, safety snapshots, runtime shutdown, atomic apply and rollback.
+- **Windows NodeJS bot:** consumes this core as the reference archive engine and supplies a reviewed Windows store adapter.
+- **Windows Desktop:** calls backup operations through the existing Windows bot process/control bridge. It must not bundle a second engine or open a second bot runtime.
+- **Android:** implements a Kotlin-native adapter against the same manifest, path, checksum and fixture contract. Android must not attempt to execute this NodeJS code.
 
-## API
+The portable part is the archive contract and its tests, not one runtime binary shared across Kotlin and NodeJS.
 
-The module exports createKirinBackup, inspectKirinBackup and readKirinBackup from backup/src.
+## Current core API
 
-createKirinBackup accepts sourcePlatform, appVersion, scope, an explicit stores array and an optional fixed timestamp. Each store contains storeId, schemaVersion, required and JSON data.
+`createKirinBackup(options)` returns a validated ZIP buffer with a `.kbu` contract.
 
-inspectKirinBackup validates the complete archive without applying data. Pass supportedStoreIds to identify optional stores that this platform does not understand.
+`readKirinBackup(buffer, options)` checks archive structure, manifest, path policy, checksums, payload size and JSON before returning store data.
 
-readKirinBackup returns only validated stores supported by the receiving platform. It never writes files or changes live data.
+`createStoreRegistry(definitions)` validates an explicit portable-store registry. This core never scans arbitrary data directories and never chooses files on behalf of a platform adapter.
 
-The core is intentionally side-effect-free: it does not read application folders, write live data, stop a bot or import credentials. Platform adapters must provide an explicit allowlisted store list.
+## Safety boundary
 
-## Platform use
+No credentials, tokens, OS-bound secrets, runtime buffers, caches, logs or media are collected by this core. A platform adapter must pass only explicitly reviewed JSON store data. Restore-to-live-files, runtime shutdown, staged application and rollback are intentionally not exposed yet; they follow after the exhaustive store audit and platform-specific transaction design.
 
-- Windows NodeJS bot will consume this core through a thin adapter in windows/src.
-- Windows Desktop will request backup operations from the existing Windows bot process; it must not bundle a second data engine.
-- Android will implement a Kotlin-native adapter against the exact same .kbu contract and shared conformance fixtures. It must not execute or import this NodeJS module.
+## Test
 
-## Current ZIP capability boundary
+From this directory:
 
-The first raw implementation writes and reads ZIP32 DEFLATE archives with conservative size limits. It rejects ZIP64 markers rather than silently misreading them. ZIP64 support is an explicit follow-up before raising the size limits. Encryption is not supported in v1.
+```sh
+npm test
+npm run check
+```
 
-## Validation
-
-Run npm test and npm run check from this directory.
+The implementation has no third-party runtime dependencies. The ZIP reader accepts ordinary ZIP and ZIP64 central directories, while the v1 writer emits bounded standard ZIP entries. Archive size limits are deliberate; ZIP64 output can be added without changing the manifest contract when real store sizes require it.
