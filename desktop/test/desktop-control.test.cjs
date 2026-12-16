@@ -2,7 +2,6 @@
 
 const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
-const { once } = require('node:events');
 const net = require('node:net');
 const path = require('node:path');
 const { test } = require('node:test');
@@ -198,10 +197,17 @@ test('legacy graceful shutdown command is preserved', async t => {
   const response = await sendLine(port, 'KIRIN_SHUTDOWN');
   assert.equal(response.trim(), 'STOPPING');
 
-  const [code, signal] = await Promise.race([
-    once(child, 'exit'),
-    new Promise((_, reject) => setTimeout(() => reject(new Error('Bot did not exit after graceful shutdown.')), 3000))
-  ]);
+  const [code, signal] = await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      child.off('exit', onExit);
+      reject(new Error('Bot did not exit after graceful shutdown.'));
+    }, 3000);
+    function onExit(exitCode, exitSignal) {
+      clearTimeout(timeout);
+      resolve([exitCode, exitSignal]);
+    }
+    child.once('exit', onExit);
+  });
   assert.equal(code, 0);
   assert.equal(signal, null);
   t.after(() => {
