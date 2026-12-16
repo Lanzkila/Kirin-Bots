@@ -181,7 +181,6 @@ fn read_log_tail(path: &Path) -> Result<String, String> {
     const MAX_READ_BYTES: u64 = 512 * 1024;
     let start = length.saturating_sub(MAX_READ_BYTES);
     file.seek(SeekFrom::Start(start)).map_err(|error| error.to_string())?;
-    let mut content = String::new();
     let mut bytes = Vec::new();
     file.read_to_end(&mut bytes).map_err(|error| error.to_string())?;
     let mut content = String::from_utf8_lossy(&bytes).into_owned();
@@ -1047,10 +1046,13 @@ async fn check_for_stable_windows_update(
         return Ok(None);
     }
 
-    let installer = find_release_asset(&release, WINDOWS_INSTALLER_ASSET)?;
-    if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
-        return Err("Stable Windows installer has an invalid file size.".to_string());
-    }
+    let installer_size_bytes = {
+        let installer = find_release_asset(&release, WINDOWS_INSTALLER_ASSET)?;
+        if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
+            return Err("Stable Windows installer has an invalid file size.".to_string());
+        }
+        installer.size
+    };
 
     Ok(Some(AppUpdateInfo {
         current_version: current.to_string(),
@@ -1058,7 +1060,7 @@ async fn check_for_stable_windows_update(
         release_tag: release.tag_name,
         release_notes: release.body.unwrap_or_default().chars().take(12_000).collect(),
         published_at: release.published_at,
-        installer_size_bytes: installer.size,
+        installer_size_bytes,
     }))
 }
 
