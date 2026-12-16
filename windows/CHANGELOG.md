@@ -4,7 +4,35 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 16:13 MYT_
+_Generated: 16 Dec 2026 • 17:39 MYT_
+
+## 16 Dec 2026 • 17:39 MYT — `417595d`
+
+**docs: rename backup format to KirinBots.KirinBackup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/417595d570409cb883fccadb1e0070f72d2f4bd0)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:39 MYT — `03fcca6`
+
+**docs: rename backup format to KirinBots.KirinBackup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03fcca6d763948b504f2bdb615284a313881a123)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:35 MYT — `f9edfb4`
+
+**docs: track universal backup across platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9edfb42a8b5dc72c59c3a8c6edea8c9ba31823d)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:35 MYT — `a6b8ef3`
+
+**docs: track universal backup across platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6b8ef358e15c2b894a6c43b04fb9bc838163fd7)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 16:13 MYT — `70ddb76`
 
@@ -774,34 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c97a4f319af9a401eb7feeed0bb4079a5980d01)
 
 - ✏️ Updated: `windows/README.md`
-
-## 28 Nov 2026 • 14:43 MYT — `3b8f9ee`
-
-**test: cover YouTube ID lyric lookup hints**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b8f9ee209ed73f128347d7859223b4d1dc48176)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:42 MYT — `e316114`
-
-**feat(windows): use YouTube video IDs for lyrics matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e31611405bf84395fbe957eaa4ca3e3f27dda9d9)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:42 MYT — `72b7382`
-
-**test(windows): simplify LiriQo client identification assertion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72b73825f7df4564767fd68d4b04bfa86e14323e)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:41 MYT — `c9f2365`
-
-**test(windows): cover romanized Japanese lyric metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9f236575eaa8f20db29876de0072fdb625122fd)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
 
 ---
 
