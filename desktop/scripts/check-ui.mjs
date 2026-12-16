@@ -52,6 +52,22 @@ const missingCommands = [
 ].filter(command => !js.includes(command));
 const missingNavigation = !/data-view-target=["']presence["']/.test(html)
   || !/data-view=["']presence["']/.test(html);
+const backupIds = [
+  'view-backup',
+  'backup-engine-status',
+  'backup-create-button',
+  'backup-restore-button',
+  'backup-history-empty'
+];
+const missingBackupIds = backupIds.filter(id => !seen.has(id));
+const missingBackupNavigation = !/data-view-target=["']backup["']/.test(html)
+  || !/data-view=["']backup["']/.test(html)
+  || !/backup:\s*\{[\s\S]*?title:\s*'Backup & Restore'/.test(js);
+const enabledBackupActions = ['backup-create-button', 'backup-restore-button']
+  .filter(id => {
+    const button = html.match(new RegExp('<button\\b[^>]*\\bid=["\\']' + id + '["\\'][^>]*>'));
+    return !button || !/\\bdisabled(?:\\s|>|=)/.test(button[0]);
+  });
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
@@ -62,6 +78,9 @@ if (missing.length) failures.push('JavaScript references missing HTML IDs: ' + m
 if (missingPresenceIds.length) failures.push('Missing Presence UI IDs: ' + missingPresenceIds.join(', '));
 if (missingCommands.length) failures.push('Missing Tauri Presence command bindings: ' + missingCommands.join(', '));
 if (missingNavigation) failures.push('Presence navigation or full-page view is missing.');
+if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));
+if (missingBackupNavigation) failures.push('Backup navigation or page metadata is missing.');
+if (enabledBackupActions.length) failures.push('Backup actions must remain disabled until the adapter is connected: ' + enabledBackupActions.join(', '));
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
 
 if (failures.length) {
@@ -70,6 +89,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, Presence page and four command bindings).'
+    references.length + ' DOM references, Presence page, Backup workspace and four Presence command bindings).'
   );
 }
