@@ -1,32 +1,42 @@
-# Automatic versioned releases
+# Unified release workflow
 
 Both applications use the single workflow: `.github/workflows/release.yml`.
 
-## Android stable APK
+## Current trigger mode
 
-Add or update `.github/triggers/android-release.trigger` on `main` to start an Android-only release. The workflow compares `android/buildsrc/version.kt` with published stable `vX.Y.Z` releases:
+- `workflow_dispatch` is enabled and exposes one platform selector: Android or Windows.
+- Automatic push publishing is intentionally paused. The `push` trigger block in `.github/workflows/release.yml` remains commented out.
+- Changing either trigger file does **not** start a release while push publishing is paused.
+- Keep release runs on the `main` branch.
 
-- If the source version is newer, that source version and its VERSION_CODE are used.
-- Otherwise, the workflow advances the latest stable patch version and advances VERSION_CODE by the same patch distance.
-- Android auto-versioning stops if it would cross the source major/minor line; update VERSION_NAME and VERSION_CODE explicitly for a major/minor change.
-- The matching file `android/release notes/X.Y.Z.md` must exist before the trigger is pushed.
+## Android APK
+
+The source of truth is `android/buildsrc/version.kt`.
+
+The workflow compares its version with published stable Android tags matching `vX.Y.Z` (drafts and prereleases are excluded):
+
+- If the source version is newer, it uses that version and its `VERSION_CODE`.
+- Otherwise, it advances the latest stable patch version and advances `VERSION_CODE` by the same patch distance.
+- Auto-versioning stops before crossing the source major/minor line. Update `VERSION_NAME` and `VERSION_CODE` manually for a major/minor change.
+- The matching release note `android/release notes/X.Y.Z.md` must exist before dispatching an Android build.
+
+The current unified workflow sets Android releases as prereleases. Do not treat this workflow as the stable publishing path until that policy is deliberately changed.
 
 ## Windows desktop
 
-The Windows trigger file is provisioned as a disabled placeholder:
+The Windows build uses the `desktop/` project:
 
-- `.github/triggers/windows-release.trigger`
-- `enabled: false`
+- Version sources: `desktop/package.json` and `desktop/src-tauri/tauri.conf.json`.
+- The workflow stages the matching Cargo version in `desktop/src-tauri/Cargo.toml`.
+- Release notes: `desktop/release notes/X.Y.Z.md`.
+- Current trigger placeholder: `.github/triggers/windows-release.trigger`, with `enabled: false`.
+- Current expected next desktop tag: `desktop-v0.1.9`; required notes: `desktop/release notes/0.1.9.md`.
 
-It does not build or publish anything while disabled. When the next Windows release is ready, first add the matching release notes (currently expected to be `windows/desktop/release notes/0.1.6.md`), then change `enabled: false` to `enabled: true` in a dedicated commit on `main`. That commit starts a Windows-only release.
-
-The workflow compares `windows/desktop/package.json` and `windows/desktop/src-tauri/tauri.conf.json` against published `desktop-vX.Y.Z` releases, including prereleases. It uses the newer source version or advances the latest desktop patch version. Both version files are staged consistently before building. Desktop releases remain prereleases, matching the existing desktop release policy.
+Windows desktop releases remain prereleases. The trigger placeholder is not active while push publishing is paused.
 
 ## Duplicate protection
 
-- Only one platform trigger may change in a single push. A push modifying both trigger files fails validation rather than creating two releases accidentally.
-- Android stable tags and Windows desktop tags are checked independently.
-- Existing Windows desktop `desktop-v0.1.5` is already published. Do not add or update the Windows trigger for that version; the next Windows trigger resolves a newer patch version.
-- The workflow_dispatch menu remains available and uses the same next-version resolver for the selected platform.
-
-Do not add a trigger file until its matching release notes are ready.
+- A push may change only one platform trigger. If push publishing is re-enabled, a commit changing both trigger files fails validation rather than starting two releases.
+- Android and Windows tags are versioned independently.
+- The `workflow_dispatch` menu remains available and resolves the selected platform through the same versioning logic.
+- Do not arm a trigger until its matching release notes are present and the push trigger has intentionally been re-enabled.
