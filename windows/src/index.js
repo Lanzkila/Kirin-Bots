@@ -26,6 +26,29 @@ const autoLinkPublisher = require('./auto-link-publisher');
 const presence = require('./presence');
 const presenceManager = presence.createPresenceManager();
 
+if (process.env.KIRIN_DESKTOP_CONTROL_PORT) {
+  Object.defineProperty(globalThis, '__KIRIN_DESKTOP_PRESENCE_CONTROL__', {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: Object.freeze({
+      status: () => presenceManager.status(),
+      setManual: async (activityType, text) => {
+        await presenceManager.setManual(activityType, text);
+        return presenceManager.status();
+      },
+      setAuto: async (enabled, intervalSeconds) => {
+        await presenceManager.setAuto(enabled, intervalSeconds);
+        return presenceManager.status();
+      },
+      reset: async () => {
+        await presenceManager.reset();
+        return presenceManager.status();
+      }
+    })
+  });
+}
+
 music.setPresenceListener(() => presenceManager.refresh());
 
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
