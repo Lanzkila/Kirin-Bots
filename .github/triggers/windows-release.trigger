@@ -1,7 +1,7 @@
-# Dormant Windows release trigger. Arm only for the next intentional Windows pre-release.
-# The release workflow ignores this file unless it is changed with the exact enabled marker.
+# Arm only for this intentional Windows Desktop prerelease.
+# The unified workflow builds Windows only; Android APK jobs remain skipped.
 enabled: true
 platform: Windows
-current_release: desktop-v0.1.6
-next_expected_release: desktop-v0.1.7
-required_release_notes: desktop/release notes/0.1.7.md
+current_release: desktop-v0.1.7
+next_expected_release: desktop-v0.1.8
+required_release_notes: desktop/release notes/0.1.8.md
