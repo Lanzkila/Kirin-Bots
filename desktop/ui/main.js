@@ -53,6 +53,7 @@ const elements = {
   presenceModeLabel: document.getElementById('presence-mode-label'),
   presenceRuntimeLabel: document.getElementById('presence-runtime-label'),
   presenceAutoLabel: document.getElementById('presence-auto-label'),
+  presenceManualForm: document.getElementById('presence-manual-form'),
   presenceManualType: document.getElementById('presence-manual-type'),
   presenceManualText: document.getElementById('presence-manual-text'),
   presenceManualCount: document.getElementById('presence-manual-count'),
