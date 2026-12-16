@@ -49,15 +49,18 @@ A successful source transfer or unit-test run is not proof of live Discord funct
 
 ## Application updates
 
-Open **Settings → Advanced & About → About → App Updates** to check the latest published stable Android release.
+Open **Settings → Advanced & About → About → App Updates** to manage application update checks.
 
-- **Check for updates** performs a manual check against published, non-draft, non-prerelease Android releases tagged `vMAJOR.MINOR.PATCH` directly through the GitHub Releases API.
-- **Automatically check stable updates** is enabled by default and checks at startup, then every 24 hours while the app remains open.
-- When an update is found, Kirin Bots opens an in-app update dialog with release notes. Selecting **Update sekarang** downloads the matching ABI APK (or Universal APK), verifies its SHA-256 checksum, package ID, higher version code and signing certificate, then opens Android's package installer.
+- **Check for updates** performs a manual check using the currently selected channel. Manual and automatic checks share the same `AppUpdateManager` release discovery, version comparison and checksum selection.
+- **Stable** checks published stable releases and excludes GitHub drafts and prereleases.
+- **Pre-release** checks published prereleases and excludes drafts. Version tags are compared numerically, including development suffixes such as `-dev-1`; the first development build can update a Stable build with the same major/minor/patch baseline.
+- **Automatically check updates** is enabled by default. It checks once when the app starts if no successful check exists for the installed version/channel, then observes a 24-hour cooldown. Failed network checks do not advance that cooldown.
+- A previously detected update is restored from the local cache when it still matches the installed version and selected channel. Changing channels or installing a newer app version invalidates the old cached candidate and check cooldown.
+- When an update is found, Kirin Bots opens an in-app update dialog with the release notes. Selecting **Update sekarang** downloads the matching ABI APK (or Universal APK), verifies its SHA-256 checksum, package ID, higher version code and signing certificate, then opens Android's package installer.
 - Android still requires the user to allow installation from Kirin Bots and confirm the system installation prompt. The updater never installs an APK silently.
 - This GitHub sideload updater is intended for builds signed with the same release key. It is not Google Play In-App Updates; Play-distributed builds should use the Google Play update flow instead.
 
-The release workflow attaches `SHA256SUMS-ANDROID.txt` with the APK assets. The updater ignores prereleases and drafts. On Android 8 and newer, allow Kirin Bots to request package installs once; Android still asks the user to confirm each installation.
+The release workflow attaches `SHA256SUMS-ANDROID.txt` with the APK assets. On Android 8 and newer, allow Kirin Bots to request package installs once; Android still asks the user to confirm each installation.
 
 ## Changelog
 
