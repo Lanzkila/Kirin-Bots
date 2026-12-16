@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:43 MYT_
+_Generated: 16 Dec 2026 • 15:44 MYT_
+
+## 16 Dec 2026 • 15:44 MYT — `07df83e`
+
+**test(desktop): clean up bridge shutdown test timeout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07df83e04a16639db1a9b4227f5ba91835ca6fd9)
+
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
 
 ## 16 Dec 2026 • 15:43 MYT — `b713563`
 
@@ -795,13 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6dace3389d9776332235b5bc25b1d609d163e4ea)
 
 - ✏️ Updated: `windows/src/commands.js`
-
-## 28 Nov 2026 • 14:16 MYT — `84cbec3`
-
-**feat(windows): add lyrics shortcut to music player menu**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84cbec3c787c6e3ce9966dda25af34e1b5b77f32)
-
-- ✏️ Updated: `windows/src/music-panel.js`
 
 ---
 
