@@ -1,6 +1,3 @@
-Kirin Bots universal backup — format specification ready; implementation pending (2026-12-16)
-
-
 Kirin Bots universal backup — raw core WIP; platform integration pending (2026-12-16)
 - [DONE] Define the universal `KirinBots.KirinBackup` (`.kbu`) v1 contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Record the shared raw-core and three-surface delivery sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
