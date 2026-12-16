@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 22:32 MYT_
+_Generated: 16 Dec 2026 • 22:33 MYT_
+
+## 16 Dec 2026 • 22:33 MYT — `13ade4f`
+
+**fix(android): make version parsing explicit**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13ade4ffecb115a9e3a5d1bb81168e28bdef0876)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 16 Dec 2026 • 22:32 MYT — `9cc4685`
 
@@ -721,13 +728,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationDataStore.kt`
 - ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationPolicyTest.kt`
-
-## 07 Dec 2026 • 21:40 MYT — `70451ea`
-
-**feat(notifications): persist social and Telegram events**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70451eaa5f97a28ce02db974d1ece1df83b2d173)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
