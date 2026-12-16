@@ -6,6 +6,20 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 16:31 MYT_
 
+## 16 Dec 2026 • 16:31 MYT — `5eedcca`
+
+**test(android): cover Discord Presence policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5eedcca0ab81c0b3283e16a82259a06cbac1b062)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresencePolicyTest.kt`
+
+## 16 Dec 2026 • 16:31 MYT — `960e965`
+
+**feat(android): add Presence header navigation and slide page**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/960e965f4b82c26f9d28478bd777f123f70318b8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
 ## 16 Dec 2026 • 16:30 MYT — `3f44642`
 
 **feat(android): add full-page Presence controls**  
@@ -748,20 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d821230e9abf37c6ca88846e8e9a513be557c7b7)
 
 - ✏️ Updated: `android/release notes/0.3.6.md`
-
-## 29 Nov 2026 • 04:48 MYT — `4003b4d`
-
-**fix(android): allow stopping bot after Gateway errors**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4003b4d62ec555bf2974be744fca4fe05b41924e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 29 Nov 2026 • 04:48 MYT — `c563c04`
-
-**fix(android): stop foreground service after fatal Gateway errors**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c563c040604e8a17fbf9eea2804d396cef1090c1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
 
 ---
 
