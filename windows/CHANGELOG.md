@@ -4,7 +4,35 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 18:48 MYT_
+_Generated: 16 Dec 2026 • 19:35 MYT_
+
+## 16 Dec 2026 • 19:35 MYT — `6006c33`
+
+**test(windows): cover full backup export safety and archive output**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6006c33233c048a7bdee20866ddda12bedb0113b)
+
+- ➕ Added: `windows/test/full-backup.test.js`
+
+## 16 Dec 2026 • 19:35 MYT — `f2d8cc4`
+
+**feat(desktop): route backup export through bot bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d8cc4b88342ca1b556378fb4554bd83a715b01)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 16 Dec 2026 • 19:35 MYT — `e66c4cb`
+
+**feat(windows): expose full backup through desktop bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e66c4cbeb0b87ceb042d31204ed0b3168880f39a)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 16 Dec 2026 • 19:35 MYT — `198e681`
+
+**feat(windows): expose atomic full backup file export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/198e68106db00954821a5007fc4ed5a030007f6a)
+
+- ✏️ Updated: `windows/src/full-backup.js`
 
 ## 16 Dec 2026 • 18:48 MYT — `e59579c`
 
@@ -763,45 +791,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d677374334b10d0c75ca5b9b930d3af34b48e232)
 
 - ✏️ Updated: `windows/test/mal-news-sync.test.js`
-
-## 29 Nov 2026 • 11:38 MYT — `dced482`
-
-**test(sync): assert shared feed snapshot results**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dced482387e498ae4e8d15e0f2c59a4b5e6f5198)
-
-- ✏️ Updated: `windows/test/mal-news-sync.test.js`
-
-## 29 Nov 2026 • 11:37 MYT — `d8e3801`
-
-**fix(sync): preserve merged state across sync passes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d8e3801add11c75e7dce630cafd1d4af5186ccdd)
-
-- ✏️ Updated: `windows/src/mal-news-sync.js`
-- ✏️ Updated: `windows/test/mal-news-sync.test.js`
-
-## 29 Nov 2026 • 11:36 MYT — `4893226`
-
-**fix(sync): merge only changed MAL News settings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48932266f0e584fe71389bbcd5dbb0defe3e50d4)
-
-- ✏️ Updated: `windows/src/mal-news-sync.js`
-- ✏️ Updated: `windows/src/mal-news.js`
-- ✏️ Updated: `windows/test/mal-news-sync.test.js`
-
-## 29 Nov 2026 • 11:31 MYT — `08d6333`
-
-**feat(sync): add shared MAL News storage across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08d63333b8dee65291bb57c05b1ea0746b371281)
-
-- ✏️ Updated: `windows/README.md`
-- ✏️ Updated: `windows/package-lock.json`
-- ✏️ Updated: `windows/package.json`
-- ➕ Added: `windows/release notes/2.1.3.md`
-- ✏️ Updated: `windows/src/commands.js`
-- ✏️ Updated: `windows/src/index.js`
-- ➕ Added: `windows/src/mal-news-sync.js`
-- ✏️ Updated: `windows/src/mal-news.js`
-- ➕ Added: `windows/test/mal-news-sync.test.js`
 
 ---
 
