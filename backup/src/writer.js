@@ -1,6 +1,5 @@
 'use strict';
 
-const { createHash } = require('node:crypto');
 const { writeZip } = require('./zip');
 const { createChecksumFile, sha256 } = require('./checksum');
 const { FORMAT_ID, FORMAT_VERSION, validateManifest } = require('./manifest');
@@ -18,20 +17,32 @@ function stableJson(value, seen = new Set()) {
   if (Array.isArray(value)) {
     if (seen.has(value)) fail('INVALID_STORE_DATA', 'Store JSON cannot contain circular references.');
     seen.add(value);
-    const result = '[' + value.map(item => stableJson(item, seen)).join(',') + ']';
+    const items = [];
+    for (let i = 0; i < value.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(value, i)) fail('INVALID_STORE_DATA', 'Sparse arrays are not valid store JSON.');
+      items.push(stableJson(value[i], seen));
+    }
     seen.delete(value);
-    return result;
+    return '[' + items.join(',') + ']';
   }
   if (typeof value === 'object') {
-    if (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype !== Object.prototype && prototype !== null) {
       fail('INVALID_STORE_DATA', 'Store data must contain only plain JSON objects.');
     }
     if (seen.has(value)) fail('INVALID_STORE_DATA', 'Store JSON cannot contain circular references.');
     seen.add(value);
+    const descriptors = Object.getOwnPropertyDescriptors(value);
     const keys = Object.keys(value).sort();
-    const result = '{' + keys.map(key => JSON.stringify(key) + ':' + stableJson(value[key], seen)).join(',') + '}';
+    const fields = [];
+    for (const key of keys) {
+      if (!Object.prototype.hasOwnProperty.call(descriptors[key], 'value')) {
+        fail('INVALID_STORE_DATA', 'Store JSON cannot contain getters or setters.');
+      }
+      fields.push(JSON.stringify(key) + ':' + stableJson(descriptors[key].value, seen));
+    }
     seen.delete(value);
-    return result;
+    return '{' + fields.join(',') + '}';
   }
   fail('INVALID_STORE_DATA', 'Store data contains a value that is not JSON serializable.');
 }
@@ -80,19 +91,19 @@ function createKirinBackup(options = {}) {
     entries
   };
   validateManifest(manifest);
+
   const manifestBytes = Buffer.from(JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   files.set('manifest.json', manifestBytes);
-
   if (options.readme !== undefined) {
-    if (typeof options.readme !== 'string' || Buffer.byteLength(options.readme, 'utf8') > 32768) fail('INVALID_ARGUMENT', 'Optional readme must be text no larger than 32 KiB.');
+    if (typeof options.readme !== 'string' || Buffer.byteLength(options.readme, 'utf8') > 32768) {
+      fail('INVALID_ARGUMENT', 'Optional readme must be text no larger than 32 KiB.');
+    }
     files.set('metadata/readme.txt', Buffer.from(options.readme, 'utf8'));
   }
-
   files.set('checksums.sha256', createChecksumFile(files));
+
   const archiveEntries = [...files.entries()].map(([name, data]) => ({ name, data }));
   const output = writeZip(archiveEntries);
-
-  // Reopen the output before returning it. A malformed archive is never emitted as a successful backup.
   readKirinBackup(output, { supportedStoreIds: stores.map(store => store.storeId) });
   return output;
 }
