@@ -193,8 +193,8 @@ jobs:
                   "release_prerelease": "true",
               }
           else:
-              package = json.loads(Path("windows/desktop/package.json").read_text(encoding="utf-8"))
-              tauri = json.loads(Path("windows/desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+              package = json.loads(Path("desktop/package.json").read_text(encoding="utf-8"))
+              tauri = json.loads(Path("desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
               package_version = parse_version(package.get("version", ""), "Windows package.json")
               tauri_version = parse_version(tauri.get("version", ""), "Windows Tauri")
               if package_version != tauri_version:
@@ -211,7 +211,7 @@ jobs:
 
               resolved = next_version(package_version, published)
               version = ".".join(map(str, resolved))
-              notes_path = f"windows/desktop/release notes/{version}.md"
+              notes_path = f"desktop/release notes/{version}.md"
               if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
                   raise SystemExit(f"Required Windows release notes are missing: {notes_path}")
 
@@ -417,8 +417,8 @@ jobs:
 
           version = os.environ["RELEASE_VERSION"]
           for filename in (
-              "windows/desktop/package.json",
-              "windows/desktop/src-tauri/tauri.conf.json",
+              "desktop/package.json",
+              "desktop/src-tauri/tauri.conf.json",
           ):
               path = Path(filename)
               data = json.loads(path.read_text(encoding="utf-8"))
@@ -444,29 +444,29 @@ jobs:
         run: npm test
 
       - name: Check desktop JavaScript
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm run check
 
       - name: Prepare bundled bot and Node.js runtime
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm run prepare:runtime
 
       - name: Test Rust desktop controller
-        working-directory: windows/desktop/src-tauri
+        working-directory: desktop/src-tauri
         run: cargo test
 
       - name: Install pinned Tauri CLI
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
       - name: Build Windows installer
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm exec --no -- tauri build
 
       - name: Verify and stage Windows installer
         shell: pwsh
         run: |
-          $installer = Get-ChildItem "windows/desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
+          $installer = Get-ChildItem "desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
             Select-Object -First 1
           if (-not $installer) { throw "NSIS installer was not generated." }
 

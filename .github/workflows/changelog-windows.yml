@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'windows/**'
+      - 'desktop/**'
       - '.github/workflows/changelog-windows.yml'
       - '!windows/CHANGELOG.md'
   workflow_dispatch:
@@ -39,7 +40,7 @@ jobs:
           SINCE_ISO="$(date -d '1 month ago' '+%Y-%m-%dT%H:%M:%S%z')"
           SINCE_LABEL="$(date -d '1 month ago' +'%d %b %Y')"
           NOW_LABEL="$(date +'%d %b %Y • %H:%M MYT')"
-          TRACKED_PATHS=("$AREA/" ":(exclude)$CHANGELOG")
+          TRACKED_PATHS=("windows/" "desktop/" ":(exclude)$CHANGELOG")
 
           {
             echo '# 📋 Kirin-Bots Windows Auto Changelog'
@@ -103,7 +104,7 @@ jobs:
           {
             echo '---'
             echo
-            echo '_This file is refreshed when windows/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
+            echo '_This file is refreshed when windows/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
           } >> "$CHANGELOG"
 
       - name: Commit & push changelog

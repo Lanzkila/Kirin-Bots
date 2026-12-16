@@ -4,7 +4,7 @@ on:
   push:
     branches: [ main ]
     paths:
-      - "windows/desktop/**"
+      - "desktop/**"
       - "windows/src/**"
       - "windows/package.json"
       - "windows/package-lock.json"
@@ -12,7 +12,7 @@ on:
   pull_request:
     branches: [ main ]
     paths:
-      - "windows/desktop/**"
+      - "desktop/**"
       - "windows/src/**"
       - "windows/package.json"
       - "windows/package-lock.json"
@@ -48,21 +48,21 @@ jobs:
         run: npm test
 
       - name: Check desktop JavaScript
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm run check
 
       - name: Prepare bundled bot and Node.js runtime
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm run prepare:runtime
 
       - name: Test Rust desktop controller
-        working-directory: windows/desktop/src-tauri
+        working-directory: desktop/src-tauri
         run: cargo test
 
       - name: Install pinned Tauri CLI
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
       - name: Build Windows installer for CI verification
-        working-directory: windows/desktop
+        working-directory: desktop
         run: npm exec --no -- tauri build

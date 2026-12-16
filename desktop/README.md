@@ -70,7 +70,7 @@ The Windows desktop 0.1.5 installer is published as the [Kirin Bots Desktop v0.1
 - Rust stable and the Visual Studio C++ Build Tools.
 - WebView2 Runtime.
 
-Install the matching Tauri CLI wrapper once from \`windows/desktop\`:
+Install the matching Tauri CLI wrapper once from \`desktop\`:
 
 ~~~powershell
 npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
@@ -95,9 +95,10 @@ Install the production dependencies for the existing bot first:
 ~~~powershell
 cd windows
 npm ci --omit=dev
+cd ..
 ~~~
 
-Then prepare and run the desktop application:
+Then prepare and run the desktop application from the repository root:
 
 ~~~powershell
 cd desktop
@@ -108,7 +109,7 @@ The first runtime preparation downloads the official Node.js Windows x64 archive
 
 ## Build the Windows installer
 
-From \`windows/desktop\`:
+From \`desktop\`:
 
 ~~~powershell
 npm run build
@@ -132,7 +133,7 @@ Use **Stop** before closing only if you want to stop the bot manually. Closing t
 
 ## Branch policy
 
-The Windows desktop app is maintained on `main` under `windows/desktop/`. Desktop source changes and relevant Windows bot changes trigger the Windows desktop CI workflow from `main`. The versioned desktop installer remains a prerelease until the installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
+The Windows desktop app is maintained on `main` under the repository-root `desktop/` directory. The original Node.js bot source remains isolated in `windows/` (`windows/src/`, `windows/package.json` and its lockfile). Desktop source changes and relevant Windows bot changes trigger the Windows desktop CI workflow from `main`. The versioned desktop installer remains a prerelease until the installer, process shutdown, token storage, music playback, and data persistence have been tested on a real Windows machine.
 
 ## Credential and process safety
 

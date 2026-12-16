@@ -1,3 +1,9 @@
+Windows Desktop project separation — DONE (2026-12-16)
+- [DONE] Move the complete Tauri desktop application from `windows/desktop/` to the repository-root `desktop/` directory, including UI, Rust controller, scripts, runtime template and desktop release notes.
+- [DONE] Keep the original Node.js/discord.js bot source isolated under `windows/` (`windows/src/`, package metadata, lockfile, tests and bot data); the desktop runtime preparation script reads from this source folder.
+- [DONE] Update root/platform READMEs, runtime path resolution, Windows desktop CI, unified Windows release paths and the Windows changelog path filters.
+- [TODO] Run Windows bot tests, Tauri/Rust tests and a complete NSIS installer build when GitHub Actions capacity is available; verify the installed app on a real Windows PC.
+
 Discord Presence / Activity — planned (2026-12-16)
 - [TODO] Audit the existing NodeJS bot runtime, Discord client lifecycle, slash-command registration, music/player state events and Voice reconnect handling before implementation.
 - [TODO] Build the raw NodeJS Presence manager first; expose one `/presence` slash-command group with `set`, `auto`, `status` and `reset` subcommands.

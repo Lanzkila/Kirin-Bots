@@ -9,7 +9,7 @@ import { pipeline } from 'node:stream/promises';
 
 const NODE_VERSION = '24.17.0';
 const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const windowsDir = resolve(desktopDir, '..');
+const windowsDir = resolve(desktopDir, '..', 'windows');
 const runtimeDir = join(desktopDir, 'runtime');
 const botRuntimeDir = join(runtimeDir, 'bot');
 const nodeRuntimeDir = join(runtimeDir, 'node');
