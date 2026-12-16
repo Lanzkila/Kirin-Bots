@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:42 MYT_
+_Generated: 16 Dec 2026 • 15:43 MYT_
+
+## 16 Dec 2026 • 15:43 MYT — `b713563`
+
+**test(desktop): validate Presence navigation and UI bindings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b713563d78805ad7780cbdfeb388e63b3f79e9f0)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 15:43 MYT — `b65a615`
+
+**test(desktop): include Presence bridge tests in desktop checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b65a61599afa6b4d7350f9367a75a9b48d9e6104)
+
+- ✏️ Updated: `desktop/package.json`
 
 ## 16 Dec 2026 • 15:42 MYT — `8e503ab`
 
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84cbec3c787c6e3ce9966dda25af34e1b5b77f32)
 
 - ✏️ Updated: `windows/src/music-panel.js`
-
-## 28 Nov 2026 • 14:16 MYT — `7a4f498`
-
-**feat(windows): add paginated lyrics panel to music player**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7a4f4985d07b0f6558f0733e525ca52923245a75)
-
-- ✏️ Updated: `windows/src/music.js`
-
-## 28 Nov 2026 • 14:16 MYT — `5f1fd33`
-
-**feat(windows): add LRCLIB lyrics lookup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f1fd33975c258ea52359801fe9ba453a39bcec1)
-
-- ➕ Added: `windows/src/music-lyrics.js`
 
 ---
 
