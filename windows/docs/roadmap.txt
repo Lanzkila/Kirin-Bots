@@ -1,3 +1,28 @@
+Discord Presence / Activity — planned (2026-12-16)
+- [TODO] Audit the existing NodeJS bot runtime, Discord client lifecycle, slash-command registration, music/player state events and Voice reconnect handling before implementation.
+- [TODO] Build the raw NodeJS Presence manager first; expose one `/presence` slash-command group with `set`, `auto`, `status` and `reset` subcommands.
+- [TODO] Persist Presence preferences safely so manual/automatic mode and configured activity entries survive bot restarts.
+- [TODO] Restrict Presence configuration commands to the bot owner; validate activity type, text length, rotation interval and configuration before applying changes.
+- [TODO] Implement automatic idle rotation by configurable interval, with timer cleanup on shutdown and no unnecessary repeated Gateway updates.
+- [TODO] Drive non-idle activity from real runtime events: music playing (track title), paused, stopped/idle, and Voice reconnecting/recovered. Restore the appropriate activity after Gateway READY/reconnect.
+- [TODO] Keep one authoritative Presence state/configuration model and document the contract that Android will reproduce in Kotlin/Kord; do not create conflicting platform-specific behavior.
+- [TODO] Add automated tests for configuration validation/persistence, owner permissions, idle rotation lifecycle, state transitions, reconnect restoration and duplicate command registration.
+- [TODO] After raw-source tests pass, add a dedicated Presence destination to Windows App navigation. Open its settings as a slide-transition full-page view, following the existing desktop navigation/layout conventions.
+- [TODO] Add Windows Presence controls for Manual/Auto mode, activity type/text, idle rotation interval, activity preview, current state and Reset; reflect the actual bot runtime rather than mock state.
+- [TODO] Verify NodeJS bot behavior, Windows navigation, persistence and Discord activity updates on a controlled server before marking the feature DONE.
+
+Implementation order
+1. Raw NodeJS bot source/runtime and `/presence` command.
+2. Windows App Presence navigation and full-page settings.
+3. Android App Presence button beside Refresh and matching full-page settings (tracked in `android/docs/roadmap.txt`).
+4. Cross-platform behavior, persistence and live Discord acceptance tests.
+
+Constraints
+- Keep the repository private; do not change repository visibility for this work.
+- Do not trigger GitHub Actions during planning/documentation-only updates; account Actions usage is currently limited.
+- Do not modify unrelated bot commands, Windows features or Android runtime behavior while implementing Presence.
+- Do not mark any phase DONE until its tests and controlled Discord acceptance checks pass.
+
 Windows sync retirement and Desktop 0.1.6 preparation — WIP (2026-12-08)
 - [DONE] Remove the shared Cloud Sync service and active Windows sync modules.
 - [DONE] Remove stale npm and CI checks that referenced deleted Sync files.
