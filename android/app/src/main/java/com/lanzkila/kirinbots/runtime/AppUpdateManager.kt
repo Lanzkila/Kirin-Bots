@@ -14,11 +14,17 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.TimeUnit
+
+enum class AppUpdateChannel(val displayName: String) {
+    STABLE("Stable"),
+    PRE_RELEASE("Pre-release")
+}
 
 data class AndroidAppUpdate(
     val version: String,
@@ -28,7 +34,8 @@ data class AndroidAppUpdate(
     val apkName: String,
     val apkUrl: String,
     val apkSizeBytes: Long,
-    val sha256: String
+    val sha256: String,
+    val channel: AppUpdateChannel = AppUpdateChannel.STABLE
 )
 
 /**
@@ -41,6 +48,14 @@ data class AndroidAppUpdate(
 object AppUpdateManager {
     private const val RELEASES_URL = "https://api.github.com/repos/Lanzkila/Kirin-Bots/releases?per_page=100"
     private const val CHECKSUM_ASSET = "SHA256SUMS-ANDROID.txt"
+    private const val UPDATE_PREFERENCES = "kirinbots_app_updates"
+    private const val KEY_SELECTED_CHANNEL = "selected_channel"
+    private const val KEY_LAST_CHECKED_VERSION = "last_checked_version"
+    private const val KEY_LAST_CHECKED_CHANNEL = "last_checked_channel"
+    private const val KEY_LAST_SUCCESSFUL_CHECK = "last_successful_check_at"
+    private const val KEY_LAST_INSTALLED_VERSION = "last_installed_version"
+    private const val KEY_CACHED_UPDATE = "cached_available_update"
+    private const val DEFAULT_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     private const val FILE_PROVIDER_SUFFIX = ".fileprovider"
     private const val MAX_APK_BYTES = 500L * 1024L * 1024L
     private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
@@ -54,20 +69,162 @@ object AppUpdateManager {
             .build()
     }
 
-    suspend fun checkForStableUpdate(context: Context): AndroidAppUpdate? = withContext(Dispatchers.IO) {
-        val installedVersion = installedPackageInfo(context).versionName.orEmpty()
-        require(installedVersion.isNotBlank()) { "Versi aplikasi terpasang tidak dapat dibaca." }
+    // LEGACY CHECKER — stable-only release lookup. Kept for reference; intentionally disabled.
+    //     suspend fun checkForStableUpdate(context: Context): AndroidAppUpdate? = withContext(Dispatchers.IO) {
+    //         val installedVersion = installedPackageInfo(context).versionName.orEmpty()
+    //         require(installedVersion.isNotBlank()) { "Versi aplikasi terpasang tidak dapat dibaca." }
+    //
+    //         val releases = JSONArray(downloadText(RELEASES_URL))
+    //         val candidates = buildList {
+    //             for (index in 0 until releases.length()) {
+    //                 val release = releases.optJSONObject(index) ?: continue
+    //                 if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue
+    //
+    //                 val tag = release.optString("tag_name")
+    //                 val match = stableTagPattern.matchEntire(tag) ?: continue
+    //                 val version = match.groupValues.drop(1).joinToString(".")
+    //                 if (compareAppVersions(version, installedVersion) <= 0) continue
+    //
+    //                 val assets = release.optJSONArray("assets") ?: continue
+    //                 val assetByName = buildMap {
+    //                     for (assetIndex in 0 until assets.length()) {
+    //                         val asset = assets.optJSONObject(assetIndex) ?: continue
+    //                         val name = asset.optString("name")
+    //                         val url = asset.optString("browser_download_url")
+    //                         if (name.isNotBlank() && url.startsWith("https://")) {
+    //                             put(name, asset)
+    //                         }
+    //                     }
+    //                 }
+    //
+    //                 val selectedApk = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
+    //                     assetByName["KirinBots-$version-$abi.apk"]
+    //                 } ?: assetByName["KirinBots-$version-universal.apk"]
+    //                     ?: continue
+    //
+    //                 val checksumAsset = assetByName[CHECKSUM_ASSET] ?: continue
+    //                 val apkName = selectedApk.optString("name")
+    //                 val checksumText = downloadText(checksumAsset.optString("browser_download_url"))
+    //                 val expectedHash = parseReleaseChecksum(checksumText, apkName) ?: continue
+    //                 val apkUrl = selectedApk.optString("browser_download_url")
+    //                 if (!apkUrl.startsWith("https://")) continue
+    //
+    //                 add(
+    //                     AndroidAppUpdate(
+    //                         version = version,
+    //                         tagName = tag,
+    //                         releaseNotes = release.optString("body").take(8_000),
+    //                         publishedAt = release.optString("published_at"),
+    //                         apkName = apkName,
+    //                         apkUrl = apkUrl,
+    //                         apkSizeBytes = selectedApk.optLong("size", 0L),
+    //                         sha256 = expectedHash
+    //                     )
+    //                 )
+    //             }
+    //         }
+    //
+    //         candidates.maxWithOrNull { left, right -> compareAppVersions(left.version, right.version) }
+    //     }
+    // End of preserved legacy stable-only checker.
+    fun getSelectedChannel(context: Context): AppUpdateChannel {
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        return runCatching {
+            AppUpdateChannel.valueOf(
+                preferences.getString(KEY_SELECTED_CHANNEL, AppUpdateChannel.STABLE.name)
+                    ?: AppUpdateChannel.STABLE.name
+            )
+        }.getOrDefault(AppUpdateChannel.STABLE)
+    }
 
+    fun setSelectedChannel(context: Context, channel: AppUpdateChannel) {
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        if (getSelectedChannel(context) == channel) return
+        preferences.edit()
+            .putString(KEY_SELECTED_CHANNEL, channel.name)
+            .remove(KEY_LAST_CHECKED_VERSION)
+            .remove(KEY_LAST_CHECKED_CHANNEL)
+            .remove(KEY_LAST_SUCCESSFUL_CHECK)
+            .remove(KEY_CACHED_UPDATE)
+            .apply()
+    }
+
+    fun syncInstalledVersionState(context: Context): Boolean {
+        val installedVersion = installedPackageInfo(context).versionName
+            ?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("Versi aplikasi terpasang tidak dapat dibaca.")
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        val previousVersion = preferences.getString(KEY_LAST_INSTALLED_VERSION, null)
+        if (previousVersion == installedVersion) return false
+
+        preferences.edit()
+            .putString(KEY_LAST_INSTALLED_VERSION, installedVersion)
+            .remove(KEY_LAST_CHECKED_VERSION)
+            .remove(KEY_LAST_CHECKED_CHANNEL)
+            .remove(KEY_LAST_SUCCESSFUL_CHECK)
+            .remove(KEY_CACHED_UPDATE)
+            .apply()
+        return previousVersion != null
+    }
+
+    fun shouldRunAutomaticUpdateCheck(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+        intervalMillis: Long = DEFAULT_CHECK_INTERVAL_MS
+    ): Boolean {
+        val installedVersion = installedPackageInfo(context).versionName.orEmpty()
+        val channel = getSelectedChannel(context)
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        return isAutomaticUpdateCheckDue(
+            currentVersion = installedVersion,
+            lastCheckedVersion = preferences.getString(KEY_LAST_CHECKED_VERSION, null),
+            currentChannel = channel,
+            lastCheckedChannel = preferences.getString(KEY_LAST_CHECKED_CHANNEL, null),
+            lastCheckedAtMillis = preferences.getLong(KEY_LAST_SUCCESSFUL_CHECK, 0L),
+            nowMillis = nowMillis,
+            intervalMillis = intervalMillis
+        )
+    }
+
+    fun restoreCachedAvailableUpdate(context: Context): AndroidAppUpdate? {
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        val raw = preferences.getString(KEY_CACHED_UPDATE, null) ?: return null
+        val cached = runCatching { JSONObject(raw).toAndroidAppUpdate() }.getOrNull()
+        val installedVersion = installedPackageInfo(context).versionName.orEmpty()
+        val channel = getSelectedChannel(context)
+        if (
+            cached == null ||
+                cached.channel != channel ||
+                !isUpdateAvailableForChannel(cached.version, installedVersion, channel)
+        ) {
+            preferences.edit().remove(KEY_CACHED_UPDATE).apply()
+            return null
+        }
+        return cached
+    }
+
+    /**
+     * Shared release discovery for both manual and automatic checks.
+     * Only a successful response updates the cooldown; failures leave the last-success time intact.
+     */
+    suspend fun checkForUpdate(
+        context: Context,
+        channel: AppUpdateChannel = getSelectedChannel(context)
+    ): AndroidAppUpdate? = withContext(Dispatchers.IO) {
+        val installedVersion = installedPackageInfo(context).versionName
+            ?.takeIf { it.isNotBlank() }
+            ?: throw IllegalStateException("Versi aplikasi terpasang tidak dapat dibaca.")
         val releases = JSONArray(downloadText(RELEASES_URL))
         val candidates = buildList {
             for (index in 0 until releases.length()) {
                 val release = releases.optJSONObject(index) ?: continue
-                if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue
+                val isDraft = release.optBoolean("draft", false)
+                val isPreRelease = release.optBoolean("prerelease", false)
+                if (!isReleaseEligibleForChannel(isDraft, isPreRelease, channel)) continue
 
-                val tag = release.optString("tag_name")
-                val match = stableTagPattern.matchEntire(tag) ?: continue
-                val version = match.groupValues.drop(1).joinToString(".")
-                if (compareAppVersions(version, installedVersion) <= 0) continue
+                val tag = release.optString("tag_name").takeIf { it.isNotBlank() } ?: continue
+                val version = normalizeAppReleaseVersion(tag) ?: continue
+                if (!isUpdateAvailableForChannel(version, installedVersion, channel)) continue
 
                 val assets = release.optJSONArray("assets") ?: continue
                 val assetByName = buildMap {
@@ -75,23 +232,22 @@ object AppUpdateManager {
                         val asset = assets.optJSONObject(assetIndex) ?: continue
                         val name = asset.optString("name")
                         val url = asset.optString("browser_download_url")
-                        if (name.isNotBlank() && url.startsWith("https://")) {
-                            put(name, asset)
-                        }
+                        if (name.isNotBlank() && url.startsWith("https://")) put(name, asset)
                     }
                 }
-
                 val selectedApk = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
                     assetByName["KirinBots-$version-$abi.apk"]
-                } ?: assetByName["KirinBots-$version-universal.apk"]
-                    ?: continue
+                } ?: assetByName["KirinBots-$version-universal.apk"] ?: continue
 
                 val checksumAsset = assetByName[CHECKSUM_ASSET] ?: continue
-                val apkName = selectedApk.optString("name")
-                val checksumText = downloadText(checksumAsset.optString("browser_download_url"))
-                val expectedHash = parseReleaseChecksum(checksumText, apkName) ?: continue
+                val apkName = selectedApk.optString("name").takeIf { it.isNotBlank() } ?: continue
+                val checksumUrl = checksumAsset.optString("browser_download_url")
+                if (!checksumUrl.startsWith("https://")) continue
+                val expectedHash = parseReleaseChecksum(downloadText(checksumUrl), apkName) ?: continue
                 val apkUrl = selectedApk.optString("browser_download_url")
                 if (!apkUrl.startsWith("https://")) continue
+                val apkSize = selectedApk.optLong("size", 0L)
+                if (apkSize !in 1L..MAX_APK_BYTES) continue
 
                 add(
                     AndroidAppUpdate(
@@ -101,14 +257,65 @@ object AppUpdateManager {
                         publishedAt = release.optString("published_at"),
                         apkName = apkName,
                         apkUrl = apkUrl,
-                        apkSizeBytes = selectedApk.optLong("size", 0L),
-                        sha256 = expectedHash
+                        apkSizeBytes = apkSize,
+                        sha256 = expectedHash,
+                        channel = channel
                     )
                 )
             }
         }
 
-        candidates.maxWithOrNull { left, right -> compareAppVersions(left.version, right.version) }
+        val latestUpdate = candidates.maxWithOrNull { left, right ->
+            compareAppVersions(left.version, right.version)
+        }
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        val editor = preferences.edit()
+            .putString(KEY_LAST_CHECKED_VERSION, installedVersion)
+            .putString(KEY_LAST_CHECKED_CHANNEL, channel.name)
+            .putLong(KEY_LAST_SUCCESSFUL_CHECK, System.currentTimeMillis())
+        if (latestUpdate == null) editor.remove(KEY_CACHED_UPDATE)
+        else editor.putString(KEY_CACHED_UPDATE, latestUpdate.toJson().toString())
+        editor.apply()
+        latestUpdate
+    }
+
+    private fun AndroidAppUpdate.toJson(): JSONObject =
+        JSONObject()
+            .put("version", version)
+            .put("tagName", tagName)
+            .put("releaseNotes", releaseNotes)
+            .put("publishedAt", publishedAt)
+            .put("apkName", apkName)
+            .put("apkUrl", apkUrl)
+            .put("apkSizeBytes", apkSizeBytes)
+            .put("sha256", sha256)
+            .put("channel", channel.name)
+
+    private fun JSONObject.toAndroidAppUpdate(): AndroidAppUpdate? {
+        val version = optString("version").takeIf { isValidAppReleaseVersion(it) } ?: return null
+        val tagName = optString("tagName").takeIf { it.isNotBlank() } ?: return null
+        val apkName = optString("apkName").takeIf { it.endsWith(".apk", ignoreCase = true) } ?: return null
+        val apkUrl = optString("apkUrl")
+        val parsedUrl = Uri.parse(apkUrl)
+        if (parsedUrl.scheme != "https" || !parsedUrl.host.equals("github.com", ignoreCase = true)) return null
+        val apkSize = optLong("apkSizeBytes", 0L)
+        if (apkSize !in 1L..MAX_APK_BYTES) return null
+        val checksum = optString("sha256").lowercase(Locale.ROOT)
+        if (!checksum.matches(Regex("^[a-f0-9]{64}$"))) return null
+        val channel = runCatching {
+            AppUpdateChannel.valueOf(optString("channel", AppUpdateChannel.STABLE.name))
+        }.getOrNull() ?: return null
+        return AndroidAppUpdate(
+            version = version,
+            tagName = tagName,
+            releaseNotes = optString("releaseNotes").take(8_000),
+            publishedAt = optString("publishedAt"),
+            apkName = apkName,
+            apkUrl = apkUrl,
+            apkSizeBytes = apkSize,
+            sha256 = checksum,
+            channel = channel
+        )
     }
 
     suspend fun downloadAndVerify(
@@ -334,14 +541,119 @@ object AppUpdateManager {
 }
 
 internal fun compareAppVersions(left: String, right: String): Int {
-    val leftParts = left.split('.').map { it.toLongOrNull() ?: 0L }
-    val rightParts = right.split('.').map { it.toLongOrNull() ?: 0L }
-    for (index in 0 until maxOf(leftParts.size, rightParts.size)) {
-        val leftPart = leftParts.getOrElse(index) { 0L }
-        val rightPart = rightParts.getOrElse(index) { 0L }
+    val leftVersion = parseAppReleaseVersion(left)
+        ?: throw IllegalArgumentException("Versi aplikasi tidak sah: $left")
+    val rightVersion = parseAppReleaseVersion(right)
+        ?: throw IllegalArgumentException("Versi aplikasi tidak sah: $right")
+    for (index in 0 until maxOf(leftVersion.numericParts.size, rightVersion.numericParts.size)) {
+        val leftPart = leftVersion.numericParts.getOrElse(index) { 0L }
+        val rightPart = rightVersion.numericParts.getOrElse(index) { 0L }
+        if (leftPart != rightPart) return leftPart.compareTo(rightPart)
+    }
+    return comparePreReleaseIdentifiers(leftVersion.preReleaseIdentifiers, rightVersion.preReleaseIdentifiers)
+}
+
+private fun comparePreReleaseIdentifiers(left: List<String>?, right: List<String>?): Int {
+    if (left == null && right == null) return 0
+    if (left == null) return 1
+    if (right == null) return -1
+    for (index in 0 until maxOf(left.size, right.size)) {
+        if (index >= left.size) return -1
+        if (index >= right.size) return 1
+        val leftId = left[index]
+        val rightId = right[index]
+        val leftNumber = leftId.toLongOrNull()
+        val rightNumber = rightId.toLongOrNull()
+        val comparison = when {
+            leftNumber != null && rightNumber != null -> leftNumber.compareTo(rightNumber)
+            leftNumber != null -> -1
+            rightNumber != null -> 1
+            else -> leftId.compareTo(rightId, ignoreCase = true)
+        }
+        if (comparison != 0) return comparison
+    }
+    return 0
+}
+
+private data class ParsedAppReleaseVersion(
+    val numericParts: List<Long>,
+    val preReleaseIdentifiers: List<String>?
+)
+
+private val APP_RELEASE_VERSION_PATTERN =
+    Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:-([0-9A-Za-z.-]+))?$")
+
+private fun parseAppReleaseVersion(value: String): ParsedAppReleaseVersion? {
+    val match = APP_RELEASE_VERSION_PATTERN.matchEntire(value.trim()) ?: return null
+    val numericParts = match.groupValues.slice(1..4)
+        .map { part -> part.ifBlank { "0" }.toLongOrNull() ?: return null }
+    val preRelease = match.groupValues[5]
+        .takeIf { it.isNotBlank() }
+        ?.split(Regex("[.-]"))
+        ?.takeIf { identifiers -> identifiers.all { it.isNotBlank() } }
+    return ParsedAppReleaseVersion(numericParts, preRelease)
+}
+
+internal fun normalizeAppReleaseVersion(tag: String): String? {
+    val normalized = tag.trim().removePrefix("v").removePrefix("V")
+    return normalized.takeIf { parseAppReleaseVersion(it) != null }
+}
+
+internal fun isValidAppReleaseVersion(version: String): Boolean =
+    parseAppReleaseVersion(version) != null
+
+internal fun isUpdateAvailableForChannel(
+    candidateVersion: String,
+    installedVersion: String,
+    channel: AppUpdateChannel
+): Boolean {
+    val candidate = parseAppReleaseVersion(candidateVersion) ?: return false
+    val installed = parseAppReleaseVersion(installedVersion) ?: return false
+    val coreComparison = compareNumericVersionParts(candidate.numericParts, installed.numericParts)
+    if (coreComparison != 0) return coreComparison > 0
+    if (channel == AppUpdateChannel.STABLE) {
+        return comparePreReleaseIdentifiers(candidate.preReleaseIdentifiers, installed.preReleaseIdentifiers) > 0
+    }
+    if (candidate.preReleaseIdentifiers == null) return false
+    if (installed.preReleaseIdentifiers == null) return true
+    return comparePreReleaseIdentifiers(candidate.preReleaseIdentifiers, installed.preReleaseIdentifiers) > 0
+}
+
+private fun compareNumericVersionParts(left: List<Long>, right: List<Long>): Int {
+    for (index in 0 until maxOf(left.size, right.size)) {
+        val leftPart = left.getOrElse(index) { 0L }
+        val rightPart = right.getOrElse(index) { 0L }
         if (leftPart != rightPart) return leftPart.compareTo(rightPart)
     }
     return 0
+}
+
+internal fun isReleaseEligibleForChannel(
+    isDraft: Boolean,
+    isPreRelease: Boolean,
+    channel: AppUpdateChannel
+): Boolean {
+    if (isDraft) return false
+    return when (channel) {
+        AppUpdateChannel.STABLE -> !isPreRelease
+        AppUpdateChannel.PRE_RELEASE -> isPreRelease
+    }
+}
+
+internal fun isAutomaticUpdateCheckDue(
+    currentVersion: String,
+    lastCheckedVersion: String?,
+    currentChannel: AppUpdateChannel,
+    lastCheckedChannel: String?,
+    lastCheckedAtMillis: Long,
+    nowMillis: Long,
+    intervalMillis: Long
+): Boolean {
+    require(intervalMillis > 0L) { "Tempoh semakan automatik mestilah lebih daripada sifar." }
+    if (lastCheckedVersion != currentVersion) return true
+    if (lastCheckedChannel != currentChannel.name) return true
+    if (lastCheckedAtMillis <= 0L || nowMillis < lastCheckedAtMillis) return true
+    return nowMillis - lastCheckedAtMillis >= intervalMillis
 }
 
 internal fun parseReleaseChecksum(checksumText: String, assetName: String): String? {

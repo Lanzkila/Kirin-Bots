@@ -36,7 +36,7 @@ fun AppUpdateDialog(
                 modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text("Versi stabil baharu tersedia", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${update.channel.displayName} update available", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(update.version, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                 Text(
                     "Pakej: ${update.apkName}",

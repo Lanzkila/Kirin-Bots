@@ -201,9 +201,12 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     val appUpdatePreferences = remember(context) {
         context.getSharedPreferences("kirinbots_app_updates", Context.MODE_PRIVATE)
     }
-    val appUpdateScope = rememberCoroutineScope()
+
     var autoAppUpdateChecks by remember {
         mutableStateOf(appUpdatePreferences.getBoolean("auto_check_stable_updates", true))
+    }
+    var appUpdateChannel by remember(context) {
+        mutableStateOf(AppUpdateManager.getSelectedChannel(context))
     }
     var appUpdateInfo by remember { mutableStateOf<AndroidAppUpdate?>(null) }
     var showAppUpdateDialog by remember { mutableStateOf(false) }
@@ -211,47 +214,108 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     var appUpdateDownloading by remember { mutableStateOf(false) }
     var appUpdateProgress by remember { mutableStateOf(0) }
     var appUpdateStatus by remember { mutableStateOf<String?>(null) }
+    val appUpdateScope = rememberCoroutineScope()
 
-    fun checkForAppUpdates() {
+    // LEGACY APP UPDATE FLOW — retained as // comments, intentionally disabled.
+    //         context.getSharedPreferences("kirinbots_app_updates", Context.MODE_PRIVATE)
+    //     }
+    //     val appUpdateScope = rememberCoroutineScope()
+    //     var autoAppUpdateChecks by remember {
+    //         mutableStateOf(appUpdatePreferences.getBoolean("auto_check_stable_updates", true))
+    //     }
+    //     var appUpdateInfo by remember { mutableStateOf<AndroidAppUpdate?>(null) }
+    //     var showAppUpdateDialog by remember { mutableStateOf(false) }
+    //     var appUpdateChecking by remember { mutableStateOf(false) }
+    //     var appUpdateDownloading by remember { mutableStateOf(false) }
+    //     var appUpdateProgress by remember { mutableStateOf(0) }
+    //     var appUpdateStatus by remember { mutableStateOf<String?>(null) }
+    //
+    //     fun checkForAppUpdates() {
+    //         if (appUpdateChecking || appUpdateDownloading) return
+    //         appUpdateScope.launch {
+    //             appUpdateChecking = true
+    //             appUpdateStatus = "Checking the latest stable Android release…"
+    //             var checkCompleted = false
+    //             try {
+    //                 val latest = AppUpdateManager.checkForStableUpdate(context)
+    //                 checkCompleted = true
+    //                 appUpdateInfo = latest
+    //                 if (latest != null) {
+    //                     appUpdateStatus = "Stable version ${latest.version} is available."
+    //                     showAppUpdateDialog = true
+    //                 } else {
+    //                     appUpdateStatus = "Kirin Bots is already using the latest stable version."
+    //                 }
+    //             } catch (error: Exception) {
+    //                 appUpdateStatus = "Update check failed: " + (error.message ?: "Unknown error")
+    //             } finally {
+    //                 if (checkCompleted) {
+    //                     appUpdatePreferences.edit()
+    //                         .putLong("last_stable_check_at", System.currentTimeMillis())
+    //                         .apply()
+    //                 }
+    //                 appUpdateChecking = false
+    //             }
+    //         }
+    //     }
+    //
+    //     LaunchedEffect(autoAppUpdateChecks) {
+    //         if (autoAppUpdateChecks) {
+    //             val oneDayMillis = 24L * 60L * 60L * 1000L
+    //             val lastCheck = appUpdatePreferences.getLong("last_stable_check_at", 0L)
+    //             val elapsed = System.currentTimeMillis() - lastCheck
+    //             val initialDelay = if (lastCheck == 0L) 2_500L else (oneDayMillis - elapsed).coerceAtLeast(0L)
+    //             delay(initialDelay)
+    //             checkForAppUpdates()
+    //             while (true) {
+    //                 delay(oneDayMillis)
+    //                 checkForAppUpdates()
+    //             }
+    //         }
+    //     }
+    //
+    //
+    // End of preserved legacy app update flow.
+
+    fun checkForAppUpdates(automatic: Boolean = false) {
         if (appUpdateChecking || appUpdateDownloading) return
+        val channel = appUpdateChannel
         appUpdateScope.launch {
             appUpdateChecking = true
-            appUpdateStatus = "Checking the latest stable Android release…"
-            var checkCompleted = false
+            appUpdateStatus = if (automatic) {
+                "Checking ${channel.displayName.lowercase(Locale.ROOT)} updates automatically…"
+            } else {
+                "Checking ${channel.displayName.lowercase(Locale.ROOT)} updates…"
+            }
             try {
-                val latest = AppUpdateManager.checkForStableUpdate(context)
-                checkCompleted = true
+                val latest = AppUpdateManager.checkForUpdate(context, channel)
                 appUpdateInfo = latest
                 if (latest != null) {
-                    appUpdateStatus = "Stable version ${latest.version} is available."
+                    appUpdateStatus = "${channel.displayName} version ${latest.version} is available."
                     showAppUpdateDialog = true
                 } else {
-                    appUpdateStatus = "Kirin Bots is already using the latest stable version."
+                    appUpdateStatus = "Kirin Bots is up to date on the ${channel.displayName} channel."
                 }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 appUpdateStatus = "Update check failed: " + (error.message ?: "Unknown error")
             } finally {
-                if (checkCompleted) {
-                    appUpdatePreferences.edit()
-                        .putLong("last_stable_check_at", System.currentTimeMillis())
-                        .apply()
-                }
                 appUpdateChecking = false
             }
         }
     }
 
-    LaunchedEffect(autoAppUpdateChecks) {
+    LaunchedEffect(autoAppUpdateChecks, appUpdateChannel) {
+        AppUpdateManager.syncInstalledVersionState(context)
         if (autoAppUpdateChecks) {
-            val oneDayMillis = 24L * 60L * 60L * 1000L
-            val lastCheck = appUpdatePreferences.getLong("last_stable_check_at", 0L)
-            val elapsed = System.currentTimeMillis() - lastCheck
-            val initialDelay = if (lastCheck == 0L) 2_500L else (oneDayMillis - elapsed).coerceAtLeast(0L)
-            delay(initialDelay)
-            checkForAppUpdates()
-            while (true) {
-                delay(oneDayMillis)
-                checkForAppUpdates()
+            AppUpdateManager.restoreCachedAvailableUpdate(context)?.let { cached ->
+                appUpdateInfo = cached
+                showAppUpdateDialog = true
+                appUpdateStatus = "${cached.channel.displayName} version ${cached.version} is available."
+            }
+            if (AppUpdateManager.shouldRunAutomaticUpdateCheck(context)) {
+                checkForAppUpdates(automatic = true)
             }
         }
     }
@@ -409,9 +473,17 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             autoAppUpdateChecks = enabled
                             appUpdatePreferences.edit().putBoolean("auto_check_stable_updates", enabled).apply()
                         },
+                        updateChannel = appUpdateChannel,
+                        onUpdateChannelChange = { channel ->
+                            AppUpdateManager.setSelectedChannel(context, channel)
+                            appUpdateChannel = channel
+                            appUpdateInfo = null
+                            showAppUpdateDialog = false
+                            appUpdateStatus = "Update channel changed to ${channel.displayName}."
+                        },
                         checkingUpdates = appUpdateChecking,
                         updateStatus = appUpdateStatus,
-                        onCheckUpdates = ::checkForAppUpdates,
+                        onCheckUpdates = { checkForAppUpdates(automatic = false) },
                         modifier = Modifier.fillMaxSize()
                     )
                     SettingsDestination.TOKENS -> TokensSettingsPage(
@@ -570,6 +642,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             appUpdateStatus = "APK verified. Opening Android package installer…"
                             showAppUpdateDialog = false
                             AppUpdateManager.launchPackageInstaller(context, apk)
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
                         } catch (error: Exception) {
                             appUpdateStatus = error.message ?: "The update could not be installed."
                         } finally {
@@ -1756,6 +1830,8 @@ private fun SettingsOptionCard(
 private fun AboutSettingsPage(
     autoCheckEnabled: Boolean,
     onAutoCheckChange: (Boolean) -> Unit,
+    updateChannel: AppUpdateChannel,
+    onUpdateChannelChange: (AppUpdateChannel) -> Unit,
     checkingUpdates: Boolean,
     updateStatus: String?,
     onCheckUpdates: () -> Unit,
@@ -1803,25 +1879,38 @@ private fun AboutSettingsPage(
                 Text("APP UPDATES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Automatically check stable updates", fontWeight = FontWeight.SemiBold)
+                        Text("Automatically check updates", fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Check once every 24 hours. Updates are offered in a popup and are never installed without your approval.",
+                            "Check once every 24 hours when the selected channel is due. Updates are offered in a popup and are never installed without your approval.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Switch(checked = autoCheckEnabled, onCheckedChange = onAutoCheckChange)
                 }
+                Text("UPDATE CHANNEL", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = updateChannel == AppUpdateChannel.STABLE,
+                        onClick = { onUpdateChannelChange(AppUpdateChannel.STABLE) }
+                    )
+                    Text("Stable", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    RadioButton(
+                        selected = updateChannel == AppUpdateChannel.PRE_RELEASE,
+                        onClick = { onUpdateChannelChange(AppUpdateChannel.PRE_RELEASE) }
+                    )
+                    Text("Pre-release", style = MaterialTheme.typography.bodyMedium)
+                }
                 Button(onClick = onCheckUpdates, enabled = !checkingUpdates, modifier = Modifier.fillMaxWidth()) {
                     if (checkingUpdates) CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                     else Icon(Icons.Default.Update, contentDescription = null)
-                    Text(if (checkingUpdates) "Checking stable release…" else "Check for updates")
+                    Text(if (checkingUpdates) "Checking ${updateChannel.displayName}…" else "Check for updates")
                 }
                 updateStatus?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(
-                    "Only published stable Android releases are offered. APK checksum, package ID, version code and signing certificate are verified before installation.",
+                    "Stable checks ignore prereleases. Pre-release checks include published prereleases and ignore drafts. APK checksum, package ID, version code and signing certificate are verified before installation.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

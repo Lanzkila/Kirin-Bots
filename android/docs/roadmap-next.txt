@@ -32,17 +32,18 @@ Current Kirin-Bots baseline:
 - [DONE] The current checker selects Stable releases only; tags must match `vMAJOR.MINOR.PATCH`, and drafts/prereleases are excluded.
 - [DONE] Existing download flow chooses a matching ABI APK or Universal APK.
 - [DONE] Existing updater validates SHA-256, advertised APK size, package identity, higher versionCode and signing certificate before opening Android's installer.
-- [TODO] Move update discovery/state out of the large `BotManagerScreen` composable into a dedicated shared updater service, following KirinDL `UpdateUtil`.
-- [TODO] Keep two detection entry points: a user-triggered manual check and one automatic app-start check when enabled. Both must call the same service.
-- [TODO] Replace the current long-running `while (true)` timer inside `LaunchedEffect` with a single startup check gated by persisted last-success time and a 24-hour cooldown, matching KirinDL `AppUpdater`; do not keep a needless polling loop alive.
-- [TODO] Restore a previously detected update from persistent cache before attempting a network check; preserve that candidate during temporary network failure.
-- [TODO] Store the installed version, selected channel and last successful check. A failed request must not advance the cooldown.
-- [TODO] Clear stale cached candidates and reset the check cooldown when the installed version or selected channel changes.
-- [TODO] Add channel handling following KirinDL: Stable excludes drafts and prereleases; Pre-release accepts prereleases but excludes drafts. Do not create a second repository unless the existing Kirin-Bots release layout requires one.
-- [TODO] Parse and compare version tags numerically, including the agreed development suffix format; never compare version strings lexicographically.
-- [TODO] Keep notifications separate from automatic detection. Disabling notifications must not disable the manual checker.
-- [TODO] Keep installation user-confirmed through Android's package installer. Never silently install an APK.
-- [TODO] Add unit tests for Stable/Pre-release filtering, malformed tags, version ordering, duplicate releases, cache restoration, cooldown boundaries, channel switching, HTTP failures and cancellation.
+- [WIP] Move update discovery/state into the shared `AppUpdateManager` service; the previous stable-only checker and `BotManagerScreen` checker are retained as `//` comments, not deleted.
+- [WIP] Keep two detection entry points: manual checks from About and one automatic startup check. Both call the same `AppUpdateManager.checkForUpdate()` release-discovery method.
+- [WIP] Replace the legacy infinite polling loop with a single startup check gated by persisted last-success time and a 24-hour cooldown.
+- [WIP] Restore a cached candidate before a due automatic check; keep the cached candidate when network is unavailable and clear it only when invalid or superseded by a successful no-update result.
+- [WIP] Persist installed version, selected channel, checked version/channel and last successful check. Network failures must not advance the cooldown.
+- [WIP] Invalidate stale cached candidates and reset cooldown when the installed version or selected channel changes.
+- [WIP] Add Stable and Pre-release filtering in the shared checker; Stable excludes drafts/prereleases and Pre-release accepts only published prereleases.
+- [WIP] Parse numeric version components and dev/pre-release suffixes instead of lexicographical string comparison; allow the first Pre-release build with the same version base, following KirinDL's DevPatch comparison rule.
+- [DONE] Preserve the existing manual-install model and APK hash/size/package/version/signature verification; the updater does not silently install.
+- [WIP] Add unit tests for channel filtering, malformed tags, semantic ordering, same-base first dev update, version/channel changes, cooldown boundaries and clock rollback.
+- [TODO] Add mocked release-response tests for asset selection, checksum retrieval, HTTP failures, malformed release payloads and cache serialization.
+- [TODO] Run Android source CI and verify both manual and automatic checks on a physical Android device, including offline startup, notification-disabled state and update already installed.
 - [TODO] Test both detection methods on a physical Android device, including offline startup, reconnect, notification disabled, and update already installed.
 - [TODO] Verify the downloaded APK is still rejected when its hash, size, package ID, versionCode or signing certificate does not match.
 
@@ -111,7 +112,7 @@ Android work:
 
 NEXT EXECUTION ORDER
 --------------------
-1. Implement and test the shared Android updater service, then connect the manual and automatic entry points.
+1. Finish CI and device tests for the shared Android updater service, then close the manual and automatic check phase.
 2. Audit Android persistent stores and finalize the .kbu registry with the Windows adapter owner.
 3. Implement the Kotlin .kbu adapter and transactional restore; integrate it with Windows CMD and Desktop only after the shared fixtures pass.
 4. Finalize the single-source Android-matched Desktop icon and verify it in Windows CI and on a physical PC.
