@@ -38,7 +38,7 @@
           <span>Notifications</span>
         </button>
         <button class="nav-link" type="button" data-view-target="presence">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.2-6H21"/><path d="M4 5.5a2.5 2.5 0 0 1 3.5 0L12 10l4.5-4.5a2.5 2.5 0 0 1 3.5 3.5L12 17l-8-8a2.5 2.5 0 0 1 0-3.5Z" opacity=".0"/></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.2-6H21"/></svg>
           <span>Presence</span>
         </button>
         <button class="nav-link" type="button" data-view-target="settings">
@@ -352,12 +352,10 @@ The original bot engine remains separate from this application.</pre>
                 <span class="section-overline">IDLE ROTATION</span>
                 <h3>Auto activity sequence</h3>
               </div>
-              <span class="presence-rotation-badge">3 activities</span>
+              <span class="presence-rotation-badge" id="presence-rotation-badge">Waiting for bot</span>
             </div>
-            <div class="presence-rotation-list">
-              <div class="presence-rotation-item"><span class="presence-rotation-index">01</span><div><strong>Playing</strong><small>/play • /help</small></div><span class="presence-rotation-kind">COMMANDS</span></div>
-              <div class="presence-rotation-item"><span class="presence-rotation-index">02</span><div><strong>Watching</strong><small>Kirin Bots</small></div><span class="presence-rotation-kind">BOT</span></div>
-              <div class="presence-rotation-item"><span class="presence-rotation-index">03</span><div><strong>Listening</strong><small>Music Commands</small></div><span class="presence-rotation-kind">MUSIC</span></div>
+            <div class="presence-rotation-list" id="presence-rotation-list" aria-live="polite">
+              <p class="presence-rotation-empty">Start the bot to load its live idle rotation.</p>
             </div>
             <p class="panel-footnote">While Auto is enabled, music playback, pause, buffering and Voice reconnecting override the idle sequence. Manual mode keeps the selected activity fixed.</p>
           </article>
