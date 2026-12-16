@@ -6,15 +6,20 @@ The desktop app is deliberately separate from \`windows/src\`. It starts the exi
 
 ## Desktop UI
 
-The desktop dashboard is organized into three views:
+The desktop dashboard includes the following views:
 
 - **Overview** — bot status, Start / Stop / Restart controls, runtime component detection, credential status, and recent output.
 - **Runtime Console** — read-only output from the bot process with automatic refresh.
+- **Notifications** — the existing local notification inbox and source filters.
+- **Presence** — live Discord activity preview with Manual and Auto controls.
+- **Backup & Restore** — workspace for the planned universal `.kbu` backup format. Create and Restore remain disabled until the Windows adapter and restore pipeline are ready.
 - **Settings** — Discord token management and desktop data locations.
 
 The UI is built locally with HTML, CSS, and JavaScript. It does not load remote assets or rely on a web service.
 
 The **Presence** page controls the activity of the existing running Discord bot. It supports Manual and Auto modes, a live activity preview, idle rotation and Reset. The page sends requests over the desktop's loopback control bridge to the same bot process; it never starts a second Discord client or bot process. Presence is global to the bot account, so a change is visible across all servers where that bot is present. Presence controls become available after the bot process and Discord client are ready.
+
+The **Backup & Restore** page is currently a workspace shell for the shared `KirinBots.KirinBackup` (`.kbu`) format. Its Create Backup and Restore Backup actions remain disabled until the Windows NodeJS adapter and safe restore pipeline are complete. The Desktop app will delegate backup operations to its existing bot process rather than maintain a separate backup engine or data store.
 
 ## Current desktop scope
 
