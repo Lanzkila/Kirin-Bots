@@ -12,6 +12,17 @@ Universal KirinBackup (.kbu) — raw core WIP; Windows adapter pending (2026-12-
 - [TODO] Verify Windows-created .kbu on Android and Android-created .kbu on Windows.
 - Scope boundary: the raw engine is shared reference code; the Windows bot owns its NodeJS adapter and runtime lifecycle.
 
+Windows CMD full-backup export exposed to Desktop (legacy ZIP; WIP 2026-12-16)
+- [DONE] Preserve `createFullBackup()` as the single archive generator for the existing CMD `/backup` command.
+- [DONE] Add `writeFullBackup()` to write the same ZIP output atomically to a user-selected absolute path.
+- [DONE] Reject non-ZIP destinations and destinations inside the bot's own `data/` directory to prevent recursive backup inclusion.
+- [DONE] Expose the file export API only when the existing Desktop control bridge is enabled; do not create another bot process or backup implementation.
+- [DONE] Add unit tests for ZIP output, secret/temp/lock exclusions, save path validation and output writing.
+- [DONE] Pass the complete Windows bot test suite in root CI run #72 (42/42 tests).
+- [WIP] Pass the Desktop Windows x64 release pipeline including Rust tests and NSIS packaging.
+- [TODO] Compare Desktop-saved ZIP with CMD `/backup` attachment from the same profile on a physical Windows PC.
+- Scope boundary: this keeps the legacy CMD ZIP export usable from Desktop; it is not the universal .kbu adapter and does not add restore support.
+
 Discord Presence / Activity — planned (2026-12-16)
 - [DONE] Audit the original NodeJS/discord.js runtime in `windows/src/`: Discord client lifecycle, Ready handling, slash-command deployment, owner checks, music/player events, Voice connection events, persistence conventions and graceful shutdown.
 - [DONE] Add one new server slash-command group, `/presence`, with `set`, `auto`, `status` and `reset` subcommands. Preserve existing command definitions and deployment flow.
