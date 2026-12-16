@@ -61,7 +61,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 } else {
   const server = net.createServer(socket => {
     socket.setEncoding('utf8');
-    socket.setTimeout(5000, () => socket.destroy());
+    socket.setTimeout(10000, () => socket.destroy());
 
     let input = '';
     let handled = false;
