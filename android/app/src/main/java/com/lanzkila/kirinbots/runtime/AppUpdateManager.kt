@@ -585,8 +585,11 @@ private val APP_RELEASE_VERSION_PATTERN =
 
 private fun parseAppReleaseVersion(value: String): ParsedAppReleaseVersion? {
     val match = APP_RELEASE_VERSION_PATTERN.matchEntire(value.trim()) ?: return null
-    val numericParts = match.groupValues.slice(1..4)
-        .map { part -> part.ifBlank { "0" }.toLongOrNull() ?: return null }
+    val numericParts = mutableListOf<Long>()
+    for (part in match.groupValues.slice(1..4)) {
+        val parsed = part.ifBlank { "0" }.toLongOrNull() ?: return null
+        numericParts += parsed
+    }
     val preRelease = match.groupValues[5]
         .takeIf { it.isNotBlank() }
         ?.split(Regex("[.-]"))
