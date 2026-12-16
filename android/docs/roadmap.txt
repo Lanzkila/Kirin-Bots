@@ -1,6 +1,6 @@
 Kirin Bots universal backup — format specification ready; implementation pending (2026-12-16)
 - [DONE] Audit Android full-backup snapshots and server config transfer.
-- [DONE] Define the shared `.kbackup` v1 archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Define the shared `KirinBots.KirinBackup` (`.kbu`) v1 archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Add the cross-platform implementation sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
 - [TODO] Implement Kotlin writer/reader, store registry, checksum validation, preview and transactional restore.
 - [TODO] Import legacy Android ZIP snapshots and `kirin-bot-config` v1/v2 exports.
