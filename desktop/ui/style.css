@@ -801,6 +801,19 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .presence-rotation-item small { margin-top: 4px; color: var(--muted); font-size: 9px; overflow-wrap: anywhere; }
 .presence-rotation-kind { color: #7887a6; font-size: 8px; font-weight: 850; letter-spacing: .8px; }
 .presence-rotation-panel .panel-footnote { margin-top: 13px; }
+.presence-rotation-empty {
+  min-height: 84px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed rgba(172,190,229,.15);
+  border-radius: 9px;
+  color: var(--muted-2);
+  background: rgba(255,255,255,.012);
+  font-size: 10px;
+  text-align: center;
+}
 @media (max-width: 980px) {
   .presence-layout { grid-template-columns: 1fr; }
   .presence-preview-card { min-height: 210px; }
