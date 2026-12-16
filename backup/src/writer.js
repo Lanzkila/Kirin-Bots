@@ -52,15 +52,28 @@ function createKirinBackup(options = {}) {
   const scope = options.scope || { type: 'full', guildId: null };
   const stores = options.stores;
   if (!['android', 'windows'].includes(sourcePlatform)) fail('INVALID_ARGUMENT', 'sourcePlatform must be android or windows.');
-  if (!Array.isArray(stores)) fail('INVALID_ARGUMENT', 'stores must be an array of explicitly selected store snapshots.');
+  if (!Array.isArray(stores) || stores.length === 0) {
+    fail('INVALID_ARGUMENT', 'At least one explicitly selected store snapshot is required.');
+  }
   if (options.registry) validateStoresAgainstRegistry(stores, options.registry);
 
   if (stores.length > 4096) fail('ZIP_LIMIT', 'Store count exceeds the manifest limit.');
   const files = new Map();
   const entries = [];
+  const seenStoreIds = new Set();
   let totalPayloadBytes = 0;
   for (const store of stores) {
-    if (!store || typeof store !== 'object') fail('INVALID_ARGUMENT', 'Each store snapshot must be an object.');
+    if (!store || typeof store !== 'object' || Array.isArray(store)) {
+      fail('INVALID_ARGUMENT', 'Each store snapshot must be an object.');
+    }
+    if (store.required !== undefined && typeof store.required !== 'boolean') {
+      fail('INVALID_ARGUMENT', 'Store required flag must be a boolean when supplied.');
+    }
+    if (typeof store.storeId !== 'string' || !/^[a-z][a-z0-9_]{0,63}$/.test(store.storeId)) {
+      fail('INVALID_ARGUMENT', 'Each store needs a valid logical storeId.');
+    }
+    if (seenStoreIds.has(store.storeId)) fail('DUPLICATE_STORE', 'Duplicate store snapshot: ' + store.storeId);
+    seenStoreIds.add(store.storeId);
     const path = validateArchivePath(expectedStorePath(scope, store.storeId));
     if (!Number.isInteger(store.schemaVersion) || store.schemaVersion < 1) fail('INVALID_ARGUMENT', 'Each store needs a positive schemaVersion.');
     const payload = Buffer.from(stableJson(store.data), 'utf8');
