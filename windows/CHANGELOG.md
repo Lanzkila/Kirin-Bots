@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 16:00 MYT_
+_Generated: 16 Dec 2026 • 16:13 MYT_
+
+## 16 Dec 2026 • 16:13 MYT — `70ddb76`
+
+**docs(desktop): record v0.1.6 prerelease and CI completion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ddb76a9ef2e6049ac4b739e41a38de74c70917)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 16:13 MYT — `92532dd`
+
+**docs(desktop): point README to v0.1.6 prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92532dda02d2782a15b521542abead04636382e5)
+
+- ✏️ Updated: `desktop/README.md`
 
 ## 16 Dec 2026 • 16:00 MYT — `ce8a676`
 
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9f236575eaa8f20db29876de0072fdb625122fd)
 
 - ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:41 MYT — `56e2e30`
-
-**fix(windows): allow Japanese and romanized lyric title matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/56e2e30d6d2ef078728a3f484c53456d2c5e0dc8)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:41 MYT — `d9f1188`
-
-**feat(windows): request complete multilingual provider results**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9f1188ba4bf11a429fb09beea95607846ab553c)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ---
 
