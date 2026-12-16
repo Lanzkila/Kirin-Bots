@@ -39,7 +39,8 @@ jobs:
         run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
 
       - name: Lint all workflow definitions
-        run: "$(go env GOPATH)/bin/actionlint" -color .github/workflows/*.yml
+        run: |
+          "$(go env GOPATH)/bin/actionlint" -color .github/workflows/*.yml
 
   windows:
     name: Windows bot checks and tests
