@@ -54,7 +54,7 @@ test('Desktop export rejects relative paths, non-ZIP paths and destinations insi
   const fixture = createFixture();
   t.after(() => fs.rmSync(fixture.root, { recursive: true, force: true }));
 
-  assert.throws(() => fullBackup.writeFullBackup('relative-backup.zip', { dataDir: fixture.dataDir }), /absolute/i);
+  assert.throws(() => fullBackup.writeFullBackup('relative-backup.zip', { dataDir: fixture.dataDir }), /lokasi simpan/i);
   assert.throws(() => fullBackup.writeFullBackup(path.join(fixture.root, 'backup.kbu'), { dataDir: fixture.dataDir }), /\.zip/i);
   assert.throws(() => fullBackup.writeFullBackup(path.join(fixture.dataDir, 'backup.zip'), { dataDir: fixture.dataDir }), /folder data/i);
 });
