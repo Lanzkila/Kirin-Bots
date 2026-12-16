@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:26 MYT_
+_Generated: 16 Dec 2026 • 19:52 MYT_
+
+## 16 Dec 2026 • 19:52 MYT — `e6a8f76`
+
+**fix(android): preserve cancellation in local backup action**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e6a8f76339e24ac573c54f636da128437abfadd8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 
 ## 16 Dec 2026 • 19:26 MYT — `b337be7`
 
@@ -730,16 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `android/release notes/0.3.11.md`
 - ✏️ Updated: `android/tools/build-dave-android.sh`
 - ➕ Added: `android/tools/build-ffmpeg-android.sh`
-
-## 29 Nov 2026 • 16:59 MYT — `aec9d75`
-
-**fix(android): repair MAL News sync compilation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aec9d75dbb079b3254324abbb97be0cba2b3676f)
-
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.10.md`
 
 ---
 
