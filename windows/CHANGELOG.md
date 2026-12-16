@@ -6,6 +6,13 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 19:37 MYT_
 
+## 16 Dec 2026 • 19:37 MYT — `2806e76`
+
+**test(desktop): verify live CMD backup bridge and restore lock**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2806e762eba50738048a790aeb7219a70bd6619b)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
 ## 16 Dec 2026 • 19:37 MYT — `589f45a`
 
 **style(desktop): show connected Windows backup engine status**  
@@ -739,22 +746,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows/desktop/ui/index.html`
 - ✏️ Updated: `windows/desktop/ui/main.js`
 - ✏️ Updated: `windows/desktop/ui/style.css`
-
-## 07 Dec 2026 • 21:52 MYT — `018aa4e`
-
-**release: bump Windows and Android notification inbox versions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018aa4e0edac803b6e80b67cb47fcebff97a5693)
-
-- ✏️ Updated: `windows/desktop/package.json`
-- ➕ Added: `windows/desktop/release notes/0.1.5.md`
-- ✏️ Updated: `windows/desktop/src-tauri/Cargo.toml`
-- ✏️ Updated: `windows/desktop/src-tauri/tauri.conf.json`
-- ✏️ Updated: `windows/desktop/ui/index.html`
-- ✏️ Updated: `windows/docs/roadmap.txt`
-- ✏️ Updated: `windows/src/notification-feed.js`
-- ✏️ Updated: `windows/src/social.js`
-- ✏️ Updated: `windows/src/telegram-bridge.js`
-- ✏️ Updated: `windows/test/notification-feed.test.js`
 
 ---
 
