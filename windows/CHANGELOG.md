@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:39 MYT_
+_Generated: 16 Dec 2026 • 15:40 MYT_
+
+## 16 Dec 2026 • 15:40 MYT — `9da1c79`
+
+**feat(desktop): add dedicated Presence page and navigation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9da1c7940e5e32b9b021e3afe1fec5bd58e6da02)
+
+- ✏️ Updated: `desktop/ui/index.html`
 
 ## 16 Dec 2026 • 15:39 MYT — `e7b5aa9`
 
@@ -793,13 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(windows/music): share player accent across queue cards**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d55dbb24b9af3b43f5d14341024425582747b83b)
-
-- ✏️ Updated: `windows/src/music.js`
-
-## 28 Nov 2026 • 14:01 MYT — `01dbac6`
-
-**feat(windows/music): sync queue colors with player skin**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01dbac6cf68af77f6f4ccfd3bc9beea38ddc2859)
 
 - ✏️ Updated: `windows/src/music.js`
 
