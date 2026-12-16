@@ -73,7 +73,8 @@ Phase 7 — Three-surface integration and release gates
 -----------------------------------------------------
 - [TODO] Add Windows bot create/list/inspect/restore commands through the existing NodeJS engine.
 - [TODO] Add Android create/list/inspect/restore flows through the Kotlin-native engine.
-- [TODO] Add Windows Desktop controls only after the Windows NodeJS API is stable; send requests through the existing local bridge.
+- [DONE] Add the Windows Desktop Backup & Restore workspace shell with non-functional, disabled controls; no backup API is called yet.
+- [TODO] Connect the Desktop controls only after the Windows NodeJS API is stable; send requests through the existing local bridge.
 - [TODO] Test Windows create → Android inspect/restore and Android create → Windows inspect/restore.
 - [TODO] Test rollback, interrupted writes, malformed/large archives, unknown stores and credential exclusion.
 - [TODO] Run NodeJS, Android and Desktop CI; verify backup/restore on physical Android and Windows devices.
