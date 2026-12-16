@@ -890,6 +890,11 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   font-weight: 850;
   letter-spacing: .6px;
 }
+.backup-engine-status.connected {
+  border-color: rgba(88,214,167,.24);
+  color: #78d9b2;
+  background: rgba(88,214,167,.07);
+}
 .backup-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
 .backup-action-card { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
 .backup-action-icon {
