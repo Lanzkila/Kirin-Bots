@@ -4,7 +4,42 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:50 MYT_
+_Generated: 16 Dec 2026 • 16:00 MYT_
+
+## 16 Dec 2026 • 16:00 MYT — `ce8a676`
+
+**docs(desktop): record Presence integration and successful installer CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8a676cb63115a8e95ad72e08e763e18baed3d0)
+
+- ✏️ Updated: `desktop/release notes/0.1.6.md`
+
+## 16 Dec 2026 • 15:55 MYT — `4ce6fc2`
+
+**docs(desktop): record CI results and remaining Presence acceptance tests [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce6fc250ae145e1ef96713a6648a1e4b291fea2)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:52 MYT — `4a3f54a`
+
+**fix(desktop): clarify Auto interval apply action [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a3f54ab2b6507732ea1a0d3fedb84c701a054a7)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:52 MYT — `f271d0d`
+
+**fix(desktop): allow Auto mode to be disabled with an unsaved interval [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f271d0dd0a76995eed2c312edcdbda986f366a1a)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:50 MYT — `437c528`
+
+**fix(desktop): keep Enter key submission for Presence form [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/437c528d6128a4b7db798f12d159f768d1d0d5d0)
+
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 16 Dec 2026 • 15:50 MYT — `2e6c4f8`
 
@@ -765,41 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **feat(windows): request complete multilingual provider results**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9f1188ba4bf11a429fb09beea95607846ab553c)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:40 MYT — `d41071f`
-
-**fix(windows): avoid duplicate lyric provider attribution**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d41071f5bee2fff947e095ca947c6d1b6213b47a)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:38 MYT — `b40158d`
-
-**test(windows): cover multilingual lyric providers and Japanese priority**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b40158d6e96a243ecb02a78ca702bbb75ce7812a)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:38 MYT — `ccbd8de`
-
-**test(windows): preserve Japanese script in lyric matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccbd8de1253a0689ec9a728fa4efb9d6a46e5cfb)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:38 MYT — `fcc4a0f`
-
-**feat(windows): show lyric provider attribution**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fcc4a0ff9f4c491d1c7b0019c7daaadc63ce7c4c)
-
-- ✏️ Updated: `windows/src/music.js`
-
-## 28 Nov 2026 • 14:38 MYT — `a46805c`
-
-**feat(windows): add multilingual LiriQo lyrics provider**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a46805c02ea4b1fcaf69a5bb4df494a02f6df45d)
 
 - ✏️ Updated: `windows/src/music-lyrics.js`
 
