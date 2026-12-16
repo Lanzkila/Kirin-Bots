@@ -613,6 +613,7 @@ function updatePresenceButtons() {
   elements.presenceInterval.disabled = disabled;
   elements.presenceSaveManual.disabled = disabled;
   elements.presenceEnableAuto.disabled = disabled;
+  elements.presenceEnableAuto.textContent = presenceStatus?.autoEnabled ? 'Apply Auto interval' : 'Enable Auto';
   elements.presenceDisableAuto.disabled = disabled || !presenceStatus?.autoEnabled;
   elements.presenceReset.disabled = disabled;
   elements.presenceRefresh.disabled = presenceInFlight || !lastStatus?.running;
