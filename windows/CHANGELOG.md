@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **11 Nov 2026 — 11 Dec 2026** (rolling one-month window)_
+_Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 11 Dec 2026 • 08:27 MYT_
+_Generated: 16 Dec 2026 • 15:17 MYT_
+
+## 16 Dec 2026 • 15:17 MYT — `3a8c441`
+
+**docs: plan cross-platform Discord Presence feature**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a8c441f9a0fdc7759f26653a6f47a9cc07e1874)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 11 Dec 2026 • 08:27 MYT — `5399ad2`
 
@@ -769,13 +776,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b7b202dd356eb820ed94a5fead359901c2264b5)
 
 - ✏️ Updated: `windows/src/adult-link-preview.js`
-
-## 28 Nov 2026 • 13:08 MYT — `13355dd`
-
-**docs(windows): document adult command and link preview behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13355dde1a590282e00e139e9caa660ba846e672)
-
-- ✏️ Updated: `windows/ADULT.md`
 
 ---
 
