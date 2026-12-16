@@ -6,6 +6,13 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 19:40 MYT_
 
+## 16 Dec 2026 • 19:40 MYT — `3f17e64`
+
+**docs(desktop): record passing Windows backup tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f17e642d031adea1b0dec3284a5dccca5e8947a)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
 ## 16 Dec 2026 • 19:39 MYT — `9202b0a`
 
 **test(windows): match backup path validation message**  
@@ -736,13 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05ddb84d8604d129ded16f76eae35eac0b5253f3)
 
 - ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-
-## 08 Dec 2026 • 02:38 MYT — `cd54ab7`
-
-**Repeat Windows stable update checks every 24 hours**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd54ab7a41bae6f70ee63a45f26effe1f8b2e6ae)
-
-- ✏️ Updated: `windows/desktop/ui/main.js`
 
 ---
 
