@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:40 MYT_
+_Generated: 16 Dec 2026 • 19:44 MYT_
+
+## 16 Dec 2026 • 19:44 MYT — `eda5d29`
+
+**docs(windows): track Desktop CMD backup export bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eda5d297a97c3c0642573e240f0e175941871e18)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 19:40 MYT — `3f17e64`
 
@@ -736,13 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/734210f08e194362b7cbeaae4016b11f6df61295)
 
 - ✏️ Updated: `windows/desktop/README.md`
-
-## 08 Dec 2026 • 02:38 MYT — `05ddb84`
-
-**Clean up partial Windows update downloads on failure**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05ddb84d8604d129ded16f76eae35eac0b5253f3)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ---
 
