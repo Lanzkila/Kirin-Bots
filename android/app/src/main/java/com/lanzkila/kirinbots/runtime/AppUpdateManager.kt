@@ -621,6 +621,12 @@ internal fun isUpdateAvailableForChannel(
 ): Boolean {
     val candidate = parseAppReleaseVersion(candidateVersion) ?: return false
     val installed = parseAppReleaseVersion(installedVersion) ?: return false
+
+    // Treat the tag suffix as authoritative as well as GitHub's prerelease flag.
+    // This prevents a dev build from leaking into the Stable channel if release metadata is wrong.
+    if (channel == AppUpdateChannel.STABLE && candidate.preReleaseIdentifiers != null) return false
+    if (channel == AppUpdateChannel.PRE_RELEASE && candidate.preReleaseIdentifiers == null) return false
+
     val coreComparison = compareNumericVersionParts(candidate.numericParts, installed.numericParts)
     if (coreComparison != 0) return coreComparison > 0
     if (channel == AppUpdateChannel.STABLE) {

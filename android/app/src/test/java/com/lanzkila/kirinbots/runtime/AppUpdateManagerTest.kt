@@ -28,6 +28,8 @@ class AppUpdateManagerTest {
         assertTrue(isUpdateAvailableForChannel("0.3.18-dev-2", "0.3.18-dev-1", AppUpdateChannel.PRE_RELEASE))
         assertFalse(isUpdateAvailableForChannel("0.3.18-dev-1", "0.3.18-dev-1", AppUpdateChannel.PRE_RELEASE))
         assertFalse(isUpdateAvailableForChannel("0.3.18-dev-1", "0.3.18", AppUpdateChannel.STABLE))
+        assertFalse(isUpdateAvailableForChannel("0.3.19-dev-1", "0.3.18", AppUpdateChannel.STABLE))
+        assertFalse(isUpdateAvailableForChannel("0.3.19", "0.3.18", AppUpdateChannel.PRE_RELEASE))
     }
 
     @Test
