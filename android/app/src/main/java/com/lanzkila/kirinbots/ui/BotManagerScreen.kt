@@ -72,6 +72,7 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 // import androidx.compose.material.icons.filled.Menu // Hamburger navigation disabled; Settings is directly accessible.
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Update
 import androidx.compose.material3.AlertDialog
@@ -155,7 +156,8 @@ private enum class Page(val label: String, val icon: androidx.compose.ui.graphic
     COMMANDS("Commands", Icons.Default.Code),
     CONSOLE("Console", Icons.Default.Article),
     NOTIFICATIONS("Notifications", Icons.Default.Notifications),
-    SETTINGS("Settings", Icons.Default.Settings)
+    SETTINGS("Settings", Icons.Default.Settings),
+    PRESENCE("Presence", Icons.Default.GraphicEq)
 }
 
 private enum class SettingsDestination(
@@ -186,6 +188,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     val context = LocalContext.current
     var page by remember { mutableStateOf(Page.HOME) }
     var pageBeforeSettings by remember { mutableStateOf(Page.HOME) }
+    var pageBeforePresence by remember { mutableStateOf(Page.HOME) }
+    var presenceDirection by remember { mutableStateOf(1) }
     var settingsDestination by remember { mutableStateOf(SettingsDestination.ROOT) }
     var settingsDirection by remember { mutableStateOf(1) }
     // var showNavigationMenu by remember { mutableStateOf(false) } // Hamburger navigation disabled.
@@ -298,23 +302,43 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         }
     }
 
-    BackHandler(enabled = page == Page.SETTINGS) {
-        leaveSettings()
+    fun openPresence() {
+        if (page == Page.SETTINGS || page == Page.PRESENCE) return
+        pageBeforePresence = page
+        presenceDirection = 1
+        page = Page.PRESENCE
+    }
+
+    fun leavePresence() {
+        presenceDirection = -1
+        page = pageBeforePresence
+    }
+
+    BackHandler(enabled = page == Page.SETTINGS || page == Page.PRESENCE) {
+        if (page == Page.PRESENCE) leavePresence() else leaveSettings()
     }
 
     val settingsTitle = settingsDestination.title
+    val topBarTitle = when (page) {
+        Page.SETTINGS -> settingsTitle
+        Page.PRESENCE -> "Presence"
+        else -> "KirinBots"
+    }
     Scaffold(
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    if (page == Page.SETTINGS) {
-                        IconButton(onClick = ::leaveSettings) {
+                    when (page) {
+                        Page.SETTINGS -> IconButton(onClick = ::leaveSettings) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
-                    } else {
-                        IconButton( modifier = Modifier, onClick = ::openSettings) {
+                        Page.PRESENCE -> IconButton(onClick = ::leavePresence) {
+                            Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                        }
+                        else -> IconButton(modifier = Modifier, onClick = ::openSettings) {
                             Icon(Icons.Default.Settings, contentDescription = "Open settings")
                         }
+                    }
                         // Previous hamburger menu and Settings dropdown were disabled:
                         // Box {
                         //     IconButton( modifier = Modifier, onClick = { showNavigationMenu = true }) {
@@ -334,8 +358,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     }
                 },
                 title = {
-                    if (page == Page.SETTINGS) {
-                        Text(settingsTitle, fontWeight = FontWeight.SemiBold)
+                    if (page == Page.SETTINGS || page == Page.PRESENCE) {
+                        Text(topBarTitle, fontWeight = FontWeight.SemiBold)
                     } else {
                         Column {
                             Text("KirinBots", fontWeight = FontWeight.Bold)
@@ -348,8 +372,11 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     }
                 },
                 actions = {
-                    if (page != Page.SETTINGS) {
-                        IconButton( modifier = Modifier, onClick = { manager.refresh() }) {
+                    if (page != Page.SETTINGS && page != Page.PRESENCE) {
+                        IconButton(modifier = Modifier, onClick = ::openPresence) {
+                            Icon(Icons.Default.GraphicEq, contentDescription = "Open Presence")
+                        }
+                        IconButton(modifier = Modifier, onClick = { manager.refresh() }) {
                             Icon(Icons.Default.Refresh, contentDescription = "Refresh status")
                         }
                     }
@@ -357,7 +384,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             )
         },
         bottomBar = {
-            if (page != Page.SETTINGS) {
+            if (page != Page.SETTINGS && page != Page.PRESENCE) {
                 NavigationBar {
                     listOf(Page.HOME, Page.COMMANDS, Page.CONSOLE, Page.NOTIFICATIONS).forEach { item ->
                         NavigationBarItem(
@@ -371,7 +398,9 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             }
         }
     ) { padding ->
-        if (page == Page.SETTINGS) {
+        val contentPage = if (page == Page.PRESENCE) pageBeforePresence else page
+        Box(Modifier.fillMaxSize()) {
+        if (contentPage == Page.SETTINGS) {
             AnimatedContent(
                 targetState = settingsDestination,
                 modifier = Modifier.fillMaxSize().padding(padding),
@@ -442,11 +471,11 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     )
                 }
             }
-        } else if (page == Page.NOTIFICATIONS) {
+        } else if (contentPage == Page.NOTIFICATIONS) {
             NotificationFeedPage(
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
-        } else if (page == Page.HOME) {
+        } else if (contentPage == Page.HOME) {
             DashboardPage(
                 manager = manager,
                 onStart = ::startBotWithPermission,
@@ -458,7 +487,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             )
         } else {
             val pageScrollState = rememberScrollState()
-            val scrollModifier = if (page == Page.CONSOLE) Modifier else Modifier.verticalScroll(pageScrollState)
+            val scrollModifier = if (contentPage == Page.CONSOLE) Modifier else Modifier.verticalScroll(pageScrollState)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -468,14 +497,29 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Spacer(Modifier.height(2.dp))
-                when (page) {
+                when (contentPage) {
                     Page.HOME -> Unit
                     Page.COMMANDS -> CommandsPage(pageScrollState)
                     Page.CONSOLE -> ConsolePage(manager.events, Modifier.weight(1f))
                     Page.NOTIFICATIONS -> Unit
                     Page.SETTINGS -> Unit
+                    Page.PRESENCE -> Unit
                 }
             }
+        }
+        AnimatedVisibility(
+            visible = page == Page.PRESENCE,
+            modifier = Modifier.fillMaxSize().padding(padding),
+            enter = slideInHorizontally(
+                initialOffsetX = { width -> if (presenceDirection > 0) width else -width }
+            ) + fadeIn(),
+            exit = slideOutHorizontally(
+                targetOffsetX = { width -> if (presenceDirection > 0) -width else width }
+            ) + fadeOut(),
+            label = "presence-page-slide"
+        ) {
+            PresencePage(Modifier.fillMaxSize())
+        }
         }
     }
 
