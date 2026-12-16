@@ -66,7 +66,7 @@ function createKirinBackup(options = {}) {
     const payload = Buffer.from(stableJson(store.data), 'utf8');
     if (payload.length > 16 * 1024 * 1024) fail('ZIP_LIMIT', 'A single store exceeds 16 MiB.');
     totalPayloadBytes += payload.length;
-    if (totalPayloadBytes > 64 * 1024 * 1024) fail('ZIP_LIMIT', 'Combined store data exceeds 64 MiB.');
+    if (totalPayloadBytes > 56 * 1024 * 1024) fail('ZIP_LIMIT', 'Combined store data exceeds 64 MiB.');
     const entry = {
       path,
       storeId: store.storeId,
