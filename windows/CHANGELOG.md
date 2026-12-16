@@ -6,6 +6,13 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 18:28 MYT_
 
+## 16 Dec 2026 • 18:28 MYT — `6a98257`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a982575b97a952e9e05601ad7c5436e1773b0bd)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
 ## 16 Dec 2026 • 18:28 MYT — `75a5c56`
 
 **Add Windows Desktop backup workspace shell**  
@@ -793,13 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(windows): correct 2.1.1 music join card notes**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1b467ffaef1115af9b141864e0fd7a7d006bbe8)
-
-- ✏️ Updated: `windows/release notes/2.1.1.md`
-
-## 28 Nov 2026 • 23:56 MYT — `eac1e98`
-
-**docs(windows): clarify join card response behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eac1e98591363379c825c4ebb38f8bf011257c14)
 
 - ✏️ Updated: `windows/release notes/2.1.1.md`
 
