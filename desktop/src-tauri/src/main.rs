@@ -767,6 +767,135 @@ fn bot_read_notifications(app: AppHandle) -> Result<Vec<serde_json::Value>, Stri
     Ok(root.get("notifications").and_then(serde_json::Value::as_array).cloned().unwrap_or_default())
 }
 
+fn send_presence_request(
+    manager: &BotManager,
+    request: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    let control_port = {
+        let mut guard = manager
+            .process
+            .lock()
+            .map_err(|_| "Bot process lock poisoned.".to_string())?;
+        let Some(managed) = guard.as_mut() else {
+            return Err("Start the bot before managing Discord Presence.".to_string());
+        };
+
+        if managed
+            .child
+            .try_wait()
+            .map_err(|error| format!("Could not inspect the bot process: {error}"))?
+            .is_some()
+        {
+            *guard = None;
+            return Err("The bot process has stopped. Start it again to manage Presence.".to_string());
+        }
+
+        managed.control_port
+    };
+
+    let address = SocketAddr::from(([127, 0, 0, 1], control_port));
+    let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
+        .map_err(|error| format!("Cannot connect to the local Presence bridge: {error}"))?;
+    stream
+        .set_read_timeout(Some(Duration::from_secs(4)))
+        .map_err(|error| format!("Cannot set Presence bridge timeout: {error}"))?;
+    stream
+        .set_write_timeout(Some(Duration::from_secs(2)))
+        .map_err(|error| format!("Cannot set Presence bridge write timeout: {error}"))?;
+
+    let mut payload = serde_json::to_string(&request)
+        .map_err(|error| format!("Cannot encode Presence request: {error}"))?;
+    payload.push('\n');
+    stream
+        .write_all(payload.as_bytes())
+        .map_err(|error| format!("Cannot send Presence request: {error}"))?;
+    stream
+        .flush()
+        .map_err(|error| format!("Cannot flush Presence request: {error}"))?;
+
+    let mut response = String::new();
+    let bytes = BufReader::new(stream)
+        .take(64 * 1024)
+        .read_line(&mut response)
+        .map_err(|error| format!("Cannot read Presence bridge response: {error}"))?;
+    if bytes == 0 {
+        return Err("The local Presence bridge closed without a response.".to_string());
+    }
+
+    let envelope: serde_json::Value = serde_json::from_str(&response)
+        .map_err(|error| format!("The local Presence bridge returned invalid data: {error}"))?;
+    if envelope.get("ok").and_then(serde_json::Value::as_bool) != Some(true) {
+        let detail = envelope
+            .get("error")
+            .and_then(serde_json::Value::as_str)
+            .unwrap_or("Presence command failed.");
+        return Err(detail.to_string());
+    }
+
+    envelope
+        .get("data")
+        .cloned()
+        .ok_or_else(|| "The local Presence bridge response is missing data.".to_string())
+}
+
+#[tauri::command]
+fn bot_presence_status(manager: State<'_, BotManager>) -> Result<serde_json::Value, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    send_presence_request(&manager, serde_json::json!({ "action": "status" }))
+}
+
+#[tauri::command]
+fn bot_presence_set(
+    manager: State<'_, BotManager>,
+    activity_type: String,
+    text: String,
+) -> Result<serde_json::Value, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    send_presence_request(
+        &manager,
+        serde_json::json!({
+            "action": "set",
+            "activityType": activity_type,
+            "text": text
+        }),
+    )
+}
+
+#[tauri::command]
+fn bot_presence_auto(
+    manager: State<'_, BotManager>,
+    enabled: bool,
+    interval_seconds: u64,
+) -> Result<serde_json::Value, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    send_presence_request(
+        &manager,
+        serde_json::json!({
+            "action": "auto",
+            "enabled": enabled,
+            "intervalSeconds": interval_seconds
+        }),
+    )
+}
+
+#[tauri::command]
+fn bot_presence_reset(manager: State<'_, BotManager>) -> Result<serde_json::Value, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    send_presence_request(&manager, serde_json::json!({ "action": "reset" }))
+}
+
 #[derive(Debug, Deserialize)]
 struct GithubReleaseAsset {
     name: String,
@@ -1153,6 +1282,10 @@ fn main() {
             bot_deploy_commands,
             bot_read_logs,
             bot_read_notifications,
+            bot_presence_status,
+            bot_presence_set,
+            bot_presence_auto,
+            bot_presence_reset,
             check_app_update,
             install_app_update
         ])
