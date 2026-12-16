@@ -125,6 +125,8 @@ let notificationsTimer = null;
 let presenceTimer = null;
 let presenceInFlight = false;
 let presenceBusy = false;
+let presenceManualDirty = false;
+let presenceIntervalDirty = false;
 let presenceStatus = null;
 let appUpdateTimer = null;
 let appUpdateCheckInFlight = false;
@@ -589,6 +591,10 @@ async function refreshStatus() {
     elements.removeToken.dataset.saved = tokenSaved ? 'true' : 'false';
     elements.stopButton.dataset.running = running ? 'true' : 'false';
     updateActionButtons();
+    if (!running && !document.getElementById('view-presence').hidden) {
+      presenceStatus = null;
+      renderPresence();
+    }
   } catch (error) {
     if (!statusErrorVisible) toast('Unable to read desktop status: ' + error);
     statusErrorVisible = true;
@@ -693,14 +699,14 @@ function renderPresence() {
   elements.presenceAutoLabel.textContent = snapshot.autoEnabled ? String(snapshot.intervalSeconds || 45) + 's interval' : 'OFF';
   renderPresenceRotation(snapshot.rotationEntries);
 
-  if (document.activeElement !== elements.presenceManualType && manual.type) {
-    elements.presenceManualType.value = manual.type;
+  if (!presenceManualDirty) {
+    if (manual.type) elements.presenceManualType.value = manual.type;
+    if (typeof manual.text === 'string') {
+      elements.presenceManualText.value = manual.text;
+      updatePresenceTextCount();
+    }
   }
-  if (document.activeElement !== elements.presenceManualText && typeof manual.text === 'string') {
-    elements.presenceManualText.value = manual.text;
-    updatePresenceTextCount();
-  }
-  if (document.activeElement !== elements.presenceInterval && Number.isInteger(snapshot.intervalSeconds)) {
+  if (!presenceIntervalDirty && Number.isInteger(snapshot.intervalSeconds)) {
     elements.presenceInterval.value = String(snapshot.intervalSeconds);
   }
 
@@ -757,6 +763,12 @@ async function runPresenceCommand(command, payload, successMessage) {
   try {
     const snapshot = await invoke(command, payload);
     presenceStatus = snapshot;
+    if (command === 'bot_presence_set') presenceManualDirty = false;
+    if (command === 'bot_presence_auto') presenceIntervalDirty = false;
+    if (command === 'bot_presence_reset') {
+      presenceManualDirty = false;
+      presenceIntervalDirty = false;
+    }
     renderPresence();
     elements.presenceLoadState.textContent = 'Saved and applied · ' + new Date().toLocaleTimeString();
     toast(successMessage);
@@ -774,7 +786,16 @@ for (const button of navButtons) {
 }
 
 
-elements.presenceManualText.addEventListener('input', updatePresenceTextCount);
+elements.presenceManualType.addEventListener('change', () => {
+  presenceManualDirty = true;
+});
+elements.presenceManualText.addEventListener('input', () => {
+  presenceManualDirty = true;
+  updatePresenceTextCount();
+});
+elements.presenceInterval.addEventListener('input', () => {
+  presenceIntervalDirty = true;
+});
 elements.presenceManualText.addEventListener('keydown', event => {
   if (event.key === 'Enter') event.preventDefault();
 });
