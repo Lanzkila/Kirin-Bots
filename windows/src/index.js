@@ -24,6 +24,7 @@ const l4d2 = require('./l4d2');
 const adultPublisher = require('./adult-publisher');
 const autoLinkPublisher = require('./auto-link-publisher');
 const presence = require('./presence');
+const fullBackup = require('./full-backup');
 const presenceManager = presence.createPresenceManager();
 
 if (process.env.KIRIN_DESKTOP_CONTROL_PORT) {
@@ -45,6 +46,15 @@ if (process.env.KIRIN_DESKTOP_CONTROL_PORT) {
         await presenceManager.reset();
         return presenceManager.status();
       }
+    })
+  });
+
+  Object.defineProperty(globalThis, '__KIRIN_DESKTOP_BACKUP_CONTROL__', {
+    configurable: false,
+    enumerable: false,
+    writable: false,
+    value: Object.freeze({
+      create: targetPath => fullBackup.writeFullBackup(targetPath)
     })
   });
 }
