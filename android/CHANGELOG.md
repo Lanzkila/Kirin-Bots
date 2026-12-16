@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 16:32 MYT_
+_Generated: 16 Dec 2026 • 16:35 MYT_
+
+## 16 Dec 2026 • 16:35 MYT — `d845ec6`
+
+**fix(android): close Presence top bar navigation block**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d845ec6a10b6aaa83643ab8bd87918bf5cf4870f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 16 Dec 2026 • 16:32 MYT — `21bc079`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/378b9990cd83c2d4daad078ce6bdbf6c45261e79)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
-
-## 29 Nov 2026 • 07:50 MYT — `3cd49c3`
-
-**feat(android): match Windows XP rank card canvas design**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cd49c36bd52d3eac0c7f1b925c7fa3badedb48e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RankCardRenderer.kt`
 
 ---
 
