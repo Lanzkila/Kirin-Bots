@@ -1,6 +1,6 @@
 # Kirin Bots KirinBackup Format (`.kbu`)
 
-Status: Format specification v1 — implementation pending.
+Status: Format specification v1 defined; raw universal reference core in progress; Android/Windows adapters and restore integration pending.
 
 ## 1. Purpose
 
@@ -166,7 +166,25 @@ The backup format, manifest schema, store IDs, integrity rules and restore behav
 
 Do not copy Node.js runtime code into Android. Interoperability is achieved by following this specification and sharing fixtures/tests, not by forcing one platform-specific runtime onto the other.
 
-## 11. Versioning
+## 11. Raw reference core and platform consumers
+
+The platform-independent reference package lives in the repository-root `backup/` directory. It owns the v1 archive mechanics and contract tests, not native data discovery or live-file restore.
+
+Current raw-core responsibilities:
+- Build and read the `.kbu` ZIP container.
+- Validate the v1 manifest, archive path policy, entry limits, CRC32 and SHA-256 checksum list.
+- Serialize store payloads as stable UTF-8 JSON.
+- Validate an explicit store registry supplied by a platform adapter.
+- Reject unknown required stores and report unknown optional stores when a supported-store list is supplied.
+
+Platform responsibilities:
+- Windows NodeJS calls the raw core and maps audited Windows stores to portable store snapshots.
+- Android implements the same archive contract in Kotlin using the schema and shared test fixtures. NodeJS modules are not loaded into the Android process.
+- Windows Desktop sends requests through the existing Windows bot runtime/control bridge. It does not bundle or execute a second backup engine.
+
+The current raw writer emits bounded standard ZIP entries. The reader is designed for standard ZIP and ZIP64 central directories. ZIP64 output, immutable cross-platform binary fixtures and live restore are not marked complete until their dedicated tests pass. The raw core does not read arbitrary filesystem folders, discover credentials, apply a restore or modify live application data.
+
+## 12. Versioning
 
 `formatVersion` changes only when the archive/container contract changes. Individual `schemaVersion` values change when a logical store schema changes. Readers must use explicit, tested migrations; they must not guess based on filenames or app version strings.
 
