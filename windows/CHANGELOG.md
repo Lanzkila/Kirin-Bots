@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:44 MYT_
+_Generated: 16 Dec 2026 • 15:45 MYT_
+
+## 16 Dec 2026 • 15:45 MYT — `637a427`
+
+**feat(desktop): populate Presence rotation from live bot status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/637a42787172d9c7673813798c497cdb8f12330f)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:44 MYT — `68f1adc`
+
+**fix(desktop): render live Presence rotation instead of static entries**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68f1adc7446f7982b7b3372118f907f354fdc650)
+
+- ✏️ Updated: `desktop/ui/index.html`
 
 ## 16 Dec 2026 • 15:44 MYT — `07df83e`
 
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3273140c912170da5d221e5e3ee9e48d26488a87)
 
 - ✏️ Updated: `windows/src/index.js`
-
-## 28 Nov 2026 • 14:16 MYT — `5db742f`
-
-**feat(windows): add lyrics prefix command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5db742facc62f07c881092076367b8bcef8682eb)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 28 Nov 2026 • 14:16 MYT — `6dace33`
-
-**feat(windows): register lyrics slash command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6dace3389d9776332235b5bc25b1d609d163e4ea)
-
-- ✏️ Updated: `windows/src/commands.js`
 
 ---
 
