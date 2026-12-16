@@ -1,12 +1,14 @@
-Desktop 0.1.9 — Automatic Windows updates and live app version (WIP 2026-12-16)
-- [WIP] Replace the sidebar and header's hard-coded 0.1.6 labels with the version returned by the running Tauri executable.
-- [WIP] Stage the resolved release version into package.json, tauri.conf.json and Cargo.toml so the built executable reports the actual release version.
-- [WIP] Check published Windows versions at startup and every 24 hours by default; include stable releases and testing prereleases.
-- [WIP] Automatically download, verify SHA-256, stop the bot gracefully, replace the current-user installation and relaunch without requiring an update-button click.
-- [WIP] Preserve the existing AppData profile and Windows Credential Manager credentials during installation.
-- [TODO] Pass Windows Desktop CI, UI/static checks, Rust tests and the NSIS installer build.
-- [TODO] Publish the updater-enabled build and verify upgrade from the existing 0.1.8 installation.
-- [TODO] Verify the displayed version, automatic install, restart, bot shutdown and data/credential persistence on a real Windows PC.
+Desktop 0.1.9 — Automatic updates, synchronized version and Android-matched icon (WIP 2026-12-16)
+- [DONE] Synchronize the Desktop source version baseline at 0.1.8 across npm, Tauri and Cargo metadata; the release workflow stages the next published version (0.1.9) before packaging.
+- [DONE] Keep the sidebar and top-bar version labels bound to the installed Tauri executable version rather than a hard-coded HTML value.
+- [DONE] Use the Android launcher emblem for the Desktop sidebar and overview artwork.
+- [DONE] Generate a multi-resolution Windows ICO (16/32/48/64/128/256 px) from the same Android launcher artwork and configure it as the Tauri bundle icon.
+- [DONE] Extend Desktop checks to validate version metadata alignment, shared UI logo references, Tauri icon wiring and all required ICO frames.
+- [TODO] Pass Windows Desktop CI, UI/static checks, Rust tests and the NSIS installer build with the new icon.
+- [TODO] Publish the updater-enabled 0.1.9 prerelease and verify the installer replaces the existing current-user app without changing AppData or Credential Manager data.
+- [TODO] Verify automatic update detection, download, SHA-256 validation, graceful bot shutdown, installer replacement and relaunch on a real Windows PC.
+- [TODO] Remember that 0.1.8 predates the updater; one bootstrap installation of 0.1.9 is needed before subsequent releases can install automatically.
+
 
 Desktop 0.1.8 prerelease — Windows CMD backup export integration (CI verified; physical-device test pending 2026-12-16)
 - [DONE] Reuse the exact `windows/src/full-backup.js` generator already used by the Windows CMD `/backup` command.

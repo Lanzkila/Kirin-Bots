@@ -57,6 +57,12 @@ Not included in this desktop update:
 - APK bundling is intentionally deferred until the desktop app is stable.
 - A custom installer wizard theme is separate from the in-app dashboard and is not part of this update.
 
+## Android-matched desktop icon and version source
+
+The Desktop UI, application executable and Windows installer shortcut use the same Kirin Bots emblem as the Android launcher. The frontend renders the vector artwork from `ui/assets/kirinbots-icon.svg`; the Windows installer uses a multi-resolution ICO derived from that same Android launcher artwork, with dedicated 16, 32, 48, 64, 128 and 256 px frames. The icon is not enlarged from a small bitmap.
+
+The source version baseline is synchronized at **0.1.8** in `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml`. The release workflow stages the next version into all three files before building (the next Windows release resolves to 0.1.9). Sidebar and header labels read the version embedded in the running executable; they do not maintain a separate HTML version string.
+
 ## Versioned Windows desktop prerelease
 
 The Windows desktop 0.1.8 installer is published as the [Kirin Bots Desktop v0.1.8 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.8). This is a testing prerelease; complete the real-Windows-PC acceptance checks below before treating it as stable.
@@ -151,7 +157,7 @@ The Windows desktop app is maintained on `main` under the repository-root `deskt
 
 The desktop controller serializes Start, Stop, and Restart actions, validates the token before storing it, and stores the token in Windows Credential Manager. Token removal is disabled while the bot is running. The packaged runtime fingerprint includes the desktop shutdown bridge and pinned Node.js version, so a changed bridge is refreshed during the next launch.
 
-## Version 0.1.6 testing notes
+## Version 0.1.6 testing notes (historical)
 
 - The desktop version is synchronized across the npm package, Rust package, Tauri bundle and UI.
 - Import an existing Windows bot `.env` from Settings to reuse Gemini, Twitch, Telegram and other integration settings. The original file is left untouched, desktop-managed Discord values are filtered out, and an existing desktop `.env` is backed up before replacement.

@@ -3,16 +3,41 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, bridge, botIndex, backupSource, tauriSource, tauriConfigText] = await Promise.all([
+const [html, js, bridge, botIndex, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, iconSvg, windowsWorkflow, releaseWorkflow] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
   readFile(resolve(root, '../windows/src/full-backup.js'), 'utf8'),
   readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
-  readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8')
+  readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
+  readFile(resolve(root, 'package.json'), 'utf8'),
+  readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8'),
+  readFile(resolve(root, 'ui/style.css'), 'utf8'),
+  readFile(resolve(root, 'ui/assets/kirinbots-icon.svg'), 'utf8'),
+  readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8'),
+  readFile(resolve(root, '../.github/workflows/release.yml'), 'utf8')
 ]);
 const tauriConfig = JSON.parse(tauriConfigText);
+const desktopPackage = JSON.parse(desktopPackageText);
+const cargoVersion = cargoSource.match(/^version\\s*=\\s*"([^"]+)"/m)?.[1] || '';
+const versionPattern = /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;
+const desktopVersionsSynced = versionPattern.test(desktopPackage.version)
+  && desktopPackage.version === tauriConfig.version
+  && tauriConfig.version === cargoVersion;
+const windowsIconConfigured = Array.isArray(tauriConfig.bundle?.icon)
+  && tauriConfig.bundle.icon.includes('icons/icon.ico');
+const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-icon.svg --output src-tauri/icons';
+const iconGenerationWired = windowsWorkflow.includes(iconGenerationCommand)
+  && releaseWorkflow.includes(iconGenerationCommand);
+const sharedAndroidLogo = html.includes('<img src="assets/kirinbots-icon.svg" alt="">')
+  && html.includes('<img class="hero-mark" src="assets/kirinbots-icon.svg" alt="" aria-hidden="true">')
+  && iconSvg.includes('viewBox="0 0 108 108"')
+  && iconSvg.includes('M54,14')
+  && iconSvg.includes('M45,37')
+  && iconSvg.includes('fill="#0B1028"')
+  && style.includes('.brand-mark img')
+  && style.includes('.hero-mark');
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const seen = new Set();
@@ -127,6 +152,10 @@ if (!backupBridgeWired) failures.push('Desktop backup bridge is not connected to
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
 if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
+if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
+if (!windowsIconConfigured) failures.push('Tauri must bundle icons/icon.ico for Windows executables and shortcuts.');
+if (!iconGenerationWired) failures.push('Windows CI and release workflow must generate icons from the shared Android logo before building.');
+if (!sharedAndroidLogo) failures.push('Sidebar, overview and Windows app icon must share the Android-derived Kirin Bots logo.');
 
 if (failures.length) {
   for (const failure of failures) console.error(failure);
@@ -134,6 +163,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, Presence, backup export and Windows self-update wiring).'
+    references.length + ' DOM references, Presence, backup export, version sync, Android branding and Windows self-update wiring).'
   );
 }
