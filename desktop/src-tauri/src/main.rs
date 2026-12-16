@@ -776,28 +776,31 @@ fn send_presence_request(
             .process
             .lock()
             .map_err(|_| "Bot process lock poisoned.".to_string())?;
-        let Some(managed) = guard.as_mut() else {
-            return Err("Start the bot before managing Discord Presence.".to_string());
+        let process_exited = match guard.as_mut() {
+            Some(managed) => managed
+                .child
+                .try_wait()
+                .map_err(|error| format!("Could not inspect the bot process: {error}"))?
+                .is_some(),
+            None => return Err("Start the bot before managing Discord Presence.".to_string()),
         };
 
-        if managed
-            .child
-            .try_wait()
-            .map_err(|error| format!("Could not inspect the bot process: {error}"))?
-            .is_some()
-        {
+        if process_exited {
             *guard = None;
             return Err("The bot process has stopped. Start it again to manage Presence.".to_string());
         }
 
-        managed.control_port
+        guard
+            .as_ref()
+            .map(|managed| managed.control_port)
+            .ok_or_else(|| "The bot process is no longer available.".to_string())?
     };
 
     let address = SocketAddr::from(([127, 0, 0, 1], control_port));
     let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
         .map_err(|error| format!("Cannot connect to the local Presence bridge: {error}"))?;
     stream
-        .set_read_timeout(Some(Duration::from_secs(4)))
+        .set_read_timeout(Some(Duration::from_secs(8)))
         .map_err(|error| format!("Cannot set Presence bridge timeout: {error}"))?;
     stream
         .set_write_timeout(Some(Duration::from_secs(2)))
