@@ -8,7 +8,9 @@ const { fail } = require('./errors');
 
 function readKirinBackup(input, options = {}) {
   const files = readZip(input, options.limits || {});
-  if (!files.has('manifest.json') || !files.has('checksums.sha256')) fail('INVALID_BACKUP', 'manifest.json and checksums.sha256 are required.');
+  if (!files.has('manifest.json') || !files.has('checksums.sha256')) {
+    fail('INVALID_BACKUP', 'manifest.json and checksums.sha256 are required.');
+  }
 
   const manifestBytes = files.get('manifest.json');
   let manifest;
@@ -23,8 +25,12 @@ function readKirinBackup(input, options = {}) {
   validateManifest(manifest);
 
   const expectedNames = new Set(['manifest.json', 'checksums.sha256']);
-  if (files.has('metadata/readme.txt')) expectedNames.add('metadata/readme.txt');
+  if (files.has('metadata/readme.txt')) {
+    if (files.get('metadata/readme.txt').length > 32768) fail('ZIP_LIMIT', 'metadata/readme.txt exceeds 32 KiB.');
+    expectedNames.add('metadata/readme.txt');
+  }
   for (const entry of manifest.entries) expectedNames.add(entry.path);
+
   for (const name of files.keys()) {
     validateArchivePath(name);
     if (!expectedNames.has(name)) fail('UNDECLARED_ENTRY', 'Archive contains an entry not declared by the v1 manifest: ' + name);
@@ -47,6 +53,8 @@ function readKirinBackup(input, options = {}) {
   const stores = [];
   const skippedStores = [];
   for (const entry of manifest.entries) {
+    const payload = files.get(entry.path);
+    if (payload.length !== entry.size) fail('SIZE_MISMATCH', 'Manifest payload size does not match ' + entry.storeId);
     const isSupported = !supported || supported.has(entry.storeId);
     if (!isSupported && entry.required) fail('UNKNOWN_REQUIRED_STORE', 'Backup contains an unknown required store: ' + entry.storeId);
     if (!isSupported) {
@@ -54,8 +62,11 @@ function readKirinBackup(input, options = {}) {
       continue;
     }
     let data;
-    try { data = JSON.parse(files.get(entry.path).toString('utf8')); }
-    catch { fail('INVALID_STORE_JSON', 'Store payload is not valid JSON: ' + entry.storeId); }
+    try {
+      data = JSON.parse(payload.toString('utf8'));
+    } catch {
+      fail('INVALID_STORE_JSON', 'Store payload is not valid JSON: ' + entry.storeId);
+    }
     stores.push({
       storeId: entry.storeId,
       schemaVersion: entry.schemaVersion,
