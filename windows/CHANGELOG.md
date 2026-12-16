@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:38 MYT_
+_Generated: 16 Dec 2026 • 15:39 MYT_
+
+## 16 Dec 2026 • 15:39 MYT — `ea72f77`
+
+**feat(desktop): extend local bridge with Presence commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea72f77c323b4204f4d90ca79816162f482ebd5d)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 16 Dec 2026 • 15:39 MYT — `da2420b`
+
+**feat(desktop): expose running Presence manager to local control bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da2420bf8da0d4838c857b3564394061b027bcf4)
+
+- ✏️ Updated: `windows/src/index.js`
 
 ## 16 Dec 2026 • 15:38 MYT — `9667535`
 
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09a7b467a86da22d2c0a38da47b0ff96216893fd)
 
 - ➕ Added: `windows/test/music-colors.test.js`
-
-## 28 Nov 2026 • 14:01 MYT — `ae5a5e5`
-
-**feat(windows/music): add expanded shared RGB palette**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae5a5e5679dc8449c031b0b2c14fedfc46e8bc05)
-
-- ➕ Added: `windows/src/music-colors.js`
-
-## 28 Nov 2026 • 13:16 MYT — `e3e31d3`
-
-**docs(windows): link platform changelog**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3e31d307861eaf9e3a23b3984458190ebecfab1)
-
-- ✏️ Updated: `windows/README.md`
 
 ---
 
