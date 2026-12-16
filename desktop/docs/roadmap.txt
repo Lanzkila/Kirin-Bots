@@ -1,12 +1,14 @@
 Kirin Bots — Windows Desktop App Roadmap
 =========================================
 
-Universal KirinBackup (.kbu) — Desktop integration pending (2026-12-16)
+Universal KirinBackup (.kbu) — Desktop workspace (WIP 2026-12-16)
 - [DONE] Define the universal .kbu contract and raw-core ownership in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Record the three-surface delivery plan in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
+- [DONE] Add a dedicated Backup & Restore navigation destination and full-page workspace.
+- [DONE] Add clearly disabled create/restore controls, archive-history empty state, format details and safety/exclusion notes; do not imply the operations are live.
 - [TODO] Wait until the Windows NodeJS adapter, archive validation and restore API pass their tests.
-- [TODO] Add create/list/inspect/restore controls that send requests through the existing local bot process/control bridge.
-- [TODO] Show validation results, restore preview, skipped optional stores and migrations without exposing credentials.
+- [TODO] Connect create/list/inspect/restore controls through the existing local bot process/control bridge.
+- [TODO] Show real validation results, restore preview, skipped optional stores and migrations without exposing credentials.
 - [TODO] Verify bridge disconnect, bot startup/shutdown, backup/restore and rollback on a real Windows PC.
 - Scope boundary: Desktop owns no second bot runtime, data store or backup engine; all operations must be delegated to the existing Windows bot.
 
