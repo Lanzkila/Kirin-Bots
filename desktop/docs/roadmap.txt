@@ -17,9 +17,13 @@ Discord Presence — Windows Desktop integration (WIP 2026-12-16)
 - [WIP] Send validated status/set/auto/reset requests through the existing loopback control bridge. Do not start a second Discord client or bot process.
 - [WIP] Handle bot OFF, startup, Discord readiness, restart and unavailable bridge states without showing stale live values.
 - [DONE] Add Node.js bridge tests for status, Manual, Auto, Reset, malformed/unsupported requests and preserved graceful shutdown.
-- [WIP] Run the complete `desktop\` npm check against the checked-out project; the isolated bridge test suite passed 3/3 when run separately.
-- [TODO] Compile and run Rust controller tests (`cargo test`) in a Rust-enabled environment.
-- [TODO] Build the NSIS installer and verify the packaged runtime includes the updated bot source and control bridge.
+- [DONE] Run the Windows Desktop CI JavaScript check, including syntax validation, DOM/Presence bindings and all three local bridge tests (3/3 passed).
+- [DONE] Run the existing Windows bot test suite in the same CI job.
+- [DONE] Prepare the bundled Windows Node.js runtime from the current `windows/src/` bot source in CI.
+- [DONE] Compile and run the Rust desktop controller tests (`cargo test`) in the Windows CI job.
+- [WIP] Complete the NSIS installer build. The latest CI job has passed every preceding step; the final installer build step is still running.
+- [TODO] Verify the packaged runtime and Presence page on a real Windows PC with the actual Discord bot; confirm live activity changes and global visibility across servers.
+- [NOTE] The CI verification above used commit `2e6c4f8`. Three later small UI commits restore Enter-to-submit and clarify Auto enable/disable behavior; the latest source was rechecked structurally but has not yet had a fresh full CI run.
 - [TODO] Test the Presence page on a real Windows PC with the actual Discord bot; verify live updates and global visibility across servers.
 Windows Desktop maintenance
 - [DONE] Keep the Tauri desktop app at repository root under `desktop/`.
