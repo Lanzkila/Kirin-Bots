@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 17:42 MYT_
+_Generated: 16 Dec 2026 • 17:43 MYT_
+
+## 16 Dec 2026 • 17:42 MYT — `7f5c98a`
+
+**docs: keep roadmap title formatting intact**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f5c98ac7338d70821ec3bab69383b90303ec2a0)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:42 MYT — `f6c608b`
+
+**docs: keep roadmap title formatting intact**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6c608b5a160be5eafc7fbfcf31aa453de2aa208)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 17:42 MYT — `8857266`
 
@@ -786,20 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(music): normalize lyric title version suffixes safely**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea912e57c58597ce3c0180b57d588f923438ff5e)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 22:07 MYT — `d4d9200`
-
-**test(music): cover ranked lyrics and strict Malay title matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4d9200336adeea071bb32ad52d5977cab4c7423)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 22:07 MYT — `6fe7efd`
-
-**fix(music): trust ranked lyric matches and tighten track validation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fe7efd2691c2d7d8d4cd6314af2d21de55ed8f6)
 
 - ✏️ Updated: `windows/src/music-lyrics.js`
 
