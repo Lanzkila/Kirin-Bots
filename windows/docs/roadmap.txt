@@ -1,4 +1,5 @@
 Kirin Bots — Windows NodeJS Bot Source Roadmap
+=================================================
 
 Universal KirinBackup (.kbu) implementation plan — recorded 2026-12-16
 - [DONE] Record the universal `KirinBots.KirinBackup` archive contract and security rules in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
@@ -12,7 +13,6 @@ Universal KirinBackup (.kbu) implementation plan — recorded 2026-12-16
 - [TODO] Verify Windows-created .kbu on Android and Android-created .kbu on Windows, including rollback and credential-exclusion tests.
 - Scope boundary: the NodeJS adapter belongs in `windows/src/`; Desktop calls this runtime and must not implement a second backup engine or data store.
 
-=================================================
 
 Universal KirinBackup (.kbu) implementation plan — recorded 2026-12-16
 - [DONE] Record the universal `KirinBots.KirinBackup` archive contract and security rules in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
