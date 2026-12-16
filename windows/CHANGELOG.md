@@ -4,7 +4,20 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:50 MYT_
+_Generated: 16 Dec 2026 • 20:36 MYT_
+
+## 16 Dec 2026 • 20:36 MYT — `920ecb9`
+
+**feat(desktop): support in-place app updates for published releases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/920ecb987c554afb29918ded83c7a541bf61f8ae)
+
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ➕ Added: `desktop/release notes/0.1.9.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 16 Dec 2026 • 19:50 MYT — `70ca804`
 
@@ -736,13 +749,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/923a4fbb02d4bd50fb7fb9e03e09d65ff0763636)
 
 - ✏️ Updated: `windows/desktop/ui/main.js`
-
-## 08 Dec 2026 • 02:52 MYT — `d1d9799`
-
-**Test Windows updater Cloud Sync credential parsing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1d9799015386cc9d8a9b4b0ec876a2527632272)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ---
 
