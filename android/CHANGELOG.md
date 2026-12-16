@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 16:30 MYT_
+_Generated: 16 Dec 2026 • 16:31 MYT_
+
+## 16 Dec 2026 • 16:30 MYT — `3f44642`
+
+**feat(android): add full-page Presence controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f44642ad4476a8c409137d6b48e8435ff3f9950)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/PresencePage.kt`
 
 ## 16 Dec 2026 • 16:30 MYT — `14fa1e6`
 
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c563c040604e8a17fbf9eea2804d396cef1090c1)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
-
-## 29 Nov 2026 • 04:48 MYT — `b8fbc09`
-
-**docs(android): record fatal Gateway shutdown behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8fbc090c6355637429adc45ef1f769e93256230)
-
-- ✏️ Updated: `android/release notes/0.3.6.md`
 
 ---
 
