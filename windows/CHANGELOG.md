@@ -4,7 +4,28 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 18:46 MYT_
+_Generated: 16 Dec 2026 • 18:48 MYT_
+
+## 16 Dec 2026 • 18:48 MYT — `e59579c`
+
+**docs(desktop): track 0.1.7 Backup workspace prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e59579c32b2c4e0da9fd6f680ebe4b4329170fd8)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 18:48 MYT — `9b3b586`
+
+**docs(desktop): document Backup and Restore workspace**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b586c19b4fc751267c135522f86a64fc17f48)
+
+- ✏️ Updated: `desktop/README.md`
+
+## 16 Dec 2026 • 18:48 MYT — `3827928`
+
+**docs(desktop): prepare 0.1.7 Backup workspace release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3827928ca559e0f4c42258d1e47b7304aad11cc8)
+
+- ➕ Added: `desktop/release notes/0.1.7.md`
 
 ## 16 Dec 2026 • 18:46 MYT — `35abf34`
 
@@ -781,27 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows/src/mal-news-sync.js`
 - ✏️ Updated: `windows/src/mal-news.js`
 - ➕ Added: `windows/test/mal-news-sync.test.js`
-
-## 29 Nov 2026 • 00:24 MYT — `bc4fe55`
-
-**feat(windows): show ping test embed card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bc4fe55e14a16a59fbb0244a98e2cb6bf8ed0304)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 29 Nov 2026 • 00:24 MYT — `b48b2fe`
-
-**chore(windows): sync lockfile version 2.1.2**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b48b2fe88cfa451780162aea9bde78637bd7574b)
-
-- ✏️ Updated: `windows/package-lock.json`
-
-## 29 Nov 2026 • 00:24 MYT — `11457fd`
-
-**chore(windows): bump version to 2.1.2**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11457fd98f3065f894848de27e4a4e7f076a70d1)
-
-- ✏️ Updated: `windows/package.json`
 
 ---
 
