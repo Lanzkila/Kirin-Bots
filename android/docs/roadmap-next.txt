@@ -40,9 +40,10 @@ Pre-refactor baseline (legacy implementation, now preserved as comments):
 - [WIP] Add Stable and Pre-release filtering in the shared checker; Stable excludes drafts/prereleases and Pre-release accepts only published prereleases.
 - [WIP] Parse numeric version components and dev/pre-release suffixes instead of lexicographical string comparison; allow the first Pre-release build with the same version base, following KirinDL's DevPatch comparison rule.
 - [DONE] Preserve the existing manual-install model and APK hash/size/package/version/signature verification; the updater does not silently install.
-- [WIP] Add unit tests for channel filtering, malformed tags, semantic ordering, same-base first dev update, version/channel changes, cooldown boundaries and clock rollback.
+- [DONE] Add 10 JVM unit tests for channel filtering, malformed tags, semantic ordering, same-base first dev update, Stable/Pre-release isolation, version/channel changes, cooldown boundaries, clock rollback and checksum parsing; the unit-test step passed in [Android source CI run #49821855927](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49821855927).
 - [TODO] Add mocked release-response tests for asset selection, checksum retrieval, HTTP failures, malformed release payloads and cache serialization.
-- [TODO] Run Android source CI and verify both manual and automatic checks on a physical Android device, including offline startup, notification-disabled state and update already installed.
+- [WIP] Complete [Android source CI run #49821855927](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49821855927); Kotlin unit tests, Python tests/syntax and FFmpeg four-ABI validation passed, while five debug APK builds and DAVE APK verification are still running.
+- [TODO] Verify both manual and automatic checks on a physical Android device, including offline startup, notification-disabled state and update already installed.
 - [TODO] Test both detection methods on a physical Android device, including offline startup, reconnect, notification disabled, and update already installed.
 - [TODO] Verify the downloaded APK is still rejected when its hash, size, package ID, versionCode or signing certificate does not match.
 
