@@ -4,7 +4,98 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 16:35 MYT_
+_Generated: 16 Dec 2026 • 19:26 MYT_
+
+## 16 Dec 2026 • 19:26 MYT — `b337be7`
+
+**docs(android): add 0.3.18 Backup workspace release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b337be729887b5079e5f473b4c09a5e088fa8c95)
+
+- ➕ Added: `android/release notes/0.3.18.md`
+
+## 16 Dec 2026 • 19:26 MYT — `c4fa6b0`
+
+**chore(android): prepare version 0.3.18**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4fa6b0e04c58e2d754a70f157936b7a3972f12a)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 16 Dec 2026 • 19:25 MYT — `ed1ef42`
+
+**docs(android): track KirinBackup workspace and 0.3.18**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed1ef427f7f6a7f56888dfffac84bb67f319f181)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 19:25 MYT — `04cb314`
+
+**feat(android): add universal backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/04cb314f43852c547e9f3d06b155c3372481e291)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+
+## 16 Dec 2026 • 18:13 MYT — `352db5e`
+
+**docs(android): clean KirinBackup raw core roadmap section**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/352db5e981292886807c4ae5f44ae5afacc8df42)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 18:12 MYT — `dd25a3a`
+
+**docs(backup): align platform roadmaps with raw core first**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd25a3aff607e560b84be31d0c3cfd1a137f6d09)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:42 MYT — `4e4a14f`
+
+**docs(android): record KirinBackup Kotlin implementation roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e4a14f29cbf630afc449dd9fe44be2f39b9a6ba)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:39 MYT — `1d471cb`
+
+**docs: rename backup format to KirinBots.KirinBackup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d471cba993a90e612df83d44ab2dcfd73e8f46a)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:35 MYT — `b740604`
+
+**docs: track universal backup across platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b74060461be8a544c26138d93680b0b9ec3b6e76)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:21 MYT — `71b99b2`
+
+**docs(android): finalize 0.3.17 prerelease notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71b99b2738cd9c79e9d9b5cb169fea3b4e83d2b7)
+
+- ✏️ Updated: `android/release notes/0.3.17.md`
+
+## 16 Dec 2026 • 16:58 MYT — `3cd790b`
+
+**docs(android): record Presence prerelease notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cd790bc62d7e4e3e05ead154f6330e00536c3a7)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 16:58 MYT — `5493c87`
+
+**docs(android): draft 0.3.17 Presence release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5493c877466babeaaf3f22cf57749c8b51edfb41)
+
+- ➕ Added: `android/release notes/0.3.17.md`
+
+## 16 Dec 2026 • 16:48 MYT — `164656d`
+
+**docs(android): record Presence CI verification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/164656d387b2519c9ead4cf26df769ee6d73d208)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 16:35 MYT — `d845ec6`
 
@@ -649,119 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ➕ Added: `android/release notes/0.3.10.md`
-
-## 29 Nov 2026 • 16:21 MYT — `b2f80fb`
-
-**feat(sync): synchronize Windows and Android bot data**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2f80fbf5180692ee41e92193afb1244e0b00bd6)
-
-- ✏️ Updated: `android/README.md`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/CrossPlatformSyncPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgeDataStore.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.9.md`
-
-## 29 Nov 2026 • 11:54 MYT — `5153cb9`
-
-**fix(android): avoid sync toggle setter clash**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5153cb9cd6fc9373ad83248578e84bdef0a165c7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
-
-## 29 Nov 2026 • 11:38 MYT — `68fb326`
-
-**fix(android): handle missing sync endpoint safely**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68fb326c2ce45ae81c720eb1f8b3e8e11ef2d021)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
-
-## 29 Nov 2026 • 11:37 MYT — `d8e3801`
-
-**fix(sync): preserve merged state across sync passes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d8e3801add11c75e7dce630cafd1d4af5186ccdd)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
-
-## 29 Nov 2026 • 11:36 MYT — `4893226`
-
-**fix(sync): merge only changed MAL News settings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48932266f0e584fe71389bbcd5dbb0defe3e50d4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
-
-## 29 Nov 2026 • 11:31 MYT — `08d6333`
-
-**feat(sync): add shared MAL News storage across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08d63333b8dee65291bb57c05b1ea0746b371281)
-
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncConfigStore.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.8.md`
-
-## 29 Nov 2026 • 07:57 MYT — `a261397`
-
-**fix(android): correct nullable leaderboard button owner parsing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a2613972cbae77ad420d63d8dd4639335d59dbb4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
-
-## 29 Nov 2026 • 07:56 MYT — `ebea074`
-
-**release(android): build Kirin Bots 0.3.7 XP rank canvas APKs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ebea07402ba86704db8f2088ddc651f9b97215e1)
-
-- ✏️ Updated: `android/release notes/0.3.7.md`
-
-## 29 Nov 2026 • 07:56 MYT — `9be9571`
-
-**chore(android): bump Kirin Bots to 0.3.7**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9be9571adf6a4f92b439abeda4ba8a6aeb68d8ac)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 29 Nov 2026 • 07:56 MYT — `9009417`
-
-**docs(android): add 0.3.7 XP rank canvas release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90094173772da65308747afc080c3d34b144617e)
-
-- ➕ Added: `android/release notes/0.3.7.md`
-
-## 29 Nov 2026 • 07:55 MYT — `c29c8ca`
-
-**fix(android): keep Discord default avatars on XP cards**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c29c8ca6c7171a2e35178161ea3cebd11e301acb)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
-
-## 29 Nov 2026 • 07:53 MYT — `61e9f4e`
-
-**feat(android): finish rank leaderboard canvas parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61e9f4e00970dba9e65f2a4dd74e6f3bf751dd7e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RankCardRenderer.kt`
-
-## 29 Nov 2026 • 07:52 MYT — `378b999`
-
-**feat(android): complete rank card and XP canvas actions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/378b9990cd83c2d4daad078ce6bdbf6c45261e79)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
 
 ---
 
