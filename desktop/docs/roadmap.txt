@@ -2,7 +2,7 @@ Kirin Bots — Windows Desktop App Roadmap
 =========================================
 
 Kirin Bots universal backup — Desktop integration pending (2026-12-16)
-- [DONE] Define the shared `.kbackup` v1 format in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Define the shared `KirinBots.KirinBackup` (`.kbu`) v1 format in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Record cross-platform implementation and test gates in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
 - [TODO] Add Desktop backup/restore controls only after the Windows NodeJS backup engine is ready.
 - [TODO] Route Desktop actions through the existing local bot process; do not add a second data store or bot runtime.
