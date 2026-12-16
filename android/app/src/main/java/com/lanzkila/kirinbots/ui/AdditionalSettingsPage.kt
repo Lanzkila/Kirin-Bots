@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.lanzkila.kirinbots.runtime.DataBackupManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -130,6 +131,8 @@ fun AdditionalSettingsPage(
                                         ". It is stored in the app's private data/backups folder."
                                     else -> "No persistent data files were available to back up."
                                 }
+                            } catch (cancelled: CancellationException) {
+                                throw cancelled
                             } catch (error: Exception) {
                                 backupMessage = "Backup failed: " +
                                     (error.message?.takeIf { it.isNotBlank() } ?: "Unexpected storage error.")
