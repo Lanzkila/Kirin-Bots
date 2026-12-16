@@ -212,6 +212,48 @@ class MusicCommandPort(context: Context) {
         }
     }
 
+    /**
+     * Returns a stable, cross-guild snapshot for Discord Presence.
+     * Runtime priority mirrors the Windows implementation: Voice recovery first,
+     * then audible playback, pause and finally buffering.
+     */
+    fun presenceSnapshot(): MusicPresenceSnapshot {
+        data class Candidate(
+            val priority: Int,
+            val guildId: String,
+            val snapshot: MusicPresenceSnapshot
+        )
+
+        val candidate = players.values.mapNotNull { player ->
+            val track = player.current ?: return@mapNotNull null
+            if (player.stopped || player.playbackFailed) return@mapNotNull null
+
+            val state = when {
+                player.reconnect?.isActive == true -> MusicPresenceState.RECONNECTING
+                player.paused -> MusicPresenceState.PAUSED
+                !player.voiceTransportReady ||
+                    player.connection == null ||
+                    player.producer?.isActive != true ||
+                    player.delivered.get() <= 0L -> MusicPresenceState.BUFFERING
+                else -> MusicPresenceState.PLAYING
+            }
+            val priority = when (state) {
+                MusicPresenceState.RECONNECTING -> 0
+                MusicPresenceState.PLAYING -> 1
+                MusicPresenceState.PAUSED -> 2
+                MusicPresenceState.BUFFERING -> 3
+                MusicPresenceState.IDLE -> 4
+            }
+            Candidate(
+                priority = priority,
+                guildId = player.guildId,
+                snapshot = MusicPresenceSnapshot(state, track.title)
+            )
+        }.minWithOrNull(compareBy<Candidate>({ it.priority }, { it.guildId }))
+
+        return candidate?.snapshot ?: MusicPresenceSnapshot()
+    }
+
     private fun logVoiceTrace(player: Player, message: String, level: String = "INFO") {
         player.voiceOutputTaskId?.let { taskId ->
             FfmpegLiveConsoleMonitor.log(taskId, message, level)
