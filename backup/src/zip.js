@@ -49,12 +49,8 @@ function writeZip(entries) {
     if (seen.has(name)) fail('DUPLICATE_PATH', 'ZIP writer received a duplicate path.');
     seen.add(name);
     const data = Buffer.from(entry.data);
-    let compressed = zlib.deflateRawSync(data, { level: 6 });
-    let method = 8;
-    if (data.length > 0 && compressed.length > 0 && data.length / compressed.length > 80) {
-      compressed = data;
-      method = 0;
-    }
+    const compressed = zlib.deflateRawSync(data, { level: 6 });
+    const method = 8;
     const nameBytes = Buffer.from(name, 'utf8');
     const checksum = crc32(data);
     if (data.length > 0xffffffff || compressed.length > 0xffffffff || offset > 0xffffffff) {
@@ -135,7 +131,7 @@ function readZip(input, options = {}) {
     maxEntries: options.maxEntries ?? 4100,
     maxEntryBytes: options.maxEntryBytes ?? 16 * 1024 * 1024,
     maxTotalBytes: options.maxTotalBytes ?? 64 * 1024 * 1024,
-    maxCompressionRatio: options.maxCompressionRatio ?? 100
+    maxCompressionRatio: options.maxCompressionRatio ?? 10000
   };
   if (buffer.length > limits.maxArchiveBytes) fail('ZIP_LIMIT', 'Archive exceeds the configured compressed-size limit.');
   if (buffer.length < 22) fail('INVALID_ZIP', 'Archive is too short to be a ZIP file.');
