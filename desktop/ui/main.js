@@ -102,6 +102,11 @@ const pageDetails = {
     title: 'Presence',
     subtitle: 'Manage the live activity shown by your Discord bot.'
   },
+  backup: {
+    eyebrow: 'KIRIN BOTS / DATA MANAGEMENT',
+    title: 'Backup & Restore',
+    subtitle: 'Manage portable Kirin Bots data archives.'
+  },
   settings: {
     eyebrow: 'KIRIN BOTS / PREFERENCES',
     title: 'Settings',
