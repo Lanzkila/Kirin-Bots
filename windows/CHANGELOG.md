@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:39 MYT_
+_Generated: 16 Dec 2026 • 19:40 MYT_
+
+## 16 Dec 2026 • 19:39 MYT — `9202b0a`
+
+**test(windows): match backup path validation message**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9202b0a16f95813cce964162610141d115285b71)
+
+- ✏️ Updated: `windows/test/full-backup.test.js`
 
 ## 16 Dec 2026 • 19:39 MYT — `2293363`
 
@@ -736,13 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd54ab7a41bae6f70ee63a45f26effe1f8b2e6ae)
 
 - ✏️ Updated: `windows/desktop/ui/main.js`
-
-## 08 Dec 2026 • 02:35 MYT — `d9b5040`
-
-**Harden Windows checksum parsing and add updater tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9b5040d4fb4409ec3d8fb7858811c46b4a27ee4)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ---
 
