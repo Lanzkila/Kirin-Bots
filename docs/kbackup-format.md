@@ -1,17 +1,17 @@
-# Kirin Bots Backup Format (`.kbackup`)
+# Kirin Bots KirinBackup Format (`.kbu`)
 
 Status: Format specification v1 — implementation pending.
 
 ## 1. Purpose
 
-` .kbackup` is the canonical portable backup format for Kirin Bots Android and Windows. It replaces platform-specific full-backup ZIP layouts over time and provides one validated container for full-app backups and server-scoped configuration backups.
+`.kbu` means **KirinBots.KirinBackup** and is the canonical portable backup format for Kirin Bots Android and Windows. It replaces platform-specific full-backup ZIP layouts over time and provides one validated container for full-app backups and server-scoped configuration backups.
 
-The file is a standard ZIP/ZIP64 archive with the `.kbackup` extension. ZIP tools can inspect its contents, but Kirin Bots must validate the manifest and checksums before offering import or restore.
+The file is a standard ZIP/ZIP64 archive with the `.kbu` extension. ZIP tools can inspect its contents, but Kirin Bots must validate the manifest and checksums before offering import or restore.
 
 ## 2. Archive layout
 
 ```text
-KirinBots-Backup.kbackup
+KirinBots.kbu
 ├── manifest.json
 ├── checksums.sha256
 ├── metadata/
@@ -38,7 +38,7 @@ Example:
 
 ```json
 {
-  "format": "kirinbots-backup",
+  "format": "kirinbots.kirinbackup",
   "formatVersion": 1,
   "minimumReaderVersion": 1,
   "createdAtUtc": "2026-12-16T09:30:00Z",
@@ -70,7 +70,7 @@ Example:
 ```
 
 Rules:
-- `format` must equal `kirinbots-backup` and `formatVersion` must equal a supported integer version.
+- `format` must equal `kirinbots.kirinbackup` and `formatVersion` must equal a supported integer version.
 - `sourcePlatform` is `android` or `windows`; it describes the writer, not the only platform allowed to restore the file.
 - `scope.type` is `full` or `server`. `guildId` is null for `full` and a valid Discord snowflake string for `server`.
 - All timestamps are UTC RFC 3339 strings. All payload JSON is UTF-8 without a BOM.
@@ -121,7 +121,7 @@ After restore, the user must re-enter platform credentials in the existing secur
 
 - Read only registered persistent stores; never recursively archive a whole data directory as an implicit allowlist.
 - Capture a consistent snapshot. Flush/close active stores or use each store's safe snapshot API before reading it.
-- Write to a temporary file, close it, reopen and validate the archive, verify every size/hash, then atomically rename it to `.kbackup`.
+- Write to a temporary file, close it, reopen and validate the archive, verify every size/hash, then atomically rename it to `.kbu`.
 - Do not delete old backups until the newly created archive has passed validation.
 - Keep ZIP entry names normalized with `/`; reject duplicate paths and unsupported entry types.
 
@@ -146,7 +146,7 @@ The reader migration layer must recognize existing archives without changing the
 - Existing Android server config JSON `kirin-bot-config`, versions 1 and 2.
 - Any currently published/manual server-scoped ZIP wrapper around the Android config JSON.
 
-Legacy archives are read-only import sources. New backups must always be written as `.kbackup` v1. Legacy inputs must pass the same path, size, JSON and security checks as native v1 archives.
+Legacy archives are read-only import sources. New backups must always be written as `.kbu` v1. Legacy inputs must pass the same path, size, JSON and security checks as native v1 archives.
 
 ## 10. Platform implementation boundary
 
