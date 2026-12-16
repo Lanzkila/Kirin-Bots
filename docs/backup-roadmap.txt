@@ -39,6 +39,16 @@ Phase 2 — Raw universal core (WIP)
 - [TODO] Add immutable binary fixtures generated from the finalized v1 contract for both Kotlin and NodeJS test suites.
 - [TODO] Review the ZIP64 reader against an independently generated ZIP64 archive; current v1 writer intentionally emits bounded standard ZIP entries.
 
+Legacy Windows CMD ZIP export to Desktop — compatibility bridge
+--------------------------------------------------------------
+- [DONE] Reuse `windows/src/full-backup.js` from the existing bot process for Desktop Create Backup.
+- [DONE] Add an atomic file-writing helper that calls the same `createFullBackup()` generator as CMD `/backup`.
+- [DONE] Keep the selected archive outside the bot's `data/` folder and preserve the existing secret/temp/lock filename exclusions.
+- [DONE] Route the export through the existing loopback Desktop control bridge and show the save receipt in the Desktop UI.
+- [DONE] Pass Windows bot test suite #72 (42/42 tests).
+- [WIP] Complete Desktop Rust/NSIS release verification and compare the resulting ZIP against the CMD attachment on a physical PC.
+- Important: this is a legacy ZIP export bridge only. It does not use the root `backup/` .kbu core, does not mean the Windows .kbu adapter is complete, and does not provide Restore.
+
 Phase 3 — Exhaustive native-store audit
 ---------------------------------------
 - [TODO] Enumerate every persistent Android store by inspecting Kotlin modules, file creation/writes, app-private storage APIs, settings and current backup code.
