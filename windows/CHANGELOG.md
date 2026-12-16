@@ -4,7 +4,20 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 20:36 MYT_
+_Generated: 16 Dec 2026 • 20:44 MYT_
+
+## 16 Dec 2026 • 20:44 MYT — `20624be`
+
+**fix(desktop): sync displayed version and auto-install updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20624be9ef297ffe27f6e8104ef3f79aa6aff19c)
+
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.9.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 16 Dec 2026 • 20:36 MYT — `920ecb9`
 
@@ -742,13 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97c3d11c8a7d8be5ddf9becf458bb0d4047bcce2)
 
 - ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-
-## 08 Dec 2026 • 02:53 MYT — `923a4fb`
-
-**Check stable updates immediately when Windows auto-check is enabled**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/923a4fbb02d4bd50fb7fb9e03e09d65ff0763636)
-
-- ✏️ Updated: `windows/desktop/ui/main.js`
 
 ---
 
