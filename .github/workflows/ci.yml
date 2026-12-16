@@ -9,7 +9,7 @@ on:
       - "windows/package.json"
       - "windows/package-lock.json"
       - "android/legacy-server/**"
-      - ".github/workflows/ci.yml"
+      - ".github/workflows/**"
   pull_request:
     paths:
       - "windows/src/**"
@@ -17,13 +17,30 @@ on:
       - "windows/package.json"
       - "windows/package-lock.json"
       - "android/legacy-server/**"
-      - ".github/workflows/ci.yml"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
+  workflow-lint:
+    name: Validate GitHub Actions workflows
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: "1.25.x"
+          cache: false
+
+      - name: Install actionlint
+        run: go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+
+      - name: Lint all workflow definitions
+        run: "$(go env GOPATH)/bin/actionlint" -color .github/workflows/*.yml
+
   windows:
     name: Windows bot checks and tests
     runs-on: ubuntu-latest
