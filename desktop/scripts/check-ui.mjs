@@ -3,12 +3,13 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, bridge, botIndex, backupSource] = await Promise.all([
+const [html, js, bridge, botIndex, backupSource, tauriSource] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
-  readFile(resolve(root, '../windows/src/full-backup.js'), 'utf8')
+  readFile(resolve(root, '../windows/src/full-backup.js'), 'utf8'),
+  readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8')
 ]);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -75,14 +76,17 @@ const backupRestoreButton = html.match(/<button\b[^>]*\bid=["']backup-restore-bu
 const backupCreateWired = Boolean(backupCreateButton && /\bdisabled\b/.test(backupCreateButton[0]))
   && js.includes("elements.backupCreateButton.addEventListener('click'")
   && js.includes("invoke('bot_create_backup')")
-  && js.includes('elements.backupCreateButton.disabled = !enabled');
+  && js.includes('elements.backupCreateButton.disabled = !enabled')
+  && js.includes('updateBackupButtons();');
 const backupRestoreLocked = Boolean(backupRestoreButton && /\bdisabled\b/.test(backupRestoreButton[0]))
   && js.includes('elements.backupRestoreButton.disabled = true');
 const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
   && bridge.includes('BACKUP_API_KEY')
   && botIndex.includes('__KIRIN_DESKTOP_BACKUP_CONTROL__')
   && backupSource.includes('writeFullBackup')
-  && backupSource.includes('createFullBackup(options)');
+  && backupSource.includes('createFullBackup(options)')
+  && tauriSource.includes('fn bot_create_backup')
+  && tauriSource.includes('bot_create_backup,');
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
