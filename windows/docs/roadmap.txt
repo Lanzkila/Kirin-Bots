@@ -14,6 +14,19 @@ Universal KirinBackup (.kbu) implementation plan — recorded 2026-12-16
 
 =================================================
 
+Universal KirinBackup (.kbu) implementation plan — recorded 2026-12-16
+- [DONE] Record the universal `KirinBots.KirinBackup` archive contract and security rules in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Record the cross-platform delivery phases in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
+- [DONE] Confirm the raw Windows bot source in `windows/src/` owns the NodeJS backup adapter and persistent-store access.
+- [TODO] Exhaustively inventory every persistent NodeJS store, JSON/database writer, owning module, schema and global/guild scope. Inspect all source writers, not only `windows/data` files present in the checkout.
+- [TODO] Map safe portable fields to final logical store IDs; explicitly exclude tokens, credentials, .env files, OS-bound secrets, runtime buffers, cache, logs and media.
+- [TODO] Replace recursive folder inclusion with a versioned explicit store registry only after the source audit is complete.
+- [TODO] Implement NodeJS .kbu writer, reader and validator against the shared manifest/checksum fixtures.
+- [TODO] Add restore preview, safety snapshot, staged apply, rollback and read-only import of legacy Windows ZIP v1 archives.
+- [TODO] Verify Windows-created .kbu on Android and Android-created .kbu on Windows, including rollback and credential-exclusion tests.
+- Scope boundary: the NodeJS adapter belongs in `windows/src/`; Desktop calls this runtime and must not implement a second backup engine or data store.
+
+
 Kirin Bots universal backup — format specification ready; implementation pending (2026-12-16)
 - [DONE] Audit `windows/src/full-backup.js` and identify the existing ZIP manifest v1 format and lack of SHA-256 verification.
 - [DONE] Define the shared `KirinBots.KirinBackup` (`.kbu`) v1 archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
