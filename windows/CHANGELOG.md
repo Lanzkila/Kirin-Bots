@@ -4,7 +4,63 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:45 MYT_
+_Generated: 16 Dec 2026 • 15:50 MYT_
+
+## 16 Dec 2026 • 15:50 MYT — `2e6c4f8`
+
+**fix(desktop): resolve Rust release asset borrows and log buffer warnings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e6c4f86869b95312b6809832f704de340ad25de)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 15:49 MYT — `4d26871`
+
+**fix(desktop): preserve unsaved Presence form edits [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d2687168f19954c9b997db5d8c550647140c368)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:46 MYT — `aecb577`
+
+**docs(desktop): document Presence control page [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aecb577e3256c3a584729b8978ac064a576ca9ac)
+
+- ✏️ Updated: `desktop/README.md`
+
+## 16 Dec 2026 • 15:46 MYT — `85effc0`
+
+**docs(desktop): track Presence integration and verification status [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85effc0227603d173a1c88ce1036f9cdc608f172)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:45 MYT — `a6c44d7`
+
+**fix(desktop): align local bridge request timeout [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6c44d77b3c80834073d1c43f885bbb3e3f7e6ca)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 16 Dec 2026 • 15:45 MYT — `5f03aff`
+
+**fix(desktop): harden Presence bridge process checks [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f03affa83a629fea3695ee0e56eb2be5c4673e1)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 15:45 MYT — `2612635`
+
+**style(desktop): add Presence rotation empty state [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2612635dd783560bafa8bc7825deb4ef5a416b33)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 15:45 MYT — `df00afe`
+
+**test(desktop): include live Presence rotation elements in UI checks [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df00afef3cc55268a71080da0d9e70386fe4e63b)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 16 Dec 2026 • 15:45 MYT — `637a427`
 
@@ -746,62 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a46805c02ea4b1fcaf69a5bb4df494a02f6df45d)
 
 - ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:22 MYT — `6839750`
-
-**fix(windows): guard LRCLIB exact lookups with complete signature**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/683975080fd18d56068cd724e71fa161d69e943f)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:21 MYT — `896d9d8`
-
-**test(windows): normalize lyric pagination fixture**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/896d9d8c3e6f3f448c6109760076abd46cc27330)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:20 MYT — `827a3af`
-
-**fix(windows): improve lyrics title variation matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/827a3afa36842aa97691260fac1364ecf1ed3183)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:17 MYT — `bbb0a22`
-
-**docs(windows): document lyrics panel and commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbb0a22c435d6506793b3e7ca36f75ca38f7fd27)
-
-- ✏️ Updated: `windows/README.md`
-
-## 28 Nov 2026 • 14:17 MYT — `c39dcbe`
-
-**test(windows): include lyrics module in syntax checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c39dcbe47e180746485ee745a2fab5b48cdcb310)
-
-- ✏️ Updated: `windows/package.json`
-
-## 28 Nov 2026 • 14:17 MYT — `8c15e68`
-
-**test(windows): cover LRCLIB matching and lyrics pages**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c15e6823cd8f1775ac2a1b4aab4beefeb913082)
-
-- ➕ Added: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 14:17 MYT — `7f39502`
-
-**feat(windows): route lyrics slash command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f39502c7908ca013c02412d0e5cf4de2e39e29f)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 28 Nov 2026 • 14:17 MYT — `3273140`
-
-**feat(windows): route lyrics prefix command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3273140c912170da5d221e5e3ee9e48d26488a87)
-
-- ✏️ Updated: `windows/src/index.js`
 
 ---
 
