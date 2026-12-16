@@ -371,32 +371,32 @@ The original bot engine remains separate from this application.</pre>
             <div>
               <span class="section-overline">DATA MANAGEMENT</span>
               <h2>Backup &amp; Restore</h2>
-              <p>Manage portable Kirin Bots data backups from this desktop app.</p>
+              <p>Export the same persistent-data backup ZIP used by the Windows CMD bot.</p>
             </div>
           </div>
 
           <article class="panel backup-overview-panel">
             <div class="backup-overview-copy">
-              <span class="section-overline">UNIVERSAL BACKUP FORMAT</span>
+              <span class="section-overline">WINDOWS NODEJS BACKUP</span>
               <div class="backup-format-title">
-                <h3>KirinBots.KirinBackup</h3>
-                <span class="backup-format-badge">.KBU</span>
+                <h3>Kirin Bots Full Backup</h3>
+                <span class="backup-format-badge">.ZIP</span>
               </div>
-              <p>One portable archive format for Android, Windows NodeJS and Windows Desktop. The desktop app sends backup requests to the existing Windows bot process; it does not run a second bot or backup engine.</p>
+              <p>Desktop now calls the existing `windows/src/full-backup.js` module through the running bot process. It creates the same ZIP archive as the Windows CMD `/backup` command; no second bot or backup engine is started.</p>
               <div class="backup-overview-meta">
-                <span><strong>FORMAT</strong> KirinBots.KirinBackup</span>
-                <span><strong>FILE</strong> KirinBots.kbu</span>
-                <span><strong>STATUS</strong> Integration pending</span>
+                <span><strong>ENGINE</strong> Windows CMD backup</span>
+                <span><strong>FILE</strong> kirin-full-backup-*.zip</span>
+                <span><strong>STATUS</strong> Uses the running bot</span>
               </div>
             </div>
             <div class="backup-overview-symbol" aria-hidden="true">
               <svg viewBox="0 0 64 64" fill="none">
                 <path d="M16 8h22l12 12v35a3 3 0 0 1-3 3H16a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3Z" stroke="currentColor" stroke-width="2.5"/>
                 <path d="M38 8v13h12M22 34h20M22 42h20M22 50h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
-                <path d="M32 25v-7m-5 5 5-5 5 5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M32 18v12m-5-5 5 5 5-5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
               </svg>
             </div>
-            <span class="backup-engine-status pending" id="backup-engine-status">ENGINE NOT CONNECTED</span>
+            <span class="backup-engine-status pending" id="backup-engine-status">WAITING FOR BOT</span>
           </article>
 
           <div class="backup-action-grid">
@@ -408,15 +408,15 @@ The original bot engine remains separate from this application.</pre>
                 <span class="section-overline">EXPORT DATA</span>
                 <h3>Create backup</h3>
               </div>
-              <p>Create a portable <code>.kbu</code> archive from the approved Windows data stores. Full and server scopes will be selectable when the adapter is connected.</p>
+              <p>Generate a ZIP from the same bot data folder and file-selection rules used by Windows CMD <code>/backup</code>. Choose where to save the archive.</p>
               <div class="backup-action-detail">
                 <span>Output</span>
-                <strong>KirinBots.kbu</strong>
+                <strong>Full data ZIP (.zip)</strong>
               </div>
               <button class="button primary-button backup-action-button" id="backup-create-button" type="button" disabled aria-describedby="backup-create-note">
-                Create backup
+                Save backup ZIP
               </button>
-              <p class="panel-footnote" id="backup-create-note">Available after the Windows NodeJS adapter and store audit pass.</p>
+              <p class="panel-footnote" id="backup-create-note">Start the Desktop bot to enable backup export.</p>
             </article>
 
             <article class="panel backup-action-card">
@@ -427,32 +427,32 @@ The original bot engine remains separate from this application.</pre>
                 <span class="section-overline">IMPORT DATA</span>
                 <h3>Restore backup</h3>
               </div>
-              <p>Inspect an archive, review the restore preview and apply changes transactionally with a safety snapshot and rollback protection.</p>
+              <p>The current Windows CMD backup supports export only. Restore needs archive validation, a preview, a safety copy and rollback before it can be enabled safely.</p>
               <div class="backup-action-detail">
-                <span>Accepted format</span>
-                <strong>KirinBots.KirinBackup (.kbu)</strong>
+                <span>Supported now</span>
+                <strong>Export-only ZIP</strong>
               </div>
               <button class="button secondary-button backup-action-button" id="backup-restore-button" type="button" disabled aria-describedby="backup-restore-note">
-                Select .kbu file
+                Restore unavailable
               </button>
-              <p class="panel-footnote" id="backup-restore-note">Restore stays disabled until validation, preview and rollback are implemented.</p>
+              <p class="panel-footnote" id="backup-restore-note">Restore stays disabled until a tested restore pipeline exists.</p>
             </article>
           </div>
 
           <article class="panel backup-history-panel">
             <div class="panel-heading">
               <div>
-                <span class="section-overline">LOCAL ARCHIVES</span>
-                <h3>Backup history</h3>
+                <span class="section-overline">LOCAL EXPORT</span>
+                <h3>Latest export</h3>
               </div>
-              <span class="backup-history-count">0 ARCHIVES</span>
+              <span class="backup-history-count" id="backup-history-count">0 EXPORTS</span>
             </div>
             <div class="backup-empty-state" id="backup-history-empty">
               <span class="backup-empty-mark" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M4 7h16M6 7V5h12v2m-11 0 1 13h8l1-13M10 11v5m4-5v5"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M8 14h8M8 18h5"/></svg>
               </span>
-              <strong>No universal backups yet</strong>
-              <p>Created <code>.kbu</code> files and their validation details will appear here after backup storage is connected.</p>
+              <strong id="backup-history-title">No backup exported this session yet</strong>
+              <p id="backup-history-detail">After export, the file name, size and save location will appear here.</p>
             </div>
           </article>
 
@@ -460,14 +460,14 @@ The original bot engine remains separate from this application.</pre>
             <div class="panel-heading">
               <div>
                 <span class="section-overline">PORTABILITY &amp; SAFETY</span>
-                <h3>What the archive is designed to include</h3>
+                <h3>Current Windows CMD ZIP behavior</h3>
               </div>
             </div>
             <div class="backup-safety-grid">
-              <div><strong>Portable bot data</strong><span>Reviewed settings and persistent JSON stores only.</span></div>
-              <div><strong>Integrity checks</strong><span>Manifest validation and SHA-256 checksums.</span></div>
-              <div><strong>Protected restore</strong><span>Preview, staged apply, safety snapshot and rollback.</span></div>
-              <div><strong>Excluded secrets</strong><span>Tokens, credentials, .env files, OS secrets, caches, logs and media.</span></div>
+              <div><strong>Data source</strong><span>Regular files under the running bot's data/ directory.</span></div>
+              <div><strong>Same generator</strong><span>Uses the existing Windows CMD full-backup.js module.</span></div>
+              <div><strong>Excluded by rule</strong><span>Temporary/lock files and files with secret-like names.</span></div>
+              <div><strong>Future format</strong><span>Universal .kbu validation and restore remain separate work.</span></div>
             </div>
           </article>
         </section>
