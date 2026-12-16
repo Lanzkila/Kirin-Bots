@@ -1,64 +1,46 @@
 'use strict';
 
-const { STORE_ID_PATTERN, DISCORD_SNOWFLAKE_PATTERN } = require('./constants');
 const { fail } = require('./errors');
 
-function normalizeArchivePath(value) {
-  if (typeof value !== 'string' || value.length === 0) {
-    fail('Nama fail arkib kosong atau tidak sah.', 'INVALID_ARCHIVE_PATH');
-  }
-  if (value.length > 512 || value.includes('\0') || value.includes('\\')) {
-    fail('Nama fail arkib mengandungi aksara atau panjang yang tidak dibenarkan.', 'INVALID_ARCHIVE_PATH');
-  }
-  if (value.startsWith('/') || /^[a-zA-Z]:/.test(value) || value.startsWith('//')) {
-    fail('Laluan mutlak tidak dibenarkan dalam arkib.', 'PATH_TRAVERSAL');
-  }
+const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
 
-  const segments = value.split('/');
-  if (segments.some(segment => !segment || segment === '.' || segment === '..')) {
-    fail('Laluan arkib mempunyai segmen kosong atau traversal.', 'PATH_TRAVERSAL');
+function validateArchivePath(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 512) {
+    fail('INVALID_PATH', 'Archive path must be a non-empty string of at most 512 characters.');
   }
-  if (segments.some(segment => segment.includes(':') || /[\x00-\x1f\x7f]/.test(segment))) {
-    fail('Laluan arkib mengandungi aksara kawalan.', 'INVALID_ARCHIVE_PATH');
+  if (value !== value.normalize('NFC')) fail('INVALID_PATH', 'Archive path must use NFC Unicode normalization.');
+  if (CONTROL_CHARS.test(value) || value.includes('\\')) fail('INVALID_PATH', 'Archive path contains a control character or backslash.');
+  if (value.startsWith('/') || /^[a-zA-Z]:/.test(value)) fail('INVALID_PATH', 'Absolute and drive-letter paths are forbidden.');
+
+  const parts = value.split('/');
+  if (parts.some(part => part.length === 0 || part === '.' || part === '..')) {
+    fail('INVALID_PATH', 'Archive path contains an empty, current-directory or parent-directory segment.');
   }
-  return segments.join('/');
+  if (parts[0] !== 'data' && parts[0] !== 'metadata' && value !== 'manifest.json' && value !== 'checksums.sha256') {
+    fail('INVALID_PATH', 'Archive path is outside the declared KirinBackup roots.');
+  }
+  if (value === 'manifest.json' || value === 'checksums.sha256') return value;
+  if (value.startsWith('metadata/') && value !== 'metadata/readme.txt') {
+    fail('INVALID_PATH', 'Only metadata/readme.txt is currently allowed in metadata/.');
+  }
+  if (value.startsWith('data/') && !(value.startsWith('data/stores/') || value.startsWith('data/guilds/'))) {
+    fail('INVALID_PATH', 'Data entries must be under data/stores/ or data/guilds/.');
+  }
+  return value;
 }
 
 function expectedStorePath(scope, storeId) {
-  if (!STORE_ID_PATTERN.test(storeId)) {
-    fail('storeId tidak sah: ' + String(storeId), 'INVALID_STORE_ID');
+  if (!scope || !['full', 'server'].includes(scope.type)) {
+    fail('INVALID_SCOPE', 'Backup scope must be full or server.');
   }
-  if (scope?.type === 'full') return 'data/stores/' + storeId + '.json';
-  if (scope?.type === 'server') {
-    if (!DISCORD_SNOWFLAKE_PATTERN.test(scope.guildId || '')) {
-      fail('guildId server backup tidak sah.', 'INVALID_GUILD_ID');
-    }
-    return 'data/guilds/' + scope.guildId + '/' + storeId + '.json';
+  if (scope.type === 'full') {
+    if (scope.guildId !== null) fail('INVALID_SCOPE', 'Full backups must have a null guildId.');
+    return 'data/stores/' + storeId + '.json';
   }
-  fail('Scope backup tidak disokong.', 'INVALID_SCOPE');
+  if (typeof scope.guildId !== 'string' || !/^\d{17,20}$/.test(scope.guildId)) {
+    fail('INVALID_SCOPE', 'Server backups require a Discord snowflake guildId.');
+  }
+  return 'data/guilds/' + scope.guildId + '/' + storeId + '.json';
 }
 
-function validateEntryPath(scope, storeId, archivePath) {
-  const normalized = normalizeArchivePath(archivePath);
-  const expected = expectedStorePath(scope, storeId);
-  if (normalized !== expected) {
-    fail('Laluan ' + normalized + ' tidak sepadan dengan store ' + storeId + '.', 'STORE_PATH_MISMATCH');
-  }
-  return normalized;
-}
-
-function validateArchiveFilePath(value) {
-  const normalized = normalizeArchivePath(value);
-  if (normalized === 'manifest.json' || normalized === 'checksums.sha256' || normalized === 'metadata/readme.txt') {
-    return normalized;
-  }
-  if (normalized.startsWith('data/stores/') || normalized.startsWith('data/guilds/')) return normalized;
-  fail('Fail tidak dibenarkan dalam arkib: ' + normalized, 'UNEXPECTED_ARCHIVE_ENTRY');
-}
-
-module.exports = {
-  normalizeArchivePath,
-  expectedStorePath,
-  validateEntryPath,
-  validateArchiveFilePath
-};
+module.exports = { validateArchivePath, expectedStorePath };
