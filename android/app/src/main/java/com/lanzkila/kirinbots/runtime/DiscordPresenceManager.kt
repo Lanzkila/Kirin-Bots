@@ -3,7 +3,6 @@ package com.lanzkila.kirinbots.runtime
 import android.content.Context
 import dev.kord.common.entity.PresenceStatus
 import dev.kord.core.Kord
-import dev.kord.core.editPresence
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
