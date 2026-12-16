@@ -35,7 +35,6 @@ jobs:
           set -euo pipefail
           export TZ='Asia/Kuala_Lumpur'
 
-          AREA='windows'
           CHANGELOG='windows/CHANGELOG.md'
           SINCE_ISO="$(date -d '1 month ago' '+%Y-%m-%dT%H:%M:%S%z')"
           SINCE_LABEL="$(date -d '1 month ago' +'%d %b %Y')"
