@@ -1,6 +1,8 @@
 GitHub Actions Workflow Reliability
 ====================================
 
-- [WIP] Add actionlint validation for every workflow in .github/workflows/.
-- [WIP] Run the validation against the repaired unified release workflow and confirm the CI result.
-- [TODO] Keep workflow linting in both push and pull-request checks so malformed YAML or invalid Actions expressions are caught before a release is dispatched.
+- [DONE] Add actionlint validation for every workflow in .github/workflows/ and run it on workflow changes in push and pull-request checks.
+- [DONE] Repair the unified release workflow's malformed Python resolver: close the semantic-version regex string and terminate its Python heredoc correctly.
+- [DONE] Remove the unused AREA variable flagged by ShellCheck in the Windows changelog workflow.
+- [DONE] Pass CI run #76: actionlint, Windows bot syntax/tests, and legacy hosted-controller tests all succeeded.
+- [WIP] Run a controlled workflow_dispatch release build for Android and Windows; the release workflow remains manual-only while automatic push publishing is paused.
