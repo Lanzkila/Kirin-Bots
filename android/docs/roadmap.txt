@@ -1,3 +1,10 @@
+Kirin Bots universal backup — format specification ready; implementation pending (2026-12-16)
+- [DONE] Audit Android full-backup snapshots and server config transfer.
+- [DONE] Define the shared `.kbackup` v1 archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Add the cross-platform implementation sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
+- [TODO] Implement Kotlin writer/reader, store registry, checksum validation, preview and transactional restore.
+- [TODO] Import legacy Android ZIP snapshots and `kirin-bot-config` v1/v2 exports.
+- [TODO] Verify Android ↔ Windows backup interoperability and rollback on devices.
 Cross-platform Discord Presence / Activity — CI verified; device acceptance pending (2026-12-16)
 - [DONE] Confirm the raw Windows NodeJS Presence contract and Windows Desktop full-page controls are implemented; use their four activity types, validation limits, default rotation and Music/Voice override behavior as the parity reference.
 - [DONE] Implement the matching Presence policy and Kord Gateway updates in Kotlin; preserve the Android single-local-runtime architecture and never start another Discord client.
