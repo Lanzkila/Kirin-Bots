@@ -4,7 +4,46 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:52 MYT_
+_Generated: 16 Dec 2026 • 22:31 MYT_
+
+## 16 Dec 2026 • 22:31 MYT — `d52c8c4`
+
+**refactor(android): centralize app update detection**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d52c8c4e22207cc3fbd7c9522c2d4bf2c25f5239)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 16 Dec 2026 • 22:17 MYT — `1a32d3a`
+
+**docs(android): link next development roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a32d3a80d53a7fe9e78be1c02e35808081965cb)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 16 Dec 2026 • 22:17 MYT — `624ed95`
+
+**docs(android): add next development roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/624ed95878281f444f000e498d47925947a8397c)
+
+- ➕ Added: `android/docs/roadmap-next.txt`
+
+## 16 Dec 2026 • 20:09 MYT — `986425e`
+
+**docs(android): record 0.3.18 CI and published APK assets**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/986425e37dbf97dddbc689ff8fb71c0adb6fb221)
+
+- ✏️ Updated: `android/release notes/0.3.18.md`
+
+## 16 Dec 2026 • 20:09 MYT — `47366ab`
+
+**docs(android): mark 0.3.18 build and prerelease complete**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47366abf3ea33edfff7e5e5c63d46a9fff920c72)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 19:52 MYT — `e6a8f76`
 
@@ -689,54 +728,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/release notes/0.3.12.md`
 - ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
-
-## 02 Dec 2026 • 00:14 MYT — `0b8c458`
-
-**fix(android): skip optional soxr native extension**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0b8c458e8d2689a0ae6c7d4b41eaa0ad06ae804c)
-
-- ✏️ Updated: `android/release notes/0.3.12.md`
-- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
-
-## 01 Dec 2026 • 23:54 MYT — `3ca65cf`
-
-**fix(android): skip optional snappy in FFmpegKit build**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ca65cf585545862a43a223468819ae61910ee56)
-
-- ✏️ Updated: `android/release notes/0.3.12.md`
-- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
-
-## 01 Dec 2026 • 23:52 MYT — `db706ab`
-
-**fix(android): keep publisher image and optional action links**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db706ab19df4ffdb554d653d0218550efd6b7044)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ContentPublisherCommandPort.kt`
-
-## 01 Dec 2026 • 23:51 MYT — `9c008bd`
-
-**feat(android): add adult and l4d2 publishers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c008bdbce49641bd7e2f4bbf64bb201185c5244)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ContentPublisherCommandPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.12.md`
-
-## 01 Dec 2026 • 19:25 MYT — `bbc8b89`
-
-**feat(android): add five ABI APK variants**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbc8b89c6d7ba036625a2b82e96423f235afd806)
-
-- ✏️ Updated: `android/.gitignore`
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/app/build.gradle.kts`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ✏️ Updated: `android/fastlane/Fastfile`
-- ➕ Added: `android/release notes/0.3.11.md`
-- ✏️ Updated: `android/tools/build-dave-android.sh`
-- ➕ Added: `android/tools/build-ffmpeg-android.sh`
 
 ---
 
