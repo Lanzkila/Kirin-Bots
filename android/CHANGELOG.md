@@ -6,6 +6,13 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 16:32 MYT_
 
+## 16 Dec 2026 • 16:32 MYT — `21bc079`
+
+**fix(android): call Kord member Presence API**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21bc0793b6bad5a91ba38b3a85c935b810a9d138)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
+
 ## 16 Dec 2026 • 16:31 MYT — `5eedcca`
 
 **test(android): cover Discord Presence policy**  
@@ -755,13 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cd49c36bd52d3eac0c7f1b925c7fa3badedb48e)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RankCardRenderer.kt`
-
-## 29 Nov 2026 • 04:48 MYT — `d821230`
-
-**release(android): rebuild 0.3.6 with final Android fixes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d821230e9abf37c6ca88846e8e9a513be557c7b7)
-
-- ✏️ Updated: `android/release notes/0.3.6.md`
 
 ---
 
