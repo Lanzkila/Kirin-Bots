@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 21:20 MYT_
+_Generated: 16 Dec 2026 • 21:21 MYT_
+
+## 16 Dec 2026 • 21:21 MYT — `14d1bb8`
+
+**fix(desktop): correct version validation regex**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14d1bb88c03af989a20bd120b68c7823e2ebd21c)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 16 Dec 2026 • 21:20 MYT — `dd9667c`
 
@@ -748,22 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/06af8c05064eb70b0ec51bef0cd379fe0aeba978)
 
 - ✏️ Updated: `windows/src/mal-news.js`
-
-## 08 Dec 2026 • 03:26 MYT — `1b8b3ec`
-
-**Remove Cloud Sync service and cross-platform sync logic**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b8b3ecd679e1865b5dd96f5a8e2cda53587c8cc)
-
-- ✏️ Updated: `windows/README.md`
-- ✏️ Updated: `windows/desktop/README.md`
-- ✏️ Updated: `windows/desktop/ui/index.html`
-- ✏️ Updated: `windows/src/commands.js`
-- ➖ Deleted: `windows/src/cross-platform-sync.js`
-- ✏️ Updated: `windows/src/index.js`
-- ➖ Deleted: `windows/src/mal-news-sync.js`
-- ✏️ Updated: `windows/src/mal-news.js`
-- ➖ Deleted: `windows/test/cross-platform-sync.test.js`
-- ➖ Deleted: `windows/test/mal-news-sync.test.js`
 
 ---
 
