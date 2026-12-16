@@ -613,7 +613,7 @@ function updatePresenceButtons() {
   elements.presenceInterval.disabled = disabled;
   elements.presenceSaveManual.disabled = disabled;
   elements.presenceEnableAuto.disabled = disabled;
-  elements.presenceDisableAuto.disabled = disabled;
+  elements.presenceDisableAuto.disabled = disabled || !presenceStatus?.autoEnabled;
   elements.presenceReset.disabled = disabled;
   elements.presenceRefresh.disabled = presenceInFlight || !lastStatus?.running;
 }
@@ -814,10 +814,7 @@ elements.presenceEnableAuto.addEventListener('click', () => {
   runPresenceCommand('bot_presence_auto', { enabled: true, intervalSeconds }, 'Auto Presence enabled.');
 });
 elements.presenceDisableAuto.addEventListener('click', () => {
-  const intervalSeconds = Number(elements.presenceInterval.value);
-  if (!Number.isInteger(intervalSeconds) || intervalSeconds < 30 || intervalSeconds > 3600) {
-    return toast('Auto interval must be between 30 and 3600 seconds.');
-  }
+  const intervalSeconds = Number(presenceStatus?.intervalSeconds || 45);
   runPresenceCommand('bot_presence_auto', { enabled: false, intervalSeconds }, 'Auto Presence disabled.');
 });
 elements.presenceReset.addEventListener('click', () => {
