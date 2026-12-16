@@ -46,6 +46,23 @@ const elements = {
   notificationCountTwitch: document.getElementById('notification-count-twitch'),
   notificationCountGithub: document.getElementById('notification-count-github'),
   notificationCountTelegram: document.getElementById('notification-count-telegram'),
+  presenceEngineState: document.getElementById('presence-engine-state'),
+  presenceEffectiveType: document.getElementById('presence-effective-type'),
+  presenceEffectiveText: document.getElementById('presence-effective-text'),
+  presenceSourceLabel: document.getElementById('presence-source-label'),
+  presenceModeLabel: document.getElementById('presence-mode-label'),
+  presenceRuntimeLabel: document.getElementById('presence-runtime-label'),
+  presenceAutoLabel: document.getElementById('presence-auto-label'),
+  presenceManualType: document.getElementById('presence-manual-type'),
+  presenceManualText: document.getElementById('presence-manual-text'),
+  presenceManualCount: document.getElementById('presence-manual-count'),
+  presenceSaveManual: document.getElementById('presence-save-manual'),
+  presenceInterval: document.getElementById('presence-interval'),
+  presenceEnableAuto: document.getElementById('presence-enable-auto'),
+  presenceDisableAuto: document.getElementById('presence-disable-auto'),
+  presenceReset: document.getElementById('presence-reset'),
+  presenceLoadState: document.getElementById('presence-load-state'),
+  presenceRefresh: document.getElementById('presence-refresh'),
   checkAppUpdates: document.getElementById('check-app-updates'),
   autoUpdateChecks: document.getElementById('auto-update-checks'),
   appUpdateStatus: document.getElementById('app-update-status'),
@@ -77,6 +94,11 @@ const pageDetails = {
     title: 'Notifications',
     subtitle: 'One timeline for YouTube, Twitch, GitHub and Telegram.'
   },
+  presence: {
+    eyebrow: 'KIRIN BOTS / DISCORD PROFILE',
+    title: 'Presence',
+    subtitle: 'Manage the live activity shown by your Discord bot.'
+  },
   settings: {
     eyebrow: 'KIRIN BOTS / PREFERENCES',
     title: 'Settings',
@@ -97,6 +119,10 @@ let notificationsInFlight = false;
 let notificationItems = [];
 let notificationFilter = 'all';
 let notificationsTimer = null;
+let presenceTimer = null;
+let presenceInFlight = false;
+let presenceBusy = false;
+let presenceStatus = null;
 let appUpdateTimer = null;
 let appUpdateCheckInFlight = false;
 let appUpdateInstallInFlight = false;
@@ -230,6 +256,7 @@ function setActiveView(viewName) {
   elements.pageTitle.textContent = details.title;
   elements.pageSubtitle.textContent = details.subtitle;
   if (viewName === 'notifications') refreshNotifications();
+  if (viewName === 'presence') refreshPresence();
 }
 
 function setComponentState(element, available, availableText = 'Ready', unavailableText = 'Missing') {
@@ -254,6 +281,7 @@ function updateActionButtons() {
   elements.saveSettings.disabled = actionBusy || running;
   elements.importEnv.disabled = actionBusy || running;
   elements.deployCommands.disabled = actionBusy || running || !tokenSaved || !clientIdReady;
+  updatePresenceButtons();
 }
 
 function setBusy(busy) {
@@ -567,9 +595,167 @@ async function refreshStatus() {
   }
 }
 
+
+function updatePresenceButtons() {
+  const ready = Boolean(lastStatus?.running && presenceStatus?.running);
+  const disabled = !ready || actionBusy || presenceBusy;
+  elements.presenceManualType.disabled = disabled;
+  elements.presenceManualText.disabled = disabled;
+  elements.presenceInterval.disabled = disabled;
+  elements.presenceSaveManual.disabled = disabled;
+  elements.presenceEnableAuto.disabled = disabled;
+  elements.presenceDisableAuto.disabled = disabled;
+  elements.presenceReset.disabled = disabled;
+  elements.presenceRefresh.disabled = presenceInFlight || !lastStatus?.running;
+}
+
+function renderPresence() {
+  const snapshot = presenceStatus || {};
+  const effective = snapshot.effective || snapshot.manual || {};
+  const manual = snapshot.manual || {};
+  const ready = Boolean(snapshot.running);
+  const processRunning = Boolean(lastStatus?.running);
+
+  elements.presenceEngineState.textContent = ready
+    ? 'LIVE'
+    : processRunning ? 'CONNECTING' : 'BOT OFFLINE';
+  elements.presenceEngineState.className = 'presence-engine-state ' + (ready ? 'ready' : 'pending');
+
+  const type = String(effective.type || 'playing');
+  elements.presenceEffectiveType.textContent = type.charAt(0).toUpperCase() + type.slice(1);
+  elements.presenceEffectiveText.textContent = String(effective.text || (snapshot.autoEnabled ? 'Auto activity pending' : '/help'));
+  const sourceLabels = {
+    manual: 'MANUAL',
+    auto: 'IDLE ROTATION',
+    runtime: 'RUNTIME OVERRIDE'
+  };
+  elements.presenceSourceLabel.textContent = sourceLabels[snapshot.source] || (ready ? 'DISCORD PRESENCE' : 'NOT CONNECTED');
+  elements.presenceModeLabel.textContent = snapshot.autoEnabled ? 'Auto' : snapshot.mode === 'manual' ? 'Manual' : '—';
+
+  const runtimeLabels = {
+    manual: 'Fixed manual activity',
+    idle: 'Idle rotation',
+    playing: 'Music playing',
+    paused: 'Music paused',
+    buffering: 'Music buffering',
+    reconnecting: 'Voice reconnecting'
+  };
+  elements.presenceRuntimeLabel.textContent = runtimeLabels[snapshot.runtimeState] || (processRunning ? 'Waiting for Discord' : 'Bot stopped');
+  elements.presenceAutoLabel.textContent = snapshot.autoEnabled ? String(snapshot.intervalSeconds || 45) + 's interval' : 'OFF';
+
+  if (document.activeElement !== elements.presenceManualType && manual.type) {
+    elements.presenceManualType.value = manual.type;
+  }
+  if (document.activeElement !== elements.presenceManualText && typeof manual.text === 'string') {
+    elements.presenceManualText.value = manual.text;
+    updatePresenceTextCount();
+  }
+  if (document.activeElement !== elements.presenceInterval && Number.isInteger(snapshot.intervalSeconds)) {
+    elements.presenceInterval.value = String(snapshot.intervalSeconds);
+  }
+
+  if (!processRunning) {
+    elements.presenceLoadState.textContent = 'Start the bot to load and change live Discord Presence.';
+  } else if (!ready) {
+    elements.presenceLoadState.textContent = 'Waiting for the Discord client to become ready…';
+  }
+  updatePresenceButtons();
+}
+
+function updatePresenceTextCount() {
+  const length = Array.from(elements.presenceManualText.value).length;
+  elements.presenceManualCount.textContent = length + ' / 128';
+  elements.presenceManualCount.classList.toggle('is-over-limit', length > 128);
+}
+
+async function refreshPresence(showErrors = false) {
+  if (!invoke || presenceInFlight) return;
+  if (!lastStatus?.running) {
+    presenceStatus = null;
+    renderPresence();
+    return;
+  }
+
+  presenceInFlight = true;
+  updatePresenceButtons();
+  try {
+    const snapshot = await invoke('bot_presence_status');
+    presenceStatus = snapshot && typeof snapshot === 'object' ? snapshot : null;
+    renderPresence();
+    if (presenceStatus?.running) {
+      elements.presenceLoadState.textContent = 'Live Presence loaded · ' + new Date().toLocaleTimeString();
+    }
+  } catch (error) {
+    presenceStatus = null;
+    renderPresence();
+    elements.presenceLoadState.textContent = 'Presence unavailable: ' + String(error).slice(0, 180);
+    if (showErrors) toast('Could not read Discord Presence: ' + error);
+  } finally {
+    presenceInFlight = false;
+    updatePresenceButtons();
+  }
+}
+
+async function runPresenceCommand(command, payload, successMessage) {
+  if (!invoke) return toast('Desktop control bridge is unavailable.');
+  if (!lastStatus?.running || !presenceStatus?.running) {
+    return toast('Start the bot and wait for Discord to connect before changing Presence.');
+  }
+
+  presenceBusy = true;
+  updatePresenceButtons();
+  try {
+    const snapshot = await invoke(command, payload);
+    presenceStatus = snapshot;
+    renderPresence();
+    elements.presenceLoadState.textContent = 'Saved and applied · ' + new Date().toLocaleTimeString();
+    toast(successMessage);
+  } catch (error) {
+    elements.presenceLoadState.textContent = 'Presence update failed: ' + String(error).slice(0, 180);
+    toast('Could not update Presence: ' + error);
+  } finally {
+    presenceBusy = false;
+    updatePresenceButtons();
+  }
+}
+
 for (const button of navButtons) {
   button.addEventListener('click', () => setActiveView(button.dataset.viewTarget));
 }
+
+
+elements.presenceManualText.addEventListener('input', updatePresenceTextCount);
+elements.presenceManualText.addEventListener('keydown', event => {
+  if (event.key === 'Enter') event.preventDefault();
+});
+elements.presenceManualForm?.addEventListener('submit', event => {
+  event.preventDefault();
+  const text = elements.presenceManualText.value.trim();
+  if (!text) return toast('Activity text cannot be empty.');
+  if (Array.from(text).length > 128) return toast('Activity text is limited to 128 characters.');
+  runPresenceCommand('bot_presence_set', {
+    activityType: elements.presenceManualType.value,
+    text
+  }, 'Manual Discord activity updated.');
+});
+elements.presenceEnableAuto.addEventListener('click', () => {
+  const intervalSeconds = Number(elements.presenceInterval.value);
+  if (!Number.isInteger(intervalSeconds) || intervalSeconds < 30 || intervalSeconds > 3600) {
+    return toast('Auto interval must be between 30 and 3600 seconds.');
+  }
+  runPresenceCommand('bot_presence_auto', { enabled: true, intervalSeconds }, 'Auto Presence enabled.');
+});
+elements.presenceDisableAuto.addEventListener('click', () => {
+  const intervalSeconds = Number(elements.presenceInterval.value);
+  if (!Number.isInteger(intervalSeconds) || intervalSeconds < 30 || intervalSeconds > 3600) {
+    return toast('Auto interval must be between 30 and 3600 seconds.');
+  }
+  runPresenceCommand('bot_presence_auto', { enabled: false, intervalSeconds }, 'Auto Presence disabled.');
+});
+elements.presenceReset.addEventListener('click', () => {
+  runPresenceCommand('bot_presence_reset', {}, 'Presence reset to Playing /help.');
+});
+elements.presenceRefresh.addEventListener('click', () => refreshPresence(true));
 
 document.querySelectorAll('[data-route]').forEach(link => {
   link.addEventListener('click', event => {
@@ -792,6 +978,7 @@ if (!invoke) {
   elements.autoUpdateChecks.disabled = true;
   elements.installAppUpdate.disabled = true;
   elements.closeUpdateDialog.disabled = true;
+  updatePresenceButtons();
 } else {
   updateActionButtons();
   setActiveView('overview');
@@ -805,6 +992,9 @@ if (!invoke) {
   notificationsTimer = setInterval(() => {
     if (!document.getElementById('view-notifications').hidden) refreshNotifications();
   }, 15000);
+  presenceTimer = setInterval(() => {
+    if (!document.getElementById('view-presence').hidden) refreshPresence();
+  }, 5000);
 }
 
 window.addEventListener('beforeunload', () => {
@@ -812,5 +1002,6 @@ window.addEventListener('beforeunload', () => {
   clearInterval(statusTimer);
   clearInterval(logTimer);
   clearInterval(notificationsTimer);
+  clearInterval(presenceTimer);
   clearInterval(appUpdateTimer);
 });
