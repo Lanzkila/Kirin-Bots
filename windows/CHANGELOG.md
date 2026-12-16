@@ -6,6 +6,20 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 19:50 MYT_
 
+## 16 Dec 2026 • 19:50 MYT — `70ca804`
+
+**docs(desktop): record 0.1.8 release workflow result**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ca804c96a3d931af7fbbee1472c9282d74cc71)
+
+- ✏️ Updated: `desktop/release notes/0.1.8.md`
+
+## 16 Dec 2026 • 19:50 MYT — `171e58c`
+
+**docs(windows): document Desktop export bridge in 2.2.1 notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/171e58c07fc3ab06235acaea663ea62a56bcc451)
+
+- ✏️ Updated: `windows/release notes/2.2.1.md`
+
 ## 16 Dec 2026 • 19:50 MYT — `f092a60`
 
 **docs(windows): record Desktop 0.1.8 release verification**  
@@ -729,20 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1d9799015386cc9d8a9b4b0ec876a2527632272)
 
 - ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-
-## 08 Dec 2026 • 02:51 MYT — `9e81e6e`
-
-**Document Windows updater Cloud Sync requirements**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9e81e6eecbbca744308ae82a577df0df01dc49c0)
-
-- ✏️ Updated: `windows/desktop/README.md`
-
-## 08 Dec 2026 • 02:49 MYT — `c9dc442`
-
-**Document Windows update service configuration in UI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9dc4424ca40f6d022e356a8891928e3cda8545d)
-
-- ✏️ Updated: `windows/desktop/ui/index.html`
 
 ---
 
