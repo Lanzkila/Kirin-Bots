@@ -1,17 +1,17 @@
-Cross-platform Discord Presence / Activity — WIP (2026-12-16)
+Cross-platform Discord Presence / Activity — CI verified; device acceptance pending (2026-12-16)
 - [DONE] Confirm the raw Windows NodeJS Presence contract and Windows Desktop full-page controls are implemented; use their four activity types, validation limits, default rotation and Music/Voice override behavior as the parity reference.
-- [WIP] Implement the matching Presence policy and Kord Gateway updates in Kotlin; preserve the Android single-local-runtime architecture and never start another Discord client.
-- [WIP] Add a Presence icon button immediately beside the existing Refresh button in the Android app header.
-- [WIP] Open Presence settings with a slide transition into a full-page destination, not a small popup or dialog.
-- [WIP] Provide Manual/Auto mode, Playing/Listening/Watching/Competing, text validation, idle rotation interval (30–3600 seconds), current activity preview and Reset controls.
-- [WIP] Apply activity changes from the actual Android Music/Voice runtime (playing track, paused, buffering and Voice reconnecting/recovered); restore Presence after Gateway READY and RESUMED.
-- [WIP] Persist Android Presence preferences in app-private SharedPreferences; never store Discord tokens in Presence configuration.
-- [TODO] Add JVM unit tests for configuration validation, Auto policy/runtime overrides and safe defaults; compile and run the Android UI/runtime source verification workflow.
+- [DONE] Implement the matching Presence policy and Kord Gateway updates in Kotlin; preserve the Android single-local-runtime architecture and never start another Discord client.
+- [DONE] Add a Presence icon button immediately beside the existing Refresh button in the Android app header.
+- [DONE] Open Presence settings with a slide transition into a full-page destination, not a small popup or dialog.
+- [DONE] Provide Manual/Auto mode, Playing/Listening/Watching/Competing, text validation, idle rotation interval (30–3600 seconds), current activity preview and Reset controls.
+- [DONE] Apply activity changes from the actual Android Music/Voice runtime (playing track, paused, buffering and Voice reconnecting/recovered); restore Presence after Gateway READY and RESUMED.
+- [DONE] Persist Android Presence preferences in app-private SharedPreferences; never store Discord tokens in Presence configuration.
+- [DONE] Add JVM policy tests and pass Android unit tests, Python tests, Python syntax checks, five debug APK builds and DAVE/FFmpeg native checks for all four ABIs in [Android CI run #49754727708](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49754727708).
 - [TODO] Verify live activity updates, reconnect recovery, rotation and stop/start behavior on a physical Android device with a controlled Discord server; only then mark the Android phase DONE.
 
 Android 0.3.17 — Presence parity target
-- [WIP] Deliver the Android Presence controller and full-page UI without changing existing music/voice transport or Windows release assets.
-- [TODO] Build, sign and publish all five Android APK variants as a GitHub prerelease only after Android source verification passes.
+- [DONE] Implement the Android Presence controller and full-page UI without changing existing music/voice transport or Windows release assets; source verification passed.
+- [TODO] Build, sign and publish all five Android APK variants as a GitHub prerelease after physical-device acceptance and release-note review.
 - [TODO] Promote the Android prerelease to stable only after the physical-device and controlled Discord acceptance checks pass.
 
 Roadmap ownership and implementation dependency
