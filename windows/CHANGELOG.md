@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:40 MYT_
+_Generated: 16 Dec 2026 • 15:41 MYT_
+
+## 16 Dec 2026 • 15:40 MYT — `70ed110`
+
+**feat(desktop): connect Presence page to live bot controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ed11082ab730be85089d0aa8fb8755ee06bcb3)
+
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 16 Dec 2026 • 15:40 MYT — `9da1c79`
 
@@ -795,13 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d3553fe6ad78178f893cc683bbb1e9d7f2bde692)
 
 - ✏️ Updated: `windows/package.json`
-
-## 28 Nov 2026 • 14:02 MYT — `d55dbb2`
-
-**fix(windows/music): share player accent across queue cards**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d55dbb24b9af3b43f5d14341024425582747b83b)
-
-- ✏️ Updated: `windows/src/music.js`
 
 ---
 
