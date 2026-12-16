@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 16:29 MYT_
+_Generated: 16 Dec 2026 • 16:30 MYT_
+
+## 16 Dec 2026 • 16:30 MYT — `14fa1e6`
+
+**feat(android): bind Presence to Gateway lifecycle**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14fa1e63ce6428f99077e063409a10b13406514b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+
+## 16 Dec 2026 • 16:30 MYT — `c92693b`
+
+**feat(android): expose live music state for Discord Presence**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c92693be85efa28cc8d7e63eaf683a10b96f34c8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 16 Dec 2026 • 16:29 MYT — `e178bdc`
 
@@ -748,20 +762,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8fbc090c6355637429adc45ef1f769e93256230)
 
 - ✏️ Updated: `android/release notes/0.3.6.md`
-
-## 29 Nov 2026 • 04:44 MYT — `0464b94`
-
-**fix(android): guard service callbacks during shutdown**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0464b942b574b2c022bf00c5fbe8b8ac0b9bc40f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
-
-## 29 Nov 2026 • 04:44 MYT — `f95ea33`
-
-**fix(android): suppress runtime notifications after bot OFF**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f95ea339f2ea6c090918ba7f27321b25459085b8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/BotForegroundService.kt`
 
 ---
 
