@@ -4,7 +4,15 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 22:34 MYT_
+_Generated: 16 Dec 2026 • 22:36 MYT_
+
+## 16 Dec 2026 • 22:36 MYT — `1b74002`
+
+**fix(android): reject stale update results**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b74002416072f71a3625a9381f15ce4db5529f7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 16 Dec 2026 • 22:34 MYT — `72d4537`
 
@@ -718,14 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
 - ➕ Added: `android/release notes/0.3.13.md`
-
-## 07 Dec 2026 • 21:49 MYT — `019ae53`
-
-**feat(android): add unified social notifications screen**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/019ae5309cde51c24786865c22a4c70dac45c9a4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
 
 ---
 
