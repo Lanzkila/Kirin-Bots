@@ -4,7 +4,28 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:37 MYT_
+_Generated: 16 Dec 2026 • 19:38 MYT_
+
+## 16 Dec 2026 • 19:38 MYT — `02d05e2`
+
+**docs(desktop): add 0.1.8 backup export release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02d05e2d2e66b3d415a2b4899ccc8f5ca1d24d8d)
+
+- ➕ Added: `desktop/release notes/0.1.8.md`
+
+## 16 Dec 2026 • 19:38 MYT — `628ed92`
+
+**docs(desktop): track 0.1.8 backup export integration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/628ed9221cf1eb733959feeb1b435f6f0b82c6ad)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 19:38 MYT — `67257b4`
+
+**docs(desktop): document live CMD-compatible backup export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67257b4d0ecd4f35864992206cc5ba8c3dbecb6c)
+
+- ✏️ Updated: `desktop/README.md`
 
 ## 16 Dec 2026 • 19:37 MYT — `2806e76`
 
@@ -722,30 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/acab31f987b044903fb5ae94032fd1f5478266b5)
 
 - ✏️ Updated: `windows/desktop/ui/index.html`
-
-## 08 Dec 2026 • 02:33 MYT — `834258d`
-
-**Implement stable Windows in-app update flow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/834258d655fcd25fb3577cfc06654e1f072553f5)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-
-## 08 Dec 2026 • 02:32 MYT — `593abed`
-
-**Add Windows stable updater dependencies**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/593abed82a3ba7ff1614f72167fd2c99dc7aabac)
-
-- ✏️ Updated: `windows/desktop/src-tauri/Cargo.toml`
-
-## 08 Dec 2026 • 01:40 MYT — `effd8be`
-
-**Add desktop runtime log copying and failure diagnostics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/effd8be37c3e4e92f02549af5507f4f9ac82dbf3)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `windows/desktop/ui/index.html`
-- ✏️ Updated: `windows/desktop/ui/main.js`
-- ✏️ Updated: `windows/desktop/ui/style.css`
 
 ---
 
