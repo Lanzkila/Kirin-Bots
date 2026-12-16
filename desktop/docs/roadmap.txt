@@ -1,15 +1,16 @@
 Kirin Bots — Windows Desktop App Roadmap
 =========================================
 
-Desktop 0.1.8 prerelease — Windows CMD backup export integration (WIP 2026-12-16)
+Desktop 0.1.8 prerelease — Windows CMD backup export integration (CI verified; physical-device test pending 2026-12-16)
 - [DONE] Reuse the exact `windows/src/full-backup.js` generator already used by the Windows CMD `/backup` command.
 - [DONE] Expose backup export only through the existing running bot's loopback control bridge; do not start a second bot or backup engine.
 - [DONE] Add a native Save dialog and atomically write the ZIP to the selected location.
 - [DONE] Keep export disabled while the bot is stopped and keep Restore disabled until validation and rollback exist.
 - [DONE] Add Windows unit tests for archive contents, secret/temp file exclusion, export path validation and file output.
 - [DONE] Add Desktop bridge tests for backup requests, missing targets and missing backup API.
-- [WIP] Run Windows bot tests, Desktop UI checks, Rust tests and the NSIS installer build in CI.
-- [DONE] Windows bot syntax checks and the complete npm test suite passed in root CI run #72, including all three new full-backup export tests.
+- [DONE] Run Windows bot tests, Desktop UI checks, runtime preparation, Rust tests and the NSIS installer build in Windows release workflow [#47](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49788501994).
+- [DONE] Windows bot syntax checks and the complete npm test suite passed in root CI run #72 (42/42 tests), including all three new full-backup export tests.
+- [DONE] Publish `desktop-v0.1.8` as a Windows-only GitHub prerelease with installer and SHA-256 manifest.
 - [TODO] Install the 0.1.8 prerelease on a physical Windows PC and verify ZIP output matches the CMD `/backup` attachment for the same data profile.
 
 Desktop 0.1.7 prerelease — Backup & Restore workspace shell (DONE 2026-12-16)
