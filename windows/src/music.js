@@ -34,6 +34,50 @@ const {
 } = require('./music-colors');
 
 const states = new Map();
+let presenceListener = null;
+
+function notifyPresence() {
+  if (typeof presenceListener !== 'function') return;
+  try {
+    Promise.resolve(presenceListener()).catch(error => {
+      console.error('[Presence] Runtime update:', error.message || error);
+    });
+  } catch (error) {
+    console.error('[Presence] Runtime update:', error.message || error);
+  }
+}
+
+function setPresenceListener(listener) {
+  presenceListener = typeof listener === 'function' ? listener : null;
+  notifyPresence();
+}
+
+function presenceSnapshot() {
+  const active = [...states.values()];
+  if (active.some(state => state.reconnecting)) {
+    return { state: 'reconnecting' };
+  }
+
+  const newest = list => list.sort((a, b) => Number(b.startedAt || 0) - Number(a.startedAt || 0))[0] || null;
+  const playing = newest(active.filter(state =>
+    state.current && state.player?.state?.status === AudioPlayerStatus.Playing
+  ));
+  if (playing) return { state: 'playing', title: playing.current.title || '' };
+
+  const paused = newest(active.filter(state =>
+    state.current && (state.pauseOnReady
+      || state.player?.state?.status === AudioPlayerStatus.Paused
+      || state.player?.state?.status === AudioPlayerStatus.AutoPaused)
+  ));
+  if (paused) return { state: 'paused', title: paused.current.title || '' };
+
+  const buffering = newest(active.filter(state =>
+    state.current && (state.advancing || state.player?.state?.status === AudioPlayerStatus.Buffering)
+  ));
+  if (buffering) return { state: 'buffering', title: buffering.current.title || '' };
+
+  return { state: 'idle' };
+}
 const pending = new Map();
 const lyricsPanels = new Map();
 const downloadProcessTrees = new WeakSet();
@@ -325,6 +369,7 @@ function createState(gid) {
     }
 
     await next(gid).catch(error => console.error('Music next:', error));
+    notifyPresence();
   });
 
   for (const status of [AudioPlayerStatus.Buffering, AudioPlayerStatus.Playing, AudioPlayerStatus.Paused, AudioPlayerStatus.AutoPaused]) {
@@ -337,6 +382,7 @@ function createState(gid) {
       checkpointSession(s);
       scheduleSessionCheckpoint(s);
       refresh(gid);
+      notifyPresence();
     });
   }
 
@@ -347,6 +393,7 @@ function createState(gid) {
     s.skipHistory = true;
     s.resource = null;
     s.player.stop(true);
+    notifyPresence();
   });
 
   return s;
@@ -773,6 +820,7 @@ async function next(gid) {
   try {
     const track = s.queue.shift();
     s.current = track;
+    notifyPresence();
     s.lastEnded = null;
     s.playbackOffset = resumePosition({ current: track, position: s.pendingResumeAt });
     s.pendingResumeAt = 0;
@@ -856,6 +904,7 @@ async function next(gid) {
     if (s.message) await freshPanel(gid);
   } finally {
     s.advancing = false;
+    notifyPresence();
   }
 }
 
@@ -880,6 +929,7 @@ function watchConnection(s, connection) {
       }
     }
     refresh(s.gid);
+    notifyPresence();
   });
   connection.on('error', error => console.error('Music voice:', error.message || error));
 }
@@ -914,9 +964,11 @@ function recoverVoice(s, connection, closeCode) {
       s.connection = null;
       s.reconnecting = false;
       refresh(s.gid);
+      notifyPresence();
     }
   })().finally(() => {
     if (s.voiceRecovery === recovery) s.voiceRecovery = null;
+    notifyPresence();
   });
 }
 
@@ -947,6 +999,7 @@ function join(context) {
   s.textChannelId = context.channelId || context.channel?.id || s.textChannelId;
   s.connection.subscribe(s.player);
   refresh(gid);
+  notifyPresence();
   if (!s.current && !s.queue.length) scheduleIdle(gid, 'queue');
   return voice;
 }
@@ -1094,6 +1147,7 @@ function command(gid, name, value) {
     musicStore.clearSession(gid);
     s.stopping = false;
     refresh(gid);
+    notifyPresence();
     return true;
   }
 
@@ -2001,6 +2055,8 @@ async function button(i) {
 
 
 module.exports = {
+  setPresenceListener,
+  presenceSnapshot,
   join,
   play,
   request,

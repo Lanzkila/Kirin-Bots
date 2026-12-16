@@ -66,6 +66,22 @@ const commands = [
     .addSubcommand(s => s.setName('manga').setDescription('Cari maklumat manga').addStringOption(o => o.setName('name').setDescription('Nama manga').setRequired(true)))
     .addSubcommand(s => s.setName('staff').setDescription('Cari seiyuu atau staff anime').addStringOption(o => o.setName('name').setDescription('Nama staff').setRequired(true)))
     .addSubcommand(s => s.setName('trending').setDescription('Lihat anime atau manga trending').addStringOption(o => o.setName('type').setDescription('Jenis media').addChoices({name:'Anime',value:'ANIME'},{name:'Manga',value:'MANGA'}))),
+  new SlashCommandBuilder().setName('presence').setDescription('Tetapkan Discord Activity bot (global semua server)')
+    .addSubcommand(s => s.setName('set').setDescription('Tetapkan satu Activity manual')
+      .addStringOption(o => o.setName('type').setDescription('Jenis Activity').setRequired(true)
+        .addChoices(
+          { name: 'Playing', value: 'playing' },
+          { name: 'Listening', value: 'listening' },
+          { name: 'Watching', value: 'watching' },
+          { name: 'Competing', value: 'competing' }
+        ))
+      .addStringOption(o => o.setName('text').setDescription('Teks yang dipaparkan di bawah nama bot').setMinLength(1).setMaxLength(128).setRequired(true)))
+    .addSubcommand(s => s.setName('auto').setDescription('Hidup atau matikan Auto Presence')
+      .addStringOption(o => o.setName('state').setDescription('Keadaan Auto').setRequired(true)
+        .addChoices({ name: 'ON', value: 'on' }, { name: 'OFF', value: 'off' }))
+      .addIntegerOption(o => o.setName('interval').setDescription('Sela pertukaran idle (30–3600 saat)').setMinValue(30).setMaxValue(3600)))
+    .addSubcommand(s => s.setName('status').setDescription('Lihat Presence bot sekarang'))
+    .addSubcommand(s => s.setName('reset').setDescription('Kembalikan Activity kepada Playing /help')),
   new SlashCommandBuilder().setName('avatar').setDescription('Lihat gambar profil ahli Discord')
     .addUserOption(o => o.setName('user').setDescription('Ahli pilihan; kosong untuk diri sendiri')),
   new SlashCommandBuilder().setName('malnews').setDescription('Kelola berita MyAnimeList')

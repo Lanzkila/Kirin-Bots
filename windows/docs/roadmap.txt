@@ -2,18 +2,19 @@ Kirin Bots — Windows NodeJS Bot Source Roadmap
 =================================================
 
 Discord Presence / Activity — planned (2026-12-16)
-- [TODO] Audit the original NodeJS/discord.js runtime in `windows/src/`: Discord client lifecycle, Ready handling, slash-command deployment, existing owner checks, music/player events, Voice connection events, persistence conventions and graceful shutdown.
-- [TODO] Add one new slash-command group, `/presence`, with `set`, `auto`, `status` and `reset` subcommands. Avoid duplicate command registration and preserve all existing command definitions.
-- [TODO] Build a standalone Presence manager in the raw bot source. Keep Discord Gateway presence updates in the existing bot client; do not create a second Discord client/session.
-- [TODO] Add validated configuration for activity type, custom activity text, Auto/Manual mode, idle rotation entries and rotation interval. Respect Discord activity/text constraints and reject invalid or empty configurations cleanly.
-- [TODO] Persist the Presence configuration using the existing Windows bot data/storage conventions. Do not store the Discord token or other credentials in the Presence settings file.
-- [TODO] Restrict configuration changes to the configured bot owner using the existing owner-authorization convention. Return a clear permission response for other users.
-- [TODO] Implement Manual mode so the owner can set one fixed activity and inspect the active configuration.
-- [TODO] Implement Auto mode so idle activities rotate on a configurable interval. Keep only one active timer, prevent overlapping updates, and clear timers during shutdown or runtime disposal.
-- [TODO] Drive event-based activities from actual runtime state: idle, music playing with track title, music paused/stopped, Voice reconnecting and Voice recovered. Define deterministic priority so Voice recovery does not get hidden by music updates.
-- [TODO] Restore the correct Presence after initial Gateway READY, successful reconnect/resume and relevant runtime state changes; avoid unnecessary repeated Gateway updates and handle rejected updates without crashing the bot.
-- [TODO] Add automated tests for configuration validation, storage recovery, owner authorization, command options, idle rotation/timer cleanup, music/Voice state transitions, reconnect restoration and duplicate deployment protection.
-- [TODO] Verify `npm run check`, the existing Windows bot test suite and controlled Discord activity updates before marking the raw-source Presence feature DONE.
+- [DONE] Audit the original NodeJS/discord.js runtime in `windows/src/`: Discord client lifecycle, Ready handling, slash-command deployment, owner checks, music/player events, Voice connection events, persistence conventions and graceful shutdown.
+- [DONE] Add one new server slash-command group, `/presence`, with `set`, `auto`, `status` and `reset` subcommands. Preserve existing command definitions and deployment flow.
+- [DONE] Build a standalone Presence manager in the raw bot source and reuse the existing Discord Gateway client; no second Discord client/session is created.
+- [DONE] Validate activity type/text and Auto interval (30–3600 seconds); unsupported Custom Status is not exposed for bot accounts.
+- [DONE] Persist global Presence settings in `windows/data/presence.json` with atomic writes; no credentials or bot token are stored there.
+- [DONE] Restrict configuration changes to `BOT_OWNER_ID` or the Discord application owner/team owner. Server ownership or Administrator permission alone does not grant access.
+- [DONE] Implement Manual mode and status inspection.
+- [DONE] Implement idle Auto rotation with a single unref'd timer, serialized Gateway updates and clean shutdown.
+- [DONE] Drive Auto overrides from Music/Voice runtime state: Listening to the playing track, Music Paused, Music Loading and Voice Connection reconnecting. Use deterministic priority across guild music states.
+- [DONE] Restore Presence on initial Ready, ShardReady and ShardResume; skip identical activity updates.
+- [DONE] Add automated tests for validation, persistence, authorization, rotation behavior, runtime overrides, reset and shutdown.
+- [WIP] Verify `npm run check` and the existing full Windows bot test suite in an environment with the project dependencies installed.
+- [TODO] Deploy the updated `/presence` command to the intended server with `npm run deploy` and verify live Discord activity changes on a controlled server.
 
 Source ownership and integration
 - The source of truth for the original Windows bot is `windows/src/`, with dependencies and scripts in `windows/package.json` and `windows/package-lock.json`.

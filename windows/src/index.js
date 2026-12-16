@@ -1,7 +1,7 @@
 require('dotenv').config();
 const {
   Client, GatewayIntentBits, Partials, EmbedBuilder,
-  PermissionFlagsBits, Events, MessageFlags, ActivityType
+  PermissionFlagsBits, Events, MessageFlags
 } = require('discord.js');
 const { getSettings, updateSettings, addWarning, getWarnings, clearWarnings } = require('./store');
 const advanced = require('./advanced');
@@ -23,6 +23,10 @@ const notificationCenter = require('./notification-center');
 const l4d2 = require('./l4d2');
 const adultPublisher = require('./adult-publisher');
 const autoLinkPublisher = require('./auto-link-publisher');
+const presence = require('./presence');
+const presenceManager = presence.createPresenceManager();
+
+music.setPresenceListener(() => presenceManager.refresh());
 
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
 
@@ -92,7 +96,9 @@ function hierarchyError(interaction, member) {
 client.once(Events.ClientReady, ready => {
   console.log(`Bot aktif sebagai ${ready.user.tag}`);
   errorLog.setClient(client);
-  ready.user.setActivity('/help', { type: ActivityType.Playing });
+  presenceManager.start(client, music.presenceSnapshot).catch(error => {
+    console.error('Discord Presence:', error.message || error);
+  });
   const notifyClient = source => notificationCenter.wrapClient(client, source);
   advanced.restore(client).catch(console.error);
   notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
@@ -114,6 +120,14 @@ client.once(Events.ClientReady, ready => {
   setInterval(() => community.poll(client).catch(console.error), 60_000);
   setInterval(() => healthWatch.poll(client).catch(console.error), 10 * 60_000);
 });
+
+client.on(Events.ShardReady, () => {
+  presenceManager.refresh(true).catch(error => console.error('Presence shard ready:', error.message || error));
+});
+client.on(Events.ShardResume, () => {
+  presenceManager.refresh(true).catch(error => console.error('Presence shard resume:', error.message || error));
+});
+
 client.on(Events.MessageCreate, async message => {
   if (message.author.bot || !message.guild) return;
   try {
@@ -538,6 +552,10 @@ client.on(Events.InteractionCreate, async interaction => {
   try {
     const slashAliases = { j:'join', p:'play', u:'pause', r:'resume', k:'skip', s:'stop', q:'queue', l:'loop', n:'nowplaying' };
     const name = slashAliases[interaction.commandName] || interaction.commandName;
+    if (name === 'presence') {
+      await presence.handleInteraction(interaction, client, presenceManager);
+      return;
+    }
     if (name === 'join') {
       const voice = music.join(interaction);
       await interaction.reply({
@@ -926,6 +944,7 @@ async function gracefulShutdown(signal) {
     console.error(`Shutdown checkpoint (${signal}):`, error);
   }
   try { notificationCenter.shutdown(); } catch (error) { console.error('Notification shutdown checkpoint:', error); }
+  try { presenceManager.stop(); } catch {}
   try { client.destroy(); } catch {}
   process.exit(0);
 }
