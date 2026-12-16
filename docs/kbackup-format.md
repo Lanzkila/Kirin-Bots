@@ -91,7 +91,7 @@ It covers `manifest.json` and every payload/metadata file except `checksums.sha2
 
 ## 5. Portable store registry
 
-Both platform adapters map their native persistence files to stable logical store IDs and canonical archive paths. The first implementation inventory must cover at least:
+Both platform adapters map their native persistence files and storage APIs to stable logical store IDs and canonical archive paths. The IDs below are the initial candidate registry, not proof that every platform currently implements every store. Final membership and field mappings must be confirmed by the exhaustive source audit before implementation:
 
 - `bot` — core bot and global/server settings that are safe to move.
 - `community` — moderation cases, warnings, tickets, suggestions, role menus and AutoMod configuration.
@@ -104,7 +104,15 @@ Both platform adapters map their native persistence files to stable logical stor
 - `advanced` and `rss` — supported non-secret advanced and RSS settings.
 - Additional stores may be registered only with a stable ID, schema version, explicit portable fields and tests.
 
-Store IDs are the cross-platform contract. Android filenames and Windows filenames must not become part of the public format contract. Platform adapters own the mapping and any schema conversion.
+Store IDs are the cross-platform contract. Android filenames and Windows filenames must not become part of the public format contract. Platform adapters own the mapping and any schema conversion. A file being present under a data directory is not sufficient permission to export it; only explicitly registered, reviewed portable fields may enter an archive.
+
+### Registry entry contract
+
+Each registered store must declare its stable `storeId`, independent `schemaVersion`, canonical archive path, data scope (global, guild or mixed), required/optional status, portable-field allowlist, excluded-field rules, platform adapter mapping and tested migration path. The registry must not infer IDs or portability from filenames at runtime.
+
+### Exhaustive audit deliverable
+
+Before writing archive code, record every persistent store discovered in Android Kotlin and Windows NodeJS source in a mapping table containing: logical store ID, owning module, native file or storage API, global/guild scope, current schema, portable fields, excluded secrets/runtime fields, Android mapping, Windows mapping, and test coverage. The audit must inspect code that creates or writes stores, not only files that happen to exist in a checkout. Mark a store unsupported or platform-specific explicitly when there is no safe portable mapping; never silently omit it. Windows Desktop is a UI/controller only and does not own a separate backup store.
 
 ## 6. Security and exclusions
 
