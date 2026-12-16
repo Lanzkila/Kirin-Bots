@@ -968,6 +968,7 @@ struct AppUpdateInfo {
     current_version: String,
     latest_version: String,
     release_tag: String,
+    is_prerelease: bool,
     release_notes: String,
     published_at: Option<String>,
     installer_size_bytes: u64,
@@ -996,16 +997,16 @@ fn app_update_http_client() -> Result<reqwest::Client, String> {
         .map_err(|error| format!("Could not prepare the update network client: {error}"))
 }
 
-fn stable_windows_version(tag: &str) -> Option<Version> {
+fn windows_release_version(tag: &str) -> Option<Version> {
     let value = tag.strip_prefix("desktop-v")?;
     let version = Version::parse(value).ok()?;
-    if !version.pre.is_empty() || !version.build.is_empty() {
+    if !version.build.is_empty() {
         return None;
     }
     Some(version)
 }
 
-async fn latest_stable_windows_release(
+async fn latest_published_windows_release(
     client: &reqwest::Client,
 ) -> Result<Option<(GithubRelease, Version)>, String> {
     let response = client
@@ -1013,7 +1014,7 @@ async fn latest_stable_windows_release(
         .header("Accept", "application/vnd.github+json")
         .send()
         .await
-        .map_err(|error| format!("Could not check GitHub stable releases: {error}"))?;
+        .map_err(|error| format!("Could not check published GitHub Windows releases: {error}"))?;
 
     if !response.status().is_success() {
         return Err(format!(
@@ -1030,10 +1031,10 @@ async fn latest_stable_windows_release(
     Ok(releases
         .into_iter()
         .filter_map(|release| {
-            if release.draft || release.prerelease {
+            if release.draft {
                 return None;
             }
-            let version = stable_windows_version(&release.tag_name)?;
+            let version = windows_release_version(&release.tag_name)?;
             Some((release, version))
         })
         .max_by(|left, right| left.1.cmp(&right.1)))
@@ -1047,7 +1048,7 @@ fn find_release_asset<'a>(
         .assets
         .iter()
         .find(|asset| asset.name == expected_name)
-        .ok_or_else(|| format!("Stable release is missing {expected_name}."))?;
+        .ok_or_else(|| format!("Published Windows release is missing {expected_name}."))?;
 
     if !asset
         .browser_download_url
@@ -1079,13 +1080,13 @@ fn parse_release_checksum(content: &str, expected_name: &str) -> Option<String> 
     None
 }
 
-async fn check_for_stable_windows_update(
+async fn check_for_windows_update(
     current_version: &str,
 ) -> Result<Option<AppUpdateInfo>, String> {
     let current = Version::parse(current_version)
         .map_err(|error| format!("Installed desktop version is invalid: {error}"))?;
     let client = app_update_http_client()?;
-    let Some((release, latest)) = latest_stable_windows_release(&client).await? else {
+    let Some((release, latest)) = latest_published_windows_release(&client).await? else {
         return Ok(None);
     };
 
@@ -1096,7 +1097,7 @@ async fn check_for_stable_windows_update(
     let installer_size_bytes = {
         let installer = find_release_asset(&release, WINDOWS_INSTALLER_ASSET)?;
         if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
-            return Err("Stable Windows installer has an invalid file size.".to_string());
+            return Err("Published Windows installer has an invalid file size.".to_string());
         }
         installer.size
     };
@@ -1105,6 +1106,7 @@ async fn check_for_stable_windows_update(
         current_version: current.to_string(),
         latest_version: latest.to_string(),
         release_tag: release.tag_name,
+        is_prerelease: release.prerelease,
         release_notes: release.body.unwrap_or_default().chars().take(12_000).collect(),
         published_at: release.published_at,
         installer_size_bytes,
@@ -1120,7 +1122,7 @@ async fn download_windows_update(
     let checksum_asset = find_release_asset(release, WINDOWS_CHECKSUM_ASSET)?;
 
     if installer.size == 0 || installer.size > MAX_WINDOWS_INSTALLER_BYTES {
-        return Err("Stable Windows installer has an invalid file size.".to_string());
+        return Err("Published Windows installer has an invalid file size.".to_string());
     }
 
     let checksum_response = client
@@ -1250,8 +1252,8 @@ fn schedule_windows_update_after_exit(
     let app_executable_text = app_executable.to_string_lossy();
 
     let script = format!(
-        "@echo off\r\ntimeout /t 2 /nobreak >nul\r\nstart \"\" /wait \"{}\" /S\r\nif errorlevel 1 goto cleanup\r\nstart \"\" \"{}\"\r\n:cleanup\r\ndel \"%~f0\"\r\n",
-        installer_text, app_executable_text
+        "@echo off\r\nsetlocal\r\ntimeout /t 2 /nobreak >nul\r\nstart \"\" /wait \"{}\" /S\r\nif errorlevel 1 goto restart_existing\r\nstart \"\" \"{}\"\r\ngoto cleanup\r\n:restart_existing\r\nstart \"\" \"{}\"\r\n:cleanup\r\ndel \"%~f0\"\r\n",
+        installer_text, app_executable_text, app_executable_text
     );
     fs::write(&launcher_path, script)
         .map_err(|error| format!("Could not prepare the Windows update launcher: {error}"))?;
@@ -1266,7 +1268,7 @@ fn schedule_windows_update_after_exit(
         .spawn()
         .map_err(|error| format!("Could not start the Windows update launcher: {error}"))?;
 
-    append_log(app, "[Desktop] Verified stable update downloaded; starting NSIS installer after shutdown.");
+    append_log(app, "[Desktop] Verified Windows update downloaded; starting the NSIS installer after shutdown.");
     app.exit(0);
     Ok(())
 }
@@ -1274,7 +1276,7 @@ fn schedule_windows_update_after_exit(
 #[tauri::command]
 async fn check_app_update(app: AppHandle) -> Result<Option<AppUpdateInfo>, String> {
     let current_version = app.package_info().version.to_string();
-    check_for_stable_windows_update(&current_version).await
+    check_for_windows_update(&current_version).await
 }
 
 #[tauri::command]
@@ -1285,12 +1287,12 @@ async fn install_app_update(
 ) -> Result<(), String> {
     let current_version = app.package_info().version.to_string();
     let client = app_update_http_client()?;
-    let Some((release, latest)) = latest_stable_windows_release(&client).await? else {
-        return Err("No published stable Windows release is available.".to_string());
+    let Some((release, latest)) = latest_published_windows_release(&client).await? else {
+        return Err("No published Windows desktop release is available.".to_string());
     };
 
     if latest.to_string() != version {
-        return Err("The stable release changed after the update check. Check for updates again.".to_string());
+        return Err("The published Windows release changed after the update check. Check for updates again.".to_string());
     }
     if latest <= Version::parse(&current_version).map_err(|error| error.to_string())? {
         return Err("The installed Windows version is already current.".to_string());
@@ -1400,7 +1402,7 @@ mod log_tail_tests {
 }
 #[cfg(test)]
 mod app_update_tests {
-    use super::{parse_release_checksum, stable_windows_version};
+    use super::{parse_release_checksum, windows_release_version};
 
     #[test]
     fn selects_only_the_requested_windows_installer_checksum() {
@@ -1417,12 +1419,27 @@ mod app_update_tests {
     }
 
     #[test]
-    fn rejects_prerelease_and_unrelated_windows_tags() {
+    fn parses_published_windows_release_tags_and_prerelease_versions() {
         assert_eq!(
-            stable_windows_version("desktop-v0.2.0").map(|value| value.to_string()),
+            windows_release_version("desktop-v0.2.0").map(|value| value.to_string()),
             Some("0.2.0".to_string())
         );
-        assert!(stable_windows_version("desktop-v0.2.0-rc.1").is_none());
-        assert!(stable_windows_version("v0.2.0").is_none());
+        assert_eq!(
+            windows_release_version("desktop-v0.2.1-rc.1").map(|value| value.to_string()),
+            Some("0.2.1-rc.1".to_string())
+        );
+        assert!(windows_release_version("v0.2.0").is_none());
+        assert!(windows_release_version("desktop-vinvalid").is_none());
+        assert!(windows_release_version("desktop-v0.2.0+build.7").is_none());
+    }
+
+    #[test]
+    fn semantic_version_ordering_prevents_downgrades() {
+        let current = windows_release_version("desktop-v0.2.0").unwrap();
+        let prerelease = windows_release_version("desktop-v0.2.1-rc.1").unwrap();
+        let final_release = windows_release_version("desktop-v0.2.1").unwrap();
+        assert!(prerelease > current);
+        assert!(final_release > prerelease);
+        assert!(current > windows_release_version("desktop-v0.2.0-rc.2").unwrap());
     }
 }

@@ -3,14 +3,16 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, bridge, botIndex, backupSource, tauriSource] = await Promise.all([
+const [html, js, bridge, botIndex, backupSource, tauriSource, tauriConfigText] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
   readFile(resolve(root, '../windows/src/full-backup.js'), 'utf8'),
-  readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8')
+  readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
+  readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8')
 ]);
+const tauriConfig = JSON.parse(tauriConfigText);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const seen = new Set();
@@ -90,6 +92,15 @@ const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
+const updaterWired = html.includes('id="update-release-channel"')
+  && js.includes("invoke('check_app_update')")
+  && js.includes("invoke('install_app_update'")
+  && js.includes("update.isPrerelease")
+  && tauriSource.includes('latest_published_windows_release')
+  && tauriSource.includes('release.prerelease')
+  && tauriSource.includes('SHA-256 verification failed')
+  && tauriSource.includes('goto restart_existing')
+  && tauriConfig.bundle?.windows?.nsis?.installMode === 'currentUser';
 
 const failures = [];
 if (duplicates.length) failures.push('Duplicate HTML IDs: ' + [...new Set(duplicates)].join(', '));
@@ -103,6 +114,7 @@ if (!backupCreateWired) failures.push('Backup Create must call the live Windows 
 if (!backupRestoreLocked) failures.push('Backup Restore must remain disabled until restore validation and rollback exist.');
 if (!backupBridgeWired) failures.push('Desktop backup bridge is not connected to the existing Windows full-backup module.');
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
+if (!updaterWired) failures.push('Windows app updater must detect published prereleases, verify the installer, replace the current-user installation and relaunch the app safely.');
 
 if (failures.length) {
   for (const failure of failures) console.error(failure);
@@ -110,6 +122,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, Presence controls and live Windows CMD backup export wiring).'
+    references.length + ' DOM references, Presence, backup export and Windows self-update wiring).'
   );
 }

@@ -79,6 +79,7 @@ const elements = {
   updateDialog: document.getElementById('app-update-dialog'),
   updateVersion: document.getElementById('update-version'),
   updateReleaseDate: document.getElementById('update-release-date'),
+  updateReleaseChannel: document.getElementById('update-release-channel'),
   updateReleaseNotes: document.getElementById('update-release-notes'),
   appUpdateProgress: document.getElementById('app-update-progress'),
   updateDialogStatus: document.getElementById('update-dialog-status'),
@@ -169,13 +170,20 @@ function setAppUpdateStatus(message) {
 function showAppUpdateDialog(update) {
   availableAppUpdate = update;
   elements.updateVersion.textContent = update.latestVersion || 'Unknown';
+  elements.updateReleaseChannel.textContent = update.isPrerelease ? 'TESTING PRERELEASE' : 'STABLE RELEASE';
   elements.updateReleaseNotes.textContent = update.releaseNotes?.trim() || 'No release notes were provided.';
-  elements.updateReleaseDate.textContent = update.publishedAt
+  const releaseDate = update.publishedAt
     ? 'Published ' + new Date(update.publishedAt).toLocaleDateString()
     : '';
+  elements.updateReleaseDate.textContent = [
+    update.currentVersion ? 'Installed ' + update.currentVersion : '',
+    releaseDate
+  ].filter(Boolean).join(' · ');
   elements.appUpdateProgress.value = 0;
   elements.appUpdateProgress.hidden = true;
-  elements.updateDialogStatus.textContent = 'Stable update package · ' + formatUpdateSize(update.installerSizeBytes);
+  elements.updateDialogStatus.textContent =
+    (update.isPrerelease ? 'Testing prerelease package · ' : 'Stable release package · ') +
+    formatUpdateSize(update.installerSizeBytes);
   elements.installAppUpdate.disabled = false;
   elements.installAppUpdate.textContent = 'Download and update';
   elements.closeUpdateDialog.disabled = false;
@@ -187,7 +195,7 @@ async function checkForAppUpdates(manual = false) {
   appUpdateCheckInFlight = true;
   elements.checkAppUpdates.disabled = true;
   elements.checkAppUpdates.textContent = 'Checking…';
-  setAppUpdateStatus('Checking published stable Windows releases…');
+  setAppUpdateStatus('Checking published Windows desktop releases…');
 
   try {
     const update = await invoke('check_app_update');
@@ -195,17 +203,20 @@ async function checkForAppUpdates(manual = false) {
 
     if (!update) {
       availableAppUpdate = null;
-      setAppUpdateStatus('No newer stable Windows release is available.');
-      if (manual) toast('Kirin Bots is already up to date on the stable channel.');
+      setAppUpdateStatus('No newer published Windows desktop release is available.');
+      if (manual) toast('Kirin Bots is already up to date.');
       return;
     }
 
     showAppUpdateDialog(update);
-    setAppUpdateStatus('Stable version ' + update.latestVersion + ' is available.');
+    setAppUpdateStatus(
+      (update.isPrerelease ? 'Testing prerelease ' : 'Stable release ') +
+      update.latestVersion + ' is available.'
+    );
   } catch (error) {
     const message = String(error?.message || error).slice(0, 220);
     setAppUpdateStatus('Update check failed: ' + message);
-    if (manual) toast('Could not check stable updates: ' + message);
+    if (manual) toast('Could not check Windows updates: ' + message);
   } finally {
     appUpdateCheckInFlight = false;
     elements.checkAppUpdates.disabled = false;
@@ -221,8 +232,8 @@ async function installAvailableAppUpdate() {
   elements.installAppUpdate.textContent = 'Preparing update…';
   elements.appUpdateProgress.hidden = false;
   elements.appUpdateProgress.value = 0;
-  elements.updateDialogStatus.textContent = 'Downloading and verifying the stable installer…';
-  setAppUpdateStatus('Downloading stable version ' + availableAppUpdate.latestVersion + '…');
+  elements.updateDialogStatus.textContent = 'Downloading and verifying the Windows installer…';
+  setAppUpdateStatus('Downloading Windows version ' + availableAppUpdate.latestVersion + '…');
 
   try {
     await invoke('install_app_update', { version: availableAppUpdate.latestVersion });
