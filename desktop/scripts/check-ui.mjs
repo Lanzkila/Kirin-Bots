@@ -3,9 +3,12 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js] = await Promise.all([
+const [html, js, bridge, botIndex, backupSource] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
-  readFile(resolve(root, 'ui/main.js'), 'utf8')
+  readFile(resolve(root, 'ui/main.js'), 'utf8'),
+  readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
+  readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
+  readFile(resolve(root, '../windows/src/full-backup.js'), 'utf8')
 ]);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
@@ -56,8 +59,12 @@ const backupIds = [
   'view-backup',
   'backup-engine-status',
   'backup-create-button',
+  'backup-create-note',
   'backup-restore-button',
-  'backup-history-empty'
+  'backup-history-empty',
+  'backup-history-count',
+  'backup-history-title',
+  'backup-history-detail'
 ];
 const missingBackupIds = backupIds.filter(id => !seen.has(id));
 const missingBackupNavigation = !/data-view-target=["']backup["']/.test(html)
@@ -65,12 +72,17 @@ const missingBackupNavigation = !/data-view-target=["']backup["']/.test(html)
   || !/backup:\s*\{[\s\S]*?title:\s*'Backup & Restore'/.test(js);
 const backupCreateButton = html.match(/<button\b[^>]*\bid=["']backup-create-button["'][^>]*>/);
 const backupRestoreButton = html.match(/<button\b[^>]*\bid=["']backup-restore-button["'][^>]*>/);
-const enabledBackupActions = [
-  ['backup-create-button', backupCreateButton],
-  ['backup-restore-button', backupRestoreButton]
-]
-  .filter(([, button]) => !button || !/\bdisabled\b/.test(button[0]))
-  .map(([id]) => id);
+const backupCreateWired = Boolean(backupCreateButton && /\bdisabled\b/.test(backupCreateButton[0]))
+  && js.includes("elements.backupCreateButton.addEventListener('click'")
+  && js.includes("invoke('bot_create_backup')")
+  && js.includes('elements.backupCreateButton.disabled = !enabled');
+const backupRestoreLocked = Boolean(backupRestoreButton && /\bdisabled\b/.test(backupRestoreButton[0]))
+  && js.includes('elements.backupRestoreButton.disabled = true');
+const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
+  && bridge.includes('BACKUP_API_KEY')
+  && botIndex.includes('__KIRIN_DESKTOP_BACKUP_CONTROL__')
+  && backupSource.includes('writeFullBackup')
+  && backupSource.includes('createFullBackup(options)');
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
@@ -83,7 +95,9 @@ if (missingCommands.length) failures.push('Missing Tauri Presence command bindin
 if (missingNavigation) failures.push('Presence navigation or full-page view is missing.');
 if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));
 if (missingBackupNavigation) failures.push('Backup navigation or page metadata is missing.');
-if (enabledBackupActions.length) failures.push('Backup actions must remain disabled until the adapter is connected: ' + enabledBackupActions.join(', '));
+if (!backupCreateWired) failures.push('Backup Create must call the live Windows CMD ZIP export and remain disabled until the bot is running.');
+if (!backupRestoreLocked) failures.push('Backup Restore must remain disabled until restore validation and rollback exist.');
+if (!backupBridgeWired) failures.push('Desktop backup bridge is not connected to the existing Windows full-backup module.');
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
 
 if (failures.length) {
@@ -92,6 +106,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, Presence page, Backup workspace and four Presence command bindings).'
+    references.length + ' DOM references, Presence controls and live Windows CMD backup export wiring).'
   );
 }
