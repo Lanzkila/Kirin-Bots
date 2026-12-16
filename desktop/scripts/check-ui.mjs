@@ -29,6 +29,8 @@ const presenceIds = [
   'presence-mode-label',
   'presence-runtime-label',
   'presence-auto-label',
+  'presence-rotation-badge',
+  'presence-rotation-list',
   'presence-manual-form',
   'presence-manual-type',
   'presence-manual-text',
