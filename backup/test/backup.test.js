@@ -9,6 +9,8 @@ const {
   createStoreRegistry,
   validateArchivePath
 } = require('../src');
+const { createChecksumFile, sha256 } = require('../src/checksum');
+const { writeZip } = require('../src/zip');
 
 function sampleStores() {
   return [
@@ -100,4 +102,64 @@ test('rejects modified ZIP entry content', () => {
   const dataOffset = 30 + nameLength + extraLength;
   corrupted[dataOffset] ^= 0xff;
   assert.throws(() => readKirinBackup(corrupted), BackupError);
+});
+
+
+test('rejects empty, duplicate and malformed store snapshots', () => {
+  assert.throws(
+    () => createKirinBackup({ sourcePlatform: 'windows', stores: [] }),
+    error => error instanceof BackupError && error.code === 'INVALID_ARGUMENT'
+  );
+
+  const duplicate = [
+    { storeId: 'bot', schemaVersion: 1, data: {} },
+    { storeId: 'bot', schemaVersion: 1, data: { prefix: '?' } }
+  ];
+  assert.throws(
+    () => createKirinBackup({ sourcePlatform: 'windows', stores: duplicate }),
+    error => error instanceof BackupError && error.code === 'DUPLICATE_STORE'
+  );
+
+  assert.throws(
+    () => createKirinBackup({
+      sourcePlatform: 'windows',
+      stores: [{ storeId: 'bot', schemaVersion: 1, required: 'yes', data: {} }]
+    }),
+    error => error instanceof BackupError && error.code === 'INVALID_ARGUMENT'
+  );
+});
+
+test('rejects store payloads that are not valid UTF-8', () => {
+  const payload = Buffer.from([0xc3, 0x28]);
+  const manifest = {
+    format: 'kirinbots.kirinbackup',
+    formatVersion: 1,
+    minimumReaderVersion: 1,
+    createdAtUtc: '2026-12-16T09:30:00Z',
+    app: { name: 'Kirin Bots', version: '0.3.17' },
+    sourcePlatform: 'windows',
+    scope: { type: 'full', guildId: null },
+    compression: 'zip-deflate',
+    encryption: { algorithm: 'none' },
+    entries: [{
+      path: 'data/stores/bot.json',
+      storeId: 'bot',
+      schemaVersion: 1,
+      contentType: 'application/json',
+      size: payload.length,
+      sha256: sha256(payload),
+      required: true
+    }]
+  };
+  const files = new Map([
+    ['manifest.json', Buffer.from(JSON.stringify(manifest) + '\\n', 'utf8')],
+    ['data/stores/bot.json', payload]
+  ]);
+  files.set('checksums.sha256', createChecksumFile(files));
+
+  const archive = writeZip([...files.entries()].map(([name, data]) => ({ name, data })));
+  assert.throws(
+    () => readKirinBackup(archive),
+    error => error instanceof BackupError && error.code === 'INVALID_UTF8'
+  );
 });
