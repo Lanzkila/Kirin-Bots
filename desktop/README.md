@@ -56,10 +56,12 @@ Not included in this desktop update:
 
 ## Versioned Windows desktop prerelease
 
-The Windows desktop 0.1.6 installer is published as the [Kirin Bots Desktop v0.1.6 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.6). This is a testing prerelease; complete the real-Windows-PC acceptance checks below before treating it as stable.
+The Windows desktop 0.1.8 installer is published as the [Kirin Bots Desktop v0.1.8 prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/desktop-v0.1.8). This is a testing prerelease; complete the real-Windows-PC acceptance checks below before treating it as stable.
 
 - The versioned release contains `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS-WINDOWS.txt`.
+- Backup & Restore → Create backup saves the existing Windows CMD `/backup` ZIP from the running Desktop bot through a native Save dialog. Restore is not available yet.
 - The duplicate rolling test release has been retired; use the versioned release only.
+- Release workflow #49788501994 passed Windows bot tests, Desktop UI checks, runtime preparation, Rust tests, NSIS build and upload. Android APK assets were skipped.
 - Versioned desktop builds remain prereleases until the app has been tested on a real Windows PC.
 - Android APK assets remain separate from the Windows installer.
 
