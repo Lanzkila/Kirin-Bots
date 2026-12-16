@@ -152,7 +152,7 @@ test('rejects store payloads that are not valid UTF-8', () => {
     }]
   };
   const files = new Map([
-    ['manifest.json', Buffer.from(JSON.stringify(manifest) + '\\n', 'utf8')],
+    ['manifest.json', Buffer.from(JSON.stringify(manifest), 'utf8')],
     ['data/stores/bot.json', payload]
   ]);
   files.set('checksums.sha256', createChecksumFile(files));
