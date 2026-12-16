@@ -796,9 +796,6 @@ elements.presenceManualText.addEventListener('input', () => {
 elements.presenceInterval.addEventListener('input', () => {
   presenceIntervalDirty = true;
 });
-elements.presenceManualText.addEventListener('keydown', event => {
-  if (event.key === 'Enter') event.preventDefault();
-});
 elements.presenceManualForm?.addEventListener('submit', event => {
   event.preventDefault();
   const text = elements.presenceManualText.value.trim();
