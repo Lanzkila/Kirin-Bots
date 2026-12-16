@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 18:29 MYT_
+_Generated: 16 Dec 2026 • 18:46 MYT_
+
+## 16 Dec 2026 • 18:46 MYT — `35abf34`
+
+**docs(windows): record KirinBackup preparation release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35abf34465f8dc63f504b54cf3768056d8f4c9cb)
+
+- ✏️ Updated: `windows/release notes/2.2.1.md`
 
 ## 16 Dec 2026 • 18:29 MYT — `9187958`
 
@@ -795,13 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11457fd98f3065f894848de27e4a4e7f076a70d1)
 
 - ✏️ Updated: `windows/package.json`
-
-## 29 Nov 2026 • 00:24 MYT — `5f4dc17`
-
-**docs(windows): add 2.1.2 ping card release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f4dc1766740428b72f99c8e41eb0543f93bed64)
-
-- ➕ Added: `windows/release notes/2.1.2.md`
 
 ---
 
