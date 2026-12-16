@@ -1,15 +1,16 @@
 'use strict';
 
-class KirinBackupError extends Error {
-  constructor(message, code = 'KIRIN_BACKUP_ERROR', options = {}) {
-    super(message, options);
-    this.name = 'KirinBackupError';
+class BackupError extends Error {
+  constructor(code, message, details) {
+    super(message);
+    this.name = 'BackupError';
     this.code = code;
+    if (details !== undefined) this.details = details;
   }
 }
 
-function fail(message, code) {
-  throw new KirinBackupError(message, code);
+function fail(code, message, details) {
+  throw new BackupError(code, message, details);
 }
 
-module.exports = { KirinBackupError, fail };
+module.exports = { BackupError, fail };
