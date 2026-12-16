@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:35 MYT_
+_Generated: 16 Dec 2026 • 19:36 MYT_
+
+## 16 Dec 2026 • 19:36 MYT — `fd5fac4`
+
+**test(desktop): verify backup control bridge requests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd5fac44669a238b1be7697868554aee4419be28)
+
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
+
+## 16 Dec 2026 • 19:36 MYT — `732441f`
+
+**feat(desktop): add native save dialog for CMD backup export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/732441f12c7e14c50ae1553e29a5bcbdb41dbf08)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ## 16 Dec 2026 • 19:35 MYT — `6006c33`
 
@@ -768,29 +782,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows/desktop/src-tauri/tauri.conf.json`
 - ➕ Added: `windows/desktop/ui/index.html`
 - ➕ Added: `windows/desktop/ui/main.js`
-
-## 29 Nov 2026 • 16:21 MYT — `b2f80fb`
-
-**feat(sync): synchronize Windows and Android bot data**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2f80fbf5180692ee41e92193afb1244e0b00bd6)
-
-- ✏️ Updated: `windows/README.md`
-- ✏️ Updated: `windows/package-lock.json`
-- ✏️ Updated: `windows/package.json`
-- ➕ Added: `windows/release notes/2.2.0.md`
-- ➕ Added: `windows/src/cross-platform-sync.js`
-- ✏️ Updated: `windows/src/index.js`
-- ✏️ Updated: `windows/src/mal-news.js`
-- ✏️ Updated: `windows/src/notification-center.js`
-- ✏️ Updated: `windows/src/telegram-bridge.js`
-- ➕ Added: `windows/test/cross-platform-sync.test.js`
-
-## 29 Nov 2026 • 11:39 MYT — `d677374`
-
-**test(sync): correct producer and fallback assertions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d677374334b10d0c75ca5b9b930d3af34b48e232)
-
-- ✏️ Updated: `windows/test/mal-news-sync.test.js`
 
 ---
 
