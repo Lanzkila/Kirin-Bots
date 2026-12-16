@@ -6,6 +6,20 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 17:43 MYT_
 
+## 16 Dec 2026 • 17:43 MYT — `97eff54`
+
+**docs: remove duplicate KirinBackup roadmap section**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eff54f4ec9c2791f5e970357e354531311a65e)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:43 MYT — `835e873`
+
+**docs: remove duplicate KirinBackup roadmap section**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/835e873dfdb7beabdf3a6769c55f70e45278d4e3)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
 ## 16 Dec 2026 • 17:43 MYT — `3e0aff8`
 
 **docs: restore roadmap heading layout**  
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e5932451e36ce95e7876c52ef0bb8d0700305c5)
 
 - ✏️ Updated: `windows/src/index.js`
-
-## 28 Nov 2026 • 23:47 MYT — `170afca`
-
-**docs(windows): add Kirin-Bots 2.1.1 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/170afca95a92f6d6a597719a8c62be7980488060)
-
-- ➕ Added: `windows/release notes/2.1.1.md`
-
-## 28 Nov 2026 • 22:10 MYT — `27d8e79`
-
-**test(music): align Japanese lyric tests with LiriQo primary**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/27d8e79d30a4b359c410036206c386b62f559b97)
-
-- ✏️ Updated: `windows/test/music-lyrics.test.js`
 
 ---
 
