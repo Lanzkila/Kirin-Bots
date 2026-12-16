@@ -9,10 +9,11 @@ Cross-platform Discord Presence / Activity — planned (2026-12-16)
 - [TODO] Add unit/UI tests for configuration validation, persistence, state transitions, lifecycle/timer cleanup and header navigation.
 - [TODO] Verify activity updates and recovery behavior on a physical Android device with a controlled Discord server; only then mark the Android phase DONE.
 
-Implementation dependency
-- Raw NodeJS source/runtime and the `/presence` command are the source behavior reference.
-- Windows App integration follows the raw-source implementation.
-- Android UI/runtime integration follows the same Presence contract; retain Kotlin/Kord-native implementation.
+Roadmap ownership and implementation dependency
+- Raw NodeJS source/runtime and `/presence` command: `windows/docs/roadmap.txt`.
+- Windows Tauri Desktop navigation and full-page UI: `desktop/docs/roadmap.txt`.
+- Android Kotlin/Kord runtime, header button and full-page UI: this file (`android/docs/roadmap.txt`).
+- Implement Android only after the raw-source Presence behavior is defined; retain the Android single-local-runtime architecture and Kotlin/Kord-native implementation.
 
 Android Discord Voice Gateway recovery — WIP (2026-12-12)
 - [DONE] Detect Koe voice Gateway errors, unexpected closes and lost voice sessions separately from the main Discord Gateway.

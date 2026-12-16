@@ -1,56 +1,29 @@
-Windows Desktop project separation — DONE (2026-12-16)
-- [DONE] Move the complete Tauri desktop application from `windows/desktop/` to the repository-root `desktop/` directory, including UI, Rust controller, scripts, runtime template and desktop release notes.
-- [DONE] Keep the original Node.js/discord.js bot source isolated under `windows/` (`windows/src/`, package metadata, lockfile, tests and bot data); the desktop runtime preparation script reads from this source folder.
-- [DONE] Update root/platform READMEs, runtime path resolution, Windows desktop CI, unified Windows release paths and the Windows changelog path filters.
-- [TODO] Run Windows bot tests, Tauri/Rust tests and a complete NSIS installer build when GitHub Actions capacity is available; verify the installed app on a real Windows PC.
+Kirin Bots — Windows NodeJS Bot Source Roadmap
+=================================================
 
 Discord Presence / Activity — planned (2026-12-16)
-- [TODO] Audit the existing NodeJS bot runtime, Discord client lifecycle, slash-command registration, music/player state events and Voice reconnect handling before implementation.
-- [TODO] Build the raw NodeJS Presence manager first; expose one `/presence` slash-command group with `set`, `auto`, `status` and `reset` subcommands.
-- [TODO] Persist Presence preferences safely so manual/automatic mode and configured activity entries survive bot restarts.
-- [TODO] Restrict Presence configuration commands to the bot owner; validate activity type, text length, rotation interval and configuration before applying changes.
-- [TODO] Implement automatic idle rotation by configurable interval, with timer cleanup on shutdown and no unnecessary repeated Gateway updates.
-- [TODO] Drive non-idle activity from real runtime events: music playing (track title), paused, stopped/idle, and Voice reconnecting/recovered. Restore the appropriate activity after Gateway READY/reconnect.
-- [TODO] Keep one authoritative Presence state/configuration model and document the contract that Android will reproduce in Kotlin/Kord; do not create conflicting platform-specific behavior.
-- [TODO] Add automated tests for configuration validation/persistence, owner permissions, idle rotation lifecycle, state transitions, reconnect restoration and duplicate command registration.
-- [TODO] After raw-source tests pass, add a dedicated Presence destination to Windows App navigation. Open its settings as a slide-transition full-page view, following the existing desktop navigation/layout conventions.
-- [TODO] Add Windows Presence controls for Manual/Auto mode, activity type/text, idle rotation interval, activity preview, current state and Reset; reflect the actual bot runtime rather than mock state.
-- [TODO] Verify NodeJS bot behavior, Windows navigation, persistence and Discord activity updates on a controlled server before marking the feature DONE.
+- [TODO] Audit the original NodeJS/discord.js runtime in `windows/src/`: Discord client lifecycle, Ready handling, slash-command deployment, existing owner checks, music/player events, Voice connection events, persistence conventions and graceful shutdown.
+- [TODO] Add one new slash-command group, `/presence`, with `set`, `auto`, `status` and `reset` subcommands. Avoid duplicate command registration and preserve all existing command definitions.
+- [TODO] Build a standalone Presence manager in the raw bot source. Keep Discord Gateway presence updates in the existing bot client; do not create a second Discord client/session.
+- [TODO] Add validated configuration for activity type, custom activity text, Auto/Manual mode, idle rotation entries and rotation interval. Respect Discord activity/text constraints and reject invalid or empty configurations cleanly.
+- [TODO] Persist the Presence configuration using the existing Windows bot data/storage conventions. Do not store the Discord token or other credentials in the Presence settings file.
+- [TODO] Restrict configuration changes to the configured bot owner using the existing owner-authorization convention. Return a clear permission response for other users.
+- [TODO] Implement Manual mode so the owner can set one fixed activity and inspect the active configuration.
+- [TODO] Implement Auto mode so idle activities rotate on a configurable interval. Keep only one active timer, prevent overlapping updates, and clear timers during shutdown or runtime disposal.
+- [TODO] Drive event-based activities from actual runtime state: idle, music playing with track title, music paused/stopped, Voice reconnecting and Voice recovered. Define deterministic priority so Voice recovery does not get hidden by music updates.
+- [TODO] Restore the correct Presence after initial Gateway READY, successful reconnect/resume and relevant runtime state changes; avoid unnecessary repeated Gateway updates and handle rejected updates without crashing the bot.
+- [TODO] Add automated tests for configuration validation, storage recovery, owner authorization, command options, idle rotation/timer cleanup, music/Voice state transitions, reconnect restoration and duplicate deployment protection.
+- [TODO] Verify `npm run check`, the existing Windows bot test suite and controlled Discord activity updates before marking the raw-source Presence feature DONE.
 
-Implementation order
-1. Raw NodeJS bot source/runtime and `/presence` command.
-2. Windows App Presence navigation and full-page settings.
-3. Android App Presence button beside Refresh and matching full-page settings (tracked in `android/docs/roadmap.txt`).
-4. Cross-platform behavior, persistence and live Discord acceptance tests.
-
-Constraints
-- Keep the repository private; do not change repository visibility for this work.
-- Do not trigger GitHub Actions during planning/documentation-only updates; account Actions usage is currently limited.
-- Do not modify unrelated bot commands, Windows features or Android runtime behavior while implementing Presence.
-- Do not mark any phase DONE until its tests and controlled Discord acceptance checks pass.
-
-Windows sync retirement and Desktop 0.1.6 preparation — WIP (2026-12-08)
-- [DONE] Remove the shared Cloud Sync service and active Windows sync modules.
-- [DONE] Remove stale npm and CI checks that referenced deleted Sync files.
-- [DONE] Keep MAL News on the existing local RSS feed and per-server cursors.
-- [DONE] Preserve the original Windows 48-hour local notification queue.
-- [DONE] Align desktop npm, Rust package and Tauri bundle versions to 0.1.6.
-- [DONE] Add matching Desktop 0.1.6 release notes.
-- [WIP] Run Windows bot tests, desktop JavaScript checks, Rust tests and installer CI.
-- [TODO] Verify the installer and bot behavior on a real Windows PC before promoting the prerelease.
-
-Kirin Bots Windows desktop roadmap
-=================================
-
-Unified Notifications inbox — WIP (2026-12-07)
-- [DONE] Add a bounded local event store for YouTube, Twitch, GitHub and Telegram.
-- [WIP] Reuse existing social and Telegram pollers to record real queued/sent events.
-- [DONE] Add desktop navigation, source filters, event cards, counts and validated source links.
-- [WIP] Run npm checks/tests and Windows desktop CI; verify it reads from the actual local bot profile.
-- [TODO] Port the shared event schema and card behavior to Android Compose after Windows verification.
+Source ownership and integration
+- The source of truth for the original Windows bot is `windows/src/`, with dependencies and scripts in `windows/package.json` and `windows/package-lock.json`.
+- The Windows Desktop app under root `desktop/` packages this source; it must not maintain a copied or separate bot implementation.
+- Windows Desktop UI work is tracked separately in `desktop/docs/roadmap.txt`.
+- Android has a Kotlin/Kord-native implementation and its matching Presence work is tracked in `android/docs/roadmap.txt`; it follows the same documented Presence behavior without importing NodeJS code.
 
 Rules
-- Do not create duplicate social/Telegram pollers.
-- Do not seed the inbox with mock data.
-- Keep credentials and tokens out of notification metadata.
-- Mark this feature DONE only after automated checks and controlled desktop/device verification pass.
+- Preserve unrelated bot commands and current music/Voice behavior.
+- Do not launch a second Gateway client for Presence.
+- Do not expose tokens or credentials in logs, command responses, UI state or persisted Presence configuration.
+- Keep the NodeJS bot source isolated in `windows/`; do not move it into `desktop/`.
+- Mark tasks DONE only after automated tests and controlled Discord verification pass.

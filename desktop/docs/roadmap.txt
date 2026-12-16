@@ -1,0 +1,40 @@
+Kirin Bots — Windows Desktop App Roadmap
+=========================================
+
+Windows Desktop project separation — DONE (2026-12-16)
+- [DONE] Move the complete Tauri desktop application from `windows/desktop/` to the repository-root `desktop/` directory, including UI, Rust controller, scripts, runtime template and desktop release notes.
+- [DONE] Keep the original Node.js/discord.js bot source isolated under `windows/` (`windows/src/`, package metadata, lockfile, tests and bot data); the desktop runtime preparation script reads from this source folder.
+- [DONE] Update root/platform READMEs, runtime path resolution, Windows desktop CI, unified Windows release paths and Windows changelog path filters.
+- [TODO] Run Windows bot tests, desktop JavaScript checks, Rust tests and a complete NSIS installer build; verify the installed app on a real Windows PC when GitHub Actions capacity is available.
+
+Discord Presence — Windows Desktop integration (planned 2026-12-16)
+- [TODO] Wait for the raw NodeJS Presence manager and `/presence` command contract in `windows/docs/roadmap.txt` to be implemented and tested.
+- [TODO] Inspect the existing Tauri navigation, desktop controller and child-process communication before choosing the UI-to-bot settings transport.
+- [TODO] Add a dedicated Presence destination to the existing Windows Desktop navigation row alongside Settings and the other main destinations; do not bury it inside Settings.
+- [TODO] Open Presence as a slide-transition full-page view using the current desktop navigation and animation conventions.
+- [TODO] Add Manual/Auto mode controls, activity type, text editor, idle rotation interval, configured rotation entries, current activity preview and Reset action.
+- [TODO] Show the effective state from the real running bot (idle, playing, paused, Voice reconnecting/recovered) rather than mock or UI-only values.
+- [TODO] Send configuration changes to the existing bot process through a validated local control channel. Do not start a second Discord client or create a second bot process.
+- [TODO] Handle bot OFF, startup, restart, reconnect and unavailable IPC states without losing saved settings or showing stale status.
+- [TODO] Add UI/controller tests for navigation, validation, settings persistence, bot-process communication and error states.
+- [TODO] Run desktop JavaScript checks, Rust tests and a complete NSIS build; verify the Presence page and live Discord activity on a Windows PC with a controlled Discord server.
+
+Windows Desktop maintenance
+- [DONE] Keep the Tauri desktop app at repository root under `desktop/`.
+- [DONE] Keep the NodeJS source at `windows/`; desktop packages it from that location during runtime preparation.
+- [WIP] Complete Windows bot tests, desktop JavaScript checks, Rust tests and installer CI for the current desktop project layout.
+- [TODO] Verify installer upgrade, process shutdown, Credential Manager token storage, music playback and data persistence on a real Windows PC.
+
+Unified Notifications inbox — WIP (2026-12-07)
+- [DONE] Add a bounded local event store for YouTube, Twitch, GitHub and Telegram.
+- [WIP] Reuse existing social and Telegram pollers to record real queued/sent events.
+- [DONE] Add desktop navigation, source filters, event cards, counts and validated source links.
+- [WIP] Run npm checks/tests and Windows desktop CI; verify it reads from the actual local bot profile.
+- [TODO] Keep Android porting tracked separately in `android/docs/roadmap.txt`.
+
+Rules
+- Do not create duplicate social/Telegram pollers.
+- Do not seed the inbox or Presence page with mock data.
+- Keep credentials and tokens out of notification/Presence metadata.
+- Do not create another Discord client or bot process for the Desktop UI.
+- Mark each feature DONE only after automated checks and controlled desktop/Discord verification pass.
