@@ -1,6 +1,11 @@
 Kirin Bots — Windows Desktop App Roadmap
 =========================================
 
+Kirin Bots universal backup — Desktop integration pending (2026-12-16)
+- [DONE] Define the shared `.kbackup` v1 format in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Record cross-platform implementation and test gates in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
+- [TODO] Add Desktop backup/restore controls only after the Windows NodeJS backup engine is ready.
+- [TODO] Route Desktop actions through the existing local bot process; do not add a second data store or bot runtime.
 Windows Desktop project separation — DONE (2026-12-16)
 - [DONE] Move the complete Tauri desktop application from `windows/desktop/` to the repository-root `desktop/` directory, including UI, Rust controller, scripts, runtime template and desktop release notes.
 - [DONE] Keep the original Node.js/discord.js bot source isolated under `windows/` (`windows/src/`, package metadata, lockfile, tests and bot data); the desktop runtime preparation script reads from this source folder.
