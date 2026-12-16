@@ -1,6 +1,14 @@
 Kirin Bots — Windows NodeJS Bot Source Roadmap
 =================================================
 
+Kirin Bots universal backup — format specification ready; implementation pending (2026-12-16)
+- [DONE] Audit `windows/src/full-backup.js` and identify the existing ZIP manifest v1 format and lack of SHA-256 verification.
+- [DONE] Define the shared `.kbackup` v1 archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Add the cross-platform implementation sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
+- [TODO] Replace recursive data-folder inclusion with an explicit registered store allowlist.
+- [TODO] Implement NodeJS `.kbackup` writer/reader, checksums, safe extraction, restore preview and rollback.
+- [TODO] Import legacy Windows `kirin-discord-bot-full-data-backup` v1 archives.
+- [TODO] Verify Windows ↔ Android backup interoperability and restore rollback.
 Discord Presence / Activity — planned (2026-12-16)
 - [DONE] Audit the original NodeJS/discord.js runtime in `windows/src/`: Discord client lifecycle, Ready handling, slash-command deployment, owner checks, music/player events, Voice connection events, persistence conventions and graceful shutdown.
 - [DONE] Add one new server slash-command group, `/presence`, with `set`, `auto`, `status` and `reset` subcommands. Preserve existing command definitions and deployment flow.
