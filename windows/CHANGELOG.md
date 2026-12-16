@@ -4,7 +4,28 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 18:12 MYT_
+_Generated: 16 Dec 2026 • 18:28 MYT_
+
+## 16 Dec 2026 • 18:28 MYT — `75a5c56`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75a5c569e8e9323fa04e88a3c58fdf31a95cf5ad)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 18:28 MYT — `24e9552`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24e95529ae2a8e802dc082819f48b4348b7a0aaa)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 18:28 MYT — `b0c55c5`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0c55c5782269d0f51a6641e1cfe8c92bfd9208a)
+
+- ✏️ Updated: `desktop/ui/index.html`
 
 ## 16 Dec 2026 • 18:12 MYT — `2e5c0ad`
 
@@ -781,27 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eac1e98591363379c825c4ebb38f8bf011257c14)
 
 - ✏️ Updated: `windows/release notes/2.1.1.md`
-
-## 28 Nov 2026 • 23:54 MYT — `f3953c6`
-
-**fix(windows music): make join response the player card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3953c64d19ec56b574a539d211e3f651b5bb0fc)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 28 Nov 2026 • 23:49 MYT — `2769b06`
-
-**docs(windows): record successful 2.1.1 CI checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2769b062a701eda541dce6284b92bcce95f523e8)
-
-- ✏️ Updated: `windows/release notes/2.1.1.md`
-
-## 28 Nov 2026 • 23:48 MYT — `0cf7cba`
-
-**chore(windows): sync package lock to 2.1.1**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cf7cba5052a2a004c548f24df11c3ff9cff9fb9)
-
-- ✏️ Updated: `windows/package-lock.json`
 
 ---
 
