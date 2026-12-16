@@ -4,7 +4,28 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:38 MYT_
+_Generated: 16 Dec 2026 • 19:39 MYT_
+
+## 16 Dec 2026 • 19:39 MYT — `2293363`
+
+**test(desktop): verify Tauri backup command registration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/229336398e6d2ab7603e7c0a6d8b8d7551dc3042)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 19:39 MYT — `f2895bd`
+
+**fix(desktop): format backup module labels correctly**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2895bd4179e8265ad7b46f9e6f7bb9c61de7238)
+
+- ✏️ Updated: `desktop/ui/index.html`
+
+## 16 Dec 2026 • 19:39 MYT — `e044b19`
+
+**fix(desktop): clarify control bridge errors and timeout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e044b19653dbb2115fd9102759b685d99c8be99a)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ## 16 Dec 2026 • 19:38 MYT — `02d05e2`
 
@@ -722,27 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9b5040d4fb4409ec3d8fb7858811c46b4a27ee4)
 
 - ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-
-## 08 Dec 2026 • 02:34 MYT — `14f2b6e`
-
-**Wire manual and automatic Windows stable update checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14f2b6ea16a6cd2322d5e8a1143be396902a380d)
-
-- ✏️ Updated: `windows/desktop/ui/main.js`
-
-## 08 Dec 2026 • 02:34 MYT — `89f7248`
-
-**Style stable app update panel and popup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89f724822a27f8bebf77556997725118ddb37599)
-
-- ✏️ Updated: `windows/desktop/ui/style.css`
-
-## 08 Dec 2026 • 02:33 MYT — `acab31f`
-
-**Add Windows app update controls and popup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/acab31f987b044903fb5ae94032fd1f5478266b5)
-
-- ✏️ Updated: `windows/desktop/ui/index.html`
 
 ---
 
