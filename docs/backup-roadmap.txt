@@ -1,0 +1,45 @@
+Kirin Bots Universal Backup Roadmap
+====================================
+
+Format specification: `docs/kbackup-format.md`
+Target archive extension: `.kbackup`
+Scope: Android + Windows NodeJS + Windows Desktop integration.
+Date: 2026-12-16
+
+Phase 1 — Format and audit
+- [DONE] Audit the Windows NodeJS full backup writer (`windows/src/full-backup.js`): ZIP/STORE archive, `kirin-discord-bot-full-data-backup` manifest v1, filename-based exclusions and no SHA-256 manifest.
+- [DONE] Audit Android `DataBackupManager.kt`: daily app-private ZIP snapshots, explicit persistent-store allowlist, `kirinbots-full-data-backup` manifest v1, seven-snapshot retention and no SHA-256 manifest.
+- [DONE] Identify Android `/backup` as a server-scoped archive and `/config export/import` as separate `kirin-bot-config` JSON v2 transfer; these are not the same as full-app backups.
+- [DONE] Define `.kbackup` v1 as a standard ZIP/ZIP64 container with a mandatory manifest, SHA-256 checksums, logical store IDs and full/server scopes.
+- [DONE] Define security exclusions, safe archive path rules, validation, preview, staged restore, rollback and legacy import requirements in `docs/kbackup-format.md`.
+
+Phase 2 — Universal format library and fixtures
+- [TODO] Add versioned manifest models and validation fixtures that both Android and Windows implementations must pass.
+- [TODO] Add `.kbackup` writer and reader helpers with duplicate-path rejection, ZIP-bomb limits, SHA-256 verification and deterministic metadata.
+- [TODO] Add test fixtures for valid full backup, server backup, unknown optional/required entries, corrupt hashes, unsupported versions, traversal paths, truncated ZIP and oversized entries.
+
+Phase 3 — Platform adapters
+- [TODO] Implement the Windows NodeJS adapter using an explicit registry of safe persistent data stores; stop relying on recursive folder backup as the allowlist.
+- [TODO] Implement the Android Kotlin adapter using registered app-private persistent stores; replace the current ZIP writer only after compatibility tests pass.
+- [TODO] Map platform-native file names and schemas to stable logical store IDs; version each store schema independently.
+- [TODO] Keep Discord/API credentials in existing OS-secure credential stores and outside `.kbackup`.
+
+Phase 4 — Restore and legacy migration
+- [TODO] Add pre-restore inspection and a preview of stores to restore, skip or migrate.
+- [TODO] Stop the runtime, create a safety snapshot, stage all files, validate every store, atomically apply and roll back on any failure.
+- [TODO] Import existing Windows full-backup ZIP v1 and Android full-backup ZIP v1 as read-only legacy formats.
+- [TODO] Import current Android `kirin-bot-config` JSON v1/v2 and the existing server-config ZIP wrapper into the new server-scoped `.kbackup` scope.
+- [TODO] Ensure restore never imports credentials, tokens, Keystore/DPAPI data, cache, logs or media.
+
+Phase 5 — UI, retention and verification
+- [TODO] Add full backup create/list/restore actions to Android and Windows, reusing each platform's existing runtime rather than launching a second bot process.
+- [TODO] Keep automatic snapshot retention bounded and delete old snapshots only after a new archive is validated.
+- [TODO] Run cross-platform fixtures: Windows create → Android validate/restore, Android create → Windows validate/restore, and same-platform rollback tests.
+- [TODO] Run Android Kotlin tests/build and Windows NodeJS checks/tests plus Desktop CI before marking implementation DONE.
+- [TODO] Verify create, export, import, restore, rollback, large archive handling and credential exclusion on physical Android and Windows devices.
+
+Rules
+- Implement on `main` after the current Android v0.3.17 prerelease workflow is complete.
+- Do not alter the pending Android release workflow/version or Windows release assets as part of the backup-format specification.
+- The format is universal; platform file access remains native Kotlin/NodeJS. Do not copy the NodeJS runtime into Android.
+- No task becomes DONE until automated tests pass; live restore acceptance remains TODO until verified on devices.
