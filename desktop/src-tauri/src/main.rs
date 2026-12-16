@@ -14,7 +14,7 @@ use std::{
     process::{Child, Command, Stdio},
     sync::{Mutex, OnceLock},
     thread,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::io::AsyncWriteExt;
@@ -46,6 +46,14 @@ struct DesktopSettings {
     guild_id: String,
     ffmpeg_path: String,
     ytdlp_path: String,
+}
+
+#[derive(Debug, Deserialize, Serialize)]
+struct BackupExportReceipt {
+    name: String,
+    path: String,
+    files: usize,
+    bytes: u64,
 }
 
 #[derive(Serialize)]
@@ -766,7 +774,7 @@ fn bot_read_notifications(app: AppHandle) -> Result<Vec<serde_json::Value>, Stri
     Ok(root.get("notifications").and_then(serde_json::Value::as_array).cloned().unwrap_or_default())
 }
 
-fn send_presence_request(
+fn send_bot_control_request(
     manager: &BotManager,
     request: serde_json::Value,
 ) -> Result<serde_json::Value, String> {
@@ -797,47 +805,47 @@ fn send_presence_request(
 
     let address = SocketAddr::from(([127, 0, 0, 1], control_port));
     let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
-        .map_err(|error| format!("Cannot connect to the local Presence bridge: {error}"))?;
+        .map_err(|error| format!("Cannot connect to the local Desktop control bridge: {error}"))?;
     stream
-        .set_read_timeout(Some(Duration::from_secs(8)))
-        .map_err(|error| format!("Cannot set Presence bridge timeout: {error}"))?;
+        .set_read_timeout(Some(Duration::from_secs(120)))
+        .map_err(|error| format!("Cannot set Desktop control bridge timeout: {error}"))?;
     stream
         .set_write_timeout(Some(Duration::from_secs(2)))
-        .map_err(|error| format!("Cannot set Presence bridge write timeout: {error}"))?;
+        .map_err(|error| format!("Cannot set Desktop control bridge write timeout: {error}"))?;
 
     let mut payload = serde_json::to_string(&request)
         .map_err(|error| format!("Cannot encode Presence request: {error}"))?;
     payload.push('\n');
     stream
         .write_all(payload.as_bytes())
-        .map_err(|error| format!("Cannot send Presence request: {error}"))?;
+        .map_err(|error| format!("Cannot send Desktop control request: {error}"))?;
     stream
         .flush()
-        .map_err(|error| format!("Cannot flush Presence request: {error}"))?;
+        .map_err(|error| format!("Cannot flush Desktop control request: {error}"))?;
 
     let mut response = String::new();
     let bytes = BufReader::new(stream)
         .take(64 * 1024)
         .read_line(&mut response)
-        .map_err(|error| format!("Cannot read Presence bridge response: {error}"))?;
+        .map_err(|error| format!("Cannot read Desktop control bridge response: {error}"))?;
     if bytes == 0 {
-        return Err("The local Presence bridge closed without a response.".to_string());
+        return Err("The local Desktop control bridge closed without a response.".to_string());
     }
 
     let envelope: serde_json::Value = serde_json::from_str(&response)
-        .map_err(|error| format!("The local Presence bridge returned invalid data: {error}"))?;
+        .map_err(|error| format!("The local Desktop control bridge returned invalid data: {error}"))?;
     if envelope.get("ok").and_then(serde_json::Value::as_bool) != Some(true) {
         let detail = envelope
             .get("error")
             .and_then(serde_json::Value::as_str)
-            .unwrap_or("Presence command failed.");
+            .unwrap_or("Desktop control action failed.");
         return Err(detail.to_string());
     }
 
     envelope
         .get("data")
         .cloned()
-        .ok_or_else(|| "The local Presence bridge response is missing data.".to_string())
+        .ok_or_else(|| "The local Desktop control bridge response is missing data.".to_string())
 }
 
 #[tauri::command]
@@ -846,7 +854,7 @@ fn bot_presence_status(manager: State<'_, BotManager>) -> Result<serde_json::Val
         .operation
         .lock()
         .map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    send_presence_request(&manager, serde_json::json!({ "action": "status" }))
+    send_bot_control_request(&manager, serde_json::json!({ "action": "status" }))
 }
 
 #[tauri::command]
@@ -859,7 +867,7 @@ fn bot_presence_set(
         .operation
         .lock()
         .map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    send_presence_request(
+    send_bot_control_request(
         &manager,
         serde_json::json!({
             "action": "set",
@@ -879,7 +887,7 @@ fn bot_presence_auto(
         .operation
         .lock()
         .map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    send_presence_request(
+    send_bot_control_request(
         &manager,
         serde_json::json!({
             "action": "auto",
@@ -895,7 +903,46 @@ fn bot_presence_reset(manager: State<'_, BotManager>) -> Result<serde_json::Valu
         .operation
         .lock()
         .map_err(|_| "Bot operation lock poisoned.".to_string())?;
-    send_presence_request(&manager, serde_json::json!({ "action": "reset" }))
+    send_bot_control_request(&manager, serde_json::json!({ "action": "reset" }))
+}
+
+#[tauri::command]
+fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExportReceipt>, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    let default_name = format!("kirin-full-backup-{timestamp}.zip");
+    let Some(mut target_path) = FileDialog::new()
+        .set_title("Save Kirin Bots full backup")
+        .set_file_name(&default_name)
+        .add_filter("Kirin Bots ZIP backup", &["zip"])
+        .save_file()
+    else {
+        return Ok(None);
+    };
+
+    if !target_path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
+    {
+        target_path.set_extension("zip");
+    }
+
+    let request = serde_json::json!({
+        "action": "backup:create",
+        "targetPath": target_path.to_string_lossy()
+    });
+    let response = send_bot_control_request(&manager, request)?;
+    let receipt: BackupExportReceipt = serde_json::from_value(response)
+        .map_err(|error| format!("Invalid backup export response from the Windows bot: {error}"))?;
+    Ok(Some(receipt))
 }
 
 #[derive(Debug, Deserialize)]
@@ -1291,6 +1338,7 @@ fn main() {
             bot_presence_set,
             bot_presence_auto,
             bot_presence_reset,
+            bot_create_backup,
             check_app_update,
             install_app_update
         ])
