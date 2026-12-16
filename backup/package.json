@@ -1,15 +1,16 @@
 {
-  "name": "kirinbots-kirinbackup-core",
-  "version": "1.0.0",
+  "name": "@kirinbots/kirinbackup-core",
+  "version": "0.1.0",
   "private": true,
-  "description": "Standalone, platform-neutral KirinBots.KirinBackup (.kbu) archive core.",
-  "main": "src/index.js",
+  "description": "Platform-neutral KirinBots.KirinBackup archive contract and Node.js reference implementation.",
   "type": "commonjs",
+  "main": "src/index.js",
   "scripts": {
-    "check": "node --check src/index.js && node --check src/archive.js && node --check src/zip.js && node --check src/manifest.js && node --check src/path-policy.js && node --check src/checksums.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node --check src/errors.js && node --check src/path-policy.js && node --check src/zip.js && node --check src/manifest.js && node --check src/checksum.js && node --check src/registry.js && node --check src/writer.js && node --check src/reader.js && node --check src/index.js"
   },
   "engines": {
-    "node": ">=22.12.0"
-  }
+    "node": ">=18.0.0"
+  },
+  "license": "UNLICENSED"
 }
