@@ -14,12 +14,14 @@ on:
           - Android
           - Windows
 
-  push:
-    branches:
-      - main
-    paths:
-      - ".github/triggers/android-release.trigger"
-      - ".github/triggers/windows-release.trigger"
+  # Automatic push publishing is intentionally paused while application
+  # development is still in progress. Keep the original trigger configuration.
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - ".github/triggers/android-release.trigger"
+  #     - ".github/triggers/windows-release.trigger"
 
 permissions:
   contents: write
