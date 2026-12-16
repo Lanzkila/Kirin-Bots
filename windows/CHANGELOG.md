@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:41 MYT_
+_Generated: 16 Dec 2026 • 15:42 MYT_
+
+## 16 Dec 2026 • 15:42 MYT — `8e503ab`
+
+**test(desktop): cover local Presence bridge commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e503abe0608ea2e445e979873c63b8b2fe07089)
+
+- ➕ Added: `desktop/test/desktop-control.test.cjs`
 
 ## 16 Dec 2026 • 15:41 MYT — `fa037bd`
 
@@ -795,13 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f1fd33975c258ea52359801fe9ba453a39bcec1)
 
 - ➕ Added: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:02 MYT — `3d2e1ed`
-
-**fix(windows/music): keep RGB panel state key stable**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d2e1eda7a114e09316fe54ba882b6018374dfda)
-
-- ✏️ Updated: `windows/src/music.js`
 
 ---
 
