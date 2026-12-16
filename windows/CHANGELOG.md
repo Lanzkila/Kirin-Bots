@@ -4,7 +4,61 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 15:17 MYT_
+_Generated: 16 Dec 2026 • 15:38 MYT_
+
+## 16 Dec 2026 • 15:38 MYT — `9667535`
+
+**docs(windows): record Discord Presence development notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9667535027f0f0f1208b5a96b04ecc45b455ca59)
+
+- ➕ Added: `windows/release notes/2.2.1.md`
+
+## 16 Dec 2026 • 15:32 MYT — `9e61960`
+
+**[skip ci] feat(windows): add server-managed Discord Presence**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9e6196074c020f1e75fe864bab9d0c7f9f9efd5f)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+- ✏️ Updated: `windows/package.json`
+- ✏️ Updated: `windows/src/commands.js`
+- ✏️ Updated: `windows/src/index.js`
+- ✏️ Updated: `windows/src/music.js`
+- ➕ Added: `windows/src/presence.js`
+- ➕ Added: `windows/test/presence.test.js`
+
+## 16 Dec 2026 • 15:23 MYT — `2bcdfc9`
+
+**[skip ci] docs: split Presence roadmap across three platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
+
+- ➕ Added: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:20 MYT — `ec228c2`
+
+**[skip ci] chore: move Windows desktop app to repository root**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec228c22e4a177c2607db4f089c686bd2790edb7)
+
+- 🔀 Renamed: `windows/desktop/.gitignore → desktop/.gitignore`
+- 🔀 Renamed: `windows/desktop/README.md → desktop/README.md`
+- 🔀 Renamed: `windows/desktop/package.json → desktop/package.json`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.0.md → desktop/release notes/0.1.0.md`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.1.md → desktop/release notes/0.1.1.md`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.2.md → desktop/release notes/0.1.2.md`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.3.md → desktop/release notes/0.1.3.md`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.4.md → desktop/release notes/0.1.4.md`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.5.md → desktop/release notes/0.1.5.md`
+- 🔀 Renamed: `windows/desktop/release notes/0.1.6.md → desktop/release notes/0.1.6.md`
+- 🔀 Renamed: `windows/desktop/runtime-template/desktop-control.cjs → desktop/runtime-template/desktop-control.cjs`
+- 🔀 Renamed: `windows/desktop/scripts/check-ui.mjs → desktop/scripts/check-ui.mjs`
+- 🔀 Renamed: `windows/desktop/scripts/prepare-runtime.mjs → desktop/scripts/prepare-runtime.mjs`
+- 🔀 Renamed: `windows/desktop/src-tauri/Cargo.toml → desktop/src-tauri/Cargo.toml`
+- 🔀 Renamed: `windows/desktop/src-tauri/build.rs → desktop/src-tauri/build.rs`
+- 🔀 Renamed: `windows/desktop/src-tauri/capabilities/default.json → desktop/src-tauri/capabilities/default.json`
+- 🔀 Renamed: `windows/desktop/src-tauri/icons/icon.ico → desktop/src-tauri/icons/icon.ico`
+- 🔀 Renamed: `windows/desktop/src-tauri/src/main.rs → desktop/src-tauri/src/main.rs`
+- 🔀 Renamed: `windows/desktop/src-tauri/tauri.conf.json → desktop/src-tauri/tauri.conf.json`
+- 🔀 Renamed: `windows/desktop/ui/index.html → desktop/ui/index.html`
 
 ## 16 Dec 2026 • 15:17 MYT — `3a8c441`
 
@@ -749,34 +803,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows/README.md`
 
-## 28 Nov 2026 • 13:10 MYT — `1829f2f`
-
-**test(windows): add node test runner for bot modules**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1829f2f00eef1bb9ca9b14f58be3d56b13884a6f)
-
-- ✏️ Updated: `windows/package.json`
-
-## 28 Nov 2026 • 13:10 MYT — `a27b905`
-
-**test(windows): cover adult link preview parsing and redirects**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a27b9052411205cc874c12daa87b5c68cc812381)
-
-- ➕ Added: `windows/test/adult-link-preview.test.js`
-
-## 28 Nov 2026 • 13:09 MYT — `d0e90a3`
-
-**fix(windows): restrict automatic adult posts to allowlisted domains**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0e90a33449b23021dcb49f9ee0dbdd58bbba97a)
-
-- ✏️ Updated: `windows/src/auto-link-publisher.js`
-
-## 28 Nov 2026 • 13:09 MYT — `7b7b202`
-
-**fix(windows): constrain preview redirects to source domain**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b7b202dd356eb820ed94a5fead359901c2264b5)
-
-- ✏️ Updated: `windows/src/adult-link-preview.js`
-
 ---
 
-_This file is refreshed when windows/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._
+_This file is refreshed when windows/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._
