@@ -6,6 +6,20 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 15:41 MYT_
 
+## 16 Dec 2026 • 15:41 MYT — `fa037bd`
+
+**style(desktop): add Presence page panels and slide navigation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa037bdb50eb7e4537b7471cdfebf24fcc65109c)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 15:41 MYT — `20cf725`
+
+**fix(desktop): bind Presence manual form submit handler**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20cf7257ef49d4527a6a3d4a15cca41a3f2c2a86)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
 ## 16 Dec 2026 • 15:40 MYT — `70ed110`
 
 **feat(desktop): connect Presence page to live bot controls**  
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d2e1eda7a114e09316fe54ba882b6018374dfda)
 
 - ✏️ Updated: `windows/src/music.js`
-
-## 28 Nov 2026 • 14:02 MYT — `60c48c9`
-
-**docs(windows/music): document shared RGB and queue skin**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/60c48c9be26e041f7963d3dcad6f75d03c18879e)
-
-- ✏️ Updated: `windows/README.md`
-
-## 28 Nov 2026 • 14:02 MYT — `d3553fe`
-
-**test(windows): include music sources in syntax checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d3553fe6ad78178f893cc683bbb1e9d7f2bde692)
-
-- ✏️ Updated: `windows/package.json`
 
 ---
 
