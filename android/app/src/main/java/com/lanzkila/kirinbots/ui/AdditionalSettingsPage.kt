@@ -112,38 +112,68 @@ fun AdditionalSettingsPage(
 
             "BACKUP" -> {
                 SettingsInfoPanel(
-                    title = "Persistent data backup",
-                    value = "Manual snapshot",
-                    detail = "The archive contains supported persistent bot data. Credentials, tokens, Keystore material, preferences, cache and media are deliberately excluded."
+                    title = "Device-local snapshot",
+                    value = "Legacy ZIP archive",
+                    detail = "Creates a private snapshot of supported persistent bot data on this device. This existing ZIP format is separate from the cross-platform .kbu format."
                 )
                 Button(
                     onClick = {
                         scope.launch {
                             backupLoading = true
                             backupMessage = null
-                            val result = withContext(Dispatchers.IO) {
-                                DataBackupManager(context).createNow()
+                            try {
+                                val result = withContext(Dispatchers.IO) {
+                                    DataBackupManager(context).createNow()
+                                }
+                                backupMessage = when {
+                                    result.created -> "Backup created: " + result.fileName +
+                                        ". It is stored in the app's private data/backups folder."
+                                    else -> "No persistent data files were available to back up."
+                                }
+                            } catch (error: Exception) {
+                                backupMessage = "Backup failed: " +
+                                    (error.message?.takeIf { it.isNotBlank() } ?: "Unexpected storage error.")
+                            } finally {
+                                backupLoading = false
                             }
-                            backupMessage = when {
-                                result.created -> "Backup created: " + result.fileName +
-                                    ". It is stored in the app's private data/backups folder."
-                                else -> "No persistent data files were available to back up."
-                            }
-                            backupLoading = false
                         }
                     },
                     enabled = !backupLoading,
                     modifier = Modifier.fillMaxWidth()) {
-                    Text(if (backupLoading) "Creating backup…" else "Create backup now")
+                    Text(if (backupLoading) "Creating backup…" else "Create local snapshot")
                 }
                 backupMessage?.let {
-                    SettingsInfoPanel("Backup result", it, "The current backup flow creates a local archive. Restore/import is not available in this screen yet.")
+                    SettingsInfoPanel(
+                        "Local snapshot result",
+                        it,
+                        "This is the existing device-local ZIP backup. Import/restore is not available in this screen."
+                    )
                 }
                 SettingsInfoPanel(
-                    title = "Restore",
+                    title = "Local ZIP restore",
                     value = "Not available yet",
-                    detail = "A restore flow needs archive validation and conflict handling before it can safely replace app data."
+                    detail = "The legacy ZIP restore flow needs archive validation, a safety snapshot and conflict handling before it can replace app data."
                 )
+
+                SettingsInfoPanel(
+                    title = "Universal backup",
+                    value = "KirinBots.KirinBackup (.kbu)",
+                    detail = "The shared cross-platform archive format is defined. The Android Kotlin adapter, checksum compatibility and transactional restore pipeline are not connected in this build."
+                )
+                FilledTonalButton(
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Create universal backup (.kbu) — coming soon")
+                }
+                FilledTonalButton(
+                    onClick = {},
+                    enabled = false,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Restore universal backup (.kbu) — coming soon")
+                }
             }
 
             "NOTIFICATIONS" -> {
@@ -373,7 +403,7 @@ private fun additionalSettingsDescription(pageKey: String): String = when (pageK
     "NETWORK" -> "Set preferred connection limits and data usage behavior for compatible network tasks."
     "PERFORMANCE" -> "Save device performance preferences for compatible background and media tasks."
     "PRIVACY" -> "Review credential protection and local privacy preferences."
-    "BACKUP" -> "Create a private local archive of supported persistent bot data."
+    "BACKUP" -> "Manage device-local snapshots and review the planned universal .kbu backup format."
     "ADVANCED" -> "Configure diagnostics preferences and reset the added settings without touching credentials."
     else -> "Configure KirinBots preferences."
 }
