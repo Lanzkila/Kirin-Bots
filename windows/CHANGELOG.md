@@ -4,7 +4,23 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 20:44 MYT_
+_Generated: 16 Dec 2026 • 21:20 MYT_
+
+## 16 Dec 2026 • 21:20 MYT — `dd9667c`
+
+**fix(desktop): unify Android logo and synchronize version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd9667c8baa099074a0fdb8947189fcb3d87de07)
+
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/package.json`
+- ✏️ Updated: `desktop/release notes/0.1.9.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/Cargo.toml`
+- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
+- ➕ Added: `desktop/ui/assets/kirinbots-icon.svg`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 16 Dec 2026 • 20:44 MYT — `20624be`
 
@@ -748,13 +764,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows/src/mal-news.js`
 - ➖ Deleted: `windows/test/cross-platform-sync.test.js`
 - ➖ Deleted: `windows/test/mal-news-sync.test.js`
-
-## 08 Dec 2026 • 03:22 MYT — `97c3d11`
-
-**revert: remove Cloud Sync dependency from app updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97c3d11c8a7d8be5ddf9becf458bb0d4047bcce2)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
 
 ---
 
