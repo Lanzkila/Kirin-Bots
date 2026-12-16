@@ -4,7 +4,14 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 18:28 MYT_
+_Generated: 16 Dec 2026 • 18:29 MYT_
+
+## 16 Dec 2026 • 18:29 MYT — `9187958`
+
+**Harden desktop backup UI checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/91879586cf8167cbb2e53569b227b2541be12eeb)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 16 Dec 2026 • 18:28 MYT — `2d20272`
 
@@ -795,13 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f4dc1766740428b72f99c8e41eb0543f93bed64)
 
 - ➕ Added: `windows/release notes/2.1.2.md`
-
-## 29 Nov 2026 • 00:07 MYT — `0c1287a`
-
-**fix(windows music): make join notice a standalone embed card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c1287a04577aee3a4fc96af9a49c2055d275793)
-
-- ✏️ Updated: `windows/src/index.js`
 
 ---
 
