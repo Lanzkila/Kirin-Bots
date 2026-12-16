@@ -4,7 +4,15 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 22:36 MYT_
+_Generated: 16 Dec 2026 • 22:37 MYT_
+
+## 16 Dec 2026 • 22:37 MYT — `1a0b9ff`
+
+**fix(android): enforce version suffix channel isolation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a0b9ffdef0f5403f752f448a4768728b72604d6)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ## 16 Dec 2026 • 22:36 MYT — `1b74002`
 
@@ -716,16 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab303730f1a0063cd508a28163576bc18501f284)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
-
-## 07 Dec 2026 • 21:52 MYT — `018aa4e`
-
-**release: bump Windows and Android notification inbox versions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018aa4e0edac803b6e80b67cb47fcebff97a5693)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationDataStore.kt`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-- ➕ Added: `android/release notes/0.3.13.md`
 
 ---
 
