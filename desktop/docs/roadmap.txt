@@ -1,6 +1,15 @@
 Kirin Bots — Windows Desktop App Roadmap
 =========================================
 
+Desktop 0.1.7 prerelease — Backup & Restore workspace (WIP 2026-12-16)
+- [DONE] Add the Backup & Restore navigation destination and full-page workspace shell.
+- [DONE] Keep Create and Restore controls disabled and explain that universal backup operations are not connected yet.
+- [DONE] Document the shared `KirinBots.KirinBackup` (`.kbu`) format and the boundary that Desktop delegates to the existing Windows bot process.
+- [DONE] Prepare Desktop 0.1.7 prerelease notes.
+- [WIP] Build and publish `desktop-v0.1.7` through the Windows-only release workflow.
+- [TODO] Install the 0.1.7 prerelease on a physical Windows PC and check navigation, layout, app startup, bot lifecycle and Presence.
+- [TODO] Connect Backup & Restore after the Windows NodeJS adapter, validation, preview, transactional restore and rollback tests pass.
+
 Universal KirinBackup (.kbu) — Desktop workspace (WIP 2026-12-16)
 - [DONE] Define the universal .kbu contract and raw-core ownership in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Record the three-surface delivery plan in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
