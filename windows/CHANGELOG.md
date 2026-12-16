@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 17:43 MYT_
+_Generated: 16 Dec 2026 • 18:12 MYT_
+
+## 16 Dec 2026 • 18:12 MYT — `2e5c0ad`
+
+**docs(backup): align platform roadmaps with raw core first**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e5c0adc185fb29249aaacdbf5b84b8ac0a04f8b)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 18:12 MYT — `f40bfc2`
+
+**docs(backup): align platform roadmaps with raw core first**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f40bfc29432bafc55b11a125b54353df91f81e8a)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 17:43 MYT — `97eff54`
 
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cf7cba5052a2a004c548f24df11c3ff9cff9fb9)
 
 - ✏️ Updated: `windows/package-lock.json`
-
-## 28 Nov 2026 • 23:48 MYT — `3058609`
-
-**chore(windows): bump Kirin-Bots to 2.1.1**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/305860919bc59238422894f5896f1e2947cab807)
-
-- ✏️ Updated: `windows/package.json`
-
-## 28 Nov 2026 • 23:48 MYT — `3e59324`
-
-**feat(windows music): show player card after join**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e5932451e36ce95e7876c52ef0bb8d0700305c5)
-
-- ✏️ Updated: `windows/src/index.js`
 
 ---
 
