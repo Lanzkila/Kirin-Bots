@@ -14,6 +14,8 @@ The desktop dashboard is organized into three views:
 
 The UI is built locally with HTML, CSS, and JavaScript. It does not load remote assets or rely on a web service.
 
+The **Presence** page controls the activity of the existing running Discord bot. It supports Manual and Auto modes, a live activity preview, idle rotation and Reset. The page sends requests over the desktop's loopback control bridge to the same bot process; it never starts a second Discord client or bot process. Presence is global to the bot account, so a change is visible across all servers where that bot is present. Presence controls become available after the bot process and Discord client are ready.
+
 ## Current desktop scope
 
 - Tauri 2 desktop window with responsive Kirin Bots dashboard.
