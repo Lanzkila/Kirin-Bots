@@ -6,6 +6,17 @@ const { validateManifest } = require('./manifest');
 const { validateArchivePath } = require('./path-policy');
 const { fail } = require('./errors');
 
+const { TextDecoder } = require('node:util');
+const utf8Decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
+
+function decodeUtf8(buffer, label) {
+  try {
+    return utf8Decoder.decode(buffer);
+  } catch {
+    fail('INVALID_UTF8', label + ' is not valid UTF-8.');
+  }
+}
+
 function readKirinBackup(input, options = {}) {
   const files = readZip(input, options.limits || {});
   if (!files.has('manifest.json') || !files.has('checksums.sha256')) {
@@ -14,13 +25,12 @@ function readKirinBackup(input, options = {}) {
 
   const manifestBytes = files.get('manifest.json');
   let manifest;
+  const manifestText = decodeUtf8(manifestBytes, 'manifest.json');
+  if (manifestText.charCodeAt(0) === 0xfeff) fail('INVALID_MANIFEST', 'Manifest must not contain a UTF-8 BOM.');
   try {
-    const text = manifestBytes.toString('utf8');
-    if (text.charCodeAt(0) === 0xfeff) fail('INVALID_MANIFEST', 'Manifest must not contain a UTF-8 BOM.');
-    manifest = JSON.parse(text);
-  } catch (error) {
-    if (error && error.code) throw error;
-    fail('INVALID_MANIFEST', 'manifest.json is not valid UTF-8 JSON.');
+    manifest = JSON.parse(manifestText);
+  } catch {
+    fail('INVALID_MANIFEST', 'manifest.json is not valid JSON.');
   }
   validateManifest(manifest);
 
@@ -62,8 +72,9 @@ function readKirinBackup(input, options = {}) {
       continue;
     }
     let data;
+    const payloadText = decodeUtf8(payload, 'Store payload ' + entry.storeId);
     try {
-      data = JSON.parse(payload.toString('utf8'));
+      data = JSON.parse(payloadText);
     } catch {
       fail('INVALID_STORE_JSON', 'Store payload is not valid JSON: ' + entry.storeId);
     }
@@ -80,7 +91,7 @@ function readKirinBackup(input, options = {}) {
     manifest,
     stores,
     skippedStores,
-    metadata: files.has('metadata/readme.txt') ? { readme: files.get('metadata/readme.txt').toString('utf8') } : {}
+    metadata: files.has('metadata/readme.txt') ? { readme: decodeUtf8(files.get('metadata/readme.txt'), 'metadata/readme.txt') } : {}
   };
 }
 
