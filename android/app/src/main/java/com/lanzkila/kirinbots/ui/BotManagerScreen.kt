@@ -339,23 +339,6 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             Icon(Icons.Default.Settings, contentDescription = "Open settings")
                         }
                     }
-                        // Previous hamburger menu and Settings dropdown were disabled:
-                        // Box {
-                        //     IconButton( modifier = Modifier, onClick = { showNavigationMenu = true }) {
-                        //         Icon(Icons.Default.Menu, contentDescription = "Open menu")
-                        //     }
-                        //     DropdownMenu(
-                        //         expanded = showNavigationMenu,
-                        //         onDismissRequest = { showNavigationMenu = false }
-                        //     ) {
-                        //         DropdownMenuItem(
-                        //             text = { Text("Settings") },
-                        //             leadingIcon = { Icon(Icons.Default.Settings, contentDescription = null) },
-                        //             onClick = ::openSettings
-                        //         )
-                        //     }
-                        // }
-                    }
                 },
                 title = {
                     if (page == Page.SETTINGS || page == Page.PRESENCE) {
