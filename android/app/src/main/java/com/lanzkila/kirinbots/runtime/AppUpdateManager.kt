@@ -39,7 +39,7 @@ data class AndroidAppUpdate(
 )
 
 /**
- * Stable GitHub Release updater for sideloaded Android builds.
+ * Stable and Pre-release GitHub updater for sideloaded Android builds.
  *
  * The APK is downloaded in-app, SHA-256 checked against the release checksum,
  * and checked for the expected package name, higher versionCode and identical
@@ -59,7 +59,7 @@ object AppUpdateManager {
     private const val FILE_PROVIDER_SUFFIX = ".fileprovider"
     private const val MAX_APK_BYTES = 500L * 1024L * 1024L
     private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
-    private val stableTagPattern = Regex("^v(\\d+)\\.(\\d+)\\.(\\d+)$")
+    // private val stableTagPattern = Regex("^v(\\d+)\\.(\\d+)\\.(\\d+)$") // Legacy stable-only checker.
 
     private val httpClient by lazy {
         OkHttpClient.Builder()

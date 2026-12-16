@@ -118,6 +118,7 @@ import com.lanzkila.kirinbots.R
 import com.lanzkila.kirinbots.runtime.BotConnectionState
 import com.lanzkila.kirinbots.runtime.AndroidAppUpdate
 import com.lanzkila.kirinbots.runtime.AppUpdateManager
+import com.lanzkila.kirinbots.runtime.AppUpdateChannel
 import com.lanzkila.kirinbots.runtime.RuntimeLogEntry
 import com.lanzkila.kirinbots.runtime.RuntimeLogSeverity
 import com.lanzkila.kirinbots.media.FfmpegLiveConsoleMonitor
