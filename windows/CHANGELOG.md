@@ -6,6 +6,13 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 15:39 MYT_
 
+## 16 Dec 2026 • 15:39 MYT — `e7b5aa9`
+
+**feat(desktop): add Tauri Presence control commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7b5aa90ff5f73971544f419c3fb61971e2ee4c1)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
 ## 16 Dec 2026 • 15:39 MYT — `ea72f77`
 
 **feat(desktop): extend local bridge with Presence commands**  
@@ -795,13 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01dbac6cf68af77f6f4ccfd3bc9beea38ddc2859)
 
 - ✏️ Updated: `windows/src/music.js`
-
-## 28 Nov 2026 • 14:01 MYT — `09a7b46`
-
-**test(windows/music): cover RGB and queue accent colors**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09a7b467a86da22d2c0a38da47b0ff96216893fd)
-
-- ➕ Added: `windows/test/music-colors.test.js`
 
 ---
 
