@@ -6,6 +6,20 @@ _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
 _Generated: 16 Dec 2026 • 17:43 MYT_
 
+## 16 Dec 2026 • 17:43 MYT — `3e0aff8`
+
+**docs: restore roadmap heading layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0aff89c7d05b8bcb2d88589f5d4cb5a3de3026)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:43 MYT — `89479b9`
+
+**docs: restore roadmap heading layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89479b95708b4240bb45a7bc9c2d9ee84cd9dafb)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
 ## 16 Dec 2026 • 17:42 MYT — `7f5c98a`
 
 **docs: keep roadmap title formatting intact**  
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/27d8e79d30a4b359c410036206c386b62f559b97)
 
 - ✏️ Updated: `windows/test/music-lyrics.test.js`
-
-## 28 Nov 2026 • 22:10 MYT — `87e592d`
-
-**fix(music): expose title matching helper for unit tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87e592de2fb4094a88d0b3c2f714ab8119d1de81)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 22:09 MYT — `ea912e5`
-
-**fix(music): normalize lyric title version suffixes safely**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea912e57c58597ce3c0180b57d588f923438ff5e)
-
-- ✏️ Updated: `windows/src/music-lyrics.js`
 
 ---
 
