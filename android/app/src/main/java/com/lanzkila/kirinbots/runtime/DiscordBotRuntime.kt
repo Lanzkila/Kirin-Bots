@@ -60,6 +60,7 @@ class DiscordBotRuntime(
     private val autoLinkPublisher = AutoLinkPublisherPort()
     private val contentPublisherCommands = ContentPublisherCommandPort()
     private val musicCommands = MusicCommandPort(context.applicationContext)
+    private val presenceManager = DiscordPresenceManager(context.applicationContext)
     private val backupManager = DataBackupManager(context.applicationContext)
     private val ownerCommands = OwnerCommandPort(context.applicationContext, token)
 
@@ -136,7 +137,8 @@ class DiscordBotRuntime(
                             message = "Discord Gateway session resumed."
                         )
                     )
-                    RuntimeEventMonitor.info("Discord Gateway", "Gateway session resumed successfully.")
+                    presenceManager.start(kord) { musicCommands.presenceSnapshot() }
+                    RuntimeEventMonitor.info("Discord Gateway", "Gateway session resumed successfully; Presence restored.")
                 }
                 .launchIn(kord)
 
@@ -156,6 +158,7 @@ class DiscordBotRuntime(
                             runtimeStartedAtMillis = System.currentTimeMillis()
                         )
                     )
+                    presenceManager.start(kord) { musicCommands.presenceSnapshot() }
                     val globalCommands = runCatching {
                         kord.getGlobalApplicationCommands().toList()
                     }.getOrElse { error ->
@@ -412,6 +415,7 @@ class DiscordBotRuntime(
                 intents += Intent.GuildMembers
             }
         } finally {
+            presenceManager.stop()
             client = null
             runCatching { musicCommands.shutdown() }
                 .onFailure { RuntimeEventMonitor.warning("Music", "Voice playback shutdown did not finish cleanly.", it) }
@@ -663,6 +667,7 @@ class DiscordBotRuntime(
             current.state == BotConnectionState.ERROR
         ) return
 
+        presenceManager.stop()
         RuntimeEventMonitor.warning("Discord Gateway", message)
         onStatus(current.copy(state = BotConnectionState.STARTING, message = message))
     }
