@@ -4,7 +4,15 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 22:33 MYT_
+_Generated: 16 Dec 2026 • 22:34 MYT_
+
+## 16 Dec 2026 • 22:34 MYT — `72d4537`
+
+**refactor(android): prioritize latest update and ignore stale checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72d45378537ea0fc55992c0b0f70ab4ce019787e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 16 Dec 2026 • 22:33 MYT — `13ade4f`
 
@@ -718,16 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
-
-## 07 Dec 2026 • 21:45 MYT — `488e01b`
-
-**feat(android): persist unified social notification events**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/488e01b6816e07114916ee1a1a4c7bf2f1afd348)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/SocialFeedPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationDataStore.kt`
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UnifiedNotificationPolicyTest.kt`
 
 ---
 
