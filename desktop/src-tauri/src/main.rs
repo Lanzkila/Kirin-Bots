@@ -789,7 +789,7 @@ fn send_bot_control_request(
                 .try_wait()
                 .map_err(|error| format!("Could not inspect the bot process: {error}"))?
                 .is_some(),
-            None => return Err("Start the bot before managing Discord Presence.".to_string()),
+            None => return Err("Start the bot before using Desktop controls.".to_string()),
         };
 
         if process_exited {
@@ -807,14 +807,14 @@ fn send_bot_control_request(
     let mut stream = TcpStream::connect_timeout(&address, Duration::from_secs(2))
         .map_err(|error| format!("Cannot connect to the local Desktop control bridge: {error}"))?;
     stream
-        .set_read_timeout(Some(Duration::from_secs(120)))
+        .set_read_timeout(Some(Duration::from_secs(125)))
         .map_err(|error| format!("Cannot set Desktop control bridge timeout: {error}"))?;
     stream
         .set_write_timeout(Some(Duration::from_secs(2)))
         .map_err(|error| format!("Cannot set Desktop control bridge write timeout: {error}"))?;
 
     let mut payload = serde_json::to_string(&request)
-        .map_err(|error| format!("Cannot encode Presence request: {error}"))?;
+        .map_err(|error| format!("Cannot encode Desktop control request: {error}"))?;
     payload.push('\n');
     stream
         .write_all(payload.as_bytes())
