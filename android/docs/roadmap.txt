@@ -1,3 +1,7 @@
+NEXT DEVELOPMENT PLAN
+---------------------
+- [WIP] Follow the dedicated [Android next development roadmap](roadmap-next.txt) for updater, three-surface universal backup, Desktop icon matching, and release gates. Keep this file as the historical/current Android feature roadmap; do not overwrite its older entries.
+
 KirinBots.KirinBackup — Android workspace shell (CI verified; adapter pending 2026-12-16)
 - [DONE] Preserve the existing app-private daily/manual persistent-data snapshot as a clearly labelled device-local legacy ZIP.
 - [DONE] Add a separate universal KirinBots.KirinBackup (.kbu) workspace panel in Backup & Restore.
