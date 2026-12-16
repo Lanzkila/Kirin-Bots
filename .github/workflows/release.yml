@@ -413,6 +413,7 @@ jobs:
           python3 - <<'PY'
           import json
           import os
+          import re
           from pathlib import Path
 
           version = os.environ["RELEASE_VERSION"]
@@ -425,6 +426,175 @@ jobs:
               data["version"] = version
               path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
               print(f"Staged {filename}: {version}")
+
+          cargo_path = Path("desktop/src-tauri/Cargo.toml")
+          cargo_content = cargo_path.read_text(encoding="utf-8")
+          cargo_content, count = re.subn(
+              r'(?m)^version[ 	]*=[ 	]*"[^"]+"
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: windows/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bot production dependencies
+        working-directory: windows
+        run: npm ci --omit=dev
+
+      - name: Run Windows bot tests
+        working-directory: windows
+        run: npm test
+
+      - name: Check desktop JavaScript
+        working-directory: desktop
+        run: npm run check
+
+      - name: Prepare bundled bot and Node.js runtime
+        working-directory: desktop
+        run: npm run prepare:runtime
+
+      - name: Test Rust desktop controller
+        working-directory: desktop/src-tauri
+        run: cargo test
+
+      - name: Install pinned Tauri CLI
+        working-directory: desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm exec --no -- tauri build
+
+      - name: Verify and stage Windows installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
+            Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer was not generated." }
+
+          New-Item -ItemType Directory -Force -Path "release-assets/windows" | Out-Null
+          $target = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installer.FullName $target -Force
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Kirin-Bots-Desktop-Setup.exe" |
+            Set-Content -Path "release-assets/windows/SHA256SUMS-WINDOWS.txt" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kirin-bots-windows-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 3
+
+  publish-release:
+    name: Publish selected app release
+    needs: [validate, build-android, build-windows]
+    if: >-
+      ${{ always() &&
+          needs.validate.result == 'success' &&
+          needs.validate.outputs.should_release == 'true' &&
+          (needs.build-android.result == 'success' || needs.build-android.result == 'skipped') &&
+          (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Verify downloaded assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ASSET_FILES < <(find release-assets -type f -print | sort)
+          if (( ${#ASSET_FILES[@]} == 0 )); then
+            echo "::error::No release assets were produced."
+            exit 1
+          fi
+          printf 'Found %s release asset(s):\n' "${#ASSET_FILES[@]}"
+          printf ' - %s\n' "${ASSET_FILES[@]}"
+
+      - name: Verify selected release notes
+        env:
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
+            echo "::error::Selected release notes are missing: $RELEASE_NOTES_PATH"
+            exit 1
+          fi
+
+      - name: Publish or update selected app release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
+          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
+          RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+          RELEASE_PRERELEASE: ${{ needs.validate.outputs.release_prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          ASSETS=()
+          for asset in release-assets/android/*.apk \
+                       release-assets/android/SHA256SUMS-ANDROID.txt \
+                       release-assets/windows/*.exe \
+                       release-assets/windows/SHA256SUMS-WINDOWS.txt; do
+            [[ -f "$asset" ]] && ASSETS+=("$asset")
+          done
+          if (( ${#ASSETS[@]} == 0 )); then
+            echo "::error::No APK or installer assets are available for publishing."
+            exit 1
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
+
+            # Preserve the Android release cleanup from the original APK workflow.
+            if [[ "$RELEASE_TAG" == v* ]]; then
+              for LEGACY_ASSET in \
+                "KirinBots-${ANDROID_VERSION}-universal-debug.apk" \
+                "KirinBots-${ANDROID_VERSION}-arm64-v8a-debug.apk" \
+                "KirinBots-${ANDROID_VERSION}-x86_64-debug.apk"; do
+                if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$LEGACY_ASSET"; then
+                  gh release delete-asset "$RELEASE_TAG" "$LEGACY_ASSET" --yes
+                fi
+              done
+            fi
+
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            # Leave --target unset to avoid requiring Workflows: write.
+            if [[ "$RELEASE_PRERELEASE" == "true" ]]; then
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH" \
+                --prerelease
+            else
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH"
+            fi
+          fi
+          echo "Published unified release: $RELEASE_TAG"
+,
+              f'version = "{version}"',
+              cargo_content,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Could not stage the resolved Rust package version.")
+          cargo_path.write_text(cargo_content, encoding="utf-8")
+          print(f"Staged {cargo_path}: {version}")
           PY
 
       - uses: actions/setup-node@v5

@@ -62,7 +62,7 @@
       </div>
       <div class="sidebar-footer">
         <span>DESKTOP EDITION</span>
-        <span>0.1.6</span>
+        <span id="desktop-sidebar-version">—</span>
       </div>
     </aside>
 
@@ -78,7 +78,7 @@
             <span id="bot-status-dot" class="status-dot idle"></span>
             <span id="bot-status-label">Stopped</span>
           </span>
-          <span class="version-chip">Desktop <strong>0.1.6</strong></span>
+          <span class="version-chip">Desktop <strong id="desktop-header-version">—</strong></span>
         </div>
       </header>
 
@@ -584,8 +584,8 @@ The original bot engine remains separate from this application.</pre>
               <p class="panel-description">Check for newer published Windows desktop versions, including testing prereleases. Draft releases are ignored.</p>
               <label class="update-toggle-row" for="auto-update-checks">
                 <span>
-                  <strong>Automatic update checks</strong>
-                  <small>Check once every 24 hours when Kirin Bots starts.</small>
+                  <strong>Automatic app updates</strong>
+                  <small>Download and install newer versions automatically at startup and every 24 hours.</small>
                 </span>
                 <input id="auto-update-checks" type="checkbox" checked>
               </label>

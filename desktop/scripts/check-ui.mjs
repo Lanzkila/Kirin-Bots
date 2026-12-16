@@ -92,10 +92,21 @@ const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
-const updaterWired = html.includes('id="update-release-channel"')
+const versionLabelsWired = html.includes('id="desktop-sidebar-version"')
+  && html.includes('id="desktop-header-version"')
+  && !html.includes('<span>0.1.6</span>')
+  && !html.includes('<strong>0.1.6</strong>')
+  && js.includes("invoke('get_desktop_app_version')")
+  && js.includes('elements.desktopSidebarVersion.textContent = version')
+  && js.includes('elements.desktopHeaderVersion.textContent = version')
+  && tauriSource.includes('fn get_desktop_app_version')
+  && tauriSource.includes('get_desktop_app_version,');
+
+const updaterWired = html.includes('Automatic app updates')
   && js.includes("invoke('check_app_update')")
   && js.includes("invoke('install_app_update'")
-  && js.includes("update.isPrerelease")
+  && js.includes('const automatic = elements.autoUpdateChecks.checked')
+  && js.includes('await installAvailableAppUpdate();')
   && tauriSource.includes('latest_published_windows_release')
   && tauriSource.includes('release.prerelease')
   && tauriSource.includes('SHA-256 verification failed')
@@ -114,7 +125,8 @@ if (!backupCreateWired) failures.push('Backup Create must call the live Windows 
 if (!backupRestoreLocked) failures.push('Backup Restore must remain disabled until restore validation and rollback exist.');
 if (!backupBridgeWired) failures.push('Desktop backup bridge is not connected to the existing Windows full-backup module.');
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
-if (!updaterWired) failures.push('Windows app updater must detect published prereleases, verify the installer, replace the current-user installation and relaunch the app safely.');
+if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
+if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 
 if (failures.length) {
   for (const failure of failures) console.error(failure);

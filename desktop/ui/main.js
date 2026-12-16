@@ -84,7 +84,9 @@ const elements = {
   appUpdateProgress: document.getElementById('app-update-progress'),
   updateDialogStatus: document.getElementById('update-dialog-status'),
   installAppUpdate: document.getElementById('install-app-update'),
-  closeUpdateDialog: document.getElementById('close-update-dialog')
+  closeUpdateDialog: document.getElementById('close-update-dialog'),
+  desktopSidebarVersion: document.getElementById('desktop-sidebar-version'),
+  desktopHeaderVersion: document.getElementById('desktop-header-version')
 };
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
@@ -148,7 +150,25 @@ let appUpdateInstallInFlight = false;
 let availableAppUpdate = null;
 const APP_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 const APP_UPDATE_LAST_CHECK_KEY = 'kirinbots.desktop.lastStableUpdateCheck';
-const APP_UPDATE_AUTO_CHECK_KEY = 'kirinbots.desktop.autoStableUpdateCheck';
+const APP_UPDATE_AUTO_INSTALL_KEY = 'kirinbots.desktop.autoInstallUpdates';
+const LEGACY_APP_UPDATE_AUTO_CHECK_KEY = 'kirinbots.desktop.autoStableUpdateCheck';
+
+async function refreshDesktopAppVersion() {
+  if (!invoke) return;
+
+  try {
+    const version = await invoke('get_desktop_app_version');
+    if (typeof version !== 'string' || !/^[0-9]+[.][0-9]+[.][0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+      throw new Error('The desktop executable returned an invalid version.');
+    }
+    elements.desktopSidebarVersion.textContent = version;
+    elements.desktopHeaderVersion.textContent = version;
+  } catch (error) {
+    elements.desktopSidebarVersion.textContent = 'Unknown';
+    elements.desktopHeaderVersion.textContent = 'Unknown';
+    setAppUpdateStatus('Could not read installed app version: ' + String(error?.message || error).slice(0, 140));
+  }
+}
 
 function formatUpdateSize(bytes) {
   const value = Number(bytes);
@@ -167,7 +187,7 @@ function setAppUpdateStatus(message) {
   if (elements.appUpdateStatus) elements.appUpdateStatus.textContent = message;
 }
 
-function showAppUpdateDialog(update) {
+function showAppUpdateDialog(update, automatic = false) {
   availableAppUpdate = update;
   elements.updateVersion.textContent = update.latestVersion || 'Unknown';
   elements.updateReleaseChannel.textContent = update.isPrerelease ? 'TESTING PRERELEASE' : 'STABLE RELEASE';
@@ -181,9 +201,12 @@ function showAppUpdateDialog(update) {
   ].filter(Boolean).join(' · ');
   elements.appUpdateProgress.value = 0;
   elements.appUpdateProgress.hidden = true;
-  elements.updateDialogStatus.textContent =
-    (update.isPrerelease ? 'Testing prerelease package · ' : 'Stable release package · ') +
-    formatUpdateSize(update.installerSizeBytes);
+  elements.updateDialogStatus.textContent = automatic
+    ? 'A newer version was found. Download and installation are starting automatically.'
+    : (update.isPrerelease ? 'Testing prerelease package · ' : 'Stable release package · ') +
+      formatUpdateSize(update.installerSizeBytes);
+  elements.installAppUpdate.hidden = automatic;
+  elements.closeUpdateDialog.hidden = automatic;
   elements.installAppUpdate.disabled = false;
   elements.installAppUpdate.textContent = 'Download and update';
   elements.closeUpdateDialog.disabled = false;
@@ -208,11 +231,15 @@ async function checkForAppUpdates(manual = false) {
       return;
     }
 
-    showAppUpdateDialog(update);
+    const automatic = elements.autoUpdateChecks.checked;
+    showAppUpdateDialog(update, automatic);
     setAppUpdateStatus(
       (update.isPrerelease ? 'Testing prerelease ' : 'Stable release ') +
-      update.latestVersion + ' is available.'
+      update.latestVersion + (automatic ? ' is installing automatically.' : ' is available.')
     );
+    if (automatic) {
+      await installAvailableAppUpdate();
+    }
   } catch (error) {
     const message = String(error?.message || error).slice(0, 220);
     setAppUpdateStatus('Update check failed: ' + message);
@@ -241,9 +268,12 @@ async function installAvailableAppUpdate() {
     const message = String(error?.message || error).slice(0, 240);
     elements.updateDialogStatus.textContent = 'Update failed: ' + message;
     setAppUpdateStatus('Update failed: ' + message);
+    elements.installAppUpdate.hidden = false;
+    elements.closeUpdateDialog.hidden = false;
     elements.installAppUpdate.disabled = false;
     elements.closeUpdateDialog.disabled = false;
     elements.installAppUpdate.textContent = 'Try again';
+    try { localStorage.removeItem(APP_UPDATE_LAST_CHECK_KEY); } catch {}
     appUpdateInstallInFlight = false;
   }
 }
@@ -1091,16 +1121,21 @@ document.getElementById('refresh-logs').addEventListener('click', refreshLogs);
 
 elements.checkAppUpdates.addEventListener('click', () => checkForAppUpdates(true));
 elements.autoUpdateChecks.checked = (() => {
-  try { return localStorage.getItem(APP_UPDATE_AUTO_CHECK_KEY) !== 'false'; }
-  catch { return true; }
+  try {
+    const saved = localStorage.getItem(APP_UPDATE_AUTO_INSTALL_KEY)
+      ?? localStorage.getItem(LEGACY_APP_UPDATE_AUTO_CHECK_KEY);
+    return saved !== 'false';
+  } catch {
+    return true;
+  }
 })();
 elements.autoUpdateChecks.addEventListener('change', () => {
   try {
-    localStorage.setItem(APP_UPDATE_AUTO_CHECK_KEY, elements.autoUpdateChecks.checked ? 'true' : 'false');
+    localStorage.setItem(APP_UPDATE_AUTO_INSTALL_KEY, elements.autoUpdateChecks.checked ? 'true' : 'false');
   } catch {}
   setAppUpdateStatus(elements.autoUpdateChecks.checked
-    ? 'Automatic stable update checks are enabled.'
-    : 'Automatic stable update checks are disabled. Manual checks remain available.');
+    ? 'Automatic download and installation are enabled.'
+    : 'Automatic updates are disabled. Use Check now to review updates manually.');
   if (elements.autoUpdateChecks.checked) {
     checkForAppUpdates(false);
   }
@@ -1144,6 +1179,7 @@ if (!invoke) {
   refreshStatus();
   refreshLogs();
   refreshDesktopSettings();
+  refreshDesktopAppVersion();
   setTimeout(() => { runAutomaticAppUpdateCheck(); }, 3500);
   appUpdateTimer = setInterval(runAutomaticAppUpdateCheck, APP_UPDATE_CHECK_INTERVAL_MS);
   statusTimer = setInterval(refreshStatus, 5000);

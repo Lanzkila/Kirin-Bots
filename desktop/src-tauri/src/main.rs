@@ -1274,6 +1274,11 @@ fn schedule_windows_update_after_exit(
 }
 
 #[tauri::command]
+fn get_desktop_app_version(app: AppHandle) -> String {
+    app.package_info().version.to_string()
+}
+
+#[tauri::command]
 async fn check_app_update(app: AppHandle) -> Result<Option<AppUpdateInfo>, String> {
     let current_version = app.package_info().version.to_string();
     check_for_windows_update(&current_version).await
@@ -1341,6 +1346,7 @@ fn main() {
             bot_presence_auto,
             bot_presence_reset,
             bot_create_backup,
+            get_desktop_app_version,
             check_app_update,
             install_app_update
         ])
