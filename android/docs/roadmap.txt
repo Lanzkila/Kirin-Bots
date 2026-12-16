@@ -11,7 +11,8 @@ Cross-platform Discord Presence / Activity — CI verified; device acceptance pe
 
 Android 0.3.17 — Presence parity target
 - [DONE] Implement the Android Presence controller and full-page UI without changing existing music/voice transport or Windows release assets; source verification passed.
-- [TODO] Build, sign and publish all five Android APK variants as a GitHub prerelease after physical-device acceptance and release-note review.
+- [DONE] Draft Android 0.3.17 Presence release notes at `android/release notes/0.3.17.md`; keep the source version at 0.3.16 until device acceptance.
+- [TODO] Complete physical-device and controlled Discord acceptance; then review the draft notes, bump Android version metadata, and build/sign/publish all five APK variants as a GitHub prerelease.
 - [TODO] Promote the Android prerelease to stable only after the physical-device and controlled Discord acceptance checks pass.
 
 Roadmap ownership and implementation dependency
