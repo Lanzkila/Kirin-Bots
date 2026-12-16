@@ -3,19 +3,34 @@
 const net = require('node:net');
 
 const port = Number(process.env.KIRIN_DESKTOP_CONTROL_PORT);
-const MAX_REQUEST_LENGTH = 16 * 1024;
+const MAX_REQUEST_LENGTH = 32 * 1024;
 const PRESENCE_API_KEY = '__KIRIN_DESKTOP_PRESENCE_CONTROL__';
+const BACKUP_API_KEY = '__KIRIN_DESKTOP_BACKUP_CONTROL__';
 
 function sendJson(socket, value) {
   if (socket.destroyed) return;
   socket.end(JSON.stringify(value) + '\n');
 }
 
-async function handlePresenceRequest(line, socket) {
+async function handleControlRequest(line, socket) {
   try {
     const request = JSON.parse(line);
     if (!request || typeof request !== 'object' || Array.isArray(request)) {
       throw new Error('Invalid control request.');
+    }
+
+    let data;
+    if (request.action === 'backup:create') {
+      if (typeof request.targetPath !== 'string' || !request.targetPath.trim()) {
+        throw new Error('Backup destination path is required.');
+      }
+      const backupApi = globalThis[BACKUP_API_KEY];
+      if (!backupApi || typeof backupApi.create !== 'function') {
+        throw new Error('Windows full-backup module is not connected.');
+      }
+      data = await backupApi.create(request.targetPath);
+      sendJson(socket, { ok: true, data });
+      return;
     }
 
     const api = globalThis[PRESENCE_API_KEY];
@@ -23,7 +38,6 @@ async function handlePresenceRequest(line, socket) {
       throw new Error('Presence manager is not ready yet. Try again after Discord connects.');
     }
 
-    let data;
     switch (request.action) {
       case 'status':
         data = api.status();
@@ -61,7 +75,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 } else {
   const server = net.createServer(socket => {
     socket.setEncoding('utf8');
-    socket.setTimeout(10000, () => socket.destroy());
+    socket.setTimeout(120000, () => socket.destroy());
 
     let input = '';
     let handled = false;
@@ -95,7 +109,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
         return;
       }
 
-      void handlePresenceRequest(command, socket);
+      void handleControlRequest(command, socket);
     });
 
     socket.on('error', () => {});
