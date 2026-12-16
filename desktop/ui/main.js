@@ -53,6 +53,8 @@ const elements = {
   presenceModeLabel: document.getElementById('presence-mode-label'),
   presenceRuntimeLabel: document.getElementById('presence-runtime-label'),
   presenceAutoLabel: document.getElementById('presence-auto-label'),
+  presenceRotationBadge: document.getElementById('presence-rotation-badge'),
+  presenceRotationList: document.getElementById('presence-rotation-list'),
   presenceManualForm: document.getElementById('presence-manual-form'),
   presenceManualType: document.getElementById('presence-manual-type'),
   presenceManualText: document.getElementById('presence-manual-text'),
@@ -610,6 +612,52 @@ function updatePresenceButtons() {
   elements.presenceRefresh.disabled = presenceInFlight || !lastStatus?.running;
 }
 
+function renderPresenceRotation(entries) {
+  const rotation = Array.isArray(entries)
+    ? entries.filter(entry => entry && typeof entry.type === 'string' && typeof entry.text === 'string')
+    : [];
+
+  elements.presenceRotationList.replaceChildren();
+  elements.presenceRotationBadge.textContent = rotation.length
+    ? rotation.length + ' activities'
+    : 'Not available';
+
+  if (!rotation.length) {
+    const empty = document.createElement('p');
+    empty.className = 'presence-rotation-empty';
+    empty.textContent = lastStatus?.running
+      ? 'The running bot has not supplied an idle rotation list.'
+      : 'Start the bot to load its live idle rotation.';
+    elements.presenceRotationList.append(empty);
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  for (const [index, entry] of rotation.entries()) {
+    const item = document.createElement('div');
+    item.className = 'presence-rotation-item';
+
+    const sequence = document.createElement('span');
+    sequence.className = 'presence-rotation-index';
+    sequence.textContent = String(index + 1).padStart(2, '0');
+
+    const details = document.createElement('div');
+    const type = document.createElement('strong');
+    type.textContent = entry.type.charAt(0).toUpperCase() + entry.type.slice(1);
+    const activity = document.createElement('small');
+    activity.textContent = entry.text;
+    details.append(type, activity);
+
+    const kind = document.createElement('span');
+    kind.className = 'presence-rotation-kind';
+    kind.textContent = 'IDLE';
+
+    item.append(sequence, details, kind);
+    fragment.append(item);
+  }
+  elements.presenceRotationList.append(fragment);
+}
+
 function renderPresence() {
   const snapshot = presenceStatus || {};
   const effective = snapshot.effective || snapshot.manual || {};
@@ -643,6 +691,7 @@ function renderPresence() {
   };
   elements.presenceRuntimeLabel.textContent = runtimeLabels[snapshot.runtimeState] || (processRunning ? 'Waiting for Discord' : 'Bot stopped');
   elements.presenceAutoLabel.textContent = snapshot.autoEnabled ? String(snapshot.intervalSeconds || 45) + 's interval' : 'OFF';
+  renderPresenceRotation(snapshot.rotationEntries);
 
   if (document.activeElement !== elements.presenceManualType && manual.type) {
     elements.presenceManualType.value = manual.type;
