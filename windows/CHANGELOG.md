@@ -2,9 +2,9 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
+_Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 21:21 MYT_
+_Generated: 17 Dec 2026 • 00:14 MYT_
 
 ## 16 Dec 2026 • 21:21 MYT — `14d1bb8`
 
