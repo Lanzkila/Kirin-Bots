@@ -20,8 +20,8 @@ const [html, js, bridge, botIndex, backupSource, tauriSource, tauriConfigText, d
 ]);
 const tauriConfig = JSON.parse(tauriConfigText);
 const desktopPackage = JSON.parse(desktopPackageText);
-const cargoVersion = cargoSource.match(/^version\\s*=\\s*"([^"]+)"/m)?.[1] || '';
-const versionPattern = /^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$/;
+const cargoVersion = cargoSource.match(/^version\s*=\s*"([^"]+)"/m)?.[1] || '';
+const versionPattern = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 const desktopVersionsSynced = versionPattern.test(desktopPackage.version)
   && desktopPackage.version === tauriConfig.version
   && tauriConfig.version === cargoVersion;
