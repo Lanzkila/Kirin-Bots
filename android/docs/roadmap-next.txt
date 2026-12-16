@@ -1,0 +1,118 @@
+KIRIN BOTS ANDROID — NEXT DEVELOPMENT ROADMAP
+============================================
+
+Baseline: Android v0.3.18 (versionCode 21)
+Date: 2026-12-16
+Scope: Android app roadmap, with shared three-surface backup and Windows Desktop icon dependencies.
+Release policy: DEVELOPMENT ONLY. Do not create tags, GitHub Releases, APK releases, or Desktop installers until the owner explicitly requests release.
+
+STATUS RULES
+------------
+[DONE]  Verified implementation or documentation only. Automated tasks require passing CI; device-dependent tasks require real-device acceptance.
+[WIP]   Work has started but implementation, verification, or acceptance remains incomplete.
+[TODO]  Not yet implemented or not yet verified.
+
+1. ANDROID APP UPDATE SYSTEM — PORT KIRINDL UPDATE FLOW
+------------------------------------------------------
+Reference implementation in Lanzkila/KirinDL:
+- app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt
+- app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt
+- app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt
+
+Reference behaviour observed:
+- Manual update check is available from the App Update settings page.
+- Automatic update detection runs from the app startup hook when enabled, with a 24-hour check interval.
+- Both entry points call the same shared update utility; they must not implement separate release parsing or version comparison.
+- The update utility selects Stable or Pre-release, filters draft/prerelease flags, compares parsed versions and caches a detected update.
+
+Current Kirin-Bots baseline:
+- [DONE] Manual update detection is wired from About settings to `checkForAppUpdates()` and `AppUpdateManager.checkForStableUpdate()`.
+- [DONE] Automatic detection is enabled by a preference and scheduled from app UI startup with an initial delay and a 24-hour interval.
+- [DONE] Both detection paths currently share the same local check function, so they do not need separate release parsers.
+- [DONE] The current checker selects Stable releases only; tags must match `vMAJOR.MINOR.PATCH`, and drafts/prereleases are excluded.
+- [DONE] Existing download flow chooses a matching ABI APK or Universal APK.
+- [DONE] Existing updater validates SHA-256, advertised APK size, package identity, higher versionCode and signing certificate before opening Android's installer.
+- [TODO] Move update discovery/state out of the large `BotManagerScreen` composable into a dedicated shared updater service, following KirinDL `UpdateUtil`.
+- [TODO] Keep two detection entry points: a user-triggered manual check and one automatic app-start check when enabled. Both must call the same service.
+- [TODO] Replace the current long-running `while (true)` timer inside `LaunchedEffect` with a single startup check gated by persisted last-success time and a 24-hour cooldown, matching KirinDL `AppUpdater`; do not keep a needless polling loop alive.
+- [TODO] Restore a previously detected update from persistent cache before attempting a network check; preserve that candidate during temporary network failure.
+- [TODO] Store the installed version, selected channel and last successful check. A failed request must not advance the cooldown.
+- [TODO] Clear stale cached candidates and reset the check cooldown when the installed version or selected channel changes.
+- [TODO] Add channel handling following KirinDL: Stable excludes drafts and prereleases; Pre-release accepts prereleases but excludes drafts. Do not create a second repository unless the existing Kirin-Bots release layout requires one.
+- [TODO] Parse and compare version tags numerically, including the agreed development suffix format; never compare version strings lexicographically.
+- [TODO] Keep notifications separate from automatic detection. Disabling notifications must not disable the manual checker.
+- [TODO] Keep installation user-confirmed through Android's package installer. Never silently install an APK.
+- [TODO] Add unit tests for Stable/Pre-release filtering, malformed tags, version ordering, duplicate releases, cache restoration, cooldown boundaries, channel switching, HTTP failures and cancellation.
+- [TODO] Test both detection methods on a physical Android device, including offline startup, reconnect, notification disabled, and update already installed.
+- [TODO] Verify the downloaded APK is still rejected when its hash, size, package ID, versionCode or signing certificate does not match.
+
+2. UNIVERSAL BACKUP — THREE APP SURFACES
+---------------------------------------
+Shared specification: docs/kbackup-format.md
+Shared raw core: repository-root backup/
+Shared platform roadmap: docs/backup-roadmap.txt
+
+The three surfaces are:
+A. Windows CMD / NodeJS — owns the Windows backup engine and Windows data adapter.
+B. Windows Desktop / Tauri — owns the Desktop Backup & Restore UI only; all operations must use the existing Windows bot runtime and must not create another backup engine or data store.
+C. Android / Kotlin — owns the Android adapter and Android-native storage lifecycle; do not load the NodeJS backup package into Android.
+
+Current verified state:
+- [DONE] Define the KirinBots.KirinBackup (.kbu) v1 archive contract, manifest, checksums, scopes and security rules.
+- [WIP] Build the platform-independent NodeJS reference core in backup/; ZIP/ZIP64 reader and immutable cross-platform fixtures still need verification.
+- [DONE] Windows CMD has a legacy ZIP full-backup command.
+- [DONE] Windows Desktop Create Backup currently delegates to the Windows CMD backup generator through the existing local control bridge and Save dialog.
+- [DONE] Android has a device-local legacy ZIP snapshot and separate .kbu workspace shell.
+- [TODO] Android .kbu Create/Restore remains disabled until the Kotlin adapter, data mapping, validation and transactional restore are complete.
+- [TODO] Windows .kbu adapter must consume the shared raw core; current Windows ZIP output is legacy compatibility only.
+- [TODO] Replace the Desktop legacy ZIP bridge with .kbu operations only after the Windows adapter/API is stable.
+
+Android work:
+- [TODO] Audit every persistent Android store by examining the code that creates and writes it; record owner, storage API/path, scope, schemaVersion, portable fields and exclusions.
+- [TODO] Build an explicit allowlist of portable fields. Exclude Discord/API tokens, OAuth credentials, Android Keystore material, OS-bound encrypted data, caches, logs, runtime buffers and media.
+- [TODO] Implement a Kotlin-native .kbu writer, reader and validator using the shared manifest, path rules, checksums, limits and immutable fixtures.
+- [TODO] Support full-app and server-scoped backup scopes without mixing their payloads.
+- [TODO] Validate the completed archive by reopening it and verifying entry paths, sizes and SHA-256 before exposing it to the user.
+- [TODO] Implement inspect/preview before restore; show supported, skipped and migration-required stores.
+- [TODO] Implement transactional restore: stop the local bot runtime, create a safety snapshot, stage all changes, validate them, apply atomically and roll back on any failure.
+- [TODO] Keep Android legacy ZIP and existing server-config imports read-only migration sources until the .kbu import path passes compatibility tests.
+- [TODO] Add failure tests for corrupt archives, invalid UTF-8, traversal paths, duplicate entries, unknown required stores, oversized entries, checksum mismatch, interrupted writes and rollback.
+- [TODO] Test Windows CMD → Android restore and Android → Windows CMD restore with the same .kbu fixtures.
+- [TODO] Verify Desktop create/list/inspect/restore requests still delegate to the same Windows engine; no separate Desktop data copy or engine.
+- [TODO] Do not mark three-surface backup complete until Android, Windows CMD and Desktop integration all pass CI and real-device acceptance.
+
+3. WINDOWS DESKTOP APPLICATION ICON — ANDROID BRAND MATCH
+--------------------------------------------------------
+- [WIP] Keep one source of truth for the Kirin Bots logo: use the actual Android launcher artwork at `android/app/src/main/res/drawable/kirinbots_logo_foreground.xml` (and its matching launcher background), not different improvised logos for the sidebar, overview page and executable.
+- [WIP] Existing Desktop UI references a shared SVG and Tauri config includes icons/icon.ico; CI has a Tauri icon-generation step.
+- [TODO] Compare the Desktop SVG/source artwork against the actual Android launcher foreground/background and replace any redraw that is not the exact same logo.
+- [TODO] Generate the Windows ICO from that same source at 16, 32, 48, 64, 128 and 256 px; preserve clean edges and avoid scaling a low-resolution bitmap upward.
+- [TODO] Use the same identity for the app window, taskbar, Start Menu shortcut, Desktop shortcut and NSIS installer metadata.
+- [TODO] Verify visual sharpness at small and large icon sizes on a real Windows desktop and after installing/upgrading the app.
+- [TODO] Keep icon generation and validation in Desktop CI so a future icon change cannot silently leave a stale shortcut/bundle icon.
+
+4. APP RELIABILITY AND ACCEPTANCE
+--------------------------------
+- [TODO] Recheck foreground-service lifecycle, bot start/stop, Gateway reconnect and process shutdown after updater/backup integration.
+- [TODO] Recheck voice playback, media engine, notifications, credential storage and local persistence on a physical Android device.
+- [TODO] Ensure backup and updater operations are cancellable, bounded, recover from network/storage failures and never leave stale loading state or partial files.
+- [TODO] Run Kotlin unit tests, Python tests/syntax checks, all five debug APK variants and DAVE/FFmpeg native checks in CI.
+- [TODO] Run Windows bot tests, Desktop UI checks, Rust tests and NSIS build whenever shared backup or Desktop icon files change.
+- [TODO] Perform a final source cleanup: remove dead code/imports, unused assets and excess debug logs; review permissions, dependencies, version metadata and GitHub Actions paths.
+- [TODO] Do not claim complete until automated checks and required physical-device/controlled-Discord acceptance tests pass.
+
+5. DEVELOPMENT / RELEASE GUARD
+------------------------------
+- [DONE] Keep development on main unless the owner requests a separate branch.
+- [DONE] Do not publish a new Android or Desktop release as part of roadmap work.
+- [TODO] Do not bump the Android version or versionCode until the planned implementation is ready for an owner-approved test build.
+- [TODO] Do not create a Git tag, GitHub Release, signed APK release or Desktop installer release until the owner explicitly authorizes it.
+- [TODO] Before any future release, verify the exact source version, release notes, signing configuration, ABI set, checksums and successful CI run.
+
+NEXT EXECUTION ORDER
+--------------------
+1. Implement and test the shared Android updater service, then connect the manual and automatic entry points.
+2. Audit Android persistent stores and finalize the .kbu registry with the Windows adapter owner.
+3. Implement the Kotlin .kbu adapter and transactional restore; integrate it with Windows CMD and Desktop only after the shared fixtures pass.
+4. Finalize the single-source Android-matched Desktop icon and verify it in Windows CI and on a physical PC.
+5. Complete device/Discord acceptance and cleanup. Keep all release workflows idle until explicit approval.
