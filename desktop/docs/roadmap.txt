@@ -9,6 +9,7 @@ Desktop 0.1.8 prerelease — Windows CMD backup export integration (WIP 2026-12-
 - [DONE] Add Windows unit tests for archive contents, secret/temp file exclusion, export path validation and file output.
 - [DONE] Add Desktop bridge tests for backup requests, missing targets and missing backup API.
 - [WIP] Run Windows bot tests, Desktop UI checks, Rust tests and the NSIS installer build in CI.
+- [DONE] Windows bot syntax checks and the complete npm test suite passed in root CI run #72, including all three new full-backup export tests.
 - [TODO] Install the 0.1.8 prerelease on a physical Windows PC and verify ZIP output matches the CMD `/backup` attachment for the same data profile.
 
 Desktop 0.1.7 prerelease — Backup & Restore workspace shell (DONE 2026-12-16)
