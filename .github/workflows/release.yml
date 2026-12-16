@@ -1,4 +1,4 @@
-name: Kirin Bots App Release
+name: "Kirin Bots App Release"
 
 run-name: ${{ github.event_name == 'push' && format('Kirin Bots Auto Release — {0}', github.event.head_commit.message) || format('Kirin Bots Release — {0}', inputs.platform) }}
 
