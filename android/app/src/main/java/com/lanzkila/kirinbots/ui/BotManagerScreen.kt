@@ -299,6 +299,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     appUpdateStatus = "${channel.displayName} version ${latest.version} is available."
                     showAppUpdateDialog = true
                 } else {
+                    appUpdateInfo = null
+                    showAppUpdateDialog = false
                     appUpdateStatus = "Kirin Bots is up to date on the ${channel.displayName} channel."
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {

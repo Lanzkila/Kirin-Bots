@@ -267,6 +267,16 @@ object AppUpdateManager {
             )
             break
         }
+        // A channel switch or app update may happen while the network request is running.
+        // Never let an older request overwrite the new channel/version's cache or cooldown.
+        val currentInstalledVersion = installedPackageInfo(context).versionName.orEmpty()
+        if (
+            currentInstalledVersion != installedVersion ||
+            getSelectedChannel(context) != channel
+        ) {
+            return@withContext latestUpdate
+        }
+
         val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
         val editor = preferences.edit()
             .putString(KEY_LAST_CHECKED_VERSION, installedVersion)
