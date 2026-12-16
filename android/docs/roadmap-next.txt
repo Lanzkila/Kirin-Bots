@@ -25,13 +25,12 @@ Reference behaviour observed:
 - Both entry points call the same shared update utility; they must not implement separate release parsing or version comparison.
 - The update utility selects Stable or Pre-release, filters draft/prerelease flags, compares parsed versions and caches a detected update.
 
-Current Kirin-Bots baseline:
-- [DONE] Manual update detection is wired from About settings to `checkForAppUpdates()` and `AppUpdateManager.checkForStableUpdate()`.
-- [DONE] Automatic detection is enabled by a preference and scheduled from app UI startup with an initial delay and a 24-hour interval.
-- [DONE] Both detection paths currently share the same local check function, so they do not need separate release parsers.
-- [DONE] The current checker selects Stable releases only; tags must match `vMAJOR.MINOR.PATCH`, and drafts/prereleases are excluded.
-- [DONE] Existing download flow chooses a matching ABI APK or Universal APK.
-- [DONE] Existing updater validates SHA-256, advertised APK size, package identity, higher versionCode and signing certificate before opening Android's installer.
+Pre-refactor baseline (legacy implementation, now preserved as comments):
+- [DONE] The old About manual-check action called `checkForAppUpdates()`; the previous function body is retained in `BotManagerScreen.kt` as `//` comments.
+- [DONE] The old startup auto-check used an initial delay and a 24-hour polling loop; the complete old block is retained as `//` comments and is no longer active.
+- [DONE] The old release checker queried Stable releases only and accepted only `vMAJOR.MINOR.PATCH`; its implementation is retained as `//` comments in `AppUpdateManager.kt`.
+- [DONE] The existing APK download flow chooses a matching ABI APK or Universal APK.
+- [DONE] The existing updater validates SHA-256, advertised APK size, package identity, higher versionCode and signing certificate before opening Android's installer.
 - [WIP] Move update discovery/state into the shared `AppUpdateManager` service; the previous stable-only checker and `BotManagerScreen` checker are retained as `//` comments, not deleted.
 - [WIP] Keep two detection entry points: manual checks from About and one automatic startup check. Both call the same `AppUpdateManager.checkForUpdate()` release-discovery method.
 - [WIP] Replace the legacy infinite polling loop with a single startup check gated by persisted last-success time and a 24-hour cooldown.
