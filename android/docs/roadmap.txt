@@ -1,3 +1,14 @@
+KirinBots.KirinBackup — Android workspace shell (WIP 2026-12-16)
+- [DONE] Preserve the existing app-private daily/manual persistent-data snapshot as a clearly labelled device-local legacy ZIP.
+- [DONE] Add a separate universal KirinBots.KirinBackup (.kbu) workspace panel in Backup & Restore.
+- [DONE] Keep universal Create and Restore actions disabled until the Kotlin adapter, shared manifest/checksum validation and transactional restore are implemented.
+- [DONE] Make local snapshot failures visible in the UI and always release the loading state after an error.
+- [TODO] Audit every persistent Kotlin store and map safe fields, schema versions, scopes and excluded credentials.
+- [TODO] Implement Kotlin-native .kbu writer/reader/validator against the shared manifest and immutable cross-platform fixtures.
+- [TODO] Add transactional restore, safety snapshot and rollback after the data mapping and compatibility tests pass.
+- [WIP] Verify Android 0.3.18 source and all-ABI release build, then publish a prerelease for device testing.
+- [TODO] Verify Android-created backups on Windows and Windows-created backups on Android, including restore rollback on physical devices.
+
 Kirin Bots universal backup — raw core WIP; platform integration pending (2026-12-16)
 - [DONE] Define the universal `KirinBots.KirinBackup` (`.kbu`) v1 contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Record the shared raw-core and three-surface delivery sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
