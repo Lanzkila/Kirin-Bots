@@ -37,6 +37,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
           <span>Notifications</span>
         </button>
+        <button class="nav-link" type="button" data-view-target="presence">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h3l2.2-6 4.1 12 2.2-6H21"/><path d="M4 5.5a2.5 2.5 0 0 1 3.5 0L12 10l4.5-4.5a2.5 2.5 0 0 1 3.5 3.5L12 17l-8-8a2.5 2.5 0 0 1 0-3.5Z" opacity=".0"/></svg>
+          <span>Presence</span>
+        </button>
         <button class="nav-link" type="button" data-view-target="settings">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.8 3.1-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.3 1.5h-3.6l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.8-3.1 1.1-.9a7.5 7.5 0 0 1 0-1.8l-1.1-.9 1.8-3.1 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h3.6l.3 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.8 3.1-1.1.9a7.5 7.5 0 0 1 0 1.8Z"/></svg>
           <span>Settings</span>
@@ -54,7 +58,7 @@
       </div>
       <div class="sidebar-footer">
         <span>DESKTOP EDITION</span>
-        <span>0.1.5</span>
+        <span>0.1.6</span>
       </div>
     </aside>
 
@@ -70,7 +74,7 @@
             <span id="bot-status-dot" class="status-dot idle"></span>
             <span id="bot-status-label">Stopped</span>
           </span>
-          <span class="version-chip">Desktop <strong>0.1.5</strong></span>
+          <span class="version-chip">Desktop <strong>0.1.6</strong></span>
         </div>
       </header>
 
@@ -253,6 +257,110 @@ The original bot engine remains separate from this application.</pre>
           <div class="notification-list" id="notification-list" aria-live="polite">
             <div class="notification-empty"><span class="notification-empty-mark">N</span><strong>No notifications yet</strong><p>New social updates will appear here after the bot receives them.</p></div>
           </div>
+        </section>
+
+        <section class="view" id="view-presence" data-view="presence" hidden>
+          <div class="section-heading presence-page-heading">
+            <div>
+              <span class="section-overline">DISCORD PROFILE</span>
+              <h2>Presence</h2>
+              <p>Control the real Discord activity of the running bot. Changes apply globally across its servers.</p>
+            </div>
+            <button class="button quiet-button" id="presence-refresh" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>Refresh
+            </button>
+          </div>
+
+          <div class="presence-layout">
+            <article class="panel presence-preview-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">LIVE PREVIEW</span>
+                  <h3>Current Discord activity</h3>
+                </div>
+                <span class="presence-engine-state pending" id="presence-engine-state">Waiting for bot</span>
+              </div>
+              <div class="presence-preview-card">
+                <span class="presence-preview-orb" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M3 12h3l2.2-6 4.1 12 2.2-6H21"/></svg>
+                </span>
+                <div class="presence-preview-caption">EFFECTIVE ACTIVITY</div>
+                <span class="presence-effective-type" id="presence-effective-type">Playing</span>
+                <strong class="presence-effective-text" id="presence-effective-text">/help</strong>
+                <span class="presence-source-label" id="presence-source-label">MANUAL</span>
+              </div>
+              <div class="presence-live-details">
+                <div><span>Mode</span><strong id="presence-mode-label">Manual</strong></div>
+                <div><span>Runtime state</span><strong id="presence-runtime-label">Waiting for bot</strong></div>
+                <div><span>Auto rotation</span><strong id="presence-auto-label">OFF</strong></div>
+              </div>
+              <p class="panel-footnote" id="presence-load-state" role="status">Start the bot to load live Presence status.</p>
+            </article>
+
+            <article class="panel presence-controls-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">MANUAL MODE</span>
+                  <h3>Set a fixed activity</h3>
+                </div>
+              </div>
+              <p class="panel-description">Choose the activity type and text shown while Auto mode is disabled.</p>
+              <form id="presence-manual-form" class="presence-form">
+                <label for="presence-manual-type">Activity type</label>
+                <select id="presence-manual-type" name="activityType">
+                  <option value="playing">Playing</option>
+                  <option value="listening">Listening</option>
+                  <option value="watching">Watching</option>
+                  <option value="competing">Competing</option>
+                </select>
+                <label for="presence-manual-text">Activity text</label>
+                <input id="presence-manual-text" name="text" type="text" maxlength="128" autocomplete="off" spellcheck="false" value="/help" placeholder="Enter activity text">
+                <div class="presence-input-footer">
+                  <small>Maximum 128 characters.</small>
+                  <small id="presence-manual-count">5 / 128</small>
+                </div>
+                <button class="button primary-button" id="presence-save-manual" type="submit" disabled>Save manual activity</button>
+              </form>
+              <div class="presence-divider"></div>
+              <div class="panel-heading presence-auto-heading">
+                <div>
+                  <span class="section-overline">AUTO MODE</span>
+                  <h3>Automatic rotation</h3>
+                </div>
+              </div>
+              <p class="panel-description">Rotate idle activities and let music or Voice states take priority automatically.</p>
+              <div class="presence-form">
+                <label for="presence-interval">Idle rotation interval</label>
+                <div class="presence-interval-input">
+                  <input id="presence-interval" type="number" inputmode="numeric" min="30" max="3600" step="1" value="45">
+                  <span>seconds</span>
+                </div>
+                <div class="presence-button-row">
+                  <button class="button primary-button" id="presence-enable-auto" type="button" disabled>Enable Auto</button>
+                  <button class="button quiet-button" id="presence-disable-auto" type="button" disabled>Disable Auto</button>
+                </div>
+                <div class="presence-button-row presence-reset-row">
+                  <button class="button quiet-button" id="presence-reset" type="button" disabled>Reset to Playing /help</button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="panel presence-rotation-panel">
+            <div class="panel-heading">
+              <div>
+                <span class="section-overline">IDLE ROTATION</span>
+                <h3>Auto activity sequence</h3>
+              </div>
+              <span class="presence-rotation-badge">3 activities</span>
+            </div>
+            <div class="presence-rotation-list">
+              <div class="presence-rotation-item"><span class="presence-rotation-index">01</span><div><strong>Playing</strong><small>/play • /help</small></div><span class="presence-rotation-kind">COMMANDS</span></div>
+              <div class="presence-rotation-item"><span class="presence-rotation-index">02</span><div><strong>Watching</strong><small>Kirin Bots</small></div><span class="presence-rotation-kind">BOT</span></div>
+              <div class="presence-rotation-item"><span class="presence-rotation-index">03</span><div><strong>Listening</strong><small>Music Commands</small></div><span class="presence-rotation-kind">MUSIC</span></div>
+            </div>
+            <p class="panel-footnote">While Auto is enabled, music playback, pause, buffering and Voice reconnecting override the idle sequence. Manual mode keeps the selected activity fixed.</p>
+          </article>
         </section>
 
         <section class="view" id="view-settings" data-view="settings" hidden>
