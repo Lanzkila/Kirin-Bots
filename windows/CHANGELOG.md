@@ -4,7 +4,21 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 17:39 MYT_
+_Generated: 16 Dec 2026 • 17:42 MYT_
+
+## 16 Dec 2026 • 17:42 MYT — `8857266`
+
+**docs(desktop): record KirinBackup integration roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8857266de426dac9126790c5f6a0504725f5967b)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:42 MYT — `9a0f66a`
+
+**docs(windows): record KirinBackup NodeJS implementation roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9a0f66a8582de037a46d1e22185054b2155ae5ac)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 16 Dec 2026 • 17:39 MYT — `417595d`
 
@@ -788,20 +802,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fe7efd2691c2d7d8d4cd6314af2d21de55ed8f6)
 
 - ✏️ Updated: `windows/src/music-lyrics.js`
-
-## 28 Nov 2026 • 14:55 MYT — `9b9c1b7`
-
-**docs(windows): clarify command deployment and Node requirement**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b9c1b7dcfaf67640532c3c9ee82a763a73164d4)
-
-- ✏️ Updated: `windows/README.md`
-
-## 28 Nov 2026 • 14:46 MYT — `4c97a4f`
-
-**docs(windows): document multilingual lyrics providers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c97a4f319af9a401eb7feeed0bb4079a5980d01)
-
-- ✏️ Updated: `windows/README.md`
 
 ---
 
