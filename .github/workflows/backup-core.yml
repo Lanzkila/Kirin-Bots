@@ -1,0 +1,45 @@
+name: KirinBackup Core
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backup/**"
+      - "docs/kbackup-format.md"
+      - ".github/workflows/backup-core.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "backup/**"
+      - "docs/kbackup-format.md"
+      - ".github/workflows/backup-core.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kirinbackup-core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Raw core checks (Node.js 20)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backup
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check syntax
+        run: npm run check
+
+      - name: Run unit tests
+        run: npm test
