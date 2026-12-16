@@ -8,40 +8,75 @@ Manifest format ID: `kirinbots.kirinbackup`
 Scope: Android + Windows NodeJS + Windows Desktop integration.
 Date: 2026-12-16
 
-Phase 1 — Format and audit
-- [DONE] Audit the Windows NodeJS full backup writer (`windows/src/full-backup.js`): ZIP/STORE archive, `kirin-discord-bot-full-data-backup` manifest v1, filename-based exclusions and no SHA-256 manifest.
-- [DONE] Audit Android `DataBackupManager.kt`: daily app-private ZIP snapshots, explicit persistent-store allowlist, `kirinbots-full-data-backup` manifest v1, seven-snapshot retention and no SHA-256 manifest.
-- [DONE] Identify Android `/backup` as a server-scoped archive and `/config export/import` as separate `kirin-bot-config` JSON v2 transfer; these are not the same as full-app backups.
-- [DONE] Define `KirinBots.KirinBackup` (`.kbu`) v1 as a standard ZIP/ZIP64 container with a mandatory manifest, SHA-256 checksums, logical store IDs and full/server scopes.
-- [DONE] Define security exclusions, safe archive path rules, validation, preview, staged restore, rollback and legacy import requirements in `docs/kbackup-format.md`.
+Architecture decisions
+----------------------
+- One universal .kbu archive contract, manifest, checksum scheme, logical store IDs and migration rules.
+- Native implementation per platform: Kotlin on Android and NodeJS in the Windows bot source.
+- Windows Desktop is a presentation/controller layer. It must call the existing Windows bot runtime and must not create a second bot process, registry or persistence store.
+- Do not copy the Windows NodeJS engine into Android or force both platforms to share platform-specific file/runtime code.
+- Credentials and OS-bound secure data remain outside the portable archive.
 
-Phase 2 — Universal format library and fixtures
-- [TODO] Add versioned manifest models and validation fixtures that both Android and Windows implementations must pass.
-- [TODO] Add `.kbu` writer and reader helpers with duplicate-path rejection, ZIP-bomb limits, SHA-256 verification and deterministic metadata.
-- [TODO] Add test fixtures for valid full backup, server backup, unknown optional/required entries, corrupt hashes, unsupported versions, traversal paths, truncated ZIP and oversized entries.
+Phase 1 — Format and preliminary implementation audit
+------------------------------------------------------
+- [DONE] Audit the existing Windows full-backup writer: ZIP/STORE archive, legacy manifest v1, filename-based exclusions and no SHA-256 manifest.
+- [DONE] Audit Android automatic snapshots: app-private ZIP, explicit initial allowlist, seven-snapshot retention and no SHA-256 manifest.
+- [DONE] Distinguish Android automatic full-data snapshots, server-scoped /backup and /config export/import JSON v1/v2.
+- [DONE] Define KirinBots.KirinBackup (.kbu) v1 as ZIP/ZIP64 with mandatory manifest, SHA-256 checksums, logical store IDs and full/server scopes.
+- [DONE] Record archive security, validation, preview, staged restore, rollback and legacy-import requirements in docs/kbackup-format.md.
+- [DONE] Record platform ownership and implementation boundaries in Android, Windows and Desktop roadmaps.
 
-Phase 3 — Platform adapters
-- [TODO] Implement the Windows NodeJS adapter using an explicit registry of safe persistent data stores; stop relying on recursive folder backup as the allowlist.
-- [TODO] Implement the Android Kotlin adapter using registered app-private persistent stores; replace the current ZIP writer only after compatibility tests pass.
-- [TODO] Map platform-native file names and schemas to stable logical store IDs; version each store schema independently.
-- [TODO] Keep Discord/API credentials in existing OS-secure credential stores and outside `.kbu`.
+Phase 2 — Exhaustive persistent-store audit and mapping (NEXT)
+--------------------------------------------------------------
+- [TODO] Enumerate every persistent Android store by inspecting Kotlin modules, file creation/writes, app-private storage APIs, settings and existing backup code.
+- [TODO] Enumerate every persistent Windows store by inspecting NodeJS modules, JSON/database writers, guild-scoped data and existing backup code.
+- [TODO] Identify each store's owning module, native path/API, global/guild/mixed scope, current schema and write lifecycle.
+- [TODO] Classify every field as portable, secret, OS-bound, transient or unsupported; explicitly exclude tokens, credentials, runtime buffers, cache, logs and media.
+- [TODO] Map only safe portable fields to candidate logical IDs in docs/kbackup-format.md; document platform-only stores and unsupported fields.
+- [TODO] Verify the audit against source code paths, not only the files currently present in a checkout. Do not assume an absent generated file means its store does not exist.
 
-Phase 4 — Restore and legacy migration
-- [TODO] Add pre-restore inspection and a preview of stores to restore, skip or migrate.
-- [TODO] Stop the runtime, create a safety snapshot, stage all files, validate every store, atomically apply and roll back on any failure.
-- [TODO] Import existing Windows full-backup ZIP v1 and Android full-backup ZIP v1 as read-only legacy formats.
-- [TODO] Import current Android `kirin-bot-config` JSON v1/v2 and the existing server-config ZIP wrapper into the new server-scoped `.kbu` scope.
-- [TODO] Ensure restore never imports credentials, tokens, Keystore/DPAPI data, cache, logs or media.
+Phase 3 — Canonical registry and shared compatibility fixtures
+---------------------------------------------------------------
+- [TODO] Finalize stable store IDs and canonical archive paths after Phase 2; do not freeze provisional IDs before the source audit.
+- [TODO] Define per-store schemaVersion, data scope, required/optional status, portable-field allowlist and migration ownership.
+- [TODO] Create shared valid .kbu fixtures and expected manifest/checksum results for both platform test suites.
+- [TODO] Add fixtures for full and server scopes, optional/required unknown stores, unsupported versions, corrupt hashes, duplicate paths, traversal, truncated archives and oversized entries.
+- [TODO] Add fixture tests that prove both platform implementations interpret the same manifest and store IDs identically.
 
-Phase 5 — UI, retention and verification
-- [TODO] Add full backup create/list/restore actions to Android and Windows, reusing each platform's existing runtime rather than launching a second bot process.
-- [TODO] Keep automatic snapshot retention bounded and delete old snapshots only after a new archive is validated.
-- [TODO] Run cross-platform fixtures: Windows create → Android validate/restore, Android create → Windows validate/restore, and same-platform rollback tests.
-- [TODO] Run Android Kotlin tests/build and Windows NodeJS checks/tests plus Desktop CI before marking implementation DONE.
-- [TODO] Verify create, export, import, restore, rollback, large archive handling and credential exclusion on physical Android and Windows devices.
+Phase 4 — Universal archive engines and platform adapters
+---------------------------------------------------------
+- [TODO] Implement ZIP/ZIP64 writer, reader and validator behavior independently in Kotlin and NodeJS against the same fixtures.
+- [TODO] Verify manifest schema, normalized paths, duplicate rejection, entry count/size/compression-ratio limits and SHA-256 for every declared file.
+- [TODO] Implement Android Kotlin adapter using only its audited, registered app-private stores.
+- [TODO] Implement Windows NodeJS adapter using only its audited, registered persistent stores; remove recursive-folder inclusion as an implicit allowlist.
+- [TODO] Keep platform-native filenames and schema conversion inside adapters, not in the public .kbu contract.
+
+Phase 5 — Restore, rollback and legacy migration
+------------------------------------------------
+- [TODO] Validate and parse all archive entries before touching live data; show a preview of restore, skip and migration actions.
+- [TODO] Stop the relevant runtime, create a safety snapshot, stage replacements, apply transactionally and roll back on any failure.
+- [TODO] Import Windows kirin-discord-bot-full-data-backup v1 and Android kirinbots-full-data-backup v1 as read-only legacy sources.
+- [TODO] Import Android kirin-bot-config JSON v1/v2 and its existing server-scoped ZIP wrapper into the .kbu server scope.
+- [TODO] Ensure legacy imports obey the same path, size, schema, checksum-when-available and credential-exclusion checks.
+
+Phase 6 — Desktop integration and user-facing flows
+---------------------------------------------------
+- [TODO] Add Windows Desktop create/list/inspect/restore controls only after the Windows NodeJS engine and restore API are stable.
+- [TODO] Route Desktop actions through the existing local bot process/control bridge; do not duplicate backup logic or runtime state.
+- [TODO] Add Android create/list/inspect/restore flows using the Kotlin engine and existing app lifecycle.
+- [TODO] Preserve bounded automatic snapshot retention; never delete the previous good backup until the new archive has been reopened and fully validated.
+
+Phase 7 — Verification and release gates
+----------------------------------------
+- [TODO] Test Windows create → Android inspect/restore and Android create → Windows inspect/restore.
+- [TODO] Test same-platform restore, interrupted writes, rollback, malformed archives, large archives and unknown optional/required stores.
+- [TODO] Run Android unit tests/build and Windows NodeJS checks/tests plus Desktop CI.
+- [TODO] Verify actual backup contents and credential exclusions on physical Android and Windows devices.
+- [TODO] Keep live restore acceptance open until tested on real devices; do not mark implementation DONE from compilation or archive creation alone.
 
 Rules
-- Implement on `main` after the current Android v0.3.17 prerelease workflow is complete.
-- Do not alter the pending Android release workflow/version or Windows release assets as part of the backup-format specification.
-- The format is universal; platform file access remains native Kotlin/NodeJS. Do not copy the NodeJS runtime into Android.
-- No task becomes DONE until automated tests pass; live restore acceptance remains TODO until verified on devices.
+-----
+- Work on main unless a separate branch is explicitly requested.
+- Phase 2 store audit/mapping is the next implementation task; do not start the ZIP writer or UI before it is complete and reviewed.
+- Do not change release versions, release assets or unrelated workflows as part of this documentation/planning work.
+- The format is universal; platform file access and runtime integration remain native Kotlin/NodeJS.
+- No task becomes DONE until its stated automated tests pass. Device-level restore remains TODO until physically verified.
