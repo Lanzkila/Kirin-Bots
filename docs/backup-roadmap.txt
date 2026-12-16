@@ -32,10 +32,10 @@ Phase 2 — Raw universal core (WIP)
 ---------------------------------
 - [WIP] Create the independent `backup/` package with no third-party runtime dependencies.
 - [WIP] Implement standard ZIP writer and ZIP/ZIP64 reader, CRC32 checks and archive entry/path validation.
-- [WIP] Implement strict v1 manifest validation, SHA-256 checksum generation/verification and deterministic JSON serialization.
+- [WIP] Implement strict v1 manifest validation, SHA-256 checksum generation/verification and deterministic JSON serialization; validate UTF-8 strictly while reading manifests and store payloads.
 - [WIP] Add an explicit store-registry contract. The core must never recursively scan or select platform data itself.
-- [WIP] Add Node.js unit tests for full/server archives, unknown optional/required stores, unsafe paths, malformed payloads and archive tampering.
-- [TODO] Run `npm test` and `npm run check` in the raw package; fix every failure before marking this phase DONE.
+- [DONE] Add Node.js unit tests for full/server archives, unknown optional/required stores, explicit registry validation, unsafe paths, malformed snapshots, invalid UTF-8 payloads and archive tampering (8 tests).
+- [DONE] Run `npm test` and `npm run check` in the raw package; both pass in GitHub Actions run [49777020273](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49777020273).
 - [TODO] Add immutable binary fixtures generated from the finalized v1 contract for both Kotlin and NodeJS test suites.
 - [TODO] Review the ZIP64 reader against an independently generated ZIP64 archive; current v1 writer intentionally emits bounded standard ZIP entries.
 
