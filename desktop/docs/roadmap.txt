@@ -7,18 +7,20 @@ Windows Desktop project separation — DONE (2026-12-16)
 - [DONE] Update root/platform READMEs, runtime path resolution, Windows desktop CI, unified Windows release paths and Windows changelog path filters.
 - [TODO] Run Windows bot tests, desktop JavaScript checks, Rust tests and a complete NSIS installer build; verify the installed app on a real Windows PC when GitHub Actions capacity is available.
 
-Discord Presence — Windows Desktop integration (planned 2026-12-16)
-- [TODO] Wait for the raw NodeJS Presence manager and `/presence` command contract in `windows/docs/roadmap.txt` to be implemented and tested.
-- [TODO] Inspect the existing Tauri navigation, desktop controller and child-process communication before choosing the UI-to-bot settings transport.
-- [TODO] Add a dedicated Presence destination to the existing Windows Desktop navigation row alongside Settings and the other main destinations; do not bury it inside Settings.
-- [TODO] Open Presence as a slide-transition full-page view using the current desktop navigation and animation conventions.
-- [TODO] Add Manual/Auto mode controls, activity type, text editor, idle rotation interval, configured rotation entries, current activity preview and Reset action.
-- [TODO] Show the effective state from the real running bot (idle, playing, paused, Voice reconnecting/recovered) rather than mock or UI-only values.
-- [TODO] Send configuration changes to the existing bot process through a validated local control channel. Do not start a second Discord client or create a second bot process.
-- [TODO] Handle bot OFF, startup, restart, reconnect and unavailable IPC states without losing saved settings or showing stale status.
-- [TODO] Add UI/controller tests for navigation, validation, settings persistence, bot-process communication and error states.
-- [TODO] Run desktop JavaScript checks, Rust tests and a complete NSIS build; verify the Presence page and live Discord activity on a Windows PC with a controlled Discord server.
-
+Discord Presence — Windows Desktop integration (WIP 2026-12-16)
+- [DONE] Audit the current navigation, Tauri controller, runtime packaging and local child-process bridge before choosing the settings transport.
+- [WIP] Add a dedicated Presence destination to the Windows Desktop navigation alongside Settings and the other main destinations.
+- [WIP] Open Presence as a slide-transition full-page view using the existing navigation system.
+- [WIP] Add Manual/Auto controls, activity type, text editor, interval validation, current activity preview and Reset action.
+- [WIP] Read the actual idle rotation entries from the running Presence Manager instead of showing static sample activities.
+- [WIP] Display the effective activity and runtime state (idle, music playing, paused, buffering and Voice reconnecting) from the existing bot.
+- [WIP] Send validated status/set/auto/reset requests through the existing loopback control bridge. Do not start a second Discord client or bot process.
+- [WIP] Handle bot OFF, startup, Discord readiness, restart and unavailable bridge states without showing stale live values.
+- [DONE] Add Node.js bridge tests for status, Manual, Auto, Reset, malformed/unsupported requests and preserved graceful shutdown.
+- [WIP] Run the complete `desktop\` npm check against the checked-out project; the isolated bridge test suite passed 3/3 when run separately.
+- [TODO] Compile and run Rust controller tests (`cargo test`) in a Rust-enabled environment.
+- [TODO] Build the NSIS installer and verify the packaged runtime includes the updated bot source and control bridge.
+- [TODO] Test the Presence page on a real Windows PC with the actual Discord bot; verify live updates and global visibility across servers.
 Windows Desktop maintenance
 - [DONE] Keep the Tauri desktop app at repository root under `desktop/`.
 - [DONE] Keep the NodeJS source at `windows/`; desktop packages it from that location during runtime preparation.
