@@ -1,12 +1,13 @@
-KirinBots.KirinBackup — Android workspace shell (WIP 2026-12-16)
+KirinBots.KirinBackup — Android workspace shell (CI verified; adapter pending 2026-12-16)
 - [DONE] Preserve the existing app-private daily/manual persistent-data snapshot as a clearly labelled device-local legacy ZIP.
 - [DONE] Add a separate universal KirinBots.KirinBackup (.kbu) workspace panel in Backup & Restore.
 - [DONE] Keep universal Create and Restore actions disabled until the Kotlin adapter, shared manifest/checksum validation and transactional restore are implemented.
-- [DONE] Make local snapshot failures visible in the UI and always release the loading state after an error.
+- [DONE] Make local snapshot failures visible in the UI, release loading state after errors and rethrow coroutine cancellation.
 - [TODO] Audit every persistent Kotlin store and map safe fields, schema versions, scopes and excluded credentials.
 - [TODO] Implement Kotlin-native .kbu writer/reader/validator against the shared manifest and immutable cross-platform fixtures.
 - [TODO] Add transactional restore, safety snapshot and rollback after the data mapping and compatibility tests pass.
-- [WIP] Verify Android 0.3.18 source and all-ABI release build, then publish a prerelease for device testing.
+- [DONE] Verify Android 0.3.18 source, unit tests, Python checks, debug APK variants and DAVE/FFmpeg native libraries in [Android CI #179](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49790214127).
+- [DONE] Build, sign and publish all five APK variants and SHA-256 manifest as the [v0.3.18 GitHub prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/v0.3.18) in [release workflow #49](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49790930658).
 - [TODO] Verify Android-created backups on Windows and Windows-created backups on Android, including restore rollback on physical devices.
 
 Kirin Bots universal backup — raw core WIP; platform integration pending (2026-12-16)
