@@ -4,7 +4,28 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:44 MYT_
+_Generated: 16 Dec 2026 • 19:50 MYT_
+
+## 16 Dec 2026 • 19:50 MYT — `f092a60`
+
+**docs(windows): record Desktop 0.1.8 release verification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f092a60300b308fd150d43e6cdf3f7b471fc1035)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+
+## 16 Dec 2026 • 19:50 MYT — `98e2943`
+
+**docs(desktop): record successful 0.1.8 backup export release**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98e2943d7cd35f77fff51470e65eb04cf62e49c5)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 19:50 MYT — `5ffe56b`
+
+**docs(desktop): point README to 0.1.8 backup export release**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ffe56b6a5562705bab3b6e71cfd1b4b165b1bbe)
+
+- ✏️ Updated: `desktop/README.md`
 
 ## 16 Dec 2026 • 19:44 MYT — `eda5d29`
 
@@ -722,27 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9dc4424ca40f6d022e356a8891928e3cda8545d)
 
 - ✏️ Updated: `windows/desktop/ui/index.html`
-
-## 08 Dec 2026 • 02:48 MYT — `86ac950`
-
-**Route Windows app updates through authenticated Cloud Sync Worker**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/86ac950e3da5bf099155b92da8487952084e2351)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-
-## 08 Dec 2026 • 02:40 MYT — `20fc83d`
-
-**Disable updater controls outside Tauri desktop runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20fc83d83d3671803900da8b057fea0cad525e96)
-
-- ✏️ Updated: `windows/desktop/ui/main.js`
-
-## 08 Dec 2026 • 02:39 MYT — `734210f`
-
-**Document Windows stable in-app update flow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/734210f08e194362b7cbeaae4016b11f6df61295)
-
-- ✏️ Updated: `windows/desktop/README.md`
 
 ---
 
