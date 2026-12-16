@@ -4,7 +4,28 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 19:36 MYT_
+_Generated: 16 Dec 2026 • 19:37 MYT_
+
+## 16 Dec 2026 • 19:37 MYT — `589f45a`
+
+**style(desktop): show connected Windows backup engine status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/589f45ac14beb81ce1550f60fdc767cb2a879478)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 19:37 MYT — `778bb29`
+
+**feat(desktop): enable live backup ZIP export from Desktop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/778bb295e8b59fc3de607cb9536e9cbffa488feb)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 19:37 MYT — `912e60c`
+
+**feat(desktop): connect backup page to Windows CMD ZIP export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912e60c6251d3dd8ecfc31377bc0ed49f964a1a1)
+
+- ✏️ Updated: `desktop/ui/index.html`
 
 ## 16 Dec 2026 • 19:36 MYT — `fd5fac4`
 
@@ -734,54 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows/src/social.js`
 - ✏️ Updated: `windows/src/telegram-bridge.js`
 - ✏️ Updated: `windows/test/notification-feed.test.js`
-
-## 07 Dec 2026 • 21:40 MYT — `70451ea`
-
-**feat(notifications): persist social and Telegram events**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70451eaa5f97a28ce02db974d1ece1df83b2d173)
-
-- ➕ Added: `windows/docs/roadmap.txt`
-- ✏️ Updated: `windows/package.json`
-- ➕ Added: `windows/src/notification-feed.js`
-- ✏️ Updated: `windows/src/social.js`
-- ✏️ Updated: `windows/src/telegram-bridge.js`
-- ➕ Added: `windows/test/notification-feed.test.js`
-
-## 07 Dec 2026 • 21:39 MYT — `47de78e`
-
-**feat(desktop): add unified notifications inbox UI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47de78ec0f3e41eb8d2ed2dc09654b60d39518b0)
-
-- ✏️ Updated: `windows/desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `windows/desktop/ui/index.html`
-- ✏️ Updated: `windows/desktop/ui/main.js`
-- ✏️ Updated: `windows/desktop/ui/style.css`
-
-## 01 Dec 2026 • 18:50 MYT — `a8a0f08`
-
-**feat(windows): bring desktop app into main**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8a0f08dc45d01d6429cc562cd7f31f6444d7157)
-
-- ✏️ Updated: `windows/README.md`
-- ➕ Added: `windows/desktop/.gitignore`
-- ➕ Added: `windows/desktop/README.md`
-- ➕ Added: `windows/desktop/package.json`
-- ➕ Added: `windows/desktop/release notes/0.1.0.md`
-- ➕ Added: `windows/desktop/release notes/0.1.1.md`
-- ➕ Added: `windows/desktop/release notes/0.1.2.md`
-- ➕ Added: `windows/desktop/release notes/0.1.3.md`
-- ➕ Added: `windows/desktop/release notes/0.1.4.md`
-- ➕ Added: `windows/desktop/runtime-template/desktop-control.cjs`
-- ➕ Added: `windows/desktop/scripts/check-ui.mjs`
-- ➕ Added: `windows/desktop/scripts/prepare-runtime.mjs`
-- ➕ Added: `windows/desktop/src-tauri/Cargo.toml`
-- ➕ Added: `windows/desktop/src-tauri/build.rs`
-- ➕ Added: `windows/desktop/src-tauri/capabilities/default.json`
-- ➕ Added: `windows/desktop/src-tauri/icons/icon.ico`
-- ➕ Added: `windows/desktop/src-tauri/src/main.rs`
-- ➕ Added: `windows/desktop/src-tauri/tauri.conf.json`
-- ➕ Added: `windows/desktop/ui/index.html`
-- ➕ Added: `windows/desktop/ui/main.js`
 
 ---
 
