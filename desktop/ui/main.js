@@ -66,6 +66,13 @@ const elements = {
   presenceReset: document.getElementById('presence-reset'),
   presenceLoadState: document.getElementById('presence-load-state'),
   presenceRefresh: document.getElementById('presence-refresh'),
+  backupEngineStatus: document.getElementById('backup-engine-status'),
+  backupCreateButton: document.getElementById('backup-create-button'),
+  backupCreateNote: document.getElementById('backup-create-note'),
+  backupRestoreButton: document.getElementById('backup-restore-button'),
+  backupHistoryCount: document.getElementById('backup-history-count'),
+  backupHistoryTitle: document.getElementById('backup-history-title'),
+  backupHistoryDetail: document.getElementById('backup-history-detail'),
   checkAppUpdates: document.getElementById('check-app-updates'),
   autoUpdateChecks: document.getElementById('auto-update-checks'),
   appUpdateStatus: document.getElementById('app-update-status'),
@@ -105,7 +112,7 @@ const pageDetails = {
   backup: {
     eyebrow: 'KIRIN BOTS / DATA MANAGEMENT',
     title: 'Backup & Restore',
-    subtitle: 'Manage portable Kirin Bots data archives.'
+    subtitle: 'Export the existing Windows CMD backup ZIP from the running bot.'
   },
   settings: {
     eyebrow: 'KIRIN BOTS / PREFERENCES',
@@ -133,6 +140,7 @@ let presenceBusy = false;
 let presenceManualDirty = false;
 let presenceIntervalDirty = false;
 let presenceStatus = null;
+let backupBusy = false;
 let appUpdateTimer = null;
 let appUpdateCheckInFlight = false;
 let appUpdateInstallInFlight = false;
@@ -275,6 +283,40 @@ function setComponentState(element, available, availableText = 'Ready', unavaila
   element.className = available ? 'state-badge' : 'state-badge pending';
 }
 
+function updateBackupButtons() {
+  const running = Boolean(lastStatus?.running);
+  const enabled = running && !actionBusy && !backupBusy;
+
+  elements.backupEngineStatus.textContent = running
+    ? 'WINDOWS CMD ENGINE CONNECTED'
+    : 'START BOT TO EXPORT';
+  elements.backupEngineStatus.className = running
+    ? 'backup-engine-status connected'
+    : 'backup-engine-status pending';
+  elements.backupCreateButton.disabled = !enabled;
+  elements.backupCreateButton.textContent = backupBusy ? 'Creating backup…' : 'Save backup ZIP';
+  elements.backupCreateNote.textContent = backupBusy
+    ? 'Reading the bot data folder and writing the ZIP archive…'
+    : running
+      ? 'Uses the same full-backup.js generator as the Windows CMD /backup command.'
+      : 'Start the Desktop bot to enable backup export.';
+  elements.backupRestoreButton.disabled = true;
+}
+
+function formatBackupBytes(bytes) {
+  const value = Number(bytes);
+  if (!Number.isFinite(value) || value < 0) return 'Unknown size';
+  if (value < 1024) return value + ' B';
+  const units = ['KB', 'MB', 'GB'];
+  let size = value / 1024;
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
+    size /= 1024;
+    index += 1;
+  }
+  return size.toFixed(size >= 10 ? 1 : 2) + ' ' + units[index];
+}
+
 function updateActionButtons() {
   const status = lastStatus || {};
   const running = Boolean(status.running);
@@ -292,6 +334,7 @@ function updateActionButtons() {
   elements.importEnv.disabled = actionBusy || running;
   elements.deployCommands.disabled = actionBusy || running || !tokenSaved || !clientIdReady;
   updatePresenceButtons();
+  updateBackupButtons();
 }
 
 function setBusy(busy) {
@@ -827,6 +870,40 @@ elements.presenceReset.addEventListener('click', () => {
   runPresenceCommand('bot_presence_reset', {}, 'Presence reset to Playing /help.');
 });
 elements.presenceRefresh.addEventListener('click', () => refreshPresence(true));
+
+elements.backupCreateButton.addEventListener('click', async () => {
+  if (!lastStatus?.running) {
+    toast('Start the Desktop bot before creating a backup.');
+    return;
+  }
+  if (backupBusy || actionBusy) return;
+
+  backupBusy = true;
+  updateActionButtons();
+  try {
+    const result = await invoke('bot_create_backup');
+    if (!result) {
+      elements.backupCreateNote.textContent = 'Backup export cancelled.';
+      return;
+    }
+
+    elements.backupHistoryCount.textContent = '1 EXPORT THIS SESSION';
+    elements.backupHistoryTitle.textContent = result.name || 'Backup ZIP saved';
+    elements.backupHistoryDetail.textContent =
+      Number(result.files || 0) + ' data files · ' +
+      formatBackupBytes(result.bytes) + ' · ' +
+      (result.path || 'Save location unavailable');
+    elements.backupCreateNote.textContent = 'Backup saved to ' + (result.path || result.name);
+    toast('Backup ZIP saved: ' + (result.name || 'Kirin Bots backup'));
+  } catch (error) {
+    const detail = String(error?.message || error).slice(0, 220);
+    elements.backupCreateNote.textContent = 'Backup export failed: ' + detail;
+    toast('Could not create backup: ' + detail);
+  } finally {
+    backupBusy = false;
+    updateActionButtons();
+  }
+});
 
 document.querySelectorAll('[data-route]').forEach(link => {
   link.addEventListener('click', event => {
