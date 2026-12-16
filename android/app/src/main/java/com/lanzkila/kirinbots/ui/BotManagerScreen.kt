@@ -215,6 +215,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     var appUpdateDownloading by remember { mutableStateOf(false) }
     var appUpdateProgress by remember { mutableStateOf(0) }
     var appUpdateStatus by remember { mutableStateOf<String?>(null) }
+    var appUpdateCheckGeneration by remember { mutableStateOf(0) }
     val appUpdateScope = rememberCoroutineScope()
 
     // LEGACY APP UPDATE FLOW — retained as // comments, intentionally disabled.
@@ -281,6 +282,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
     fun checkForAppUpdates(automatic: Boolean = false) {
         if (appUpdateChecking || appUpdateDownloading) return
         val channel = appUpdateChannel
+        appUpdateCheckGeneration += 1
+        val requestGeneration = appUpdateCheckGeneration
         appUpdateScope.launch {
             appUpdateChecking = true
             appUpdateStatus = if (automatic) {
@@ -290,6 +293,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             }
             try {
                 val latest = AppUpdateManager.checkForUpdate(context, channel)
+                if (requestGeneration != appUpdateCheckGeneration) return@launch
                 appUpdateInfo = latest
                 if (latest != null) {
                     appUpdateStatus = "${channel.displayName} version ${latest.version} is available."
@@ -300,9 +304,11 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                appUpdateStatus = "Update check failed: " + (error.message ?: "Unknown error")
+                if (requestGeneration == appUpdateCheckGeneration) {
+                    appUpdateStatus = "Update check failed: " + (error.message ?: "Unknown error")
+                }
             } finally {
-                appUpdateChecking = false
+                if (requestGeneration == appUpdateCheckGeneration) appUpdateChecking = false
             }
         }
     }
@@ -476,6 +482,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         },
                         updateChannel = appUpdateChannel,
                         onUpdateChannelChange = { channel ->
+                            appUpdateCheckGeneration += 1
+                            appUpdateChecking = false
                             AppUpdateManager.setSelectedChannel(context, channel)
                             appUpdateChannel = channel
                             appUpdateInfo = null

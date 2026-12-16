@@ -215,7 +215,7 @@ object AppUpdateManager {
             ?.takeIf { it.isNotBlank() }
             ?: throw IllegalStateException("Versi aplikasi terpasang tidak dapat dibaca.")
         val releases = JSONArray(downloadText(RELEASES_URL))
-        val candidates = buildList {
+        val candidates = buildList<Pair<String, JSONObject>> {
             for (index in 0 until releases.length()) {
                 val release = releases.optJSONObject(index) ?: continue
                 val isDraft = release.optBoolean("draft", false)
@@ -225,48 +225,47 @@ object AppUpdateManager {
                 val tag = release.optString("tag_name").takeIf { it.isNotBlank() } ?: continue
                 val version = normalizeAppReleaseVersion(tag) ?: continue
                 if (!isUpdateAvailableForChannel(version, installedVersion, channel)) continue
-
-                val assets = release.optJSONArray("assets") ?: continue
-                val assetByName = buildMap {
-                    for (assetIndex in 0 until assets.length()) {
-                        val asset = assets.optJSONObject(assetIndex) ?: continue
-                        val name = asset.optString("name")
-                        val url = asset.optString("browser_download_url")
-                        if (name.isNotBlank() && url.startsWith("https://")) put(name, asset)
-                    }
-                }
-                val selectedApk = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
-                    assetByName["KirinBots-$version-$abi.apk"]
-                } ?: assetByName["KirinBots-$version-universal.apk"] ?: continue
-
-                val checksumAsset = assetByName[CHECKSUM_ASSET] ?: continue
-                val apkName = selectedApk.optString("name").takeIf { it.isNotBlank() } ?: continue
-                val checksumUrl = checksumAsset.optString("browser_download_url")
-                if (!checksumUrl.startsWith("https://")) continue
-                val expectedHash = parseReleaseChecksum(downloadText(checksumUrl), apkName) ?: continue
-                val apkUrl = selectedApk.optString("browser_download_url")
-                if (!apkUrl.startsWith("https://")) continue
-                val apkSize = selectedApk.optLong("size", 0L)
-                if (apkSize !in 1L..MAX_APK_BYTES) continue
-
-                add(
-                    AndroidAppUpdate(
-                        version = version,
-                        tagName = tag,
-                        releaseNotes = release.optString("body").take(8_000),
-                        publishedAt = release.optString("published_at"),
-                        apkName = apkName,
-                        apkUrl = apkUrl,
-                        apkSizeBytes = apkSize,
-                        sha256 = expectedHash,
-                        channel = channel
-                    )
-                )
+                add(version to release)
             }
-        }
+        }.sortedWith { left, right -> compareAppVersions(right.first, left.first) }
 
-        val latestUpdate = candidates.maxWithOrNull { left, right ->
-            compareAppVersions(left.version, right.version)
+        var latestUpdate: AndroidAppUpdate? = null
+        for ((version, release) in candidates) {
+            val assets = release.optJSONArray("assets") ?: continue
+            val assetByName = buildMap {
+                for (assetIndex in 0 until assets.length()) {
+                    val asset = assets.optJSONObject(assetIndex) ?: continue
+                    val name = asset.optString("name")
+                    val url = asset.optString("browser_download_url")
+                    if (name.isNotBlank() && url.startsWith("https://")) put(name, asset)
+                }
+            }
+            val selectedApk = Build.SUPPORTED_ABIS.firstNotNullOfOrNull { abi ->
+                assetByName["KirinBots-$version-$abi.apk"]
+            } ?: assetByName["KirinBots-$version-universal.apk"] ?: continue
+
+            val checksumAsset = assetByName[CHECKSUM_ASSET] ?: continue
+            val apkName = selectedApk.optString("name").takeIf { it.isNotBlank() } ?: continue
+            val checksumUrl = checksumAsset.optString("browser_download_url")
+            if (!checksumUrl.startsWith("https://")) continue
+            val expectedHash = parseReleaseChecksum(downloadText(checksumUrl), apkName) ?: continue
+            val apkUrl = selectedApk.optString("browser_download_url")
+            if (!apkUrl.startsWith("https://")) continue
+            val apkSize = selectedApk.optLong("size", 0L)
+            if (apkSize !in 1L..MAX_APK_BYTES) continue
+
+            latestUpdate = AndroidAppUpdate(
+                version = version,
+                tagName = release.optString("tag_name"),
+                releaseNotes = release.optString("body").take(8_000),
+                publishedAt = release.optString("published_at"),
+                apkName = apkName,
+                apkUrl = apkUrl,
+                apkSizeBytes = apkSize,
+                sha256 = expectedHash,
+                channel = channel
+            )
+            break
         }
         val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
         val editor = preferences.edit()
