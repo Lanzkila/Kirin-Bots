@@ -4,7 +4,15 @@
 
 _Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 22:31 MYT_
+_Generated: 16 Dec 2026 • 22:32 MYT_
+
+## 16 Dec 2026 • 22:32 MYT — `9cc4685`
+
+**fix(android): wire update channel types**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9cc4685e449343da4c0d2c901f326ad470ed652b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 16 Dec 2026 • 22:31 MYT — `d52c8c4`
 
@@ -720,14 +728,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70451eaa5f97a28ce02db974d1ece1df83b2d173)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 02 Dec 2026 • 00:49 MYT — `7e25ee4`
-
-**fix(android): skip optional twolame native extension**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e25ee412bfcc48e485dc7dde89cfa67326d5a3d)
-
-- ✏️ Updated: `android/release notes/0.3.12.md`
-- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
 
 ---
 
