@@ -1,4 +1,16 @@
 Kirin Bots universal backup — format specification ready; implementation pending (2026-12-16)
+
+Universal KirinBackup (.kbu) implementation plan — recorded 2026-12-16
+- [DONE] Record the universal `KirinBots.KirinBackup` archive contract and security rules in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
+- [DONE] Record the cross-platform delivery phases in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
+- [DONE] Confirm Android remains a Kotlin-native adapter and keeps credentials in its existing secure storage.
+- [TODO] Exhaustively inventory every persistent Kotlin store, writer, app-private file/API, schema and global/guild scope. Inspect source writers, not only the current backup allowlist.
+- [TODO] Map audited safe fields to final logical store IDs; explicitly exclude tokens, credentials, Keystore/secret preferences, runtime state, cache, logs and media.
+- [TODO] Implement a versioned Kotlin store registry and shared cross-platform manifest/checksum fixtures only after the audit is complete.
+- [TODO] Implement Kotlin .kbu writer, reader and validator, then integrate the registered stores.
+- [TODO] Add restore preview, safety snapshot, staged apply and rollback; retain legacy ZIP and server-config imports as read-only migration paths.
+- [TODO] Verify Android-created .kbu on Windows and Windows-created .kbu on Android, including restore rollback on physical devices.
+- Scope boundary: Android owns the Kotlin adapter and Android app lifecycle; it does not import or execute the Windows NodeJS backup runtime.
 - [DONE] Audit Android full-backup snapshots and server config transfer.
 - [DONE] Define the shared `KirinBots.KirinBackup` (`.kbu`) v1 archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
 - [DONE] Add the cross-platform implementation sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
