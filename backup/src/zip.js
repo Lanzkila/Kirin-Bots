@@ -38,7 +38,7 @@ function readSafe64(buffer, offset, label) {
 }
 
 function writeZip(entries) {
-  if (!Array.isArray(entries) || entries.length > 4096) fail('ZIP_LIMIT', 'Too many ZIP entries.');
+  if (!Array.isArray(entries) || entries.length > 4100) fail('ZIP_LIMIT', 'Too many ZIP entries.');
   const localParts = [];
   const centralParts = [];
   const seen = new Set();
@@ -49,7 +49,12 @@ function writeZip(entries) {
     if (seen.has(name)) fail('DUPLICATE_PATH', 'ZIP writer received a duplicate path.');
     seen.add(name);
     const data = Buffer.from(entry.data);
-    const compressed = zlib.deflateRawSync(data, { level: 6 });
+    let compressed = zlib.deflateRawSync(data, { level: 6 });
+    let method = 8;
+    if (data.length > 0 && compressed.length > 0 && data.length / compressed.length > 80) {
+      compressed = data;
+      method = 0;
+    }
     const nameBytes = Buffer.from(name, 'utf8');
     const checksum = crc32(data);
     if (data.length > 0xffffffff || compressed.length > 0xffffffff || offset > 0xffffffff) {
@@ -60,7 +65,7 @@ function writeZip(entries) {
     local.writeUInt32LE(SIG_LOCAL, 0);
     local.writeUInt16LE(20, 4);
     local.writeUInt16LE(0x0800, 6);
-    local.writeUInt16LE(8, 8);
+    local.writeUInt16LE(method, 8);
     local.writeUInt16LE(0, 10);
     local.writeUInt16LE(33, 12);
     local.writeUInt32LE(checksum, 14);
@@ -76,7 +81,7 @@ function writeZip(entries) {
     central.writeUInt16LE(0x0314, 4);
     central.writeUInt16LE(20, 6);
     central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(8, 10);
+    central.writeUInt16LE(method, 10);
     central.writeUInt16LE(0, 12);
     central.writeUInt16LE(33, 14);
     central.writeUInt32LE(checksum, 16);
@@ -127,7 +132,7 @@ function readZip(input, options = {}) {
   const buffer = Buffer.from(input);
   const limits = {
     maxArchiveBytes: options.maxArchiveBytes ?? 64 * 1024 * 1024,
-    maxEntries: options.maxEntries ?? 4096,
+    maxEntries: options.maxEntries ?? 4100,
     maxEntryBytes: options.maxEntryBytes ?? 16 * 1024 * 1024,
     maxTotalBytes: options.maxTotalBytes ?? 64 * 1024 * 1024,
     maxCompressionRatio: options.maxCompressionRatio ?? 100
