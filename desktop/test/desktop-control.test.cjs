@@ -8,6 +8,7 @@ const { test } = require('node:test');
 
 const bridgePath = path.resolve(__dirname, '..', 'runtime-template', 'desktop-control.cjs');
 const API_NAME = '__KIRIN_DESKTOP_PRESENCE_CONTROL__';
+const BACKUP_API_NAME = '__KIRIN_DESKTOP_BACKUP_CONTROL__';
 
 async function getFreePort() {
   const server = net.createServer();
@@ -85,7 +86,7 @@ function sendLine(port, line, timeoutMs = 4000) {
   });
 }
 
-async function startBridge({ shutdownHandler = false } = {}) {
+async function startBridge({ shutdownHandler = false, backupHandler = true } = {}) {
   const port = await getFreePort();
   const script = `
     const state = {
@@ -128,6 +129,16 @@ async function startBridge({ shutdownHandler = false } = {}) {
         return { ...state, manual: { ...state.manual }, effective: { ...state.effective } };
       }
     });
+    ${backupHandler ? `
+      globalThis[${JSON.stringify(BACKUP_API_NAME)}] = Object.freeze({
+        create: async targetPath => ({
+          name: 'kirin-full-backup-test.zip',
+          path: targetPath,
+          files: 3,
+          bytes: 2048
+        })
+      });
+    ` : ''}
     ${shutdownHandler ? "process.once('SIGINT', () => process.exit(0));" : ''}
   `;
 
@@ -190,6 +201,47 @@ test('local bridge rejects malformed and unsupported requests safely', async t =
 
   const invalidManual = JSON.parse(await sendLine(port, JSON.stringify({ action: 'set', activityType: 3 })));
   assert.equal(invalidManual.ok, false);
+});
+
+test('local bridge exports a CMD-compatible ZIP backup through the existing bot API', async t => {
+  const { child, port } = await startBridge();
+  t.after(() => {
+    if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
+  });
+
+  const targetPath = 'C:\\\\Users\\\\Test\\\\Downloads\\\\kirin-full-backup-test.zip';
+  const response = JSON.parse(await sendLine(port, JSON.stringify({
+    action: 'backup:create',
+    targetPath
+  })));
+  assert.equal(response.ok, true);
+  assert.deepEqual(response.data, {
+    name: 'kirin-full-backup-test.zip',
+    path: targetPath,
+    files: 3,
+    bytes: 2048
+  });
+});
+
+test('local bridge rejects backup requests without a destination or backup API', async t => {
+  const first = await startBridge();
+  t.after(() => {
+    if (first.child.exitCode === null && first.child.signalCode === null) first.child.kill('SIGTERM');
+  });
+  const missingPath = JSON.parse(await sendLine(first.port, JSON.stringify({ action: 'backup:create' })));
+  assert.equal(missingPath.ok, false);
+  assert.match(missingPath.error, /destination path/i);
+
+  const second = await startBridge({ backupHandler: false });
+  t.after(() => {
+    if (second.child.exitCode === null && second.child.signalCode === null) second.child.kill('SIGTERM');
+  });
+  const unavailable = JSON.parse(await sendLine(second.port, JSON.stringify({
+    action: 'backup:create',
+    targetPath: 'C:\\\\Users\\\\Test\\\\backup.zip'
+  })));
+  assert.equal(unavailable.ok, false);
+  assert.match(unavailable.error, /not connected/i);
 });
 
 test('legacy graceful shutdown command is preserved', async t => {
