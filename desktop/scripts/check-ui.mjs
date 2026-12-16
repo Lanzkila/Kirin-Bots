@@ -63,11 +63,14 @@ const missingBackupIds = backupIds.filter(id => !seen.has(id));
 const missingBackupNavigation = !/data-view-target=["']backup["']/.test(html)
   || !/data-view=["']backup["']/.test(html)
   || !/backup:\s*\{[\s\S]*?title:\s*'Backup & Restore'/.test(js);
-const enabledBackupActions = ['backup-create-button', 'backup-restore-button']
-  .filter(id => {
-    const button = html.match(new RegExp('<button\\b[^>]*\\bid=["\\']' + id + '["\\'][^>]*>'));
-    return !button || !/\\bdisabled(?:\\s|>|=)/.test(button[0]);
-  });
+const backupCreateButton = html.match(/<button\b[^>]*\bid=["']backup-create-button["'][^>]*>/);
+const backupRestoreButton = html.match(/<button\b[^>]*\bid=["']backup-restore-button["'][^>]*>/);
+const enabledBackupActions = [
+  ['backup-create-button', backupCreateButton],
+  ['backup-restore-button', backupRestoreButton]
+]
+  .filter(([, button]) => !button || !/\bdisabled\b/.test(button[0]))
+  .map(([id]) => id);
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
