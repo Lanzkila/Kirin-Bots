@@ -121,7 +121,7 @@ Windows CMD/NodeJS, Android and Windows Desktop use one portable `KirinBots.Kiri
 
 ### Create a backup
 
-Run from the `windows/` folder while the bot is running or stopped:
+Run from the `windows/` folder while the bot is stopped:
 
 ```powershell
 npm run backup:create -- "D:\\Backups\\KirinBots.kbu"
