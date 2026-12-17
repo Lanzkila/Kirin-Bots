@@ -47,18 +47,26 @@ Pre-refactor baseline (legacy implementation, now preserved as comments):
 - [TODO] Test both detection methods on a physical Android device, including offline startup, reconnect, notification disabled, and update already installed.
 - [TODO] Verify the downloaded APK is still rejected when its hash, size, package ID, versionCode or signing certificate does not match.
 
-2. ANDROID MEDIA ENGINES — FFMPEG DETECTION & YT-DLP AUTO-UPDATE
------------------------------------------------------------------
-- [WIP] Detect the installed FFmpeg version from the real FFmpegKit `-version` command output; use `FFmpegKitConfig.getFFmpegVersion()` only as a fallback when command output cannot be parsed.
-- [WIP] Read FFmpegKit package version from generated BuildConfig metadata rather than a duplicated UI literal. FFmpeg remains a native APK dependency; do not replace native libraries by downloading arbitrary binaries at runtime.
-- [DONE] Pin the bundled yt-dlp fallback to the official stable PyPI release 2026.12.12; retain it as the offline/recovery version.
-- [WIP] Check the official PyPI stable release metadata at app startup and on a six-hour WorkManager schedule when network is connected; keep the Engine Manager manual check using the same updater.
-- [WIP] Select only the exact `py3-none-any` wheel for the stable release, validate Python compatibility, HTTPS host, file size, archive entries and SHA-256 before activation.
-- [WIP] Store the external wheel in app-private storage, activate it with Python zipimport, serialize imports against active yt-dlp operations, and roll back to the bundled/previous package if validation or activation fails.
-- [WIP] Verify update selection, Python requirements, checksum rejection, wheel metadata, traversal/native payload rejection and FFmpeg version parsing with JVM/Python unit tests.
-- [WIP] Complete Android CI for Python tests, Kotlin tests and all five APK variants with FFmpeg/DAVE native libraries for all four ABIs.
-- [TODO] Verify actual yt-dlp update, persistence across app restart, offline fallback, in-progress download safety and FFmpeg version display on a physical Android device.
-- [TODO] Verify a later stable yt-dlp release is detected and installed without an APK update; dev/nightly PyPI builds must not replace stable automatically.
+2. ANDROID MEDIA ENGINES — KIRINDL NATIVE RUNTIME
+---------------------------------------------------
+Reference implementation: Lanzkila/KirinDL
+- Native runtime: `io.github.junkfood02.youtubedl-android`
+- Update API: `YoutubeDL.getInstance().updateYoutubeDL(appContext, updateChannel)`
+- Runtime version source: `YoutubeDL.getInstance().version(context)`
+
+- [WIP] Replace the previous Chaquopy/PyPI-wheel updater with the same native youtubedl-android runtime used by KirinDL; never show an updated version unless the active downloader uses that runtime.
+- [WIP] Use runtime pack version `0.18.1` for yt-dlp and its bundled FFmpeg runtime. Keep FFmpegKit `8.1.9` separately for existing Opus/live streaming, audio conversion and codec inspection.
+- [WIP] Initialize `YoutubeDL.init(context)` and `FFmpeg.init(context)` once before engine use; keep one shared native runtime for video, music search, audio resolution and downloads.
+- [WIP] Route real metadata extraction, music search, direct audio resolution and media downloads through `YoutubeDLRequest` and `YoutubeDL.getInstance().execute()`; do not keep a parallel Python yt-dlp engine.
+- [WIP] Use one shared updater for automatic and manual actions. The updater selects official Stable or Nightly GitHub release channels and applies them using `YoutubeDL.updateYoutubeDL()`.
+- [WIP] Match KirinDL's auto-update policy: enabled by default, network required, downloader idle, and a selectable daily/weekly/monthly interval. Store the selected channel and last successful update/check time locally.
+- [WIP] Serialize extractor work against runtime updates. Active yt-dlp operations hold a shared read lock; replacement/update takes an exclusive write lock and must never replace a binary being used by a download.
+- [WIP] Engine Manager exposes installed/latest yt-dlp versions, Stable/Nightly, auto-update toggle, interval, manual Check and manual Update controls.
+- [WIP] Detect FFmpegKit's loaded FFmpeg version from actual `ffmpeg -version` output, with `FFmpegKitConfig.getFFmpegVersion()` as a fallback. Show FFmpegKit package and youtubedl-android runtime-pack versions separately.
+- [WIP] Remove the superseded Chaquopy yt-dlp bridge, PyPI wheel overlay, WorkManager wheel updater and Python-only test hooks; keep Python tooling only where native build scripts require it.
+- [WIP] Verify native runtime initialization, update channel parsing, update locking, extractor output parsing, FFmpeg version detection, all Kotlin tests, five APK variants and DAVE/FFmpeg native libraries in Android CI.
+- [TODO] Test on a physical Android device: Stable update, Nightly update, auto-update disabled/enabled, daily/weekly/monthly interval, offline startup, update while a download is active, and version persistence after app restart.
+- [TODO] Test actual video downloads, music Topic filtering, progressive live Opus, FFmpegKit post-processing and yt-dlp FFmpeg muxing on the device before marking the engine migration DONE.
 
 3. UNIVERSAL BACKUP — THREE APP SURFACES
 ---------------------------------------
