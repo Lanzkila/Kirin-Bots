@@ -319,6 +319,11 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
 
     LaunchedEffect(autoAppUpdateChecks, appUpdateChannel) {
         AppUpdateManager.syncInstalledVersionState(context)
+        val installedChannel = AppUpdateManager.getSelectedChannel(context)
+        if (installedChannel != appUpdateChannel) {
+            appUpdateChannel = installedChannel
+            return@LaunchedEffect
+        }
         if (autoAppUpdateChecks) {
             AppUpdateManager.restoreCachedAvailableUpdate(context)?.let { cached ->
                 appUpdateInfo = cached
