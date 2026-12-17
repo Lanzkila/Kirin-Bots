@@ -399,15 +399,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          BUILD_TOOLS_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort -V | tail -n 1)"
           AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
           APK_DIR="release-assets/android"
           EXPECTED_PACKAGE="com.lanzkila.kirinbots"
-          EXPECTED_CERT="$(keytool -exportcert \\
-            -keystore "$ANDROID_SIGNING_KEYSTORE_PATH" \\
-            -storepass "$ANDROID_SIGNING_PASSWORD" \\
-            -alias "$ANDROID_SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+          EXPECTED_CERT="$(keytool -exportcert -keystore "$ANDROID_SIGNING_KEYSTORE_PATH" -storepass "$ANDROID_SIGNING_PASSWORD" -alias "$ANDROID_SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
 
           [[ -x "$AAPT" ]] || { echo "::error::Android aapt is missing."; exit 1; }
           [[ -x "$APKSIGNER" ]] || { echo "::error::Android apksigner is missing."; exit 1; }
@@ -423,9 +420,7 @@ jobs:
             [[ -s "$APK" ]] || { echo "::error::Missing release APK: $APK"; exit 1; }
 
             "$APKSIGNER" verify --verbose "$APK"
-            APK_CERT="$("$APKSIGNER" verify --print-certs "$APK" | \\
-              sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | \\
-              tr -d ':' | tr '[:upper:]' '[:lower:]')"
+            APK_CERT="$("$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/^Signer #1 certificate SHA-256 digest:/ { print tolower($2); exit }' | tr -d ':')"
             [[ "$APK_CERT" == "$EXPECTED_CERT" ]] || {
               echo "::error::Signing certificate mismatch: $APK"
               exit 1
@@ -433,9 +428,9 @@ jobs:
 
             BADGING="$("$AAPT" dump badging "$APK")"
             PACKAGE_LINE="$(printf '%s\\n' "$BADGING" | grep -m1 '^package: ')"
-            APK_PACKAGE="$(sed -n "s/.*name='\\([^']*\\)'.*/\\1/p" <<< "$PACKAGE_LINE")"
-            APK_VERSION_CODE="$(sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p" <<< "$PACKAGE_LINE")"
-            APK_VERSION_NAME="$(sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" <<< "$PACKAGE_LINE")"
+            APK_PACKAGE="$(awk -F"'" '{print $2}' <<< "$PACKAGE_LINE")"
+            APK_VERSION_CODE="$(awk -F"'" '{print $4}' <<< "$PACKAGE_LINE")"
+            APK_VERSION_NAME="$(awk -F"'" '{print $6}' <<< "$PACKAGE_LINE")"
 
             [[ "$APK_PACKAGE" == "$EXPECTED_PACKAGE" ]] || {
               echo "::error::Unexpected package ID in $APK: $APK_PACKAGE"
