@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:26 MYT_
 
+## 17 Dec 2026 • 21:26 MYT — `19ee10c`
+
+**feat(android): add verified zipimport runtime for yt-dlp updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/19ee10c48fe45e37041655a219c62f7e9823d898)
+
+- ✏️ Updated: `android/app/src/main/python/ytdlp_bridge.py`
+
 ## 17 Dec 2026 • 21:26 MYT — `b90c443`
 
 **feat(android): persist and activate verified yt-dlp wheel**  
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5a5b1a54d9f5230365a59fccd0de796fa847a081)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:38 MYT — `f7807dc`
-
-**Document Android stable in-app update flow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7807dc8e66aa087af346a3c91f1fcdb4c597edc)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
