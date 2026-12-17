@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 23:23 MYT_
 
+## 17 Dec 2026 • 23:23 MYT — `88347df`
+
+**Add DownloadManager option to app update dialog**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/88347df31158bfd3b976cea3ba402ba8ec984059)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
+
 ## 17 Dec 2026 • 23:23 MYT — `e378601`
 
 **Register Android DownloadManager app update receiver**  
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5493c877466babeaaf3f22cf57749c8b51edfb41)
 
 - ➕ Added: `android/release notes/0.3.17.md`
-
-## 16 Dec 2026 • 16:48 MYT — `164656d`
-
-**docs(android): record Presence CI verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/164656d387b2519c9ead4cf26df769ee6d73d208)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
