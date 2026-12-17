@@ -931,7 +931,9 @@ internal fun isReleaseVersionConsistentWithChannel(
     val isDevelopmentVersion = parsed.preReleaseIdentifiers != null
     return when (channel) {
         AppUpdateChannel.STABLE -> !isPreRelease && !isDevelopmentVersion
-        AppUpdateChannel.PRE_RELEASE -> isPreRelease && isDevelopmentVersion
+        // GitHub's prerelease flag is the channel marker. The public Android
+        // versionName/tag remain plain (for example 0.3.19 / v0.3.19).
+        AppUpdateChannel.PRE_RELEASE -> isPreRelease
     }
 }
 
@@ -943,10 +945,9 @@ internal fun isUpdateAvailableForChannel(
     val candidate = parseAppReleaseVersion(candidateVersion) ?: return false
     val installed = parseAppReleaseVersion(installedVersion) ?: return false
 
-    // Treat the tag suffix as authoritative as well as GitHub's prerelease flag.
-    // This prevents a dev build from leaking into the Stable channel if release metadata is wrong.
+    // Stable must never accept a legacy dev-suffixed tag. Pre-release eligibility
+    // is determined by GitHub metadata before this comparison, not by versionName. 
     if (channel == AppUpdateChannel.STABLE && candidate.preReleaseIdentifiers != null) return false
-    if (channel == AppUpdateChannel.PRE_RELEASE && candidate.preReleaseIdentifiers == null) return false
 
     val coreComparison = compareNumericVersionParts(candidate.numericParts, installed.numericParts)
     if (coreComparison != 0) return coreComparison > 0
