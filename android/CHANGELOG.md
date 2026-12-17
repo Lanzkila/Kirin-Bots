@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:28 MYT_
+_Generated: 17 Dec 2026 • 21:30 MYT_
+
+## 17 Dec 2026 • 21:29 MYT — `5ee5a0b`
+
+**feat(android): schedule periodic yt-dlp update worker**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ee5a0bbfdb845c1de69285e6f30603720bf2200)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+
+## 17 Dec 2026 • 21:29 MYT — `f376bd5`
+
+**feat(android): schedule periodic yt-dlp updates with WorkManager**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f376bd537caf3cc2ac8af9df40d4a3b053dbba39)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateWorker.kt`
+
+## 17 Dec 2026 • 21:29 MYT — `d91cff5`
+
+**build(android): add WorkManager for periodic engine updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d91cff55dbe22028300875e1beeac118c0df32e7)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
 
 ## 17 Dec 2026 • 21:28 MYT — `a56f184`
 
@@ -694,35 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4245fc55806cc5f3d6972b18d9e8293fccdb351)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
-
-## 08 Dec 2026 • 03:26 MYT — `1b8b3ec`
-
-**Remove Cloud Sync service and cross-platform sync logic**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b8b3ecd679e1865b5dd96f5a8e2cda53587c8cc)
-
-- ✏️ Updated: `android/README.md`
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/CrossPlatformSyncPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncClient.kt`
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsSyncConfigStore.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/ui/MalNewsSyncSettingsPage.kt`
-
-## 08 Dec 2026 • 03:22 MYT — `661aff9`
-
-**revert: remove Cloud Sync dependency from app updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/661aff9898e32c964f42b0af09230794aa6be1ae)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:55 MYT — `ad9887c`
-
-**Show actionable Android updater Worker errors**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad9887c45b3333c18485ed3a8a6bb81d3fcdf785)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
