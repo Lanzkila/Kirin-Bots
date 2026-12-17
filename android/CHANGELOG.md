@@ -6,6 +6,20 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:28 MYT_
 
+## 17 Dec 2026 • 21:28 MYT — `a56f184`
+
+**test(android): validate secure yt-dlp wheel activation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a56f184e8f4abcae3dc16b5e88c98d9ebbcd31b5)
+
+- ➕ Added: `android/app/src/test/python/test_ytdlp_overlay.py`
+
+## 17 Dec 2026 • 21:28 MYT — `4ecdb24`
+
+**test(android): cover yt-dlp update selection and FFmpeg version parsing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ecdb24a8bce487f28f97799b22c36f507990223)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdaterTest.kt`
+
 ## 17 Dec 2026 • 21:28 MYT — `342263e`
 
 **feat(android): check yt-dlp updates automatically on app launch**  
@@ -707,20 +721,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Show actionable Android updater Worker errors**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad9887c45b3333c18485ed3a8a6bb81d3fcdf785)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:51 MYT — `6fd9ccc`
-
-**Document Android updater Cloud Sync requirements**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fd9ccc199bc229c9d8b184e052623ec67550ae8)
-
-- ✏️ Updated: `android/README.md`
-
-## 08 Dec 2026 • 02:51 MYT — `e2627b0`
-
-**Fix Android package installer Intent clip data**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2627b01955998496c779ef9102f4eca5d992c6b)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
