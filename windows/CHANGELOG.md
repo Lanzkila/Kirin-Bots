@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:47 MYT_
+_Generated: 17 Dec 2026 • 20:48 MYT_
+
+## 17 Dec 2026 • 20:48 MYT — `af354b9`
+
+**docs(backup): clarify CLI create requires stopped bot**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/af354b9e66441c986fb811b54d38fed509c0b722)
+
+- ✏️ Updated: `windows/README.md`
+
+## 17 Dec 2026 • 20:47 MYT — `83954da`
+
+**test(backup): require stopped runtime for external KBU file export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83954dab65a88e25f43605d23a869c77b579ef88)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
 
 ## 17 Dec 2026 • 20:47 MYT — `0d341c1`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8a676cb63115a8e95ad72e08e763e18baed3d0)
 
 - ✏️ Updated: `desktop/release notes/0.1.6.md`
-
-## 16 Dec 2026 • 15:55 MYT — `4ce6fc2`
-
-**docs(desktop): record CI results and remaining Presence acceptance tests [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce6fc250ae145e1ef96713a6648a1e4b291fea2)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:52 MYT — `4a3f54a`
-
-**fix(desktop): clarify Auto interval apply action [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a3f54ab2b6507732ea1a0d3fedb84c701a054a7)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
