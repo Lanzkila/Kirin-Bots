@@ -339,6 +339,22 @@ test('maps Android community, music playlists and reminders into Windows stores'
   }
 });
 
+test('requires the Windows bot to be stopped for external CLI file export', () => {
+  const directory = temporaryDirectory();
+  const destination = path.join(path.dirname(directory), path.basename(directory) + '.kbu');
+  try {
+    seedData(directory);
+    fs.writeFileSync(path.join(directory, '.kirin-runtime.lock'), String(process.pid));
+    assert.throws(
+      () => backup.writeBackup(destination, { dataDir: directory }),
+      /Hentikan bot Windows dahulu/
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(destination, { force: true });
+  }
+});
+
 test('refuses restore while the Windows bot runtime lock is active', () => {
   const directory = temporaryDirectory();
   try {
