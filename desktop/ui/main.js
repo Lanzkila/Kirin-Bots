@@ -70,6 +70,7 @@ const elements = {
   backupCreateButton: document.getElementById('backup-create-button'),
   backupCreateNote: document.getElementById('backup-create-note'),
   backupRestoreButton: document.getElementById('backup-restore-button'),
+  backupRestoreNote: document.getElementById('backup-restore-note'),
   backupRestorePreview: document.getElementById('backup-restore-preview'),
   backupPreviewTitle: document.getElementById('backup-preview-title'),
   backupPreviewMeta: document.getElementById('backup-preview-meta'),
