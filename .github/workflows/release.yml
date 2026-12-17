@@ -453,13 +453,15 @@ jobs:
           done
 
           python3.11 - <<'PY'
+          import os
           from pathlib import Path
           from zipfile import ZipFile
 
           apk_dir = Path("release-assets/android")
           expected_abis = {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"}
+          release_version = os.environ["RELEASE_VERSION"]
           for variant in ("universal", *sorted(expected_abis)):
-              apk = apk_dir / f"KirinBots-{__import__('os').environ['RELEASE_VERSION']}-{variant}.apk"
+              apk = apk_dir / f"KirinBots-{release_version}-{variant}.apk"
               required_abis = expected_abis if variant == "universal" else {variant}
               with ZipFile(apk) as bundle:
                   names = set(bundle.namelist())
