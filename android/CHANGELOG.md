@@ -4,7 +4,42 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 22:07 MYT_
+_Generated: 17 Dec 2026 • 22:36 MYT_
+
+## 17 Dec 2026 • 22:36 MYT — `79ae9ea`
+
+**Sync app updater UI after Stable or dev build installation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/79ae9ea5c598f9f940209156a55b4951398f1984)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 17 Dec 2026 • 22:36 MYT — `41dc819`
+
+**Align app updater with Stable and dev release metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/41dc819f4558586427883b77fc311570b6497ac9)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 17 Dec 2026 • 22:13 MYT — `ad8da66`
+
+**docs(android): update port map for native yt-dlp runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad8da667b228e07b450eb5b8cc8f51760e328a9b)
+
+- ✏️ Updated: `android/PORT_MAP.md`
+
+## 17 Dec 2026 • 22:13 MYT — `e858a1f`
+
+**docs(android): update compatibility for native media runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e858a1fd9479980456bfea3547078b9ba0de4f4c)
+
+- ✏️ Updated: `android/COMPATIBILITY.md`
+
+## 17 Dec 2026 • 22:13 MYT — `1206742`
+
+**docs(android): update README for native KirinDL media runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1206742bdddecf413a9fdc711e7eea45c509b322)
+
+- ✏️ Updated: `android/README.md`
 
 ## 17 Dec 2026 • 22:07 MYT — `f41e080`
 
@@ -678,41 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/960e965f4b82c26f9d28478bd777f123f70318b8)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 16 Dec 2026 • 16:30 MYT — `3f44642`
-
-**feat(android): add full-page Presence controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f44642ad4476a8c409137d6b48e8435ff3f9950)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/PresencePage.kt`
-
-## 16 Dec 2026 • 16:30 MYT — `14fa1e6`
-
-**feat(android): bind Presence to Gateway lifecycle**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14fa1e63ce6428f99077e063409a10b13406514b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-
-## 16 Dec 2026 • 16:30 MYT — `c92693b`
-
-**feat(android): expose live music state for Discord Presence**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c92693be85efa28cc8d7e63eaf683a10b96f34c8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 16 Dec 2026 • 16:29 MYT — `e178bdc`
-
-**feat(android): add Kotlin Discord Presence policy and runtime controller**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e178bdccea40c2db6a84afbbae6ffb5c0a9016d4)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
-
-## 16 Dec 2026 • 16:28 MYT — `70a98dd`
-
-**docs(android): start Presence parity roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70a98dd1c82951eb905990f610cb269572d798bf)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
