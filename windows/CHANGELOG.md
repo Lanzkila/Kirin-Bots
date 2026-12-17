@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:50 MYT_
+_Generated: 17 Dec 2026 • 19:55 MYT_
+
+## 17 Dec 2026 • 19:54 MYT — `f087a5b`
+
+**fix(backup): normalize community votes and ticket IDs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f087a5bcf85ee37c28182c379dc84235aa4eea74)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 19:50 MYT — `629951d`
 
@@ -745,13 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e254e666787fc304cef28e91a993415ecf6ca1cc)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 11 Dec 2026 • 08:26 MYT — `f3fba14`
-
-**revert(windows): restore package lock to 2.2.0**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3fba147ee28ca86b73e72ab3430fe16ddf317a6)
-
-- ✏️ Updated: `windows/package-lock.json`
 
 ---
 
