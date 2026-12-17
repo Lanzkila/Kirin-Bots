@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:31 MYT_
+_Generated: 17 Dec 2026 • 21:32 MYT_
+
+## 17 Dec 2026 • 21:32 MYT — `eca969a`
+
+**test(android): assert wheel rollback without requiring host yt-dlp**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eca969a34d846b222c82aadf0286c13b696e161d)
+
+- ✏️ Updated: `android/app/src/test/python/test_ytdlp_overlay.py`
 
 ## 17 Dec 2026 • 21:31 MYT — `878ebb0`
 
@@ -708,13 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85c12dd015a0e2d502be692863f872c1a89599c6)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 08 Dec 2026 • 03:46 MYT — `ea6bff0`
-
-**docs(android): add release notes for 0.3.14**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea6bff09d5079d0b46d62bf36627c0b40b414a19)
-
-- ➕ Added: `android/release notes/0.3.14.md`
 
 ---
 
