@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:59 MYT_
+_Generated: 17 Dec 2026 • 22:01 MYT_
+
+## 17 Dec 2026 • 22:01 MYT — `0cd7cec`
+
+**fix(android): harden KirinDL-style yt-dlp update scheduling**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cd7cecd5c35be6f08973f1058db8d0559de40b1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateManager.kt`
 
 ## 17 Dec 2026 • 21:58 MYT — `2b8fd38`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/954888b1e184ce1f2c725ffaf2b4f16f7f129913)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
-
-## 12 Dec 2026 • 00:45 MYT — `758c517`
-
-**docs(android): track Discord voice recovery fix**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/758c5173eab71ea6a46f0aaafac5c20d19f608bf)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
