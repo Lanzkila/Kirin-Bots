@@ -4,11 +4,11 @@ NEXT DEVELOPMENT PLAN
 
 KirinBots.KirinBackup — Android integration (WIP 2026-12-17)
 - [DONE] Preserve the existing app-private daily/manual ZIP snapshot as a separate device-local legacy backup.
-- [WIP] Add the Kotlin-native .kbu writer/reader, strict manifest and checksum verification, ZIP path/size checks and support for the initial five portable stores.
-- [WIP] Connect the Android Backup & Restore panel to Create, open/inspect/preview and confirmed Restore via the system document picker.
-- [WIP] Restore only while the bot is stopped; snapshot existing app-private files, use AtomicFile writes and roll back already-applied files after a failure.
+- [WIP] Kotlin-native .kbu writer/reader, strict manifest/checksum verification, ZIP path/size checks and the initial five portable stores are implemented; shared binary fixtures and physical-device acceptance remain open.
+- [WIP] Connect the Android Backup & Restore panel to Create, open/inspect/preview and confirmed Restore via the system document picker; source verification passed, with device acceptance pending.
+- [WIP] Stopped-bot restore guard, app-private safety snapshot, AtomicFile writes and rollback after failed writes are implemented; interrupted-restore and physical-device verification remain open.
 - [WIP] Align community votes/tickets, leveling reminders, music playlists/tracks and watchlist shapes with the Windows adapter.
-- [WIP] Pass the latest Android source/build CI on the adapter commit; current workflow: [Android source verification #50055493009](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055493009).
+- [DONE] Pass Android Kotlin source/unit-test verification in [Android source verification #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115). This does not replace physical-device restore acceptance.
 - [TODO] Add immutable shared .kbu fixtures and run Android-created → Windows restore and Windows-created → Android restore tests.
 - [TODO] Verify interrupted restore/rollback, app-private snapshots and SAF export/import on a physical Android device.
 - [TODO] Complete the audit for AniList feed, notifications, social feed and Telegram bridge stores before extending the v1 registry.
