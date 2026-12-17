@@ -368,7 +368,7 @@ internal fun isPythonRequirementCompatible(pythonVersion: String, requirement: S
     val clauses = requirement.split(',').map { it.trim() }.filter { it.isNotEmpty() }
     if (clauses.isEmpty()) return false
     for (clause in clauses) {
-        val match = Regex("^(>=|<=|==|!=|>|<|~=)\\s*(\\d+(?:\\.\\d+){1,2})$").matchEntire(clause)
+        val match = Regex("^(>=|<=|==|!=|>|<|~=)\\s*(\\d+(?:\\.\\d+){0,2})$").matchEntire(clause)
             ?: return false
         val target = match.groupValues[2].split('.').map { it.toInt() }
         val normalizedTarget = listOf(target.getOrElse(0) { 0 }, target.getOrElse(1) { 0 }, target.getOrElse(2) { 0 })
