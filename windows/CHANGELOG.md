@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:43 MYT_
+_Generated: 17 Dec 2026 • 20:44 MYT_
+
+## 17 Dec 2026 • 20:44 MYT — `ea037af`
+
+**test(backup): cover Android community music and reminder mapping**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea037af56de0600908a5675be61aaa0135407204)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
 
 ## 17 Dec 2026 • 20:43 MYT — `1c22604`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e6c4f86869b95312b6809832f704de340ad25de)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 15:49 MYT — `4d26871`
-
-**fix(desktop): preserve unsaved Presence form edits [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d2687168f19954c9b997db5d8c550647140c368)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
