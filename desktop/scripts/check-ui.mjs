@@ -8,7 +8,7 @@ const [html, js, bridge, botIndex, backupSource, tauriSource, tauriConfigText, d
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
-  readFile(resolve(root, '../windows/src/full-backup.js'), 'utf8'),
+  readFile(resolve(root, '../windows/src/kirin-backup.js'), 'utf8'),
   readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
   readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
   readFile(resolve(root, 'package.json'), 'utf8'),
@@ -89,6 +89,13 @@ const backupIds = [
   'backup-create-button',
   'backup-create-note',
   'backup-restore-button',
+  'backup-restore-preview',
+  'backup-preview-title',
+  'backup-preview-meta',
+  'backup-preview-stores',
+  'backup-preview-skipped',
+  'backup-confirm-restore-button',
+  'backup-cancel-restore-button',
   'backup-history-empty',
   'backup-history-count',
   'backup-history-title',
@@ -109,11 +116,18 @@ const backupRestoreLocked = Boolean(backupRestoreButton && /\bdisabled\b/.test(b
   && js.includes('elements.backupRestoreButton.disabled = true');
 const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
   && bridge.includes('BACKUP_API_KEY')
+  && bridge.includes('KirinBackup module is not connected')
   && botIndex.includes('__KIRIN_DESKTOP_BACKUP_CONTROL__')
-  && backupSource.includes('writeFullBackup')
-  && backupSource.includes('createFullBackup(options)')
+  && botIndex.includes('kirinBackup.writeBackup(targetPath)')
+  && backupSource.includes('createKirinBackup')
+  && backupSource.includes('writeBackup')
   && tauriSource.includes('fn bot_create_backup')
-  && tauriSource.includes('bot_create_backup,');
+  && tauriSource.includes('bot_create_backup,')
+  && tauriSource.includes('fn bot_inspect_backup')
+  && tauriSource.includes('fn bot_restore_backup')
+  && tauriSource.includes('bot_inspect_backup,')
+  && tauriSource.includes('bot_restore_backup,')
+  && tauriSource.includes('replace_directory(&source.join("backup"), &destination.join("backup"))');
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
@@ -147,7 +161,7 @@ if (missingNavigation) failures.push('Presence navigation or full-page view is m
 if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));
 if (missingBackupNavigation) failures.push('Backup navigation or page metadata is missing.');
 if (!backupCreateWired) failures.push('Backup Create must call the live Windows CMD ZIP export and remain disabled until the bot is running.');
-if (!backupRestoreLocked) failures.push('Backup Restore must remain disabled until restore validation and rollback exist.');
+if (!backupRestoreWired) failures.push('Backup Restore must preview and validate the selected .kbu before requiring explicit confirmation; only a stopped bot may restore.');
 if (!backupBridgeWired) failures.push('Desktop backup bridge is not connected to the existing Windows full-backup module.');
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
 if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
@@ -163,6 +177,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, Presence, backup export, version sync, Android branding and Windows self-update wiring).'
+    references.length + ' DOM references, Presence, universal backup preview/restore, version sync, Android branding and Windows self-update wiring).' 
   );
 }
