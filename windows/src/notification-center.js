@@ -585,7 +585,7 @@ async function backupCommand(i) {
     return i.editReply(`❌ Backup siap tetapi terlalu besar untuk attachment Discord (${(backup.bytes / 1024 / 1024).toFixed(1)} MB). Data tidak dipadam.`);
   }
   return i.editReply({
-    content: `✅ Full persistent backup siap: **${backup.files} fail data**. \`.env\` / token / password tidak dimasukkan.`,
+    content: `✅ KirinBackup universal siap: **${backup.files} stor portable** dalam format `.kbu`. Token, credential dan sesi aktif tidak dimasukkan.`,
     files: [{ attachment: backup.buffer, name: backup.name }]
   });
 }
