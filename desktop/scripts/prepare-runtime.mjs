@@ -109,6 +109,7 @@ async function prepareBotRuntime() {
   await rm(botRuntimeDir, { recursive: true, force: true });
   await mkdir(botRuntimeDir, { recursive: true });
   await cp(join(windowsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });
+  await cp(join(desktopDir, '..', 'backup'), join(botRuntimeDir, 'backup'), { recursive: true });
   await cp(botNodeModules, join(botRuntimeDir, 'node_modules'), { recursive: true });
   await cp(join(windowsDir, 'package.json'), join(botRuntimeDir, 'package.json'));
   await cp(join(desktopDir, 'runtime-template', 'desktop-control.cjs'), join(botRuntimeDir, 'desktop-control.cjs'));
@@ -117,6 +118,7 @@ async function prepareBotRuntime() {
 
   const hash = createHash('sha256');
   await fingerprintDirectory(join(botRuntimeDir, 'src'), hash);
+  await fingerprintDirectory(join(botRuntimeDir, 'backup'), hash);
   hash.update(await readFile(join(botRuntimeDir, 'package.json')));
   hash.update(await readFile(join(botRuntimeDir, 'desktop-control.cjs')));
   hash.update(NODE_VERSION);
