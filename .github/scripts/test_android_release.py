@@ -21,7 +21,7 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
         )
         self.assertEqual("0.3.19-dev-1", result["version"])
         self.assertEqual("v0.3.19-dev-1", result["tag"])
-        self.assertEqual("22", result["version_code"])
+        self.assertEqual("3001901", result["version_code"])
         self.assertEqual("true", result["prerelease"])
 
     def test_dev_sequence_increments_version_and_version_code(self):
@@ -32,7 +32,7 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
             self.source_version, self.source_version_code, releases, "Pre-release"
         )
         self.assertEqual("0.3.19-dev-2", result["version"])
-        self.assertEqual("23", result["version_code"])
+        self.assertEqual("3001902", result["version_code"])
         self.assertEqual("true", result["prerelease"])
 
     def test_next_source_baseline_resolves_first_dev_build_with_higher_code(self):
@@ -44,7 +44,7 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
         )
         self.assertEqual("0.3.19-dev-1", result["version"])
         self.assertEqual("v0.3.19-dev-1", result["tag"])
-        self.assertEqual("23", result["version_code"])
+        self.assertEqual("3001901", result["version_code"])
         self.assertEqual("true", result["prerelease"])
 
     def test_stable_finalizes_the_active_dev_line_after_dev_builds(self):
@@ -57,7 +57,7 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
         )
         self.assertEqual("0.3.19", result["version"])
         self.assertEqual("v0.3.19", result["tag"])
-        self.assertEqual("34", result["version_code"])
+        self.assertEqual("3001913", result["version_code"])
         self.assertEqual("false", result["prerelease"])
 
     def test_thirteenth_dev_build_is_rejected(self):
@@ -79,7 +79,7 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
             self.source_version, self.source_version_code, releases, "Pre-release"
         )
         self.assertEqual("0.3.20-dev-1", result["version"])
-        self.assertEqual("35", result["version_code"])
+        self.assertEqual("3002001", result["version_code"])
 
     def test_draft_dev_releases_do_not_advance_the_sequence(self):
         releases = self.legacy_releases + [
@@ -97,6 +97,12 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dev-1 through dev-12"):
             resolve_android_release(
                 self.source_version, self.source_version_code, releases, "Pre-release"
+            )
+
+    def test_version_code_components_are_range_checked(self):
+        with self.assertRaisesRegex(ValueError, "versionCode range"):
+            resolve_android_release(
+                "21.0.0", 22, self.legacy_releases, "Pre-release"
             )
 
     def test_invalid_channel_is_rejected(self):
