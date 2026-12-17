@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:03 MYT_
+_Generated: 17 Dec 2026 • 20:05 MYT_
+
+## 17 Dec 2026 • 20:05 MYT — `6c0048e`
+
+**fix(backup): replace full leveling and music stores safely**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c0048ee6155b40a542e06fa9c3a95aebd1083ec)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:03 MYT — `14b0338`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07df83e04a16639db1a9b4227f5ba91835ca6fd9)
 
 - ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-
-## 16 Dec 2026 • 15:43 MYT — `b713563`
-
-**test(desktop): validate Presence navigation and UI bindings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b713563d78805ad7780cbdfeb388e63b3f79e9f0)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
