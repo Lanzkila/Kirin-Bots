@@ -1,18 +1,19 @@
 Kirin Bots — Windows NodeJS Bot Source Roadmap
 =================================================
 
-Universal KirinBackup (.kbu) — raw core WIP; Windows adapter pending (2026-12-16)
-- [DONE] Define the universal archive contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
-- [DONE] Record the three-surface implementation sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
-- [WIP] Build the independent raw reference core in repository-root `backup/` with ZIP reader/writer, strict manifest, path policy, SHA-256 and explicit registry contract.
-- [TODO] Pass raw-core `npm test` and `npm run check` before integrating it into the bot.
-- [TODO] Exhaustively audit NodeJS persistent stores and identify each writer, schema, scope, portable fields and secret/runtime exclusions.
-- [TODO] Implement the Windows adapter in `windows/src/` using only the audited registry; remove recursive folder inclusion as an implicit allowlist.
-- [TODO] Add legacy ZIP import, preview, safety snapshot, staged restore and rollback after the adapter tests are stable.
-- [TODO] Verify Windows-created .kbu on Android and Android-created .kbu on Windows.
-- Scope boundary: the raw engine is shared reference code; the Windows bot owns its NodeJS adapter and runtime lifecycle.
+Universal KirinBackup (.kbu) — Windows NodeJS integration (WIP 2026-12-17)
+- [DONE] Use the root backup reference core for manifest, archive, path and SHA-256 handling.
+- [DONE] Add an explicit five-store Windows adapter in windows/src/kirin-backup.js; no recursive data-folder inclusion.
+- [DONE] Add CLI backup:create, backup:inspect and guarded backup:restore commands. External CLI Create/Restore requires the bot runtime to be stopped.
+- [DONE] Create pre-restore safety snapshots, atomically replace affected JSON stores and roll back applied files when a write fails.
+- [DONE] Map Android-native watchlists, community records, music playlists/history and leveling reminders into Windows data structures.
+- [DONE] Pass Windows NodeJS source checks and bot tests in [CI run #50055768675](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055768675).
+- [WIP] Complete the remaining audit of persistent Windows notification, Telegram, AniList/RSS, social and presence state.
+- [TODO] Import legacy Windows/Android ZIP backups as read-only sources after their own path/schema fixtures are added.
+- [TODO] Verify .kbu created on Windows by restoring it on a physical Android device, and vice versa.
+- Scope: the current adapter exports only the five groups listed in [backup-store-matrix.md](../../docs/backup-store-matrix.md). Other persistent feature state is intentionally deferred.
 
-Windows CMD full-backup export exposed to Desktop (legacy ZIP; CI verified, physical test pending 2026-12-16)
+Legacy Windows ZIP export (historical compatibility; superseded by .kbu)
 - [DONE] Preserve `createFullBackup()` as the single archive generator for the existing CMD `/backup` command.
 - [DONE] Add `writeFullBackup()` to write the same ZIP output atomically to a user-selected absolute path.
 - [DONE] Reject non-ZIP destinations and destinations inside the bot's own `data/` directory to prevent recursive backup inclusion.
