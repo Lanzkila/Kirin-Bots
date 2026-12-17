@@ -1984,7 +1984,7 @@ private data class EngineRuntimeSnapshot(
     val ffmpegVersion: String,
     val ffmpegKitVersion: String,
     val ffmpegPackageVersion: String,
-    val pythonVersion: String,
+    val youtubedlRuntimeVersion: String,
     val appVersion: String,
     val supportedAbis: String
 )
@@ -2039,24 +2039,16 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     var formatsLoading by remember { mutableStateOf(false) }
     var formatsError by remember { mutableStateOf<String?>(null) }
     var history by remember(context) { mutableStateOf(loadEngineUpdateHistory(context)) }
+    val updateManager = remember(context) { com.lanzkila.kirinbots.media.YtDlpUpdateManager(context) }
+    var autoUpdateEnabled by remember(context) { mutableStateOf(updateManager.isAutoUpdateEnabled()) }
+    var updateChannel by remember(context) { mutableStateOf(updateManager.updateChannel()) }
+    var updateInterval by remember(context) { mutableStateOf(updateManager.updateIntervalMillis()) }
+    var intervalMenuExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         statusLoading = true
-        try {
-            val result = com.lanzkila.kirinbots.media.YtDlpAutoUpdater(context)
-                .checkAndInstallIfDue()
-            engineUpdateMessage = when {
-                result.error != null -> result.message + " Details: " + result.error
-                result.updated -> result.message
-                else -> "Automatic yt-dlp updates are enabled."
-            }
-            runtime = readEngineRuntimeSnapshot(context)
-        } catch (error: Exception) {
-            engineUpdateMessage = error.message ?: "Automatic yt-dlp update check failed."
-            runtime = readEngineRuntimeSnapshot(context)
-        } finally {
-            statusLoading = false
-        }
+        runtime = readEngineRuntimeSnapshot(context)
+        statusLoading = false
     }
 
     SettingsPageContent(modifier) {
@@ -2120,11 +2112,12 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                         }
                                     } else {
                                         runtime?.let { snapshot ->
-                                            EngineValueRow("yt-dlp", snapshot.ytDlpVersion, "Bundled Python package")
-                                            EngineValueRow("FFmpeg", snapshot.ffmpegVersion, "Loaded FFmpeg runtime")
+                                            EngineValueRow("yt-dlp", snapshot.ytDlpVersion, "Native youtubedl-android runtime")
+                                            EngineValueRow("yt-dlp runtime pack", snapshot.youtubedlRuntimeVersion, "KirinDL-compatible native runtime package")
+                                            EngineValueRow("FFmpeg", snapshot.ffmpegVersion, "Detected from FFmpeg -version output")
+                                            EngineValueRow("FFmpeg runtime pack", snapshot.youtubedlRuntimeVersion, "Bundled native runtime used by yt-dlp")
                                             EngineValueRow("FFmpegKit", snapshot.ffmpegKitVersion, "Android native wrapper")
-                                            EngineValueRow("FFmpeg package", snapshot.ffmpegPackageVersion, "Pinned native package in this APK")
-                                            EngineValueRow("Python", snapshot.pythonVersion, "Chaquopy runtime")
+                                            EngineValueRow("FFmpegKit package", snapshot.ffmpegPackageVersion, "Native library packaged in this APK")
                                             EngineValueRow("App version", snapshot.appVersion, "Current KirinBots installation")
                                             EngineValueRow("Device ABI", snapshot.supportedAbis, "Supported native architectures")
                                         }
@@ -2145,52 +2138,169 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
 
                                 EngineManagerSection.UPDATES -> {
                                     Text(
-                                        "This checks PyPI and Maven Central. New yt-dlp wheels install automatically when available; native FFmpeg updates arrive with a KirinBots APK.",
+                                        "Checks the selected official GitHub channel. yt-dlp updates use the same native updater as KirinDL; the runtime-pack version is bundled with the app.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text("Automatic yt-dlp updates", fontWeight = FontWeight.SemiBold)
+                                            Text(
+                                                if (autoUpdateEnabled) "Enabled • checks at app startup"
+                                                else "Disabled",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        Switch(
+                                            checked = autoUpdateEnabled,
+                                            onCheckedChange = {
+                                                autoUpdateEnabled = it
+                                                updateManager.setAutoUpdateEnabled(it)
+                                            }
+                                        )
+                                    }
+                                    Text("Update channel", style = MaterialTheme.typography.labelLarge)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        RadioButton(
+                                            selected = updateChannel == com.lanzkila.kirinbots.media.YtDlpUpdateManager.CHANNEL_STABLE,
+                                            onClick = {
+                                                updateChannel = com.lanzkila.kirinbots.media.YtDlpUpdateManager.CHANNEL_STABLE
+                                                updateManager.setUpdateChannel(updateChannel)
+                                            }
+                                        )
+                                        Text("Stable", modifier = Modifier.clickable {
+                                            updateChannel = com.lanzkila.kirinbots.media.YtDlpUpdateManager.CHANNEL_STABLE
+                                            updateManager.setUpdateChannel(updateChannel)
+                                        })
+                                        Spacer(Modifier.width(18.dp))
+                                        RadioButton(
+                                            selected = updateChannel == com.lanzkila.kirinbots.media.YtDlpUpdateManager.CHANNEL_NIGHTLY,
+                                            onClick = {
+                                                updateChannel = com.lanzkila.kirinbots.media.YtDlpUpdateManager.CHANNEL_NIGHTLY
+                                                updateManager.setUpdateChannel(updateChannel)
+                                            }
+                                        )
+                                        Text("Nightly", modifier = Modifier.clickable {
+                                            updateChannel = com.lanzkila.kirinbots.media.YtDlpUpdateManager.CHANNEL_NIGHTLY
+                                            updateManager.setUpdateChannel(updateChannel)
+                                        })
+                                    }
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text("Auto-update interval", modifier = Modifier.weight(1f))
+                                        Box {
+                                            TextButton(onClick = { intervalMenuExpanded = true }) {
+                                                Text(
+                                                    when (updateInterval) {
+                                                        com.lanzkila.kirinbots.media.YtDlpUpdateManager.INTERVAL_WEEK -> "Every week"
+                                                        com.lanzkila.kirinbots.media.YtDlpUpdateManager.INTERVAL_MONTH -> "Every month"
+                                                        else -> "Every day"
+                                                    }
+                                                )
+                                            }
+                                            DropdownMenu(
+                                                expanded = intervalMenuExpanded,
+                                                onDismissRequest = { intervalMenuExpanded = false }
+                                            ) {
+                                                DropdownMenuItem(
+                                                    text = { Text("Every day") },
+                                                    onClick = {
+                                                        updateInterval = com.lanzkila.kirinbots.media.YtDlpUpdateManager.INTERVAL_DAY
+                                                        updateManager.setUpdateIntervalMillis(updateInterval)
+                                                        intervalMenuExpanded = false
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Every week") },
+                                                    onClick = {
+                                                        updateInterval = com.lanzkila.kirinbots.media.YtDlpUpdateManager.INTERVAL_WEEK
+                                                        updateManager.setUpdateIntervalMillis(updateInterval)
+                                                        intervalMenuExpanded = false
+                                                    }
+                                                )
+                                                DropdownMenuItem(
+                                                    text = { Text("Every month") },
+                                                    onClick = {
+                                                        updateInterval = com.lanzkila.kirinbots.media.YtDlpUpdateManager.INTERVAL_MONTH
+                                                        updateManager.setUpdateIntervalMillis(updateInterval)
+                                                        intervalMenuExpanded = false
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
                                     updates?.let { result ->
                                         EngineVersionCheckRow("yt-dlp", result.ytDlp, automaticInstall = true)
-                                        EngineVersionCheckRow("FFmpeg", result.ffmpeg)
+                                        EngineVersionCheckRow("FFmpegKit", result.ffmpeg)
                                         Text("Last checked: " + result.checkedAt, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     engineUpdateMessage?.let {
                                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
-                                    Button(
-                                        onClick = {
-                                            scope.launch {
-                                                updateLoading = true
-                                                try {
-                                                    val installResult = com.lanzkila.kirinbots.media.YtDlpAutoUpdater(context)
-                                                        .checkAndInstallNow()
-                                                    engineUpdateMessage = installResult.message +
-                                                        (installResult.error?.let { " Details: " + it } ?: "")
-                                                    runtime = readEngineRuntimeSnapshot(context)
-                                                    val result = checkEngineUpdates(context)
-                                                    updates = result
-                                                    saveEngineUpdateHistory(context, result)
-                                                    history = loadEngineUpdateHistory(context)
-                                                } catch (error: Exception) {
-                                                    engineUpdateMessage = error.message ?: "Engine update check failed."
-                                                } finally {
-                                                    updateLoading = false
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                scope.launch {
+                                                    updateLoading = true
+                                                    try {
+                                                        val result = checkEngineUpdates(context)
+                                                        updates = result
+                                                        saveEngineUpdateHistory(context, result)
+                                                        history = loadEngineUpdateHistory(context)
+                                                        engineUpdateMessage = "Engine release check completed."
+                                                    } catch (error: Exception) {
+                                                        engineUpdateMessage = error.message ?: "Engine release check failed."
+                                                    } finally {
+                                                        updateLoading = false
+                                                    }
                                                 }
-                                            }
-                                        },
-                                        enabled = !updateLoading,
-                                        modifier = Modifier.fillMaxWidth()) {
-                                        if (updateLoading) {
-                                            CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
-                                            Spacer(Modifier.width(9.dp))
+                                            },
+                                            enabled = !updateLoading,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text("Check")
                                         }
-                                        Text(if (updateLoading) "Checking & updating…" else "Check & update engines")
+                                        Button(
+                                            onClick = {
+                                                scope.launch {
+                                                    updateLoading = true
+                                                    try {
+                                                        val result = updateManager.updateNow()
+                                                        engineUpdateMessage = result.message +
+                                                            (result.error?.let { " Details: " + it } ?: "")
+                                                        runtime = readEngineRuntimeSnapshot(context)
+                                                        val latest = checkEngineUpdates(context)
+                                                        updates = latest
+                                                        saveEngineUpdateHistory(context, latest)
+                                                        history = loadEngineUpdateHistory(context)
+                                                    } catch (error: Exception) {
+                                                        engineUpdateMessage = error.message ?: "yt-dlp update failed."
+                                                    } finally {
+                                                        updateLoading = false
+                                                    }
+                                                }
+                                            },
+                                            enabled = !updateLoading,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            if (updateLoading) {
+                                                CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
+                                                Spacer(Modifier.width(9.dp))
+                                            }
+                                            Text(if (updateLoading) "Updating…" else "Update yt-dlp")
+                                        }
                                     }
                                 }
 
                                 EngineManagerSection.DIAGNOSTICS -> {
                                     Text(
-                                        "Runs local checks only. It verifies that yt-dlp can be imported and that FFmpeg can start and access HTTP/HTTPS protocols.",
+                                        "Runs local checks only. It verifies that the native yt-dlp runtime responds and that FFmpeg can start and access HTTP/HTTPS protocols.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2279,12 +2389,12 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                 }
 
                                 EngineManagerSection.INFORMATION -> {
-                                    EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Chaquopy Python runtime; active version is read from the running interpreter")
-                                    EngineValueRow("yt-dlp fallback", BuildConfig.BUNDLED_YTDLP_VERSION, "APK-bundled fallback; newer universal wheels are installed from PyPI")
-                                    EngineValueRow("FFmpeg source", "ffmpeg-kit-maintained", "dev.ffmpegkit-maintained:ffmpeg-kit-full")
-                                    EngineValueRow("FFmpeg package", BuildConfig.FFMPEG_PACKAGE_VERSION, "Native Android library packaged inside the APK")
+                                    EngineValueRow("yt-dlp source", "yt-dlp GitHub releases", "Native updater from io.github.junkfood02.youtubedl-android")
+                                    EngineValueRow("Native runtime pack", BuildConfig.YOUTUBEDL_ANDROID_RUNTIME_VERSION, "Same package version used by KirinDL")
+                                    EngineValueRow("FFmpeg source", "FFmpegKit + runtime pack", "FFmpegKit for Opus/live; runtime FFmpeg for yt-dlp muxing")
+                                    EngineValueRow("FFmpegKit package", BuildConfig.FFMPEG_PACKAGE_VERSION, "Native Android library packaged in this APK")
                                     Text(
-                                        "yt-dlp checks PyPI at app startup and can install a verified universal wheel without replacing the APK. FFmpeg is native code and is updated with a KirinBots APK release.",
+                                        "yt-dlp uses the selected Stable/Nightly GitHub channel and updates through YoutubeDL.updateYoutubeDL(). FFmpeg runtime pack is updated with the youtubedl-android dependency.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2345,8 +2455,8 @@ private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck, aut
         )
         if (result.updateAvailable) {
             Text(
-                if (automaticInstall) "The newer yt-dlp wheel is downloaded automatically when the app is online."
-                else "FFmpeg is a native APK dependency; update it through a newer KirinBots APK.",
+                if (automaticInstall) "Available on the selected native yt-dlp update channel."
+                else "FFmpegKit is a native APK dependency; update it through a newer KirinBots APK.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary
             )
@@ -2380,8 +2490,6 @@ private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSn
     val ytDlpEngine = com.lanzkila.kirinbots.media.YtDlpEngine(context)
     val ytDlpVersion = runCatching { ytDlpEngine.installedVersion() }
         .getOrElse { "Unavailable: " + (it.message ?: "Python package could not load") }
-    val pythonVersion = runCatching { ytDlpEngine.pythonVersion() }
-        .getOrElse { "Unavailable: " + (it.message ?: "Python runtime could not load") }
     val ffmpegVersion = detectFfmpegVersion()
     val ffmpegKitVersion = runCatching { FFmpegKitConfig.getVersion() }
         .getOrElse { "Unavailable: " + (it.message ?: "FFmpegKit version not loaded") }
@@ -2393,7 +2501,7 @@ private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSn
         ffmpegVersion = ffmpegVersion,
         ffmpegKitVersion = ffmpegKitVersion,
         ffmpegPackageVersion = BuildConfig.FFMPEG_PACKAGE_VERSION,
-        pythonVersion = pythonVersion,
+        youtubedlRuntimeVersion = BuildConfig.YOUTUBEDL_ANDROID_RUNTIME_VERSION,
         appVersion = appVersion,
         supportedAbis = Build.SUPPORTED_ABIS.joinToString(", ").ifBlank { "Unknown" }
     )
@@ -2487,10 +2595,12 @@ private suspend fun inspectEngineFormats(): EngineFormatSnapshot = withContext(D
 private suspend fun checkEngineUpdates(context: Context): EngineUpdateSnapshot = withContext(Dispatchers.IO) {
     val runtime = readEngineRuntimeSnapshot(context)
     val ytDlp = try {
-        val json = requestEngineJson("https://pypi.org/pypi/yt-dlp/json")
-        EngineVersionCheck(runtime.ytDlpVersion, json.getJSONObject("info").getString("version"))
+        val latest = com.lanzkila.kirinbots.media.YtDlpUpdateManager(context)
+            .checkLatestVersion()
+            .getOrThrow()
+        EngineVersionCheck(runtime.ytDlpVersion, latest)
     } catch (error: Exception) {
-        EngineVersionCheck(runtime.ytDlpVersion, null, error.message ?: "PyPI request failed")
+        EngineVersionCheck(runtime.ytDlpVersion, null, error.message ?: "GitHub release request failed")
     }
     val ffmpeg = try {
         val json = requestEngineJson("https://search.maven.org/solrsearch/select?q=g%3Adev.ffmpegkit-maintained%20AND%20a%3Affmpeg-kit-full&rows=1&wt=json")
