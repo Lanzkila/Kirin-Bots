@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:10 MYT_
+_Generated: 17 Dec 2026 • 20:40 MYT_
+
+## 17 Dec 2026 • 20:40 MYT — `12c2f4a`
+
+**fix(backup): map music history and leveling reminders across platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12c2f4a0b8775d6b4d8db03f59933abe37b7cf3d)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:10 MYT — `9303124`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85effc0227603d173a1c88ce1036f9cdc608f172)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:45 MYT — `a6c44d7`
-
-**fix(desktop): align local bridge request timeout [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6c44d77b3c80834073d1c43f885bbb3e3f7e6ca)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
 
 ---
 
