@@ -15,6 +15,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
@@ -385,9 +386,9 @@ object AppUpdateManager {
             .setDescription("Memuat turun kemas kini aplikasi di latar belakang")
             .setMimeType(APK_MIME_TYPE)
             .setAllowedOverRoaming(false)
-            .setNotificationVisibility(
-                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
-            )
+            // Do not let DownloadManager expose an unverified APK through its own
+            // completion notification. Only our post-verification notification opens it.
+            .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
             .setDestinationInExternalFilesDir(
                 context,
                 Environment.DIRECTORY_DOWNLOADS,
@@ -408,6 +409,46 @@ object AppUpdateManager {
     ): Boolean =
         context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
             .getLong(KEY_BACKGROUND_DOWNLOAD_ID, -1L) == downloadId
+
+    fun canShowBackgroundAppUpdateNotification(context: Context): Boolean {
+        if (
+            Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+        if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return false
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = (context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+                .getNotificationChannel(APP_UPDATE_NOTIFICATION_CHANNEL)
+            if (channel?.importance == NotificationManager.IMPORTANCE_NONE) return false
+        }
+        return true
+    }
+
+    fun openBackgroundUpdateNotificationSettings(context: Context) {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        } else {
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                .setData(Uri.parse("package:${context.packageName}"))
+        }
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    fun resumePendingBackgroundAppUpdate(context: Context): Result<Boolean> {
+        val downloadId = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+            .getLong(KEY_BACKGROUND_DOWNLOAD_ID, -1L)
+        if (downloadId < 0L || !canShowBackgroundAppUpdateNotification(context)) {
+            return Result.success(false)
+        }
+        return handleCompletedBackgroundAppUpdate(context, downloadId)
+    }
 
     /**
      * Called by AppUpdateDownloadReceiver after DownloadManager finishes.
@@ -496,8 +537,10 @@ object AppUpdateManager {
             val notificationShown = showBackgroundInstallNotification(context, update, verifiedApk)
             if (notificationShown) {
                 downloadManager.remove(downloadId)
+                clearBackgroundDownloadState(context)
             }
-            clearBackgroundDownloadState(context)
+            // Keep the verified-download state when notifications are disabled.
+            // MainActivity retries after the user enables notifications and returns.
             true
         } catch (error: Exception) {
             partialApk.delete()
