@@ -42,6 +42,41 @@ class AppUpdateManagerTest {
     }
 
     @Test
+    fun acceptsOnlySupportedDevBuildNumbers() {
+        assertTrue(isValidAppReleaseVersion("0.3.19-dev-1"))
+        assertTrue(isValidAppReleaseVersion("0.3.19-dev-12"))
+        assertFalse(isValidAppReleaseVersion("0.3.19-dev-13"))
+        assertFalse(isValidAppReleaseVersion("0.3.19-beta-1"))
+        assertNull(normalizeAppReleaseVersion("v0.3.19-dev-13"))
+    }
+
+    @Test
+    fun detectsStableAndDevelopmentInstalledChannels() {
+        assertEquals(AppUpdateChannel.STABLE, channelForInstalledAppVersion("0.3.19"))
+        assertEquals(AppUpdateChannel.PRE_RELEASE, channelForInstalledAppVersion("0.3.19-dev-1"))
+        assertTrue(isDevelopmentAppVersion("0.3.19-dev-12"))
+        assertFalse(isDevelopmentAppVersion("0.3.19"))
+    }
+
+    @Test
+    fun installedChannelSyncsOnlyOnFirstInstallOrStableDevBoundary() {
+        assertTrue(shouldSyncInstalledAppUpdateChannel(null, "0.3.19"))
+        assertFalse(shouldSyncInstalledAppUpdateChannel("0.3.18", "0.3.19"))
+        assertFalse(shouldSyncInstalledAppUpdateChannel("0.3.19-dev-1", "0.3.19-dev-2"))
+        assertTrue(shouldSyncInstalledAppUpdateChannel("0.3.19-dev-12", "0.3.19"))
+        assertTrue(shouldSyncInstalledAppUpdateChannel("0.3.18", "0.3.19-dev-1"))
+    }
+
+    @Test
+    fun releaseMetadataMustMatchStableOrDevelopmentTag() {
+        assertTrue(isReleaseVersionConsistentWithChannel("0.3.19", false, AppUpdateChannel.STABLE))
+        assertTrue(isReleaseVersionConsistentWithChannel("0.3.19-dev-1", true, AppUpdateChannel.PRE_RELEASE))
+        assertFalse(isReleaseVersionConsistentWithChannel("0.3.19", true, AppUpdateChannel.PRE_RELEASE))
+        assertFalse(isReleaseVersionConsistentWithChannel("0.3.19-dev-1", false, AppUpdateChannel.STABLE))
+        assertFalse(isReleaseVersionConsistentWithChannel("0.3.19-beta-1", true, AppUpdateChannel.PRE_RELEASE))
+    }
+
+    @Test
     fun stableAndPreReleaseChannelsFilterDraftsAndReleaseTypes() {
         assertTrue(isReleaseEligibleForChannel(false, false, AppUpdateChannel.STABLE))
         assertFalse(isReleaseEligibleForChannel(false, true, AppUpdateChannel.STABLE))
