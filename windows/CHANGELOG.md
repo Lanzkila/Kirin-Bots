@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 20:10 MYT_
 
+## 17 Dec 2026 • 20:10 MYT — `9303124`
+
+**test(backup): preserve unrelated user metadata on restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/93031246a9592250d73f86fa62110d7eb71f4114)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
+
 ## 17 Dec 2026 • 20:10 MYT — `548796c`
 
 **test(backup): verify Android-to-Windows portable data mapping**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6c44d77b3c80834073d1c43f885bbb3e3f7e6ca)
 
 - ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 16 Dec 2026 • 15:45 MYT — `5f03aff`
-
-**fix(desktop): harden Presence bridge process checks [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f03affa83a629fea3695ee0e56eb2be5c4673e1)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
