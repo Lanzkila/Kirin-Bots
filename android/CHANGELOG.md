@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:26 MYT_
+_Generated: 17 Dec 2026 • 23:29 MYT_
+
+## 17 Dec 2026 • 23:29 MYT — `e6adcde`
+
+**Set Android release baseline to 0.3.19**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e6adcde2636347199ef82868697dc038812462ea)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 17 Dec 2026 • 23:28 MYT — `09435aa`
+
+**Add Android 0.3.19-dev-1 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09435aae2b851405a9ebe749c0aa5aa8ba285b46)
+
+- ➕ Added: `android/release notes/0.3.19-dev-1.md`
 
 ## 17 Dec 2026 • 23:26 MYT — `6c893d7`
 
@@ -697,20 +711,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(android): record KirinBackup Kotlin implementation roadmap**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e4a14f29cbf630afc449dd9fe44be2f39b9a6ba)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:39 MYT — `1d471cb`
-
-**docs: rename backup format to KirinBots.KirinBackup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d471cba993a90e612df83d44ab2dcfd73e8f46a)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:35 MYT — `b740604`
-
-**docs: track universal backup across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b74060461be8a544c26138d93680b0b9ec3b6e76)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
 
