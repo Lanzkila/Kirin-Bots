@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 22:04 MYT_
+_Generated: 17 Dec 2026 • 22:07 MYT_
+
+## 17 Dec 2026 • 22:06 MYT — `f0b14dc`
+
+**build(android): use official Compose plugin marker resolution**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f0b14dc90b9c1c9de44ef7a80b9733caff3b3548)
+
+- ✏️ Updated: `android/settings.gradle.kts`
+
+## 17 Dec 2026 • 22:06 MYT — `c7e49df`
+
+**build(android): align Compose plugin with AGP 9.4**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c7e49df6293b2a0aa26a17a1b65bfea6da05cfd2)
+
+- ✏️ Updated: `android/build.gradle.kts`
+
+## 17 Dec 2026 • 22:04 MYT — `447c579`
+
+**docs(android): track KirinDL native media runtime migration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/447c579d0db4ff3be0cf7948a25aeafac890c23a)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 17 Dec 2026 • 22:03 MYT — `8a44fa9`
 
@@ -690,27 +711,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **[skip ci] docs: split Presence roadmap across three platforms**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:17 MYT — `d4cabe1`
-
-**docs(android): track Discord Presence integration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4cabe12f9cce716a0ee2c866d1bca6a6cac0cd8)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 12 Dec 2026 • 01:18 MYT — `b478f1e`
-
-**docs(android): mark 0.3.16 prerelease published**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b478f1e12521f88315d6854d5549a7216a601f3f)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 12 Dec 2026 • 01:06 MYT — `eeac405`
-
-**docs(android): track 0.3.16 voice recovery release**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eeac405919ce91f7c15e20e026856f01bfde84de)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
 
