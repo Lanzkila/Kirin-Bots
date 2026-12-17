@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 19:50 MYT_
 
+## 17 Dec 2026 • 19:50 MYT — `629951d`
+
+**test(backup): cover Windows KBU export and restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/629951d4602c96671bc691ff5ff0cc054e559021)
+
+- ➕ Added: `windows/test/kirin-backup.test.js`
+
 ## 17 Dec 2026 • 19:49 MYT — `a1e0569`
 
 **test(backup): include KBU modules in syntax check**  
@@ -745,13 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3fba147ee28ca86b73e72ab3430fe16ddf317a6)
 
 - ✏️ Updated: `windows/package-lock.json`
-
-## 11 Dec 2026 • 08:26 MYT — `afe5a87`
-
-**revert(windows): cancel version-only 2.2.1 bump**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/afe5a8758e5c64e4dd81dc29c4c105272f9379db)
-
-- ✏️ Updated: `windows/package.json`
 
 ---
 
