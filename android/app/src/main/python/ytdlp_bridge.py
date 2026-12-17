@@ -4,8 +4,16 @@ Kotlin calls inspect() and download(). Output is restricted to the app-private
 directory supplied by the app; this module never runs a shell command.
 """
 
+import functools
+import hashlib
+import importlib
 import json
 import os
+import re
+import sys
+import threading
+import zipfile
+import zipimport
 from urllib.parse import urlparse
 
 from yt_dlp import YoutubeDL
@@ -13,10 +21,225 @@ from yt_dlp import YoutubeDL
 from music_search import is_topic_upload, rank_music_entries
 
 
+_ENGINE_CONDITION = threading.Condition()
+_ENGINE_ACTIVE_OPERATIONS = 0
+_ENGINE_UPDATING = False
+_ACTIVE_WHEEL_FINDER = None
+_ACTIVE_WHEEL_PATH = None
+_PREVIOUS_IMPORT_STATE = None
+
+
+def _engine_operation(function):
+    """Prevent replacing yt-dlp modules while an extraction/download is running."""
+    @functools.wraps(function)
+    def wrapped(*args, **kwargs):
+        global _ENGINE_ACTIVE_OPERATIONS
+        with _ENGINE_CONDITION:
+            while _ENGINE_UPDATING:
+                _ENGINE_CONDITION.wait()
+            _ENGINE_ACTIVE_OPERATIONS += 1
+        try:
+            return function(*args, **kwargs)
+        finally:
+            with _ENGINE_CONDITION:
+                _ENGINE_ACTIVE_OPERATIONS -= 1
+                _ENGINE_CONDITION.notify_all()
+    return wrapped
+
+
+class _YtDlpWheelFinder:
+    """Prioritize one verified universal wheel for the yt_dlp package only."""
+
+    def __init__(self, wheel_path):
+        self._importer = zipimport.zipimporter(wheel_path)
+
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == "yt_dlp" or fullname.startswith("yt_dlp."):
+            return self._importer.find_spec(fullname, target)
+        return None
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _validate_external_wheel(wheel_path, expected_version, expected_sha256):
+    path = os.path.realpath(str(wheel_path))
+    filename = os.path.basename(path)
+    match = re.fullmatch(r"yt_dlp-(\d+(?:\.\d+){1,3})-py3-none-any\.whl", filename)
+    if not match or match.group(1) != str(expected_version):
+        raise ValueError("yt-dlp wheel name or version is invalid.")
+    if not os.path.isfile(path):
+        raise ValueError("yt-dlp wheel file is missing.")
+    expected_hash = str(expected_sha256 or "").lower()
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
+        raise ValueError("yt-dlp wheel checksum is invalid.")
+    if _sha256_file(path) != expected_hash:
+        raise ValueError("yt-dlp wheel SHA-256 verification failed.")
+
+    dist_info = "yt_dlp-" + str(expected_version) + ".dist-info"
+    metadata_name = dist_info + "/METADATA"
+    total_uncompressed = 0
+    seen_names = set()
+    try:
+        with zipfile.ZipFile(path, "r") as archive:
+            entries = archive.infolist()
+            if not entries or len(entries) > 10000:
+                raise ValueError("yt-dlp wheel contains an invalid number of files.")
+            for entry in entries:
+                name = entry.filename
+                if not name or "\\" in name or name.startswith("/"):
+                    raise ValueError("yt-dlp wheel contains an unsafe path.")
+                normalized = name[:-1] if name.endswith("/") else name
+                parts = normalized.split("/")
+                if any(part in ("", ".", "..") for part in parts):
+                    raise ValueError("yt-dlp wheel contains a path traversal entry.")
+                if normalized in seen_names:
+                    raise ValueError("yt-dlp wheel contains duplicate paths.")
+                seen_names.add(normalized)
+                if not (normalized == "yt_dlp" or normalized.startswith("yt_dlp/") or
+                        normalized == dist_info or normalized.startswith(dist_info + "/")):
+                    raise ValueError("yt-dlp wheel contains an unexpected top-level path.")
+                mode = (entry.external_attr >> 16) & 0o170000
+                if mode == 0o120000:
+                    raise ValueError("yt-dlp wheel contains a symbolic link.")
+                if normalized.endswith((".so", ".dll", ".pyd", ".dylib", ".pth")):
+                    raise ValueError("yt-dlp wheel contains a native or executable path hook.")
+                total_uncompressed += entry.file_size
+                if entry.file_size < 0 or total_uncompressed > 50 * 1024 * 1024:
+                    raise ValueError("yt-dlp wheel exceeds the uncompressed size limit.")
+            if "yt_dlp/__init__.py" not in seen_names or "yt_dlp/version.py" not in seen_names:
+                raise ValueError("yt-dlp wheel is missing its Python package entry points.")
+            if metadata_name not in seen_names:
+                raise ValueError("yt-dlp wheel is missing package metadata.")
+            corrupt_entry = archive.testzip()
+            if corrupt_entry is not None:
+                raise ValueError("yt-dlp wheel contains a corrupt entry.")
+            metadata = archive.read(metadata_name).decode("utf-8", errors="strict")
+    except (OSError, zipfile.BadZipFile, UnicodeError) as error:
+        raise ValueError("Could not validate the yt-dlp wheel: " + str(error)) from error
+
+    fields = {}
+    for line in metadata.splitlines():
+        if line and not line[0].isspace() and ":" in line:
+            key, value = line.split(":", 1)
+            fields[key.strip().lower()] = value.strip()
+    if fields.get("name", "").lower().replace("_", "-") != "yt-dlp":
+        raise ValueError("Wheel metadata does not identify the yt-dlp project.")
+    if fields.get("version") != str(expected_version):
+        raise ValueError("Wheel metadata version does not match the requested release.")
+    return path
+
+
+def _restore_import_state(state):
+    global YoutubeDL, _ACTIVE_WHEEL_FINDER, _ACTIVE_WHEEL_PATH
+    for name in list(sys.modules):
+        if name == "yt_dlp" or name.startswith("yt_dlp."):
+            del sys.modules[name]
+    sys.modules.update(state["modules"])
+    sys.path[:] = state["sys_path"]
+    sys.meta_path[:] = state["meta_path"]
+    YoutubeDL = state["youtube_dl"]
+    _ACTIVE_WHEEL_FINDER = state["finder"]
+    _ACTIVE_WHEEL_PATH = state["wheel_path"]
+    importlib.invalidate_caches()
+
+
+def activate_wheel(wheel_path, expected_version, expected_sha256):
+    """Safely activate a verified py3-none-any wheel without running pip."""
+    global YoutubeDL, _ACTIVE_WHEEL_FINDER, _ACTIVE_WHEEL_PATH, _PREVIOUS_IMPORT_STATE
+    with _ENGINE_CONDITION:
+        while _ENGINE_UPDATING:
+            _ENGINE_CONDITION.wait()
+        globals()["_ENGINE_UPDATING"] = True
+        while _ENGINE_ACTIVE_OPERATIONS:
+            _ENGINE_CONDITION.wait()
+
+    state = {
+        "sys_path": list(sys.path),
+        "meta_path": list(sys.meta_path),
+        "modules": {
+            name: module for name, module in sys.modules.items()
+            if name == "yt_dlp" or name.startswith("yt_dlp.")
+        },
+        "youtube_dl": YoutubeDL,
+        "finder": _ACTIVE_WHEEL_FINDER,
+        "wheel_path": _ACTIVE_WHEEL_PATH,
+    }
+    try:
+        path = _validate_external_wheel(wheel_path, expected_version, expected_sha256)
+        finder = _YtDlpWheelFinder(path)
+        sys.path[:] = [item for item in sys.path if item not in (path, _ACTIVE_WHEEL_PATH)]
+        sys.path.insert(0, path)
+        sys.meta_path[:] = [
+            item for item in sys.meta_path if not isinstance(item, _YtDlpWheelFinder)
+        ]
+        sys.meta_path.insert(0, finder)
+        for name in list(sys.modules):
+            if name == "yt_dlp" or name.startswith("yt_dlp."):
+                del sys.modules[name]
+        importlib.invalidate_caches()
+
+        package = importlib.import_module("yt_dlp")
+        version_module = importlib.import_module("yt_dlp.version")
+        loaded_version = str(getattr(version_module, "__version__", ""))
+        if loaded_version != str(expected_version):
+            raise RuntimeError(
+                "Activated yt-dlp version " + loaded_version +
+                " does not match expected version " + str(expected_version) + "."
+            )
+        downloader = getattr(package, "YoutubeDL", None)
+        if not callable(downloader):
+            raise RuntimeError("Verified yt-dlp wheel does not expose YoutubeDL.")
+
+        _PREVIOUS_IMPORT_STATE = state
+        YoutubeDL = downloader
+        _ACTIVE_WHEEL_FINDER = finder
+        _ACTIVE_WHEEL_PATH = path
+        return json.dumps({"version": loaded_version, "path": path})
+    except Exception:
+        _restore_import_state(state)
+        raise
+    finally:
+        with _ENGINE_CONDITION:
+            globals()["_ENGINE_UPDATING"] = False
+            _ENGINE_CONDITION.notify_all()
+
+
+def deactivate_external_wheel():
+    """Restore the prior package importer; used by isolated runtime tests."""
+    global _PREVIOUS_IMPORT_STATE
+    with _ENGINE_CONDITION:
+        while _ENGINE_UPDATING:
+            _ENGINE_CONDITION.wait()
+        globals()["_ENGINE_UPDATING"] = True
+        while _ENGINE_ACTIVE_OPERATIONS:
+            _ENGINE_CONDITION.wait()
+    try:
+        if _PREVIOUS_IMPORT_STATE is not None:
+            _restore_import_state(_PREVIOUS_IMPORT_STATE)
+            _PREVIOUS_IMPORT_STATE = None
+    finally:
+        with _ENGINE_CONDITION:
+            globals()["_ENGINE_UPDATING"] = False
+            _ENGINE_CONDITION.notify_all()
+
+
+@_engine_operation
 def get_version():
-    """Return the yt-dlp package version bundled in the Chaquopy environment."""
+    """Return the version of the currently active yt-dlp package."""
     from yt_dlp.version import __version__
     return __version__
+
+
+@_engine_operation
+def get_python_version():
+    """Return the actual Chaquopy Python runtime version."""
+    return ".".join(str(part) for part in sys.version_info[:3])
 
 
 def _validate_url(url):
@@ -43,6 +266,7 @@ def _base_options():
     }
 
 
+@_engine_operation
 def inspect(url):
     try:
         target = _validate_url(url)
@@ -70,6 +294,7 @@ def inspect(url):
         return json.dumps({"error": str(error)[:800]}, ensure_ascii=False)
 
 
+@_engine_operation
 def download(url, output_directory, audio_only=False):
     try:
         target = _validate_url(url)
@@ -181,6 +406,7 @@ def _download_one_format(target, directory, format_id):
     return candidates[0]
 
 
+@_engine_operation
 def download_adaptive_streams(url, output_directory, max_height=2160):
     """Download muxed media or separate video/audio streams for Android FFmpegKit."""
     video_file = None
@@ -292,6 +518,7 @@ def _music_text(value):
     return " ".join(str(value or "").split())
 
 
+@_engine_operation
 def search_music(query, limit=5):
     """Search YouTube using the same music-only candidate scoring as Kirin-Bots Windows."""
     try:
@@ -333,6 +560,7 @@ def search_music(query, limit=5):
         return json.dumps({"error": str(error)[:800]}, ensure_ascii=False)
 
 
+@_engine_operation
 def resolve_audio_stream(url):
     """Resolve a direct best-audio HTTP(S) stream URL for progressive FFmpeg playback."""
     try:
@@ -375,6 +603,7 @@ def resolve_audio_stream(url):
         return json.dumps({"error": str(error)[:800]}, ensure_ascii=False)
 
 
+@_engine_operation
 def download_music(url, output_directory):
     """Download one audio stream into a dedicated app-private music cache directory."""
     try:
