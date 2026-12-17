@@ -4,6 +4,7 @@ const crypto = require('crypto');
 const { EmbedBuilder, MessageFlags } = require('discord.js');
 const advancedStore = require('./advanced-store');
 const { getSettings } = require('./store');
+const fullBackup = require('./full-backup');
 const kirinBackup = require('./kirin-backup');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
