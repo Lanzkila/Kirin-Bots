@@ -357,6 +357,9 @@ object AppUpdateManager {
         update: AndroidAppUpdate
     ): Result<Long> = runCatching {
         validateUpdateMetadata(update)
+        require(canShowBackgroundAppUpdateNotification(context)) {
+            "Aktifkan notifikasi Kirin Bots dahulu untuk menggunakan muat turun latar belakang. Gunakan Update sekarang jika notifikasi tidak tersedia."
+        }
         require(update.apkName.matches(Regex("^[A-Za-z0-9._-]+\\.apk$", RegexOption.IGNORE_CASE))) {
             "Nama APK release tidak sah."
         }
