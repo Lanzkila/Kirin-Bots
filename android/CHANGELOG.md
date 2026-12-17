@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 22:02 MYT_
+_Generated: 17 Dec 2026 • 22:03 MYT_
+
+## 17 Dec 2026 • 22:03 MYT — `8a44fa9`
+
+**test(android): verify native yt-dlp updater preferences**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8a44fa934d143d5e6955bdaa74108a1ba27d1706)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpNativeEngineTest.kt`
+
+## 17 Dec 2026 • 22:03 MYT — `1aabe4b`
+
+**fix(android): validate native yt-dlp update preferences**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1aabe4b7b7a801f2e942d42a48d90d75c9c4ab60)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateManager.kt`
 
 ## 17 Dec 2026 • 22:02 MYT — `5c4fe60`
 
@@ -699,20 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eeac405919ce91f7c15e20e026856f01bfde84de)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 12 Dec 2026 • 01:06 MYT — `0060ee2`
-
-**docs(android): add 0.3.16 voice recovery release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0060ee2fd9a6ef4b597663d3de17a44656c951a6)
-
-- ➕ Added: `android/release notes/0.3.16.md`
-
-## 12 Dec 2026 • 01:05 MYT — `7248f9d`
-
-**chore(android): bump version to 0.3.16**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7248f9daa950519628c71e3ffe760cf8b3bcf20f)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
