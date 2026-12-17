@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:25 MYT_
+_Generated: 17 Dec 2026 • 21:26 MYT_
+
+## 17 Dec 2026 • 21:25 MYT — `0a92790`
+
+**build(android): bump bundled yt-dlp and centralize FFmpeg version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a92790842ec32462f9faa534116b331e88b33c3)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
 
 ## 17 Dec 2026 • 21:25 MYT — `ae474c4`
 
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8dde6d56e2062b80a48793cbefbf6af8544a5d93)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-
-## 08 Dec 2026 • 02:38 MYT — `c30f691`
-
-**Keep Android stable auto checks active while app is open**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c30f6910b1e86efa45deb4cc6e5ac8d29145e145)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
