@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +30,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,11 +42,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.lanzkila.kirinbots.runtime.BotConnectionState
+import com.lanzkila.kirinbots.runtime.BotRuntimeState
 import com.lanzkila.kirinbots.runtime.DataBackupManager
+import com.lanzkila.kirinbots.runtime.KirinBackupManager
+import com.lanzkila.kirinbots.runtime.KirinBackupPreview
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 private const val SETTINGS_PREFERENCES_FILE = "kirinbots_additional_settings"
@@ -68,6 +76,11 @@ fun AdditionalSettingsPage(
         context.getSharedPreferences(SETTINGS_PREFERENCES_FILE, Context.MODE_PRIVATE)
     }
     val scope = rememberCoroutineScope()
+    val runtimeSnapshot by BotRuntimeState.snapshot.collectAsState()
+    val botStopped = runtimeSnapshot.state == BotConnectionState.STOPPED
+    var pendingExportBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var pendingRestoreBytes by remember { mutableStateOf<ByteArray?>(null) }
+    var restorePreview by remember { mutableStateOf<KirinBackupPreview?>(null) }
     var resetGeneration by remember { mutableIntStateOf(0) }
     var showResetDialog by remember { mutableStateOf(false) }
     var showClearCacheDialog by remember { mutableStateOf(false) }
@@ -75,6 +88,64 @@ fun AdditionalSettingsPage(
     var cacheBytes by remember(context) { mutableStateOf(appCacheSize(context)) }
     var backupLoading by remember { mutableStateOf(false) }
     var backupMessage by remember { mutableStateOf<String?>(null) }
+
+    val createBackupDocument = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        val bytes = pendingExportBytes
+        pendingExportBytes = null
+        if (uri == null || bytes == null) {
+            backupLoading = false
+            backupMessage = "Universal backup export cancelled."
+        } else {
+            scope.launch {
+                try {
+                    withContext(Dispatchers.IO) {
+                        val output = context.contentResolver.openOutputStream(uri, "wt")
+                            ?: error("Android could not open the selected backup destination.")
+                        output.use { it.write(bytes) }
+                    }
+                    backupMessage = "Universal .kbu backup saved successfully (" + bytes.size + " bytes)."
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    backupMessage = "Universal backup save failed: " +
+                        (error.message?.takeIf { it.isNotBlank() } ?: "Storage error.")
+                } finally {
+                    backupLoading = false
+                }
+            }
+        }
+    }
+
+    val openBackupDocument = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) {
+            backupMessage = "Universal backup selection cancelled."
+        } else {
+            scope.launch {
+                backupLoading = true
+                backupMessage = null
+                try {
+                    val bytes = withContext(Dispatchers.IO) { readKirinBackupDocument(context, uri) }
+                    val preview = withContext(Dispatchers.IO) { KirinBackupManager(context).inspect(bytes) }
+                    pendingRestoreBytes = bytes
+                    restorePreview = preview
+                    backupMessage = "Backup validated. Review the preview before restoring."
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    pendingRestoreBytes = null
+                    restorePreview = null
+                    backupMessage = "Backup validation failed: " +
+                        (error.message?.takeIf { it.isNotBlank() } ?: "Invalid archive.")
+                } finally {
+                    backupLoading = false
+                }
+            }
+        }
+    }
 
     val title = additionalSettingsTitle(pageKey)
     val specs = additionalSettingsFor(pageKey)
@@ -161,21 +232,118 @@ fun AdditionalSettingsPage(
                 SettingsInfoPanel(
                     title = "Universal backup",
                     value = "KirinBots.KirinBackup (.kbu)",
-                    detail = "The shared cross-platform archive format is defined. The Android Kotlin adapter, checksum compatibility and transactional restore pipeline are not connected in this build."
+                    detail = "One portable archive for Android, Windows CMD and Windows Desktop. Only reviewed persistent stores are included; credentials, caches and active Music/Voice sessions are excluded."
                 )
-                FilledTonalButton(
-                    onClick = {},
-                    enabled = false,
+                SettingsInfoPanel(
+                    title = "Runtime safety",
+                    value = if (botStopped) "Bot stopped — operations available" else "Stop the bot first",
+                    detail = "Create and Restore are enabled only while the Android bot is stopped so the backup cannot capture partially changing data."
+                )
+                Button(
+                    onClick = {
+                        if (!botStopped || backupLoading) return@Button
+                        scope.launch {
+                            backupLoading = true
+                            backupMessage = null
+                            try {
+                                val (bytes, receipt) = withContext(Dispatchers.IO) {
+                                    KirinBackupManager(context).createBackup()
+                                }
+                                pendingExportBytes = bytes
+                                createBackupDocument.launch(receipt.fileName)
+                            } catch (cancelled: CancellationException) {
+                                backupLoading = false
+                                throw cancelled
+                            } catch (error: Exception) {
+                                backupLoading = false
+                                backupMessage = "Universal backup failed: " +
+                                    (error.message?.takeIf { it.isNotBlank() } ?: "Unexpected storage error.")
+                            }
+                        }
+                    },
+                    enabled = botStopped && !backupLoading,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Create universal backup (.kbu) — coming soon")
+                    Text(if (backupLoading && pendingExportBytes == null) "Preparing .kbu…" else "Create universal backup (.kbu)")
                 }
                 FilledTonalButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = {
+                        if (!botStopped || backupLoading) return@FilledTonalButton
+                        openBackupDocument.launch(arrayOf("application/zip", "application/octet-stream"))
+                    },
+                    enabled = botStopped && !backupLoading,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Restore universal backup (.kbu) — coming soon")
+                    Text(if (backupLoading) "Validating backup…" else "Choose .kbu and preview")
+                }
+                backupMessage?.let { message ->
+                    SettingsInfoPanel(
+                        title = "Universal backup status",
+                        value = message,
+                        detail = "The selected document remains unchanged unless you confirm a validated restore."
+                    )
+                }
+                restorePreview?.let { preview ->
+                    AlertDialog(
+                        onDismissRequest = {
+                            restorePreview = null
+                            pendingRestoreBytes = null
+                        },
+                        title = { Text("Restore KirinBackup?") },
+                        text = {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text("Source: " + preview.sourcePlatform.uppercase())
+                                Text("App version: " + preview.appVersion)
+                                Text("Created: " + preview.createdAtUtc)
+                                Text("Guilds: " + preview.guildCount + " · Users: " + preview.userCount)
+                                Text("Stores: " + preview.stores.joinToString(", "))
+                                if (preview.skippedStores.isNotEmpty()) {
+                                    Text("Optional stores skipped: " + preview.skippedStores.joinToString(", "))
+                                }
+                                Text("The current persistent data will be snapshotted before restore. The bot must remain stopped.")
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                enabled = botStopped && !backupLoading && pendingRestoreBytes != null,
+                                onClick = {
+                                    val bytes = pendingRestoreBytes ?: return@TextButton
+                                    if (!botStopped) {
+                                        backupMessage = "Stop the bot before restoring."
+                                        return@TextButton
+                                    }
+                                    restorePreview = null
+                                    backupLoading = true
+                                    scope.launch {
+                                        try {
+                                            val receipt = withContext(Dispatchers.IO) {
+                                                KirinBackupManager(context).restore(bytes)
+                                            }
+                                            backupMessage = "Restore completed. " + receipt.stores +
+                                                " stores restored. Safety snapshot: " +
+                                                (receipt.safetySnapshotPath ?: "saved in app data/backups")
+                                        } catch (cancelled: CancellationException) {
+                                            throw cancelled
+                                        } catch (error: Exception) {
+                                            backupMessage = "Restore failed: " +
+                                                (error.message?.takeIf { it.isNotBlank() } ?: "Unexpected storage error.")
+                                        } finally {
+                                            pendingRestoreBytes = null
+                                            backupLoading = false
+                                        }
+                                    }
+                                }
+                            ) { Text("Restore and keep snapshot") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = {
+                                    restorePreview = null
+                                    pendingRestoreBytes = null
+                                }
+                            ) { Text("Cancel") }
+                        }
+                    )
                 }
             }
 
@@ -380,6 +548,26 @@ private fun SettingsInfoPanel(
             Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+    }
+}
+
+private fun readKirinBackupDocument(context: Context, uri: Uri): ByteArray {
+    val maximumBytes = 64L * 1024L * 1024L
+    val input = context.contentResolver.openInputStream(uri)
+        ?: throw IllegalArgumentException("Android could not open the selected backup.")
+    input.use { stream ->
+        val output = ByteArrayOutputStream()
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+            val count = stream.read(buffer)
+            if (count < 0) break
+            total += count
+            require(total <= maximumBytes) { "Backup exceeds the 64 MiB safety limit." }
+            output.write(buffer, 0, count)
+        }
+        require(total > 0L) { "The selected backup is empty." }
+        return output.toByteArray()
     }
 }
 
