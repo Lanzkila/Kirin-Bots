@@ -289,7 +289,7 @@ jobs:
               count=1,
           )
           content, channel_count = re.subn(
-              r'(RELEASE_CHANNEL\\s*=\\s*")[^"]+(")',
+              r'(RELEASE_CHANNEL\s*=\s*")[^"]+(")',
               lambda match: match.group(1) + os.environ["RELEASE_CHANNEL"] + match.group(2),
               content,
               count=1,
