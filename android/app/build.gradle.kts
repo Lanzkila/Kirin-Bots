@@ -8,6 +8,7 @@ val appVersionName = Regex("""VERSION_NAME\s*=\s*"([^"]+)""")
     .find(versionSource)?.groupValues?.get(1)
     ?: error("VERSION_NAME missing from buildsrc/version.kt")
 val ffmpegPackageVersion = "8.1.9"
+val bundledYtDlpVersion = "2026.12.12"
 val persistentSigningPassword = providers.environmentVariable("ANDROID_SIGNING_PASSWORD").orNull
 val persistentSigningAlias = providers.environmentVariable("ANDROID_SIGNING_KEY_ALIAS").orNull ?: "kirinbots"
 val persistentSigningPath = providers.environmentVariable("ANDROID_SIGNING_KEYSTORE_PATH").orNull
@@ -43,6 +44,7 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "FFMPEG_PACKAGE_VERSION", "\"$ffmpegPackageVersion\"")
+        buildConfigField("String", "BUNDLED_YTDLP_VERSION", "\"$bundledYtDlpVersion\"")
         ndk {
             // Chaquopy 3.11 supports all four Android ABIs.
             abiFilters += supportedAndroidAbis
@@ -96,7 +98,10 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -108,7 +113,7 @@ chaquopy {
         version = "3.11"
         buildPython("python3.11")
         pip {
-            install("yt-dlp==2026.12.12")
+            install("yt-dlp==$bundledYtDlpVersion")
         }
     }
 }
