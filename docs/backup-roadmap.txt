@@ -7,7 +7,17 @@ Format name: `KirinBots.KirinBackup`
 Target archive filename: `KirinBots.kbu`
 Manifest format ID: `kirinbots.kirinbackup`
 Consumers: Android Kotlin, Windows NodeJS bot, Windows Desktop through the existing bot runtime.
-Date: 2026-12-16
+Date: 2026-12-17
+
+Current implementation status
+------------------------------
+- [DONE] Define the shared .kbu v1 manifest, path policy and SHA-256 archive contract.
+- [DONE] Implement the Windows NodeJS adapter for the initial five portable stores, CLI inspect/create/restore, runtime lock, safety snapshot and rollback. Windows CI is green in [run #50055768675](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055768675).
+- [WIP] Android Kotlin adapter and Backup & Restore UI are implemented in source; Android CI is still running. Binary cross-platform fixtures and physical-device restore acceptance are not complete.
+- [WIP] Windows Desktop Tauri export, inspect/preview and hash-bound confirmed restore are wired through the existing NodeJS runtime; Desktop CI is still running.
+- [WIP] v1 currently covers only the five groups in [backup-store-matrix.md](backup-store-matrix.md). Notifications, Telegram bridge, AniList feed, RSS/advanced feeds and social state remain outside the registered allowlist pending audit.
+- [TODO] Verify Android-created .kbu on Windows and Windows-created .kbu on Android using shared binary fixtures and physical devices.
+
 
 Architecture decisions
 ----------------------
@@ -51,8 +61,8 @@ Legacy Windows CMD ZIP export to Desktop — compatibility bridge
 
 Phase 3 — Exhaustive native-store audit
 ---------------------------------------
-- [TODO] Enumerate every persistent Android store by inspecting Kotlin modules, file creation/writes, app-private storage APIs, settings and current backup code.
-- [TODO] Enumerate every persistent Windows store by inspecting NodeJS modules, JSON/database writers, guild-scoped data and current backup code.
+- [WIP] Audit the five Android stores already registered; [TODO] complete the remaining persistent-store inventory, including notifications, AniList feed, Telegram bridge and social state.
+- [WIP] Audit Windows settings/warnings, features, advanced, music and watchlist sources; [TODO] complete the inventory for notifications, Telegram, RSS/feeds, presence and social state.
 - [TODO] Record owner module, native path/API, global/guild/mixed scope, current schema, write lifecycle and platform mapping for every store.
 - [TODO] Classify fields as portable, secret, OS-bound, transient or unsupported. Explicitly exclude tokens, credentials, runtime buffers, cache, logs and media.
 - [TODO] Do not infer the final registry from files currently present in a checkout; inspect the code that creates and writes each store.
@@ -64,36 +74,36 @@ Phase 4 — Final registry and cross-platform fixtures
 - [TODO] Create shared valid/invalid .kbu binary fixtures and expected hashes for both platform test suites.
 - [TODO] Test unknown optional/required stores, schema mismatch, corrupted hashes, duplicate paths, traversal paths, truncated ZIP and oversized entries.
 
-Phase 5 — Native platform adapters
-----------------------------------
-- [TODO] Implement the Windows NodeJS adapter in `windows/src/`; consume the root `backup/` core and stop using recursive folder inclusion as an implicit allowlist.
-- [TODO] Implement the Android Kotlin adapter using the same manifest, checksum and archive behavior with app-private storage APIs.
+Phase 5 — Native platform adapters (WIP)
+-----------------------------------------
+- [DONE] Implement the Windows NodeJS adapter in `windows/src/kirin-backup.js`; consume the root `backup/` core using the five-store explicit allowlist.
+- [WIP] Implement and CI-verify the Android Kotlin adapter using the same manifest, checksum and archive behavior with app-private storage APIs.
 - [TODO] Keep file names, lifecycle handling and per-platform schema migration inside each adapter, not in the public .kbu format.
 - [TODO] Preserve the existing Windows bot runtime and Android single-local-runtime architecture.
 
-Phase 6 — Restore and legacy migration
---------------------------------------
-- [TODO] Add inspect/preview operations that list stores to restore, skip or migrate before any live data is changed.
-- [TODO] Stop the relevant runtime, create a safety snapshot, stage replacements, validate all stores, apply transactionally and roll back on any failure.
+Phase 6 — Restore and legacy migration (WIP)
+---------------------------------------------
+- [DONE] Add manifest/checksum inspect and store preview before live restore on Windows and Android; Desktop uses the same NodeJS inspect endpoint. Cross-platform fixture verification remains TODO.
+- [WIP] Windows restore uses a runtime lock, safety snapshots, atomic writes and rollback on write failure. Android uses AtomicFile, a pre-restore snapshot and rollback; CI/device acceptance remains open.
 - [TODO] Import Windows `kirin-discord-bot-full-data-backup` v1 and Android `kirinbots-full-data-backup` v1 as read-only legacy sources.
 - [TODO] Import Android `kirin-bot-config` JSON v1/v2 and its existing server-scoped ZIP wrapper into the .kbu server scope.
 - [TODO] Never import credentials or overwrite secure OS credential stores.
 
-Phase 7 — Three-surface integration and release gates
------------------------------------------------------
-- [TODO] Add Windows bot create/list/inspect/restore commands through the existing NodeJS engine.
-- [TODO] Add Android create/list/inspect/restore flows through the Kotlin-native engine.
-- [DONE] Add the Windows Desktop Backup & Restore workspace shell with non-functional, disabled controls; no backup API is called yet.
-- [TODO] Connect the Desktop controls only after the Windows NodeJS API is stable; send requests through the existing local bridge.
-- [TODO] Test Windows create → Android inspect/restore and Android create → Windows inspect/restore.
+Phase 7 — Three-surface integration and release gates (WIP)
+-----------------------------------------------------------
+- [DONE] Add Windows bot /backup export plus NodeJS CLI create/inspect/restore through the shared engine.
+- [WIP] Connect Android Create, inspect/preview and confirmed Restore flows through the Kotlin-native engine; Android CI is in progress.
+- [WIP] Replace the old Desktop ZIP-only shell with universal .kbu Create, Preview and confirmed Restore through the existing Tauri-managed Windows NodeJS runtime.
+- [DONE] Connect Desktop controls to the shared Windows NodeJS CLI through Tauri commands; no second bot runtime or backup engine is started.
+- [TODO] Test Windows create → Android inspect/restore and Android create → Windows inspect/restore using fixed .kbu binary fixtures.
 - [TODO] Test rollback, interrupted writes, malformed/large archives, unknown stores and credential exclusion.
-- [TODO] Run NodeJS, Android and Desktop CI; verify backup/restore on physical Android and Windows devices.
+- [WIP] Windows CI is green; Android and Desktop CI are running. [TODO] Complete both CI gates and verify backup/restore on physical Android and Windows devices.
 - [TODO] Keep live restore acceptance open until real device tests pass. Compilation alone does not make backup/restore DONE.
 
 Execution rules
 ---------------
 - Work on `main` unless a separate branch is explicitly requested.
 - Build and test the raw core first. Do not connect UI or production data stores before the archive tests pass.
-- The final store registry is provisional until the complete Android and Windows source audit is finished.
+- The current five-store registry is provisional until the complete Android and Windows source audit is finished. See [backup-store-matrix.md](backup-store-matrix.md) for supported and deferred areas.
 - No task becomes DONE until its listed tests pass. No restore task becomes DONE until rollback and physical-device acceptance pass.
 - Do not alter release versions or unrelated workflows as part of the backup implementation.
