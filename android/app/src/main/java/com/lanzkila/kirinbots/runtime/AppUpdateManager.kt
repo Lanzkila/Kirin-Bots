@@ -1,5 +1,10 @@
 package com.lanzkila.kirinbots.runtime
 
+import android.Manifest
+import android.app.DownloadManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -7,7 +12,10 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -55,10 +63,14 @@ object AppUpdateManager {
     private const val KEY_LAST_SUCCESSFUL_CHECK = "last_successful_check_at"
     private const val KEY_LAST_INSTALLED_VERSION = "last_installed_version"
     private const val KEY_CACHED_UPDATE = "cached_available_update"
+    private const val KEY_BACKGROUND_DOWNLOAD_ID = "pending_background_download_id"
+    private const val KEY_BACKGROUND_UPDATE_JSON = "pending_background_update_json"
     private const val DEFAULT_CHECK_INTERVAL_MS = 24L * 60L * 60L * 1000L
     private const val FILE_PROVIDER_SUFFIX = ".fileprovider"
     private const val MAX_APK_BYTES = 500L * 1024L * 1024L
     private const val APK_MIME_TYPE = "application/vnd.android.package-archive"
+    private const val APP_UPDATE_NOTIFICATION_CHANNEL = "kirinbots_app_updates"
+    private const val APP_UPDATE_NOTIFICATION_ID = 32001
     // private val stableTagPattern = Regex("^v(\\d+)\\.(\\d+)\\.(\\d+)$") // Legacy stable-only checker.
 
     private val httpClient by lazy {
@@ -334,22 +346,254 @@ object AppUpdateManager {
         )
     }
 
-    suspend fun downloadAndVerify(
+    /**
+     * Queue the verified release asset through Android DownloadManager.
+     * DownloadManager owns the background transfer and its progress notification.
+     * The completion receiver verifies the resulting APK before offering installation.
+     */
+    fun enqueueBackgroundAppUpdate(
         context: Context,
-        update: AndroidAppUpdate,
-        onProgress: (Int) -> Unit = {}
-    ): File = withContext(Dispatchers.IO) {
-        require(update.apkSizeBytes in 1..MAX_APK_BYTES) {
+        update: AndroidAppUpdate
+    ): Result<Long> = runCatching {
+        validateUpdateMetadata(update)
+        require(update.apkName.matches(Regex("^[A-Za-z0-9._-]+\\.apk$", RegexOption.IGNORE_CASE))) {
+            "Nama APK release tidak sah."
+        }
+
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val previousId = preferences.getLong(KEY_BACKGROUND_DOWNLOAD_ID, -1L)
+        if (previousId >= 0L) {
+            val previousStatus = downloadManager.query(
+                DownloadManager.Query().setFilterById(previousId)
+            )?.use { cursor ->
+                if (!cursor.moveToFirst()) null
+                else cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+            }
+            require(
+                previousStatus != DownloadManager.STATUS_PENDING &&
+                    previousStatus != DownloadManager.STATUS_RUNNING &&
+                    previousStatus != DownloadManager.STATUS_PAUSED
+            ) {
+                "Muat turun kemas kini sebelumnya masih berjalan."
+            }
+            downloadManager.remove(previousId)
+        }
+
+        val request = DownloadManager.Request(Uri.parse(update.apkUrl))
+            .setTitle("Kirin Bots ${update.version}")
+            .setDescription("Memuat turun kemas kini aplikasi di latar belakang")
+            .setMimeType(APK_MIME_TYPE)
+            .setAllowedOverRoaming(false)
+            .setNotificationVisibility(
+                DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED
+            )
+            .setDestinationInExternalFilesDir(
+                context,
+                Environment.DIRECTORY_DOWNLOADS,
+                "KirinBots/Updates/${update.apkName}"
+            )
+
+        val downloadId = downloadManager.enqueue(request)
+        preferences.edit()
+            .putLong(KEY_BACKGROUND_DOWNLOAD_ID, downloadId)
+            .putString(KEY_BACKGROUND_UPDATE_JSON, update.toJson().toString())
+            .apply()
+        downloadId
+    }
+
+    fun isPendingBackgroundAppUpdate(
+        context: Context,
+        downloadId: Long
+    ): Boolean =
+        context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+            .getLong(KEY_BACKGROUND_DOWNLOAD_ID, -1L) == downloadId
+
+    /**
+     * Called by AppUpdateDownloadReceiver after DownloadManager finishes.
+     * The downloaded bytes are copied into private cache, hashed and inspected before
+     * a notification is allowed to launch the package installer.
+     */
+    fun handleCompletedBackgroundAppUpdate(
+        context: Context,
+        downloadId: Long
+    ): Result<Boolean> = runCatching {
+        if (!isPendingBackgroundAppUpdate(context, downloadId)) {
+            return@runCatching false
+        }
+
+        val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        val updateJson = preferences.getString(KEY_BACKGROUND_UPDATE_JSON, null)
+            ?: throw IllegalStateException("Metadata kemas kini latar belakang tidak dijumpai.")
+        val update = JSONObject(updateJson).toAndroidAppUpdate()
+            ?: throw IllegalStateException("Metadata APK kemas kini tidak sah.")
+
+        val downloadManager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        val status = downloadManager.query(
+            DownloadManager.Query().setFilterById(downloadId)
+        )?.use { cursor ->
+            if (!cursor.moveToFirst()) null
+            else cursor.getInt(cursor.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS))
+        }
+
+        when (status) {
+            DownloadManager.STATUS_FAILED -> {
+                clearBackgroundDownloadState(context)
+                throw IllegalStateException("Muat turun APK gagal dalam Android Download Manager.")
+            }
+            DownloadManager.STATUS_SUCCESSFUL -> Unit
+            else -> return@runCatching false
+        }
+
+        val downloadedUri = downloadManager.getUriForDownloadedFile(downloadId)
+            ?: throw IllegalStateException("Fail muat turun APK tidak tersedia.")
+
+        val directory = File(context.cacheDir, "app-updates")
+        if (!directory.isDirectory && !directory.mkdirs()) {
+            throw IllegalStateException("Tidak dapat menyediakan folder kemas kini.")
+        }
+
+        val safeVersion = update.version.replace(Regex("[^A-Za-z0-9._-]"), "-")
+        val verifiedApk = File(directory, "verified-$safeVersion-${update.apkName}")
+        val partialApk = File(directory, verifiedApk.name + ".part")
+        partialApk.delete()
+
+        try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            var totalBytes = 0L
+            context.contentResolver.openInputStream(downloadedUri)?.use { input ->
+                FileOutputStream(partialApk).use { output ->
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE * 16)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        totalBytes += read
+                        require(totalBytes <= MAX_APK_BYTES && totalBytes <= update.apkSizeBytes) {
+                            "Fail APK melebihi saiz yang dibenarkan."
+                        }
+                        digest.update(buffer, 0, read)
+                        output.write(buffer, 0, read)
+                    }
+                    output.fd.sync()
+                }
+            } ?: throw IllegalStateException("Tidak dapat membaca fail APK daripada Download Manager.")
+
+            check(totalBytes == update.apkSizeBytes) {
+                "Saiz APK yang dimuat turun tidak sepadan dengan release."
+            }
+            check(digest.digest().toHex().equals(update.sha256, ignoreCase = true)) {
+                "Checksum APK tidak sepadan. Pemasangan dibatalkan."
+            }
+            verifyApkCompatibility(context, partialApk)
+
+            if (verifiedApk.exists() && !verifiedApk.delete()) {
+                throw IllegalStateException("Tidak dapat menggantikan APK kemas kini yang disahkan.")
+            }
+            if (!partialApk.renameTo(verifiedApk)) {
+                throw IllegalStateException("Tidak dapat menyimpan APK kemas kini yang disahkan.")
+            }
+
+            val notificationShown = showBackgroundInstallNotification(context, update, verifiedApk)
+            if (notificationShown) {
+                downloadManager.remove(downloadId)
+            }
+            clearBackgroundDownloadState(context)
+            true
+        } catch (error: Exception) {
+            partialApk.delete()
+            throw error
+        }
+    }
+
+    private fun validateUpdateMetadata(update: AndroidAppUpdate) {
+        require(update.apkSizeBytes in 1L..MAX_APK_BYTES) {
             "Saiz APK tidak sah atau melebihi had 500 MB."
         }
         require(update.sha256.matches(Regex("^[a-fA-F0-9]{64}$"))) {
             "Checksum release tidak sah."
         }
-
         val parsedUrl = Uri.parse(update.apkUrl)
-        require(parsedUrl.scheme == "https" && parsedUrl.host.equals("github.com", ignoreCase = true)) {
+        require(
+            parsedUrl.scheme == "https" &&
+                parsedUrl.host.equals("github.com", ignoreCase = true)
+        ) {
             "URL APK release bukan daripada GitHub yang dibenarkan."
         }
+    }
+
+    private fun showBackgroundInstallNotification(
+        context: Context,
+        update: AndroidAppUpdate,
+        apk: File
+    ): Boolean = runCatching {
+        if (
+            Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return false
+        }
+
+        val apkUri = FileProvider.getUriForFile(
+            context,
+            context.packageName + FILE_PROVIDER_SUFFIX,
+            apk
+        )
+        val installIntent = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(apkUri, APK_MIME_TYPE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .setClipData(ClipData.newRawUri("Kirin Bots update", apkUri))
+
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            APP_UPDATE_NOTIFICATION_ID,
+            installIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notificationManager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            notificationManager.createNotificationChannel(
+                NotificationChannel(
+                    APP_UPDATE_NOTIFICATION_CHANNEL,
+                    "Kirin Bots app updates",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "Open verified Kirin Bots APK updates for installation"
+                }
+            )
+        }
+
+        val notification = NotificationCompat.Builder(context, APP_UPDATE_NOTIFICATION_CHANNEL)
+            .setSmallIcon(android.R.drawable.stat_sys_download_done)
+            .setContentTitle("Kirin Bots update ready")
+            .setContentText("Tap to install version ${update.version}")
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .build()
+
+        notificationManager.notify(APP_UPDATE_NOTIFICATION_ID, notification)
+        true
+    }.getOrDefault(false)
+
+    private fun clearBackgroundDownloadState(context: Context) {
+        context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_BACKGROUND_DOWNLOAD_ID)
+            .remove(KEY_BACKGROUND_UPDATE_JSON)
+            .apply()
+    }
+
+    suspend fun downloadAndVerify(
+        context: Context,
+        update: AndroidAppUpdate,
+        onProgress: (Int) -> Unit = {}
+    ): File = withContext(Dispatchers.IO) {
+        validateUpdateMetadata(update)
 
         val directory = File(context.cacheDir, "app-updates")
         if (!directory.isDirectory && !directory.mkdirs()) {
