@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:24 MYT_
+_Generated: 17 Dec 2026 • 23:26 MYT_
+
+## 17 Dec 2026 • 23:26 MYT — `6c893d7`
+
+**Fix background update installer PendingIntent intent construction**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c893d73cf8b87a3d77982d218fcd9a7863fe00b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 17 Dec 2026 • 23:24 MYT — `5bfa2ca`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b74060461be8a544c26138d93680b0b9ec3b6e76)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:21 MYT — `71b99b2`
-
-**docs(android): finalize 0.3.17 prerelease notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71b99b2738cd9c79e9d9b5cb169fea3b4e83d2b7)
-
-- ✏️ Updated: `android/release notes/0.3.17.md`
 
 ---
 
