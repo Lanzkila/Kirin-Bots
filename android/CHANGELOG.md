@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:34 MYT_
+_Generated: 17 Dec 2026 • 23:35 MYT_
+
+## 17 Dec 2026 • 23:35 MYT — `077f1e4`
+
+**Retain pending verified APK when notifications are disabled**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/077f1e423558ead5caa18218c67b6c95aed6b6ae)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 17 Dec 2026 • 23:34 MYT — `2a606fc`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47366abf3ea33edfff7e5e5c63d46a9fff920c72)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:52 MYT — `e6a8f76`
-
-**fix(android): preserve cancellation in local backup action**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e6a8f76339e24ac573c54f636da128437abfadd8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 
 ---
 
