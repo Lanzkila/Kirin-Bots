@@ -26,6 +26,7 @@ Implemented in Kirin-Bots:
 - [DONE] Keep the automatic check on a persisted 24-hour cooldown; restore a cached update before checking again.
 - [DONE] Filter drafts and identify Stable/Pre-release from GitHub release metadata.
 - [DONE] Keep Android versionName and tag names plain (for example, 0.3.19 / v0.3.19); GitHub's prerelease flag carries the channel. Do not append dev-N to new public app version names.
+- [DONE] Embed the selected release channel in BuildConfig so a plain-version Pre-release APK selects its matching update channel on first launch.
 - [DONE] Allow a Pre-release vX.Y.Z to be promoted to Stable on the same tag without changing the public version or rebuilding the APK.
 - [DONE] Retain compatibility with historical dev-N tags when reading older release history.
 - [DONE] Compare numeric version components and supported legacy suffixes rather than lexicographical strings.
