@@ -392,6 +392,91 @@ jobs:
           cp "$APK_DIR"/*.apk release-assets/android/
           cp "$APK_DIR/SHA256SUMS.txt" release-assets/android/SHA256SUMS-ANDROID.txt
 
+      - name: Verify Android release APK signatures, identity, versions and native ABIs
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.android_version }}
+          RELEASE_VERSION_CODE: ${{ needs.validate.outputs.android_version_code }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          APK_DIR="release-assets/android"
+          EXPECTED_PACKAGE="com.lanzkila.kirinbots"
+          EXPECTED_CERT="$(keytool -exportcert \\
+            -keystore "$ANDROID_SIGNING_KEYSTORE_PATH" \\
+            -storepass "$ANDROID_SIGNING_PASSWORD" \\
+            -alias "$ANDROID_SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+
+          [[ -x "$AAPT" ]] || { echo "::error::Android aapt is missing."; exit 1; }
+          [[ -x "$APKSIGNER" ]] || { echo "::error::Android apksigner is missing."; exit 1; }
+          [[ "$EXPECTED_CERT" =~ ^[a-f0-9]{64}$ ]] || {
+            echo "::error::Could not resolve the release certificate fingerprint."
+            exit 1
+          }
+
+          (cd "$APK_DIR" && sha256sum -c SHA256SUMS-ANDROID.txt)
+
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK="$APK_DIR/KirinBots-$RELEASE_VERSION-$ABI.apk"
+            [[ -s "$APK" ]] || { echo "::error::Missing release APK: $APK"; exit 1; }
+
+            "$APKSIGNER" verify --verbose "$APK"
+            APK_CERT="$("$APKSIGNER" verify --print-certs "$APK" | \\
+              sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n 1 | \\
+              tr -d ':' | tr '[:upper:]' '[:lower:]')"
+            [[ "$APK_CERT" == "$EXPECTED_CERT" ]] || {
+              echo "::error::Signing certificate mismatch: $APK"
+              exit 1
+            }
+
+            BADGING="$("$AAPT" dump badging "$APK")"
+            PACKAGE_LINE="$(printf '%s\\n' "$BADGING" | grep -m1 '^package: ')"
+            APK_PACKAGE="$(sed -n "s/.*name='\\([^']*\\)'.*/\\1/p" <<< "$PACKAGE_LINE")"
+            APK_VERSION_CODE="$(sed -n "s/.*versionCode='\\([^']*\\)'.*/\\1/p" <<< "$PACKAGE_LINE")"
+            APK_VERSION_NAME="$(sed -n "s/.*versionName='\\([^']*\\)'.*/\\1/p" <<< "$PACKAGE_LINE")"
+
+            [[ "$APK_PACKAGE" == "$EXPECTED_PACKAGE" ]] || {
+              echo "::error::Unexpected package ID in $APK: $APK_PACKAGE"
+              exit 1
+            }
+            [[ "$APK_VERSION_CODE" == "$RELEASE_VERSION_CODE" ]] || {
+              echo "::error::Unexpected versionCode in $APK: $APK_VERSION_CODE"
+              exit 1
+            }
+            [[ "$APK_VERSION_NAME" == "$RELEASE_VERSION" ]] || {
+              echo "::error::Unexpected versionName in $APK: $APK_VERSION_NAME"
+              exit 1
+            }
+            echo "Verified $ABI APK: $APK_VERSION_NAME ($APK_VERSION_CODE)"
+          done
+
+          python3.11 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          apk_dir = Path("release-assets/android")
+          expected_abis = {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"}
+          for variant in ("universal", *sorted(expected_abis)):
+              apk = apk_dir / f"KirinBots-{__import__('os').environ['RELEASE_VERSION']}-{variant}.apk"
+              required_abis = expected_abis if variant == "universal" else {variant}
+              with ZipFile(apk) as bundle:
+                  names = set(bundle.namelist())
+              for abi in required_abis:
+                  required = {
+                      f"lib/{abi}/libdave-jvm.so",
+                      f"lib/{abi}/libavcodec.so",
+                  }
+                  missing = sorted(required - names)
+                  if missing:
+                      raise SystemExit(
+                          f"{variant} APK is missing native libraries for {abi}: "
+                          + ", ".join(missing)
+                      )
+          print("Verified DAVE/FFmpeg native libraries in all five release APKs.")
+          PY
+
       - name: Publish Android APKs directly to GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
