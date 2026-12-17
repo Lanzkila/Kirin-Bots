@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 19:55 MYT_
 
+## 17 Dec 2026 • 19:55 MYT — `f26dbcb`
+
+**fix(backup): preserve portable music statistics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f26dbcb055dee8fa40f6b7242c82ec368980c0e1)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
+
 ## 17 Dec 2026 • 19:54 MYT — `f087a5b`
 
 **fix(backup): normalize community votes and ticket IDs**  
@@ -745,13 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5399ad2dec1c9eae701774d799ae9c97f777d3a7)
 
 - ➖ Deleted: `windows/release notes/2.2.1.md`
-
-## 11 Dec 2026 • 08:26 MYT — `e254e66`
-
-**docs(windows): remove unused 2.2.1 audit entry**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e254e666787fc304cef28e91a993415ecf6ca1cc)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
