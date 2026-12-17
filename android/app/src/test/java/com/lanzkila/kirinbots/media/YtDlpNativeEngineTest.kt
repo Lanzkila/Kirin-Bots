@@ -57,9 +57,30 @@ class YtDlpNativeEngineTest {
     }
 
     @Test
-    fun stableUpdateIsTheDefaultNativeChannel() {
-        assertEquals(YtDlpUpdateManager.CHANNEL_STABLE, YtDlpUpdateManager.CHANNEL_STABLE)
-        assertTrue(YtDlpUpdateManager.INTERVAL_DAY < YtDlpUpdateManager.INTERVAL_WEEK)
-        assertTrue(YtDlpUpdateManager.INTERVAL_WEEK < YtDlpUpdateManager.INTERVAL_MONTH)
+    fun invalidChannelValuesFallBackToStable() {
+        assertEquals(
+            YtDlpUpdateManager.CHANNEL_STABLE,
+            normalizeYtDlpUpdateChannel(-1)
+        )
+        assertEquals(
+            YtDlpUpdateManager.CHANNEL_STABLE,
+            normalizeYtDlpUpdateChannel(99)
+        )
+        assertEquals(
+            YtDlpUpdateManager.CHANNEL_NIGHTLY,
+            normalizeYtDlpUpdateChannel(YtDlpUpdateManager.CHANNEL_NIGHTLY)
+        )
+    }
+
+    @Test
+    fun updateIntervalOnlyAcceptsDailyWeeklyOrMonthlyChoices() {
+        assertTrue(isSupportedYtDlpUpdateInterval(YtDlpUpdateManager.INTERVAL_DAY))
+        assertTrue(isSupportedYtDlpUpdateInterval(YtDlpUpdateManager.INTERVAL_WEEK))
+        assertTrue(isSupportedYtDlpUpdateInterval(YtDlpUpdateManager.INTERVAL_MONTH))
+        assertFalse(isSupportedYtDlpUpdateInterval(YtDlpUpdateManager.INTERVAL_DAY + 1L))
+        assertEquals(
+            YtDlpUpdateManager.INTERVAL_DAY,
+            normalizeYtDlpUpdateInterval(123L)
+        )
     }
 }
