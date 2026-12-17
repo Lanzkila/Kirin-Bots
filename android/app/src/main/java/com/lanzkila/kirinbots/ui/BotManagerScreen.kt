@@ -114,6 +114,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.lanzkila.kirinbots.BuildConfig
 import com.lanzkila.kirinbots.R
 import com.lanzkila.kirinbots.runtime.BotConnectionState
 import com.lanzkila.kirinbots.runtime.AndroidAppUpdate
@@ -2030,6 +2031,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     var statusLoading by remember { mutableStateOf(false) }
     var updates by remember { mutableStateOf<EngineUpdateSnapshot?>(null) }
     var updateLoading by remember { mutableStateOf(false) }
+    var engineUpdateMessage by remember { mutableStateOf<String?>(null) }
     var diagnostics by remember { mutableStateOf<String?>(null) }
     var diagnosticsLoading by remember { mutableStateOf(false) }
     var formats by remember { mutableStateOf<EngineFormatSnapshot?>(null) }
@@ -2129,24 +2131,37 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
 
                                 EngineManagerSection.UPDATES -> {
                                     Text(
-                                        "This checks PyPI and Maven Central. A newer engine is reported here, but installation still arrives through a KirinBots APK release.",
+                                        "This checks PyPI and Maven Central. New yt-dlp wheels install automatically when available; native FFmpeg updates arrive with a KirinBots APK.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     updates?.let { result ->
-                                        EngineVersionCheckRow("yt-dlp", result.ytDlp)
+                                        EngineVersionCheckRow("yt-dlp", result.ytDlp, automaticInstall = true)
                                         EngineVersionCheckRow("FFmpeg", result.ffmpeg)
                                         Text("Last checked: " + result.checkedAt, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    }
+                                    engineUpdateMessage?.let {
+                                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     Button(
                                         onClick = {
                                             scope.launch {
                                                 updateLoading = true
-                                                val result = checkEngineUpdates(context)
-                                                updates = result
-                                                saveEngineUpdateHistory(context, result)
-                                                history = loadEngineUpdateHistory(context)
-                                                updateLoading = false
+                                                try {
+                                                    val installResult = com.lanzkila.kirinbots.media.YtDlpAutoUpdater(context)
+                                                        .checkAndInstallNow()
+                                                    engineUpdateMessage = installResult.message +
+                                                        (installResult.error?.let { " Details: " + it } ?: "")
+                                                    runtime = readEngineRuntimeSnapshot(context)
+                                                    val result = checkEngineUpdates(context)
+                                                    updates = result
+                                                    saveEngineUpdateHistory(context, result)
+                                                    history = loadEngineUpdateHistory(context)
+                                                } catch (error: Exception) {
+                                                    engineUpdateMessage = error.message ?: "Engine update check failed."
+                                                } finally {
+                                                    updateLoading = false
+                                                }
                                             }
                                         },
                                         enabled = !updateLoading,
@@ -2155,7 +2170,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
                                             Spacer(Modifier.width(9.dp))
                                         }
-                                        Text(if (updateLoading) "Checking versions…" else "Check for engine updates")
+                                        Text(if (updateLoading) "Checking & updating…" else "Check & update engines")
                                     }
                                 }
 
@@ -2251,11 +2266,11 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
 
                                 EngineManagerSection.INFORMATION -> {
                                     EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Installed into the bundled Python 3.13 environment")
-                                    EngineValueRow("yt-dlp pin", "2026.10.26", "Build dependency declared in app/build.gradle.kts")
+                                    EngineValueRow("yt-dlp fallback", BuildConfig.BUNDLED_YTDLP_VERSION, "APK-bundled fallback; newer universal wheels are installed from PyPI")
                                     EngineValueRow("FFmpeg source", "ffmpeg-kit-maintained", "dev.ffmpegkit-maintained:ffmpeg-kit-full")
-                                    EngineValueRow("FFmpeg package", "8.1.9", "Native Android library packaged inside the APK")
+                                    EngineValueRow("FFmpeg package", BuildConfig.FFMPEG_PACKAGE_VERSION, "Native Android library packaged inside the APK")
                                     Text(
-                                        "Both engines are app-bundled. They cannot be replaced independently from this screen; install a newer KirinBots release to receive updated engine packages.",
+                                        "yt-dlp checks PyPI at app startup and can install a verified universal wheel without replacing the APK. FFmpeg is native code and is updated with a KirinBots APK release.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2290,7 +2305,7 @@ private fun EngineValueRow(title: String, value: String, detail: String) {
 }
 
 @Composable
-private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck) {
+private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck, automaticInstall: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -2315,19 +2330,45 @@ private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck) {
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         if (result.updateAvailable) {
-            Text("Available with a future KirinBots APK release.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.secondary)
+            Text(
+                if (automaticInstall) "The newer yt-dlp wheel is downloaded automatically when the app is online."
+                else "FFmpeg is a native APK dependency; update it through a newer KirinBots APK.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.secondary
+            )
         }
     }
 }
 
-private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSnapshot = withContext(Dispatchers.IO) {
-    val ytDlpVersion = try {
-        com.lanzkila.kirinbots.media.YtDlpEngine(context).installedVersion()
-    } catch (error: Exception) {
-        "Unavailable: " + (error.message ?: "Python package could not load")
+private fun detectFfmpegVersion(): String {
+    val command = runCatching {
+        FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-version"))
     }
-    val ffmpegVersion = runCatching { FFmpegKitConfig.getFFmpegVersion() }
-        .getOrElse { "Unavailable: " + (it.message ?: "FFmpeg runtime not loaded") }
+    val commandSession = command.getOrNull()
+    val parsed = commandSession
+        ?.takeIf { ReturnCode.isSuccess(it.returnCode) }
+        ?.output
+        ?.let(::parseFfmpegVersionOutput)
+    if (!parsed.isNullOrBlank()) return parsed
+
+    val configVersion = runCatching { FFmpegKitConfig.getFFmpegVersion() }
+        .getOrNull()
+        ?.takeIf { it.isNotBlank() }
+    if (configVersion != null) return configVersion
+
+    val reason = command.exceptionOrNull()?.message
+        ?: commandSession?.let { "FFmpeg -version exited with " + it.returnCode }
+        ?: "FFmpeg runtime did not return a version."
+    return "Unavailable: " + reason
+}
+
+private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSnapshot = withContext(Dispatchers.IO) {
+    val ytDlpEngine = com.lanzkila.kirinbots.media.YtDlpEngine(context)
+    val ytDlpVersion = runCatching { ytDlpEngine.installedVersion() }
+        .getOrElse { "Unavailable: " + (it.message ?: "Python package could not load") }
+    val pythonVersion = runCatching { ytDlpEngine.pythonVersion() }
+        .getOrElse { "Unavailable: " + (it.message ?: "Python runtime could not load") }
+    val ffmpegVersion = detectFfmpegVersion()
     val ffmpegKitVersion = runCatching { FFmpegKitConfig.getVersion() }
         .getOrElse { "Unavailable: " + (it.message ?: "FFmpegKit version not loaded") }
     val appVersion = runCatching {
@@ -2337,8 +2378,8 @@ private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSn
         ytDlpVersion = ytDlpVersion,
         ffmpegVersion = ffmpegVersion,
         ffmpegKitVersion = ffmpegKitVersion,
-        ffmpegPackageVersion = "8.1.9",
-        pythonVersion = "3.13",
+        ffmpegPackageVersion = BuildConfig.FFMPEG_PACKAGE_VERSION,
+        pythonVersion = pythonVersion,
         appVersion = appVersion,
         supportedAbis = Build.SUPPORTED_ABIS.joinToString(", ").ifBlank { "Unknown" }
     )
@@ -2374,7 +2415,10 @@ private suspend fun runEngineDiagnostics(context: Context): String = withContext
         append("\nHTTPS protocol: ")
         append(if (protocolOk && hasHttps) "PASS" else "NOT AVAILABLE")
         append("\nLoaded FFmpeg: ")
-        append(runCatching { FFmpegKitConfig.getFFmpegVersion() }.getOrDefault("Unavailable"))
+        append(
+            ffmpegVersionSession.getOrNull()?.output?.let(::parseFfmpegVersionOutput)
+                ?: runCatching { FFmpegKitConfig.getFFmpegVersion() }.getOrDefault("Unavailable")
+        )
         append("\nDevice ABI: ")
         append(Build.SUPPORTED_ABIS.joinToString(", "))
     }
