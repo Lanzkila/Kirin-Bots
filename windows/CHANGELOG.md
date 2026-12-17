@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:08 MYT_
+_Generated: 17 Dec 2026 • 20:09 MYT_
+
+## 17 Dec 2026 • 20:08 MYT — `269ff31`
+
+**docs(backup): fix KBU restore command syntax**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/269ff31fc06055e28642361d5ec5ecd5cce08eac)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 17 Dec 2026 • 20:08 MYT — `3260682`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2612635dd783560bafa8bc7825deb4ef5a416b33)
 
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 15:45 MYT — `df00afe`
-
-**test(desktop): include live Presence rotation elements in UI checks [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df00afef3cc55268a71080da0d9e70386fe4e63b)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
