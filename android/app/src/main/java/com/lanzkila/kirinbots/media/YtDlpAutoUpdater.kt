@@ -77,7 +77,7 @@ class YtDlpAutoUpdater(context: Context) {
         preferences: android.content.SharedPreferences
     ): YtDlpAutoUpdateResult {
         var latestVersion: String? = null
-        try {
+        return try {
             val pythonVersion = engine.pythonVersion()
             val release = fetchPyPiMetadata()
             latestVersion = release.getJSONObject("info").getString("version")
