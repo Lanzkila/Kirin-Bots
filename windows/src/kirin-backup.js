@@ -567,11 +567,8 @@ function applyLevelingStore(advancedRoot, data) {
   next.guilds = { ...object(next.guilds) };
 
   // Full restore replaces exported leveling fields while keeping unrelated local modules.
-  const restoredGuildIds = new Set(Object.keys(object(data.guilds)));
-  next.reminders = pickArray(next.reminders, reminder => {
-    if (!restoredGuildIds.has(String(object(reminder).guildId || ''))) return reminder;
-    return null;
-  }, 10000);
+  // A full restore replaces the portable reminder queue across all guilds.
+  next.reminders = [];
   for (const [guildId, raw] of Object.entries(next.guilds)) {
     const current = { ...object(raw) };
     const users = { ...object(current.users) };
