@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:27 MYT_
+_Generated: 17 Dec 2026 • 21:28 MYT_
+
+## 17 Dec 2026 • 21:28 MYT — `342263e`
+
+**feat(android): check yt-dlp updates automatically on app launch**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/342263eb4434f7781f0e5ccf6bc17115a72fd099)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
 
 ## 17 Dec 2026 • 21:27 MYT — `b16ef28`
 
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2627b01955998496c779ef9102f4eca5d992c6b)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:49 MYT — `f055258`
-
-**Explain Worker requirement in Android update settings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f055258fd312374668c750abfd825f08de05fb93)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
