@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:11 MYT_
+_Generated: 17 Dec 2026 • 20:41 MYT_
+
+## 17 Dec 2026 • 20:40 MYT — `3d306e1`
+
+**fix(backup): restore Windows watchlists and portable reminders on Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d306e1b96338e1f6cba614fd889c2e523975312)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ## 17 Dec 2026 • 20:11 MYT — `2b09160`
 
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bd345e94daaf86c763da36577be94971cc8e354a)
 
 - ➕ Added: `android/app/src/main/res/xml/app_update_paths.xml`
-
-## 08 Dec 2026 • 02:30 MYT — `9b84625`
-
-**Harden update APK digest formatting**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b846254196dc0addaeeeb0b3e51e265b4ff02d2)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
