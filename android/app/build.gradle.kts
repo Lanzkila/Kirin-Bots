@@ -45,7 +45,7 @@ android {
         buildConfigField("String", "FFMPEG_PACKAGE_VERSION", "\"$ffmpegPackageVersion\"")
         buildConfigField("String", "YOUTUBEDL_ANDROID_RUNTIME_VERSION", "\"$youtubedlAndroidRuntimeVersion\"")
         ndk {
-            // Chaquopy 3.11 supports all four Android ABIs.
+            // The bundled native media runtimes are built for the configured Android ABIs.
             abiFilters += supportedAndroidAbis
         }
     }
