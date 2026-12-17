@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:39 MYT_
+_Generated: 17 Dec 2026 • 21:53 MYT_
+
+## 17 Dec 2026 • 21:53 MYT — `07b846a`
+
+**build(android): allow network availability checks for engine updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07b846aa6b4b6f0615fd2fd738a32b9a0acf5341)
+
+- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
+
+## 17 Dec 2026 • 21:53 MYT — `6c856fa`
+
+**build(android): adopt KirinDL native yt-dlp runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c856fa7032d5a51994499f057c557201cdba3bd)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 17 Dec 2026 • 21:44 MYT — `1ebd605`
+
+**docs(android): correct media roadmap code formatting**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1ebd6055979938122ee8ca3087f7d7880b4c16e1)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ## 17 Dec 2026 • 21:39 MYT — `e17ffbf`
 
@@ -694,27 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8e6e6e280d4291617dbf771690ba00d8bd7d7fe)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-
-## 08 Dec 2026 • 03:53 MYT — `1f506ac`
-
-**docs(android): track preserved local config transfer and compile fixes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f506acd31b48d73a0cbf2214b9ea530a327da30)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 08 Dec 2026 • 03:51 MYT — `77a0227`
-
-**docs(android): document preserved manual config backup tools**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77a0227bb40361af9f054ccc48315d6689bca9f5)
-
-- ✏️ Updated: `android/release notes/0.3.14.md`
-
-## 08 Dec 2026 • 03:51 MYT — `2adc6f8`
-
-**docs(android): clarify local config transfer is manual only**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2adc6f89a2a6989f81fba878e20111bd75a543d1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
 
 ---
 
