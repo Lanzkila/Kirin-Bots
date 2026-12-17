@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 20:03 MYT_
 
+## 17 Dec 2026 • 20:03 MYT — `14b0338`
+
+**fix(backup): correct Desktop KBU UI validation regex**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14b03388bd19896bf7a375208973933d081835de)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
 ## 17 Dec 2026 • 20:03 MYT — `cfc626c`
 
 **fix(backup): run Desktop KBU export with stopped bot**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b713563d78805ad7780cbdfeb388e63b3f79e9f0)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 15:43 MYT — `b65a615`
-
-**test(desktop): include Presence bridge tests in desktop checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b65a61599afa6b4d7350f9367a75a9b48d9e6104)
-
-- ✏️ Updated: `desktop/package.json`
 
 ---
 
