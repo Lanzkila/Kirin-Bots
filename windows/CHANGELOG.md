@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:09 MYT_
+_Generated: 17 Dec 2026 • 20:10 MYT_
+
+## 17 Dec 2026 • 20:10 MYT — `548796c`
+
+**test(backup): verify Android-to-Windows portable data mapping**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/548796cc4429b2ca38bd334e37aa5bd724eaaec8)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
 
 ## 17 Dec 2026 • 20:08 MYT — `269ff31`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f03affa83a629fea3695ee0e56eb2be5c4673e1)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 15:45 MYT — `2612635`
-
-**style(desktop): add Presence rotation empty state [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2612635dd783560bafa8bc7825deb4ef5a416b33)
-
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
