@@ -18,6 +18,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.lanzkila.kirinbots.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -63,6 +64,7 @@ object AppUpdateManager {
     private const val KEY_LAST_CHECKED_CHANNEL = "last_checked_channel"
     private const val KEY_LAST_SUCCESSFUL_CHECK = "last_successful_check_at"
     private const val KEY_LAST_INSTALLED_VERSION = "last_installed_version"
+    private const val KEY_LAST_INSTALLED_CHANNEL = "last_installed_channel"
     private const val KEY_CACHED_UPDATE = "cached_available_update"
     private const val KEY_BACKGROUND_DOWNLOAD_ID = "pending_background_download_id"
     private const val KEY_BACKGROUND_UPDATE_JSON = "pending_background_update_json"
@@ -140,14 +142,21 @@ object AppUpdateManager {
     //         candidates.maxWithOrNull { left, right -> compareAppVersions(left.version, right.version) }
     //     }
     // End of preserved legacy stable-only checker.
+    private fun installedBuildChannel(): AppUpdateChannel =
+        when (BuildConfig.APP_RELEASE_CHANNEL) {
+            "PRE_RELEASE" -> AppUpdateChannel.PRE_RELEASE
+            else -> AppUpdateChannel.STABLE
+        }
+
     fun getSelectedChannel(context: Context): AppUpdateChannel {
         val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
+        val defaultChannel = installedBuildChannel()
         return runCatching {
             AppUpdateChannel.valueOf(
-                preferences.getString(KEY_SELECTED_CHANNEL, AppUpdateChannel.STABLE.name)
-                    ?: AppUpdateChannel.STABLE.name
+                preferences.getString(KEY_SELECTED_CHANNEL, defaultChannel.name)
+                    ?: defaultChannel.name
             )
-        }.getOrDefault(AppUpdateChannel.STABLE)
+        }.getOrDefault(defaultChannel)
     }
 
     fun setSelectedChannel(context: Context, channel: AppUpdateChannel) {
@@ -168,19 +177,27 @@ object AppUpdateManager {
             ?: throw IllegalStateException("Versi aplikasi terpasang tidak dapat dibaca.")
         val preferences = context.getSharedPreferences(UPDATE_PREFERENCES, Context.MODE_PRIVATE)
         val previousVersion = preferences.getString(KEY_LAST_INSTALLED_VERSION, null)
-        if (previousVersion == installedVersion) return false
+        val installedChannel = installedBuildChannel()
+        val previousBuildChannel = preferences.getString(KEY_LAST_INSTALLED_CHANNEL, null)
+        if (
+            previousVersion == installedVersion &&
+                previousBuildChannel == installedChannel.name
+        ) {
+            return false
+        }
 
+        val shouldSyncChannel =
+            shouldSyncInstalledBuildChannel(previousBuildChannel, installedChannel) ||
+                shouldSyncInstalledAppUpdateChannel(previousVersion, installedVersion)
         val editor = preferences.edit()
             .putString(KEY_LAST_INSTALLED_VERSION, installedVersion)
+            .putString(KEY_LAST_INSTALLED_CHANNEL, installedChannel.name)
             .remove(KEY_LAST_CHECKED_VERSION)
             .remove(KEY_LAST_CHECKED_CHANNEL)
             .remove(KEY_LAST_SUCCESSFUL_CHECK)
             .remove(KEY_CACHED_UPDATE)
-        if (shouldSyncInstalledAppUpdateChannel(previousVersion, installedVersion)) {
-            editor.putString(
-                KEY_SELECTED_CHANNEL,
-                channelForInstalledAppVersion(installedVersion).name
-            )
+        if (shouldSyncChannel) {
+            editor.putString(KEY_SELECTED_CHANNEL, installedChannel.name)
         }
         editor.apply()
         return previousVersion != null
@@ -921,6 +938,12 @@ internal fun shouldSyncInstalledAppUpdateChannel(
     previousVersion == null ||
         channelForInstalledAppVersion(previousVersion) !=
         channelForInstalledAppVersion(installedVersion)
+
+internal fun shouldSyncInstalledBuildChannel(
+    previousBuildChannel: String?,
+    installedBuildChannel: AppUpdateChannel
+): Boolean =
+    previousBuildChannel != installedBuildChannel.name
 
 internal fun isReleaseVersionConsistentWithChannel(
     version: String,
