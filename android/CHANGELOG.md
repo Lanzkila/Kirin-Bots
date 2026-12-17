@@ -2,9 +2,37 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **16 Nov 2026 — 16 Dec 2026** (rolling one-month window)_
+_Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 16 Dec 2026 • 22:37 MYT_
+_Generated: 17 Dec 2026 • 19:54 MYT_
+
+## 17 Dec 2026 • 19:54 MYT — `f14b05e`
+
+**feat(backup): add Android KirinBackup v1 adapter**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f14b05e354fa2b99d1d64b5723078fc471d73b88)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
+
+## 16 Dec 2026 • 22:39 MYT — `4444ae7`
+
+**docs(android): record updater unit test result**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4444ae79775d6bb313101394d9e750f614ec6135)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 16 Dec 2026 • 22:38 MYT — `eff1bd6`
+
+**docs(android): clarify legacy updater baseline**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eff1bd6b25eba78fbc4aaa37ac7376f7ec983b62)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 16 Dec 2026 • 22:38 MYT — `75fa166`
+
+**docs(android): describe shared stable and prerelease updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75fa166e9dcee988ba778b9649fa5a1e38d926fb)
+
+- ✏️ Updated: `android/README.md`
 
 ## 16 Dec 2026 • 22:37 MYT — `1a0b9ff`
 
@@ -696,34 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25fac66577e85b6a0e11b7b85dd246062e9b7eac)
 
 - ➖ Deleted: `android/release notes/0.3.14.md`
-
-## 07 Dec 2026 • 23:46 MYT — `4ec632c`
-
-**revert(android): restore standalone version 0.3.13**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ec632c71bd3b4adf715dd3b65bd683a8cbe568b)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 07 Dec 2026 • 23:36 MYT — `147723b`
-
-**docs(android): add release notes for 0.3.14**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/147723b5ef7c3ba4a21a4edc080372b400f35944)
-
-- ➕ Added: `android/release notes/0.3.14.md`
-
-## 07 Dec 2026 • 23:36 MYT — `7f8712b`
-
-**release(android): bump version to 0.3.14**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f8712b629886b47a3cc9b0fb5370af7f0c1583e)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 07 Dec 2026 • 21:54 MYT — `ab30373`
-
-**fix(android): show queued Telegram media notifications**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab303730f1a0063cd508a28163576bc18501f284)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
 
 ---
 
