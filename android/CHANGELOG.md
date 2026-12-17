@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 22:36 MYT_
+_Generated: 17 Dec 2026 • 22:37 MYT_
+
+## 17 Dec 2026 • 22:36 MYT — `6f8717b`
+
+**Add regression tests for app update channel synchronization**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f8717b7187f73c8ea86b1f4ca4ed7d83430d220)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ## 17 Dec 2026 • 22:36 MYT — `79ae9ea`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5eedcca0ab81c0b3283e16a82259a06cbac1b062)
 
 - ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresencePolicyTest.kt`
-
-## 16 Dec 2026 • 16:31 MYT — `960e965`
-
-**feat(android): add Presence header navigation and slide page**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/960e965f4b82c26f9d28478bd777f123f70318b8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
