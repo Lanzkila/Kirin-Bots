@@ -287,6 +287,7 @@ fn materialize_bot(app: &AppHandle, runtime: &Path) -> Result<PathBuf, String> {
 
     if !source.join("src").join("index.js").is_file()
         || !source.join("node_modules").join("discord.js").is_dir()
+        || !source.join("backup").join("src").join("index.js").is_file()
         || !source_manifest.is_file()
     {
         return Err("Fail runtime bot tidak lengkap. Bina semula dengan npm run prepare:runtime.".to_string());
@@ -917,11 +918,11 @@ fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExpo
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
-    let default_name = format!("kirin-full-backup-{timestamp}.zip");
+    let default_name = format!("KirinBots-{timestamp}.kbu");
     let Some(mut target_path) = FileDialog::new()
-        .set_title("Save Kirin Bots full backup")
+        .set_title("Save Kirin Bots universal backup")
         .set_file_name(&default_name)
-        .add_filter("Kirin Bots ZIP backup", &["zip"])
+        .add_filter("Kirin Bots universal backup", &["kbu"])
         .save_file()
     else {
         return Ok(None);
@@ -930,9 +931,9 @@ fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExpo
     if !target_path
         .extension()
         .and_then(|extension| extension.to_str())
-        .is_some_and(|extension| extension.eq_ignore_ascii_case("zip"))
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("kbu"))
     {
-        target_path.set_extension("zip");
+        target_path.set_extension("kbu");
     }
 
     let request = serde_json::json!({
@@ -942,6 +943,72 @@ fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExpo
     let response = send_bot_control_request(&manager, request)?;
     let receipt: BackupExportReceipt = serde_json::from_value(response)
         .map_err(|error| format!("Invalid backup export response from the Windows bot: {error}"))?;
+    Ok(Some(receipt))
+}
+
+#[tauri::command]
+fn bot_restore_backup(
+    app: AppHandle,
+    manager: State<'_, BotManager>,
+) -> Result<Option<serde_json::Value>, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
+
+    let Some(backup_path) = FileDialog::new()
+        .set_title("Select a Kirin Bots universal backup")
+        .add_filter("Kirin Bots universal backup", &["kbu"])
+        .pick_file()
+    else {
+        return Ok(None);
+    };
+    if !backup_path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("kbu"))
+    {
+        return Err("Pilih fail backup .kbu yang sah.".to_string());
+    }
+
+    let runtime = runtime_root(&app)?;
+    let bot_dir = materialize_bot(&app, &runtime)?;
+    let node_exe = runtime.join("node").join("node.exe");
+    let script = bot_dir.join("src").join("kirin-backup-cli.js");
+    if !node_exe.is_file() || !script.is_file() {
+        return Err("Runtime KirinBackup tidak lengkap. Bina semula Desktop runtime dahulu.".to_string());
+    }
+
+    let mut command = Command::new(&node_exe);
+    command
+        .arg("src/kirin-backup-cli.js")
+        .arg("restore")
+        .arg(backup_path.as_os_str())
+        .arg("--yes")
+        .current_dir(&bot_dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    let output = command
+        .output()
+        .map_err(|error| format!("Tidak dapat menjalankan engine restore KirinBackup: {error}"))?;
+    if !output.status.success() {
+        let detail = String::from_utf8_lossy(&output.stderr)
+            .trim()
+            .chars()
+            .take(400)
+            .collect::<String>();
+        return Err(if detail.is_empty() {
+            "Restore KirinBackup gagal tanpa mesej ralat.".to_string()
+        } else {
+            format!("Restore KirinBackup gagal: {detail}")
+        });
+    }
+    let receipt = serde_json::from_slice::<serde_json::Value>(&output.stdout)
+        .map_err(|error| format!("Engine restore memulangkan receipt tidak sah: {error}"))?;
     Ok(Some(receipt))
 }
 
@@ -1346,6 +1413,7 @@ fn main() {
             bot_presence_auto,
             bot_presence_reset,
             bot_create_backup,
+            bot_restore_backup,
             get_desktop_app_version,
             check_app_update,
             install_app_update
