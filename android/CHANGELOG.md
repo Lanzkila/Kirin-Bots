@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 22:37 MYT_
+_Generated: 17 Dec 2026 • 23:23 MYT_
+
+## 17 Dec 2026 • 23:23 MYT — `c2947bd`
+
+**Add verified Android DownloadManager app update flow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2947bd8e5b8b5a5363580b989aec8fd7b49d138)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 17 Dec 2026 • 22:36 MYT — `6f8717b`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21bc0793b6bad5a91ba38b3a85c935b810a9d138)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
-
-## 16 Dec 2026 • 16:31 MYT — `5eedcca`
-
-**test(android): cover Discord Presence policy**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5eedcca0ab81c0b3283e16a82259a06cbac1b062)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresencePolicyTest.kt`
 
 ---
 
