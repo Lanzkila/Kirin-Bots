@@ -10,6 +10,24 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
+internal fun normalizeYtDlpUpdateChannel(value: Int): Int =
+    if (value == YtDlpUpdateManager.CHANNEL_NIGHTLY) {
+        YtDlpUpdateManager.CHANNEL_NIGHTLY
+    } else {
+        YtDlpUpdateManager.CHANNEL_STABLE
+    }
+
+internal fun isSupportedYtDlpUpdateInterval(value: Long): Boolean =
+    value == YtDlpUpdateManager.INTERVAL_DAY ||
+        value == YtDlpUpdateManager.INTERVAL_WEEK ||
+        value == YtDlpUpdateManager.INTERVAL_MONTH
+
+internal fun normalizeYtDlpUpdateInterval(value: Long): Long = when (value) {
+    YtDlpUpdateManager.INTERVAL_WEEK -> YtDlpUpdateManager.INTERVAL_WEEK
+    YtDlpUpdateManager.INTERVAL_MONTH -> YtDlpUpdateManager.INTERVAL_MONTH
+    else -> YtDlpUpdateManager.INTERVAL_DAY
+}
+
 data class YtDlpUpdateResult(
     val installedVersion: String,
     val status: String,
@@ -34,26 +52,25 @@ class YtDlpUpdateManager(context: Context) {
         preferences.edit().putBoolean(KEY_AUTO_UPDATE, enabled).apply()
     }
 
-    fun updateChannel(): Int = preferences.getInt(KEY_UPDATE_CHANNEL, CHANNEL_STABLE)
-        .coerceIn(CHANNEL_STABLE, CHANNEL_NIGHTLY)
+    fun updateChannel(): Int = normalizeYtDlpUpdateChannel(
+        preferences.getInt(KEY_UPDATE_CHANNEL, CHANNEL_STABLE)
+    )
 
     fun setUpdateChannel(channel: Int) {
         preferences.edit()
-            .putInt(KEY_UPDATE_CHANNEL, channel.coerceIn(CHANNEL_STABLE, CHANNEL_NIGHTLY))
+            .putInt(KEY_UPDATE_CHANNEL, normalizeYtDlpUpdateChannel(channel))
             .putLong(KEY_LAST_UPDATE_TIME, 0L)
             .apply()
     }
 
-    fun updateIntervalMillis(): Long =
+    fun updateIntervalMillis(): Long = normalizeYtDlpUpdateInterval(
         preferences.getLong(KEY_UPDATE_INTERVAL, INTERVAL_DAY)
-            .coerceIn(INTERVAL_DAY, INTERVAL_MONTH)
+    )
 
     fun setUpdateIntervalMillis(intervalMillis: Long) {
-        require(
-            intervalMillis == INTERVAL_DAY ||
-                intervalMillis == INTERVAL_WEEK ||
-                intervalMillis == INTERVAL_MONTH
-        ) { "Unsupported yt-dlp update interval." }
+        require(isSupportedYtDlpUpdateInterval(intervalMillis)) {
+            "Unsupported yt-dlp update interval."
+        }
         preferences.edit()
             .putLong(KEY_UPDATE_INTERVAL, intervalMillis)
             .putLong(KEY_LAST_UPDATE_TIME, 0L)
