@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 22:01 MYT_
+_Generated: 17 Dec 2026 • 22:02 MYT_
+
+## 17 Dec 2026 • 22:02 MYT — `5c4fe60`
+
+**test(android): cover native yt-dlp and FFmpeg version parsing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c4fe60732ff91e496f8d30fd33f702ac33806e0)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpNativeEngineTest.kt`
+
+## 17 Dec 2026 • 22:02 MYT — `28012fc`
+
+**docs(android): replace wheel updater roadmap with KirinDL runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28012fcab340fe19dfcc765a09dd854ed32f8a93)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ## 17 Dec 2026 • 22:01 MYT — `bf41ff6`
 
@@ -699,20 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7248f9daa950519628c71e3ffe760cf8b3bcf20f)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 12 Dec 2026 • 01:03 MYT — `d633055`
-
-**docs: record successful Android source verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d633055e94e466887fee6dd4f34e52278e5c6dd1)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 12 Dec 2026 • 00:53 MYT — `f72ef12`
-
-**Correct large-frame resume position tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f72ef12a0ca561ef7b17924188658885b1ade8ae)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
 
 ---
 
