@@ -392,12 +392,43 @@ jobs:
           cp "$APK_DIR"/*.apk release-assets/android/
           cp "$APK_DIR/SHA256SUMS.txt" release-assets/android/SHA256SUMS-ANDROID.txt
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kirin-bots-android-release-assets
-          path: release-assets/
-          if-no-files-found: error
-          retention-days: 3
+      - name: Publish Android APKs directly to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
+          RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+          RELEASE_PRERELEASE: ${{ needs.validate.outputs.release_prerelease }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ASSETS < <(find release-assets/android -maxdepth 1 -type f -print | sort)
+          if (( ${#ASSETS[@]} != 6 )); then
+            echo "::error::Expected five Android APKs and one SHA256 manifest; found ${#ASSETS[@]} files."
+            exit 1
+          fi
+
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
+            RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.id')"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+              -F "prerelease=$RELEASE_PRERELEASE" \
+              -F "draft=false" >/dev/null
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            if [[ "$RELEASE_PRERELEASE" == "true" ]]; then
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH" \
+                --prerelease
+            else
+              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+                --title "$RELEASE_TITLE" \
+                --notes-file "$RELEASE_NOTES_PATH"
+            fi
+          fi
+          echo "Published Android release directly: $RELEASE_TAG"
 
   build-windows:
     name: Build Windows desktop installer
@@ -515,8 +546,8 @@ jobs:
       ${{ always() &&
           needs.validate.result == 'success' &&
           needs.validate.outputs.should_release == 'true' &&
-          (needs.build-android.result == 'success' || needs.build-android.result == 'skipped') &&
-          (needs.build-windows.result == 'success' || needs.build-windows.result == 'skipped') }}
+          needs.validate.outputs.build_windows == 'true' &&
+          needs.build-windows.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
