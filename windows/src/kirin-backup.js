@@ -245,10 +245,16 @@ function cleanCommunityStore(native, botNative) {
     };
     for (const [id, rawItem] of Object.entries(object(suggestionsSource.items))) {
       const item = object(rawItem);
-      suggestions.items[id] = pick(item, [
-        'id', 'status', 'up', 'down', 'createdAt', 'updatedAt',
-        'authorId', 'authorTag', 'text', 'channelId', 'messageId'
-      ]);
+      suggestions.items[id] = {
+        ...pick(item, [
+          'id', 'status', 'createdAt', 'updatedAt',
+          'authorId', 'authorTag', 'text', 'channelId', 'messageId'
+        ]),
+        up: Array.isArray(item.up) ? item.up.filter(value => typeof value === 'string') :
+          Array.isArray(item.upVotes) ? item.upVotes.filter(value => typeof value === 'string') : [],
+        down: Array.isArray(item.down) ? item.down.filter(value => typeof value === 'string') :
+          Array.isArray(item.downVotes) ? item.downVotes.filter(value => typeof value === 'string') : []
+      };
     }
 
     const ticketsSource = object(raw.tickets);
@@ -258,7 +264,11 @@ function cleanCommunityStore(native, botNative) {
       users: {}
     };
     for (const [channelId, rawItem] of Object.entries(object(ticketsSource.channels))) {
-      tickets.channels[channelId] = pick(rawItem, ['id', 'uid', 'userId', 'channelId', 'openedAt', 'status']);
+      const ticket = object(rawItem);
+      tickets.channels[channelId] = {
+        ...pick(ticket, ['id', 'channelId', 'openedAt', 'status']),
+        userId: String(ticket.userId || ticket.uid || '').slice(0, 32)
+      };
     }
     for (const [userId, channelId] of Object.entries(object(ticketsSource.users))) {
       if (typeof channelId === 'string') tickets.users[userId] = channelId;
@@ -469,8 +479,30 @@ function applyCommunityStore(featureRoot, data) {
     }
     settings.automod = pick(source.settings?.automod, ['spam', 'duplicates', 'mentions', 'invites', 'caps']);
     current.settings = settings;
-    current.suggestions = structuredClone(object(source.suggestions));
-    current.tickets = structuredClone(object(source.tickets));
+    const incomingSuggestions = object(source.suggestions);
+    const suggestions = { counter: Math.max(0, Number(incomingSuggestions.counter) || 0), items: {} };
+    for (const [id, rawItem] of Object.entries(object(incomingSuggestions.items))) {
+      const item = object(rawItem);
+      suggestions.items[id] = {
+        ...pick(item, ['id', 'status', 'createdAt', 'updatedAt', 'authorId', 'authorTag', 'text', 'channelId', 'messageId']),
+        up: Array.isArray(item.up) ? item.up.filter(value => typeof value === 'string') : [],
+        down: Array.isArray(item.down) ? item.down.filter(value => typeof value === 'string') : []
+      };
+    }
+    const incomingTickets = object(source.tickets);
+    const tickets = { counter: Math.max(0, Number(incomingTickets.counter) || 0), channels: {}, users: {} };
+    for (const [channelId, rawTicket] of Object.entries(object(incomingTickets.channels))) {
+      const ticket = object(rawTicket);
+      tickets.channels[channelId] = {
+        ...pick(ticket, ['id', 'channelId', 'openedAt', 'status']),
+        uid: String(ticket.userId || ticket.uid || '').slice(0, 32)
+      };
+    }
+    for (const [userId, channelId] of Object.entries(object(incomingTickets.users))) {
+      if (typeof channelId === 'string') tickets.users[userId] = channelId;
+    }
+    current.suggestions = suggestions;
+    current.tickets = tickets;
     current.cases = structuredClone(object(source.cases));
     current.roleMenus = structuredClone(object(source.roleMenus));
     next.guilds[guildId] = current;
