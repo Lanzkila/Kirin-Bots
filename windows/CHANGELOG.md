@@ -6,6 +6,27 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 19:49 MYT_
 
+## 17 Dec 2026 • 19:49 MYT — `a1e0569`
+
+**test(backup): include KBU modules in syntax check**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1e05697ff36ceb3ce823290314d2d299aa5c73e)
+
+- ✏️ Updated: `windows/package.json`
+
+## 17 Dec 2026 • 19:49 MYT — `08d40b2`
+
+**fix(backup): retain dashboard legacy size helper**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08d40b229ed62bbe0adf4af26ad78dc1adb8637d)
+
+- ✏️ Updated: `windows/src/notification-center.js`
+
+## 17 Dec 2026 • 19:49 MYT — `538cc6a`
+
+**feat(backup): expose KBU writer through bot bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/538cc6a74ee59359778b119c4317d31b0fa6be36)
+
+- ✏️ Updated: `windows/src/index.js`
+
 ## 17 Dec 2026 • 19:49 MYT — `6c1997e`
 
 **feat(backup): add Windows backup CLI scripts**  
@@ -731,30 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/afe5a8758e5c64e4dd81dc29c4c105272f9379db)
 
 - ✏️ Updated: `windows/package.json`
-
-## 11 Dec 2026 • 08:12 MYT — `90fc778`
-
-**chore(windows): record command audit and bump version to 2.2.1**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90fc778cf86812f0b974eab3d3d223f9cffc7404)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-- ✏️ Updated: `windows/package-lock.json`
-- ✏️ Updated: `windows/package.json`
-- ➕ Added: `windows/release notes/2.2.1.md`
-
-## 08 Dec 2026 • 03:46 MYT — `c391f7c`
-
-**docs: update platform roadmap after sync retirement and version preparation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c391f7c36cfa79d60d88e16d282aebe5571eab37)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 08 Dec 2026 • 03:46 MYT — `3c118a4`
-
-**docs(windows): add desktop release notes for 0.1.6**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c118a40dfcc3ca922f2c362c4967ac65583fbc9)
-
-- ➕ Added: `windows/desktop/release notes/0.1.6.md`
 
 ---
 
