@@ -18,7 +18,7 @@ const MUSIC_SETTING_FIELDS = Object.freeze([
 ]);
 const TRACK_FIELDS = Object.freeze([
   'id', 'url', 'title', 'duration', 'thumbnail', 'author', 'source',
-  'album', 'year', 'bitrate', 'requesterId', 'requestId', 'playedAt', 'savedAt', 'requestId', 'playedAt', 'savedAt'
+  'album', 'year', 'bitrate', 'requesterId', 'requestId', 'playedAt', 'savedAt'
 ]);
 const WATCH_FIELDS = Object.freeze([
   'id', 'title', 'url', 'status', 'averageScore', 'savedAt', 'updatedAt'
@@ -224,8 +224,6 @@ function cleanMusicStore(native) {
     const data = {};
     if (isRecord(item.settings)) data.settings = cleanMusicSettings(item.settings);
     data.history = cleanTrackArray(item.history, 500);
-    const rawPlaylists = object(item.playlists);
-    const playlistUsers = object(rawPlaylists.users ?? rawPlaylists);
     const rawPlaylists = object(item.playlists);
     const playlistUsers = object(rawPlaylists.users ?? rawPlaylists);
     data.playlists = {};
