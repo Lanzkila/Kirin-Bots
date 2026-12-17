@@ -268,12 +268,68 @@ class KirinBackupManager(context: Context) {
             }
             guilds.put(id, JSONObject()
                 .put("settings", communitySettings)
-                .put("suggestions", copyObject(guild.optJSONObject("suggestions")))
-                .put("tickets", copyObject(guild.optJSONObject("tickets")))
+                .put("suggestions", canonicalSuggestions(guild.optJSONObject("suggestions")))
+                .put("tickets", canonicalTickets(guild.optJSONObject("tickets")))
                 .put("cases", JSONObject().put("counter", caseCounter).put("items", caseItems))
                 .put("roleMenus", menus))
         }
         return JSONObject().put("guilds", guilds)
+    }
+
+    private fun canonicalSuggestions(source: JSONObject?): JSONObject {
+        val input = source ?: JSONObject()
+        val items = JSONObject()
+        val rawItems = input.optJSONObject("items") ?: JSONObject()
+        val keys = rawItems.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val item = rawItems.optJSONObject(id) ?: continue
+            items.put(
+                id,
+                pickObject(item, listOf("id", "status", "createdAt", "updatedAt", "authorId", "authorTag", "text", "channelId", "messageId"))
+                    .put("up", copyArray(item.optJSONArray("upVotes")))
+                    .put("down", copyArray(item.optJSONArray("downVotes")))
+            )
+        }
+        return JSONObject()
+            .put("counter", input.optLong("counter").coerceAtLeast(0L))
+            .put("items", items)
+    }
+
+    private fun canonicalTickets(source: JSONObject?): JSONObject {
+        val input = source ?: JSONObject()
+        val channels = JSONObject()
+        val rawChannels = input.optJSONObject("channels") ?: JSONObject()
+        val keys = rawChannels.keys()
+        while (keys.hasNext()) {
+            val channelId = keys.next()
+            val item = rawChannels.optJSONObject(channelId) ?: continue
+            channels.put(channelId, pickObject(item, listOf("id", "userId", "channelId", "openedAt", "status")))
+        }
+        return JSONObject()
+            .put("counter", input.optLong("counter").coerceAtLeast(0L))
+            .put("channels", channels)
+            .put("users", copyObject(input.optJSONObject("users")))
+    }
+
+    private fun nativeSuggestions(source: JSONObject?): JSONObject {
+        val input = source ?: JSONObject()
+        val items = JSONObject()
+        val rawItems = input.optJSONObject("items") ?: JSONObject()
+        val keys = rawItems.keys()
+        while (keys.hasNext()) {
+            val id = keys.next()
+            val item = rawItems.optJSONObject(id) ?: continue
+            items.put(
+                id,
+                pickObject(item, listOf("id", "status", "createdAt", "updatedAt", "authorId", "authorTag", "text", "channelId", "messageId"))
+                    .put("upVotes", copyArray(item.optJSONArray("up")))
+                    .put("downVotes", copyArray(item.optJSONArray("down")))
+            )
+        }
+        return JSONObject()
+            .put("counter", input.optLong("counter").coerceAtLeast(0L))
+            .put("items", items)
     }
 
     private fun collectLeveling(root: JSONObject): JSONObject {
@@ -499,7 +555,7 @@ class KirinBackupManager(context: Context) {
             val settings = guild.optJSONObject("communitySettings") ?: JSONObject().also { guild.put("communitySettings", it) }
             replaceAllowed(settings, incoming.optJSONObject("settings"), COMMUNITY_SETTINGS)
             guild.put("automod", pickObject(incoming.optJSONObject("settings")?.optJSONObject("automod"), AUTOMOD_FIELDS))
-            guild.put("suggestions", copyObject(incoming.optJSONObject("suggestions")))
+            guild.put("suggestions", nativeSuggestions(incoming.optJSONObject("suggestions")))
             guild.put("tickets", copyObject(incoming.optJSONObject("tickets")))
 
             val botGuild = botGuilds.optJSONObject(guildId) ?: JSONObject().also { botGuilds.put(guildId, it) }
