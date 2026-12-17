@@ -31,22 +31,35 @@ def _format_version(version: tuple[int, int, int]) -> str:
 
 
 def _android_version_code(
-    version: tuple[int, int, int],
-    release_slot: int,
+    source_version_code: int,
+    source_version: tuple[int, int, int],
+    target_version: tuple[int, int, int],
+    release_slot: int = 0,
+    stable_after_development: bool = False,
 ) -> int:
-    major, minor, patch = version
-    if not 0 <= major <= 20 or not 0 <= minor <= 99 or not 0 <= patch <= 9_999:
+    """Allocate sequential versionCodes while reserving dev slots before Stable."""
+    patch_delta = target_version[2] - source_version[2]
+    if patch_delta < 0:
         raise ValueError(
-            "Android release version is outside the supported versionCode range "
-            "(major 0-20, minor 0-99, patch 0-9999)."
+            "The Android source version is newer than the resolved release line. "
+            "Reconcile android/buildsrc/version.kt before publishing."
         )
-    if not 1 <= release_slot <= _VERSION_CODE_SLOT_COUNT:
-        raise ValueError("Invalid Android development/Stable versionCode slot.")
-    code = major * 100_000_000 + minor * 1_000_000 + patch * 100 + release_slot
+    if not 0 <= release_slot <= _MAX_DEV_BUILD:
+        raise ValueError("Invalid Android development versionCode slot.")
+
+    base_code = source_version_code + patch_delta * _VERSION_CODE_SLOT_COUNT
+    if release_slot:
+        code = base_code + release_slot
+    elif stable_after_development:
+        code = base_code + _VERSION_CODE_SLOT_COUNT
+    else:
+        # A normal Stable release does not jump its versionCode just to reserve
+        # development builds that were never published.
+        code = base_code
+
     if code <= 0 or code > _MAX_ANDROID_VERSION_CODE:
         raise ValueError("Resolved Android versionCode exceeds Android's supported limit.")
     return code
-
 
 def resolve_android_release(
     source_version: str,
@@ -122,12 +135,19 @@ def resolve_android_release(
                 "Publish the Stable release before starting another development cycle."
             )
         version = f"{_format_version(base)}-dev-{next_dev_number}"
-        version_code = _android_version_code(base, next_dev_number)
+        version_code = _android_version_code(
+            source_version_code, source, base, release_slot=next_dev_number
+        )
         prerelease = "true"
         title = f"Kirin Bots {version} (Pre-release)"
     else:
         version = _format_version(base)
-        version_code = _android_version_code(base, _VERSION_CODE_SLOT_COUNT)
+        version_code = _android_version_code(
+            source_version_code,
+            source,
+            base,
+            stable_after_development=bool(dev_builds.get(base)),
+        )
         prerelease = "false"
         title = f"Kirin Bots {version}"
 
