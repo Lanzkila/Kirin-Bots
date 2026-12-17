@@ -2489,7 +2489,7 @@ private fun detectFfmpegVersion(): String {
 private suspend fun readEngineRuntimeSnapshot(context: Context): EngineRuntimeSnapshot = withContext(Dispatchers.IO) {
     val ytDlpEngine = com.lanzkila.kirinbots.media.YtDlpEngine(context)
     val ytDlpVersion = runCatching { ytDlpEngine.installedVersion() }
-        .getOrElse { "Unavailable: " + (it.message ?: "Python package could not load") }
+        .getOrElse { "Unavailable: " + (it.message ?: "Native yt-dlp runtime could not load") }
     val ffmpegVersion = detectFfmpegVersion()
     val ffmpegKitVersion = runCatching { FFmpegKitConfig.getVersion() }
         .getOrElse { "Unavailable: " + (it.message ?: "FFmpegKit version not loaded") }
@@ -2519,8 +2519,8 @@ private suspend fun runEngineDiagnostics(context: Context): String = withContext
     }
 
     buildString {
-        append("yt-dlp import: ")
-        append(ytDlpResult.getOrNull()?.let { "PASS · " + it } ?: ("FAIL · " + (ytDlpResult.exceptionOrNull()?.message ?: "package unavailable")))
+        append("yt-dlp runtime: ")
+        append(ytDlpResult.getOrNull()?.let { "PASS · " + it } ?: ("FAIL · " + (ytDlpResult.exceptionOrNull()?.message ?: "runtime unavailable")))
         append("\nFFmpeg execution: ")
         append(
             ffmpegVersionSession.getOrNull()?.let {
