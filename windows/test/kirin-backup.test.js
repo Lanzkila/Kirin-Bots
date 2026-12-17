@@ -166,6 +166,61 @@ test('restores supported portable data atomically and preserves credentials, run
   }
 });
 
+test('imports Android-native watchlist arrays and preserves portable music metadata', () => {
+  const source = temporaryDirectory();
+  const target = temporaryDirectory();
+  try {
+    seedData(source);
+    seedData(target);
+    const sourceFeatures = JSON.parse(fs.readFileSync(path.join(source, 'features.json'), 'utf8'));
+    sourceFeatures.users['823456789012345678'] = [
+      {
+        id: 2001,
+        title: 'Android Watchlist Item',
+        url: 'https://example.com/android',
+        status: 'WATCHING',
+        averageScore: 88,
+        savedAt: 30,
+        updatedAt: 40
+      }
+    ];
+    fs.writeFileSync(path.join(source, 'features.json'), JSON.stringify(sourceFeatures, null, 2));
+
+    const sourceMusic = JSON.parse(fs.readFileSync(path.join(source, 'music.json'), 'utf8'));
+    sourceMusic.guilds['123456789012345678'].history[0] = {
+      id: 'track-android',
+      url: 'https://example.com/android-track',
+      title: 'Android Track',
+      duration: 150,
+      requesterId: '423456789012345678',
+      playedAt: 1700000001234
+    };
+    fs.writeFileSync(path.join(source, 'music.json'), JSON.stringify(sourceMusic, null, 2));
+
+    const targetFeatures = JSON.parse(fs.readFileSync(path.join(target, 'features.json'), 'utf8'));
+    targetFeatures.users['923456789012345678'] = {
+      watchlist: { '9999': { id: 9999, title: 'Target-only stale item' } }
+    };
+    fs.writeFileSync(path.join(target, 'features.json'), JSON.stringify(targetFeatures, null, 2));
+
+    const archive = backup.createBackup({ dataDir: source }).buffer;
+    const receipt = backup.restoreBackup(archive, { dataDir: target, requireStopped: false });
+    assert.equal(receipt.restored.includes('anime_watchlist'), true);
+
+    const restoredFeatures = JSON.parse(fs.readFileSync(path.join(target, 'features.json'), 'utf8'));
+    assert.equal(restoredFeatures.users['823456789012345678'].watchlist['2001'].title, 'Android Watchlist Item');
+    assert.equal(Object.hasOwn(restoredFeatures.users, '923456789012345678'), false);
+
+    const restoredMusic = JSON.parse(fs.readFileSync(path.join(target, 'music.json'), 'utf8'));
+    const restoredTrack = restoredMusic.guilds['123456789012345678'].history[0];
+    assert.equal(restoredTrack.requester, '423456789012345678');
+    assert.equal(restoredTrack.playedAt, 1700000001234);
+  } finally {
+    fs.rmSync(source, { recursive: true, force: true });
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
 test('refuses restore while the Windows bot runtime lock is active', () => {
   const directory = temporaryDirectory();
   try {
