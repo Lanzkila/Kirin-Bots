@@ -1,14 +1,13 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("com.chaquo.python")
 }
 val versionSource = rootProject.file("buildsrc/version.kt").readText()
 val appVersionName = Regex("""VERSION_NAME\s*=\s*"([^"]+)""")
     .find(versionSource)?.groupValues?.get(1)
     ?: error("VERSION_NAME missing from buildsrc/version.kt")
 val ffmpegPackageVersion = "8.1.9"
-val bundledYtDlpVersion = "2026.12.12"
+val youtubedlAndroidRuntimeVersion = "0.18.1"
 val persistentSigningPassword = providers.environmentVariable("ANDROID_SIGNING_PASSWORD").orNull
 val persistentSigningAlias = providers.environmentVariable("ANDROID_SIGNING_KEY_ALIAS").orNull ?: "kirinbots"
 val persistentSigningPath = providers.environmentVariable("ANDROID_SIGNING_KEYSTORE_PATH").orNull
@@ -44,7 +43,7 @@ android {
         versionCode = appVersionCode
         versionName = appVersionName
         buildConfigField("String", "FFMPEG_PACKAGE_VERSION", "\"$ffmpegPackageVersion\"")
-        buildConfigField("String", "BUNDLED_YTDLP_VERSION", "\"$bundledYtDlpVersion\"")
+        buildConfigField("String", "YOUTUBEDL_ANDROID_RUNTIME_VERSION", "\"$youtubedlAndroidRuntimeVersion\"")
         ndk {
             // Chaquopy 3.11 supports all four Android ABIs.
             abiFilters += supportedAndroidAbis
@@ -108,16 +107,6 @@ android {
     }
 }
 
-chaquopy {
-    defaultConfig {
-        version = "3.11"
-        buildPython("python3.11")
-        pip {
-            install("yt-dlp==$bundledYtDlpVersion")
-        }
-    }
-}
-
 // Koe's DAVE JNI binding needs a small native library built for the Android ABIs.
 val daveJniOutputDirectory = layout.buildDirectory.dir("generated/dave-jniLibs").get().asFile
 android.sourceSets.getByName("main").jniLibs.srcDir(daveJniOutputDirectory)
@@ -157,7 +146,9 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("androidx.work:work-runtime-ktx:2.12.0")
+    // Use the same native yt-dlp runtime/updater as the stable KirinDL fork.
+    implementation("io.github.junkfood02.youtubedl-android:library:$youtubedlAndroidRuntimeVersion")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:$youtubedlAndroidRuntimeVersion")
     implementation("dev.kord:kord-core:0.19.0-SNAPSHOT")
     implementation("dev.kord:kord-core-voice:0.19.0-SNAPSHOT")
     // Koe replaces Kord Voice transport and implements current Discord Voice/DAVE.
