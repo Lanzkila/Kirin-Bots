@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:55 MYT_
 
+## 17 Dec 2026 • 21:55 MYT — `120f0ae`
+
+**feat(android): run KirinDL-style yt-dlp auto-update on startup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/120f0ae7539a26b70786ff332119ea34f5f7a231)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+
 ## 17 Dec 2026 • 21:54 MYT — `022d297`
 
 **refactor(android): route yt-dlp work through KirinDL native runtime**  
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2dfa5cf52cb34d3a9890ea917daddef2c9c30667)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 12 Dec 2026 • 00:26 MYT — `4aab742`
-
-**fix(android): preserve command name type compatibility**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4aab742c4bf086613b36cee4da65696e1c29f5c2)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ---
 
