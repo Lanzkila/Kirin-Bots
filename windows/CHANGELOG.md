@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:56 MYT_
+_Generated: 17 Dec 2026 • 19:57 MYT_
+
+## 17 Dec 2026 • 19:56 MYT — `cb1eba8`
+
+**feat(backup): add safe Desktop KBU restore and export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb1eba8bbb536996eb80bc2aaae155c9628d29b6)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ## 17 Dec 2026 • 19:56 MYT — `3f225f3`
 
@@ -726,32 +733,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `desktop/docs/roadmap.txt`
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:20 MYT — `ec228c2`
-
-**[skip ci] chore: move Windows desktop app to repository root**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec228c22e4a177c2607db4f089c686bd2790edb7)
-
-- 🔀 Renamed: `windows/desktop/.gitignore → desktop/.gitignore`
-- 🔀 Renamed: `windows/desktop/README.md → desktop/README.md`
-- 🔀 Renamed: `windows/desktop/package.json → desktop/package.json`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.0.md → desktop/release notes/0.1.0.md`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.1.md → desktop/release notes/0.1.1.md`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.2.md → desktop/release notes/0.1.2.md`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.3.md → desktop/release notes/0.1.3.md`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.4.md → desktop/release notes/0.1.4.md`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.5.md → desktop/release notes/0.1.5.md`
-- 🔀 Renamed: `windows/desktop/release notes/0.1.6.md → desktop/release notes/0.1.6.md`
-- 🔀 Renamed: `windows/desktop/runtime-template/desktop-control.cjs → desktop/runtime-template/desktop-control.cjs`
-- 🔀 Renamed: `windows/desktop/scripts/check-ui.mjs → desktop/scripts/check-ui.mjs`
-- 🔀 Renamed: `windows/desktop/scripts/prepare-runtime.mjs → desktop/scripts/prepare-runtime.mjs`
-- 🔀 Renamed: `windows/desktop/src-tauri/Cargo.toml → desktop/src-tauri/Cargo.toml`
-- 🔀 Renamed: `windows/desktop/src-tauri/build.rs → desktop/src-tauri/build.rs`
-- 🔀 Renamed: `windows/desktop/src-tauri/capabilities/default.json → desktop/src-tauri/capabilities/default.json`
-- 🔀 Renamed: `windows/desktop/src-tauri/icons/icon.ico → desktop/src-tauri/icons/icon.ico`
-- 🔀 Renamed: `windows/desktop/src-tauri/src/main.rs → desktop/src-tauri/src/main.rs`
-- 🔀 Renamed: `windows/desktop/src-tauri/tauri.conf.json → desktop/src-tauri/tauri.conf.json`
-- 🔀 Renamed: `windows/desktop/ui/index.html → desktop/ui/index.html`
 
 ---
 
