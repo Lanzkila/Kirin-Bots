@@ -126,6 +126,7 @@ import com.lanzkila.kirinbots.media.FfmpegLiveConsoleMonitor
 import com.lanzkila.kirinbots.media.FfmpegLiveConsoleSnapshot
 import com.lanzkila.kirinbots.media.FfmpegLiveTask
 import com.lanzkila.kirinbots.media.FfmpegLiveLogLine
+import com.lanzkila.kirinbots.media.parseFfmpegVersionOutput
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
 import com.lanzkila.kirinbots.ui.AppUpdateDialog
 import androidx.compose.animation.core.FastOutSlowInEasing
