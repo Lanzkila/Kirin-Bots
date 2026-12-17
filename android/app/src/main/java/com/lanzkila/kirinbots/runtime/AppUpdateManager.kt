@@ -535,7 +535,7 @@ object AppUpdateManager {
                     Manifest.permission.POST_NOTIFICATIONS
                 ) != PackageManager.PERMISSION_GRANTED
         ) {
-            return false
+            return@runCatching false
         }
 
         val apkUri = FileProvider.getUriForFile(
@@ -546,7 +546,7 @@ object AppUpdateManager {
         val installIntent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(apkUri, APK_MIME_TYPE)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            .setClipData(ClipData.newRawUri("Kirin Bots update", apkUri))
+        installIntent.clipData = ClipData.newRawUri("Kirin Bots update", apkUri)
 
         val pendingIntent = PendingIntent.getActivity(
             context,
