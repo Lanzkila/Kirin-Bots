@@ -4,7 +4,42 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:43 MYT_
+_Generated: 17 Dec 2026 • 21:25 MYT_
+
+## 17 Dec 2026 • 21:25 MYT — `ae474c4`
+
+**feat(android): add verified automatic yt-dlp wheel updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae474c492b1d60582df57143e464c405b9efe1fb)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
+
+## 17 Dec 2026 • 21:02 MYT — `999161f`
+
+**docs(backup): correct Android next roadmap state**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/999161f0102af97694c2deb7ac88fd25ab748316)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 17 Dec 2026 • 21:02 MYT — `fafdb2c`
+
+**docs(backup): sync platform roadmap with implementation and CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fafdb2c81ba80085002f17311ce39011494970f7)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 17 Dec 2026 • 20:47 MYT — `16d70ba`
+
+**fix(backup): replace all restored Android leveling reminders**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16d70ba26124af9ba634dc2eb27b8e54f5ef6c4d)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
+
+## 17 Dec 2026 • 20:47 MYT — `84e8f61`
+
+**docs(backup): update Android KBU implementation roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84e8f611c4a3e79a97b4fcee586aeaf3b6ff9591)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 17 Dec 2026 • 20:42 MYT — `4e470b0`
 
@@ -688,41 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c30f6910b1e86efa45deb4cc6e5ac8d29145e145)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 08 Dec 2026 • 02:37 MYT — `fe20d53`
-
-**Add Android stable updater unit tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe20d534edaf2ffa930f3718d139d55bc6fa7e14)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-
-## 08 Dec 2026 • 02:37 MYT — `49fb757`
-
-**Retry Android update checks after network failures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/49fb75778d82de9827d5e55f35ddeb886ae9b5a0)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 08 Dec 2026 • 02:37 MYT — `2898ceb`
-
-**Harden Android stable updater progress and URL validation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2898ceb6b22807f5642ce55b8448c9e3a22d30f3)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:31 MYT — `4bf9847`
-
-**Connect Android update popup and auto-check controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4bf9847db222b466f2c47f14ab2af87d1fec92c3)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 08 Dec 2026 • 02:31 MYT — `7ffdb40`
-
-**Add Android stable update popup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7ffdb405ad236c091e874710a1261444b5e66d41)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
 
 ---
 
