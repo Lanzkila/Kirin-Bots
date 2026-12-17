@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:05 MYT_
+_Generated: 17 Dec 2026 • 20:11 MYT_
+
+## 17 Dec 2026 • 20:11 MYT — `2b09160`
+
+**fix(backup): map Android music playlists and leveling stats**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b09160a90b4b28607a6198bc28118d408ec82ee)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
+
+## 17 Dec 2026 • 20:07 MYT — `2235f9a`
+
+**fix(backup): normalize Android UTC timestamps to v1 precision**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2235f9af91c6ef5970e9edec3fae55368d0b9f4a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ## 17 Dec 2026 • 20:05 MYT — `b1f95a9`
 
@@ -709,20 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b846254196dc0addaeeeb0b3e51e265b4ff02d2)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:30 MYT — `464d590`
-
-**Register secure APK update installer**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/464d590797fd7cd81e5be4d9fdaf74fc4bb2de9a)
-
-- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
-
-## 08 Dec 2026 • 02:30 MYT — `e2cb936`
-
-**Add stable Android in-app update manager**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2cb93613d801bf8d3009297450f83bfaa653721)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
