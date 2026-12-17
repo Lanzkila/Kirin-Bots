@@ -164,15 +164,36 @@ function cleanTrackArray(value, max = 100) {
 function cleanStats(value) {
   const source = object(value);
   const result = {};
-  for (const key of ['users', 'tracks', 'artists']) {
+  for (const key of ['tracks', 'artists']) {
     const map = object(source[key]);
     const clean = {};
-    for (const [id, count] of Object.entries(map)) {
-      const numeric = Number(count);
-      if (Number.isFinite(numeric) && numeric >= 0) clean[String(id).slice(0, 300)] = Math.min(Number.MAX_SAFE_INTEGER, numeric);
+    for (const [id, raw] of Object.entries(map)) {
+      const count = Number(raw);
+      if (Number.isFinite(count) && count >= 0) clean[String(id).slice(0, 300)] = Math.min(Number.MAX_SAFE_INTEGER, count);
     }
     if (Object.keys(clean).length) result[key] = clean;
   }
+  const users = {};
+  for (const [userId, raw] of Object.entries(object(source.users))) {
+    if (!/^\\d{17,20}$/.test(userId)) continue;
+    const user = object(raw);
+    const counts = bucket => {
+      const output = {};
+      for (const [key, value] of Object.entries(object(bucket))) {
+        const count = Number(value);
+        if (Number.isFinite(count) && count >= 0) output[String(key).slice(0, 300)] = count;
+      }
+      return output;
+    };
+    users[userId] = {
+      requests: Math.max(0, Number(user.requests) || 0),
+      played: Math.max(0, Number(user.played) || 0),
+      seconds: Math.max(0, Number(user.seconds) || 0),
+      tracks: counts(user.tracks),
+      artists: counts(user.artists)
+    };
+  }
+  if (Object.keys(users).length) result.users = users;
   return result;
 }
 
