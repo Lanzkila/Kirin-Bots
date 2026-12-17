@@ -4,7 +4,63 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:58 MYT_
+_Generated: 17 Dec 2026 • 21:59 MYT_
+
+## 17 Dec 2026 • 21:58 MYT — `2b8fd38`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b8fd38c059f325064672a403fdede99f60d423b)
+
+- ➖ Deleted: `android/app/src/test/python/test_music_search.py`
+
+## 17 Dec 2026 • 21:58 MYT — `8436b7a`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8436b7a10aa00eb3cb99c1755a9f127d6832d6af)
+
+- ➖ Deleted: `android/app/src/test/python/test_ytdlp_live.py`
+
+## 17 Dec 2026 • 21:58 MYT — `25b5274`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25b5274f7f1c6335bd3c361d06b12e07cda99608)
+
+- ➖ Deleted: `android/app/src/test/python/test_ytdlp_overlay.py`
+
+## 17 Dec 2026 • 21:58 MYT — `9101e7f`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9101e7ff5d9bb0edd0b95c9d48394a1e04c65737)
+
+- ➖ Deleted: `android/app/src/main/python/music_search.py`
+
+## 17 Dec 2026 • 21:58 MYT — `8837c42`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8837c42ec6e725ee37fa261e6701874c1d582cc8)
+
+- ➖ Deleted: `android/app/src/main/python/ytdlp_bridge.py`
+
+## 17 Dec 2026 • 21:58 MYT — `b8bb9c9`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8bb9c9852f43237cbd6e72ba44a0e49aaa409ff)
+
+- ➖ Deleted: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdaterTest.kt`
+
+## 17 Dec 2026 • 21:58 MYT — `6dbc666`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6dbc666730e606ce5d82fe29973302090e3a7d5e)
+
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateWorker.kt`
+
+## 17 Dec 2026 • 21:58 MYT — `a394d8a`
+
+**refactor(android): remove obsolete Python yt-dlp updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a394d8aa52b6cdef83f738d05dce0bb450e00c19)
+
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
 
 ## 17 Dec 2026 • 21:58 MYT — `df04c5e`
 
@@ -657,62 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/758c5173eab71ea6a46f0aaafac5c20d19f608bf)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 12 Dec 2026 • 00:44 MYT — `bb672c7`
-
-**fix(android): avoid voice disconnect connection-lock deadlock**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bb672c70c3ce0d438de59d029a0ee4e05eedfb73)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 12 Dec 2026 • 00:44 MYT — `0ac5f0b`
-
-**test(android): cover saturated playback resume position**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ac5f0bb785f7b6c0e8003740152645341c29fb7)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
-
-## 12 Dec 2026 • 00:44 MYT — `c587665`
-
-**fix(android): saturate recovered playback position math**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c58766503b4c4c0d2aa3db8489c2ad064e96458e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
-
-## 12 Dec 2026 • 00:43 MYT — `83bd445`
-
-**fix(android): rejoin voice channel for fresh session tokens**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83bd44505125aa1ceb8dbfa478745ca918345d20)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 12 Dec 2026 • 00:42 MYT — `f9f45f4`
-
-**fix(android): serialize voice recovery and manual resume**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9f45f4123e482fd435de942b3a1651d7184dde8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 12 Dec 2026 • 00:42 MYT — `28b8a03`
-
-**fix(android): recover dropped Discord voice sessions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28b8a03ac023f89634751655b08e374026807ea5)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 12 Dec 2026 • 00:41 MYT — `cdd7f9b`
-
-**test(android): cover voice reconnect retry policy**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cdd7f9b8340009203a06ca979dbc39f89a1c5b3d)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
-
-## 12 Dec 2026 • 00:41 MYT — `cecae57`
-
-**feat(android): add bounded voice reconnect policy**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cecae57a1806e03246aa57347b3f478dda9d02a2)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
 
 ---
 
