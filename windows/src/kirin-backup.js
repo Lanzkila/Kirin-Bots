@@ -18,7 +18,7 @@ const MUSIC_SETTING_FIELDS = Object.freeze([
 ]);
 const TRACK_FIELDS = Object.freeze([
   'id', 'url', 'title', 'duration', 'thumbnail', 'author', 'source',
-  'album', 'year', 'bitrate', 'requesterId'
+  'album', 'year', 'bitrate', 'requesterId', 'requestId', 'playedAt', 'savedAt'
 ]);
 const WATCH_FIELDS = Object.freeze([
   'id', 'title', 'url', 'status', 'averageScore', 'savedAt', 'updatedAt'
@@ -224,8 +224,10 @@ function cleanMusicStore(native) {
     const data = {};
     if (isRecord(item.settings)) data.settings = cleanMusicSettings(item.settings);
     data.history = cleanTrackArray(item.history, 500);
+    const rawPlaylists = object(item.playlists);
+    const playlistUsers = object(rawPlaylists.users ?? rawPlaylists);
     data.playlists = {};
-    for (const [userId, rawBucket] of Object.entries(object(item.playlists))) {
+    for (const [userId, rawBucket] of Object.entries(playlistUsers)) {
       if (!/^\d{17,20}$/.test(userId)) continue;
       const bucket = {};
       for (const [key, rawPlaylist] of Object.entries(object(rawBucket))) {
@@ -262,7 +264,7 @@ function cleanCommunityStore(native, botNative) {
     const raw = object(object(source.guilds)[guildId]);
     const bot = object(botGuilds[guildId]);
     const settings = {};
-    const featureSettings = object(raw.settings);
+    const featureSettings = object(raw.settings ?? raw.communitySettings);
     for (const key of COMMUNITY_SETTING_FIELDS) {
       const value = featureSettings[key] ?? raw[key];
       if (value !== undefined && value !== null) settings[key] = value;
@@ -363,7 +365,13 @@ function cleanLevelingStore(native) {
       stats: {
         messages: Math.max(0, Number(stats.messages) || 0),
         voiceMinutes: Math.max(0, Number(stats.voiceMinutes) || 0)
-      }
+      },
+      reminders: levelingReminders.filter(reminder => reminder.guildId === guildId).map(reminder => ({
+        userId: reminder.userId,
+        channelId: reminder.channelId,
+        text: reminder.text,
+        dueAt: reminder.dueAt
+      }))
     };
   }
   return { guilds };
@@ -399,6 +407,18 @@ function collectStores(dataDir = DATA_DIR) {
   const feature = readJson(dataDir, 'features.json');
   const advanced = readJson(dataDir, 'advanced.json');
   const music = readJson(dataDir, 'music.json');
+  const levelingReminders = pickArray(advanced.reminders, item => {
+    if (!isRecord(item) || !/^\d{17,20}$/.test(String(item.guildId || '')) ||
+        !/^\d{17,20}$/.test(String(item.userId || '')) ||
+        !/^\d{17,20}$/.test(String(item.channelId || ''))) return null;
+    return {
+      guildId: String(item.guildId),
+      userId: String(item.userId),
+      channelId: String(item.channelId),
+      text: String(item.text || '').slice(0, 1000),
+      dueAt: Math.max(0, Number(item.at ?? item.dueAt) || 0)
+    };
+  }, 10000);
   const botGuildIds = new Set([...Object.keys(settings), ...Object.keys(warnings)]);
   const botGuilds = {};
   for (const guildId of botGuildIds) {
@@ -546,6 +566,11 @@ function applyLevelingStore(advancedRoot, data) {
   next.guilds = { ...object(next.guilds) };
 
   // Full restore replaces exported leveling fields while keeping unrelated local modules.
+  const restoredGuildIds = new Set(Object.keys(object(data.guilds)));
+  next.reminders = pickArray(next.reminders, reminder => {
+    if (!restoredGuildIds.has(String(object(reminder).guildId || ''))) return reminder;
+    return null;
+  }, 10000);
   for (const [guildId, raw] of Object.entries(next.guilds)) {
     const current = { ...object(raw) };
     const users = { ...object(current.users) };
@@ -574,6 +599,17 @@ function applyLevelingStore(advancedRoot, data) {
     current.users = currentUsers;
     current.stats = mergeObject(current.stats, pick(source.stats, ['messages', 'voiceMinutes']));
     if (Array.isArray(source.rewardRoles)) current.rewardRoles = structuredClone(source.rewardRoles);
+    for (const reminder of pickArray(source.reminders, item => {
+      if (!isRecord(item) || !/^\d{17,20}$/.test(String(item.userId || '')) ||
+          !/^\d{17,20}$/.test(String(item.channelId || ''))) return null;
+      return {
+        guildId,
+        channelId: String(item.channelId),
+        userId: String(item.userId),
+        text: String(item.text || '').slice(0, 1000),
+        at: Math.max(0, Number(item.dueAt ?? item.at) || 0)
+      };
+    }, 10000)) next.reminders.push(reminder);
     next.guilds[guildId] = current;
   }
   return next;
