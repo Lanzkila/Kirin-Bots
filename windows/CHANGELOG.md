@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:02 MYT_
+_Generated: 17 Dec 2026 • 20:03 MYT_
+
+## 17 Dec 2026 • 20:03 MYT — `cfc626c`
+
+**fix(backup): run Desktop KBU export with stopped bot**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cfc626c95c9ef266a0da1ba951c3ff7e15174197)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 17 Dec 2026 • 20:03 MYT — `f191155`
+
+**test(backup): verify Desktop KBU preview restore and stopped-state gating**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f1911551ddffd20b272829519c58c50f85f38c9c)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 17 Dec 2026 • 20:03 MYT — `de8ad24`
+
+**fix(backup): wire Desktop restore status note**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de8ad248fb6c3587451c8c227b7f88e5f1fd67b9)
+
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 17 Dec 2026 • 20:02 MYT — `b4de788`
 
@@ -705,27 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b65a61599afa6b4d7350f9367a75a9b48d9e6104)
 
 - ✏️ Updated: `desktop/package.json`
-
-## 16 Dec 2026 • 15:42 MYT — `8e503ab`
-
-**test(desktop): cover local Presence bridge commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e503abe0608ea2e445e979873c63b8b2fe07089)
-
-- ➕ Added: `desktop/test/desktop-control.test.cjs`
-
-## 16 Dec 2026 • 15:41 MYT — `fa037bd`
-
-**style(desktop): add Presence page panels and slide navigation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa037bdb50eb7e4537b7471cdfebf24fcc65109c)
-
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 15:41 MYT — `20cf725`
-
-**fix(desktop): bind Presence manual form submit handler**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20cf7257ef49d4527a6a3d4a15cca41a3f2c2a86)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
