@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:54 MYT_
+_Generated: 17 Dec 2026 • 21:55 MYT_
+
+## 17 Dec 2026 • 21:54 MYT — `022d297`
+
+**refactor(android): route yt-dlp work through KirinDL native runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/022d2976230f65745c77b465f00a6c94b6466fe5)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
 
 ## 17 Dec 2026 • 21:54 MYT — `515dd0a`
 
@@ -704,13 +711,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(android): preserve command name type compatibility**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4aab742c4bf086613b36cee4da65696e1c29f5c2)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-
-## 12 Dec 2026 • 00:21 MYT — `35a415a`
-
-**fix(android): remove duplicate guild slash commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35a415a46de2f6675c799bc064d376e00282b1ef)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
