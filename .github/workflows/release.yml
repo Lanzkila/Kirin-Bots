@@ -47,6 +47,7 @@ jobs:
       build_windows: ${{ steps.versions.outputs.build_windows }}
       android_version: ${{ steps.versions.outputs.android_version }}
       android_version_code: ${{ steps.versions.outputs.android_version_code }}
+      android_release_channel: ${{ steps.versions.outputs.android_release_channel }}
       windows_version: ${{ steps.versions.outputs.windows_version }}
       release_tag: ${{ steps.versions.outputs.release_tag }}
       release_title: ${{ steps.versions.outputs.release_title }}
@@ -191,6 +192,7 @@ jobs:
                   "build_windows": "false",
                   "android_version": android_release["version"],
                   "android_version_code": android_release["version_code"],
+                  "android_release_channel": "PRE_RELEASE" if android_release["prerelease"] == "true" else "STABLE",
                   "windows_version": "",
                   "release_tag": android_release["tag"],
                   "release_title": android_release["title"],
@@ -225,6 +227,7 @@ jobs:
                   "build_windows": "true",
                   "android_version": "",
                   "android_version_code": "",
+                  "android_release_channel": "",
                   "windows_version": version,
                   "release_tag": f"desktop-v{version}",
                   "release_title": f"Kirin Bots Desktop v{version}",
@@ -262,6 +265,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.validate.outputs.android_version }}
           RELEASE_VERSION_CODE: ${{ needs.validate.outputs.android_version_code }}
+          RELEASE_CHANNEL: ${{ needs.validate.outputs.android_release_channel }}
         shell: bash
         run: |
           set -euo pipefail
@@ -284,10 +288,19 @@ jobs:
               content,
               count=1,
           )
-          if name_count != 1 or code_count != 1:
-              raise SystemExit("Could not stage Android release version metadata.")
+          content, channel_count = re.subn(
+              r'(RELEASE_CHANNEL\\s*=\\s*")[^"]+(")',
+              lambda match: match.group(1) + os.environ["RELEASE_CHANNEL"] + match.group(2),
+              content,
+              count=1,
+          )
+          if name_count != 1 or code_count != 1 or channel_count != 1:
+              raise SystemExit("Could not stage Android release version and channel metadata.")
           path.write_text(content, encoding="utf-8")
-          print(f"Staged Android {os.environ['RELEASE_VERSION']} ({os.environ['RELEASE_VERSION_CODE']}).")
+          print(
+              f"Staged Android {os.environ['RELEASE_VERSION']} "
+              f"({os.environ['RELEASE_VERSION_CODE']}, {os.environ['RELEASE_CHANNEL']})."
+          )
           PY
 
       - uses: actions/setup-java@v5
