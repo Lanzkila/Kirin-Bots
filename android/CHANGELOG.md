@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:47 MYT_
+_Generated: 17 Dec 2026 • 23:49 MYT_
+
+## 17 Dec 2026 • 23:49 MYT — `34db870`
+
+**Document plain-version pre-release channel behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34db8703406e2ee9bb9588858b1163541501df3e)
+
+- ✏️ Updated: `android/release notes/0.3.19.md`
+
+## 17 Dec 2026 • 23:49 MYT — `19973f3`
+
+**Preserve first same-base prerelease updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/19973f3041d2f6c7fecf726ad0244804b07cc67d)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ## 17 Dec 2026 • 23:47 MYT — `d21d059`
 
@@ -691,20 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f14b05e354fa2b99d1d64b5723078fc471d73b88)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 16 Dec 2026 • 22:39 MYT — `4444ae7`
-
-**docs(android): record updater unit test result**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4444ae79775d6bb313101394d9e750f614ec6135)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 16 Dec 2026 • 22:38 MYT — `eff1bd6`
-
-**docs(android): clarify legacy updater baseline**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eff1bd6b25eba78fbc4aaa37ac7376f7ec983b62)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ---
 
