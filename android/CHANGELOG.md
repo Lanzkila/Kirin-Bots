@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:00 MYT_
+_Generated: 17 Dec 2026 • 20:05 MYT_
+
+## 17 Dec 2026 • 20:05 MYT — `b1f95a9`
+
+**fix(backup): retain music history timestamps cross-platform**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1f95a98a32488c700a950c08aa8c1d5d2db2da1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ## 17 Dec 2026 • 20:00 MYT — `f7580ff`
 
@@ -716,14 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2cb93613d801bf8d3009297450f83bfaa653721)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 01:50 MYT — `8b615f5`
-
-**Disable unused Android media preferences menu**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b615f55864d64ef2eefd588ec0935e12d9496e9)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
