@@ -4,7 +4,35 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:45 MYT_
+_Generated: 17 Dec 2026 • 23:46 MYT_
+
+## 17 Dec 2026 • 23:46 MYT — `0b2f606`
+
+**Add explicit Android build channel metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0b2f6063d24e3ff011f29575ea07dfb0bae20426)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 17 Dec 2026 • 23:46 MYT — `3a2be3c`
+
+**Correct Android 0.3.19 roadmap naming and channel policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a2be3c86a40d8159ab0518e485caac6a55e2651)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 17 Dec 2026 • 23:46 MYT — `aadfff6`
+
+**Remove incorrectly suffixed Android dev release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aadfff615321819e596b3fc9257bd64f0329606c)
+
+- ➖ Deleted: `android/release notes/0.3.19-dev-1.md`
+
+## 17 Dec 2026 • 23:46 MYT — `954782b`
+
+**Add Android 0.3.19 release notes without dev suffix**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/954782b6b1b034d5626ce34db70c49f0bf5970e9)
+
+- ➕ Added: `android/release notes/0.3.19.md`
 
 ## 17 Dec 2026 • 23:45 MYT — `455c175`
 
@@ -679,40 +707,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 16 Dec 2026 • 22:34 MYT — `72d4537`
-
-**refactor(android): prioritize latest update and ignore stale checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72d45378537ea0fc55992c0b0f70ab4ce019787e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 16 Dec 2026 • 22:33 MYT — `13ade4f`
-
-**fix(android): make version parsing explicit**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13ade4ffecb115a9e3a5d1bb81168e28bdef0876)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 16 Dec 2026 • 22:32 MYT — `9cc4685`
-
-**fix(android): wire update channel types**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9cc4685e449343da4c0d2c901f326ad470ed652b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 16 Dec 2026 • 22:31 MYT — `d52c8c4`
-
-**refactor(android): centralize app update detection**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d52c8c4e22207cc3fbd7c9522c2d4bf2c25f5239)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ---
 
