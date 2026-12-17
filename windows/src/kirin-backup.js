@@ -185,7 +185,7 @@ function cleanStats(value) {
   }
   const users = {};
   for (const [userId, raw] of Object.entries(object(source.users))) {
-    if (!/^\\d{17,20}$/.test(userId)) continue;
+    if (!/^\d{17,20}$/.test(userId)) continue;
     const user = object(raw);
     const counts = bucket => {
       const output = {};
@@ -563,7 +563,7 @@ function applyLevelingStore(advancedRoot, data) {
     const current = { ...object(next.guilds[guildId]) };
     const currentUsers = { ...object(current.users) };
     for (const [userId, rawUser] of Object.entries(object(source.users))) {
-      if (!/^\\d{17,20}$/.test(userId)) continue;
+      if (!/^\d{17,20}$/.test(userId)) continue;
       currentUsers[userId] = mergeObject(currentUsers[userId], {
         xp: Math.max(0, Number(rawUser?.xp) || 0),
         chatXp: Math.max(0, Number(rawUser?.chatXp) || 0),
