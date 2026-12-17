@@ -1,4 +1,7 @@
 require('dotenv').config();
+const { acquireRuntimeLock } = require('./runtime-lock');
+const releaseRuntimeLock = acquireRuntimeLock(require('node:path').join(__dirname, '..', 'data'));
+process.once('exit', releaseRuntimeLock);
 const {
   Client, GatewayIntentBits, Partials, EmbedBuilder,
   PermissionFlagsBits, Events, MessageFlags
