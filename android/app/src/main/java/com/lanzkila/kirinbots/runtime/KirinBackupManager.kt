@@ -364,7 +364,13 @@ class KirinBackupManager(context: Context) {
                     rewards.put(JSONObject().put("level", level).put("roleId", roleId).put("roleName", reward.optString("roleName").take(100)))
                 }
             }
-            guilds.put(guildId, JSONObject().put("users", users).put("rewardRoles", rewards).put("stats", JSONObject()))
+            guilds.put(
+                guildId,
+                JSONObject()
+                    .put("users", users)
+                    .put("rewardRoles", rewards)
+                    .put("stats", pickObject(guild.optJSONObject("stats"), listOf("messages", "voiceMinutes")))
+            )
         }
         return JSONObject().put("guilds", guilds)
     }
@@ -380,7 +386,7 @@ class KirinBackupManager(context: Context) {
             guilds.put(id, JSONObject()
                 .put("settings", cleanMusicSettings(guild.optJSONObject("settings")))
                 .put("history", cleanTracks(guild.optJSONArray("history"), 500))
-                .put("playlists", cleanPlaylists(guild.optJSONObject("playlists")))
+                .put("playlists", cleanPlaylists(guild.optJSONObject("playlists")?.optJSONObject("users")))
                 .put("stats", cleanMusicStats(guild.optJSONObject("stats"))))
         }
         val users = JSONObject()
@@ -599,6 +605,9 @@ class KirinBackupManager(context: Context) {
                 val user = users.optJSONObject(userId) ?: return@forEach
                 LEVEL_USER_FIELDS.forEach(user::remove)
             }
+            guild.optJSONObject("stats")?.let { stats ->
+                listOf("messages", "voiceMinutes").forEach(stats::remove)
+            }
             guild.remove("rewardRoles")
         }
         val ids = incomingGuilds.keys()
@@ -617,6 +626,8 @@ class KirinBackupManager(context: Context) {
                 users.put(userId, pickObject(user, LEVEL_USER_FIELDS))
             }
             guild.put("rewardRoles", copyArray(incoming.optJSONArray("rewardRoles")))
+            val stats = guild.optJSONObject("stats") ?: JSONObject().also { guild.put("stats", it) }
+            replaceAllowed(stats, incoming.optJSONObject("stats"), listOf("messages", "voiceMinutes"))
         }
         return result
     }
@@ -645,7 +656,10 @@ class KirinBackupManager(context: Context) {
             val settings = guild.optJSONObject("settings") ?: JSONObject().also { guild.put("settings", it) }
             replaceAllowed(settings, incoming.optJSONObject("settings"), MUSIC_SETTINGS)
             guild.put("history", cleanTracks(incoming.optJSONArray("history"), 500))
-            guild.put("playlists", copyObject(incoming.optJSONObject("playlists")))
+            guild.put(
+                "playlists",
+                JSONObject().put("users", cleanPlaylists(incoming.optJSONObject("playlists")))
+            )
             guild.put("stats", copyObject(incoming.optJSONObject("stats")))
         }
         val incomingUsers = data.optJSONObject("users") ?: JSONObject()
@@ -871,6 +885,6 @@ class KirinBackupManager(context: Context) {
             "filter", "playerColor", "playerColorMode", "karaokeMode", "bass", "mid", "treble",
             "volume", "prefix", "equalizer"
         )
-        val TRACK_FIELDS = listOf("id", "url", "title", "duration", "thumbnail", "author", "source", "album", "year", "bitrate", "requesterId", "playedAt", "savedAt")
+        val TRACK_FIELDS = listOf("id", "url", "title", "duration", "thumbnail", "author", "source", "album", "year", "bitrate", "requesterId", "requestId", "playedAt", "savedAt")
     }
 }
