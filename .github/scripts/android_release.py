@@ -118,7 +118,7 @@ def resolve_android_release(
                 "Publish the Stable release before starting another development cycle."
             )
         version = f"{_format_version(base)}-dev-{next_dev_number}"
-        version_code = stable_version_code - _MAX_DEV_BUILD + next_dev_number
+        version_code = stable_version_code - _VERSION_CODE_SLOT_COUNT + next_dev_number
         prerelease = "true"
         title = f"Kirin Bots {version} (Pre-release)"
     else:
