@@ -1,11 +1,11 @@
 KIRIN BOTS ANDROID — NEXT DEVELOPMENT ROADMAP
 ============================================
 
-Source baseline: Android v0.3.19 (buildsrc versionCode 22)
-Requested release: Android v0.3.19-dev-1 (versionCode 3001901)
+Source baseline: Android v0.3.19 (versionCode 22)
+Requested release: Android v0.3.19 (GitHub Pre-release)
 Date: 2026-12-17
 Scope: Android app roadmap, with shared three-surface backup and Windows Desktop icon dependencies.
-Release policy: Only the explicitly requested Android Pre-release v0.3.19-dev-1 is authorized. Do not publish Stable or Windows releases without a separate request.
+Release policy: Only Android v0.3.19 Pre-release is authorized for device acceptance. Do not publish Stable or Windows releases without a separate request.
 
 STATUS RULES
 ------------
@@ -24,17 +24,20 @@ Reference implementation in Lanzkila/KirinDL:
 Implemented in Kirin-Bots:
 - [DONE] Share one release-discovery method between manual About checks and the automatic startup check.
 - [DONE] Keep the automatic check on a persisted 24-hour cooldown; restore a cached update before checking again.
-- [DONE] Filter drafts and require the version suffix to agree with GitHub's prerelease flag.
-- [DONE] Compare numeric version components and the exact dev-N suffix; allow dev-1 through dev-12 only.
-- [DONE] Synchronize the selected channel when an installed APK crosses Stable/Pre-release, while preserving an intentional channel choice within the same channel.
+- [DONE] Filter drafts and identify Stable/Pre-release from GitHub release metadata.
+- [DONE] Keep Android versionName and tag names plain (for example, 0.3.19 / v0.3.19); GitHub's prerelease flag carries the channel. Do not append dev-N to new public app version names.
+- [DONE] Allow a Pre-release vX.Y.Z to be promoted to Stable on the same tag without changing the public version or rebuilding the APK.
+- [DONE] Retain compatibility with historical dev-N tags when reading older release history.
+- [DONE] Compare numeric version components and supported legacy suffixes rather than lexicographical strings.
 - [DONE] Keep in-app APK download and add Android DownloadManager background download from the update dialog.
 - [DONE] Receive only the updater's own DownloadManager completion ID, copy the completed APK into private cache, validate size and SHA-256, inspect package ID/versionCode/signing certificate, then expose the installer through a notification.
+- [DONE] Keep Download Manager's completion notification from opening an unverified APK; only the post-verification Kirin Bots notification may launch the package installer.
 - [DONE] Retain the Android install confirmation; no silent install path is used.
-- [DONE] Resolve Android versionCode deterministically from major/minor/patch and channel slot: dev-1..dev-12 use slots 1..12; Stable uses slot 13. This avoids collisions when later patch cycles are published.
-- [DONE] Add Kotlin regression coverage for channel selection, tag consistency, dev suffix bounds, cooldown, checksum parsing and semantic version ordering.
-- [DONE] Add Python resolver tests for existing releases, first dev build, dev sequence, Stable finalization, next patch after Stable, draft rejection, dev-13 rejection, supported versionCode range and invalid channels.
-- [WIP] Run final Android source CI for the background DownloadManager flow and the v0.3.19 source baseline; build and native ABI checks must pass before publishing the requested APK.
-- [TODO] Test on a physical Android device: background transfer after app closure, DownloadManager completion, notification tap, install permission, in-place upgrade and return to the app.
+- [DONE] Keep the direct 0.3.19 release at versionCode 22, following 0.3.18 versionCode 21. Reserve higher sequential versionCodes for later patch releases and legacy development cycles.
+- [DONE] Add Kotlin regression coverage for channel selection, plain pre-release tags, tag/metadata consistency, semantic version ordering, cooldown and checksum parsing.
+- [DONE] Add Python resolver tests for direct Pre-release naming, same-tag Stable promotion, next patch sequencing, legacy dev tag compatibility, draft rejection, versionCode range and invalid channels.
+- [WIP] Run final Android source CI for the background DownloadManager flow and the plain v0.3.19 release; build and native ABI checks must pass before publishing the requested APK.
+- [TODO] Test on a physical Android device: background transfer after app closure, DownloadManager completion, notification tap, install permission, in-place update and return to the app.
 - [TODO] Test offline/manual/automatic checks, notification permission denied, invalid checksum, wrong APK package/signature and already-installed release.
 - [TODO] Add mocked GitHub release-response tests for HTTP failures, malformed payloads, missing APK ABI assets, checksum fetch failures and cached update serialization.
 
