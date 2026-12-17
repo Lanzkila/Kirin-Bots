@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:53 MYT_
 
+## 17 Dec 2026 • 21:53 MYT — `953bc2f`
+
+**feat(android): add shared KirinDL native yt-dlp runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/953bc2f13ec3ac091247e976f39cceec39ea3890)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpRuntime.kt`
+
 ## 17 Dec 2026 • 21:53 MYT — `07b846a`
 
 **build(android): allow network availability checks for engine updates**  
@@ -708,13 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
 - ➕ Added: `android/release notes/0.3.15.md`
-
-## 11 Dec 2026 • 00:15 MYT — `c8e6e6e`
-
-**fix(android): remove duplicate guild slash commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8e6e6e280d4291617dbf771690ba00d8bd7d7fe)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ---
 
