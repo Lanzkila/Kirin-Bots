@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:55 MYT_
 
+## 17 Dec 2026 • 21:55 MYT — `77ba746`
+
+**refactor(android): move FFmpeg version parser to media engine**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77ba7468f2d2bbdb57ae4e70c18d13e795f0cd5c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
 ## 17 Dec 2026 • 21:55 MYT — `120f0ae`
 
 **feat(android): run KirinDL-style yt-dlp auto-update on startup**  
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7065ac0d36b370382a6a966ad53757d71e2f5e0)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 12 Dec 2026 • 00:35 MYT — `2dfa5cf`
-
-**feat(android): copy expanded runtime diagnostics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2dfa5cf52cb34d3a9890ea917daddef2c9c30667)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
