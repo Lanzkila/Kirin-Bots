@@ -70,6 +70,13 @@ const elements = {
   backupCreateButton: document.getElementById('backup-create-button'),
   backupCreateNote: document.getElementById('backup-create-note'),
   backupRestoreButton: document.getElementById('backup-restore-button'),
+  backupRestorePreview: document.getElementById('backup-restore-preview'),
+  backupPreviewTitle: document.getElementById('backup-preview-title'),
+  backupPreviewMeta: document.getElementById('backup-preview-meta'),
+  backupPreviewStores: document.getElementById('backup-preview-stores'),
+  backupPreviewSkipped: document.getElementById('backup-preview-skipped'),
+  backupConfirmRestoreButton: document.getElementById('backup-confirm-restore-button'),
+  backupCancelRestoreButton: document.getElementById('backup-cancel-restore-button'),
   backupHistoryCount: document.getElementById('backup-history-count'),
   backupHistoryTitle: document.getElementById('backup-history-title'),
   backupHistoryDetail: document.getElementById('backup-history-detail'),
@@ -144,6 +151,7 @@ let presenceManualDirty = false;
 let presenceIntervalDirty = false;
 let presenceStatus = null;
 let backupBusy = false;
+let pendingBackupRestore = null;
 let appUpdateTimer = null;
 let appUpdateCheckInFlight = false;
 let appUpdateInstallInFlight = false;
@@ -326,22 +334,33 @@ function setComponentState(element, available, availableText = 'Ready', unavaila
 
 function updateBackupButtons() {
   const running = Boolean(lastStatus?.running);
-  const enabled = running && !actionBusy && !backupBusy;
+  const busy = actionBusy || backupBusy;
+  const canCreate = !running && !busy;
+  const canRestore = !running && !busy && !pendingBackupRestore;
 
   elements.backupEngineStatus.textContent = running
-    ? 'WINDOWS CMD ENGINE CONNECTED'
-    : 'START BOT TO EXPORT';
+    ? 'STOP BOT TO BACK UP OR RESTORE'
+    : 'KIRINBACKUP ENGINE READY';
   elements.backupEngineStatus.className = running
-    ? 'backup-engine-status connected'
-    : 'backup-engine-status pending';
-  elements.backupCreateButton.disabled = !enabled;
-  elements.backupCreateButton.textContent = backupBusy ? 'Creating backup…' : 'Save backup ZIP';
+    ? 'backup-engine-status pending'
+    : 'backup-engine-status connected';
+  elements.backupCreateButton.disabled = !canCreate;
+  elements.backupCreateButton.textContent = backupBusy ? 'Creating backup…' : 'Save backup (.kbu)';
   elements.backupCreateNote.textContent = backupBusy
-    ? 'Reading the bot data folder and writing the ZIP archive…'
+    ? 'Building the portable archive and its SHA-256 manifest…'
     : running
-      ? 'Uses the same full-backup.js generator as the Windows CMD /backup command.'
-      : 'Start the Desktop bot to enable backup export.';
-  elements.backupRestoreButton.disabled = true;
+      ? 'Stop the Desktop bot before creating a consistent snapshot.'
+      : 'Uses the same five-store registry and .kbu core as the Windows CMD adapter.';
+  elements.backupRestoreButton.disabled = !canRestore;
+  elements.backupRestoreButton.textContent = busy
+    ? 'Working…'
+    : pendingBackupRestore
+      ? 'Preview loaded — confirm or cancel below'
+      : running
+        ? 'Stop the bot to restore'
+        : 'Choose .kbu and preview';
+  elements.backupConfirmRestoreButton.disabled = running || busy || !pendingBackupRestore;
+  elements.backupCancelRestoreButton.disabled = busy;
 }
 
 function formatBackupBytes(bytes) {
@@ -913,8 +932,8 @@ elements.presenceReset.addEventListener('click', () => {
 elements.presenceRefresh.addEventListener('click', () => refreshPresence(true));
 
 elements.backupCreateButton.addEventListener('click', async () => {
-  if (!lastStatus?.running) {
-    toast('Start the Desktop bot before creating a backup.');
+  if (lastStatus?.running) {
+    toast('Stop the Desktop bot before creating a consistent backup.');
     return;
   }
   if (backupBusy || actionBusy) return;
@@ -929,13 +948,13 @@ elements.backupCreateButton.addEventListener('click', async () => {
     }
 
     elements.backupHistoryCount.textContent = '1 EXPORT THIS SESSION';
-    elements.backupHistoryTitle.textContent = result.name || 'Backup ZIP saved';
+    elements.backupHistoryTitle.textContent = result.name || 'Universal backup saved';
     elements.backupHistoryDetail.textContent =
-      Number(result.files || 0) + ' data files · ' +
+      Number(result.files || 0) + ' portable stores · ' +
       formatBackupBytes(result.bytes) + ' · ' +
       (result.path || 'Save location unavailable');
-    elements.backupCreateNote.textContent = 'Backup saved to ' + (result.path || result.name);
-    toast('Backup ZIP saved: ' + (result.name || 'Kirin Bots backup'));
+    elements.backupCreateNote.textContent = 'Universal .kbu saved to ' + (result.path || result.name);
+    toast('Universal backup saved: ' + (result.name || 'Kirin Bots .kbu'));
   } catch (error) {
     const detail = String(error?.message || error).slice(0, 220);
     elements.backupCreateNote.textContent = 'Backup export failed: ' + detail;
@@ -944,6 +963,96 @@ elements.backupCreateButton.addEventListener('click', async () => {
     backupBusy = false;
     updateActionButtons();
   }
+});
+
+elements.backupRestoreButton.addEventListener('click', async () => {
+  if (lastStatus?.running) {
+    toast('Stop the Desktop bot before previewing a restore.');
+    return;
+  }
+  if (backupBusy || actionBusy || pendingBackupRestore) return;
+
+  backupBusy = true;
+  updateActionButtons();
+  try {
+    const result = await invoke('bot_inspect_backup');
+    if (!result) {
+      elements.backupRestoreNote.textContent = 'Backup selection cancelled.';
+      return;
+    }
+    const preview = result.preview || {};
+    pendingBackupRestore = {
+      backupPath: result.backupPath,
+      fingerprint: result.fingerprint
+    };
+    elements.backupPreviewTitle.textContent = 'Kirin Bots ' + (preview.format || 'KirinBackup') +
+      ' v' + String(preview.formatVersion || 1);
+    elements.backupPreviewMeta.textContent =
+      'Source: ' + String(preview.sourcePlatform || 'unknown') +
+      ' · App version: ' + String(preview.appVersion || 'unknown') +
+      ' · Created: ' + String(preview.createdAtUtc || 'unknown');
+    elements.backupPreviewStores.textContent = 'Stores: ' +
+      (Array.isArray(preview.stores) ? preview.stores.map(store => store.storeId).join(', ') : 'none');
+    elements.backupPreviewSkipped.textContent = Array.isArray(preview.skippedStores) && preview.skippedStores.length
+      ? 'Optional stores skipped: ' + preview.skippedStores.join(', ')
+      : 'No optional stores skipped.';
+    elements.backupRestorePreview.hidden = false;
+    elements.backupRestoreNote.textContent = 'Archive validated. Confirm Restore below to replace portable data.';
+  } catch (error) {
+    const detail = String(error?.message || error).slice(0, 220);
+    elements.backupRestoreNote.textContent = 'Backup preview failed: ' + detail;
+    toast('Could not preview backup: ' + detail);
+  } finally {
+    backupBusy = false;
+    updateActionButtons();
+  }
+});
+
+elements.backupConfirmRestoreButton.addEventListener('click', async () => {
+  if (!pendingBackupRestore || backupBusy || actionBusy) return;
+  if (lastStatus?.running) {
+    toast('Stop the Desktop bot before restoring.');
+    updateBackupButtons();
+    return;
+  }
+
+  backupBusy = true;
+  updateActionButtons();
+  try {
+    const receipt = await invoke('bot_restore_backup', {
+      backupPath: pendingBackupRestore.backupPath,
+      expectedSha256: pendingBackupRestore.fingerprint
+    });
+    if (!receipt) {
+      elements.backupRestoreNote.textContent = 'Restore cancelled.';
+      return;
+    }
+    elements.backupHistoryCount.textContent = '1 RESTORE THIS SESSION';
+    elements.backupHistoryTitle.textContent = 'Universal backup restored';
+    elements.backupHistoryDetail.textContent =
+      (Array.isArray(receipt.restored) ? receipt.restored.length : 0) + ' stores restored · Safety snapshot: ' +
+      String(receipt.safetySnapshot || 'saved before restore');
+    elements.backupRestoreNote.textContent = 'Restore completed. Keep the safety snapshot until the bot is verified.';
+    elements.backupRestorePreview.hidden = true;
+    pendingBackupRestore = null;
+    toast('KirinBackup restored successfully.');
+    await refreshStatus();
+  } catch (error) {
+    const detail = String(error?.message || error).slice(0, 220);
+    elements.backupRestoreNote.textContent = 'Restore failed: ' + detail;
+    toast('Could not restore backup: ' + detail);
+  } finally {
+    backupBusy = false;
+    updateActionButtons();
+  }
+});
+
+elements.backupCancelRestoreButton.addEventListener('click', () => {
+  if (backupBusy || actionBusy) return;
+  pendingBackupRestore = null;
+  elements.backupRestorePreview.hidden = true;
+  elements.backupRestoreNote.textContent = 'Preview cancelled. No data was changed.';
+  updateBackupButtons();
 });
 
 document.querySelectorAll('[data-route]').forEach(link => {
