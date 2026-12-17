@@ -2,27 +2,17 @@ NEXT DEVELOPMENT PLAN
 ---------------------
 - [WIP] Follow the dedicated [Android next development roadmap](roadmap-next.txt) for updater, three-surface universal backup, Desktop icon matching, and release gates. Keep this file as the historical/current Android feature roadmap; do not overwrite its older entries.
 
-KirinBots.KirinBackup — Android workspace shell (CI verified; adapter pending 2026-12-16)
-- [DONE] Preserve the existing app-private daily/manual persistent-data snapshot as a clearly labelled device-local legacy ZIP.
-- [DONE] Add a separate universal KirinBots.KirinBackup (.kbu) workspace panel in Backup & Restore.
-- [DONE] Keep universal Create and Restore actions disabled until the Kotlin adapter, shared manifest/checksum validation and transactional restore are implemented.
-- [DONE] Make local snapshot failures visible in the UI, release loading state after errors and rethrow coroutine cancellation.
-- [TODO] Audit every persistent Kotlin store and map safe fields, schema versions, scopes and excluded credentials.
-- [TODO] Implement Kotlin-native .kbu writer/reader/validator against the shared manifest and immutable cross-platform fixtures.
-- [TODO] Add transactional restore, safety snapshot and rollback after the data mapping and compatibility tests pass.
-- [DONE] Verify Android 0.3.18 source, unit tests, Python checks, debug APK variants and DAVE/FFmpeg native libraries in [Android CI #179](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49790214127).
-- [DONE] Build, sign and publish all five APK variants and SHA-256 manifest as the [v0.3.18 GitHub prerelease](https://github.com/Lanzkila/Kirin-Bots/releases/tag/v0.3.18) in [release workflow #49](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49790930658).
-- [TODO] Verify Android-created backups on Windows and Windows-created backups on Android, including restore rollback on physical devices.
-
-Kirin Bots universal backup — raw core WIP; platform integration pending (2026-12-16)
-- [DONE] Define the universal `KirinBots.KirinBackup` (`.kbu`) v1 contract in [`docs/kbackup-format.md`](../../docs/kbackup-format.md).
-- [DONE] Record the shared raw-core and three-surface delivery sequence in [`docs/backup-roadmap.txt`](../../docs/backup-roadmap.txt).
-- [WIP] Build the standalone reference implementation and shared manifest/checksum/path rules in the repository-root `backup/` package.
-- [TODO] Run and pass the raw core's NodeJS tests before using it as the compatibility reference.
-- [TODO] Audit every persistent Kotlin store and map safe fields, schema versions, scopes and excluded credentials.
-- [TODO] Implement the Kotlin-native .kbu reader/writer/validator against the same manifest and immutable cross-platform fixtures; do not load NodeJS code into Android.
-- [TODO] Add transactional restore, safety snapshot and rollback after the data mapping and compatibility tests pass.
-- [TODO] Verify Android-created backups on Windows and Windows-created backups on Android, including restore rollback on physical devices.
+KirinBots.KirinBackup — Android integration (WIP 2026-12-17)
+- [DONE] Preserve the existing app-private daily/manual ZIP snapshot as a separate device-local legacy backup.
+- [WIP] Add the Kotlin-native .kbu writer/reader, strict manifest and checksum verification, ZIP path/size checks and support for the initial five portable stores.
+- [WIP] Connect the Android Backup & Restore panel to Create, open/inspect/preview and confirmed Restore via the system document picker.
+- [WIP] Restore only while the bot is stopped; snapshot existing app-private files, use AtomicFile writes and roll back already-applied files after a failure.
+- [WIP] Align community votes/tickets, leveling reminders, music playlists/tracks and watchlist shapes with the Windows adapter.
+- [WIP] Pass the latest Android source/build CI on the adapter commit; current workflow: [Android source verification #50055493009](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055493009).
+- [TODO] Add immutable shared .kbu fixtures and run Android-created → Windows restore and Windows-created → Android restore tests.
+- [TODO] Verify interrupted restore/rollback, app-private snapshots and SAF export/import on a physical Android device.
+- [TODO] Complete the audit for AniList feed, notifications, social feed and Telegram bridge stores before extending the v1 registry.
+- Scope: only the five stores in [backup-store-matrix.md](../../docs/backup-store-matrix.md) are registered in the current .kbu build; other persistent Android data is not claimed as backed up.
 
 Cross-platform Discord Presence / Activity — CI verified; device acceptance pending (2026-12-16)
 - [DONE] Confirm the raw Windows NodeJS Presence contract and Windows Desktop full-page controls are implemented; use their four activity types, validation limits, default rotation and Music/Voice override behavior as the parity reference.
