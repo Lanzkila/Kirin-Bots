@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:40 MYT_
+_Generated: 17 Dec 2026 • 20:42 MYT_
+
+## 17 Dec 2026 • 20:42 MYT — `a3f6606`
+
+**fix(backup): include Android music fields and leveling reminders**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3f66068ccfc159d837f97c3652df3a7fcef6796)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:40 MYT — `12c2f4a`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aecb577e3256c3a584729b8978ac064a576ca9ac)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 15:46 MYT — `85effc0`
-
-**docs(desktop): track Presence integration and verification status [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85effc0227603d173a1c88ce1036f9cdc608f172)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
