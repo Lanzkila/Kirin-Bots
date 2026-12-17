@@ -6,6 +6,27 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:30 MYT_
 
+## 17 Dec 2026 • 21:30 MYT — `0c67e6f`
+
+**fix(android): correct engine manager Python runtime details**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c67e6f87d00c0f286317b5bbc7a40d18df33c10)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 17 Dec 2026 • 21:30 MYT — `d2e5e8b`
+
+**fix(android): preserve cancellation during yt-dlp updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2e5e8b95360958c1bb5c7a65b4b08a963242b89)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
+
+## 17 Dec 2026 • 21:30 MYT — `36ea83e`
+
+**fix(android): prefer a newer APK yt-dlp fallback over stale overlays**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/36ea83ecaa1e29681a1f15116578202b92aa83dd)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
+
 ## 17 Dec 2026 • 21:29 MYT — `5ee5a0b`
 
 **feat(android): schedule periodic yt-dlp update worker**  
@@ -694,27 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7beda7220e0bfb1b5c61c325f8b2531417dd2963)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
-
-## 08 Dec 2026 • 03:32 MYT — `8529b45`
-
-**cleanup: clear obsolete Android cross-platform sync credentials**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8529b453b910216e9ccf2476df5872aa2a197644)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
-
-## 08 Dec 2026 • 03:31 MYT — `9f83913`
-
-**Remove unused cross-platform config transfer implementation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f8391316977c03659a5fd23edc7e4a0d9671c21)
-
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
-
-## 08 Dec 2026 • 03:27 MYT — `c4245fc`
-
-**clean: remove unused MAL News logging remnants after local-only mode**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4245fc55806cc5f3d6972b18d9e8293fccdb351)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
 
 ---
 
