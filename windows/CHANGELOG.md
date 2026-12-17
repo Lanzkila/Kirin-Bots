@@ -6,6 +6,27 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 20:02 MYT_
 
+## 17 Dec 2026 • 20:02 MYT — `b4de788`
+
+**docs(backup): describe KBU export receipt**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b4de78860352c89e21ea6134dd6451fe3204e725)
+
+- ✏️ Updated: `windows/src/notification-center.js`
+
+## 17 Dec 2026 • 20:02 MYT — `8b68d22`
+
+**test(backup): validate KBU preview and restore wiring**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b68d22d87a2c7a668a56a7e5a3644e5cf9fbee6)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 17 Dec 2026 • 20:02 MYT — `05b9214`
+
+**test(backup): cover universal KBU Desktop bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05b9214d8fdd604e7131d54ee9e4fa039e0a16ba)
+
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
+
 ## 17 Dec 2026 • 20:02 MYT — `bfda180`
 
 **fix(backup): update Desktop bridge engine error**  
@@ -705,27 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20cf7257ef49d4527a6a3d4a15cca41a3f2c2a86)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:40 MYT — `70ed110`
-
-**feat(desktop): connect Presence page to live bot controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ed11082ab730be85089d0aa8fb8755ee06bcb3)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:40 MYT — `9da1c79`
-
-**feat(desktop): add dedicated Presence page and navigation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9da1c7940e5e32b9b021e3afe1fec5bd58e6da02)
-
-- ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 15:39 MYT — `e7b5aa9`
-
-**feat(desktop): add Tauri Presence control commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7b5aa90ff5f73971544f419c3fb61971e2ee4c1)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
