@@ -2041,8 +2041,21 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
 
     LaunchedEffect(Unit) {
         statusLoading = true
-        runtime = readEngineRuntimeSnapshot(context)
-        statusLoading = false
+        try {
+            val result = com.lanzkila.kirinbots.media.YtDlpAutoUpdater(context)
+                .checkAndInstallIfDue()
+            engineUpdateMessage = when {
+                result.error != null -> result.message + " Details: " + result.error
+                result.updated -> result.message
+                else -> "Automatic yt-dlp updates are enabled."
+            }
+            runtime = readEngineRuntimeSnapshot(context)
+        } catch (error: Exception) {
+            engineUpdateMessage = error.message ?: "Automatic yt-dlp update check failed."
+            runtime = readEngineRuntimeSnapshot(context)
+        } finally {
+            statusLoading = false
+        }
     }
 
     SettingsPageContent(modifier) {
@@ -2265,7 +2278,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                 }
 
                                 EngineManagerSection.INFORMATION -> {
-                                    EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Chaquopy Python runtime; version is read from the running interpreter")
+                                    EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Chaquopy Python runtime; active version is read from the running interpreter")
                                     EngineValueRow("yt-dlp fallback", BuildConfig.BUNDLED_YTDLP_VERSION, "APK-bundled fallback; newer universal wheels are installed from PyPI")
                                     EngineValueRow("FFmpeg source", "ffmpeg-kit-maintained", "dev.ffmpegkit-maintained:ffmpeg-kit-full")
                                     EngineValueRow("FFmpeg package", BuildConfig.FFMPEG_PACKAGE_VERSION, "Native Android library packaged inside the APK")
