@@ -974,6 +974,16 @@ internal fun isUpdateAvailableForChannel(
 
     val coreComparison = compareNumericVersionParts(candidate.numericParts, installed.numericParts)
     if (coreComparison != 0) return coreComparison > 0
+    if (channel == AppUpdateChannel.STABLE) {
+        return comparePreReleaseIdentifiers(
+            candidate.preReleaseIdentifiers,
+            installed.preReleaseIdentifiers
+        ) > 0
+    }
+    if (candidate.preReleaseIdentifiers == null) {
+        return comparePreReleaseIdentifiers(null, installed.preReleaseIdentifiers) > 0
+    }
+    if (installed.preReleaseIdentifiers == null) return true
     return comparePreReleaseIdentifiers(
         candidate.preReleaseIdentifiers,
         installed.preReleaseIdentifiers
