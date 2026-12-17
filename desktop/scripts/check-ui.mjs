@@ -112,7 +112,7 @@ const backupCreateWired = Boolean(backupCreateButton && /\bdisabled\b/.test(back
   && js.includes("invoke('bot_create_backup')")
   && js.includes('elements.backupCreateButton.disabled = !canCreate')
   && js.includes('updateBackupButtons();');
-const backupRestoreWired = Boolean(backupRestoreButton && /\\bdisabled\\b/.test(backupRestoreButton[0]))
+const backupRestoreWired = Boolean(backupRestoreButton && /\bdisabled\b/.test(backupRestoreButton[0]))
   && js.includes("elements.backupRestoreButton.addEventListener('click'")
   && js.includes("invoke('bot_inspect_backup')")
   && js.includes("elements.backupConfirmRestoreButton.addEventListener('click'")
