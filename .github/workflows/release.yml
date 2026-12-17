@@ -22,14 +22,13 @@ on:
           - Stable
           - Pre-release
 
-  # Automatic push publishing is intentionally paused while application
-  # development is still in progress. Keep the original trigger configuration.
-  # push:
-  #   branches:
-  #     - main
-  #   paths:
-  #     - ".github/triggers/android-release.trigger"
-  #     - ".github/triggers/windows-release.trigger"
+  # Publishing is armed only by changing the Android release trigger file.
+  # Windows remains workflow_dispatch-only and is never started by this trigger.
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/android-release.trigger"
 
 permissions:
   contents: write
@@ -64,7 +63,7 @@ jobs:
         env:
           BUILD_EVENT: ${{ github.event_name }}
           INPUT_PLATFORM: ${{ inputs.platform || '' }}
-          INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel || 'Stable' }}
+          INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel || '' }}
           BEFORE_SHA: ${{ github.event.before || '' }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -76,6 +75,7 @@ jobs:
             exit 1
           fi
 
+          SELECTED_RELEASE_CHANNEL="${INPUT_RELEASE_CHANNEL:-Stable}"
           if [[ "$BUILD_EVENT" == "workflow_dispatch" ]]; then
             SELECTED_PLATFORM="$INPUT_PLATFORM"
           else
@@ -104,6 +104,7 @@ jobs:
               exit 1
             elif [[ "$ANDROID_TRIGGER" == "true" ]]; then
               SELECTED_PLATFORM="Android"
+              SELECTED_RELEASE_CHANNEL="$(sed -n 's/^Channel:[[:space:]]*//p' .github/triggers/android-release.trigger | tail -n 1)"
             elif [[ "$WINDOWS_TRIGGER" == "true" ]]; then
               SELECTED_PLATFORM="Windows"
             else
@@ -121,10 +122,14 @@ jobs:
             echo "::error::Select exactly one platform: Android or Windows."
             exit 1
           fi
+          if [[ "$SELECTED_RELEASE_CHANNEL" != "Stable" && "$SELECTED_RELEASE_CHANNEL" != "Pre-release" ]]; then
+            echo "::error::The Android release trigger must set Channel: Stable or Channel: Pre-release."
+            exit 1
+          fi
 
           echo "should_release=true" >> "$GITHUB_OUTPUT"
           export SELECTED_PLATFORM
-          export SELECTED_RELEASE_CHANNEL="$INPUT_RELEASE_CHANNEL"
+          export SELECTED_RELEASE_CHANNEL
           python3 -m unittest discover -s .github/scripts -p 'test_android_release.py' -v
           python3 - <<'PY'
           import json
