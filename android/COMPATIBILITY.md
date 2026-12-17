@@ -16,13 +16,13 @@ The Discord bot token is encrypted with Android Keystore AES-GCM. Telegram, Twit
 - Kotlin Compose compiler plugin: 2.4.21.
 - Android Gradle Plugin: 9.4.0.
 - Gradle distribution: 9.6.0.
-- Chaquopy: 17.2.0 with Python 3.13.
+- Native yt-dlp/FFmpeg runtime: `io.github.junkfood02.youtubedl-android:0.18.1`.
 - Kord: 0.19.0-SNAPSHOT.
 - Koe voice transport: 3.1.0.
 - libdave JNI: 0.2.0, built for `arm64-v8a` and `x86_64`.
 - Android FFmpegKit-compatible dependency: `dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.9`.
 
-The DAVE JNI helper requires Android NDK 27.2.12479018, CMake 3.26 or newer and Ninja. Local builds which package Chaquopy Python 3.13 must provide a Python 3.13 interpreter.
+The DAVE JNI helper requires Android NDK 27.2.12479018, CMake 3.26 or newer and Ninja. Python 3.11 is used only by native-source build tooling; it is not the Android yt-dlp runtime.
 
 ## Discord runtime
 
@@ -38,7 +38,7 @@ Slash-command registration runs after READY. The Android runtime checks existing
 
 ## Media and voice
 
-The yt-dlp bridge embeds Python 3.13 and pins `yt-dlp==2026.10.26`. It does not launch the Windows executable or shell commands. Adaptive video/audio selection and FFmpeg muxing are implemented in source, but codec coverage, storage, cancellation and real-device output still require acceptance testing.
+The Android app uses the native `youtubedl-android` runtime. The Engine Manager checks the official Stable/Nightly GitHub release channel and updates the active downloader through `YoutubeDL.updateYoutubeDL()`. FFmpegKit 8.1.9 remains the separate Opus/live and post-processing engine; both runtime paths still require physical-device acceptance.
 
 The music path uses Koe/DAVE and progressive Opus packet delivery. Voice support is not considered fully accepted until audible playback, reconnect, packet timing, audio focus, Bluetooth routing and long-session stability are verified on physical devices and a controlled Discord server.
 
