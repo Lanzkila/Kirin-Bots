@@ -14,7 +14,7 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - Kord handles the Discord Gateway and REST API.
 - A single Android foreground service owns the local Discord bot client.
 - Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
-- yt-dlp is integrated through Chaquopy/Python; media processing uses Android-compatible FFmpegKit adapters.
+- yt-dlp uses the native `youtubedl-android` runtime and KirinDL's Stable/Nightly updater; FFmpegKit remains the Opus/live and post-processing engine.
 - The Android project is isolated inside this directory. The Windows Node.js bot remains under `../windows/` and is not bundled into this app.
 - Music lyrics panel uses LiriQo's multi-provider gateway (Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu and KuGou), with LRCLIB as an independent fallback. Japanese-script metadata prioritizes PetitLyrics; other sources are tried for Malay, Indonesian and English songs. The panel displays provider attribution, supports plain/timestamped LRC lyrics, pagination and in-memory caching. Coverage depends on each song's upstream catalog.
 
@@ -26,7 +26,7 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - Java/Kotlin target: JVM 17.
 - Native ABIs: `armeabi-v7a`, `arm64-v8a`, `x86` and `x86_64`; the full package produces four ABI APKs plus one universal APK.
 - Native DAVE dependency: Android NDK 27.2.12479018, CMake and Ninja.
-- Embedded Python: Python 3.11 through Chaquopy, retaining support for the 32-bit ABI targets.
+- Native yt-dlp/FFmpeg runtime pack: `io.github.junkfood02.youtubedl-android:0.18.1`; updates use `YoutubeDL.updateYoutubeDL()`.
 - FFmpegKit 8.1.9 is source-built for all four ABIs for the complete five-APK package; DAVE JNI is built for the same ABI set.
 
 ## Project layout
@@ -34,8 +34,8 @@ The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palett
 - `app/src/main/java/com/lanzkila/kirinbots/ui/` — Compose screens, state and theme.
 - `app/src/main/java/com/lanzkila/kirinbots/runtime/` — Discord bot lifecycle, commands, data stores and integrations.
 - `app/src/main/java/com/lanzkila/kirinbots/media/` — yt-dlp, FFmpeg and Opus/media adapters.
-- `app/src/main/python/` — Python media bridge.
-- `app/src/test/` — Kotlin and Python tests.
+- `app/src/main/java/com/lanzkila/kirinbots/media/YtDlpRuntime.kt` and `YtDlpUpdateManager.kt` — shared native runtime and KirinDL-style updater.
+- `app/src/test/` — Kotlin runtime, media and policy tests.
 - `tools/build-dave-android.sh` — Android libdave JNI build helper for the selected ABI set.
 - `tools/build-ffmpeg-android.sh` — builds and checks the four-ABI LGPL FFmpegKit AAR.
 
