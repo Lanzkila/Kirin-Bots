@@ -7,6 +7,7 @@ val versionSource = rootProject.file("buildsrc/version.kt").readText()
 val appVersionName = Regex("""VERSION_NAME\s*=\s*"([^"]+)""")
     .find(versionSource)?.groupValues?.get(1)
     ?: error("VERSION_NAME missing from buildsrc/version.kt")
+val ffmpegPackageVersion = "8.1.9"
 val persistentSigningPassword = providers.environmentVariable("ANDROID_SIGNING_PASSWORD").orNull
 val persistentSigningAlias = providers.environmentVariable("ANDROID_SIGNING_KEY_ALIAS").orNull ?: "kirinbots"
 val persistentSigningPath = providers.environmentVariable("ANDROID_SIGNING_KEYSTORE_PATH").orNull
@@ -41,6 +42,7 @@ android {
         targetSdk = 36
         versionCode = appVersionCode
         versionName = appVersionName
+        buildConfigField("String", "FFMPEG_PACKAGE_VERSION", "\"$ffmpegPackageVersion\"")
         ndk {
             // Chaquopy 3.11 supports all four Android ABIs.
             abiFilters += supportedAndroidAbis
@@ -106,7 +108,7 @@ chaquopy {
         version = "3.11"
         buildPython("python3.11")
         pip {
-            install("yt-dlp==2026.10.26")
+            install("yt-dlp==2026.12.12")
         }
     }
 }
@@ -160,7 +162,7 @@ dependencies {
     if (allAbiFfmpegAar.isFile) {
         implementation(files(allAbiFfmpegAar))
     } else {
-        implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full:8.1.9")
+        implementation("dev.ffmpegkit-maintained:ffmpeg-kit-full:$ffmpegPackageVersion")
     }
     debugImplementation("androidx.compose.ui:ui-tooling")
     testImplementation("junit:junit:4.13.2")
