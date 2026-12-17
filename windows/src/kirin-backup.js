@@ -375,7 +375,7 @@ function cleanWatchlistStore(native) {
   const users = {};
   for (const [userId, rawUser] of Object.entries(object(source.users))) {
     if (!/^\d{17,20}$/.test(userId)) continue;
-    const rawList = object(rawUser).watchlist;
+    const rawList = Array.isArray(rawUser) ? rawUser : object(rawUser).watchlist;
     const items = Array.isArray(rawList) ? rawList : Object.values(object(rawList));
     users[userId] = pickArray(items, raw => {
       const item = pick(raw, WATCH_FIELDS);
