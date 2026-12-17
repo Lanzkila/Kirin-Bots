@@ -486,7 +486,12 @@ function applyLevelingStore(advancedRoot, data) {
     const current = { ...object(next.guilds[guildId]) };
     const currentUsers = { ...object(current.users) };
     for (const [userId, rawUser] of Object.entries(object(source.users))) {
-      currentUsers[userId] = mergeObject(currentUsers[userId], pick(rawUser, ['xp', 'chatXp', 'voiceXp', 'lastChat']));
+      currentUsers[userId] = mergeObject(currentUsers[userId], {
+        xp: Math.max(0, Number(rawUser?.xp) || 0),
+        chatXp: Math.max(0, Number(rawUser?.chatXp) || 0),
+        voiceXp: Math.max(0, Number(rawUser?.voiceXp) || 0),
+        lastChat: Math.max(0, Number(rawUser?.lastChatAt ?? rawUser?.lastChat) || 0)
+      });
       if (Object.prototype.hasOwnProperty.call(currentUsers[userId], 'lastChatAt')) {
         currentUsers[userId].lastChat = currentUsers[userId].lastChatAt;
         delete currentUsers[userId].lastChatAt;
@@ -581,8 +586,11 @@ function restoreBackup(buffer, options = {}) {
     plan.set('settings.json', Buffer.from(JSON.stringify(settings, null, 2) + '\n'));
     plan.set('warnings.json', Buffer.from(JSON.stringify(warnings, null, 2) + '\n'));
   }
-  if (stores.has('community')) {
-    plan.set('features.json', Buffer.from(JSON.stringify(applyCommunityStore(read('features.json'), stores.get('community')), null, 2) + '\n'));
+  if (stores.has('community') || stores.has('anime_watchlist')) {
+    let features = read('features.json');
+    if (stores.has('community')) features = applyCommunityStore(features, stores.get('community'));
+    if (stores.has('anime_watchlist')) features = applyWatchlistStore(features, stores.get('anime_watchlist'));
+    plan.set('features.json', Buffer.from(JSON.stringify(features, null, 2) + '\n'));
   }
   if (stores.has('leveling')) {
     plan.set('advanced.json', Buffer.from(JSON.stringify(applyLevelingStore(read('advanced.json'), stores.get('leveling')), null, 2) + '\n'));
