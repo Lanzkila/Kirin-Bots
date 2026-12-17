@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:26 MYT_
+_Generated: 17 Dec 2026 • 21:27 MYT_
+
+## 17 Dec 2026 • 21:27 MYT — `24fd2df`
+
+**build(android): expose bundled engine versions to runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24fd2dfa62a432897059170e23cf2c93b4bf8c93)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
 
 ## 17 Dec 2026 • 21:26 MYT — `19ee10c`
 
@@ -714,13 +721,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Route Android app updates through authenticated Cloud Sync Worker**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c5593765e12a4ef6aa775bab38204b1b5df3c118)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 02:40 MYT — `5a5b1a5`
-
-**Remove unused updater import**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5a5b1a54d9f5230365a59fccd0de796fa847a081)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
