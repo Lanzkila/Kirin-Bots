@@ -476,6 +476,10 @@ jobs:
         working-directory: desktop
         run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
 
+      - name: Generate application icons from the shared Android launcher logo
+        working-directory: desktop
+        run: npm exec --no -- tauri icon ui/assets/kirinbots-icon.svg --output src-tauri/icons
+
       - name: Build Windows installer
         working-directory: desktop
         run: npm exec --no -- tauri build
