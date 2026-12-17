@@ -157,6 +157,7 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("dev.kord:kord-core:0.19.0-SNAPSHOT")
     implementation("dev.kord:kord-core-voice:0.19.0-SNAPSHOT")
     // Koe replaces Kord Voice transport and implements current Discord Voice/DAVE.
