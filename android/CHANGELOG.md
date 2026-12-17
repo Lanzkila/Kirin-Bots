@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 23:47 MYT_
 
+## 17 Dec 2026 • 23:47 MYT — `d21d059`
+
+**Test update channel synchronization for plain version builds**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d21d059efc7c4bcac98ee8b0600e6067c318dc40)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
+
 ## 17 Dec 2026 • 23:47 MYT — `3b16061`
 
 **Track the installed APK release channel separately from its version name**  
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eff1bd6b25eba78fbc4aaa37ac7376f7ec983b62)
 
 - ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 16 Dec 2026 • 22:38 MYT — `75fa166`
-
-**docs(android): describe shared stable and prerelease updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75fa166e9dcee988ba778b9649fa5a1e38d926fb)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
