@@ -1,3 +1,14 @@
+Universal KirinBackup (.kbu) — Desktop integration (WIP 2026-12-17)
+- [DONE] Reuse the existing Tauri-managed Windows NodeJS runtime and package the root backup core with that runtime; do not create a second bot process or backup engine.
+- [DONE] Replace the Desktop ZIP-only export with universal .kbu Create through the Windows CLI.
+- [DONE] Add Inspect/Preview via Tauri and validate the file before showing its store list.
+- [WIP] Add confirmed Restore after preview; bind confirmation to the SHA-256 fingerprint so a changed archive must be previewed again.
+- [WIP] Require the bot to be stopped for Create, Preview and Restore; the Windows adapter snapshots affected files and rolls back failed writes.
+- [WIP] Pass Windows Desktop CI, Rust controller tests, UI checks and NSIS packaging on the integrated .kbu commit: [Desktop CI #50055558707](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055558707).
+- [TODO] Verify Desktop Create → Android restore and Android Create → Desktop restore on physical devices.
+- Scope: Desktop is a controller/UI only; actual store mapping and archive operations remain in the Windows NodeJS adapter.
+
+
 Desktop 0.1.9 — Automatic updates, synchronized version and Android-matched icon (WIP 2026-12-16)
 - [DONE] Synchronize the Desktop source version baseline at 0.1.8 across npm, Tauri and Cargo metadata; the release workflow stages the next published version (0.1.9) before packaging.
 - [DONE] Keep the sidebar and top-bar version labels bound to the installed Tauri executable version rather than a hard-coded HTML value.
