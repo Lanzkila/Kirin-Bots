@@ -2265,7 +2265,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                 }
 
                                 EngineManagerSection.INFORMATION -> {
-                                    EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Installed into the bundled Python 3.13 environment")
+                                    EngineValueRow("yt-dlp source", "PyPI · yt-dlp", "Chaquopy Python runtime; version is read from the running interpreter")
                                     EngineValueRow("yt-dlp fallback", BuildConfig.BUNDLED_YTDLP_VERSION, "APK-bundled fallback; newer universal wheels are installed from PyPI")
                                     EngineValueRow("FFmpeg source", "ffmpeg-kit-maintained", "dev.ffmpegkit-maintained:ffmpeg-kit-full")
                                     EngineValueRow("FFmpeg package", BuildConfig.FFMPEG_PACKAGE_VERSION, "Native Android library packaged inside the APK")
