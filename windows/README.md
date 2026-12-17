@@ -114,6 +114,42 @@ Untuk hosting 24/7, folder ini boleh dijalankan pada VPS atau platform Node.js. 
 ## L4D2 Manual Publisher
 
 Use the /l4d2 map or /l4d2 addon command to publish your own L4D2 map and add-on posts in Discord using Kirin's custom embed cards. Posts are created manually from the information, preview image and link you submit. No automatic Steam scan or local game log monitoring is used. See [L4D2.md](L4D2.md) for the command guide.
+
+## KirinBackup Universal (.kbu)
+
+Windows CMD/NodeJS, Android and Windows Desktop use one portable `KirinBots.KirinBackup v1` archive. Desktop invokes the same Windows NodeJS engine; it does not create another bot process or backup implementation.
+
+### Create a backup
+
+Run from the `windows/` folder while the bot is running or stopped:
+
+```powershell
+npm run backup:create -- "D:\\Backups\\KirinBots.kbu"
+```
+
+The destination must be an absolute path outside the bot's `data/` folder. The bot's `/backup` Discord command also sends the same universal `.kbu` archive.
+
+### Inspect before restore
+
+```powershell
+npm run backup:inspect -- "D:\\Backups\\KirinBots.kbu"
+```
+
+Inspect validates the manifest, ZIP paths, supported store schemas and SHA-256 checksums without changing the current data.
+
+### Restore
+
+1. Stop the bot and close any other Kirin Bots process using the same data folder.
+2. Run:
+
+```powershell
+npm run backup:restore -- "D:\\Backups\\KirinBots.kbu" -- --yes
+```
+
+Restore refuses to run while the runtime lock is active. It snapshots every native file that will be changed before applying atomic writes. If any write fails, the adapter rolls back the files already applied. Keep the snapshot until the bot has been started and verified.
+
+The v1 adapter currently transfers five reviewed stores: bot settings/warnings, community data, leveling data, music preferences/history/playlists/favorites, and anime watchlists. Tokens, API credentials, cache, logs, temporary data and active Music/Voice sessions are excluded. Server-scoped archives and legacy ZIP import remain separate migration work.
+
 ## Changelog
 
 See [Windows Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
