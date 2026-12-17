@@ -26,7 +26,7 @@ async function handleControlRequest(line, socket) {
       }
       const backupApi = globalThis[BACKUP_API_KEY];
       if (!backupApi || typeof backupApi.create !== 'function') {
-        throw new Error('Windows full-backup module is not connected.');
+        throw new Error('KirinBackup module is not connected.');
       }
       data = await backupApi.create(request.targetPath);
       sendJson(socket, { ok: true, data });
