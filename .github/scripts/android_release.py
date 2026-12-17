@@ -2,8 +2,9 @@
 
 Stable tags use vX.Y.Z.
 Development tags use vX.Y.Z-dev-1 through vX.Y.Z-dev-12.
-Each base version reserves thirteen monotonically increasing Android versionCodes:
-twelve development builds followed by the final Stable build.
+Each base version reserves versionCode slots 1-12 for development builds and slot 13
+for Stable. Version codes derive from semantic version components to remain monotonic
+across future release cycles without depending on manual source-code increments.
 """
 
 from __future__ import annotations
@@ -27,6 +28,24 @@ def _parse_base_version(value: str, label: str) -> tuple[int, int, int]:
 
 def _format_version(version: tuple[int, int, int]) -> str:
     return ".".join(str(part) for part in version)
+
+
+def _android_version_code(
+    version: tuple[int, int, int],
+    release_slot: int,
+) -> int:
+    major, minor, patch = version
+    if not 0 <= major <= 20 or not 0 <= minor <= 99 or not 0 <= patch <= 9_999:
+        raise ValueError(
+            "Android release version is outside the supported versionCode range "
+            "(major 0-20, minor 0-99, patch 0-9999)."
+        )
+    if not 1 <= release_slot <= _VERSION_CODE_SLOT_COUNT:
+        raise ValueError("Invalid Android development/Stable versionCode slot.")
+    code = major * 100_000_000 + minor * 1_000_000 + patch * 100 + release_slot
+    if code <= 0 or code > _MAX_ANDROID_VERSION_CODE:
+        raise ValueError("Resolved Android versionCode exceeds Android's supported limit.")
+    return code
 
 
 def resolve_android_release(
@@ -95,21 +114,6 @@ def resolve_android_release(
             latest_used[2] + 1,
         )
 
-    patch_delta = base[2] - source[2]
-    if patch_delta < 0:
-        raise ValueError(
-            "The Android source version is newer than the resolved release line. "
-            "Reconcile android/buildsrc/version.kt before publishing."
-        )
-
-    # Reserve dev-1..dev-12 and one final Stable versionCode for every patch.
-    # This keeps every in-place update installable even when users move between
-    # Stable and Pre-release builds of the same semantic base version.
-    reserved_steps = max(1, patch_delta)
-    stable_version_code = source_version_code + reserved_steps * _VERSION_CODE_SLOT_COUNT
-    if stable_version_code > _MAX_ANDROID_VERSION_CODE:
-        raise ValueError("Resolved Android versionCode exceeds Android's supported limit.")
-
     if channel == "Pre-release":
         next_dev_number = max(dev_builds.get(base, set()), default=0) + 1
         if next_dev_number > _MAX_DEV_BUILD:
@@ -118,12 +122,12 @@ def resolve_android_release(
                 "Publish the Stable release before starting another development cycle."
             )
         version = f"{_format_version(base)}-dev-{next_dev_number}"
-        version_code = stable_version_code - _VERSION_CODE_SLOT_COUNT + next_dev_number
+        version_code = _android_version_code(base, next_dev_number)
         prerelease = "true"
         title = f"Kirin Bots {version} (Pre-release)"
     else:
         version = _format_version(base)
-        version_code = stable_version_code
+        version_code = _android_version_code(base, _VERSION_CODE_SLOT_COUNT)
         prerelease = "false"
         title = f"Kirin Bots {version}"
 
