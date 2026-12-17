@@ -1,10 +1,11 @@
 KIRIN BOTS ANDROID — NEXT DEVELOPMENT ROADMAP
 ============================================
 
-Baseline: Android v0.3.18 (versionCode 21)
-Date: 2026-12-16
+Source baseline: Android v0.3.19 (buildsrc versionCode 22)
+Requested release: Android v0.3.19-dev-1 (versionCode 3001901)
+Date: 2026-12-17
 Scope: Android app roadmap, with shared three-surface backup and Windows Desktop icon dependencies.
-Release policy: DEVELOPMENT ONLY. Do not create tags, GitHub Releases, APK releases, or Desktop installers until the owner explicitly requests release.
+Release policy: Only the explicitly requested Android Pre-release v0.3.19-dev-1 is authorized. Do not publish Stable or Windows releases without a separate request.
 
 STATUS RULES
 ------------
@@ -18,34 +19,24 @@ Reference implementation in Lanzkila/KirinDL:
 - app/src/main/java/com/junkfood/seal/ui/page/AppUpdater.kt
 - app/src/main/java/com/junkfood/seal/ui/page/settings/about/UpdatePage.kt
 - app/src/main/java/com/junkfood/seal/util/UpdateUtil.kt
+- app/src/main/java/com/junkfood/seal/AppUpdateDownloadReceiver.kt
 
-Reference behaviour observed:
-- Manual update check is available from the App Update settings page.
-- Automatic update detection runs from the app startup hook when enabled, with a 24-hour check interval.
-- Both entry points call the same shared update utility; they must not implement separate release parsing or version comparison.
-- The update utility selects Stable or Pre-release, filters draft/prerelease flags, compares parsed versions and caches a detected update.
-
-Pre-refactor baseline (legacy implementation, now preserved as comments):
-- [DONE] The old About manual-check action called `checkForAppUpdates()`; the previous function body is retained in `BotManagerScreen.kt` as `//` comments.
-- [DONE] The old startup auto-check used an initial delay and a 24-hour polling loop; the complete old block is retained as `//` comments and is no longer active.
-- [DONE] The old release checker queried Stable releases only and accepted only `vMAJOR.MINOR.PATCH`; its implementation is retained as `//` comments in `AppUpdateManager.kt`.
-- [DONE] The existing APK download flow chooses a matching ABI APK or Universal APK.
-- [DONE] The existing updater validates SHA-256, advertised APK size, package identity, higher versionCode and signing certificate before opening Android's installer.
-- [WIP] Move update discovery/state into the shared `AppUpdateManager` service; the previous stable-only checker and `BotManagerScreen` checker are retained as `//` comments, not deleted.
-- [WIP] Keep two detection entry points: manual checks from About and one automatic startup check. Both call the same `AppUpdateManager.checkForUpdate()` release-discovery method.
-- [WIP] Replace the legacy infinite polling loop with a single startup check gated by persisted last-success time and a 24-hour cooldown.
-- [WIP] Restore a cached candidate before a due automatic check; keep the cached candidate when network is unavailable and clear it only when invalid or superseded by a successful no-update result.
-- [WIP] Persist installed version, selected channel, checked version/channel and last successful check. Network failures must not advance the cooldown.
-- [WIP] Invalidate stale cached candidates and reset cooldown when the installed version or selected channel changes.
-- [WIP] Add Stable and Pre-release filtering in the shared checker; Stable excludes drafts/prereleases and Pre-release accepts only published prereleases.
-- [WIP] Parse numeric version components and dev/pre-release suffixes instead of lexicographical string comparison; allow the first Pre-release build with the same version base, following KirinDL's DevPatch comparison rule.
-- [DONE] Preserve the existing manual-install model and APK hash/size/package/version/signature verification; the updater does not silently install.
-- [DONE] Add 10 JVM unit tests for channel filtering, malformed tags, semantic ordering, same-base first dev update, Stable/Pre-release isolation, version/channel changes, cooldown boundaries, clock rollback and checksum parsing; the unit-test step passed in [Android source CI run #49821855927](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49821855927).
-- [TODO] Add mocked release-response tests for asset selection, checksum retrieval, HTTP failures, malformed release payloads and cache serialization.
-- [WIP] Complete [Android source CI run #49821855927](https://github.com/Lanzkila/Kirin-Bots/actions/runs/49821855927); Kotlin unit tests, Python tests/syntax and FFmpeg four-ABI validation passed, while five debug APK builds and DAVE APK verification are still running.
-- [TODO] Verify both manual and automatic checks on a physical Android device, including offline startup, notification-disabled state and update already installed.
-- [TODO] Test both detection methods on a physical Android device, including offline startup, reconnect, notification disabled, and update already installed.
-- [TODO] Verify the downloaded APK is still rejected when its hash, size, package ID, versionCode or signing certificate does not match.
+Implemented in Kirin-Bots:
+- [DONE] Share one release-discovery method between manual About checks and the automatic startup check.
+- [DONE] Keep the automatic check on a persisted 24-hour cooldown; restore a cached update before checking again.
+- [DONE] Filter drafts and require the version suffix to agree with GitHub's prerelease flag.
+- [DONE] Compare numeric version components and the exact dev-N suffix; allow dev-1 through dev-12 only.
+- [DONE] Synchronize the selected channel when an installed APK crosses Stable/Pre-release, while preserving an intentional channel choice within the same channel.
+- [DONE] Keep in-app APK download and add Android DownloadManager background download from the update dialog.
+- [DONE] Receive only the updater's own DownloadManager completion ID, copy the completed APK into private cache, validate size and SHA-256, inspect package ID/versionCode/signing certificate, then expose the installer through a notification.
+- [DONE] Retain the Android install confirmation; no silent install path is used.
+- [DONE] Resolve Android versionCode deterministically from major/minor/patch and channel slot: dev-1..dev-12 use slots 1..12; Stable uses slot 13. This avoids collisions when later patch cycles are published.
+- [DONE] Add Kotlin regression coverage for channel selection, tag consistency, dev suffix bounds, cooldown, checksum parsing and semantic version ordering.
+- [DONE] Add Python resolver tests for existing releases, first dev build, dev sequence, Stable finalization, next patch after Stable, draft rejection, dev-13 rejection, supported versionCode range and invalid channels.
+- [WIP] Run final Android source CI for the background DownloadManager flow and the v0.3.19 source baseline; build and native ABI checks must pass before publishing the requested APK.
+- [TODO] Test on a physical Android device: background transfer after app closure, DownloadManager completion, notification tap, install permission, in-place upgrade and return to the app.
+- [TODO] Test offline/manual/automatic checks, notification permission denied, invalid checksum, wrong APK package/signature and already-installed release.
+- [TODO] Add mocked GitHub release-response tests for HTTP failures, malformed payloads, missing APK ABI assets, checksum fetch failures and cached update serialization.
 
 2. ANDROID MEDIA ENGINES — KIRINDL NATIVE RUNTIME
 ---------------------------------------------------
