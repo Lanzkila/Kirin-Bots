@@ -626,7 +626,6 @@ class KirinBackupManager(context: Context) {
         val result = copyObject(current)
         val guilds = result.optJSONObject("guilds") ?: JSONObject().also { result.put("guilds", it) }
         val incomingGuilds = data.optJSONObject("guilds") ?: JSONObject()
-        val restoredGuildIds = incomingGuilds.keys().asSequence().toSet()
         guilds.keys().asSequence().toList().forEach { guildId ->
             val guild = guilds.optJSONObject(guildId) ?: return@forEach
             val users = guild.optJSONObject("users") ?: JSONObject()
@@ -638,7 +637,7 @@ class KirinBackupManager(context: Context) {
                 listOf("messages", "voiceMinutes").forEach(stats::remove)
             }
             guild.remove("rewardRoles")
-            if (guildId in restoredGuildIds) guild.remove("reminders")
+            guild.remove("reminders")
         }
 
         var nextReminderId = result.optLong("nextReminderId", 0L).coerceAtLeast(0L)
