@@ -4,7 +4,7 @@ const crypto = require('crypto');
 const { EmbedBuilder, MessageFlags } = require('discord.js');
 const advancedStore = require('./advanced-store');
 const { getSettings } = require('./store');
-const fullBackup = require('./full-backup');
+const kirinBackup = require('./kirin-backup');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'notification-center.json');
@@ -578,7 +578,7 @@ async function backupCommand(i) {
     return i.reply({ content: '❌ Full backup hanya untuk pemilik bot kerana ia mengandungi data persistent semua server.', flags: MessageFlags.Ephemeral });
   }
   await i.deferReply({ flags: MessageFlags.Ephemeral });
-  const backup = fullBackup.createFullBackup();
+  const backup = kirinBackup.createBackup();
   const maxBytes = 24 * 1024 * 1024;
   if (backup.bytes > maxBytes) {
     return i.editReply(`❌ Backup siap tetapi terlalu besar untuk attachment Discord (${(backup.bytes / 1024 / 1024).toFixed(1)} MB). Data tidak dipadam.`);
