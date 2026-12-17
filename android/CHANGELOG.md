@@ -6,6 +6,20 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 23:23 MYT_
 
+## 17 Dec 2026 • 23:23 MYT — `e378601`
+
+**Register Android DownloadManager app update receiver**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e378601a44486febd465b204c120718924670ce7)
+
+- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
+
+## 17 Dec 2026 • 23:23 MYT — `58c2cd9`
+
+**Add receiver for verified background app updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58c2cd92c6d137cd2053837c1d56cb76254eada3)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateDownloadReceiver.kt`
+
 ## 17 Dec 2026 • 23:23 MYT — `c2947bd`
 
 **Add verified Android DownloadManager app update flow**  
@@ -699,20 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/164656d387b2519c9ead4cf26df769ee6d73d208)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 16:35 MYT — `d845ec6`
-
-**fix(android): close Presence top bar navigation block**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d845ec6a10b6aaa83643ab8bd87918bf5cf4870f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 16 Dec 2026 • 16:32 MYT — `21bc079`
-
-**fix(android): call Kord member Presence API**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21bc0793b6bad5a91ba38b3a85c935b810a9d138)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
 
 ---
 
