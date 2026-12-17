@@ -60,27 +60,27 @@ C. Android / Kotlin — owns the Android adapter and Android-native storage life
 
 Current verified state:
 - [DONE] Define the KirinBots.KirinBackup (.kbu) v1 archive contract, manifest, checksums, scopes and security rules.
-- [WIP] Build the platform-independent NodeJS reference core in backup/; ZIP/ZIP64 reader and immutable cross-platform fixtures still need verification.
-- [DONE] Windows CMD has a legacy ZIP full-backup command.
-- [DONE] Windows Desktop Create Backup currently delegates to the Windows CMD backup generator through the existing local control bridge and Save dialog.
-- [DONE] Android has a device-local legacy ZIP snapshot and separate .kbu workspace shell.
-- [TODO] Android .kbu Create/Restore remains disabled until the Kotlin adapter, data mapping, validation and transactional restore are complete.
-- [TODO] Windows .kbu adapter must consume the shared raw core; current Windows ZIP output is legacy compatibility only.
-- [TODO] Replace the Desktop legacy ZIP bridge with .kbu operations only after the Windows adapter/API is stable.
+- [WIP] Build and harden the platform-independent NodeJS reference core in backup/; core tests pass, while immutable shared binary fixtures and independent ZIP64-reader verification remain open.
+- [DONE] Windows CMD retains its legacy ZIP command and now has the .kbu NodeJS adapter with create/inspect/restore CLI and runtime safety guards.
+- [DONE] Windows Desktop .kbu Create, inspect/preview and confirmed Restore are connected through the existing Tauri-managed Windows NodeJS runtime; Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341).
+- [WIP] Android retains its device-local legacy ZIP snapshot and now has a Kotlin-native .kbu Create, inspect/preview and confirmed Restore flow; Android source verification passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115), while real-device acceptance remains open.
+- [DONE] Implement Android .kbu Create/Restore, five-store mapping, validation and transactional restore in source. [TODO] Complete shared binary-fixture and physical-device acceptance.
+- [DONE] Implement the Windows .kbu adapter against the shared raw core; retain legacy ZIP only as a compatibility path.
+- [DONE] Replace the Desktop backup workspace with .kbu operations through the existing Windows adapter/runtime; verify physical-PC restore and rollback before acceptance.
 
 Android work:
 - [TODO] Audit every persistent Android store by examining the code that creates and writes it; record owner, storage API/path, scope, schemaVersion, portable fields and exclusions.
-- [TODO] Build an explicit allowlist of portable fields. Exclude Discord/API tokens, OAuth credentials, Android Keystore material, OS-bound encrypted data, caches, logs, runtime buffers and media.
-- [TODO] Implement a Kotlin-native .kbu writer, reader and validator using the shared manifest, path rules, checksums, limits and immutable fixtures.
+- [DONE] Register the initial explicit five-store portable allowlist and exclude Discord/API tokens, OAuth credentials, Android Keystore material, OS-bound encrypted data, caches, logs, runtime buffers and media. [WIP] Audit remaining persistent stores before expanding the registry.
+- [WIP] Kotlin-native .kbu writer, reader and validator are implemented against the shared manifest, path rules, checksums and limits; add immutable shared fixtures and verify binary compatibility.
 - [TODO] Support full-app and server-scoped backup scopes without mixing their payloads.
 - [TODO] Validate the completed archive by reopening it and verifying entry paths, sizes and SHA-256 before exposing it to the user.
-- [TODO] Implement inspect/preview before restore; show supported, skipped and migration-required stores.
-- [TODO] Implement transactional restore: stop the local bot runtime, create a safety snapshot, stage all changes, validate them, apply atomically and roll back on any failure.
+- [DONE] Implement inspect/preview before restore and show the selected portable stores.
+- [WIP] Transactional restore is implemented with stopped-runtime guard, safety snapshot, staged validation, atomic writes and rollback; exercise interrupted writes and rollback on a physical Android device.
 - [TODO] Keep Android legacy ZIP and existing server-config imports read-only migration sources until the .kbu import path passes compatibility tests.
 - [TODO] Add failure tests for corrupt archives, invalid UTF-8, traversal paths, duplicate entries, unknown required stores, oversized entries, checksum mismatch, interrupted writes and rollback.
-- [TODO] Test Windows CMD → Android restore and Android → Windows CMD restore with the same .kbu fixtures.
-- [TODO] Verify Desktop create/list/inspect/restore requests still delegate to the same Windows engine; no separate Desktop data copy or engine.
-- [TODO] Do not mark three-surface backup complete until Android, Windows CMD and Desktop integration all pass CI and real-device acceptance.
+- [TODO] Create shared immutable .kbu binary fixtures and test Windows-created → Android restore and Android-created → Windows restore.
+- [DONE] Verify Desktop Create/inspect/preview/Restore routes delegate to the same Windows NodeJS engine; Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). No separate Desktop data store or backup engine is used.
+- [WIP] Windows CI [#50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542), Android CI [#50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115) and Desktop CI [#50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341) all passed. Do not mark three-surface backup complete until cross-platform binary fixtures and real Android/Windows restore acceptance pass.
 
 3. WINDOWS DESKTOP APPLICATION ICON — ANDROID BRAND MATCH
 --------------------------------------------------------
