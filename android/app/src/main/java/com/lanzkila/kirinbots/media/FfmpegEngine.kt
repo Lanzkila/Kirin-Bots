@@ -10,6 +10,12 @@ import kotlinx.coroutines.withContext
 import java.io.RandomAccessFile
 import java.io.File
 
+
+internal fun parseFfmpegVersionOutput(output: String): String? =
+    Regex("(?im)^\\s*ffmpeg\\s+version\\s+([^\\s]+)")
+        .find(output)?.groupValues?.get(1)
+
+
 /**
  * Android FFmpegKit bridge. Every argument is quoted separately.
  * Pass app-owned input/output paths rather than arbitrary shell command strings.
