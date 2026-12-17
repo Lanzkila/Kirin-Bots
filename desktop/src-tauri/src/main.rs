@@ -910,11 +910,15 @@ fn bot_presence_reset(manager: State<'_, BotManager>) -> Result<serde_json::Valu
 }
 
 #[tauri::command]
-fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExportReceipt>, String> {
+fn bot_create_backup(
+    app: AppHandle,
+    manager: State<'_, BotManager>,
+) -> Result<Option<BackupExportReceipt>, String> {
     let _operation = manager
         .operation
         .lock()
         .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
 
     let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -929,7 +933,6 @@ fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExpo
     else {
         return Ok(None);
     };
-
     if !target_path
         .extension()
         .and_then(|extension| extension.to_str())
@@ -938,13 +941,42 @@ fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExpo
         target_path.set_extension("kbu");
     }
 
-    let request = serde_json::json!({
-        "action": "backup:create",
-        "targetPath": target_path.to_string_lossy()
-    });
-    let response = send_bot_control_request(&manager, request)?;
-    let receipt: BackupExportReceipt = serde_json::from_value(response)
-        .map_err(|error| format!("Invalid backup export response from the Windows bot: {error}"))?;
+    let runtime = runtime_root(&app)?;
+    let bot_dir = materialize_bot(&app, &runtime)?;
+    let node_exe = runtime.join("node").join("node.exe");
+    let script = bot_dir.join("src").join("kirin-backup-cli.js");
+    if !node_exe.is_file() || !script.is_file() {
+        return Err("Runtime KirinBackup tidak lengkap. Bina semula Desktop runtime dahulu.".to_string());
+    }
+
+    let mut command = Command::new(&node_exe);
+    command
+        .arg("src/kirin-backup-cli.js")
+        .arg("create")
+        .arg(&target_path)
+        .current_dir(&bot_dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    let output = command
+        .output()
+        .map_err(|error| format!("Tidak dapat menjalankan engine eksport KirinBackup: {error}"))?;
+    if !output.status.success() {
+        let detail = String::from_utf8_lossy(&output.stderr)
+            .trim()
+            .chars()
+            .take(400)
+            .collect::<String>();
+        return Err(if detail.is_empty() {
+            "Eksport KirinBackup gagal.".to_string()
+        } else {
+            format!("Eksport KirinBackup gagal: {detail}")
+        });
+    }
+    let receipt = serde_json::from_slice::<BackupExportReceipt>(&output.stdout)
+        .map_err(|error| format!("Engine eksport memulangkan receipt tidak sah: {error}"))?;
     Ok(Some(receipt))
 }
 
