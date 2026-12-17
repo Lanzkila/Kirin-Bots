@@ -27,7 +27,7 @@ const l4d2 = require('./l4d2');
 const adultPublisher = require('./adult-publisher');
 const autoLinkPublisher = require('./auto-link-publisher');
 const presence = require('./presence');
-const fullBackup = require('./full-backup');
+const kirinBackup = require('./kirin-backup');
 const presenceManager = presence.createPresenceManager();
 
 if (process.env.KIRIN_DESKTOP_CONTROL_PORT) {
@@ -57,7 +57,7 @@ if (process.env.KIRIN_DESKTOP_CONTROL_PORT) {
     enumerable: false,
     writable: false,
     value: Object.freeze({
-      create: targetPath => fullBackup.writeFullBackup(targetPath)
+      create: targetPath => kirinBackup.writeBackup(targetPath)
     })
   });
 }
