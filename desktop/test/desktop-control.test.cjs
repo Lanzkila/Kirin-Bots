@@ -132,7 +132,7 @@ async function startBridge({ shutdownHandler = false, backupHandler = true } = {
     ${backupHandler ? `
       globalThis[${JSON.stringify(BACKUP_API_NAME)}] = Object.freeze({
         create: async targetPath => ({
-          name: 'kirin-full-backup-test.zip',
+          name: 'KirinBots-test.kbu',
           path: targetPath,
           files: 3,
           bytes: 2048
@@ -203,20 +203,20 @@ test('local bridge rejects malformed and unsupported requests safely', async t =
   assert.equal(invalidManual.ok, false);
 });
 
-test('local bridge exports a CMD-compatible ZIP backup through the existing bot API', async t => {
+test('local bridge exports a universal KBU backup through the existing bot API', async t => {
   const { child, port } = await startBridge();
   t.after(() => {
     if (child.exitCode === null && child.signalCode === null) child.kill('SIGTERM');
   });
 
-  const targetPath = 'C:\\\\Users\\\\Test\\\\Downloads\\\\kirin-full-backup-test.zip';
+  const targetPath = 'C:\\\\Users\\\\Test\\\\Downloads\\\\KirinBots-test.kbu';
   const response = JSON.parse(await sendLine(port, JSON.stringify({
     action: 'backup:create',
     targetPath
   })));
   assert.equal(response.ok, true);
   assert.deepEqual(response.data, {
-    name: 'kirin-full-backup-test.zip',
+    name: 'KirinBots-test.kbu',
     path: targetPath,
     files: 3,
     bytes: 2048
@@ -238,7 +238,7 @@ test('local bridge rejects backup requests without a destination or backup API',
   });
   const unavailable = JSON.parse(await sendLine(second.port, JSON.stringify({
     action: 'backup:create',
-    targetPath: 'C:\\\\Users\\\\Test\\\\backup.zip'
+    targetPath: 'C:\\\\Users\\\\Test\\\\backup.kbu'
   })));
   assert.equal(unavailable.ok, false);
   assert.match(unavailable.error, /not connected/i);
