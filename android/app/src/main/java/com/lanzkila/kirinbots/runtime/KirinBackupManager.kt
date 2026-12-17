@@ -870,6 +870,6 @@ class KirinBackupManager(context: Context) {
             "filter", "playerColor", "playerColorMode", "karaokeMode", "bass", "mid", "treble",
             "volume", "prefix", "equalizer"
         )
-        val TRACK_FIELDS = listOf("id", "url", "title", "duration", "thumbnail", "author", "source", "album", "year", "bitrate", "requesterId")
+        val TRACK_FIELDS = listOf("id", "url", "title", "duration", "thumbnail", "author", "source", "album", "year", "bitrate", "requesterId", "playedAt", "savedAt")
     }
 }
