@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:05 MYT_
+_Generated: 17 Dec 2026 • 20:07 MYT_
+
+## 17 Dec 2026 • 20:07 MYT — `3d8083f`
+
+**fix(backup): correct Desktop restore button lint regex**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d8083f43e25d2d9a5e5a6aaf7b130c4bcf8fadd)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 17 Dec 2026 • 20:07 MYT — `7b77137`
+
+**fix(backup): correct Discord ID validation in restore adapters**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b77137bce13402c4c92d1eae55544f23e9f4762)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:05 MYT — `6c0048e`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/637a42787172d9c7673813798c497cdb8f12330f)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:44 MYT — `68f1adc`
-
-**fix(desktop): render live Presence rotation instead of static entries**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68f1adc7446f7982b7b3372118f907f354fdc650)
-
-- ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 15:44 MYT — `07df83e`
-
-**test(desktop): clean up bridge shutdown test timeout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07df83e04a16639db1a9b4227f5ba91835ca6fd9)
-
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
 
 ---
 
