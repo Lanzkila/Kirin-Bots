@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:23 MYT_
+_Generated: 17 Dec 2026 • 23:24 MYT_
+
+## 17 Dec 2026 • 23:23 MYT — `755e17d`
+
+**Wire background app update download action into About page**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/755e17d03f145d16a09359ccd13d77b5dd55d8db)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 17 Dec 2026 • 23:23 MYT — `88347df`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cd790bc62d7e4e3e05ead154f6330e00536c3a7)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 16:58 MYT — `5493c87`
-
-**docs(android): draft 0.3.17 Presence release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5493c877466babeaaf3f22cf57749c8b51edfb41)
-
-- ➕ Added: `android/release notes/0.3.17.md`
 
 ---
 
