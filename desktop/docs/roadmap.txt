@@ -2,9 +2,9 @@ Universal KirinBackup (.kbu) — Desktop integration (WIP 2026-12-17)
 - [DONE] Reuse the existing Tauri-managed Windows NodeJS runtime and package the root backup core with that runtime; do not create a second bot process or backup engine.
 - [DONE] Replace the Desktop ZIP-only export with universal .kbu Create through the Windows CLI.
 - [DONE] Add Inspect/Preview via Tauri and validate the file before showing its store list.
-- [WIP] Add confirmed Restore after preview; bind confirmation to the SHA-256 fingerprint so a changed archive must be previewed again.
-- [WIP] Require the bot to be stopped for Create, Preview and Restore; the Windows adapter snapshots affected files and rolls back failed writes.
-- [WIP] Pass Windows Desktop CI, Rust controller tests, UI checks and NSIS packaging on the integrated .kbu commit: [Desktop CI #50055558707](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055558707).
+- [WIP] Confirmed Restore after preview is implemented and bound to the SHA-256 fingerprint; keep physical-PC restore and rollback acceptance open.
+- [WIP] Enforce the stopped-bot requirement for Create, Preview and Restore; snapshot and rollback code is wired, with real Windows restore/rollback acceptance still pending.
+- [DONE] Pass Windows Desktop CI, Rust controller tests and UI checks on the integrated .kbu change in [Desktop CI #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). Physical-PC restore acceptance remains open; this CI run is not a physical installer/restore test.
 - [TODO] Verify Desktop Create → Android restore and Android Create → Desktop restore on physical devices.
 - Scope: Desktop is a controller/UI only; actual store mapping and archive operations remain in the Windows NodeJS adapter.
 
