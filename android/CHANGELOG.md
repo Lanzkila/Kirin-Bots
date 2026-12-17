@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:33 MYT_
+_Generated: 17 Dec 2026 • 21:34 MYT_
+
+## 17 Dec 2026 • 21:34 MYT — `2e82bdc`
+
+**fix(android): recover persisted yt-dlp marker atomically**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e82bdc2acb5a79a4fb80694a2091469e6e20b0b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
 
 ## 17 Dec 2026 • 21:32 MYT — `81fe92b`
 
@@ -708,13 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dd68481cf511df27b8b23cc796c13498203f115)
 
 - ✏️ Updated: `android/README.md`
-
-## 08 Dec 2026 • 03:46 MYT — `09c4aeb`
-
-**android: scrub obsolete MAL News sync metadata from existing local data**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09c4aeb2c5e47d4b8991198949e065e4d83038e6)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
 
 ---
 
