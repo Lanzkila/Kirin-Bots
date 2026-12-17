@@ -501,6 +501,8 @@ object AppUpdateManager {
             true
         } catch (error: Exception) {
             partialApk.delete()
+            clearBackgroundDownloadState(context)
+            downloadManager.remove(downloadId)
             throw error
         }
     }
