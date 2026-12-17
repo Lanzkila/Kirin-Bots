@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:46 MYT_
+_Generated: 17 Dec 2026 • 23:47 MYT_
+
+## 17 Dec 2026 • 23:47 MYT — `3b16061`
+
+**Track the installed APK release channel separately from its version name**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b16061789c84a08bdd631c58e6e7b4d00a59bf8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 17 Dec 2026 • 23:46 MYT — `5cc78eb`
+
+**Expose release channel in Android BuildConfig**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cc78eb39955fdcf4686690316c6ce767bf1288c)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
 
 ## 17 Dec 2026 • 23:46 MYT — `0b2f606`
 
@@ -691,22 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75fa166e9dcee988ba778b9649fa5a1e38d926fb)
 
 - ✏️ Updated: `android/README.md`
-
-## 16 Dec 2026 • 22:37 MYT — `1a0b9ff`
-
-**fix(android): enforce version suffix channel isolation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a0b9ffdef0f5403f752f448a4768728b72604d6)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-
-## 16 Dec 2026 • 22:36 MYT — `1b74002`
-
-**fix(android): reject stale update results**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1b74002416072f71a3625a9381f15ce4db5529f7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
