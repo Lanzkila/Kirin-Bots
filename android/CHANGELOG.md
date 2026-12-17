@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:30 MYT_
+_Generated: 17 Dec 2026 • 21:31 MYT_
+
+## 17 Dec 2026 • 21:31 MYT — `878ebb0`
+
+**feat(android): report automatic yt-dlp update status in Engine Manager**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/878ebb0f9140301f294154ed3044e59c38dab7b5)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 17 Dec 2026 • 21:30 MYT — `6bafb37`
+
+**test(android): keep PyPI wheel selection JVM-testable**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bafb37544391352dfe782aa1e4d87b00b091040)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
 
 ## 17 Dec 2026 • 21:30 MYT — `0c67e6f`
 
@@ -701,20 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea6bff09d5079d0b46d62bf36627c0b40b414a19)
 
 - ➕ Added: `android/release notes/0.3.14.md`
-
-## 08 Dec 2026 • 03:44 MYT — `ae2bcb2`
-
-**release(android): prepare version 0.3.14**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae2bcb2c5666a3d96d66610eec1a9356cf8f1060)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 08 Dec 2026 • 03:44 MYT — `7beda72`
-
-**remove obsolete sync metadata from Android MAL News store**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7beda7220e0bfb1b5c61c325f8b2531417dd2963)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
 
 ---
 
