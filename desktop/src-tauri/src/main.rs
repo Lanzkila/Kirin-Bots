@@ -298,6 +298,7 @@ fn materialize_bot(app: &AppHandle, runtime: &Path) -> Result<PathBuf, String> {
     if source_fingerprint != destination_fingerprint {
         replace_directory(&source.join("src"), &destination.join("src"))?;
         replace_directory(&source.join("node_modules"), &destination.join("node_modules"))?;
+        replace_directory(&source.join("backup"), &destination.join("backup"))?;
         for name in ["package.json", "desktop-control.cjs", "runtime-manifest.json"] {
             fs::copy(source.join(name), destination.join(name)).map_err(|error| error.to_string())?;
         }
@@ -523,6 +524,7 @@ fn bot_status(app: AppHandle, manager: State<'_, BotManager>) -> Result<BotStatu
         .map(|root| {
             root.join("node").join("node.exe").is_file()
                 && root.join("bot").join("node_modules").join("discord.js").is_dir()
+                && root.join("bot").join("backup").join("src").join("index.js").is_file()
         })
         .unwrap_or(false);
     let token_saved = credential_entry().and_then(|entry| entry.get_password().map_err(|error| error.to_string())).is_ok();
@@ -947,7 +949,7 @@ fn bot_create_backup(manager: State<'_, BotManager>) -> Result<Option<BackupExpo
 }
 
 #[tauri::command]
-fn bot_restore_backup(
+fn bot_inspect_backup(
     app: AppHandle,
     manager: State<'_, BotManager>,
 ) -> Result<Option<serde_json::Value>, String> {
@@ -958,7 +960,7 @@ fn bot_restore_backup(
     ensure_bot_stopped(&manager)?;
 
     let Some(backup_path) = FileDialog::new()
-        .set_title("Select a Kirin Bots universal backup")
+        .set_title("Select a Kirin Bots universal backup to preview")
         .add_filter("Kirin Bots universal backup", &["kbu"])
         .pick_file()
     else {
@@ -970,6 +972,91 @@ fn bot_restore_backup(
         .is_some_and(|extension| extension.eq_ignore_ascii_case("kbu"))
     {
         return Err("Pilih fail backup .kbu yang sah.".to_string());
+    }
+    let backup_path = backup_path
+        .canonicalize()
+        .map_err(|error| format!("Tidak dapat mengesahkan fail backup: {error}"))?;
+    let metadata = fs::metadata(&backup_path).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > 64 * 1024 * 1024 {
+        return Err("Fail backup kosong atau melebihi had 64 MiB.".to_string());
+    }
+    let archive = fs::read(&backup_path).map_err(|error| error.to_string())?;
+    let fingerprint = format!("{:x}", Sha256::digest(&archive));
+
+    let runtime = runtime_root(&app)?;
+    let bot_dir = materialize_bot(&app, &runtime)?;
+    let node_exe = runtime.join("node").join("node.exe");
+    let script = bot_dir.join("src").join("kirin-backup-cli.js");
+    if !node_exe.is_file() || !script.is_file() {
+        return Err("Runtime KirinBackup tidak lengkap. Bina semula Desktop runtime dahulu.".to_string());
+    }
+
+    let mut command = Command::new(&node_exe);
+    command
+        .arg("src/kirin-backup-cli.js")
+        .arg("inspect")
+        .arg(&backup_path)
+        .current_dir(&bot_dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    let output = command
+        .output()
+        .map_err(|error| format!("Tidak dapat menjalankan preview KirinBackup: {error}"))?;
+    if !output.status.success() {
+        let detail = String::from_utf8_lossy(&output.stderr)
+            .trim()
+            .chars()
+            .take(400)
+            .collect::<String>();
+        return Err(if detail.is_empty() {
+            "Pengesahan KirinBackup gagal.".to_string()
+        } else {
+            format!("Pengesahan KirinBackup gagal: {detail}")
+        });
+    }
+    let preview = serde_json::from_slice::<serde_json::Value>(&output.stdout)
+        .map_err(|error| format!("Engine preview memulangkan data tidak sah: {error}"))?;
+    Ok(Some(serde_json::json!({
+        "backupPath": backup_path.to_string_lossy(),
+        "fingerprint": fingerprint,
+        "preview": preview
+    })))
+}
+
+#[tauri::command]
+fn bot_restore_backup(
+    app: AppHandle,
+    manager: State<'_, BotManager>,
+    backup_path: String,
+    expected_sha256: String,
+) -> Result<Option<serde_json::Value>, String> {
+    let _operation = manager
+        .operation
+        .lock()
+        .map_err(|_| "Bot operation lock poisoned.".to_string())?;
+    ensure_bot_stopped(&manager)?;
+
+    let path = PathBuf::from(backup_path)
+        .canonicalize()
+        .map_err(|error| format!("Fail backup tidak dapat dibuka: {error}"))?;
+    if !path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("kbu"))
+    {
+        return Err("Pilih fail backup .kbu yang sah.".to_string());
+    }
+    let metadata = fs::metadata(&path).map_err(|error| error.to_string())?;
+    if !metadata.is_file() || metadata.len() == 0 || metadata.len() > 64 * 1024 * 1024 {
+        return Err("Fail backup kosong atau melebihi had 64 MiB.".to_string());
+    }
+    let archive = fs::read(&path).map_err(|error| error.to_string())?;
+    let actual_sha256 = format!("{:x}", Sha256::digest(&archive));
+    if actual_sha256 != expected_sha256 {
+        return Err("Fail backup berubah selepas preview. Buka semula preview sebelum restore.".to_string());
     }
 
     let runtime = runtime_root(&app)?;
@@ -984,7 +1071,7 @@ fn bot_restore_backup(
     command
         .arg("src/kirin-backup-cli.js")
         .arg("restore")
-        .arg(backup_path.as_os_str())
+        .arg(&path)
         .arg("--yes")
         .current_dir(&bot_dir)
         .stdout(Stdio::piped())
@@ -1413,6 +1500,7 @@ fn main() {
             bot_presence_auto,
             bot_presence_reset,
             bot_create_backup,
+            bot_inspect_backup,
             bot_restore_backup,
             get_desktop_app_version,
             check_app_update,
