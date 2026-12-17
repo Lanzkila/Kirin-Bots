@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:55 MYT_
+_Generated: 17 Dec 2026 • 19:56 MYT_
+
+## 17 Dec 2026 • 19:56 MYT — `3f225f3`
+
+**feat(backup): package shared KBU core with Desktop runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f225f3ed345f2bfc20a499ff664e7fe385b0d57)
+
+- ✏️ Updated: `desktop/scripts/prepare-runtime.mjs`
+
+## 17 Dec 2026 • 19:56 MYT — `a3ab169`
+
+**fix(backup): map portable music tracks to Windows schema**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3ab1694a8726aaccb509c155ba48aaac21b87b3)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 19:55 MYT — `f26dbcb`
 
@@ -738,20 +752,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - 🔀 Renamed: `windows/desktop/src-tauri/src/main.rs → desktop/src-tauri/src/main.rs`
 - 🔀 Renamed: `windows/desktop/src-tauri/tauri.conf.json → desktop/src-tauri/tauri.conf.json`
 - 🔀 Renamed: `windows/desktop/ui/index.html → desktop/ui/index.html`
-
-## 16 Dec 2026 • 15:17 MYT — `3a8c441`
-
-**docs: plan cross-platform Discord Presence feature**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a8c441f9a0fdc7759f26653a6f47a9cc07e1874)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 11 Dec 2026 • 08:27 MYT — `5399ad2`
-
-**docs(windows): remove unused 2.2.1 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5399ad2dec1c9eae701774d799ae9c97f777d3a7)
-
-- ➖ Deleted: `windows/release notes/2.2.1.md`
 
 ---
 
