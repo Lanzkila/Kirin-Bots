@@ -244,7 +244,7 @@ class KirinBackupManager(context: Context) {
             val guild = source.optJSONObject(id) ?: JSONObject()
             val bot = botGuilds.optJSONObject(id) ?: JSONObject()
             val communitySettings = JSONObject()
-            val rawSettings = guild.optJSONObject("communitySettings") ?: JSONObject()
+            val rawSettings = guild.optJSONObject("communitySettings") ?: guild.optJSONObject("settings") ?: JSONObject()
             COMMUNITY_SETTINGS.forEach { key ->
                 if (rawSettings.has(key) && !rawSettings.isNull(key)) communitySettings.put(key, rawSettings.get(key))
             }
@@ -364,12 +364,28 @@ class KirinBackupManager(context: Context) {
                     rewards.put(JSONObject().put("level", level).put("roleId", roleId).put("roleName", reward.optString("roleName").take(100)))
                 }
             }
+            val reminders = JSONArray()
+            val rawReminders = guild.optJSONArray("reminders") ?: JSONArray()
+            for (index in 0 until minOf(rawReminders.length(), 10000)) {
+                val reminder = rawReminders.optJSONObject(index) ?: continue
+                val userId = reminder.optString("userId")
+                val channelId = reminder.optString("channelId")
+                val dueAt = reminder.optLong("dueAt", 0L)
+                if (DISCORD_ID.matches(userId) && DISCORD_ID.matches(channelId) && dueAt > 0L) {
+                    reminders.put(JSONObject()
+                        .put("userId", userId)
+                        .put("channelId", channelId)
+                        .put("text", reminder.optString("text").take(1000))
+                        .put("dueAt", dueAt))
+                }
+            }
             guilds.put(
                 guildId,
                 JSONObject()
                     .put("users", users)
                     .put("rewardRoles", rewards)
                     .put("stats", pickObject(guild.optJSONObject("stats"), listOf("messages", "voiceMinutes")))
+                    .put("reminders", reminders)
             )
         }
         return JSONObject().put("guilds", guilds)
@@ -407,7 +423,19 @@ class KirinBackupManager(context: Context) {
         while (ids.hasNext()) {
             val userId = ids.next()
             if (!DISCORD_ID.matches(userId)) continue
-            users.put(userId, cleanWatchItems(source.optJSONArray(userId)))
+            val rawUser = source.opt(userId)
+            val rawList = when (rawUser) {
+                is JSONArray -> rawUser
+                is JSONObject -> {
+                    val watchlist = rawUser.optJSONObject("watchlist") ?: JSONObject()
+                    JSONArray().also { array ->
+                        val keys = watchlist.keys()
+                        while (keys.hasNext()) watchlist.optJSONObject(keys.next())?.let(array::put)
+                    }
+                }
+                else -> JSONArray()
+            }
+            users.put(userId, cleanWatchItems(rawList))
         }
         return JSONObject().put("users", users)
     }
@@ -626,6 +654,23 @@ class KirinBackupManager(context: Context) {
                 users.put(userId, pickObject(user, LEVEL_USER_FIELDS))
             }
             guild.put("rewardRoles", copyArray(incoming.optJSONArray("rewardRoles")))
+            val reminders = JSONArray()
+            val rawReminders = incoming.optJSONArray("reminders") ?: JSONArray()
+            for (index in 0 until minOf(rawReminders.length(), 10000)) {
+                val item = rawReminders.optJSONObject(index) ?: continue
+                val userId = item.optString("userId")
+                val channelId = item.optString("channelId")
+                val dueAt = item.optLong("dueAt", 0L)
+                if (DISCORD_ID.matches(userId) && DISCORD_ID.matches(channelId) && dueAt > 0L) {
+                    reminders.put(JSONObject()
+                        .put("id", item.optLong("id", 0L))
+                        .put("channelId", channelId)
+                        .put("userId", userId)
+                        .put("text", item.optString("text").take(1000))
+                        .put("dueAt", dueAt))
+                }
+            }
+            guild.put("reminders", reminders)
             val stats = guild.optJSONObject("stats") ?: JSONObject().also { guild.put("stats", it) }
             replaceAllowed(stats, incoming.optJSONObject("stats"), listOf("messages", "voiceMinutes"))
         }
