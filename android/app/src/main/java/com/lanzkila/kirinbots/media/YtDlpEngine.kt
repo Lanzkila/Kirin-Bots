@@ -152,10 +152,32 @@ class YtDlpEngine(context: Context) {
         file
     }
 
-    /** Return the version of the yt-dlp package actually bundled in the running Python runtime. */
+    /** Return the version of the yt-dlp package active in the running Python runtime. */
     suspend fun installedVersion(): String = withContext(Dispatchers.IO) {
         module().callAttr("get_version").toString()
     }
+
+    suspend fun pythonVersion(): String = withContext(Dispatchers.IO) {
+        module().callAttr("get_python_version").toString()
+    }
+
+    suspend fun activateExternalWheel(path: String, version: String, sha256: String): String =
+        withContext(Dispatchers.IO) {
+            require(path.endsWith(".whl", ignoreCase = true)) { "Invalid yt-dlp wheel path." }
+            require(version.matches(Regex("^\\d+(?:\\.\\d+){1,3}$"))) {
+                "Invalid yt-dlp wheel version."
+            }
+            require(sha256.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Invalid yt-dlp wheel checksum." }
+            val response = JSONObject(
+                module().callAttr("activate_wheel", path, version, sha256.lowercase()).toString()
+            )
+            if (response.has("error")) {
+                throw IllegalStateException(response.optString("error", "Could not activate yt-dlp wheel."))
+            }
+            response.optString("version").also { active ->
+                check(active == version) { "Activated yt-dlp version does not match the requested release." }
+            }
+        }
 
     private fun module() = python().getModule("ytdlp_bridge")
 
@@ -163,10 +185,49 @@ class YtDlpEngine(context: Context) {
         if (!Python.isStarted()) {
             Python.start(AndroidPlatform(appContext))
         }
-        Python.getInstance()
+        val instance = Python.getInstance()
+        if (!PERSISTED_WHEEL_CHECKED) {
+            PERSISTED_WHEEL_CHECKED = true
+            activatePersistedWheel(instance)
+        }
+        instance
+    }
+
+    private fun activatePersistedWheel(instance: Python) {
+        val marker = File(appContext.filesDir, "yt-dlp-updates/active.json")
+        if (!marker.isFile) return
+        try {
+            val metadata = JSONObject(marker.readText(Charsets.UTF_8))
+            val version = metadata.getString("version")
+            val expectedName = "yt_dlp-" + version + "-py3-none-any.whl"
+            require(metadata.optString("filename") == expectedName) {
+                "Persisted yt-dlp wheel filename does not match its version."
+            }
+            val updateDirectory = File(appContext.filesDir, "yt-dlp-updates").canonicalFile
+            val wheel = File(metadata.getString("path")).canonicalFile
+            require(wheel.toPath().startsWith(updateDirectory.toPath()) && wheel.isFile) {
+                "Persisted yt-dlp wheel is outside the private update directory or missing."
+            }
+            val checksum = metadata.getString("sha256")
+            require(checksum.matches(Regex("^[a-fA-F0-9]{64}$"))) {
+                "Persisted yt-dlp wheel checksum is invalid."
+            }
+            val result = JSONObject(
+                instance.getModule("ytdlp_bridge")
+                    .callAttr("activate_wheel", wheel.absolutePath, version, checksum.lowercase())
+                    .toString()
+            )
+            if (result.has("error") || result.optString("version") != version) {
+                throw IllegalStateException(result.optString("error", "Persisted yt-dlp wheel activation failed."))
+            }
+        } catch (_: Exception) {
+            // Keep the APK-bundled yt-dlp available when a cached update is damaged.
+            marker.delete()
+        }
     }
 
     private companion object {
         val PYTHON_LOCK = Any()
+        var PERSISTED_WHEEL_CHECKED = false
     }
 }
