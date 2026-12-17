@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:26 MYT_
 
+## 17 Dec 2026 • 21:26 MYT — `b90c443`
+
+**feat(android): persist and activate verified yt-dlp wheel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b90c4439bf862afb06acf57c9477199fb6df12ba)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
+
 ## 17 Dec 2026 • 21:25 MYT — `0a92790`
 
 **build(android): bump bundled yt-dlp and centralize FFmpeg version**  
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7807dc8e66aa087af346a3c91f1fcdb4c597edc)
 
 - ✏️ Updated: `android/README.md`
-
-## 08 Dec 2026 • 02:38 MYT — `8dde6d5`
-
-**Simplify Android updater checksum unit test**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8dde6d56e2062b80a48793cbefbf6af8544a5d93)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ---
 
