@@ -1,6 +1,7 @@
 package com.lanzkila.kirinbots.media
 
 import android.content.Context
+import android.util.AtomicFile
 import com.lanzkila.kirinbots.BuildConfig
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
@@ -201,7 +202,8 @@ class YtDlpEngine(context: Context) {
         val marker = File(appContext.filesDir, "yt-dlp-updates/active.json")
         if (!marker.isFile) return
         try {
-            val metadata = JSONObject(marker.readText(Charsets.UTF_8))
+            val markerBytes = AtomicFile(marker).openRead().use { it.readBytes() }
+            val metadata = JSONObject(markerBytes.toString(Charsets.UTF_8))
             val version = metadata.getString("version")
             if (!isNewerYtDlpVersion(version, BuildConfig.BUNDLED_YTDLP_VERSION)) {
                 marker.delete()
@@ -230,7 +232,7 @@ class YtDlpEngine(context: Context) {
             }
         } catch (_: Exception) {
             // Keep the APK-bundled yt-dlp available when a cached update is damaged.
-            marker.delete()
+            AtomicFile(marker).delete()
         }
     }
 
