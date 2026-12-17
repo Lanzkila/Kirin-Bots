@@ -6,6 +6,20 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 19:49 MYT_
 
+## 17 Dec 2026 • 19:49 MYT — `6c1997e`
+
+**feat(backup): add Windows backup CLI scripts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c1997e63b72a90c8966ff6572163c434bdd1a26)
+
+- ✏️ Updated: `windows/package.json`
+
+## 17 Dec 2026 • 19:49 MYT — `8fe6c18`
+
+**feat(backup): publish universal KBU from bot command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8fe6c1870cd97db426009acfc1d97495fbe69761)
+
+- ✏️ Updated: `windows/src/notification-center.js`
+
 ## 17 Dec 2026 • 19:49 MYT — `9349388`
 
 **feat(runtime): guard persistent data during backup restore**  
@@ -741,20 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c118a40dfcc3ca922f2c362c4967ac65583fbc9)
 
 - ➕ Added: `windows/desktop/release notes/0.1.6.md`
-
-## 08 Dec 2026 • 03:45 MYT — `97eec04`
-
-**docs: refresh Windows desktop release reference**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eec04c073ff8a0a6b498d67e59f80d2f41e3ec)
-
-- ✏️ Updated: `windows/desktop/README.md`
-
-## 08 Dec 2026 • 03:45 MYT — `2c1da56`
-
-**release(windows): align Tauri bundle to 0.1.6**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2c1da56c8fff4814ff00d4392a9410ff0664486f)
-
-- ✏️ Updated: `windows/desktop/src-tauri/tauri.conf.json`
 
 ---
 
