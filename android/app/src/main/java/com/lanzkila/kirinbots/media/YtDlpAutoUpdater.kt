@@ -1,7 +1,7 @@
 package com.lanzkila.kirinbots.media
 
 import android.content.Context
-import android.net.Uri
+import java.net.URI
 import android.util.AtomicFile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -336,8 +336,10 @@ internal fun selectYtDlpWheel(release: JSONObject, pythonVersion: String): YtDlp
         if (item.optString("filename") != expectedFilename || item.optBoolean("yanked", false)) continue
 
         val url = item.optString("url")
-        val parsed = Uri.parse(url)
-        require(parsed.scheme == "https" && parsed.host.equals("files.pythonhosted.org", ignoreCase = true)) {
+        val parsed = URI(url)
+        require(parsed.scheme.equals("https", ignoreCase = true) &&
+            parsed.host.equals("files.pythonhosted.org", ignoreCase = true)
+        ) {
             "PyPI returned an untrusted yt-dlp wheel URL."
         }
         val sha256 = item.getJSONObject("digests").optString("sha256").lowercase(Locale.ROOT)
