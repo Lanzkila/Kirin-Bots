@@ -4,7 +4,35 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:29 MYT_
+_Generated: 17 Dec 2026 • 23:34 MYT_
+
+## 17 Dec 2026 • 23:34 MYT — `245b909`
+
+**Prevent DownloadManager from bypassing APK verification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/245b90982c635cf5ee071a62529a5107315a4068)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 17 Dec 2026 • 23:31 MYT — `abda81b`
+
+**Track Android app update port in top-level roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/abda81bcbba14b8d01b2654192295e88e6737774)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 17 Dec 2026 • 23:31 MYT — `1523294`
+
+**Update Android App Update roadmap and release readiness**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15232942310ad81896fa3c1f1b87e2ae92aa610d)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 17 Dec 2026 • 23:30 MYT — `bd51f11`
+
+**Document semantic versionCode for Android dev release**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bd51f11a845eddf902daceea2678504b985fcb6b)
+
+- ✏️ Updated: `android/release notes/0.3.19-dev-1.md`
 
 ## 17 Dec 2026 • 23:29 MYT — `e6adcde`
 
@@ -683,34 +711,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(android): track KirinBackup workspace and 0.3.18**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed1ef427f7f6a7f56888dfffac84bb67f319f181)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:25 MYT — `04cb314`
-
-**feat(android): add universal backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/04cb314f43852c547e9f3d06b155c3372481e291)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 16 Dec 2026 • 18:13 MYT — `352db5e`
-
-**docs(android): clean KirinBackup raw core roadmap section**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/352db5e981292886807c4ae5f44ae5afacc8df42)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 18:12 MYT — `dd25a3a`
-
-**docs(backup): align platform roadmaps with raw core first**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd25a3aff607e560b84be31d0c3cfd1a137f6d09)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `4e4a14f`
-
-**docs(android): record KirinBackup Kotlin implementation roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e4a14f29cbf630afc449dd9fe44be2f39b9a6ba)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
 
