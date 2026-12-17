@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 22:07 MYT_
 
+## 17 Dec 2026 • 22:07 MYT — `f41e080`
+
+**fix(android): remove stale Python engine diagnostics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f41e0808ac3bc046a29164d77cf234669e5aeea0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
 ## 17 Dec 2026 • 22:06 MYT — `f0b14dc`
 
 **build(android): use official Compose plugin marker resolution**  
@@ -704,13 +711,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(android): start Presence parity roadmap**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70a98dd1c82951eb905990f610cb269572d798bf)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:23 MYT — `2bcdfc9`
-
-**[skip ci] docs: split Presence roadmap across three platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
 
