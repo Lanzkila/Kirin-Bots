@@ -574,13 +574,7 @@ object AppUpdateManager {
         update: AndroidAppUpdate,
         apk: File
     ): Boolean = runCatching {
-        if (
-            Build.VERSION.SDK_INT >= 33 &&
-                ContextCompat.checkSelfPermission(
-                    context,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) != PackageManager.PERMISSION_GRANTED
-        ) {
+        if (!canShowBackgroundAppUpdateNotification(context)) {
             return@runCatching false
         }
 
