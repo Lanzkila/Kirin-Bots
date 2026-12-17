@@ -1,10 +1,9 @@
 """Resolve Android Stable and Pre-release versions for Kirin Bots releases.
 
 Stable tags use vX.Y.Z.
-Development tags use vX.Y.Z-dev-1 through vX.Y.Z-dev-12.
-Each base version reserves versionCode slots 1-12 for development builds and slot 13
-for Stable. Version codes derive from semantic version components to remain monotonic
-across future release cycles without depending on manual source-code increments.
+Pre-release builds keep the plain vX.Y.Z version and are distinguished by
+GitHub's prerelease metadata. Existing legacy dev-N tags remain readable when resolving
+older releases; new Android builds do not append a dev suffix to the app version.
 """
 
 from __future__ import annotations
@@ -76,6 +75,7 @@ def resolve_android_release(
     source = _parse_base_version(source_version, "source")
     same_line_tags: list[tuple[int, int, int]] = []
     completed_bases: list[tuple[int, int, int]] = []
+    pending_pre_release_bases: list[tuple[int, int, int]] = []
     dev_builds: dict[tuple[int, int, int], set[int]] = {}
 
     for release in releases:
@@ -93,9 +93,12 @@ def resolve_android_release(
         same_line_tags.append(core)
         raw_dev_number = match.group(4)
         if raw_dev_number is None:
-            # A plain vX.Y.Z tag consumes that base version, including legacy
-            # releases whose GitHub prerelease flag was set incorrectly.
-            completed_bases.append(core)
+            # A plain prerelease tag may later be promoted to Stable without
+            # changing the public version name or rebuilding the same APK.
+            if release.get("prerelease"):
+                pending_pre_release_bases.append(core)
+            else:
+                completed_bases.append(core)
             continue
 
         dev_number = int(raw_dev_number)
@@ -111,7 +114,7 @@ def resolve_android_release(
     )
     active_bases = [
         core
-        for core in dev_builds
+        for core in (*dev_builds.keys(), *pending_pre_release_bases)
         if core > latest_completed and core >= source
     ]
 
@@ -127,21 +130,16 @@ def resolve_android_release(
             latest_used[2] + 1,
         )
 
+    version = _format_version(base)
     if channel == "Pre-release":
-        next_dev_number = max(dev_builds.get(base, set()), default=0) + 1
-        if next_dev_number > _MAX_DEV_BUILD:
-            raise ValueError(
-                f"{_format_version(base)} has reached dev-12. "
-                "Publish the Stable release before starting another development cycle."
-            )
-        version = f"{_format_version(base)}-dev-{next_dev_number}"
+        # GitHub carries the channel flag. Keep Android versionName and the
+        # release tag clean (0.3.19 / v0.3.19), with no dev suffix.
         version_code = _android_version_code(
-            source_version_code, source, base, release_slot=next_dev_number
+            source_version_code, source, base
         )
         prerelease = "true"
         title = f"Kirin Bots {version} (Pre-release)"
     else:
-        version = _format_version(base)
         version_code = _android_version_code(
             source_version_code,
             source,
