@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:42 MYT_
+_Generated: 17 Dec 2026 • 20:43 MYT_
+
+## 17 Dec 2026 • 20:43 MYT — `1c22604`
+
+**fix(backup): remove duplicate adapter declarations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c2260412ba7265ac8b5d5f158342ed6b86c5f0b)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:42 MYT — `a3f6606`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d2687168f19954c9b997db5d8c550647140c368)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:46 MYT — `aecb577`
-
-**docs(desktop): document Presence control page [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aecb577e3256c3a584729b8978ac064a576ca9ac)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
