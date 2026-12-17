@@ -166,9 +166,9 @@ if (missingCommands.length) failures.push('Missing Tauri Presence command bindin
 if (missingNavigation) failures.push('Presence navigation or full-page view is missing.');
 if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));
 if (missingBackupNavigation) failures.push('Backup navigation or page metadata is missing.');
-if (!backupCreateWired) failures.push('Backup Create must call the live Windows CMD ZIP export and remain disabled until the bot is running.');
+if (!backupCreateWired) failures.push('Backup Create must call the shared KBU CLI and remain disabled while the bot is running.');
 if (!backupRestoreWired) failures.push('Backup Restore must preview and validate the selected .kbu before requiring explicit confirmation; only a stopped bot may restore.');
-if (!backupBridgeWired) failures.push('Desktop backup bridge is not connected to the existing Windows full-backup module.');
+if (!backupBridgeWired) failures.push('Desktop KBU export bridge and shared NodeJS adapter are not connected.');
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
 if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
