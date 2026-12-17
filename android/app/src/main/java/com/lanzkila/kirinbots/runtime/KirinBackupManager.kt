@@ -248,7 +248,7 @@ class KirinBackupManager(context: Context) {
             COMMUNITY_SETTINGS.forEach { key ->
                 if (rawSettings.has(key) && !rawSettings.isNull(key)) communitySettings.put(key, rawSettings.get(key))
             }
-            communitySettings.put("automod", pickObject(guild.optJSONObject("automod"), AUTOMOD_FIELDS))
+            communitySettings.put("automod", pickObject(guild.optJSONObject("automod") ?: rawSettings.optJSONObject("automod"), AUTOMOD_FIELDS))
             val caseArray = bot.optJSONArray("cases") ?: JSONArray()
             val caseItems = JSONObject()
             var caseCounter = 0
@@ -626,9 +626,10 @@ class KirinBackupManager(context: Context) {
         val result = copyObject(current)
         val guilds = result.optJSONObject("guilds") ?: JSONObject().also { result.put("guilds", it) }
         val incomingGuilds = data.optJSONObject("guilds") ?: JSONObject()
-        guilds.keys().asSequence().toList().forEach { id ->
-            val guild = guilds.optJSONObject(id) ?: return@forEach
-            val users = guild.optJSONObject("users") ?: return@forEach
+        val restoredGuildIds = incomingGuilds.keys().asSequence().toSet()
+        guilds.keys().asSequence().toList().forEach { guildId ->
+            val guild = guilds.optJSONObject(guildId) ?: return@forEach
+            val users = guild.optJSONObject("users") ?: JSONObject()
             users.keys().asSequence().toList().forEach { userId ->
                 val user = users.optJSONObject(userId) ?: return@forEach
                 LEVEL_USER_FIELDS.forEach(user::remove)
@@ -637,7 +638,10 @@ class KirinBackupManager(context: Context) {
                 listOf("messages", "voiceMinutes").forEach(stats::remove)
             }
             guild.remove("rewardRoles")
+            if (guildId in restoredGuildIds) guild.remove("reminders")
         }
+
+        var nextReminderId = result.optLong("nextReminderId", 0L).coerceAtLeast(0L)
         val ids = incomingGuilds.keys()
         while (ids.hasNext()) {
             val guildId = ids.next()
@@ -654,6 +658,7 @@ class KirinBackupManager(context: Context) {
                 users.put(userId, pickObject(user, LEVEL_USER_FIELDS))
             }
             guild.put("rewardRoles", copyArray(incoming.optJSONArray("rewardRoles")))
+
             val reminders = JSONArray()
             val rawReminders = incoming.optJSONArray("reminders") ?: JSONArray()
             for (index in 0 until minOf(rawReminders.length(), 10000)) {
@@ -661,19 +666,25 @@ class KirinBackupManager(context: Context) {
                 val userId = item.optString("userId")
                 val channelId = item.optString("channelId")
                 val dueAt = item.optLong("dueAt", 0L)
-                if (DISCORD_ID.matches(userId) && DISCORD_ID.matches(channelId) && dueAt > 0L) {
-                    reminders.put(JSONObject()
-                        .put("id", item.optLong("id", 0L))
-                        .put("channelId", channelId)
-                        .put("userId", userId)
-                        .put("text", item.optString("text").take(1000))
-                        .put("dueAt", dueAt))
+                if (!DISCORD_ID.matches(userId) || !DISCORD_ID.matches(channelId) || dueAt <= 0L) continue
+                val incomingId = item.optLong("id", 0L)
+                val reminderId = if (incomingId > nextReminderId) incomingId else {
+                    nextReminderId += 1L
+                    nextReminderId
                 }
+                nextReminderId = maxOf(nextReminderId, reminderId)
+                reminders.put(JSONObject()
+                    .put("id", reminderId)
+                    .put("channelId", channelId)
+                    .put("userId", userId)
+                    .put("text", item.optString("text").take(1000))
+                    .put("dueAt", dueAt))
             }
             guild.put("reminders", reminders)
             val stats = guild.optJSONObject("stats") ?: JSONObject().also { guild.put("stats", it) }
             replaceAllowed(stats, incoming.optJSONObject("stats"), listOf("messages", "voiceMinutes"))
         }
+        result.put("nextReminderId", nextReminderId)
         return result
     }
 
