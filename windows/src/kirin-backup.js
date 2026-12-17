@@ -18,7 +18,7 @@ const MUSIC_SETTING_FIELDS = Object.freeze([
 ]);
 const TRACK_FIELDS = Object.freeze([
   'id', 'url', 'title', 'duration', 'thumbnail', 'author', 'source',
-  'album', 'year', 'bitrate', 'requesterId', 'requestId', 'playedAt', 'savedAt'
+  'album', 'year', 'bitrate', 'requesterId', 'requestId', 'playedAt', 'savedAt', 'requestId', 'playedAt', 'savedAt'
 ]);
 const WATCH_FIELDS = Object.freeze([
   'id', 'title', 'url', 'status', 'averageScore', 'savedAt', 'updatedAt'
@@ -61,7 +61,7 @@ const registry = createStoreRegistry([
   },
   {
     storeId: 'leveling', schemaVersion: 1, scope: 'guild', required: true,
-    portableFields: ['guilds.users.xp', 'guilds.users.chatXp', 'guilds.users.voiceXp', 'guilds.users.lastChatAt', 'guilds.rewardRoles', 'guilds.stats'],
+    portableFields: ['guilds.users.xp', 'guilds.users.chatXp', 'guilds.users.voiceXp', 'guilds.users.lastChatAt', 'guilds.rewardRoles', 'guilds.stats', 'guilds.reminders'],
     excludedFields: ['voiceSessions', 'activeVoice', 'runtime'],
     adapters: { android: 'LevelingDataStore', windows: 'advanced.json' }
   },
@@ -226,6 +226,8 @@ function cleanMusicStore(native) {
     data.history = cleanTrackArray(item.history, 500);
     const rawPlaylists = object(item.playlists);
     const playlistUsers = object(rawPlaylists.users ?? rawPlaylists);
+    const rawPlaylists = object(item.playlists);
+    const playlistUsers = object(rawPlaylists.users ?? rawPlaylists);
     data.playlists = {};
     for (const [userId, rawBucket] of Object.entries(playlistUsers)) {
       if (!/^\d{17,20}$/.test(userId)) continue;
@@ -341,12 +343,13 @@ function cleanCommunityStore(native, botNative) {
   return { guilds };
 }
 
-function cleanLevelingStore(native) {
+function cleanLevelingStore(native, levelingReminders = []) {
   const source = object(native);
   const guilds = {};
-  for (const [guildId, raw] of Object.entries(object(source.guilds))) {
+  const guildIds = new Set([...Object.keys(object(source.guilds)), ...levelingReminders.map(item => item.guildId)]);
+  for (const guildId of guildIds) {
     if (!/^\d{17,20}$/.test(guildId)) continue;
-    const item = object(raw);
+    const item = object(object(source.guilds)[guildId]);
     const users = {};
     for (const [userId, rawUser] of Object.entries(object(item.users))) {
       if (!/^\d{17,20}$/.test(userId)) continue;
@@ -432,7 +435,7 @@ function collectStores(dataDir = DATA_DIR) {
   return [
     { storeId: 'bot', schemaVersion: 1, required: true, data: { guilds: botGuilds } },
     { storeId: 'community', schemaVersion: 1, required: true, data: cleanCommunityStore(feature, {}) },
-    { storeId: 'leveling', schemaVersion: 1, required: true, data: cleanLevelingStore(advanced) },
+    { storeId: 'leveling', schemaVersion: 1, required: true, data: cleanLevelingStore(advanced, levelingReminders) },
     { storeId: 'music', schemaVersion: 1, required: false, data: cleanMusicStore(music) },
     { storeId: 'anime_watchlist', schemaVersion: 1, required: false, data: cleanWatchlistStore(feature) }
   ];
@@ -783,6 +786,10 @@ function writeBackup(targetPath, options = {}) {
   const output = path.resolve(targetPath);
   if (path.extname(output).toLowerCase() !== '.kbu') throw new Error('Fail backup universal mesti menggunakan sambungan .kbu.');
   const dataDir = path.resolve(options.dataDir || DATA_DIR);
+  const { isRuntimeActive } = require('./runtime-lock');
+  if (options.requireStopped !== false && isRuntimeActive(dataDir)) {
+    throw new Error('Hentikan bot Windows dahulu sebelum membuat backup melalui CLI. Perintah /backup dalam bot berjalan menggunakan snapshot segerak.');
+  }
   const relative = path.relative(dataDir, output);
   if (relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
     throw new Error('Simpan fail .kbu di luar folder data bot.');
