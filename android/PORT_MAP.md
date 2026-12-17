@@ -17,7 +17,7 @@ Selected direction:
 - Discord Gateway and REST: Kord 0.19.0-SNAPSHOT; validate each gateway feature on Android.
 - Lifecycle: Android foreground service owns one local bot client.
 - Configuration/data: app-private persistence; encrypt the bot token with Android Keystore.
-- yt-dlp: Android-compatible embedded Python package/runtime. Do not use the Windows .exe or assume a generic Linux executable runs on Android.
+- yt-dlp: native `youtubedl-android` runtime. Keep the active downloader and updater on the same `YoutubeDL` instance; do not introduce a parallel Python or Windows executable.
 - FFmpeg: Android-native library with pinned version, ABI coverage, codec verification and license notices.
 - Voice: Koe/DAVE is used for the Android voice transport; real audible playback and device-specific behavior still require controlled-server/physical-device acceptance.
 
@@ -31,8 +31,8 @@ Ported in the source set (independent verification in this repository remains pe
 - Member and channel moderation ports.
 - AutoMod and temporary-role expiry.
 - Suggestions and private tickets with app-private persistent state.
-- yt-dlp Python bridge and FFmpeg Kotlin adapter.
-- Adaptive video/audio format selection, separate stream downloads and Android FFmpeg muxing (MP4 first, MKV fallback); the existing `/video` command remains metadata-only.
+- Native `YoutubeDL` runtime, `YoutubeDLRequest` adapter and KirinDL-compatible Stable/Nightly updater; retain the FFmpegKit Kotlin adapter for Opus/live conversion.
+- Adaptive video/audio selection and muxing through the youtubedl-android FFmpeg runtime; the existing `/video` command remains metadata-only.
 - Progressive music source port: yt-dlp resolves a direct audio-only URL and request headers; Android FFmpegKit streams Ogg/Opus packets incrementally to the Koe/DAVE voice transport.
 - Music compatibility: nine short slash aliases, legacy text-prefix commands and configurable per-guild prefix, multi-result search selection, queue/player commands and an interactive persistent player panel.
 - Music library and administration: playlists, favourites, history, per-user/server statistics, request owner cancellation, moderator/DJ queue removal, DJ mode/role/idle, request channel, 24/7, vote skip, volume, filters, EQ and karaoke.
@@ -62,7 +62,7 @@ Not yet accepted as fully working:
 | `anilist.js`, `anilist-feed.js`, `mal-news.js`, `anime-tools.js`, `anime-compare.js`, `anime-cards.js` | Reuse API contracts and user-visible behavior; implement networking and rendering with Android-compatible libraries. |
 | `social.js`, `telegram-bridge.js`, `notification-center.js`, `health-watch.js` | Port only supported source integrations; use cancellable coroutine jobs, backoff and notification channels instead of unmanaged Node timers. |
 | `music.js`, `music-panel.js` | Progressive Kotlin stream/player, prefix commands, selection menu, panel controls, queue cancellation, library/stats, DJ settings and session lifecycle are implemented in source; audible voice and device acceptance remain open. |
-| `video.js` | Keep URL validation, metadata fields and cache behavior; replace `child_process.spawn` with a tested Android yt-dlp adapter. |
+| `video.js` | Keep URL validation, metadata fields and cache behavior; route Android extraction and downloads through the native `YoutubeDL` adapter. |
 | `auto-link-publisher.js` | Ported to `AutoLinkPublisherPort.kt`: paste-to-embed Adult Cosplay/Manga/Hentai Anime and L4D2 Steam Workshop/GameMaps links; keeps the existing `VideoCommandPort` separate and unchanged. |
 | `system.js` | Replace executable/version checks and process/memory diagnostics with Android runtime diagnostics. |
 | `full-backup.js` | Rebuild backup/restore using Android app-private files and Storage Access Framework. |
