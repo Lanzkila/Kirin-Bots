@@ -49,11 +49,11 @@ Pre-refactor baseline (legacy implementation, now preserved as comments):
 
 2. ANDROID MEDIA ENGINES — FFMPEG DETECTION & YT-DLP AUTO-UPDATE
 -----------------------------------------------------------------
-- [WIP] Detect the installed FFmpeg version from the real FFmpegKit \`-version\` command output; use \`FFmpegKitConfig.getFFmpegVersion()\` only as a fallback when command output cannot be parsed.
+- [WIP] Detect the installed FFmpeg version from the real FFmpegKit `-version` command output; use `FFmpegKitConfig.getFFmpegVersion()` only as a fallback when command output cannot be parsed.
 - [WIP] Read FFmpegKit package version from generated BuildConfig metadata rather than a duplicated UI literal. FFmpeg remains a native APK dependency; do not replace native libraries by downloading arbitrary binaries at runtime.
 - [DONE] Pin the bundled yt-dlp fallback to the official stable PyPI release 2026.12.12; retain it as the offline/recovery version.
 - [WIP] Check the official PyPI stable release metadata at app startup and on a six-hour WorkManager schedule when network is connected; keep the Engine Manager manual check using the same updater.
-- [WIP] Select only the exact \`py3-none-any\` wheel for the stable release, validate Python compatibility, HTTPS host, file size, archive entries and SHA-256 before activation.
+- [WIP] Select only the exact `py3-none-any` wheel for the stable release, validate Python compatibility, HTTPS host, file size, archive entries and SHA-256 before activation.
 - [WIP] Store the external wheel in app-private storage, activate it with Python zipimport, serialize imports against active yt-dlp operations, and roll back to the bundled/previous package if validation or activation fails.
 - [WIP] Verify update selection, Python requirements, checksum rejection, wheel metadata, traversal/native payload rejection and FFmpeg version parsing with JVM/Python unit tests.
 - [WIP] Complete Android CI for Python tests, Kotlin tests and all five APK variants with FFmpeg/DAVE native libraries for all four ABIs.
