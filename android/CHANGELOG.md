@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:54 MYT_
+_Generated: 17 Dec 2026 • 19:59 MYT_
+
+## 17 Dec 2026 • 19:59 MYT — `f693817`
+
+**fix(backup): normalize Android community vote data**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f693817120c5a5fd26f1f64e4ed787e32a6fb193)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ## 17 Dec 2026 • 19:54 MYT — `f14b05e`
 
@@ -717,13 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/318b0986ecc11973c3b78016ac7f13705447b9a3)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 07 Dec 2026 • 23:46 MYT — `25fac66`
-
-**revert(android): remove premature 0.3.14 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25fac66577e85b6a0e11b7b85dd246062e9b7eac)
-
-- ➖ Deleted: `android/release notes/0.3.14.md`
 
 ---
 
