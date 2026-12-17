@@ -221,6 +221,124 @@ test('imports Android-native watchlist arrays and preserves portable music metad
   }
 });
 
+test('maps Android community, music playlists and reminders into Windows stores', () => {
+  const source = temporaryDirectory();
+  const target = temporaryDirectory();
+  try {
+    seedData(source);
+    seedData(target);
+
+    const sourceFeatures = JSON.parse(fs.readFileSync(path.join(source, 'features.json'), 'utf8'));
+    const guild = sourceFeatures.guilds['123456789012345678'];
+    guild.communitySettings = {
+      suggestionChannelId: '623456789012345678',
+      ticketCategoryId: '723456789012345678'
+    };
+    delete guild.settings;
+    guild.automod = { spam: true, duplicates: true, mentions: false, invites: true, caps: false };
+    guild.suggestions.items['1'] = {
+      id: 1,
+      status: 'pending',
+      upVotes: ['823456789012345678'],
+      downVotes: ['923456789012345678'],
+      authorId: '823456789012345678',
+      authorTag: 'AndroidUser',
+      text: 'Android suggestion',
+      channelId: '623456789012345678',
+      messageId: '723456789012345678',
+      createdAt: 100
+    };
+    guild.tickets.channels['723456789012345678'] = {
+      id: 1,
+      userId: '823456789012345678',
+      channelId: '723456789012345678',
+      openedAt: 200,
+      status: 'open'
+    };
+    guild.tickets.users = { '823456789012345678': '723456789012345678' };
+    sourceFeatures.users['823456789012345678'] = [
+      { id: 2001, title: 'Android Watchlist', url: 'https://example.com/a', status: 'WATCHING', averageScore: 88, savedAt: 30, updatedAt: 40 }
+    ];
+    fs.writeFileSync(path.join(source, 'features.json'), JSON.stringify(sourceFeatures, null, 2));
+
+    const sourceMusic = JSON.parse(fs.readFileSync(path.join(source, 'music.json'), 'utf8'));
+    sourceMusic.guilds['123456789012345678'].playlists = {
+      users: {
+        '823456789012345678': {
+          favourites: {
+            name: 'Favourites',
+            savedAt: 50,
+            tracks: [{
+              id: 'android-playlist-track',
+              url: 'https://example.com/playlist-track',
+              title: 'Playlist Track',
+              duration: 180,
+              requesterId: '823456789012345678',
+              requestId: 'request-1'
+            }]
+          }
+        }
+      }
+    };
+    fs.writeFileSync(path.join(source, 'music.json'), JSON.stringify(sourceMusic, null, 2));
+
+    const sourceAdvanced = JSON.parse(fs.readFileSync(path.join(source, 'advanced.json'), 'utf8'));
+    sourceAdvanced.reminders = [
+      {
+        guildId: '123456789012345678',
+        channelId: '623456789012345678',
+        userId: '823456789012345678',
+        text: 'Android reminder',
+        at: 1700000002000
+      },
+      {
+        guildId: '987654321098765432',
+        channelId: '876543210987654321',
+        userId: '765432109876543210',
+        text: 'Reminder without XP records',
+        at: 1700000003000
+      }
+    ];
+    fs.writeFileSync(path.join(source, 'advanced.json'), JSON.stringify(sourceAdvanced, null, 2));
+
+    const targetAdvanced = JSON.parse(fs.readFileSync(path.join(target, 'advanced.json'), 'utf8'));
+    targetAdvanced.reminders = [
+      {
+        guildId: '123456789012345678',
+        channelId: '623456789012345678',
+        userId: '823456789012345678',
+        text: 'Stale target reminder',
+        at: 10
+      }
+    ];
+    fs.writeFileSync(path.join(target, 'advanced.json'), JSON.stringify(targetAdvanced, null, 2));
+
+    const archive = backup.createBackup({ dataDir: source }).buffer;
+    backup.restoreBackup(archive, { dataDir: target, requireStopped: false });
+
+    const restoredFeatures = JSON.parse(fs.readFileSync(path.join(target, 'features.json'), 'utf8'));
+    const restoredGuild = restoredFeatures.guilds['123456789012345678'];
+    assert.equal(restoredGuild.settings.suggestionChannelId, '623456789012345678');
+    assert.equal(restoredGuild.settings.automod.spam, true);
+    assert.deepEqual(restoredGuild.suggestions.items['1'].up, ['823456789012345678']);
+    assert.deepEqual(restoredGuild.suggestions.items['1'].down, ['923456789012345678']);
+    assert.equal(restoredGuild.tickets.channels['723456789012345678'].uid, '823456789012345678');
+
+    const restoredMusic = JSON.parse(fs.readFileSync(path.join(target, 'music.json'), 'utf8'));
+    const playlist = restoredMusic.guilds['123456789012345678'].playlists['823456789012345678'].favourites;
+    assert.equal(playlist.tracks[0].requester, '823456789012345678');
+    assert.equal(playlist.tracks[0].requestId, 'request-1');
+
+    const restoredAdvanced = JSON.parse(fs.readFileSync(path.join(target, 'advanced.json'), 'utf8'));
+    assert.equal(restoredAdvanced.reminders.find(item => item.text === 'Android reminder').at, 1700000002000);
+    assert.equal(restoredAdvanced.reminders.find(item => item.text === 'Reminder without XP records').guildId, '987654321098765432');
+    assert.equal(restoredAdvanced.reminders.some(item => item.text === 'Stale target reminder'), false);
+  } finally {
+    fs.rmSync(source, { recursive: true, force: true });
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
 test('refuses restore while the Windows bot runtime lock is active', () => {
   const directory = temporaryDirectory();
   try {
