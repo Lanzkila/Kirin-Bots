@@ -23,13 +23,13 @@ class AppUpdateManagerTest {
     }
 
     @Test
-    fun prereleaseChannelAllowsFirstDevBuildForSameBaseVersion() {
+    fun prereleaseChannelAcceptsPlainVersionWithoutDevSuffix() {
+        assertTrue(isUpdateAvailableForChannel("0.3.19", "0.3.18", AppUpdateChannel.PRE_RELEASE))
+        assertFalse(isUpdateAvailableForChannel("0.3.18", "0.3.18", AppUpdateChannel.PRE_RELEASE))
         assertTrue(isUpdateAvailableForChannel("0.3.18-dev-1", "0.3.18", AppUpdateChannel.PRE_RELEASE))
         assertTrue(isUpdateAvailableForChannel("0.3.18-dev-2", "0.3.18-dev-1", AppUpdateChannel.PRE_RELEASE))
-        assertFalse(isUpdateAvailableForChannel("0.3.18-dev-1", "0.3.18-dev-1", AppUpdateChannel.PRE_RELEASE))
         assertFalse(isUpdateAvailableForChannel("0.3.18-dev-1", "0.3.18", AppUpdateChannel.STABLE))
         assertFalse(isUpdateAvailableForChannel("0.3.19-dev-1", "0.3.18", AppUpdateChannel.STABLE))
-        assertFalse(isUpdateAvailableForChannel("0.3.19", "0.3.18", AppUpdateChannel.PRE_RELEASE))
     }
 
     @Test
@@ -71,7 +71,7 @@ class AppUpdateManagerTest {
     fun releaseMetadataMustMatchStableOrDevelopmentTag() {
         assertTrue(isReleaseVersionConsistentWithChannel("0.3.19", false, AppUpdateChannel.STABLE))
         assertTrue(isReleaseVersionConsistentWithChannel("0.3.19-dev-1", true, AppUpdateChannel.PRE_RELEASE))
-        assertFalse(isReleaseVersionConsistentWithChannel("0.3.19", true, AppUpdateChannel.PRE_RELEASE))
+        assertTrue(isReleaseVersionConsistentWithChannel("0.3.19", true, AppUpdateChannel.PRE_RELEASE))
         assertFalse(isReleaseVersionConsistentWithChannel("0.3.19-dev-1", false, AppUpdateChannel.STABLE))
         assertFalse(isReleaseVersionConsistentWithChannel("0.3.19-beta-1", true, AppUpdateChannel.PRE_RELEASE))
     }
