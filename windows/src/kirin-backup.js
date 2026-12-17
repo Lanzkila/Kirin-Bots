@@ -44,7 +44,6 @@ const {
   createKirinBackup,
   readKirinBackup,
   createStoreRegistry,
-  BackupError
 } = loadCore();
 
 const registry = createStoreRegistry([
@@ -545,38 +544,58 @@ function applyCommunityStore(featureRoot, data) {
 function applyLevelingStore(advancedRoot, data) {
   const next = structuredClone(object(advancedRoot));
   next.guilds = { ...object(next.guilds) };
+
+  // Full restore replaces exported leveling fields while keeping unrelated local modules.
+  for (const [guildId, raw] of Object.entries(next.guilds)) {
+    const current = { ...object(raw) };
+    const users = { ...object(current.users) };
+    for (const [userId, user] of Object.entries(users)) {
+      users[userId] = removeKeys(user, ['xp', 'chatXp', 'voiceXp', 'lastChat', 'lastChatAt']);
+    }
+    current.users = users;
+    current.stats = mergeObject(current.stats, { messages: 0, voiceMinutes: 0 });
+    delete current.rewardRoles;
+    next.guilds[guildId] = current;
+  }
+
   for (const [guildId, raw] of Object.entries(object(data.guilds))) {
     const source = object(raw);
     const current = { ...object(next.guilds[guildId]) };
     const currentUsers = { ...object(current.users) };
     for (const [userId, rawUser] of Object.entries(object(source.users))) {
+      if (!/^\\d{17,20}$/.test(userId)) continue;
       currentUsers[userId] = mergeObject(currentUsers[userId], {
         xp: Math.max(0, Number(rawUser?.xp) || 0),
         chatXp: Math.max(0, Number(rawUser?.chatXp) || 0),
         voiceXp: Math.max(0, Number(rawUser?.voiceXp) || 0),
         lastChat: Math.max(0, Number(rawUser?.lastChatAt ?? rawUser?.lastChat) || 0)
       });
-      if (Object.prototype.hasOwnProperty.call(currentUsers[userId], 'lastChatAt')) {
-        currentUsers[userId].lastChat = currentUsers[userId].lastChatAt;
-        delete currentUsers[userId].lastChatAt;
-      }
-    }
-    for (const [userId, user] of Object.entries(currentUsers)) {
-      if (!source.users || !Object.prototype.hasOwnProperty.call(source.users, userId)) {
-        currentUsers[userId] = removeKeys(user, ['xp', 'chatXp', 'voiceXp', 'lastChat', 'lastChatAt']);
-      }
     }
     current.users = currentUsers;
     current.stats = mergeObject(current.stats, pick(source.stats, ['messages', 'voiceMinutes']));
+    if (Array.isArray(source.rewardRoles)) current.rewardRoles = structuredClone(source.rewardRoles);
     next.guilds[guildId] = current;
   }
   return next;
 }
-
 function applyMusicStore(musicRoot, data) {
   const next = structuredClone(object(musicRoot));
   next.guilds = { ...object(next.guilds) };
   next.users = { ...object(next.users) };
+
+  // Replace portable preferences and library data, but retain active runtime sessions.
+  for (const [guildId, raw] of Object.entries(next.guilds)) {
+    const current = { ...object(raw) };
+    current.settings = removeKeys(current.settings, MUSIC_SETTING_FIELDS);
+    delete current.history;
+    delete current.playlists;
+    delete current.stats;
+    next.guilds[guildId] = current;
+  }
+  for (const [userId, raw] of Object.entries(next.users)) {
+    next.users[userId] = removeKeys(raw, ['favorites']);
+  }
+
   for (const [guildId, raw] of Object.entries(object(data.guilds))) {
     const source = object(raw);
     const current = { ...object(next.guilds[guildId]) };
@@ -607,7 +626,6 @@ function applyMusicStore(musicRoot, data) {
   }
   return next;
 }
-
 function applyWatchlistStore(featureRoot, data) {
   const next = structuredClone(object(featureRoot));
   next.users = { ...object(next.users) };
