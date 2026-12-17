@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:35 MYT_
+_Generated: 17 Dec 2026 • 23:44 MYT_
+
+## 17 Dec 2026 • 23:44 MYT — `4704645`
+
+**Allow plain version names for GitHub pre-releases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/470464593bd1b392901ef951e739f834b1cb3b71)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 17 Dec 2026 • 23:36 MYT — `ae6dcc0`
+
+**Document secure background APK notification behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae6dcc0f2fc46c776d24c23656751e01ffc97335)
+
+- ✏️ Updated: `android/release notes/0.3.19-dev-1.md`
 
 ## 17 Dec 2026 • 23:35 MYT — `077f1e4`
 
@@ -699,20 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/624ed95878281f444f000e498d47925947a8397c)
 
 - ➕ Added: `android/docs/roadmap-next.txt`
-
-## 16 Dec 2026 • 20:09 MYT — `986425e`
-
-**docs(android): record 0.3.18 CI and published APK assets**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/986425e37dbf97dddbc689ff8fb71c0adb6fb221)
-
-- ✏️ Updated: `android/release notes/0.3.18.md`
-
-## 16 Dec 2026 • 20:09 MYT — `47366ab`
-
-**docs(android): mark 0.3.18 build and prerelease complete**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/47366abf3ea33edfff7e5e5c63d46a9fff920c72)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
