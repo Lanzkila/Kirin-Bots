@@ -143,7 +143,7 @@ Inspect validates the manifest, ZIP paths, supported store schemas and SHA-256 c
 2. Run:
 
 ```powershell
-npm run backup:restore -- "D:\\Backups\\KirinBots.kbu" -- --yes
+npm run backup:restore -- "D:\Backups\KirinBots.kbu" --yes
 ```
 
 Restore refuses to run while the runtime lock is active. It snapshots every native file that will be changed before applying atomic writes. If any write fails, the adapter rolls back the files already applied. Keep the snapshot until the bot has been started and verified.
