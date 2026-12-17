@@ -1,5 +1,6 @@
 NEXT DEVELOPMENT PLAN
 ---------------------
+- [WIP] Track FFmpeg runtime-version detection and secure yt-dlp upstream auto-updates in [Android next development roadmap](roadmap-next.txt); source changes are under CI verification and physical-device acceptance remains open.
 - [WIP] Follow the dedicated [Android next development roadmap](roadmap-next.txt) for updater, three-surface universal backup, Desktop icon matching, and release gates. Keep this file as the historical/current Android feature roadmap; do not overwrite its older entries.
 
 KirinBots.KirinBackup — Android integration (WIP 2026-12-17)
@@ -133,7 +134,7 @@ Current status — 2026-11-25
 - [x] Add Android Keystore AES-GCM storage for the local Discord token.
 - [x] Add a single-client Kotlin/Kord runtime and foreground-service owner.
 - [x] Add an ongoing status notification.
-- [x] Add Chaquopy Python 3.13 integration and pin yt-dlp 2026.10.26.
+- [x] Add Chaquopy Python 3.11 integration and bundle yt-dlp 2026.12.12 as the APK fallback; newer stable wheels are managed by the app-private updater.
 - [x] Add an Android FFmpegKit-compatible dependency 8.1.9 and ABI filters.
 - [x] Compile the debug APK in GitHub Actions.
 - [ ] Verify Discord login, reconnect and service lifecycle on a physical phone.
