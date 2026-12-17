@@ -35,6 +35,18 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
         self.assertEqual("23", result["version_code"])
         self.assertEqual("true", result["prerelease"])
 
+    def test_next_source_baseline_resolves_first_dev_build_with_higher_code(self):
+        result = resolve_android_release(
+            "0.3.19",
+            22,
+            self.legacy_releases,
+            "Pre-release",
+        )
+        self.assertEqual("0.3.19-dev-1", result["version"])
+        self.assertEqual("v0.3.19-dev-1", result["tag"])
+        self.assertEqual("23", result["version_code"])
+        self.assertEqual("true", result["prerelease"])
+
     def test_stable_finalizes_the_active_dev_line_after_dev_builds(self):
         releases = self.legacy_releases + [
             {"tag_name": "v0.3.19-dev-1", "prerelease": True, "draft": False},
