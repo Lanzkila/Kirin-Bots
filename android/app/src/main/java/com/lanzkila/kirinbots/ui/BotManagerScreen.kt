@@ -651,6 +651,15 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             appUpdateStatus = it.message
                                 ?: "Unable to open Android install permission settings."
                         }
+                } else if (!AppUpdateManager.canShowBackgroundAppUpdateNotification(context)) {
+                    appUpdateStatus =
+                        "Aktifkan notifikasi Kirin Bots dahulu. Download latar belakang memerlukan notifikasi pemasangan yang disahkan."
+                    runCatching {
+                        AppUpdateManager.openBackgroundUpdateNotificationSettings(context)
+                    }.onFailure { error ->
+                        appUpdateStatus = error.message
+                            ?: "Tidak dapat membuka tetapan notifikasi Android."
+                    }
                 } else {
                     AppUpdateManager.enqueueBackgroundAppUpdate(context, pendingAppUpdate)
                         .onSuccess { downloadId ->
