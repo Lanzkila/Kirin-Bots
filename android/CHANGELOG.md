@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:55 MYT_
+_Generated: 17 Dec 2026 • 21:58 MYT_
+
+## 17 Dec 2026 • 21:58 MYT — `df04c5e`
+
+**feat(android): align Engine Manager with KirinDL native updater**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df04c5e47703f7a0b27a8a75280d4006ed39ed8c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 17 Dec 2026 • 21:55 MYT — `77ba746`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cecae57a1806e03246aa57347b3f478dda9d02a2)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
-
-## 12 Dec 2026 • 00:35 MYT — `f7065ac`
-
-**docs(android): track diagnostic log copy action**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7065ac0d36b370382a6a966ad53757d71e2f5e0)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
