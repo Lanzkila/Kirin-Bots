@@ -7,7 +7,7 @@ Universal KirinBackup (.kbu) — Windows NodeJS integration (WIP 2026-12-17)
 - [DONE] Add CLI backup:create, backup:inspect and guarded backup:restore commands. External CLI Create/Restore requires the bot runtime to be stopped.
 - [DONE] Create pre-restore safety snapshots, atomically replace affected JSON stores and roll back applied files when a write fails.
 - [DONE] Map Android-native watchlists, community records, music playlists/history and leveling reminders into Windows data structures.
-- [DONE] Pass Windows NodeJS source checks and bot tests in [CI run #50055768675](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055768675).
+- [DONE] Pass Windows NodeJS source checks and bot tests in [CI run #50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542).
 - [WIP] Complete the remaining audit of persistent Windows notification, Telegram, AniList/RSS, social and presence state.
 - [TODO] Import legacy Windows/Android ZIP backups as read-only sources after their own path/schema fixtures are added.
 - [TODO] Verify .kbu created on Windows by restoring it on a physical Android device, and vice versa.
