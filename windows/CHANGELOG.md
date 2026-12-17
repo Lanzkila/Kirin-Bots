@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:07 MYT_
+_Generated: 17 Dec 2026 • 20:08 MYT_
+
+## 17 Dec 2026 • 20:08 MYT — `3260682`
+
+**docs(backup): document universal KBU Windows commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/32606824e55bffa4a25b6e05b9750525cb26e34f)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 17 Dec 2026 • 20:07 MYT — `3d8083f`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df00afef3cc55268a71080da0d9e70386fe4e63b)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 15:45 MYT — `637a427`
-
-**feat(desktop): populate Presence rotation from live bot status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/637a42787172d9c7673813798c497cdb8f12330f)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
