@@ -61,13 +61,15 @@ class YtDlpWheelOverlayTests(unittest.TestCase):
         self.assertTrue(ytdlp_bridge.YoutubeDL is not object)
 
     def test_rejects_invalid_checksum_without_changing_package(self):
-        before = ytdlp_bridge.get_version()
+        before_package = sys.modules.get("yt_dlp")
+        before_downloader = ytdlp_bridge.YoutubeDL
         wheel, _ = self.make_wheel("4.5.7")
 
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             ytdlp_bridge.activate_wheel(str(wheel), "4.5.7", "0" * 64)
 
-        self.assertEqual(before, ytdlp_bridge.get_version())
+        self.assertIs(before_package, sys.modules.get("yt_dlp"))
+        self.assertIs(before_downloader, ytdlp_bridge.YoutubeDL)
 
     def test_rejects_path_traversal_and_native_payloads(self):
         traversal, traversal_hash = self.make_wheel(
