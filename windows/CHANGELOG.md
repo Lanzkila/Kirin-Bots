@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:57 MYT_
+_Generated: 17 Dec 2026 • 19:59 MYT_
+
+## 17 Dec 2026 • 19:59 MYT — `0f8446e`
+
+**fix(backup): accept Android watchlist payload shape**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f8446e5d19fec40c4d303c62691d1f18109e90a)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 19:56 MYT — `cb1eba8`
 
@@ -725,14 +732,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows/src/music.js`
 - ➕ Added: `windows/src/presence.js`
 - ➕ Added: `windows/test/presence.test.js`
-
-## 16 Dec 2026 • 15:23 MYT — `2bcdfc9`
-
-**[skip ci] docs: split Presence roadmap across three platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
-
-- ➕ Added: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
