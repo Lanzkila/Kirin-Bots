@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:32 MYT_
+_Generated: 17 Dec 2026 • 21:33 MYT_
+
+## 17 Dec 2026 • 21:32 MYT — `81fe92b`
+
+**fix(android): import FFmpeg version parser in engine screen**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/81fe92b8a04aeb161bfb681898876fed0ae16048)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 17 Dec 2026 • 21:32 MYT — `eca969a`
 
@@ -708,13 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09c4aeb2c5e47d4b8991198949e065e4d83038e6)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsDataStore.kt`
-
-## 08 Dec 2026 • 03:46 MYT — `85c12dd`
-
-**docs: update platform roadmap after sync retirement and version preparation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85c12dd015a0e2d502be692863f872c1a89599c6)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
