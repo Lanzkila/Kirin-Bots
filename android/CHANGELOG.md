@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:44 MYT_
+_Generated: 17 Dec 2026 • 23:45 MYT_
+
+## 17 Dec 2026 • 23:45 MYT — `d2a3513`
+
+**Test plain version names in the Android prerelease channel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2a3513c9d3a7c76e3e07ec0fb4819cac424d3b4)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ## 17 Dec 2026 • 23:44 MYT — `4704645`
 
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a32d3a80d53a7fe9e78be1c02e35808081965cb)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 16 Dec 2026 • 22:17 MYT — `624ed95`
-
-**docs(android): add next development roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/624ed95878281f444f000e498d47925947a8397c)
-
-- ➕ Added: `android/docs/roadmap-next.txt`
 
 ---
 
