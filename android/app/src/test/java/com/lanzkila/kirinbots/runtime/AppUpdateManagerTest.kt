@@ -59,6 +59,14 @@ class AppUpdateManagerTest {
     }
 
     @Test
+    fun installedBuildChannelSyncsWhenReleaseChannelChanges() {
+        assertTrue(shouldSyncInstalledBuildChannel(null, AppUpdateChannel.PRE_RELEASE))
+        assertTrue(shouldSyncInstalledBuildChannel("STABLE", AppUpdateChannel.PRE_RELEASE))
+        assertFalse(shouldSyncInstalledBuildChannel("PRE_RELEASE", AppUpdateChannel.PRE_RELEASE))
+        assertTrue(shouldSyncInstalledBuildChannel("PRE_RELEASE", AppUpdateChannel.STABLE))
+    }
+
+    @Test
     fun installedChannelSyncsOnlyOnFirstInstallOrStableDevBoundary() {
         assertTrue(shouldSyncInstalledAppUpdateChannel(null, "0.3.19"))
         assertFalse(shouldSyncInstalledAppUpdateChannel("0.3.18", "0.3.19"))
