@@ -1,6 +1,7 @@
 package com.lanzkila.kirinbots.media
 
 import android.content.Context
+import com.lanzkila.kirinbots.BuildConfig
 import com.chaquo.python.Python
 import com.chaquo.python.android.AndroidPlatform
 import kotlinx.coroutines.Dispatchers
@@ -167,6 +168,9 @@ class YtDlpEngine(context: Context) {
             require(version.matches(Regex("^\\d+(?:\\.\\d+){1,3}$"))) {
                 "Invalid yt-dlp wheel version."
             }
+            require(isNewerYtDlpVersion(version, BuildConfig.BUNDLED_YTDLP_VERSION)) {
+                "External yt-dlp wheel must be newer than the APK-bundled fallback."
+            }
             require(sha256.matches(Regex("^[a-fA-F0-9]{64}$"))) { "Invalid yt-dlp wheel checksum." }
             val response = JSONObject(
                 module().callAttr("activate_wheel", path, version, sha256.lowercase()).toString()
@@ -199,6 +203,10 @@ class YtDlpEngine(context: Context) {
         try {
             val metadata = JSONObject(marker.readText(Charsets.UTF_8))
             val version = metadata.getString("version")
+            if (!isNewerYtDlpVersion(version, BuildConfig.BUNDLED_YTDLP_VERSION)) {
+                marker.delete()
+                return
+            }
             val expectedName = "yt_dlp-" + version + "-py3-none-any.whl"
             require(metadata.optString("filename") == expectedName) {
                 "Persisted yt-dlp wheel filename does not match its version."
