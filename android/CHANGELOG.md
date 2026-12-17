@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 21:27 MYT_
 
+## 17 Dec 2026 • 21:27 MYT — `b16ef28`
+
+**fix(android): detect FFmpeg runtime and expose yt-dlp auto updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b16ef28b792c7c38f42e798d95176d4d8e2e9556)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
 ## 17 Dec 2026 • 21:27 MYT — `24fd2df`
 
 **build(android): expose bundled engine versions to runtime**  
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f055258fd312374668c750abfd825f08de05fb93)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 08 Dec 2026 • 02:46 MYT — `c559376`
-
-**Route Android app updates through authenticated Cloud Sync Worker**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c5593765e12a4ef6aa775bab38204b1b5df3c118)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
