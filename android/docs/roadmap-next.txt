@@ -47,7 +47,20 @@ Pre-refactor baseline (legacy implementation, now preserved as comments):
 - [TODO] Test both detection methods on a physical Android device, including offline startup, reconnect, notification disabled, and update already installed.
 - [TODO] Verify the downloaded APK is still rejected when its hash, size, package ID, versionCode or signing certificate does not match.
 
-2. UNIVERSAL BACKUP — THREE APP SURFACES
+2. ANDROID MEDIA ENGINES — FFMPEG DETECTION & YT-DLP AUTO-UPDATE
+-----------------------------------------------------------------
+- [WIP] Detect the installed FFmpeg version from the real FFmpegKit \`-version\` command output; use \`FFmpegKitConfig.getFFmpegVersion()\` only as a fallback when command output cannot be parsed.
+- [WIP] Read FFmpegKit package version from generated BuildConfig metadata rather than a duplicated UI literal. FFmpeg remains a native APK dependency; do not replace native libraries by downloading arbitrary binaries at runtime.
+- [DONE] Pin the bundled yt-dlp fallback to the official stable PyPI release 2026.12.12; retain it as the offline/recovery version.
+- [WIP] Check the official PyPI stable release metadata at app startup and on a six-hour WorkManager schedule when network is connected; keep the Engine Manager manual check using the same updater.
+- [WIP] Select only the exact \`py3-none-any\` wheel for the stable release, validate Python compatibility, HTTPS host, file size, archive entries and SHA-256 before activation.
+- [WIP] Store the external wheel in app-private storage, activate it with Python zipimport, serialize imports against active yt-dlp operations, and roll back to the bundled/previous package if validation or activation fails.
+- [WIP] Verify update selection, Python requirements, checksum rejection, wheel metadata, traversal/native payload rejection and FFmpeg version parsing with JVM/Python unit tests.
+- [WIP] Complete Android CI for Python tests, Kotlin tests and all five APK variants with FFmpeg/DAVE native libraries for all four ABIs.
+- [TODO] Verify actual yt-dlp update, persistence across app restart, offline fallback, in-progress download safety and FFmpeg version display on a physical Android device.
+- [TODO] Verify a later stable yt-dlp release is detected and installed without an APK update; dev/nightly PyPI builds must not replace stable automatically.
+
+3. UNIVERSAL BACKUP — THREE APP SURFACES
 ---------------------------------------
 Shared specification: docs/kbackup-format.md
 Shared raw core: repository-root backup/
@@ -82,7 +95,7 @@ Android work:
 - [DONE] Verify Desktop Create/inspect/preview/Restore routes delegate to the same Windows NodeJS engine; Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). No separate Desktop data store or backup engine is used.
 - [WIP] Windows CI [#50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542), Android CI [#50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115) and Desktop CI [#50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341) all passed. Do not mark three-surface backup complete until cross-platform binary fixtures and real Android/Windows restore acceptance pass.
 
-3. WINDOWS DESKTOP APPLICATION ICON — ANDROID BRAND MATCH
+4. WINDOWS DESKTOP APPLICATION ICON — ANDROID BRAND MATCH
 --------------------------------------------------------
 - [WIP] Keep one source of truth for the Kirin Bots logo: use the actual Android launcher artwork at `android/app/src/main/res/drawable/kirinbots_logo_foreground.xml` (and its matching launcher background), not different improvised logos for the sidebar, overview page and executable.
 - [WIP] Existing Desktop UI references a shared SVG and Tauri config includes icons/icon.ico; CI has a Tauri icon-generation step.
@@ -92,7 +105,7 @@ Android work:
 - [TODO] Verify visual sharpness at small and large icon sizes on a real Windows desktop and after installing/upgrading the app.
 - [TODO] Keep icon generation and validation in Desktop CI so a future icon change cannot silently leave a stale shortcut/bundle icon.
 
-4. APP RELIABILITY AND ACCEPTANCE
+5. APP RELIABILITY AND ACCEPTANCE
 --------------------------------
 - [TODO] Recheck foreground-service lifecycle, bot start/stop, Gateway reconnect and process shutdown after updater/backup integration.
 - [TODO] Recheck voice playback, media engine, notifications, credential storage and local persistence on a physical Android device.
@@ -102,7 +115,7 @@ Android work:
 - [TODO] Perform a final source cleanup: remove dead code/imports, unused assets and excess debug logs; review permissions, dependencies, version metadata and GitHub Actions paths.
 - [TODO] Do not claim complete until automated checks and required physical-device/controlled-Discord acceptance tests pass.
 
-5. DEVELOPMENT / RELEASE GUARD
+6. DEVELOPMENT / RELEASE GUARD
 ------------------------------
 - [DONE] Keep development on main unless the owner requests a separate branch.
 - [DONE] Do not publish a new Android or Desktop release as part of roadmap work.
@@ -112,8 +125,8 @@ Android work:
 
 NEXT EXECUTION ORDER
 --------------------
-1. Finish CI and device tests for the shared Android updater service, then close the manual and automatic check phase.
+1. Finish CI and physical-device tests for the Android app updater and media-engine updater; verify stable yt-dlp replacement and FFmpeg version detection.
 2. Audit Android persistent stores and finalize the .kbu registry with the Windows adapter owner.
-3. Implement the Kotlin .kbu adapter and transactional restore; integrate it with Windows CMD and Desktop only after the shared fixtures pass.
+3. Complete the Kotlin .kbu adapter and transactional restore; integrate it with Windows CMD and Desktop only after shared fixtures pass.
 4. Finalize the single-source Android-matched Desktop icon and verify it in Windows CI and on a physical PC.
 5. Complete device/Discord acceptance and cleanup. Keep all release workflows idle until explicit approval.
