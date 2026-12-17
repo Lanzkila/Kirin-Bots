@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 23:24 MYT_
 
+## 17 Dec 2026 • 23:24 MYT — `5bfa2ca`
+
+**Clear failed background app update state safely**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5bfa2ca3a5e43a350c5087208dceb4744a4f99e5)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
 ## 17 Dec 2026 • 23:23 MYT — `755e17d`
 
 **Wire background app update download action into About page**  
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71b99b2738cd9c79e9d9b5cb169fea3b4e83d2b7)
 
 - ✏️ Updated: `android/release notes/0.3.17.md`
-
-## 16 Dec 2026 • 16:58 MYT — `3cd790b`
-
-**docs(android): record Presence prerelease notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cd790bc62d7e4e3e05ead154f6330e00536c3a7)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
