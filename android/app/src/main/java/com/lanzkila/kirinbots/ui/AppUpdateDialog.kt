@@ -26,6 +26,7 @@ fun AppUpdateDialog(
     progress: Int,
     status: String?,
     onUpdate: () -> Unit,
+    onBackgroundDownload: (() -> Unit)? = null,
     onDismiss: () -> Unit
 ) {
     AlertDialog(
@@ -60,14 +61,24 @@ fun AppUpdateDialog(
             }
         },
         confirmButton = {
-            Button(onClick = onUpdate, enabled = !downloading) {
-                if (downloading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.height(18.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else {
-                    Text("Update sekarang")
+            Column(
+                horizontalAlignment = androidx.compose.ui.Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                if (onBackgroundDownload != null) {
+                    TextButton(onClick = onBackgroundDownload, enabled = !downloading) {
+                        Text("Download latar belakang")
+                    }
+                }
+                Button(onClick = onUpdate, enabled = !downloading) {
+                    if (downloading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.height(18.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Update sekarang")
+                    }
                 }
             }
         },
