@@ -18,6 +18,10 @@ val persistentSigningEnabled = persistentSigningFile?.isFile == true &&
 val appVersionCode = Regex("""VERSION_CODE\s*=\s*(\d+)""")
     .find(versionSource)?.groupValues?.get(1)?.toInt()
     ?: error("VERSION_CODE missing from buildsrc/version.kt")
+val appReleaseChannel = Regex("""RELEASE_CHANNEL\s*=\s*"([^"]+)"""")
+    .find(versionSource)?.groupValues?.get(1)
+    ?.takeIf { it == "STABLE" || it == "PRE_RELEASE" }
+    ?: error("RELEASE_CHANNEL must be STABLE or PRE_RELEASE in buildsrc/version.kt")
 
 // A locally generated FFmpegKit AAR enables all four Android ABIs. Without it,
 // Gradle intentionally falls back to the published 64-bit-only AAR.
@@ -44,6 +48,7 @@ android {
         versionName = appVersionName
         buildConfigField("String", "FFMPEG_PACKAGE_VERSION", "\"$ffmpegPackageVersion\"")
         buildConfigField("String", "YOUTUBEDL_ANDROID_RUNTIME_VERSION", "\"$youtubedlAndroidRuntimeVersion\"")
+        buildConfigField("String", "APP_RELEASE_CHANNEL", "\"$appReleaseChannel\"")
         ndk {
             // The bundled native media runtimes are built for the configured Android ABIs.
             abiFilters += supportedAndroidAbis
