@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:59 MYT_
+_Generated: 17 Dec 2026 • 20:01 MYT_
+
+## 17 Dec 2026 • 20:00 MYT — `a8f8766`
+
+**feat(backup): add Desktop KBU preview and verified restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8f8766e0154bd3afa87d56bd75e0be3a31fc9bd)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ## 17 Dec 2026 • 19:59 MYT — `0f8446e`
 
@@ -719,19 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9667535027f0f0f1208b5a96b04ecc45b455ca59)
 
 - ➕ Added: `windows/release notes/2.2.1.md`
-
-## 16 Dec 2026 • 15:32 MYT — `9e61960`
-
-**[skip ci] feat(windows): add server-managed Discord Presence**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9e6196074c020f1e75fe864bab9d0c7f9f9efd5f)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-- ✏️ Updated: `windows/package.json`
-- ✏️ Updated: `windows/src/commands.js`
-- ✏️ Updated: `windows/src/index.js`
-- ✏️ Updated: `windows/src/music.js`
-- ➕ Added: `windows/src/presence.js`
-- ➕ Added: `windows/test/presence.test.js`
 
 ---
 
