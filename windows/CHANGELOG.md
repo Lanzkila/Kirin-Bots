@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:01 MYT_
+_Generated: 17 Dec 2026 • 20:02 MYT_
+
+## 17 Dec 2026 • 20:02 MYT — `bfda180`
+
+**fix(backup): update Desktop bridge engine error**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bfda1807cf15caa26c8cc9c1ed49d5ce22c219ce)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 17 Dec 2026 • 20:02 MYT — `cb093d9`
+
+**feat(backup): add Desktop KBU preview and confirmed restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb093d9d5033c568f12351d3dcd771ee2b61ebae)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 17 Dec 2026 • 20:02 MYT — `ed09608`
+
+**feat(backup): redesign Desktop Backup and Restore for KBU**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed09608fb312d66f8c63512652d4f0bf691bdeb0)
+
+- ✏️ Updated: `desktop/ui/index.html`
 
 ## 17 Dec 2026 • 20:00 MYT — `a8f8766`
 
@@ -705,27 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7b5aa90ff5f73971544f419c3fb61971e2ee4c1)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 15:39 MYT — `ea72f77`
-
-**feat(desktop): extend local bridge with Presence commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea72f77c323b4204f4d90ca79816162f482ebd5d)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 16 Dec 2026 • 15:39 MYT — `da2420b`
-
-**feat(desktop): expose running Presence manager to local control bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da2420bf8da0d4838c857b3564394061b027bcf4)
-
-- ✏️ Updated: `windows/src/index.js`
-
-## 16 Dec 2026 • 15:38 MYT — `9667535`
-
-**docs(windows): record Discord Presence development notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9667535027f0f0f1208b5a96b04ecc45b455ca59)
-
-- ➕ Added: `windows/release notes/2.2.1.md`
 
 ---
 
