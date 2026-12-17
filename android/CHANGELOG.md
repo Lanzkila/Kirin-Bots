@@ -4,7 +4,35 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:35 MYT_
+_Generated: 17 Dec 2026 • 21:39 MYT_
+
+## 17 Dec 2026 • 21:39 MYT — `e17ffbf`
+
+**test(android): provide JVM org.json for wheel metadata tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e17ffbfb90b81eb55835f153feee714d04caa067)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
+## 17 Dec 2026 • 21:39 MYT — `14f4f3e`
+
+**fix(android): parse one-part Python version bounds**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14f4f3e259c677fe2c692e4c69500822a77d69c4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
+
+## 17 Dec 2026 • 21:38 MYT — `4de6a16`
+
+**docs(android): add media engine update roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4de6a163254a041ade4b934e0fb329a61d827d22)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 17 Dec 2026 • 21:38 MYT — `bcdc791`
+
+**docs(android): correct Python and yt-dlp baseline**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bcdc791b3ea28c3eb91f30576280f20ebedcfbf8)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 17 Dec 2026 • 21:35 MYT — `ac57227`
 
@@ -687,34 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2adc6f89a2a6989f81fba878e20111bd75a543d1)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
-
-## 08 Dec 2026 • 03:50 MYT — `671ea9a`
-
-**fix(android): set updater intent clip data with intent property**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/671ea9a34be7089a0169a0e5cd45856d1147b388)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 08 Dec 2026 • 03:50 MYT — `0c5a4f8`
-
-**fix(android): preserve owner backup and config transfer compile**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c5a4f834f62cbc9f31db33a53d347057c941c0c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/OwnerCommandPort.kt`
-
-## 08 Dec 2026 • 03:50 MYT — `0ab8e17`
-
-**android: restore local server config backup and import export without cloud sync**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ab8e17784619ea664d1236307d067454ee49516)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerConfigTransferStore.kt`
-
-## 08 Dec 2026 • 03:48 MYT — `87046a6`
-
-**docs: align Android release instructions and roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87046a636c3d08a6c117b2545e27b30735682d37)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
