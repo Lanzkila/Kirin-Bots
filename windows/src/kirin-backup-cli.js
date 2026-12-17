@@ -21,8 +21,16 @@ function main(argv) {
     return;
   }
   const file = path.resolve(filename);
-  if (path.extname(file).toLowerCase() !== '.kbu' || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
-    throw new Error('Fail input .kbu tidak dijumpai atau sambungannya tidak sah.');
+  if (path.extname(file).toLowerCase() !== '.kbu') {
+    throw new Error('Fail backup universal mesti menggunakan sambungan .kbu.');
+  }
+  if (action === 'create') {
+    const result = backup.writeBackup(file);
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
+    return;
+  }
+  if (!fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+    throw new Error('Fail input .kbu tidak dijumpai.');
   }
   if (action === 'inspect') {
     process.stdout.write(JSON.stringify(backup.inspectBackup(fs.readFileSync(file)), null, 2) + '\n');
@@ -31,11 +39,6 @@ function main(argv) {
   if (action === 'restore') {
     if (confirmation !== '--yes') throw new Error('Restore memerlukan pengesahan eksplisit: tambah --yes.');
     const result = backup.restoreBackup(fs.readFileSync(file));
-    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
-    return;
-  }
-  if (action === 'create') {
-    const result = backup.writeBackup(file);
     process.stdout.write(JSON.stringify(result, null, 2) + '\n');
     return;
   }
