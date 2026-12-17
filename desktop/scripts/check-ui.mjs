@@ -110,10 +110,16 @@ const backupRestoreButton = html.match(/<button\b[^>]*\bid=["']backup-restore-bu
 const backupCreateWired = Boolean(backupCreateButton && /\bdisabled\b/.test(backupCreateButton[0]))
   && js.includes("elements.backupCreateButton.addEventListener('click'")
   && js.includes("invoke('bot_create_backup')")
-  && js.includes('elements.backupCreateButton.disabled = !enabled')
+  && js.includes('elements.backupCreateButton.disabled = !canCreate')
   && js.includes('updateBackupButtons();');
-const backupRestoreLocked = Boolean(backupRestoreButton && /\bdisabled\b/.test(backupRestoreButton[0]))
-  && js.includes('elements.backupRestoreButton.disabled = true');
+const backupRestoreWired = Boolean(backupRestoreButton && /\\bdisabled\\b/.test(backupRestoreButton[0]))
+  && js.includes("elements.backupRestoreButton.addEventListener('click'")
+  && js.includes("invoke('bot_inspect_backup')")
+  && js.includes("elements.backupConfirmRestoreButton.addEventListener('click'")
+  && js.includes("invoke('bot_restore_backup'")
+  && js.includes('expectedSha256: pendingBackupRestore.fingerprint')
+  && js.includes('elements.backupRestoreButton.disabled = !canRestore')
+  && js.includes('elements.backupConfirmRestoreButton.disabled = running || busy || !pendingBackupRestore');
 const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
   && bridge.includes('BACKUP_API_KEY')
   && bridge.includes('KirinBackup module is not connected')
