@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 22:01 MYT_
 
+## 17 Dec 2026 • 22:01 MYT — `bf41ff6`
+
+**docs(android): remove obsolete Chaquopy build comment**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf41ff6d8fbfaf3f4ccea2711f6b9af55837bdd5)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+
 ## 17 Dec 2026 • 22:01 MYT — `0cd7cec`
 
 **fix(android): harden KirinDL-style yt-dlp update scheduling**  
@@ -706,13 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f72ef12a0ca561ef7b17924188658885b1ade8ae)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicyTest.kt`
-
-## 12 Dec 2026 • 00:53 MYT — `954888b`
-
-**Fix overflow-safe voice playback resume calculation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/954888b1e184ce1f2c725ffaf2b4f16f7f129913)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicVoiceReconnectPolicy.kt`
 
 ---
 
