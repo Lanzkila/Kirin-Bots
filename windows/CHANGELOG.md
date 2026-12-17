@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:44 MYT_
+_Generated: 17 Dec 2026 • 20:47 MYT_
+
+## 17 Dec 2026 • 20:47 MYT — `4b5d7bc`
+
+**docs(backup): add Desktop KBU implementation roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b5d7bc67bbe8ac459f37958a02afc8b26302b38)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 17 Dec 2026 • 20:47 MYT — `894d5f9`
+
+**docs(backup): update Windows KBU integration roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/894d5f90ba9fc0f9a0896b5c20492277b3fe88ed)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 17 Dec 2026 • 20:44 MYT — `ea037af`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f271d0dd0a76995eed2c312edcdbda986f366a1a)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:50 MYT — `437c528`
-
-**fix(desktop): keep Enter key submission for Presence form [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/437c528d6128a4b7db798f12d159f768d1d0d5d0)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:50 MYT — `2e6c4f8`
-
-**fix(desktop): resolve Rust release asset borrows and log buffer warnings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e6c4f86869b95312b6809832f704de340ad25de)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
