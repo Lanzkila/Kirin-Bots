@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:59 MYT_
+_Generated: 17 Dec 2026 • 20:00 MYT_
+
+## 17 Dec 2026 • 20:00 MYT — `f7580ff`
+
+**feat(backup): connect Android KBU create preview and restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7580ffa13bcd47137405e49d872ab05bc436430)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 
 ## 17 Dec 2026 • 19:59 MYT — `f693817`
 
@@ -717,13 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 08 Dec 2026 • 00:28 MYT — `318b098`
-
-**docs(roadmap): track automatic release trigger work**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/318b0986ecc11973c3b78016ac7f13705447b9a3)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
