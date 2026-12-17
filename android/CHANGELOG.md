@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:41 MYT_
+_Generated: 17 Dec 2026 • 20:43 MYT_
+
+## 17 Dec 2026 • 20:42 MYT — `4e470b0`
+
+**fix(backup): preserve AutoMod and assign safe reminder IDs on restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e470b0dbf0e685271fe4dc66ea863472f642aeb)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ## 17 Dec 2026 • 20:40 MYT — `3d306e1`
 
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7ffdb405ad236c091e874710a1261444b5e66d41)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
-
-## 08 Dec 2026 • 02:30 MYT — `bd345e9`
-
-**Add restricted FileProvider path for verified update APKs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bd345e94daaf86c763da36577be94971cc8e354a)
-
-- ➕ Added: `android/app/src/main/res/xml/app_update_paths.xml`
 
 ---
 
