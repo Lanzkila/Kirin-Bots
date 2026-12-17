@@ -4,7 +4,21 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 20:48 MYT_
+_Generated: 17 Dec 2026 • 21:02 MYT_
+
+## 17 Dec 2026 • 21:02 MYT — `50a912b`
+
+**docs(backup): sync platform roadmap with implementation and CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50a912b66e1346ee868e40663752b0dba0d81d36)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 17 Dec 2026 • 21:02 MYT — `6b99ed5`
+
+**docs(backup): sync platform roadmap with implementation and CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b99ed561905bf23dd2772baeffaff6b622fc2a6)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 17 Dec 2026 • 20:48 MYT — `af354b9`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ddb76a9ef2e6049ac4b739e41a38de74c70917)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 16:13 MYT — `92532dd`
-
-**docs(desktop): point README to v0.1.6 prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92532dda02d2782a15b521542abead04636382e5)
-
-- ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 16:00 MYT — `ce8a676`
-
-**docs(desktop): record Presence integration and successful installer CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8a676cb63115a8e95ad72e08e763e18baed3d0)
-
-- ✏️ Updated: `desktop/release notes/0.1.6.md`
 
 ---
 
