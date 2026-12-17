@@ -161,6 +161,17 @@ function cleanTrackArray(value, max = 100) {
   return pickArray(value, cleanTrack, max);
 }
 
+function toWindowsTrack(value) {
+  const item = cleanTrack(value);
+  if (!item) return null;
+  const { requesterId, id, ...portable } = item;
+  return { ...portable, requester: requesterId || null };
+}
+
+function toWindowsTracks(value, max = 100) {
+  return pickArray(value, toWindowsTrack, max);
+}
+
 function cleanStats(value) {
   const source = object(value);
   const result = {};
@@ -570,15 +581,28 @@ function applyMusicStore(musicRoot, data) {
     const source = object(raw);
     const current = { ...object(next.guilds[guildId]) };
     current.settings = mergeObject(current.settings, cleanMusicSettings(source.settings));
-    current.history = cleanTrackArray(source.history, 500);
-    current.playlists = structuredClone(object(source.playlists));
+    current.history = toWindowsTracks(source.history, 500);
+    current.playlists = {};
+    for (const [userId, rawBucket] of Object.entries(object(source.playlists))) {
+      const bucket = {};
+      for (const [key, rawPlaylist] of Object.entries(object(rawBucket))) {
+        const playlist = object(rawPlaylist);
+        const tracks = toWindowsTracks(playlist.tracks, 100);
+        if (tracks.length) bucket[key] = {
+          name: String(playlist.name || key).slice(0, 80),
+          savedAt: Number(playlist.savedAt) || 0,
+          tracks
+        };
+      }
+      if (Object.keys(bucket).length) current.playlists[userId] = bucket;
+    }
     current.stats = cleanStats(source.stats);
     // Active session and lastSession are deliberately preserved as runtime state.
     next.guilds[guildId] = current;
   }
   for (const [userId, raw] of Object.entries(object(data.users))) {
     const current = { ...object(next.users[userId]) };
-    current.favorites = cleanTrackArray(object(raw).favorites, 100);
+    current.favorites = toWindowsTracks(object(raw).favorites, 100);
     next.users[userId] = current;
   }
   return next;
@@ -587,6 +611,9 @@ function applyMusicStore(musicRoot, data) {
 function applyWatchlistStore(featureRoot, data) {
   const next = structuredClone(object(featureRoot));
   next.users = { ...object(next.users) };
+  for (const [userId, existing] of Object.entries(next.users)) {
+    next.users[userId] = removeKeys(existing, ['watchlist']);
+  }
   for (const [userId, raw] of Object.entries(object(data.users))) {
     const current = { ...object(next.users[userId]) };
     const watchlist = {};
