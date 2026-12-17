@@ -157,13 +157,19 @@ object AppUpdateManager {
         val previousVersion = preferences.getString(KEY_LAST_INSTALLED_VERSION, null)
         if (previousVersion == installedVersion) return false
 
-        preferences.edit()
+        val editor = preferences.edit()
             .putString(KEY_LAST_INSTALLED_VERSION, installedVersion)
             .remove(KEY_LAST_CHECKED_VERSION)
             .remove(KEY_LAST_CHECKED_CHANNEL)
             .remove(KEY_LAST_SUCCESSFUL_CHECK)
             .remove(KEY_CACHED_UPDATE)
-            .apply()
+        if (shouldSyncInstalledAppUpdateChannel(previousVersion, installedVersion)) {
+            editor.putString(
+                KEY_SELECTED_CHANNEL,
+                channelForInstalledAppVersion(installedVersion).name
+            )
+        }
+        editor.apply()
         return previousVersion != null
     }
 
@@ -224,6 +230,7 @@ object AppUpdateManager {
 
                 val tag = release.optString("tag_name").takeIf { it.isNotBlank() } ?: continue
                 val version = normalizeAppReleaseVersion(tag) ?: continue
+                if (!isReleaseVersionConsistentWithChannel(version, isPreRelease, channel)) continue
                 if (!isUpdateAvailableForChannel(version, installedVersion, channel)) continue
                 add(version to release)
             }
@@ -590,7 +597,7 @@ private data class ParsedAppReleaseVersion(
 )
 
 private val APP_RELEASE_VERSION_PATTERN =
-    Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:-([0-9A-Za-z.-]+))?$")
+    Regex("^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:\\.(\\d+))?(?:-(dev-(?:[1-9]|1[0-2])))?$")
 
 private fun parseAppReleaseVersion(value: String): ParsedAppReleaseVersion? {
     val match = APP_RELEASE_VERSION_PATTERN.matchEntire(value.trim()) ?: return null
@@ -613,6 +620,34 @@ internal fun normalizeAppReleaseVersion(tag: String): String? {
 
 internal fun isValidAppReleaseVersion(version: String): Boolean =
     parseAppReleaseVersion(version) != null
+
+internal fun isDevelopmentAppVersion(version: String): Boolean =
+    parseAppReleaseVersion(version)?.preReleaseIdentifiers != null
+
+internal fun channelForInstalledAppVersion(version: String): AppUpdateChannel =
+    if (isDevelopmentAppVersion(version)) AppUpdateChannel.PRE_RELEASE
+    else AppUpdateChannel.STABLE
+
+internal fun shouldSyncInstalledAppUpdateChannel(
+    previousVersion: String?,
+    installedVersion: String
+): Boolean =
+    previousVersion == null ||
+        channelForInstalledAppVersion(previousVersion) !=
+        channelForInstalledAppVersion(installedVersion)
+
+internal fun isReleaseVersionConsistentWithChannel(
+    version: String,
+    isPreRelease: Boolean,
+    channel: AppUpdateChannel
+): Boolean {
+    val parsed = parseAppReleaseVersion(version) ?: return false
+    val isDevelopmentVersion = parsed.preReleaseIdentifiers != null
+    return when (channel) {
+        AppUpdateChannel.STABLE -> !isPreRelease && !isDevelopmentVersion
+        AppUpdateChannel.PRE_RELEASE -> isPreRelease && isDevelopmentVersion
+    }
+}
 
 internal fun isUpdateAvailableForChannel(
     candidateVersion: String,
