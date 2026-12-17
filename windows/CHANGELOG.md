@@ -6,6 +6,13 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 20:47 MYT_
 
+## 17 Dec 2026 • 20:47 MYT — `0d341c1`
+
+**fix(backup): replace the full portable leveling reminder queue**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d341c1d70f2aade67c8bd5c2d47ab22e04cc508)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
+
 ## 17 Dec 2026 • 20:47 MYT — `4b5d7bc`
 
 **docs(backup): add Desktop KBU implementation roadmap**  
@@ -717,13 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(desktop): clarify Auto interval apply action [skip ci]**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a3f54ab2b6507732ea1a0d3fedb84c701a054a7)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:52 MYT — `f271d0d`
-
-**fix(desktop): allow Auto mode to be disabled with an unsaved interval [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f271d0dd0a76995eed2c312edcdbda986f366a1a)
 
 - ✏️ Updated: `desktop/ui/main.js`
 
