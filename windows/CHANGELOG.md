@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 19:48 MYT_
+_Generated: 17 Dec 2026 • 19:49 MYT_
+
+## 17 Dec 2026 • 19:49 MYT — `9349388`
+
+**feat(runtime): guard persistent data during backup restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9349388bd2fb553d843ffb41f870fc942332fda4)
+
+- ✏️ Updated: `windows/src/index.js`
+
+## 17 Dec 2026 • 19:49 MYT — `6735b23`
+
+**fix(backup): allow creating new archive paths**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6735b23f4850aa420f78c62249432cbc30a3cde0)
+
+- ✏️ Updated: `windows/src/kirin-backup-cli.js`
+
+## 17 Dec 2026 • 19:49 MYT — `b1c908d`
+
+**fix(backup): preserve safe fields and restore watchlists**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1c908d0c695c0a6cb28df33f02f870be65e71cc)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 19:48 MYT — `7e946c8`
 
@@ -734,27 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2c1da56c8fff4814ff00d4392a9410ff0664486f)
 
 - ✏️ Updated: `windows/desktop/src-tauri/tauri.conf.json`
-
-## 08 Dec 2026 • 03:44 MYT — `568fc9f`
-
-**release(windows): prepare desktop version 0.1.6**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/568fc9f4955677c6e062ca109e27ce6527d07e44)
-
-- ✏️ Updated: `windows/desktop/package.json`
-
-## 08 Dec 2026 • 03:44 MYT — `67cd360`
-
-**release(windows): align Rust package to 0.1.6**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67cd360c9bf05ea122b630e0040e552cf58fd794)
-
-- ✏️ Updated: `windows/desktop/src-tauri/Cargo.toml`
-
-## 08 Dec 2026 • 03:44 MYT — `e476eda`
-
-**fix: remove deleted sync files from Windows syntax checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e476eda8391cab08e195960e1ea96130f835a4ba)
-
-- ✏️ Updated: `windows/package.json`
 
 ---
 
