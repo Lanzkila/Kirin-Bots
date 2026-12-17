@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:34 MYT_
+_Generated: 17 Dec 2026 • 21:35 MYT_
+
+## 17 Dec 2026 • 21:35 MYT — `ac57227`
+
+**fix(android): return yt-dlp update result from installer**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac5722787e1d1c79f164b1a2611ad450dd775845)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
 
 ## 17 Dec 2026 • 21:34 MYT — `2e82bdc`
 
@@ -708,13 +715,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87046a636c3d08a6c117b2545e27b30735682d37)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 08 Dec 2026 • 03:47 MYT — `4dd6848`
-
-**docs: align Android release instructions and roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dd68481cf511df27b8b23cc796c13498203f115)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
