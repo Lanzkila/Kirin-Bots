@@ -140,6 +140,8 @@ class YtDlpAutoUpdater(context: Context) {
                 updated = true,
                 message = "yt-dlp was updated successfully to " + asset.version + "."
             )
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             val message = error.message?.take(500) ?: "Unknown yt-dlp update error."
             preferences.edit().putString(KEY_LAST_ERROR, message).apply()
