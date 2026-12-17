@@ -12,9 +12,9 @@ Date: 2026-12-17
 Current implementation status
 ------------------------------
 - [DONE] Define the shared .kbu v1 manifest, path policy and SHA-256 archive contract.
-- [DONE] Implement the Windows NodeJS adapter for the initial five portable stores, CLI inspect/create/restore, runtime lock, safety snapshot and rollback. Windows CI is green in [run #50055768675](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055768675).
-- [WIP] Android Kotlin adapter and Backup & Restore UI are implemented in source; Android CI is still running. Binary cross-platform fixtures and physical-device restore acceptance are not complete.
-- [WIP] Windows Desktop Tauri export, inspect/preview and hash-bound confirmed restore are wired through the existing NodeJS runtime; Desktop CI is still running.
+- [DONE] Implement the Windows NodeJS adapter for the initial five portable stores, CLI inspect/create/restore, runtime lock, safety snapshot and rollback. Windows CI and the Windows bot test suite passed in [run #50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542).
+- [WIP] Android Kotlin adapter and Backup & Restore UI are implemented in source; Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115). Binary cross-platform fixtures and physical-device restore acceptance are not complete.
+- [WIP] Windows Desktop Tauri export, inspect/preview and hash-bound confirmed restore are wired through the existing NodeJS runtime; Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). Physical-PC restore acceptance remains open.
 - [WIP] v1 currently covers only the five groups in [backup-store-matrix.md](backup-store-matrix.md). Notifications, Telegram bridge, AniList feed, RSS/advanced feeds and social state remain outside the registered allowlist pending audit.
 - [TODO] Verify Android-created .kbu on Windows and Windows-created .kbu on Android using shared binary fixtures and physical devices.
 
@@ -77,7 +77,7 @@ Phase 4 — Final registry and cross-platform fixtures
 Phase 5 — Native platform adapters (WIP)
 -----------------------------------------
 - [DONE] Implement the Windows NodeJS adapter in `windows/src/kirin-backup.js`; consume the root `backup/` core using the five-store explicit allowlist.
-- [WIP] Implement and CI-verify the Android Kotlin adapter using the same manifest, checksum and archive behavior with app-private storage APIs.
+- [WIP] Android Kotlin adapter is implemented and Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115); shared binary-fixture and physical-device acceptance remain open.
 - [TODO] Keep file names, lifecycle handling and per-platform schema migration inside each adapter, not in the public .kbu format.
 - [TODO] Preserve the existing Windows bot runtime and Android single-local-runtime architecture.
 
@@ -92,12 +92,12 @@ Phase 6 — Restore and legacy migration (WIP)
 Phase 7 — Three-surface integration and release gates (WIP)
 -----------------------------------------------------------
 - [DONE] Add Windows bot /backup export plus NodeJS CLI create/inspect/restore through the shared engine.
-- [WIP] Connect Android Create, inspect/preview and confirmed Restore flows through the Kotlin-native engine; Android CI is in progress.
-- [WIP] Replace the old Desktop ZIP-only shell with universal .kbu Create, Preview and confirmed Restore through the existing Tauri-managed Windows NodeJS runtime.
+- [WIP] Connect Android Create, inspect/preview and confirmed Restore flows through the Kotlin-native engine; Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115), while physical-device and cross-platform restore tests remain open.
+- [WIP] Replace the old Desktop ZIP-only shell with universal .kbu Create, Preview and confirmed Restore through the existing Tauri-managed Windows NodeJS runtime; Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341), with physical-PC restore acceptance still open.
 - [DONE] Connect Desktop controls to the shared Windows NodeJS CLI through Tauri commands; no second bot runtime or backup engine is started.
 - [TODO] Test Windows create → Android inspect/restore and Android create → Windows inspect/restore using fixed .kbu binary fixtures.
 - [TODO] Test rollback, interrupted writes, malformed/large archives, unknown stores and credential exclusion.
-- [WIP] Windows CI is green; Android and Desktop CI are running. [TODO] Complete both CI gates and verify backup/restore on physical Android and Windows devices.
+- [DONE] Windows CI passed in [run #50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542); Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115); Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). [TODO] Verify actual .kbu exchange and restore/rollback on physical Android and Windows devices.
 - [TODO] Keep live restore acceptance open until real device tests pass. Compilation alone does not make backup/restore DONE.
 
 Execution rules
