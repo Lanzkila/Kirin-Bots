@@ -13,6 +13,7 @@ import java.nio.charset.CodingErrorAction
 import java.security.MessageDigest
 import java.text.Normalizer
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
@@ -73,7 +74,7 @@ class KirinBackupManager(context: Context) {
             .put("format", FORMAT_ID)
             .put("formatVersion", FORMAT_VERSION)
             .put("minimumReaderVersion", FORMAT_VERSION)
-            .put("createdAtUtc", Instant.now().toString())
+            .put("createdAtUtc", Instant.now().truncatedTo(ChronoUnit.MILLIS).toString())
             .put("app", JSONObject().put("name", "Kirin Bots").put("version", version))
             .put("sourcePlatform", "android")
             .put("scope", JSONObject().put("type", "full").put("guildId", JSONObject.NULL))
