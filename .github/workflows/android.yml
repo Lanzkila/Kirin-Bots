@@ -12,6 +12,7 @@ on:
       - "android/gradle.properties"
       - "android/gradle/**"
       - "android/tools/**"
+      - ".github/scripts/**"
       - ".github/workflows/android.yml"
   pull_request:
     paths:
@@ -22,6 +23,7 @@ on:
       - "android/gradle.properties"
       - "android/gradle/**"
       - "android/tools/**"
+      - ".github/scripts/**"
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
@@ -46,6 +48,9 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+
+      - name: Test Android release channel resolver
+        run: python3 -m unittest discover -s .github/scripts -p 'test_android_release.py' -v
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
