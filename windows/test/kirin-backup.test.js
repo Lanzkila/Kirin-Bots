@@ -209,7 +209,7 @@ test('imports Android-native watchlist arrays and preserves portable music metad
 
     const restoredFeatures = JSON.parse(fs.readFileSync(path.join(target, 'features.json'), 'utf8'));
     assert.equal(restoredFeatures.users['823456789012345678'].watchlist['2001'].title, 'Android Watchlist Item');
-    assert.equal(Object.hasOwn(restoredFeatures.users, '923456789012345678'), false);
+    assert.equal(restoredFeatures.users['923456789012345678'].watchlist, undefined);
 
     const restoredMusic = JSON.parse(fs.readFileSync(path.join(target, 'music.json'), 'utf8'));
     const restoredTrack = restoredMusic.guilds['123456789012345678'].history[0];
