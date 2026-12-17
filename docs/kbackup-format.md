@@ -1,6 +1,6 @@
 # Kirin Bots KirinBackup Format (`.kbu`)
 
-Status: Format specification v1 defined; raw universal reference core in progress; Android/Windows adapters and restore integration pending.
+Status: .kbu v1 contract and initial five-store adapters are implemented in source. Windows CI passes; Android and Desktop CI/device acceptance and immutable cross-platform fixtures remain open. The registered store matrix is provisional.
 
 ## 1. Purpose
 
