@@ -4,7 +4,14 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:53 MYT_
+_Generated: 17 Dec 2026 • 21:54 MYT_
+
+## 17 Dec 2026 • 21:54 MYT — `515dd0a`
+
+**feat(android): add KirinDL-style yt-dlp updater and channels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/515dd0a04e017d3a7f1aec037f3af83304f77bad)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateManager.kt`
 
 ## 17 Dec 2026 • 21:53 MYT — `953bc2f`
 
@@ -706,15 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35a415a46de2f6675c799bc064d376e00282b1ef)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-
-## 11 Dec 2026 • 08:15 MYT — `fc93a92`
-
-**release(android): prepare 0.3.15 with duplicate command fix**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc93a9234481f1945b6c393adecd6bd1470eb868)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-- ➕ Added: `android/release notes/0.3.15.md`
 
 ---
 
