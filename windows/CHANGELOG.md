@@ -4,7 +4,28 @@
 
 _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 00:14 MYT_
+_Generated: 17 Dec 2026 • 19:48 MYT_
+
+## 17 Dec 2026 • 19:48 MYT — `7e946c8`
+
+**feat(backup): add inspect and restore CLI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e946c8a09778f821ea5f39cef7f25b36ab363b4)
+
+- ➕ Added: `windows/src/kirin-backup-cli.js`
+
+## 17 Dec 2026 • 19:48 MYT — `ff5a567`
+
+**feat(runtime): add safe bot runtime lock**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff5a5677efcb2ffef05d8184145880df86858614)
+
+- ➕ Added: `windows/src/runtime-lock.js`
+
+## 17 Dec 2026 • 19:48 MYT — `5fde28c`
+
+**feat(backup): add Windows KirinBackup adapter**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5fde28cdd8292536d0d6c1f4151d1d8f3591b270)
+
+- ➕ Added: `windows/src/kirin-backup.js`
 
 ## 16 Dec 2026 • 21:21 MYT — `14d1bb8`
 
@@ -734,27 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e476eda8391cab08e195960e1ea96130f835a4ba)
 
 - ✏️ Updated: `windows/package.json`
-
-## 08 Dec 2026 • 03:33 MYT — `3c33b46`
-
-**cleanup: persist removal of legacy MAL sync metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c33b465e457a50fcb41500e54fb51155617ee90)
-
-- ✏️ Updated: `windows/src/mal-news.js`
-
-## 08 Dec 2026 • 03:32 MYT — `58b054b`
-
-**cleanup: remove legacy MAL sync metadata from local state**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58b054b2d634c04e22fd2272f06e2eb229caa027)
-
-- ✏️ Updated: `windows/src/mal-news.js`
-
-## 08 Dec 2026 • 03:28 MYT — `06af8c0`
-
-**style: normalize local MAL News polling block**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/06af8c05064eb70b0ec51bef0cd379fe0aeba978)
-
-- ✏️ Updated: `windows/src/mal-news.js`
 
 ---
 
