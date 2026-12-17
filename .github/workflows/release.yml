@@ -1,6 +1,6 @@
 name: "Kirin Bots App Release"
 
-run-name: ${{ github.event_name == 'push' && format('Kirin Bots Auto Release — {0}', github.event.head_commit.message) || format('Kirin Bots Release — {0}', inputs.platform) }}
+run-name: ${{ github.event_name == 'push' && format('Kirin Bots Auto Release — {0}', github.event.head_commit.message) || format('Kirin Bots Release — {0} ({1})', inputs.platform, inputs.release_channel) }}
 
 on:
   workflow_dispatch:
@@ -13,6 +13,14 @@ on:
         options:
           - Android
           - Windows
+      release_channel:
+        description: Android release channel. Windows releases ignore this setting.
+        type: choice
+        required: true
+        default: Stable
+        options:
+          - Stable
+          - Pre-release
 
   # Automatic push publishing is intentionally paused while application
   # development is still in progress. Keep the original trigger configuration.
@@ -56,6 +64,7 @@ jobs:
         env:
           BUILD_EVENT: ${{ github.event_name }}
           INPUT_PLATFORM: ${{ inputs.platform || '' }}
+          INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel || 'Stable' }}
           BEFORE_SHA: ${{ github.event.before || '' }}
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -115,11 +124,14 @@ jobs:
 
           echo "should_release=true" >> "$GITHUB_OUTPUT"
           export SELECTED_PLATFORM
+          export SELECTED_RELEASE_CHANNEL="$INPUT_RELEASE_CHANNEL"
+          python3 -m unittest discover -s .github/scripts -p 'test_android_release.py' -v
           python3 - <<'PY'
           import json
           import os
           import re
           import subprocess
+          import sys
           from pathlib import Path
 
           repo = os.environ["GITHUB_REPOSITORY"]
@@ -131,7 +143,7 @@ jobs:
               )
           )
 
-          version_re = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+          version_re = re.compile(r"^(\\d+)\\.(\\d+)\\.(\\d+)$")
 
           def parse_version(value: str, label: str) -> tuple[int, int, int]:
               match = version_re.fullmatch(value)
@@ -147,52 +159,38 @@ jobs:
                   return source
               return (latest[0], latest[1], latest[2] + 1)
 
+          selected_channel = os.environ["SELECTED_RELEASE_CHANNEL"]
+
           if selected == "Android":
+              sys.path.insert(0, ".github/scripts")
+              from android_release import resolve_android_release
+
               source_text = Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
-              name_match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source_text)
-              code_match = re.search(r"VERSION_CODE\s*=\s*(\d+)", source_text)
+              name_match = re.search(r'VERSION_NAME\\s*=\\s*"([^"]+)"', source_text)
+              code_match = re.search(r"VERSION_CODE\\s*=\\s*(\\d+)", source_text)
               if not name_match or not code_match:
                   raise SystemExit("Android VERSION_NAME or VERSION_CODE is missing from android/buildsrc/version.kt")
 
-              source_version = parse_version(name_match.group(1), "Android")
-              source_code = int(code_match.group(1))
-              published = []
-              release_re = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
-              for release in releases:
-                  if release.get("draft") or release.get("prerelease"):
-                      continue
-                  match = release_re.fullmatch(release.get("tag_name", ""))
-                  if match:
-                      published.append(tuple(map(int, match.groups())))
-
-              resolved = next_version(source_version, published)
-              if resolved == source_version:
-                  version_code = source_code
-              else:
-                  if resolved[:2] != source_version[:2]:
-                      raise SystemExit(
-                          "Auto versioning crossed Android major/minor. Update VERSION_NAME and VERSION_CODE "
-                          "manually in android/buildsrc/version.kt before triggering another release."
-                      )
-                  version_code = source_code + (resolved[2] - source_version[2])
-              if version_code <= source_code and resolved != source_version:
-                  raise SystemExit("Resolved Android versionCode did not advance.")
-
-              version = ".".join(map(str, resolved))
-              notes_path = f"android/release notes/{version}.md"
+              android_release = resolve_android_release(
+                  source_version=name_match.group(1),
+                  source_version_code=int(code_match.group(1)),
+                  releases=releases,
+                  channel=selected_channel,
+              )
+              notes_path = android_release["release_notes_path"]
               if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
                   raise SystemExit(f"Required Android release notes are missing: {notes_path}")
 
               values = {
                   "build_android": "true",
                   "build_windows": "false",
-                  "android_version": version,
-                  "android_version_code": str(version_code),
+                  "android_version": android_release["version"],
+                  "android_version_code": android_release["version_code"],
                   "windows_version": "",
-                  "release_tag": f"v{version}",
-                  "release_title": f"Kirin Bots {version}",
+                  "release_tag": android_release["tag"],
+                  "release_title": android_release["title"],
                   "release_notes_path": notes_path,
-                  "release_prerelease": "true",
+                  "release_prerelease": android_release["prerelease"],
               }
           else:
               package = json.loads(Path("desktop/package.json").read_text(encoding="utf-8"))
@@ -556,6 +554,7 @@ jobs:
           RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
           RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
           RELEASE_PRERELEASE: ${{ needs.validate.outputs.release_prerelease }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
@@ -574,6 +573,10 @@ jobs:
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
+            RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.id')"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+              -F "prerelease=$RELEASE_PRERELEASE" \
+              -F "draft=false" >/dev/null
 
             # Preserve the Android release cleanup from the original APK workflow.
             if [[ "$RELEASE_TAG" == v* ]]; then
