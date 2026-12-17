@@ -6,6 +6,27 @@ _Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
 
 _Generated: 17 Dec 2026 • 23:34 MYT_
 
+## 17 Dec 2026 • 23:34 MYT — `2a606fc`
+
+**Require app notification permission for background updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a606fc77dd43db8856b4a0564cdde38b33a0a0c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 17 Dec 2026 • 23:34 MYT — `c0ceb1a`
+
+**Require verified-install notification before background APK download**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c0ceb1aae6e40eeb2edf45183a8fb73af5c26045)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
+
+## 17 Dec 2026 • 23:34 MYT — `da7c19e`
+
+**Resume verified background APK install when app returns**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da7c19e3eb711f9aa2281eb781bc84233a9f943a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+
 ## 17 Dec 2026 • 23:34 MYT — `245b909`
 
 **Prevent DownloadManager from bypassing APK verification**  
@@ -692,27 +713,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e6a8f76339e24ac573c54f636da128437abfadd8)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 16 Dec 2026 • 19:26 MYT — `b337be7`
-
-**docs(android): add 0.3.18 Backup workspace release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b337be729887b5079e5f473b4c09a5e088fa8c95)
-
-- ➕ Added: `android/release notes/0.3.18.md`
-
-## 16 Dec 2026 • 19:26 MYT — `c4fa6b0`
-
-**chore(android): prepare version 0.3.18**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4fa6b0e04c58e2d754a70f157936b7a3972f12a)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 16 Dec 2026 • 19:25 MYT — `ed1ef42`
-
-**docs(android): track KirinBackup workspace and 0.3.18**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed1ef427f7f6a7f56888dfffac84bb67f319f181)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
