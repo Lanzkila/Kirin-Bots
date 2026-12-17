@@ -643,6 +643,27 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             progress = appUpdateProgress,
             status = appUpdateStatus,
             onDismiss = { showAppUpdateDialog = false },
+            onBackgroundDownload = {
+                if (!AppUpdateManager.canRequestInstallPermission(context)) {
+                    appUpdateStatus = "Allow Kirin Bots to install APKs from this source, then tap Download latar belakang again."
+                    runCatching { AppUpdateManager.openInstallPermissionSettings(context) }
+                        .onFailure {
+                            appUpdateStatus = it.message
+                                ?: "Unable to open Android install permission settings."
+                        }
+                } else {
+                    AppUpdateManager.enqueueBackgroundAppUpdate(context, pendingAppUpdate)
+                        .onSuccess { downloadId ->
+                            showAppUpdateDialog = false
+                            appUpdateStatus =
+                                "Download ${pendingAppUpdate.version} started in Android Download Manager (ID $downloadId)."
+                        }
+                        .onFailure { error ->
+                            appUpdateStatus = error.message
+                                ?: "Could not start the background app update."
+                        }
+                }
+            },
             onUpdate = {
                 if (!AppUpdateManager.canRequestInstallPermission(context)) {
                     appUpdateStatus = "Allow Kirin Bots to install APKs from this source, then return and tap Update again."
