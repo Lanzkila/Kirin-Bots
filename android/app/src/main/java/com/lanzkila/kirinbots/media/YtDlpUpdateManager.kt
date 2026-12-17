@@ -49,7 +49,11 @@ class YtDlpUpdateManager(context: Context) {
             .coerceIn(INTERVAL_DAY, INTERVAL_MONTH)
 
     fun setUpdateIntervalMillis(intervalMillis: Long) {
-        require(intervalMillis in INTERVAL_DAY..INTERVAL_MONTH)
+        require(
+            intervalMillis == INTERVAL_DAY ||
+                intervalMillis == INTERVAL_WEEK ||
+                intervalMillis == INTERVAL_MONTH
+        ) { "Unsupported yt-dlp update interval." }
         preferences.edit()
             .putLong(KEY_UPDATE_INTERVAL, intervalMillis)
             .putLong(KEY_LAST_UPDATE_TIME, 0L)
@@ -63,7 +67,7 @@ class YtDlpUpdateManager(context: Context) {
     suspend fun checkLatestVersion(): Result<String> = kotlinx.coroutines.withContext(
         kotlinx.coroutines.Dispatchers.IO
     ) {
-        runCatching {
+        try {
             val endpoint = if (updateChannel() == CHANNEL_NIGHTLY) {
                 NIGHTLY_RELEASE_URL
             } else {
@@ -76,7 +80,7 @@ class YtDlpUpdateManager(context: Context) {
                 .get()
                 .build()
 
-            httpClient.newCall(request).execute().use { response ->
+            val version = httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     throw IOException("yt-dlp release check failed (HTTP " + response.code + ").")
                 }
@@ -87,6 +91,11 @@ class YtDlpUpdateManager(context: Context) {
                     ?: release.optString("name").takeIf { it.isNotBlank() }
                     ?: throw IOException("The yt-dlp release did not include a version tag.")
             }
+            Result.success(version)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Result.failure(error)
         }
     }
 
@@ -153,7 +162,8 @@ class YtDlpUpdateManager(context: Context) {
 
         val lastUpdate = lastUpdateTimeMillis()
         val now = System.currentTimeMillis()
-        if (now < lastUpdate + updateIntervalMillis()) return null
+        val interval = updateIntervalMillis()
+        if (lastUpdate > 0L && now >= lastUpdate && now - lastUpdate < interval) return null
 
         return updateNow()
     }
