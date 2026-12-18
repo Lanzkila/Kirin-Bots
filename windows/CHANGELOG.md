@@ -6,6 +6,20 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 14:01 MYT_
 
+## 18 Dec 2026 • 14:01 MYT — `4e901bc`
+
+**test(backup): align restored XP expectation with source fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e901bccca11211c38f2bdcc0781bc7093fc63ec)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
+
+## 18 Dec 2026 • 14:01 MYT — `5dfdbcc`
+
+**fix(backup): normalize optional reward role source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dfdbccd57d8e7ae306ef1fd9d57e1ccaa8d76cd)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
+
 ## 18 Dec 2026 • 14:01 MYT — `96ecaee`
 
 **test(backup): assert decrypted payload exclusions**  
@@ -710,20 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: remove duplicate KirinBackup roadmap section**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eff54f4ec9c2791f5e970357e354531311a65e)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:43 MYT — `835e873`
-
-**docs: remove duplicate KirinBackup roadmap section**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/835e873dfdb7beabdf3a6769c55f70e45278d4e3)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:43 MYT — `3e0aff8`
-
-**docs: restore roadmap heading layout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0aff89c7d05b8bcb2d88589f5d4cb5a3de3026)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
