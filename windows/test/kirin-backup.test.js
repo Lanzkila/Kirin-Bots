@@ -6,6 +6,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const backup = require('../src/kirin-backup');
+const fullBackup = require('../src/full-backup');
+const { readKirinBackup } = require('../../backup/src');
 const { isRuntimeActive } = require('../src/runtime-lock');
 
 function temporaryDirectory() {
@@ -377,6 +379,249 @@ test('removes a stale runtime lock without blocking restore', () => {
     fs.writeFileSync(lockPath, '2147483647\n');
     assert.equal(isRuntimeActive(directory), false);
     assert.equal(fs.existsSync(lockPath), false);
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+
+function seedWindowsOnlyStores(directory) {
+  writeJson(directory, 'advanced.json', {
+    guilds: {
+      '123456789012345678': {
+        users: { '423456789012345678': { xp: 250, chatXp: 200, voiceXp: 50 } },
+        stats: { messages: 12, voiceMinutes: 8 },
+        reminders: [],
+        voiceSessions: { '423456789012345678': { channelId: '923456789012345678', startedAt: 10 } },
+        aiChannelId: '223456789012345678',
+        tempCreatorId: '323456789012345678',
+        feeds: [
+          { type: 'github', source: 'Lanzkila/Kirin-Bots', channelId: '223456789012345678', createdAt: 100, lastSeenAt: 200, lastCheckedAt: 300, lastKey: 'must-not-export' },
+          { type: 'rss', source: 'https://example.com/feed?api_key=PRIVATE_SECRET', channelId: '223456789012345678' }
+        ],
+        anime: {
+          channelId: '223456789012345678',
+          roleId: '523456789012345678',
+          subscriptions: [{ id: 21, title: 'Anime A' }],
+          userSubscriptions: { '423456789012345678': [{ id: 22, title: 'Anime B', channelId: '223456789012345678', addedAt: 500 }] },
+          sent: { '21': 999 },
+          userSent: { '423456789012345678': { '22': 999 } }
+        },
+        malNews: { channelId: '223456789012345678', roleId: '523456789012345678', lastGuid: 'local-feed-cursor', lastSeenAt: 700 },
+        levelRewards: { enabled: true, channelId: '223456789012345678', roles: { '5': '523456789012345678' }, lastError: 'runtime-only-error' }
+      }
+    },
+    reminders: [],
+    voiceSessions: {}
+  });
+  writeJson(directory, 'telegram.json', {
+    version: 1,
+    lastUpdateId: 900,
+    seenChats: [{ chatId: '-1001234567890', title: 'private local cache' }],
+    pending: [{ id: 'pending-secret', payload: 'do-not-export' }],
+    guilds: {
+      '123456789012345678': {
+        bridges: [{
+          id: '12345678-1234-1234-1234-123456789abc',
+          telegramChatId: '-1001234567890',
+          title: 'Kirin Updates',
+          username: 'kirin_updates',
+          type: 'channel',
+          discordChannelId: '223456789012345678',
+          roleId: '523456789012345678',
+          enabled: true,
+          createdAt: 1000,
+          lastDeliveredUpdateId: 899,
+          lastDeliveredMessageId: 888,
+          lastError: 'temporary API error'
+        }]
+      }
+    }
+  });
+  writeJson(directory, 'notification-center.json', {
+    version: 1,
+    guilds: {
+      '123456789012345678': {
+        quiet: { enabled: true, start: '22:30', end: '07:15', timezone: 'Asia/Kuala_Lumpur' }
+      }
+    },
+    pending: [{ payload: { content: 'private pending message', files: [{ path: 'C:/private/attachment.png' }] } }],
+    deliveryLog: [{ status: 'sent', messageId: 'local-only' }],
+    runtime: { lastHeartbeatAt: 1000 }
+  });
+  writeJson(directory, 'presence.json', {
+    version: 1,
+    mode: 'auto',
+    manual: { type: 'watching', text: 'Saved desktop presence' },
+    auto: { intervalSeconds: 90 },
+    runtime: { active: true }
+  });
+}
+
+test('exports reviewed Windows integration preferences without tokens, cursors or queued payloads', () => {
+  const directory = temporaryDirectory();
+  try {
+    seedData(directory);
+    seedWindowsOnlyStores(directory);
+    const archive = backup.createBackup({ dataDir: directory }).buffer;
+    const parsed = readKirinBackup(archive);
+    const stores = new Map(parsed.stores.map(store => [store.storeId, store.data]));
+    assert.deepEqual([...stores.keys()].sort(), [
+      'anime_watchlist', 'bot', 'community', 'leveling', 'music',
+      'notification_preferences', 'presence_preferences', 'server_integrations', 'telegram_bridges'
+    ]);
+
+    const integrations = stores.get('server_integrations').guilds['123456789012345678'];
+    assert.equal(integrations.aiChannelId, '223456789012345678');
+    assert.equal(integrations.feeds.length, 1);
+    assert.equal(integrations.feeds[0].source, 'Lanzkila/Kirin-Bots');
+    assert.equal(Object.hasOwn(integrations.feeds[0], 'lastKey'), false);
+    assert.equal(integrations.anime.subscriptions[0].id, 21);
+    assert.equal(integrations.anime.userSubscriptions['423456789012345678'][0].id, 22);
+    assert.deepEqual(integrations.levelRewards.roles, { '5': '523456789012345678' });
+
+    const telegram = stores.get('telegram_bridges').guilds['123456789012345678'].bridges[0];
+    assert.equal(telegram.telegramChatId, '-1001234567890');
+    assert.equal(Object.hasOwn(telegram, 'lastDeliveredUpdateId'), false);
+    assert.deepEqual(stores.get('notification_preferences').guilds['123456789012345678'].quiet, {
+      enabled: true, start: '22:30', end: '07:15', timezone: 'Asia/Kuala_Lumpur'
+    });
+    assert.equal(stores.get('presence_preferences').config.manual.text, 'Saved desktop presence');
+
+    const archiveText = archive.toString('latin1');
+    for (const excluded of [
+      'PRIVATE_SECRET', 'must-not-export', 'private local cache', 'pending-secret',
+      'private pending message', 'C:/private/attachment.png', 'local-only',
+      'lastDeliveredUpdateId', 'temporary API error', 'local-feed-cursor',
+      'runtime-only-error'
+    ]) {
+      assert.equal(archiveText.includes(excluded), false, 'Unexpected private/runtime value: ' + excluded);
+    }
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('restores optional Windows preferences while preserving target-only runtime queues and cursors', () => {
+  const source = temporaryDirectory();
+  const target = temporaryDirectory();
+  try {
+    seedData(source);
+    seedWindowsOnlyStores(source);
+    const archive = backup.createBackup({ dataDir: source }).buffer;
+
+    seedData(target);
+    writeJson(target, 'advanced.json', {
+      guilds: {
+        '123456789012345678': {
+          users: { '423456789012345678': { xp: 1, customLocal: true } },
+          stats: { messages: 1, voiceMinutes: 1 },
+          feeds: [],
+          voiceSessions: { '423456789012345678': { channelId: '923456789012345678', startedAt: 10 } }
+        }
+      },
+      reminders: [],
+      voiceSessions: {}
+    });
+    writeJson(target, 'telegram.json', {
+      version: 1,
+      lastUpdateId: 12345,
+      seenChats: [{ chatId: '-1001234567890', title: 'local-seen' }],
+      pending: [{ id: 'target-pending', payload: 'keep-target-queue' }],
+      guilds: { '123456789012345678': { bridges: [] } }
+    });
+    writeJson(target, 'notification-center.json', {
+      version: 1,
+      guilds: { '123456789012345678': { quiet: { enabled: false, start: '23:00', end: '07:00', timezone: 'UTC' }, localFlag: true } },
+      pending: [{ payload: { content: 'keep-target-pending' } }],
+      deliveryLog: [{ status: 'target-only' }],
+      runtime: { lastHeartbeatAt: 987654 }
+    });
+    writeJson(target, 'presence.json', {
+      version: 1, mode: 'manual', manual: { type: 'playing', text: 'Target old setting' }, auto: { intervalSeconds: 45 }
+    });
+
+    const result = backup.restoreBackup(archive, { dataDir: target });
+    assert.ok(result.restored.includes('server_integrations'));
+    assert.ok(result.restored.includes('telegram_bridges'));
+    assert.ok(result.restored.includes('notification_preferences'));
+    assert.ok(result.restored.includes('presence_preferences'));
+
+    const advanced = JSON.parse(fs.readFileSync(path.join(target, 'advanced.json'), 'utf8'));
+    const guild = advanced.guilds['123456789012345678'];
+    assert.equal(guild.aiChannelId, '223456789012345678');
+    assert.equal(guild.feeds.length, 1);
+    assert.equal(guild.users['423456789012345678'].xp, 100);
+    assert.equal(guild.users['423456789012345678'].customLocal, true);
+    assert.ok(guild.voiceSessions['423456789012345678']);
+
+    const telegram = JSON.parse(fs.readFileSync(path.join(target, 'telegram.json'), 'utf8'));
+    assert.equal(telegram.lastUpdateId, 12345);
+    assert.equal(telegram.pending[0].id, 'target-pending');
+    assert.equal(telegram.guilds['123456789012345678'].bridges[0].telegramChatId, '-1001234567890');
+
+    const notifications = JSON.parse(fs.readFileSync(path.join(target, 'notification-center.json'), 'utf8'));
+    assert.equal(notifications.pending[0].payload.content, 'keep-target-pending');
+    assert.equal(notifications.runtime.lastHeartbeatAt, 987654);
+    assert.equal(notifications.guilds['123456789012345678'].quiet.enabled, true);
+    assert.equal(notifications.guilds['123456789012345678'].localFlag, true);
+
+    const presence = JSON.parse(fs.readFileSync(path.join(target, 'presence.json'), 'utf8'));
+    assert.equal(presence.mode, 'auto');
+    assert.equal(presence.manual.text, 'Saved desktop presence');
+    assert.equal(fs.existsSync(result.safetySnapshot), true);
+  } finally {
+    fs.rmSync(source, { recursive: true, force: true });
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
+
+test('converts the known Windows legacy ZIP using only allowlisted JSON files', () => {
+  const directory = temporaryDirectory();
+  const destination = path.join(path.dirname(directory), path.basename(directory) + '-converted.kbu');
+  try {
+    seedData(directory);
+    seedWindowsOnlyStores(directory);
+    fs.mkdirSync(path.join(directory, 'notification-pending'), { recursive: true });
+    fs.writeFileSync(path.join(directory, 'notification-pending', 'secret-attachment.bin'), 'ATTACHMENT_MUST_NOT_IMPORT');
+    fs.writeFileSync(path.join(directory, 'debug.log'), 'DEBUG_LOG_MUST_NOT_IMPORT');
+
+    const legacy = fullBackup.createFullBackup({ dataDir: directory });
+    const imported = backup.importLegacyWindowsBackup(legacy.buffer);
+    const inspected = backup.inspectBackup(imported.buffer);
+    assert.equal(inspected.format, 'kirinbots.kirinbackup');
+    assert.equal(inspected.sourcePlatform, 'windows');
+    assert.ok(inspected.stores.some(store => store.storeId === 'telegram_bridges'));
+    assert.ok(inspected.stores.some(store => store.storeId === 'presence_preferences'));
+    assert.ok(imported.ignoredFiles >= 2);
+
+    const text = imported.buffer.toString('latin1');
+    assert.equal(text.includes('ATTACHMENT_MUST_NOT_IMPORT'), false);
+    assert.equal(text.includes('DEBUG_LOG_MUST_NOT_IMPORT'), false);
+
+    const written = backup.writeImportedBackup(destination, imported.buffer, { dataDir: directory });
+    assert.ok(fs.statSync(written.path).size > 0);
+    assert.throws(
+      () => backup.writeImportedBackup(destination, imported.buffer, { dataDir: directory }),
+      /sudah wujud/
+    );
+  } finally {
+    fs.rmSync(directory, { recursive: true, force: true });
+    fs.rmSync(destination, { force: true });
+  }
+});
+
+test('rejects unrelated ZIP files and runtime-active legacy conversion', () => {
+  const directory = temporaryDirectory();
+  try {
+    assert.throws(() => backup.importLegacyWindowsBackup(Buffer.from('not a zip')), /ZIP|backup|arkib/i);
+    const destination = path.join(path.dirname(directory), path.basename(directory) + '-active.kbu');
+    fs.writeFileSync(path.join(directory, '.kirin-runtime.lock'), String(process.pid));
+    assert.throws(
+      () => backup.writeImportedBackup(destination, Buffer.from('not empty'), { dataDir: directory }),
+      /Hentikan bot Windows dahulu/
+    );
+    fs.rmSync(destination, { force: true });
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
   }
