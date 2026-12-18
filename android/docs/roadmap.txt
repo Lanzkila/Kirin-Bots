@@ -1,6 +1,6 @@
 NEXT DEVELOPMENT PLAN
 ---------------------
-- [WIP] Migrate Android media engines to the stable KirinDL native youtubedl-android runtime, including Stable/Nightly updater, idle-safe update locking and FFmpeg version detection. Separate server-music playback capability checks from package update checks while keeping both linked to the supported yt-dlp/FFmpeg versions; see [Android next development roadmap](roadmap-next.txt). CI and physical-device acceptance remain open.
+- [WIP] Android v0.3.20 (versionCode 23) Pre-release records the separate `Server Music Playback` and `Engine Update Check` areas, linked through the same installed component versions. Playback readiness and update availability remain distinct; only safely updatable runtime components may update in-app, while bundled youtubedl-android/FFmpegKit package changes still require a newer APK. Background runtime-package replacement and physical-device/Discord acceptance remain open; see [Android next development roadmap](roadmap-next.txt).
 - [WIP] Align Android App Update with KirinDL: Stable/Pre-release sequencing, channel synchronization and verified DownloadManager background install are implemented; final CI and physical-device acceptance remain open. See [Android next development roadmap](roadmap-next.txt).
 - [WIP] Follow the dedicated [Android next development roadmap](roadmap-next.txt) for updater, three-surface universal backup, Desktop icon matching, and release gates. Keep this file as the historical/current Android feature roadmap; do not overwrite its older entries.
 
