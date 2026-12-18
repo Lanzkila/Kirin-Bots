@@ -4,7 +4,16 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 20:37 MYT_
+_Generated: 18 Dec 2026 • 23:49 MYT_
+
+## 18 Dec 2026 • 23:49 MYT — `d2f3367`
+
+**fix(android): restore FFmpegKit HTTPS progressive streaming**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2f3367c64999da483bc077795d7e43bc839f720)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
 
 ## 18 Dec 2026 • 20:32 MYT — `1bb432f`
 
@@ -698,13 +707,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28012fcab340fe19dfcc765a09dd854ed32f8a93)
 
 - ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 22:01 MYT — `bf41ff6`
-
-**docs(android): remove obsolete Chaquopy build comment**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf41ff6d8fbfaf3f4ccea2711f6b9af55837bdd5)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
 
 ---
 
