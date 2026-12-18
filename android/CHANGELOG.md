@@ -4,7 +4,308 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 18:58 MYT_
+_Generated: 18 Dec 2026 • 20:37 MYT_
+
+## 18 Dec 2026 • 20:32 MYT — `1bb432f`
+
+**docs(android): record successful music streaming CI build**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1bb432f9f6c05519a49d9b95b37c1a31e8dfeb84)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 20:21 MYT — `501b8e3`
+
+**Fix FFmpeg pipe KDoc syntax**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/501b8e3da523ad35e339429be40eb65504105160)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:18 MYT — `a7b124b`
+
+**Fix nullable FFmpeg pipe monitor callback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7b124b85b04980b88adca30aacaf7211f17706f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:09 MYT — `f61a70d`
+
+**Update roadmap with current TLS and FIFO error handling status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f61a70dc3df1a71dc84e660cad7f18b782a3f31b)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 20:09 MYT — `1938dfe`
+
+**Handle named-pipe poll errors without busy looping**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1938dfe6caf4b5eb497bf9da5cfb7259dafd935f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:08 MYT — `feae2be`
+
+**Clean trailing whitespace in retained FFmpeg stream code**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/feae2be4f100cae847f8459ec2a02c4676f642cb)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:07 MYT — `1a29b1d`
+
+**Clarify progressive music task label**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a29b1d0db1fea225eda12dec8389bf9d1d74931)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:05 MYT — `ea2cc67`
+
+**Record pipe polling, cancellation and parser test progress**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea2cc67386d5f2749d6d8636aba2b5a5e9d86bca)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 20:05 MYT — `533a900`
+
+**Make pipe polling cancellation-aware and isolate monitor errors**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/533a900c0c69914171c063708d7820620c148483)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:04 MYT — `e13f593`
+
+**Comment imports used only by retained legacy stream code**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e13f5939a3328dadcbdf0b79ce9c6c86a0a24961)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:04 MYT — `b0978ee`
+
+**Disable legacy file polling stream and retain it as line comments**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0978ee0a8c911a991e2e49910cd0d6d4f8650c7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:02 MYT — `be2ffcc`
+
+**Record named-pipe streaming implementation progress**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be2ffcc349395f80de984e5fb461de04a9cb4f68)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 20:02 MYT — `4ce1a71`
+
+**Remove redundant safe-call from pipe completion callback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce1a71281549c568db79aa52c4debb8d54cbda1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 20:00 MYT — `023a6f2`
+
+**Use poll-based FIFO reads instead of active 5ms polling**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/023a6f23478d95c97532aa79710b6e7c768c6a8c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 19:59 MYT — `25b9213`
+
+**Fix FFmpeg pipe task lifecycle and cancellation scope**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25b92135689ecd8a3baccd69a93983c3cc996427)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 19:59 MYT — `916e66d`
+
+**Reduce Ogg page latency and make pipe cleanup idempotent**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/916e66de95f6bfe506bb5b561deec481a08141ad)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 19:57 MYT — `5affac4`
+
+**Mark legacy file-polling stream as retained fallback code**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5affac45b1aa4f9b9d19e46f4ce1f1e0580fdac4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 19:56 MYT — `6258009`
+
+**Route Android music playback through FFmpegKit named pipe**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6258009aee3f8ccece2ea2ac54a7af25b4e9c1ae)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 18 Dec 2026 • 19:55 MYT — `a3d6668`
+
+**Add low-latency FFmpegKit named-pipe streaming path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3d66688575051e61758e3514b124db84257733e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 19:55 MYT — `d424c6a`
+
+**Simplify incremental Ogg parser rejection tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d424c6a704e5aebf681da8466d3e34a29d41365f)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/OggOpusStreamParserTest.kt`
+
+## 18 Dec 2026 • 19:55 MYT — `efbbc3d`
+
+**Test incremental Ogg Opus stream parsing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/efbbc3d447f5acfc97c8807d9a55b193269791c7)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/OggOpusStreamParserTest.kt`
+
+## 18 Dec 2026 • 19:54 MYT — `98fdfbd`
+
+**Add bounded incremental Ogg stream parser**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98fdfbd3a7fa8c374e6d61f95d4f76eb1b1e1bac)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/OggOpusStreamParser.kt`
+
+## 18 Dec 2026 • 19:51 MYT — `16418c4`
+
+**Document legacy-code preservation and TLS validation status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16418c45738c5090a4d38387eb62602231720917)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 19:51 MYT — `51dc54d`
+
+**Retain previous HTTPS support declarations as comments**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51dc54d0ecdee3033e21799a32c877dd9c8fb32b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
+
+## 18 Dec 2026 • 19:50 MYT — `1e08fe3`
+
+**Track TLS runtime diagnostics work**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e08fe33b8672496f027da2dbc2ae847cec3632b)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 19:49 MYT — `2efb016`
+
+**Show active FFmpeg TLS build backend**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2efb016bab4db21aef5754047b6f5f6d5aaae1fb)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 18 Dec 2026 • 19:49 MYT — `60c5078`
+
+**Test FFmpeg TLS backend detection**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/60c5078481a9dc89022fc44a69ee01c10cad429c)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
+
+## 18 Dec 2026 • 19:49 MYT — `b5de3b6`
+
+**Correct FFmpeg TLS flag token matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b5de3b68cc85c7ca2631396aa976879dd227a30a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
+
+## 18 Dec 2026 • 19:49 MYT — `3ce7570`
+
+**Expose FFmpeg TLS backend build diagnostics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ce757028d03097d0d4e34c94d683d25573c797f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
+
+## 18 Dec 2026 • 19:48 MYT — `8c1c103`
+
+**Record local Phase 0 timing smoke verification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c1c103feeafc9766aa5e11f706b81971d82f746)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 19:48 MYT — `b1dc9fa`
+
+**Retain previous diagnostic assertion as comment**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1dc9faaf30bd802210891a356790b1c8ab165a0)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/MusicPlaybackTraceTest.kt`
+
+## 18 Dec 2026 • 19:47 MYT — `03f42ed`
+
+**Assert timing trace stops after completion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03f42ed14f60e8a089bf440f7700581d7dc6739a)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/MusicPlaybackTraceTest.kt`
+
+## 18 Dec 2026 • 19:47 MYT — `f533445`
+
+**Skip timing callback after steady state is recorded**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f533445f25a2fdb93a575c9dcd19efc5a60121ef)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 18 Dec 2026 • 19:47 MYT — `cd28f0a`
+
+**Stop per-frame diagnostics after timing summary**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd28f0aeb48c48e732ed62de1cf7c89f84764d7e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicPlaybackTrace.kt`
+
+## 18 Dec 2026 • 19:47 MYT — `974de9e`
+
+**Retain previous FFmpeg callback form as comment**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/974de9eb6d0ca6f6e90337aaec8fdc47007c2bb8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 18 Dec 2026 • 19:44 MYT — `6983c15`
+
+**Track Phase 0 timing instrumentation progress**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6983c15fe7adacfdf235a917c371cf888d0c7d3a)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 18 Dec 2026 • 19:43 MYT — `3369030`
+
+**Test Android music playback timing diagnostics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3369030a9057110447c3e43af65a2b1d1caaa5d0)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/MusicPlaybackTraceTest.kt`
+
+## 18 Dec 2026 • 19:43 MYT — `bf35521`
+
+**Instrument Android music startup and voice delivery timings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf355218802a0d3d89f2aa4f5414e31ad90344d6)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 18 Dec 2026 • 19:42 MYT — `370e2ea`
+
+**Add FFmpeg stream timing callbacks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/370e2ead21fd79177263f15a7dee6c8864024695)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+
+## 18 Dec 2026 • 19:42 MYT — `62d6c26`
+
+**Add bounded Android music playback timing trace**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/62d6c26522835ac13f552fb85231a966f4638a90)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicPlaybackTrace.kt`
+
+## 18 Dec 2026 • 19:37 MYT — `20a7519`
+
+**docs(android): add music streaming roadmap pointer**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20a75193c52da14340a386bed2f763861d51c46b)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 18 Dec 2026 • 19:37 MYT — `ad520d5`
+
+**docs(android): link isolated music streaming roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad520d5cee0409c203571ddccc428cdb46815830)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 18 Dec 2026 • 19:37 MYT — `c6bed14`
+
+**docs(android): add Android music streaming optimization roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c6bed1466b75da9c8dd28026bad1fb7f1c9b2636)
+
+- ➕ Added: `android/docs/roadmap-music-streaming.txt`
 
 ## 18 Dec 2026 • 18:58 MYT — `59c228c`
 
@@ -404,307 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf41ff6d8fbfaf3f4ccea2711f6b9af55837bdd5)
 
 - ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 22:01 MYT — `0cd7cec`
-
-**fix(android): harden KirinDL-style yt-dlp update scheduling**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cd7cecd5c35be6f08973f1058db8d0559de40b1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateManager.kt`
-
-## 17 Dec 2026 • 21:58 MYT — `2b8fd38`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b8fd38c059f325064672a403fdede99f60d423b)
-
-- ➖ Deleted: `android/app/src/test/python/test_music_search.py`
-
-## 17 Dec 2026 • 21:58 MYT — `8436b7a`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8436b7a10aa00eb3cb99c1755a9f127d6832d6af)
-
-- ➖ Deleted: `android/app/src/test/python/test_ytdlp_live.py`
-
-## 17 Dec 2026 • 21:58 MYT — `25b5274`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25b5274f7f1c6335bd3c361d06b12e07cda99608)
-
-- ➖ Deleted: `android/app/src/test/python/test_ytdlp_overlay.py`
-
-## 17 Dec 2026 • 21:58 MYT — `9101e7f`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9101e7ff5d9bb0edd0b95c9d48394a1e04c65737)
-
-- ➖ Deleted: `android/app/src/main/python/music_search.py`
-
-## 17 Dec 2026 • 21:58 MYT — `8837c42`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8837c42ec6e725ee37fa261e6701874c1d582cc8)
-
-- ➖ Deleted: `android/app/src/main/python/ytdlp_bridge.py`
-
-## 17 Dec 2026 • 21:58 MYT — `b8bb9c9`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8bb9c9852f43237cbd6e72ba44a0e49aaa409ff)
-
-- ➖ Deleted: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdaterTest.kt`
-
-## 17 Dec 2026 • 21:58 MYT — `6dbc666`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6dbc666730e606ce5d82fe29973302090e3a7d5e)
-
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateWorker.kt`
-
-## 17 Dec 2026 • 21:58 MYT — `a394d8a`
-
-**refactor(android): remove obsolete Python yt-dlp updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a394d8aa52b6cdef83f738d05dce0bb450e00c19)
-
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
-
-## 17 Dec 2026 • 21:58 MYT — `df04c5e`
-
-**feat(android): align Engine Manager with KirinDL native updater**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df04c5e47703f7a0b27a8a75280d4006ed39ed8c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 21:55 MYT — `77ba746`
-
-**refactor(android): move FFmpeg version parser to media engine**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77ba7468f2d2bbdb57ae4e70c18d13e795f0cd5c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 17 Dec 2026 • 21:55 MYT — `120f0ae`
-
-**feat(android): run KirinDL-style yt-dlp auto-update on startup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/120f0ae7539a26b70786ff332119ea34f5f7a231)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-
-## 17 Dec 2026 • 21:54 MYT — `022d297`
-
-**refactor(android): route yt-dlp work through KirinDL native runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/022d2976230f65745c77b465f00a6c94b6466fe5)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-
-## 17 Dec 2026 • 21:54 MYT — `515dd0a`
-
-**feat(android): add KirinDL-style yt-dlp updater and channels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/515dd0a04e017d3a7f1aec037f3af83304f77bad)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateManager.kt`
-
-## 17 Dec 2026 • 21:53 MYT — `953bc2f`
-
-**feat(android): add shared KirinDL native yt-dlp runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/953bc2f13ec3ac091247e976f39cceec39ea3890)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpRuntime.kt`
-
-## 17 Dec 2026 • 21:53 MYT — `07b846a`
-
-**build(android): allow network availability checks for engine updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07b846aa6b4b6f0615fd2fd738a32b9a0acf5341)
-
-- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
-
-## 17 Dec 2026 • 21:53 MYT — `6c856fa`
-
-**build(android): adopt KirinDL native yt-dlp runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c856fa7032d5a51994499f057c557201cdba3bd)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 21:44 MYT — `1ebd605`
-
-**docs(android): correct media roadmap code formatting**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1ebd6055979938122ee8ca3087f7d7880b4c16e1)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 21:39 MYT — `e17ffbf`
-
-**test(android): provide JVM org.json for wheel metadata tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e17ffbfb90b81eb55835f153feee714d04caa067)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 21:39 MYT — `14f4f3e`
-
-**fix(android): parse one-part Python version bounds**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14f4f3e259c677fe2c692e4c69500822a77d69c4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
-
-## 17 Dec 2026 • 21:38 MYT — `4de6a16`
-
-**docs(android): add media engine update roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4de6a163254a041ade4b934e0fb329a61d827d22)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 21:38 MYT — `bcdc791`
-
-**docs(android): correct Python and yt-dlp baseline**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bcdc791b3ea28c3eb91f30576280f20ebedcfbf8)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 17 Dec 2026 • 21:35 MYT — `ac57227`
-
-**fix(android): return yt-dlp update result from installer**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac5722787e1d1c79f164b1a2611ad450dd775845)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
-
-## 17 Dec 2026 • 21:34 MYT — `2e82bdc`
-
-**fix(android): recover persisted yt-dlp marker atomically**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e82bdc2acb5a79a4fb80694a2091469e6e20b0b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-
-## 17 Dec 2026 • 21:32 MYT — `81fe92b`
-
-**fix(android): import FFmpeg version parser in engine screen**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/81fe92b8a04aeb161bfb681898876fed0ae16048)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 21:32 MYT — `eca969a`
-
-**test(android): assert wheel rollback without requiring host yt-dlp**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eca969a34d846b222c82aadf0286c13b696e161d)
-
-- ✏️ Updated: `android/app/src/test/python/test_ytdlp_overlay.py`
-
-## 17 Dec 2026 • 21:31 MYT — `878ebb0`
-
-**feat(android): report automatic yt-dlp update status in Engine Manager**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/878ebb0f9140301f294154ed3044e59c38dab7b5)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 21:30 MYT — `6bafb37`
-
-**test(android): keep PyPI wheel selection JVM-testable**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bafb37544391352dfe782aa1e4d87b00b091040)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
-
-## 17 Dec 2026 • 21:30 MYT — `0c67e6f`
-
-**fix(android): correct engine manager Python runtime details**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c67e6f87d00c0f286317b5bbc7a40d18df33c10)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 21:30 MYT — `d2e5e8b`
-
-**fix(android): preserve cancellation during yt-dlp updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2e5e8b95360958c1bb5c7a65b4b08a963242b89)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
-
-## 17 Dec 2026 • 21:30 MYT — `36ea83e`
-
-**fix(android): prefer a newer APK yt-dlp fallback over stale overlays**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/36ea83ecaa1e29681a1f15116578202b92aa83dd)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-
-## 17 Dec 2026 • 21:29 MYT — `5ee5a0b`
-
-**feat(android): schedule periodic yt-dlp update worker**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ee5a0bbfdb845c1de69285e6f30603720bf2200)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-
-## 17 Dec 2026 • 21:29 MYT — `f376bd5`
-
-**feat(android): schedule periodic yt-dlp updates with WorkManager**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f376bd537caf3cc2ac8af9df40d4a3b053dbba39)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateWorker.kt`
-
-## 17 Dec 2026 • 21:29 MYT — `d91cff5`
-
-**build(android): add WorkManager for periodic engine updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d91cff55dbe22028300875e1beeac118c0df32e7)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 21:28 MYT — `a56f184`
-
-**test(android): validate secure yt-dlp wheel activation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a56f184e8f4abcae3dc16b5e88c98d9ebbcd31b5)
-
-- ➕ Added: `android/app/src/test/python/test_ytdlp_overlay.py`
-
-## 17 Dec 2026 • 21:28 MYT — `4ecdb24`
-
-**test(android): cover yt-dlp update selection and FFmpeg version parsing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ecdb24a8bce487f28f97799b22c36f507990223)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdaterTest.kt`
-
-## 17 Dec 2026 • 21:28 MYT — `342263e`
-
-**feat(android): check yt-dlp updates automatically on app launch**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/342263eb4434f7781f0e5ccf6bc17115a72fd099)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-
-## 17 Dec 2026 • 21:27 MYT — `b16ef28`
-
-**fix(android): detect FFmpeg runtime and expose yt-dlp auto updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b16ef28b792c7c38f42e798d95176d4d8e2e9556)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 21:27 MYT — `24fd2df`
-
-**build(android): expose bundled engine versions to runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24fd2dfa62a432897059170e23cf2c93b4bf8c93)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 21:26 MYT — `19ee10c`
-
-**feat(android): add verified zipimport runtime for yt-dlp updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/19ee10c48fe45e37041655a219c62f7e9823d898)
-
-- ✏️ Updated: `android/app/src/main/python/ytdlp_bridge.py`
-
-## 17 Dec 2026 • 21:26 MYT — `b90c443`
-
-**feat(android): persist and activate verified yt-dlp wheel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b90c4439bf862afb06acf57c9477199fb6df12ba)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-
-## 17 Dec 2026 • 21:25 MYT — `0a92790`
-
-**build(android): bump bundled yt-dlp and centralize FFmpeg version**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a92790842ec32462f9faa534116b331e88b33c3)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 21:25 MYT — `ae474c4`
-
-**feat(android): add verified automatic yt-dlp wheel updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae474c492b1d60582df57143e464c405b9efe1fb)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
 
 ---
 
