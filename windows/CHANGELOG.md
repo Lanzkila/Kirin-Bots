@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:11 MYT_
+_Generated: 18 Dec 2026 • 14:12 MYT_
+
+## 18 Dec 2026 • 14:12 MYT — `31b760d`
+
+**fix(backup): preserve target settings absent from legacy ZIPs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/31b760d6cb71143de66e072d19d2461172cc60cf)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:11 MYT — `fb9ed64`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e59579c32b2c4e0da9fd6f680ebe4b4329170fd8)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 18:48 MYT — `9b3b586`
-
-**docs(desktop): document Backup and Restore workspace**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b586c19b4fc751267c135522f86a64fc17f48)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
