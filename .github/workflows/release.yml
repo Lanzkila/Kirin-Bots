@@ -477,11 +477,19 @@ jobs:
             [[ -s "$APK" ]] || { echo "::error::Missing release APK: $APK"; exit 1; }
 
             "$APKSIGNER" verify --verbose "$APK"
-            APK_CERT="$("$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/^Signer #1 certificate SHA-256 digest:/ { print tolower($2); exit }' | tr -d ':')"
-            [[ "$APK_CERT" == "$EXPECTED_CERT" ]] || {
-              echo "::error::Signing certificate mismatch: $APK"
+            CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)"
+            APK_CERT="$(printf '%s\\n' "$CERT_OUTPUT" | sed -nE 's/^Signer #1 certificate SHA-256 digest:[[:space:]]*//p' | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+            if [[ ! "$APK_CERT" =~ ^[a-f0-9]{64}$ ]]; then
+              echo "::error::Could not read the APK signer SHA-256 certificate digest: $APK"
+              printf '%s\\n' "$CERT_OUTPUT"
               exit 1
-            }
+            fi
+            if [[ "$APK_CERT" != "$EXPECTED_CERT" ]]; then
+              echo "::error::Signing certificate mismatch: $APK"
+              echo "Expected release certificate SHA-256: $EXPECTED_CERT"
+              echo "Actual APK certificate SHA-256: $APK_CERT"
+              exit 1
+            fi
 
             BADGING="$("$AAPT" dump badging "$APK")"
             PACKAGE_LINE="$(printf '%s\n' "$BADGING" | grep -m1 '^package: ')"
