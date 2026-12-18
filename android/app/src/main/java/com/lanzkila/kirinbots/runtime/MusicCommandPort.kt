@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.lanzkila.kirinbots.media.MusicAudioFilters
 import com.lanzkila.kirinbots.media.FfmpegLiveConsoleMonitor
+import com.lanzkila.kirinbots.media.MusicPlaybackStage
+import com.lanzkila.kirinbots.media.MusicPlaybackTrace
 import dev.kord.common.Color
 import dev.kord.common.entity.ButtonStyle
 import dev.kord.common.entity.ChannelType
@@ -111,6 +113,7 @@ class MusicCommandPort(context: Context) {
         val frames = Channel<FramePacket>(100)
         val ended = Channel<Long>(Channel.CONFLATED)
         val delivered = AtomicLong(0L)
+        @Volatile var playbackTrace: MusicPlaybackTrace? = null
         @Volatile var voiceOutputTaskId: Long? = null
         @Volatile var voiceTransportReady = false
         @Volatile var generation = 0L
@@ -189,6 +192,10 @@ class MusicCommandPort(context: Context) {
 
                 buffer.writeBytes(selected.bytes)
                 val deliveredFrames = delivered.incrementAndGet()
+                this@Player.playbackTrace
+                    ?.takeIf { it.generation == this@Player.generation }
+                    ?.recordKoeFrameAccepted()
+                    ?.let { RuntimeEventMonitor.info("Music latency", it) }
                 if (deliveredFrames == 1L) {
                     lastPlaybackError = null
                     val firstFrameMessage =
@@ -2709,6 +2716,7 @@ class MusicCommandPort(context: Context) {
                         ) {
                             player.playbackFailed = false
                             player.lastPlaybackError = null
+                            player.playbackTrace = MusicPlaybackTrace(resumeGeneration)
                             launchTrackProducer(player, interruptedTrack, resumeGeneration)
                         } else if (player.current == null && player.queue.isNotEmpty()) {
                             playNext(player)
@@ -2954,6 +2962,7 @@ class MusicCommandPort(context: Context) {
         }
         player.generation += 1
         val generation = player.generation
+        player.playbackTrace = MusicPlaybackTrace(generation)
         player.current = track
         player.stopped = false
         player.paused = player.resumePaused
@@ -2990,9 +2999,16 @@ class MusicCommandPort(context: Context) {
         val seekFrom = player.positionOffsetSeconds
         player.producer?.cancel()
         player.producer = scope.launch(Dispatchers.IO) {
+            val trace = player.playbackTrace
+                ?.takeIf { it.generation == generation }
+                ?: MusicPlaybackTrace(generation).also {
+                    if (generation == player.generation) player.playbackTrace = it
+                }
             val opus = File(app.cacheDir, "music-" + player.guildId + "-" + generation + ".ogg")
             try {
+                trace.mark(MusicPlaybackStage.RESOLVER_STARTED)
                 val resolved = yt.resolveAudioStream(track.url)
+                trace.mark(MusicPlaybackStage.RESOLVER_COMPLETED)
                 val streamUrl = resolved.optString("url")
                 val isLive = resolved.optBoolean("is_live")
                 val rawHeaders = resolved.optJSONObject("headers") ?: org.json.JSONObject()
@@ -3013,10 +3029,17 @@ class MusicCommandPort(context: Context) {
                         bitrate = "128k",
                         filters = filters(settings),
                         seekSeconds = seekFrom,
-                        onTaskStarted = { taskId -> progressiveTaskId = taskId }
+                        onTaskStarted = { taskId -> progressiveTaskId = taskId },
+                        onFfmpegSessionStarted = {
+                            trace.mark(MusicPlaybackStage.FFMPEG_SESSION_STARTED)
+                        },
+                        onFirstOggPage = {
+                            trace.mark(MusicPlaybackStage.FIRST_OGG_PAGE)
+                        }
                     ) { bytes ->
                         if (generation == player.generation && player.current != null) {
                             player.frames.send(FramePacket(generation, bytes))
+                            trace.mark(MusicPlaybackStage.FIRST_OPUS_PACKET_QUEUED)
                             progressiveFrames += 1L
                             if (progressiveFrames == 1L) {
                                 logVoiceTrace(
@@ -3041,7 +3064,9 @@ class MusicCommandPort(context: Context) {
                     )
                     var source: File? = null
                     try {
+                        trace.mark(MusicPlaybackStage.FALLBACK_DOWNLOAD_STARTED)
                         source = yt.downloadMusic(track.url)
+                        trace.mark(MusicPlaybackStage.FALLBACK_DOWNLOAD_COMPLETED)
                         ff.convertToOpusOgg(
                             input = source,
                             output = opus,
@@ -3078,6 +3103,7 @@ class MusicCommandPort(context: Context) {
         player.positionOffsetSeconds = listened
         player.generation += 1
         val generation = player.generation
+        player.playbackTrace = MusicPlaybackTrace(generation)
         player.producer?.cancel()
         while (player.frames.tryReceive().getOrNull() != null) Unit
         player.delivered.set(0L)
@@ -3111,9 +3137,12 @@ class MusicCommandPort(context: Context) {
                 input.readFully(lacing)
                 val body = ByteArray(lacing.sumOf { it.toInt() and 0xff })
                 input.readFully(body)
+                val trace = player.playbackTrace?.takeIf { it.generation == generation }
+                trace?.mark(MusicPlaybackStage.FIRST_OGG_PAGE)
 
                 for (opusPacket in assembler.consumePage(header, lacing, body)) {
                     player.frames.send(FramePacket(generation, opusPacket))
+                    trace?.mark(MusicPlaybackStage.FIRST_OPUS_PACKET_QUEUED)
                     count++
                     if (count == 1) {
                         logVoiceTrace(
@@ -3140,6 +3169,10 @@ class MusicCommandPort(context: Context) {
         val listened = player.positionOffsetSeconds + player.delivered.get() * FRAME_MS / 1000L
         val failed = player.playbackFailed
         val deliveredFrames = player.delivered.get()
+        player.playbackTrace
+            ?.takeIf { it.generation == generation }
+            ?.finish(if (failed) "playback-failed" else "playback-complete")
+            ?.let { RuntimeEventMonitor.info("Music latency", it) }
         val voiceSummary = when {
             deliveredFrames == 0L ->
                 "Koe did not request any Opus frame from the audio provider."
