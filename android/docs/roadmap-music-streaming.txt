@@ -42,6 +42,7 @@ Phase 0 — Baseline measurements and reproduction
 - [TODO] Run the same tracks on Windows under comparable network conditions to establish a real baseline.
 
 Phase 1 — Correct FFmpegKit HTTPS runtime
+- [WIP] Engine Manager now reports explicit OpenSSL/GnuTLS/mbedTLS configure flags alongside the registered HTTPS protocol; actual APK/device output still needs verification.
 - [TODO] Inspect the exact FFmpegKit AAR/native libraries loaded by the APK, including artifact origin, ABI coverage, configure flags, registered protocols, TLS libraries and libopus encoder.
 - [TODO] Provide one compatible full-featured runtime with both the existing audio/Opus functions and verified HTTPS support. Do not replace it with an HTTPS-only package that omits required audio features.
 - [TODO] Prefer a reproducible pinned source build or a verified upstream artifact. If a custom AAR is needed, document its source pin, build options, checksums, ABI outputs and license/source obligations.
