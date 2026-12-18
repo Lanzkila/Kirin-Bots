@@ -1,12 +1,18 @@
 package com.lanzkila.kirinbots.media
 
+import android.content.Context
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import com.arthenica.ffmpegkit.FFmpegKit
+import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.ReturnCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import java.io.FileDescriptor
 import java.io.RandomAccessFile
 import java.io.File
 
@@ -322,6 +328,185 @@ class FfmpegEngine {
                 FFmpegKit.cancel(session.sessionId)
                 FfmpegLiveConsoleMonitor.finish(taskId, false, "FFmpeg live stream cancelled.")
             }
+        }
+    }
+
+    /**
+     * Stream Ogg/Opus through FFmpegKit's app-owned named pipe.
+     *
+     * Unlike the legacy cache-file tailer above, this path does not wait for
+     * file growth or poll file offsets. A non-blocking FIFO reader preserves
+     * bounded memory and lets the producer apply backpressure through the pipe.
+     */
+    suspend fun streamOpusFromUrlViaPipe(
+        context: Context,
+        inputUrl: String,
+        headers: Map<String, String> = emptyMap(),
+        bitrate: String = "128k",
+        filters: List<String> = emptyList(),
+        seekSeconds: Long = 0L,
+        onTaskStarted: (Long) -> Unit = {},
+        onFfmpegSessionStarted: () -> Unit = {},
+        onFirstOggPage: () -> Unit = {},
+        onFrame: suspend (ByteArray) -> Unit
+    ): Long = withContext(Dispatchers.IO) {
+        val uri = android.net.Uri.parse(inputUrl)
+        require(uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()) {
+            "Direct audio URL is invalid."
+        }
+        require(bitrate.matches(Regex("\\d{2,3}k"))) { "Unsupported Opus bitrate." }
+        MusicAudioFilters.requireSupported(filters)
+
+        val pipePath = FFmpegKitConfig.registerNewFFmpegPipe(context.applicationContext)
+            ?: throw IllegalStateException("FFmpegKit could not register an audio output pipe.")
+        var pipeDescriptor: FileDescriptor? = null
+        var taskId: Long? = null
+        var session: com.arthenica.ffmpegkit.FFmpegSession? = null
+        val completed = CompletableDeferred<com.arthenica.ffmpegkit.FFmpegSession>()
+
+        try {
+            pipeDescriptor = Os.open(
+                pipePath,
+                OsConstants.O_RDONLY or OsConstants.O_NONBLOCK,
+                0
+            )
+
+            val cleanHeaders = headers.entries.mapNotNull { (rawName, rawValue) ->
+                val name = rawName.trim()
+                val value = rawValue.trim()
+                val validName = name.matches(Regex("^[A-Za-z0-9-]{1,80}$"))
+                val validValue = value.length <= 4096 && '\r' !in value && '\n' !in value
+                if (validName && validValue && value.isNotEmpty()) "$name: $value" else null
+            }
+            val arguments = mutableListOf(
+                "-y", "-hide_banner", "-loglevel", "error",
+                "-reconnect", "1",
+                "-reconnect_streamed", "1",
+                "-reconnect_delay_max", "5",
+                "-rw_timeout", "15000000"
+            )
+            if (seekSeconds > 0L) {
+                arguments += listOf("-ss", seekSeconds.coerceAtMost(86_400L).toString())
+            }
+            if (cleanHeaders.isNotEmpty()) {
+                arguments += listOf("-headers", cleanHeaders.joinToString("\r\n", postfix = "\r\n"))
+            }
+            arguments += listOf(
+                "-i", inputUrl,
+                "-vn", "-map_metadata", "-1",
+                "-c:a", "libopus",
+                "-application", "audio",
+                "-frame_duration", "20",
+                "-b:a", bitrate,
+                "-ar", "48000",
+                "-ac", "2"
+            )
+            if (filters.isNotEmpty()) arguments += listOf("-af", filters.joinToString(","))
+            arguments += listOf("-flush_packets", "1", "-f", "ogg", pipePath)
+
+            val activeTaskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus pipe")
+            taskId = activeTaskId
+            onTaskStarted(activeTaskId)
+
+            session = FFmpegKit.executeWithArgumentsAsync(
+                arguments.toTypedArray(),
+                { finished ->
+                    FfmpegLiveConsoleMonitor.finish(
+                        activeTaskId,
+                        ReturnCode.isSuccess(finished.returnCode),
+                        "FFmpeg exit code " + finished.returnCode
+                    )
+                    completed.complete(finished)
+                },
+                { log -> FfmpegLiveConsoleMonitor.log(activeTaskId, log.message) },
+                { statistics ->
+                    FfmpegLiveConsoleMonitor.progress(
+                        activeTaskId,
+                        statistics.time.toLong(),
+                        statistics.size.toLong(),
+                        statistics.speed.toDouble()
+                    )
+                }
+            )
+            onFfmpegSessionStarted()
+
+            val parser = OggOpusStreamParser(
+                onFirstPage = onFirstOggPage,
+                onFrame = onFrame
+            )
+            val descriptor = checkNotNull(pipeDescriptor)
+            val readBuffer = ByteArray(16 * 1024)
+
+            while (true) {
+                val bytesRead = try {
+                    Os.read(descriptor, readBuffer, 0, readBuffer.size)
+                } catch (error: ErrnoException) {
+                    when (error.errno) {
+                        OsConstants.EINTR -> continue
+                        OsConstants.EAGAIN -> {
+                            if (completed.isCompleted) break
+                            delay(5)
+                            continue
+                        }
+                        else -> throw IllegalStateException(
+                            "Could not read the FFmpeg audio output pipe.",
+                            error
+                        )
+                    }
+                }
+
+                if (bytesRead > 0) {
+                    parser.consume(readBuffer, bytesRead)
+                } else if (completed.isCompleted) {
+                    break
+                } else {
+                    // An unopened FIFO reader and an empty non-blocking FIFO can
+                    // both return zero. Wait for FFmpeg's completion callback.
+                    delay(5)
+                }
+            }
+
+            val finished = completed.await()
+            if (!ReturnCode.isSuccess(finished.returnCode)) {
+                throw IllegalStateException(
+                    formatStreamFailure(finished, "FFmpeg failed while streaming audio through a pipe.")
+                )
+            }
+            parser.finish()
+        } catch (cancelled: CancellationException) {
+            session?.let { FFmpegKit.cancel(it.sessionId) }
+            taskId?.let {
+                FfmpegLiveConsoleMonitor.finish(it, false, "FFmpeg audio pipe stream cancelled.")
+            }
+            throw cancelled
+        } catch (error: Exception) {
+            taskId?.let {
+                if (session == null) {
+                    FfmpegLiveConsoleMonitor.finish(
+                        it,
+                        false,
+                        error.message ?: "FFmpeg audio pipe stream could not start."
+                    )
+                } else {
+                    FfmpegLiveConsoleMonitor.log(
+                        it,
+                        error.message ?: "FFmpeg audio pipe stream failed.",
+                        "ERROR"
+                    )
+                }
+            }
+            throw error
+        } finally {
+            if (session != null && !completed.isCompleted) {
+                FFmpegKit.cancel(session!!.sessionId)
+                taskId?.let {
+                    FfmpegLiveConsoleMonitor.finish(it, false, "FFmpeg audio pipe stream cancelled.")
+                }
+            }
+            pipeDescriptor?.let { descriptor ->
+                runCatching { Os.close(descriptor) }
+            }
+            runCatching { FFmpegKitConfig.closeFFmpegPipe(pipePath) }
         }
     }
 
