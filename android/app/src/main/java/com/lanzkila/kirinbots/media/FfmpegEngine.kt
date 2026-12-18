@@ -11,10 +11,10 @@ import com.arthenica.ffmpegkit.ReturnCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+// import kotlinx.coroutines.delay // Used only by the retained legacy file-polling implementation.
 import kotlinx.coroutines.withContext
 import java.io.FileDescriptor
-import java.io.RandomAccessFile
+// import java.io.RandomAccessFile // Used only by the retained legacy file-polling implementation.
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
