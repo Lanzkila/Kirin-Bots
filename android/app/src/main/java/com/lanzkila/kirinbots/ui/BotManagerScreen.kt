@@ -2196,6 +2196,11 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                                     support.httpsProtocolAvailable
                                                 )
                                                 Text(
+                                                    "TLS backend: " + support.tlsBackendSummary,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                Text(
                                                     "FFmpegKit API: " + support.ffmpegKitApiVersion,
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant
