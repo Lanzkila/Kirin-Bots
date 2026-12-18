@@ -11,7 +11,8 @@
     "test": "node --test",
     "backup:inspect": "node src/kirin-backup-cli.js inspect",
     "backup:restore": "node src/kirin-backup-cli.js restore",
-    "backup:create": "node src/kirin-backup-cli.js create"
+    "backup:create": "node src/kirin-backup-cli.js create",
+    "backup:import": "node src/kirin-backup-cli.js import"
   },
   "engines": {
     "node": ">=22.12.0"
