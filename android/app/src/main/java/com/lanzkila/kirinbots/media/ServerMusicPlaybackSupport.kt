@@ -19,6 +19,7 @@ internal data class ServerMusicPlaybackSupport(
     val ffmpegExecutionAvailable: Boolean,
     val opusEncoderAvailable: Boolean,
     val httpProtocolAvailable: Boolean,
+    // Previous constructor property retained: val httpsProtocolAvailable: Boolean
     val httpsProtocolAvailable: Boolean,
     val tlsBackendSummary: String
 ) {
@@ -116,6 +117,7 @@ internal suspend fun inspectServerMusicPlaybackSupport(
         ffmpegExecutionAvailable = ffmpegExecutionAvailable,
         opusEncoderAvailable = hasFfmpegEncoder(encoderOutput, "libopus"),
         httpProtocolAvailable = hasFfmpegProtocol(protocolOutput, "http"),
+        // Previous assignment retained: httpsProtocolAvailable = hasFfmpegProtocol(protocolOutput, "https")
         httpsProtocolAvailable = hasFfmpegProtocol(protocolOutput, "https"),
         tlsBackendSummary = detectFfmpegTlsBackends(buildConfigurationOutput)
     )
