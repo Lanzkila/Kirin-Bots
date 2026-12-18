@@ -429,7 +429,7 @@ class FfmpegEngine {
             session = FFmpegKit.executeWithArgumentsAsync(
                 arguments.toTypedArray(),
                 { finished ->
-                    finishMonitor?.invoke(
+                    finishMonitor.invoke(
                         ReturnCode.isSuccess(finished.returnCode),
                         "FFmpeg exit code " + finished.returnCode
                     )
