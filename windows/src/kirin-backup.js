@@ -643,6 +643,19 @@ function cleanPresencePreferencesStore(native) {
   return { config: normalizeConfig(native) };
 }
 
+function applySocialSubscriptionStore(advancedRoot, data) {
+  const next = structuredClone(object(advancedRoot));
+  next.guilds = { ...object(next.guilds) };
+  for (const [guildId, raw] of Object.entries(next.guilds)) {
+    next.guilds[guildId] = { ...object(raw), social: [] };
+  }
+  const clean = cleanSocialSubscriptionStore({ guilds: data.guilds });
+  for (const [guildId, raw] of Object.entries(clean.guilds)) {
+    next.guilds[guildId] = { ...object(next.guilds[guildId]), social: raw.social };
+  }
+  return next;
+}
+
 function collectStoresFromSnapshots(snapshot) {
   const settings = object(snapshot.settings);
   const warnings = object(snapshot.warnings);
@@ -1140,7 +1153,7 @@ function applyNotificationPreferencesStore(notificationRoot, data) {
 }
 
 function applyPresencePreferencesStore(data) {
-  return cleanPresencePreferencesStore(data).config;
+  return cleanPresencePreferencesStore(object(data).config).config;
 }
 
 function atomicWrite(file, buffer) {
@@ -1188,10 +1201,13 @@ function restoreBackup(buffer, options = {}) {
     if (stores.has('anime_watchlist')) features = applyWatchlistStore(features, stores.get('anime_watchlist'));
     plan.set('features.json', Buffer.from(JSON.stringify(features, null, 2) + '\n'));
   }
-  if (stores.has('server_integrations') || stores.has('leveling')) {
+  if (stores.has('server_integrations') || stores.has('social_subscriptions') || stores.has('leveling')) {
     let advanced = read('advanced.json');
     if (stores.has('server_integrations')) {
       advanced = applyServerIntegrationsStore(advanced, stores.get('server_integrations'));
+    }
+    if (stores.has('social_subscriptions')) {
+      advanced = applySocialSubscriptionStore(advanced, stores.get('social_subscriptions'));
     }
     if (stores.has('leveling')) {
       advanced = applyLevelingStore(advanced, stores.get('leveling'));
