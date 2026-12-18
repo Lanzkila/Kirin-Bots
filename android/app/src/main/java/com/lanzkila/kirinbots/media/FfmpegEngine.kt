@@ -4,6 +4,7 @@ import android.content.Context
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
+import android.system.StructPollfd
 import com.arthenica.ffmpegkit.FFmpegKit
 import com.arthenica.ffmpegkit.FFmpegKitConfig
 import com.arthenica.ffmpegkit.ReturnCode
@@ -370,9 +371,11 @@ class FfmpegEngine {
         var finishMonitor: ((Boolean, String) -> Unit)? = null
 
         try {
+            // Previous reader-only open retained: Os.open(pipePath, OsConstants.O_RDONLY or OsConstants.O_NONBLOCK, 0)
+            // Keep both FIFO ends open locally to avoid POLLHUP before FFmpeg connects.
             pipeDescriptor = Os.open(
                 pipePath,
-                OsConstants.O_RDONLY or OsConstants.O_NONBLOCK,
+                OsConstants.O_RDWR or OsConstants.O_NONBLOCK,
                 0
             )
 
@@ -451,32 +454,74 @@ class FfmpegEngine {
             val descriptor = checkNotNull(pipeDescriptor)
             val readBuffer = ByteArray(16 * 1024)
 
+            // Previous non-blocking read/poll loop retained for rollback:
+            // while (true) {
+            //     val bytesRead = try {
+            //         Os.read(descriptor, readBuffer, 0, readBuffer.size)
+            //     } catch (error: ErrnoException) {
+            //         when (error.errno) {
+            //             OsConstants.EINTR -> continue
+            //             OsConstants.EAGAIN -> {
+            //                 if (completed.isCompleted) break
+            //                 delay(5)
+            //                 continue
+            //             }
+            //             else -> throw IllegalStateException(
+            //                 "Could not read the FFmpeg audio output pipe.",
+            //                 error
+            //             )
+            //         }
+            //     }
+            //
+            //     if (bytesRead > 0) {
+            //         parser.consume(readBuffer, bytesRead)
+            //     } else if (completed.isCompleted) {
+            //         break
+            //     } else {
+            //         delay(5)
+            //     }
+            // }
+
+            val pollDescriptor = StructPollfd().apply {
+                fd = descriptor
+                events = (
+                    OsConstants.POLLIN or
+                        OsConstants.POLLERR or
+                        OsConstants.POLLHUP
+                    ).toShort()
+            }
             while (true) {
-                val bytesRead = try {
-                    Os.read(descriptor, readBuffer, 0, readBuffer.size)
+                val pollResult = try {
+                    Os.poll(arrayOf(pollDescriptor), PIPE_POLL_TIMEOUT_MS)
                 } catch (error: ErrnoException) {
-                    when (error.errno) {
-                        OsConstants.EINTR -> continue
-                        OsConstants.EAGAIN -> {
-                            if (completed.isCompleted) break
-                            delay(5)
-                            continue
-                        }
-                        else -> throw IllegalStateException(
-                            "Could not read the FFmpeg audio output pipe.",
-                            error
-                        )
-                    }
+                    if (error.errno == OsConstants.EINTR) continue
+                    throw IllegalStateException("Could not poll the FFmpeg audio output pipe.", error)
                 }
 
-                if (bytesRead > 0) {
-                    parser.consume(readBuffer, bytesRead)
-                } else if (completed.isCompleted) {
+                if (pollResult == 0) {
+                    if (completed.isCompleted) break
+                    continue
+                }
+
+                val readyEvents = pollDescriptor.revents.toInt()
+                pollDescriptor.revents = 0
+                if ((readyEvents and OsConstants.POLLIN) != 0) {
+                    val bytesRead = try {
+                        Os.read(descriptor, readBuffer, 0, readBuffer.size)
+                    } catch (error: ErrnoException) {
+                        when (error.errno) {
+                            OsConstants.EINTR, OsConstants.EAGAIN -> 0
+                            else -> throw IllegalStateException(
+                                "Could not read the FFmpeg audio output pipe.",
+                                error
+                            )
+                        }
+                    }
+                    if (bytesRead > 0) parser.consume(readBuffer, bytesRead)
+                }
+
+                if (completed.isCompleted && (readyEvents and OsConstants.POLLIN) == 0) {
                     break
-                } else {
-                    // An unopened FIFO reader and an empty non-blocking FIFO can
-                    // both return zero. Wait for FFmpeg's completion callback.
-                    delay(5)
                 }
             }
 
@@ -572,6 +617,10 @@ class FfmpegEngine {
         check(output.isFile && output.length() > 0L) {
             "FFmpeg did not create an Opus/Ogg output file."
         }
+    }
+
+    private companion object {
+        const val PIPE_POLL_TIMEOUT_MS = 100
     }
 
     private fun formatStreamFailure(
