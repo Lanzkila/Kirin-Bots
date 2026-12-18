@@ -70,6 +70,8 @@ Reference implementation: Lanzkila/KirinDL
 - [TODO] Verify Engine Update Check reports the installed yt-dlp binary, matched youtubedl-android library/FFmpeg artifacts and FFmpegKit package versions without treating a package update notice as a playback failure.
 - [TODO] Implement and test background update scheduling, cancellation, rollback and post-update playback revalidation for each runtime component that can safely be replaced without a full APK update.
 
+- [WIP] Android Discord music streaming latency and Windows-parity work is isolated on `work/android-music-streaming-optimization`; use [Android music streaming roadmap](roadmap-music-streaming.txt) for HTTPS runtime correction, incremental Opus delivery, tests and device acceptance. Windows/Desktop remains reference-only and must not be modified.
+
 3. UNIVERSAL BACKUP — THREE APP SURFACES
 ---------------------------------------
 Shared specification: docs/kbackup-format.md
