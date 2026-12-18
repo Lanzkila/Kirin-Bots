@@ -6,6 +6,13 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 14:01 MYT_
 
+## 18 Dec 2026 • 14:01 MYT — `96ecaee`
+
+**test(backup): assert decrypted payload exclusions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96ecaeed8882822f650a4ebbc2241f6a3f2c982f)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
+
 ## 18 Dec 2026 • 14:00 MYT — `f38edd2`
 
 **fix(backup): enable safe data root for legacy ZIP reader**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0aff89c7d05b8bcb2d88589f5d4cb5a3de3026)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:43 MYT — `89479b9`
-
-**docs: restore roadmap heading layout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89479b95708b4240bb45a7bc9c2d9ee84cd9dafb)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
