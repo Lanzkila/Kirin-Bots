@@ -29,6 +29,7 @@ on:
       - main
     paths:
       - ".github/triggers/android-release.trigger"
+      - ".github/triggers/windows-release.trigger"
 
 permissions:
   contents: write
