@@ -9,3 +9,4 @@ Workflow: Final APKs are signed with the configured release keystore before chec
 Retry: parse V3 signer certificate fingerprint.
 
 Retry: normalize signer certificate digest parsing.
+Retry: publish only APKs and checksum manifest; exclude idsig sidecars.
