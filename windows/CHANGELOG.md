@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:04 MYT_
+_Generated: 18 Dec 2026 • 14:05 MYT_
+
+## 18 Dec 2026 • 14:05 MYT — `1eb7fb8`
+
+**test(backup): update ten-store coverage and social restore checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1eb7fb827e6ee2fc0d512a84945727bc7e8259de)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
 
 ## 18 Dec 2026 • 14:04 MYT — `a04f7cf`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24e95529ae2a8e802dc082819f48b4348b7a0aaa)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 18:28 MYT — `b0c55c5`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0c55c5782269d0f51a6641e1cfe8c92bfd9208a)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
