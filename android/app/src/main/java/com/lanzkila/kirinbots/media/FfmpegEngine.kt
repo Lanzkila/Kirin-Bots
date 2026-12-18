@@ -151,191 +151,191 @@ class FfmpegEngine {
         }
     }
 
-    /**
-     * Stream a direct yt-dlp audio URL through FFmpeg to an Ogg/Opus file while
-     * tailing completed Ogg packets. The caller receives Opus frames as soon as
-     * FFmpeg writes them, instead of waiting for a complete source download.
-     */
-    // Legacy cache-file polling implementation retained for rollback/reference.
-    // The Discord music player now calls streamOpusFromUrlViaPipe below.
-    suspend fun streamOpusFromUrl(
-        inputUrl: String,
-        output: File,
-        headers: Map<String, String> = emptyMap(),
-        bitrate: String = "128k",
-        filters: List<String> = emptyList(),
-        seekSeconds: Long = 0L,
-        onTaskStarted: (Long) -> Unit = {},
-        onFfmpegSessionStarted: () -> Unit = {},
-        onFirstOggPage: () -> Unit = {},
-        onFrame: suspend (ByteArray) -> Unit
-    ): Long = withContext(Dispatchers.IO) {
-        val uri = android.net.Uri.parse(inputUrl)
-        require(uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()) {
-            "Direct audio URL is invalid."
-        }
-        require(bitrate.matches(Regex("\\d{2,3}k"))) { "Unsupported Opus bitrate." }
-        MusicAudioFilters.requireSupported(filters)
-
-        output.parentFile?.mkdirs()
-        output.delete()
-        val arguments = mutableListOf(
-            "-y", "-hide_banner", "-loglevel", "error",
-            "-reconnect", "1",
-            "-reconnect_streamed", "1",
-            "-reconnect_delay_max", "5",
-            "-rw_timeout", "15000000"
-        )
-        val cleanHeaders = headers.entries.mapNotNull { (rawName, rawValue) ->
-            val name = rawName.trim()
-            val value = rawValue.trim()
-            val validName = name.matches(Regex("^[A-Za-z0-9-]{1,80}$"))
-            val validValue = value.length <= 4096 && '\r' !in value && '\n' !in value
-            if (validName && validValue && value.isNotEmpty()) "$name: $value" else null
-        }
-        if (seekSeconds > 0L) arguments += listOf("-ss", seekSeconds.coerceAtMost(86_400L).toString())
-        if (cleanHeaders.isNotEmpty()) {
-            arguments += listOf("-headers", cleanHeaders.joinToString("\r\n", postfix = "\r\n"))
-        }
-        arguments += listOf(
-            "-i", inputUrl,
-            "-vn", "-map_metadata", "-1",
-            "-c:a", "libopus",
-            "-application", "audio",
-            "-frame_duration", "20",
-            "-b:a", bitrate,
-            "-ar", "48000",
-            "-ac", "2"
-        )
-        if (filters.isNotEmpty()) arguments += listOf("-af", filters.joinToString(","))
-        arguments += listOf("-flush_packets", "1", "-f", "ogg", output.absolutePath)
-
-        val taskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus stream")
-        onTaskStarted(taskId)
-        val completed = CompletableDeferred<com.arthenica.ffmpegkit.FFmpegSession>()
-        val session = try {
-            FFmpegKit.executeWithArgumentsAsync(
-                arguments.toTypedArray(),
-                { finished ->
-                    FfmpegLiveConsoleMonitor.finish(
-                        taskId,
-                        ReturnCode.isSuccess(finished.returnCode),
-                        "FFmpeg exit code " + finished.returnCode
-                    )
-                    completed.complete(finished)
-                },
-                { log -> FfmpegLiveConsoleMonitor.log(taskId, log.message) },
-                { statistics ->
-                    FfmpegLiveConsoleMonitor.progress(
-                        taskId,
-                        statistics.time.toLong(),
-                        statistics.size.toLong(),
-                        statistics.speed.toDouble()
-                    )
-                }
-            )
-        } catch (error: Exception) {
-            FfmpegLiveConsoleMonitor.finish(
-                taskId,
-                false,
-                error.message ?: "FFmpeg live stream could not start."
-            )
-            throw error
-        }
-        var frameCount = 0L
-        try {
-            onFfmpegSessionStarted()
-            while (!output.isFile && !completed.isCompleted) delay(15)
-            if (!output.isFile) {
-                val finished = completed.await()
-                val reason = if (ReturnCode.isSuccess(finished.returnCode)) {
-                    "FFmpeg completed without creating the streaming audio output."
-                } else {
-                    "FFmpeg failed before creating the streaming audio output."
-                }
-                throw IllegalStateException(formatStreamFailure(finished, reason))
-            }
-            val assembler = OggOpusPacketAssembler()
-            RandomAccessFile(output, "r").use { input ->
-                var pageOffset = 0L
-                var firstOggPageReported = false
-                while (true) {
-                    val available = output.length() - pageOffset
-                    if (available < 27L) {
-                        if (completed.isCompleted) {
-                            if (available > 0L) throw IllegalStateException("Ogg stream ended in an incomplete page header.")
-                            break
-                        }
-                        delay(15)
-                        continue
-                    }
-
-                    input.seek(pageOffset)
-                    val pageHeader = ByteArray(27)
-                    input.readFully(pageHeader)
-                    check(
-                        pageHeader[0] == 'O'.code.toByte() &&
-                            pageHeader[1] == 'g'.code.toByte() &&
-                            pageHeader[2] == 'g'.code.toByte() &&
-                            pageHeader[3] == 'S'.code.toByte()
-                    ) { "FFmpeg produced an invalid Ogg page." }
-                    val segmentCount = pageHeader[26].toInt() and 0xff
-                    val headerLength = 27L + segmentCount
-                    if (output.length() - pageOffset < headerLength) {
-                        if (completed.isCompleted) throw IllegalStateException("Ogg stream ended in an incomplete segment table.")
-                        delay(15)
-                        continue
-                    }
-
-                    val lacing = ByteArray(segmentCount)
-                    input.readFully(lacing)
-                    val bodyLength = lacing.sumOf { it.toInt() and 0xff }
-                    val pageLength = headerLength + bodyLength
-                    if (output.length() - pageOffset < pageLength) {
-                        if (completed.isCompleted) throw IllegalStateException("Ogg stream ended in an incomplete audio page.")
-                        delay(15)
-                        continue
-                    }
-
-                    val body = ByteArray(bodyLength)
-                    input.readFully(body)
-                    pageOffset += pageLength
-                    if (!firstOggPageReported) {
-                        firstOggPageReported = true
-                        onFirstOggPage()
-                    }
-                    for (opusPacket in assembler.consumePage(pageHeader, lacing, body)) {
-                        onFrame(opusPacket)
-                        frameCount += 1
-                    }
-                }
-            }
-
-            val finished = completed.await()
-            if (!ReturnCode.isSuccess(finished.returnCode)) {
-                throw IllegalStateException(
-                    formatStreamFailure(finished, "FFmpeg failed while streaming audio.")
-                )
-            }
-            assembler.finish()
-            check(frameCount > 0L) { "FFmpeg did not produce any Opus audio frames." }
-            frameCount
-        } catch (cancelled: CancellationException) {
-            FFmpegKit.cancel(session.sessionId)
-            FfmpegLiveConsoleMonitor.finish(taskId, false, "FFmpeg live stream cancelled.")
-            throw cancelled
-        } catch (error: Exception) {
-            FfmpegLiveConsoleMonitor.log(taskId, error.message ?: "FFmpeg live stream failed.", "ERROR")
-            throw error
-        } finally {
-            if (!completed.isCompleted) {
-                FFmpegKit.cancel(session.sessionId)
-                FfmpegLiveConsoleMonitor.finish(taskId, false, "FFmpeg live stream cancelled.")
-            }
-        }
-    }
-
-    /**
+//     /**
+//      * Stream a direct yt-dlp audio URL through FFmpeg to an Ogg/Opus file while
+//      * tailing completed Ogg packets. The caller receives Opus frames as soon as
+//      * FFmpeg writes them, instead of waiting for a complete source download.
+//      */
+//     // Legacy cache-file polling implementation retained for rollback/reference.
+//     // The Discord music player now calls streamOpusFromUrlViaPipe below.
+//     suspend fun streamOpusFromUrl(
+//         inputUrl: String,
+//         output: File,
+//         headers: Map<String, String> = emptyMap(),
+//         bitrate: String = "128k",
+//         filters: List<String> = emptyList(),
+//         seekSeconds: Long = 0L,
+//         onTaskStarted: (Long) -> Unit = {},
+//         onFfmpegSessionStarted: () -> Unit = {},
+//         onFirstOggPage: () -> Unit = {},
+//         onFrame: suspend (ByteArray) -> Unit
+//     ): Long = withContext(Dispatchers.IO) {
+//         val uri = android.net.Uri.parse(inputUrl)
+//         require(uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()) {
+//             "Direct audio URL is invalid."
+//         }
+//         require(bitrate.matches(Regex("\\d{2,3}k"))) { "Unsupported Opus bitrate." }
+//         MusicAudioFilters.requireSupported(filters)
+// 
+//         output.parentFile?.mkdirs()
+//         output.delete()
+//         val arguments = mutableListOf(
+//             "-y", "-hide_banner", "-loglevel", "error",
+//             "-reconnect", "1",
+//             "-reconnect_streamed", "1",
+//             "-reconnect_delay_max", "5",
+//             "-rw_timeout", "15000000"
+//         )
+//         val cleanHeaders = headers.entries.mapNotNull { (rawName, rawValue) ->
+//             val name = rawName.trim()
+//             val value = rawValue.trim()
+//             val validName = name.matches(Regex("^[A-Za-z0-9-]{1,80}$"))
+//             val validValue = value.length <= 4096 && '\r' !in value && '\n' !in value
+//             if (validName && validValue && value.isNotEmpty()) "$name: $value" else null
+//         }
+//         if (seekSeconds > 0L) arguments += listOf("-ss", seekSeconds.coerceAtMost(86_400L).toString())
+//         if (cleanHeaders.isNotEmpty()) {
+//             arguments += listOf("-headers", cleanHeaders.joinToString("\r\n", postfix = "\r\n"))
+//         }
+//         arguments += listOf(
+//             "-i", inputUrl,
+//             "-vn", "-map_metadata", "-1",
+//             "-c:a", "libopus",
+//             "-application", "audio",
+//             "-frame_duration", "20",
+//             "-b:a", bitrate,
+//             "-ar", "48000",
+//             "-ac", "2"
+//         )
+//         if (filters.isNotEmpty()) arguments += listOf("-af", filters.joinToString(","))
+//         arguments += listOf("-flush_packets", "1", "-f", "ogg", output.absolutePath)
+// 
+//         val taskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus stream")
+//         onTaskStarted(taskId)
+//         val completed = CompletableDeferred<com.arthenica.ffmpegkit.FFmpegSession>()
+//         val session = try {
+//             FFmpegKit.executeWithArgumentsAsync(
+//                 arguments.toTypedArray(),
+//                 { finished ->
+//                     FfmpegLiveConsoleMonitor.finish(
+//                         taskId,
+//                         ReturnCode.isSuccess(finished.returnCode),
+//                         "FFmpeg exit code " + finished.returnCode
+//                     )
+//                     completed.complete(finished)
+//                 },
+//                 { log -> FfmpegLiveConsoleMonitor.log(taskId, log.message) },
+//                 { statistics ->
+//                     FfmpegLiveConsoleMonitor.progress(
+//                         taskId,
+//                         statistics.time.toLong(),
+//                         statistics.size.toLong(),
+//                         statistics.speed.toDouble()
+//                     )
+//                 }
+//             )
+//         } catch (error: Exception) {
+//             FfmpegLiveConsoleMonitor.finish(
+//                 taskId,
+//                 false,
+//                 error.message ?: "FFmpeg live stream could not start."
+//             )
+//             throw error
+//         }
+//         var frameCount = 0L
+//         try {
+//             onFfmpegSessionStarted()
+//             while (!output.isFile && !completed.isCompleted) delay(15)
+//             if (!output.isFile) {
+//                 val finished = completed.await()
+//                 val reason = if (ReturnCode.isSuccess(finished.returnCode)) {
+//                     "FFmpeg completed without creating the streaming audio output."
+//                 } else {
+//                     "FFmpeg failed before creating the streaming audio output."
+//                 }
+//                 throw IllegalStateException(formatStreamFailure(finished, reason))
+//             }
+//             val assembler = OggOpusPacketAssembler()
+//             RandomAccessFile(output, "r").use { input ->
+//                 var pageOffset = 0L
+//                 var firstOggPageReported = false
+//                 while (true) {
+//                     val available = output.length() - pageOffset
+//                     if (available < 27L) {
+//                         if (completed.isCompleted) {
+//                             if (available > 0L) throw IllegalStateException("Ogg stream ended in an incomplete page header.")
+//                             break
+//                         }
+//                         delay(15)
+//                         continue
+//                     }
+// 
+//                     input.seek(pageOffset)
+//                     val pageHeader = ByteArray(27)
+//                     input.readFully(pageHeader)
+//                     check(
+//                         pageHeader[0] == 'O'.code.toByte() &&
+//                             pageHeader[1] == 'g'.code.toByte() &&
+//                             pageHeader[2] == 'g'.code.toByte() &&
+//                             pageHeader[3] == 'S'.code.toByte()
+//                     ) { "FFmpeg produced an invalid Ogg page." }
+//                     val segmentCount = pageHeader[26].toInt() and 0xff
+//                     val headerLength = 27L + segmentCount
+//                     if (output.length() - pageOffset < headerLength) {
+//                         if (completed.isCompleted) throw IllegalStateException("Ogg stream ended in an incomplete segment table.")
+//                         delay(15)
+//                         continue
+//                     }
+// 
+//                     val lacing = ByteArray(segmentCount)
+//                     input.readFully(lacing)
+//                     val bodyLength = lacing.sumOf { it.toInt() and 0xff }
+//                     val pageLength = headerLength + bodyLength
+//                     if (output.length() - pageOffset < pageLength) {
+//                         if (completed.isCompleted) throw IllegalStateException("Ogg stream ended in an incomplete audio page.")
+//                         delay(15)
+//                         continue
+//                     }
+// 
+//                     val body = ByteArray(bodyLength)
+//                     input.readFully(body)
+//                     pageOffset += pageLength
+//                     if (!firstOggPageReported) {
+//                         firstOggPageReported = true
+//                         onFirstOggPage()
+//                     }
+//                     for (opusPacket in assembler.consumePage(pageHeader, lacing, body)) {
+//                         onFrame(opusPacket)
+//                         frameCount += 1
+//                     }
+//                 }
+//             }
+// 
+//             val finished = completed.await()
+//             if (!ReturnCode.isSuccess(finished.returnCode)) {
+//                 throw IllegalStateException(
+//                     formatStreamFailure(finished, "FFmpeg failed while streaming audio.")
+//                 )
+//             }
+//             assembler.finish()
+//             check(frameCount > 0L) { "FFmpeg did not produce any Opus audio frames." }
+//             frameCount
+//         } catch (cancelled: CancellationException) {
+//             FFmpegKit.cancel(session.sessionId)
+//             FfmpegLiveConsoleMonitor.finish(taskId, false, "FFmpeg live stream cancelled.")
+//             throw cancelled
+//         } catch (error: Exception) {
+//             FfmpegLiveConsoleMonitor.log(taskId, error.message ?: "FFmpeg live stream failed.", "ERROR")
+//             throw error
+//         } finally {
+//             if (!completed.isCompleted) {
+//                 FFmpegKit.cancel(session.sessionId)
+//                 FfmpegLiveConsoleMonitor.finish(taskId, false, "FFmpeg live stream cancelled.")
+//             }
+//         }
+//     }
+// 
+//     /**
      * Stream Ogg/Opus through FFmpegKit's app-owned named pipe.
      *
      * Unlike the legacy cache-file tailer above, this path does not wait for
