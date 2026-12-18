@@ -409,9 +409,12 @@ function cleanLevelingStore(native, levelingReminders = []) {
       };
     }
     const stats = pick(item.stats, ['messages', 'voiceMinutes']);
+    const levelRewardConfig = object(item.levelRewards);
+    const hasRewardRoles = Array.isArray(item.rewardRoles) ||
+      Object.prototype.hasOwnProperty.call(levelRewardConfig, 'roles');
     const rawRewardRoles = Array.isArray(item.rewardRoles)
       ? item.rewardRoles
-      : Object.entries(object(object(item.levelRewards).roles)).map(([level, roleId]) => ({ level: Number(level), roleId }));
+      : Object.entries(object(levelRewardConfig.roles)).map(([level, roleId]) => ({ level: Number(level), roleId }));
     const rewardRoles = pickArray(rawRewardRoles, rawRole => {
       const role = object(rawRole);
       const level = Number(role.level);
@@ -422,9 +425,8 @@ function cleanLevelingStore(native, levelingReminders = []) {
         ...(typeof role.roleName === 'string' ? { roleName: role.roleName.slice(0, 80) } : {})
       };
     }, 500);
-    guilds[guildId] = {
+    const store = {
       users,
-      rewardRoles,
       stats: {
         messages: Math.max(0, Number(stats.messages) || 0),
         voiceMinutes: Math.max(0, Number(stats.voiceMinutes) || 0)
@@ -436,6 +438,8 @@ function cleanLevelingStore(native, levelingReminders = []) {
         dueAt: reminder.dueAt
       }))
     };
+    if (hasRewardRoles) store.rewardRoles = rewardRoles;
+    guilds[guildId] = store;
   }
   return { guilds };
 }
