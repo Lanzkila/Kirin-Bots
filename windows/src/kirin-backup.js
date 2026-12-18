@@ -829,17 +829,41 @@ function importLegacyWindowsBackup(input, options = {}) {
   if (!importedJsonFiles) throw new Error('Backup legacy tidak mengandungi mana-mana JSON data yang disokong.');
 
   const optionalStoreIds = new Set();
-  const advancedGuilds = Object.values(object(snapshots.advanced).guilds).map(object);
-  const serverIntegrationFields = ['aiChannelId', 'tempCreatorId', 'feeds', 'anime', 'malNews', 'levelRewards'];
-  if (advancedGuilds.some(guild =>
-    serverIntegrationFields.some(field => Object.prototype.hasOwnProperty.call(guild, field))
-  )) optionalStoreIds.add('server_integrations');
-  if (advancedGuilds.some(guild => Object.prototype.hasOwnProperty.call(guild, 'social'))) {
+  const previewStores = collectStoresFromSnapshots(snapshots);
+  const previewById = new Map(previewStores.map(store => [store.storeId, store.data]));
+
+  const integrationGuilds = Object.values(object(previewById.get('server_integrations')?.guilds));
+  const hasPortableServerIntegration = integrationGuilds.some(guild =>
+    Boolean(guild.aiChannelId || guild.tempCreatorId) ||
+    (Array.isArray(guild.feeds) && guild.feeds.length > 0) ||
+    Boolean(guild.anime?.channelId || guild.anime?.roleId) ||
+    (Array.isArray(guild.anime?.subscriptions) && guild.anime.subscriptions.length > 0) ||
+    Object.values(object(guild.anime?.userSubscriptions)).some(items => Array.isArray(items) && items.length > 0) ||
+    Boolean(guild.malNews?.channelId || guild.malNews?.roleId) ||
+    Boolean(guild.levelRewards?.enabled || guild.levelRewards?.channelId) ||
+    Object.keys(object(guild.levelRewards?.roles)).length > 0
+  );
+  if (hasPortableServerIntegration) optionalStoreIds.add('server_integrations');
+
+  const socialGuilds = Object.values(object(previewById.get('social_subscriptions')?.guilds));
+  if (socialGuilds.some(guild => Array.isArray(guild.social) && guild.social.length > 0)) {
     optionalStoreIds.add('social_subscriptions');
   }
-  if (files.has('data/telegram.json')) optionalStoreIds.add('telegram_bridges');
-  if (files.has('data/notification-center.json')) optionalStoreIds.add('notification_preferences');
-  if (files.has('data/presence.json')) optionalStoreIds.add('presence_preferences');
+
+  const telegramGuilds = Object.values(object(previewById.get('telegram_bridges')?.guilds));
+  if (telegramGuilds.some(guild => Array.isArray(guild.bridges) && guild.bridges.length > 0)) {
+    optionalStoreIds.add('telegram_bridges');
+  }
+
+  const notificationGuilds = Object.values(object(previewById.get('notification_preferences')?.guilds));
+  if (notificationGuilds.some(guild => isRecord(guild.quiet))) {
+    optionalStoreIds.add('notification_preferences');
+  }
+
+  const legacyPresence = object(snapshots.presence);
+  if (['mode', 'manual', 'auto'].some(key => Object.prototype.hasOwnProperty.call(legacyPresence, key))) {
+    optionalStoreIds.add('presence_preferences');
+  }
 
   const createdAt = Date.parse(String(manifest.createdAt || ''));
   const legacyStores = collectStoresFromSnapshots(snapshots, { optionalStoreIds });
