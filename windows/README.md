@@ -20,6 +20,7 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - Lyrics panel untuk lagu semasa melalui butang **Lirik lagu** pada panel player, slash command `/lyrics` atau prefix `~lyrics`. LiriQo menggabungkan Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu dan KuGou; LRCLIB kekal sebagai fallback bebas. PetitLyrics diberi keutamaan untuk metadata Jepun, manakala sumber lain dicuba untuk lagu Melayu, Indonesia dan English. Panel menunjukkan provider, menyokong LRC bertimestamp serta pagination. Ketersediaan bergantung pada katalog setiap lagu.
 - AniList lengkap: notifikasi airing, seasonal, jadual season, studio, manga, staff/seiyuu dan trending
 - Notifikasi YouTube, Twitch live, GitHub releases dan RSS (termasuk feed MAL/Telegram/TikTok yang tersedia)
+- Discord Presence global melalui `/presence set`, `auto`, `status` dan `reset`; Manual/Auto, Playing/Listening/Watching/Competing serta override sebenar daripada Music/Voice. Hanya pemilik bot atau pemilik aplikasi/team boleh mengubah tetapan.
 
 ## 1. Persediaan Discord Developer Portal
 
@@ -88,6 +89,10 @@ Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam 
 /anilist staff      Cari staff/seiyuu AniList
 /anilist trending   Anime/manga trending AniList
 /reminder           Reminder selepas beberapa minit
+/presence set       Tetapkan activity manual bot secara global
+/presence auto      Hidupkan/matikan Auto rotation dan interval 30–3600 saat
+/presence status    Lihat activity efektif dan mod semasa
+/presence reset     Kembali kepada Playing /help dan matikan Auto
 ```
 
 YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. Sumber MAL, Telegram atau TikTok perlu URL RSS/feed yang boleh diakses; bot tidak memintas akaun private.
