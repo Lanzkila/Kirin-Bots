@@ -86,20 +86,22 @@ function seedData(directory, prefix = '!') {
   });
 }
 
-test('creates a validated portable .kbu containing only the five allowlisted stores', () => {
+test('creates a validated portable .kbu containing all reviewed stores', () => {
   const directory = temporaryDirectory();
   try {
     seedData(directory);
     const result = backup.createBackup({ dataDir: directory, now: '2026-12-17T10:00:00Z' });
     assert.equal(result.name.endsWith('.kbu'), true);
-    assert.equal(result.files, 5);
+    assert.equal(result.files, 10);
 
     const inspected = backup.inspectBackup(result.buffer);
     assert.equal(inspected.format, 'kirinbots.kirinbackup');
     assert.equal(inspected.formatVersion, 1);
     assert.equal(inspected.sourcePlatform, 'windows');
     assert.deepEqual(inspected.stores.map(item => item.storeId).sort(), [
-      'anime_watchlist', 'bot', 'community', 'leveling', 'music'
+      'anime_watchlist', 'bot', 'community', 'leveling', 'music',
+      'notification_preferences', 'presence_preferences', 'server_integrations',
+      'social_subscriptions', 'telegram_bridges'
     ]);
 
     const text = result.buffer.toString('latin1');
@@ -139,7 +141,7 @@ test('restores supported portable data atomically and preserves credentials, run
 
     const archive = backup.createBackup({ dataDir: source }).buffer;
     const receipt = backup.restoreBackup(archive, { dataDir: target, requireStopped: false });
-    assert.equal(receipt.restored.length, 5);
+    assert.equal(receipt.restored.length, 10);
     assert.equal(fs.existsSync(receipt.safetySnapshot), true);
 
     const settings = JSON.parse(fs.readFileSync(path.join(target, 'settings.json'), 'utf8'));
@@ -399,6 +401,13 @@ function seedWindowsOnlyStores(directory) {
           { type: 'github', source: 'Lanzkila/Kirin-Bots', channelId: '223456789012345678', createdAt: 100, lastSeenAt: 200, lastCheckedAt: 300, lastKey: 'must-not-export' },
           { type: 'rss', source: 'https://example.com/feed?api_key=PRIVATE_SECRET', channelId: '223456789012345678' }
         ],
+        social: [{
+          type: 'github', source: 'Lanzkila/Kirin-Bots',
+          url: 'https://github.com/Lanzkila/Kirin-Bots',
+          channelId: '223456789012345678', roleId: '523456789012345678',
+          lastKey: 'social-local-cursor', lastSeenAt: 111, lastCheckedAt: 222,
+          lastError: 'private local poll error'
+        }],
         anime: {
           channelId: '223456789012345678',
           roleId: '523456789012345678',
@@ -468,7 +477,7 @@ test('exports reviewed Windows integration preferences without tokens, cursors o
     const stores = new Map(parsed.stores.map(store => [store.storeId, store.data]));
     assert.deepEqual([...stores.keys()].sort(), [
       'anime_watchlist', 'bot', 'community', 'leveling', 'music',
-      'notification_preferences', 'presence_preferences', 'server_integrations', 'telegram_bridges'
+      'notification_preferences', 'presence_preferences', 'server_integrations', 'social_subscriptions', 'telegram_bridges'
     ]);
 
     const integrations = stores.get('server_integrations').guilds['123456789012345678'];
@@ -479,6 +488,12 @@ test('exports reviewed Windows integration preferences without tokens, cursors o
     assert.equal(integrations.anime.subscriptions[0].id, 21);
     assert.equal(integrations.anime.userSubscriptions['423456789012345678'][0].id, 22);
     assert.deepEqual(integrations.levelRewards.roles, { '5': '523456789012345678' });
+
+    const social = stores.get('social_subscriptions').guilds['123456789012345678'].social[0];
+    assert.equal(social.type, 'github');
+    assert.equal(social.source, 'Lanzkila/Kirin-Bots');
+    assert.equal(social.url, 'https://github.com/Lanzkila/Kirin-Bots');
+    assert.equal(Object.hasOwn(social, 'lastKey'), false);
 
     const telegram = stores.get('telegram_bridges').guilds['123456789012345678'].bridges[0];
     assert.equal(telegram.telegramChatId, '-1001234567890');
@@ -493,7 +508,7 @@ test('exports reviewed Windows integration preferences without tokens, cursors o
       'PRIVATE_SECRET', 'must-not-export', 'private local cache', 'pending-secret',
       'private pending message', 'C:/private/attachment.png', 'local-only',
       'lastDeliveredUpdateId', 'temporary API error', 'local-feed-cursor',
-      'runtime-only-error'
+      'social-local-cursor', 'private local poll error', 'runtime-only-error'
     ]) {
       assert.equal(portablePayload.includes(excluded), false, 'Unexpected private/runtime value: ' + excluded);
     }
@@ -554,6 +569,8 @@ test('restores optional Windows preferences while preserving target-only runtime
     assert.equal(guild.users['423456789012345678'].xp, 250);
     assert.equal(guild.users['423456789012345678'].customLocal, true);
     assert.ok(guild.voiceSessions['423456789012345678']);
+    assert.equal(guild.social[0].source, 'Lanzkila/Kirin-Bots');
+    assert.equal(Object.hasOwn(guild.social[0], 'lastKey'), false);
 
     const telegram = JSON.parse(fs.readFileSync(path.join(target, 'telegram.json'), 'utf8'));
     assert.equal(telegram.lastUpdateId, 12345);
