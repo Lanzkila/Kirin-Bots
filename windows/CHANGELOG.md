@@ -4,7 +4,21 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:07 MYT_
+_Generated: 18 Dec 2026 • 14:08 MYT_
+
+## 18 Dec 2026 • 14:08 MYT — `4fc12bb`
+
+**docs(windows): correct unreleased 2.2.1 development notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4fc12bbf97d4898e353ccf019dd5de4e024c3984)
+
+- ✏️ Updated: `windows/release notes/2.2.1.md`
+
+## 18 Dec 2026 • 14:07 MYT — `0e03e9a`
+
+**docs(windows): sync roadmap with ten-store backup and CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0e03e9a725ea759e9f6f9eb0e0204876f1b20826)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 18 Dec 2026 • 14:07 MYT — `20d206a`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d202722620176dc3a86471aa01f01a194c89d5e)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 18:28 MYT — `6a98257`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a982575b97a952e9e05601ad7c5436e1773b0bd)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 18:28 MYT — `75a5c56`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75a5c569e8e9323fa04e88a3c58fdf31a95cf5ad)
-
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
