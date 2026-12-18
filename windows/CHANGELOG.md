@@ -4,7 +4,21 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:18 MYT_
+_Generated: 18 Dec 2026 • 14:19 MYT_
+
+## 18 Dec 2026 • 14:19 MYT — `f1db973`
+
+**docs(windows): close storage audit note in 2.2.1**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f1db97344e0a0ff9a9fb3fa41b955d6b32296615)
+
+- ✏️ Updated: `windows/release notes/2.2.1.md`
+
+## 18 Dec 2026 • 14:19 MYT — `bf7c9c1`
+
+**docs(windows): refresh Presence CI reference**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf7c9c11c83636740bb7790a7380b34973fb8843)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 18 Dec 2026 • 14:17 MYT — `29f2b9a`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912e60c6251d3dd8ecfc31377bc0ed49f964a1a1)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 19:36 MYT — `fd5fac4`
-
-**test(desktop): verify backup control bridge requests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd5fac44669a238b1be7697868554aee4419be28)
-
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-
-## 16 Dec 2026 • 19:36 MYT — `732441f`
-
-**feat(desktop): add native save dialog for CMD backup export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/732441f12c7e14c50ae1553e29a5bcbdb41dbf08)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
