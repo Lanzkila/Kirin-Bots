@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:00 MYT_
+_Generated: 18 Dec 2026 • 14:01 MYT_
+
+## 18 Dec 2026 • 14:00 MYT — `f38edd2`
+
+**fix(backup): enable safe data root for legacy ZIP reader**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f38edd2d75bd1d177d7dd61dbfc7ed70a57538c9)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:00 MYT — `2b00091`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89479b95708b4240bb45a7bc9c2d9ee84cd9dafb)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `7f5c98a`
-
-**docs: keep roadmap title formatting intact**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f5c98ac7338d70821ec3bab69383b90303ec2a0)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
