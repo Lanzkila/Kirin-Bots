@@ -6,11 +6,11 @@ const backup = require('./kirin-backup');
 
 function usage() {
   process.stderr.write(
-    'Penggunaan:\\n' +
-    '  node src/kirin-backup-cli.js inspect <backup.kbu>\\n' +
-    '  node src/kirin-backup-cli.js restore <backup.kbu> --yes\\n' +
-    '  node src/kirin-backup-cli.js create <destination.kbu>\\n' +
-    '  node src/kirin-backup-cli.js import <legacy.zip> <destination.kbu>\\n'
+    'Penggunaan:\n' +
+    '  node src/kirin-backup-cli.js inspect <backup.kbu>\n' +
+    '  node src/kirin-backup-cli.js restore <backup.kbu> --yes\n' +
+    '  node src/kirin-backup-cli.js create <destination.kbu>\n' +
+    '  node src/kirin-backup-cli.js import <legacy.zip> <destination.kbu>\n'
   );
 }
 
@@ -51,7 +51,7 @@ function main(argv) {
       ignoredFiles: legacy.ignoredFiles,
       stores: legacy.stores,
       instruction: 'Inspect fail .kbu sebelum jalankan restore secara berasingan.'
-    }, null, 2) + '\\n');
+    }, null, 2) + '\n');
     return;
   }
 
@@ -61,12 +61,12 @@ function main(argv) {
   }
   if (action === 'create') {
     const result = backup.writeBackup(file);
-    process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
     return;
   }
   requireInputFile(file, '.kbu');
   if (action === 'inspect') {
-    process.stdout.write(JSON.stringify(backup.inspectBackup(fs.readFileSync(file)), null, 2) + '\\n');
+    process.stdout.write(JSON.stringify(backup.inspectBackup(fs.readFileSync(file)), null, 2) + '\n');
     return;
   }
   if (action === 'restore') {
@@ -74,7 +74,7 @@ function main(argv) {
       throw new Error('Restore memerlukan pengesahan eksplisit: gunakan --yes selepas nama fail.');
     }
     const result = backup.restoreBackup(fs.readFileSync(file));
-    process.stdout.write(JSON.stringify(result, null, 2) + '\\n');
+    process.stdout.write(JSON.stringify(result, null, 2) + '\n');
     return;
   }
   usage();
@@ -84,6 +84,6 @@ function main(argv) {
 try {
   main(process.argv.slice(2));
 } catch (error) {
-  process.stderr.write(JSON.stringify({ error: String(error?.message || error) }) + '\\n');
+  process.stderr.write(JSON.stringify({ error: String(error?.message || error) }) + '\n');
   process.exitCode = 1;
 }
