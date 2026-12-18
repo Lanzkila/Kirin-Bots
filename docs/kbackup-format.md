@@ -91,29 +91,39 @@ It covers `manifest.json` and every payload/metadata file except `checksums.sha2
 
 ## 5. Portable store registry
 
-Both platform adapters map their native persistence files and storage APIs to stable logical store IDs and canonical archive paths. The IDs below are the initial candidate registry, not proof that every platform currently implements every store. Final membership and field mappings must be confirmed by the exhaustive source audit before implementation:
+Platform adapters map their native persistence files and storage APIs to stable logical store IDs and canonical archive paths. Every writer must use an explicit allowlist; a file's presence in a data directory is not permission to export it.
 
-- `bot` — core bot and global/server settings that are safe to move.
+### Shared core stores
+
+- `bot` — approved core bot/server settings and moderation warnings.
 - `community` — moderation cases, warnings, tickets, suggestions, role menus and AutoMod configuration.
-- `leveling` — XP, ranking and reward state.
+- `leveling` — XP, ranking, voice/chat XP, rewards, counters and portable reminders.
 - `music` — playlists, favourites, history, statistics and persistent player settings.
-- `notifications` — notification preferences, subscriptions and retry/cursor state.
-- `anime` — AniList/MAL feed state and watchlist data where portable.
-- `social` — YouTube, GitHub, Twitch and generic feed subscriptions/state that do not contain credentials.
-- `telegram_bridge` — bridge configuration/queue metadata without its bot token.
-- `advanced` and `rss` — supported non-secret advanced and RSS settings.
-- Additional stores may be registered only with a stable ID, schema version, explicit portable fields and tests.
+- `anime_watchlist` — per-user anime watchlists.
 
-Store IDs are the cross-platform contract. Android filenames and Windows filenames must not become part of the public format contract. Platform adapters own the mapping and any schema conversion. A file being present under a data directory is not sufficient permission to export it; only explicitly registered, reviewed portable fields may enter an archive.
+These five IDs have Android Kotlin and Windows NodeJS adapters. Their native filenames/shapes are not part of the archive contract; platform adapters perform the schema mapping.
+
+### Optional Windows extension stores
+
+The Windows NodeJS adapter also writes the following IDs as optional entries. They are valid v1 registry extensions, but the current Android reader may skip them as unknown optional stores until Android-native mappings and tests are implemented:
+
+- `server_integrations` — Windows RSS/GitHub feed definitions, AniList/MAL subscriptions/channels and level-reward role configuration. Polling cursors, sent maps and runtime state are excluded.
+- `social_subscriptions` — YouTube, Twitch and GitHub source/channel/role subscriptions from `advanced.json`. Polling keys, timestamps, errors and caches are excluded.
+- `telegram_bridges` — Telegram-to-Discord bridge configuration only. Tokens, pending updates, seen chats, delivery cursors, attachments and errors are excluded.
+- `notification_preferences` — Quiet Hours settings only. Pending messages, retry queues, event history and attachment files are excluded.
+- `presence_preferences` — Manual/Auto activity preferences and rotation interval. Discord Gateway sessions and runtime state are excluded.
+
+Windows-only optional entries must have `required: false`. A reader that does not support one may skip it and report the skipped store; it must never fail the entire archive solely because of an unknown optional ID. Cross-platform behavior is not considered accepted until fixtures prove that each platform preserves or explicitly reports unsupported stores.
+
+`notification-feed.json` is local notification event history, not a portable store. It is intentionally excluded. Windows legacy ZIP v1 conversion is a Windows-only read-only migration and imports only explicitly allowlisted JSON files; it does not define a legacy ZIP format for Android.
 
 ### Registry entry contract
 
-Each registered store must declare its stable `storeId`, independent `schemaVersion`, canonical archive path, data scope (global, guild or mixed), required/optional status, portable-field allowlist, excluded-field rules, platform adapter mapping and tested migration path. The registry must not infer IDs or portability from filenames at runtime.
+Each registered store must declare its stable `storeId`, independent `schemaVersion`, canonical archive path, data scope (global, guild or mixed), required/optional status, portable-field allowlist, excluded-field rules, platform adapter mapping and tested restore migration. The registry must not infer IDs or portability from filenames at runtime.
 
-### Exhaustive audit deliverable
+### Audit and change rules
 
-Before writing archive code, record every persistent store discovered in Android Kotlin and Windows NodeJS source in a mapping table containing: logical store ID, owning module, native file or storage API, global/guild scope, current schema, portable fields, excluded secrets/runtime fields, Android mapping, Windows mapping, and test coverage. The audit must inspect code that creates or writes stores, not only files that happen to exist in a checkout. Mark a store unsupported or platform-specific explicitly when there is no safe portable mapping; never silently omit it. Windows Desktop is a UI/controller only and does not own a separate backup store.
-
+Before adding a store, inspect the code that creates and writes it on each platform. Record its owner module, native path/API, scope, schema, portable fields, excluded secrets/runtime fields, platform mapping and test coverage. Mark a store unsupported or platform-specific explicitly when there is no safe mapping; never silently omit it. Windows Desktop is a UI/controller only and does not own a separate backup store.
 ## 6. Security and exclusions
 
 Version 1 does not export credentials and declares `encryption.algorithm` as `none`. Do not include or restore:
