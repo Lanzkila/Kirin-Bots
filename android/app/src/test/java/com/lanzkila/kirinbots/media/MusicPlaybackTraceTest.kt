@@ -1,7 +1,7 @@
 package com.lanzkila.kirinbots.media
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+// import org.junit.Assert.assertFalse // Retained for the previous assertion below.
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -42,6 +42,7 @@ class MusicPlaybackTraceTest {
         assertTrue(summary.contains("first_ogg_to_packet_ms=20"))
         assertTrue(summary.contains("packet_to_koe_ms=80"))
         assertTrue(summary.contains("selected_to_50_frames_ms=1600"))
+        // Previous check retained: assertFalse(summary.contains("fallback_download=incomplete"))
         assertTrue(summary.contains("fallback_download=not-used"))
     }
 
