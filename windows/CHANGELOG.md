@@ -4,7 +4,21 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:09 MYT_
+_Generated: 18 Dec 2026 • 14:10 MYT_
+
+## 18 Dec 2026 • 14:10 MYT — `46fd833`
+
+**fix(backup): keep feed polling checkpoints local**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/46fd8335e3a25873c2d0f693759b86c1372c6aba)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
+
+## 18 Dec 2026 • 14:10 MYT — `452e485`
+
+**docs(windows): add Discord Presence command guide**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/452e4858fa6c1083f3c0464392124c0c5e8c1c95)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 18 Dec 2026 • 14:09 MYT — `722d844`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3827928ca559e0f4c42258d1e47b7304aad11cc8)
 
 - ➕ Added: `desktop/release notes/0.1.7.md`
-
-## 16 Dec 2026 • 18:46 MYT — `35abf34`
-
-**docs(windows): record KirinBackup preparation release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35abf34465f8dc63f504b54cf3768056d8f4c9cb)
-
-- ✏️ Updated: `windows/release notes/2.2.1.md`
-
-## 16 Dec 2026 • 18:29 MYT — `9187958`
-
-**Harden desktop backup UI checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/91879586cf8167cbb2e53569b227b2541be12eeb)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
