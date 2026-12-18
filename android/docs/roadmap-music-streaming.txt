@@ -1,0 +1,120 @@
+ANDROID DISCORD MUSIC STREAMING — LATENCY & WINDOWS PARITY
+=============================================================
+
+Status: [WIP] Planning recorded; implementation and acceptance have not started.
+Branch: work/android-music-streaming-optimization
+Base: main @ fde6e63c31ab233fdc9b75eedcda3f7c8c4aa66b
+Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
+Date: 2026-12-18
+Scope: Android music playback pipeline only. Windows/Desktop is the behavior and performance reference; its source and release assets must not be changed.
+
+GOAL
+----
+Bring Android Discord music startup and continuous playback latency closer to the existing Windows implementation without changing KirinBots' player behavior, queue contract, music commands, stored data, or Windows/Desktop runtime.
+
+Windows currently streams yt-dlp stdout into FFmpeg stdin, converts to 48 kHz stereo PCM, and passes the output stream to discord.js voice. Android has a different boundary: Koe's AudioFrameProvider requires raw Opus packets. The target is therefore behavioral/performance parity, not a literal copy of the Windows PCM pipeline.
+
+CURRENT ANDROID PATH — BASELINE TO VERIFY
+----------------------------------------
+1. YtDlpEngine resolves a source page into a direct HTTP(S) audio URL and request headers.
+2. FfmpegEngine.streamOpusFromUrl runs FFmpegKit, encodes 48 kHz stereo Opus at 20 ms frames, and writes an Ogg/Opus stream to an app-cache file.
+3. The file is polled/read incrementally and OggOpusPacketAssembler extracts raw Opus packets.
+4. MusicCommandPort places packets into a bounded Channel and Koe's AudioFrameProvider supplies them to the Discord voice transport.
+5. If progressive streaming fails before any packet is emitted, a non-LIVE track may fall back to a full yt-dlp download followed by FFmpeg conversion. This fallback can substantially delay first audio.
+6. Current playback support reports HTTPS as missing in the supplied device screenshot. The active FFmpegKit binary/package must be verified; a successful FFmpeg version command alone is not proof of HTTPS support.
+
+WINDOWS REFERENCE
+-----------------
+- windows/src/music.js: yt-dlp stdout -> FFmpeg stdin -> PCM stdout -> discord.js AudioResource.
+- Keep the Windows implementation unchanged.
+- Do not send PCM directly to Koe: retain the Android raw-Opus frame contract.
+- Compare both platforms with the same source, network, Discord region and measurement definitions.
+
+IMPLEMENTATION PHASES
+---------------------
+
+Phase 0 — Baseline measurements and reproduction
+- [TODO] Instrument monotonic timestamps for request accepted, yt-dlp resolution complete, FFmpeg session started, first Ogg page, first Opus packet queued, first Opus frame accepted by Koe, and playback steady state.
+- [TODO] Add bounded diagnostic counters/timers without logging signed source URLs, cookies, authorization headers, bot tokens or other credentials.
+- [TODO] Reproduce the current slow-start case on a physical Android device and a controlled Discord server.
+- [TODO] Measure the current full-download fallback frequency and determine whether HTTPS absence is what triggers it for the affected sources.
+- [TODO] Run the same tracks on Windows under comparable network conditions to establish a real baseline.
+
+Phase 1 — Correct FFmpegKit HTTPS runtime
+- [TODO] Inspect the exact FFmpegKit AAR/native libraries loaded by the APK, including artifact origin, ABI coverage, configure flags, registered protocols, TLS libraries and libopus encoder.
+- [TODO] Provide one compatible full-featured runtime with both the existing audio/Opus functions and verified HTTPS support. Do not replace it with an HTTPS-only package that omits required audio features.
+- [TODO] Prefer a reproducible pinned source build or a verified upstream artifact. If a custom AAR is needed, document its source pin, build options, checksums, ABI outputs and license/source obligations.
+- [TODO] Build and inspect every supported ABI. Verify `https`, `http`, `libopus`, existing audio codecs/filters and FFmpeg execution from the packaged binary—not only from Gradle dependency metadata.
+- [TODO] Make the playback-support panel report package execution and each required capability independently, so a package row cannot PASS merely because `ffmpeg -version` succeeds.
+- [TODO] Preserve a clear dependency/version link between Server Music Playback, Engine Status and Engine Update Check.
+
+Phase 2 — Low-latency Android streaming pipeline
+- [TODO] Investigate a supported binary streaming bridge for the Android runtime (FFmpegKit pipe API, app-owned FIFO/pipe, or a tested native process/runtime interface). Select the design only after proving it works on all supported ABIs and Android API levels.
+- [TODO] Avoid full-track staging for normal supported progressive playback. Feed source bytes to FFmpeg and expose encoded Opus packets incrementally with bounded memory and backpressure.
+- [TODO] Keep the existing file-based Ogg reader as a measured fallback during migration; remove it only after the replacement has parity and regression coverage.
+- [TODO] Tune bounded prebuffer/packet queue behavior using measured first-audio latency and underrun/drop rates. Do not add a fixed multi-second prebuffer.
+- [TODO] Preserve 48 kHz stereo, 20 ms Opus framing, bitrate behavior, request headers, seek position and all existing audio filters/EQ.
+- [TODO] Ensure cancellation closes the network input, FFmpeg process/session, pipe descriptors and producer coroutine; reject stale frames by generation as the current player does.
+- [TODO] Keep full-download fallback only as a deliberate recoverable path for eligible non-LIVE sources. Never silently fall back to full download for LIVE streams.
+
+Phase 3 — Voice delivery and player integration
+- [TODO] Preserve Koe AudioFrameProvider and raw Opus packet delivery; verify codec changes and voice-transport readiness before sending frames.
+- [TODO] Maintain queue advancement, first-frame accounting, end-of-track detection, pause/resume, stop, skip, seek/restart and reconnect behavior.
+- [TODO] Keep multi-guild isolation, bounded channels, serialized state transitions and existing cancellation/generation guards.
+- [TODO] Ensure voice reconnect does not reuse stale queued packets and resumes from the correct listened position.
+- [TODO] Keep UI/player-panel updates off the audio-critical path; no Discord message refresh or disk persistence work may block packet production/delivery.
+
+Phase 4 — Tests and CI
+- [TODO] Unit-test HTTPS protocol detection and FFmpeg capability parsing against realistic output, including missing TLS and misleading version-only success cases.
+- [TODO] Test Ogg page/packet boundaries, OpusHead/OpusTags, multi-page packets, EOS, malformed/truncated streams and cancellation.
+- [TODO] Test bounded queue backpressure, stale generation rejection, pause/resume, skip/stop and producer failure propagation.
+- [TODO] Test the no-full-download progressive success path and the eligible non-LIVE fallback path; assert LIVE never triggers full-download fallback.
+- [TODO] Run Kotlin unit tests, Android source verification, native dependency checks, and all supported APK ABI packaging jobs.
+- [TODO] Check APK size, 16 KB native page alignment where required, DAVE native libraries, packaging/signing, and FFmpeg license/source notices.
+- [TODO] Keep Windows/Desktop CI green without modifying or rebuilding Windows/Desktop assets as part of this Android task.
+
+Phase 5 — Physical device and controlled Discord acceptance
+- [TODO] Test first audible audio, steady playback, queue transition gap, pause/resume, skip, stop, seek, LIVE URL and reconnect on a real Android device.
+- [TODO] Test YouTube Topic and other supported sources, including sources with signed URLs/required HTTP headers.
+- [TODO] Compare Android and Windows using the same tracks, network and Discord region. Record median and P95 time-to-first-audio, queue transition delay, underruns and fallback rate.
+- [TODO] Confirm Android startup is materially closer to Windows without clipping, stutter, packet starvation or increased disconnects.
+- [TODO] Test long playback, screen off/background operation, app service lifecycle and more than one guild player.
+- [TODO] Do not mark this roadmap DONE until CI and device/Discord acceptance both pass.
+
+FILES AND CHANGE BOUNDARIES
+---------------------------
+Expected primary Android touch points (not a fixed file-count limit):
+- android/app/build.gradle.kts and the FFmpegKit source/build workflow if a corrected runtime is required.
+- media/FfmpegEngine.kt and media/OggOpusPacketAssembler.kt for streaming and packet extraction.
+- runtime/MusicCommandPort.kt for bounded frame delivery and player lifecycle integration.
+- media/ServerMusicPlaybackSupport.kt plus its tests; BotManagerScreen.kt only where playback status text/rows need correction.
+- YtDlpEngine.kt, KoeVoiceTransport.kt and FfmpegLiveConsoleMonitor.kt only when measurements or API integration prove they need changes.
+- Relevant unit tests, Android workflow configuration, and documentation.
+- Keep unrelated bot features, data-store schemas, player UI, commands, app updater, Engine Update Check behavior, Windows bot, Desktop UI and Desktop release files unchanged unless a verified dependency requires a minimal compatibility adjustment.
+
+RELEASE AND VERSION POLICY
+--------------------------
+- Do not bump versionName/versionCode while this is only a plan or while implementation is unverified.
+- Do not create a release during implementation.
+- When the code and CI are ready for physical testing, prepare the next Android version using the existing version.kt + matching release-notes workflow, then publish as GitHub Pre-release only.
+- The user performs any Stable promotion manually after testing. Never auto-promote.
+- The APK must remain a single KirinBots app containing the selected native dependencies; do not create separate yt-dlp or FFmpegKit APKs.
+
+ACCEPTANCE GATES
+----------------
+1. HTTPS and Opus are proven present in the actual installed FFmpegKit binary for every supported ABI.
+2. Supported standard music sources use progressive playback without a full-track download before first audio.
+3. Android uses bounded incremental raw-Opus delivery compatible with Koe and DAVE.
+4. Playback controls, filters, queue, seek, LIVE policy, cancellation and reconnect regressions pass.
+5. CI, APK packaging, native alignment, signing and legal/source checks pass.
+6. Physical Android + controlled Discord testing confirms audible playback and a measured latency improvement against the Windows reference.
+
+CURRENT EXECUTION STATUS
+------------------------
+- [WIP] Create and use the isolated branch; record this roadmap and the baseline.
+- [TODO] Phase 0 measurements and reproduction.
+- [TODO] Phase 1 FFmpegKit TLS/HTTPS runtime correction.
+- [TODO] Phase 2 low-latency Android streaming pipeline.
+- [TODO] Phase 3 Koe/player integration hardening.
+- [TODO] Phase 4 automated verification.
+- [TODO] Phase 5 real-device/Discord acceptance.
