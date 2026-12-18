@@ -397,7 +397,7 @@ function cleanLevelingStore(native, levelingReminders = []) {
     const stats = pick(item.stats, ['messages', 'voiceMinutes']);
     const rawRewardRoles = Array.isArray(item.rewardRoles)
       ? item.rewardRoles
-      : Object.entries(object(item.levelRewards).roles).map(([level, roleId]) => ({ level: Number(level), roleId }));
+      : Object.entries(object(object(item.levelRewards).roles)).map(([level, roleId]) => ({ level: Number(level), roleId }));
     const rewardRoles = pickArray(rawRewardRoles, rawRole => {
       const role = object(rawRole);
       const level = Number(role.level);
