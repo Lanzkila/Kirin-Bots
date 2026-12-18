@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:10 MYT_
+_Generated: 18 Dec 2026 • 14:11 MYT_
+
+## 18 Dec 2026 • 14:11 MYT — `fb9ed64`
+
+**test(backup): verify feed polling checkpoints stay local**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fb9ed64f6a01f06d493a737912860d32325913f4)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
 
 ## 18 Dec 2026 • 14:10 MYT — `46fd833`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b586c19b4fc751267c135522f86a64fc17f48)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 18:48 MYT — `3827928`
-
-**docs(desktop): prepare 0.1.7 Backup workspace release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3827928ca559e0f4c42258d1e47b7304aad11cc8)
-
-- ➕ Added: `desktop/release notes/0.1.7.md`
 
 ---
 
