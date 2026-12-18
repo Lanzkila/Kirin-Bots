@@ -92,7 +92,7 @@ const registry = createStoreRegistry([
   {
     storeId: 'server_integrations', schemaVersion: 1, scope: 'guild', required: false,
     portableFields: ['guilds.aiChannelId', 'guilds.tempCreatorId', 'guilds.feeds', 'guilds.anime', 'guilds.malNews', 'guilds.levelRewards'],
-    excludedFields: ['guilds.seen', 'guilds.voiceSessions', 'guilds.anime.sent', 'guilds.anime.userSent', 'guilds.levelRewardRuntime', 'feed.lastKey'],
+    excludedFields: ['guilds.seen', 'guilds.voiceSessions', 'guilds.anime.sent', 'guilds.anime.userSent', 'guilds.levelRewardRuntime', 'guilds.malNews.lastGuid', 'guilds.malNews.lastSeenAt', 'feeds.lastKey', 'feeds.lastSeenAt', 'feeds.lastCheckedAt'],
     adapters: { android: 'Optional Windows-only settings; skipped by current Android reader', windows: 'advanced.json' }
   },
   {
@@ -521,8 +521,7 @@ function cleanServerIntegrationsStore(native) {
       },
       malNews: {
         channelId: validSnowflake(String(object(item.malNews).channelId || '')) ? String(object(item.malNews).channelId) : null,
-        roleId: validSnowflake(String(object(item.malNews).roleId || '')) ? String(object(item.malNews).roleId) : null,
-        lastSeenAt: cleanTimestamp(object(item.malNews).lastSeenAt)
+        roleId: validSnowflake(String(object(item.malNews).roleId || '')) ? String(object(item.malNews).roleId) : null
       },
       levelRewards: {
         enabled: Boolean(object(item.levelRewards).enabled),
@@ -538,11 +537,7 @@ function cleanServerIntegrationsStore(native) {
       if (!source || !validSnowflake(String(rawFeed.channelId || ''))) return null;
       const feed = { type, source, channelId: String(rawFeed.channelId) };
       const createdAt = cleanTimestamp(rawFeed.createdAt);
-      const lastSeenAt = cleanTimestamp(rawFeed.lastSeenAt);
-      const lastCheckedAt = cleanTimestamp(rawFeed.lastCheckedAt);
       if (createdAt !== null) feed.createdAt = createdAt;
-      if (lastSeenAt !== null) feed.lastSeenAt = lastSeenAt;
-      if (lastCheckedAt !== null) feed.lastCheckedAt = lastCheckedAt;
       return feed;
     }, 100);
 
@@ -552,9 +547,6 @@ function cleanServerIntegrationsStore(native) {
       const clean = cleanAnimeSubscriptions(subscriptions, true);
       if (clean.length) data.anime.userSubscriptions[userId] = clean;
     }
-
-    const malLastSeen = cleanTimestamp(object(item.malNews).lastSeenAt);
-    if (malLastSeen !== null) data.malNews.lastSeenAt = malLastSeen;
 
     for (const [level, roleId] of Object.entries(object(object(item.levelRewards).roles))) {
       if (!/^(?:[1-9]\d{0,4})$/.test(level) || Number(level) > 10000) continue;
