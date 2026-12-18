@@ -413,11 +413,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_TOOLS_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort -V | tail -n 1)"
-          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner -print | sort -V | tail -n 1)"
           APK_DIR="release-assets/android"
 
-          [[ -x "$APKSIGNER" ]] || { echo "::error::Android apksigner is missing."; exit 1; }
+          [[ -n "$APKSIGNER" && -x "$APKSIGNER" ]] || {
+            echo "::error::Android apksigner was not found under $ANDROID_HOME/build-tools."
+            find "$ANDROID_HOME/build-tools" -maxdepth 3 -type f -name apksigner -print || true
+            exit 1
+          }
+          echo "Using Android APK signer: $APKSIGNER"
           [[ -s "$ANDROID_SIGNING_KEYSTORE_PATH" ]] || { echo "::error::Release keystore is missing."; exit 1; }
 
           shopt -s nullglob
@@ -452,15 +456,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BUILD_TOOLS_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort -V | tail -n 1)"
-          AAPT="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt"
-          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt -print | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner -print | sort -V | tail -n 1)"
           APK_DIR="release-assets/android"
           EXPECTED_PACKAGE="com.lanzkila.kirinbots"
           EXPECTED_CERT="$(keytool -exportcert -keystore "$ANDROID_SIGNING_KEYSTORE_PATH" -storepass "$ANDROID_SIGNING_PASSWORD" -alias "$ANDROID_SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
 
-          [[ -x "$AAPT" ]] || { echo "::error::Android aapt is missing."; exit 1; }
-          [[ -x "$APKSIGNER" ]] || { echo "::error::Android apksigner is missing."; exit 1; }
+          [[ -n "$AAPT" && -x "$AAPT" ]] || { echo "::error::Android aapt was not found under $ANDROID_HOME/build-tools."; exit 1; }
+          [[ -n "$APKSIGNER" && -x "$APKSIGNER" ]] || { echo "::error::Android apksigner was not found under $ANDROID_HOME/build-tools."; exit 1; }
+          echo "Using Android build tools: $AAPT and $APKSIGNER"
           [[ "$EXPECTED_CERT" =~ ^[a-f0-9]{64}$ ]] || {
             echo "::error::Could not resolve the release certificate fingerprint."
             exit 1
