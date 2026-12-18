@@ -7,10 +7,11 @@ const crypto = require('node:crypto');
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const STORE_IDS = Object.freeze([
   'bot', 'community', 'leveling', 'music', 'anime_watchlist',
-  'server_integrations', 'telegram_bridges', 'notification_preferences', 'presence_preferences'
+  'server_integrations', 'social_subscriptions', 'telegram_bridges',
+  'notification_preferences', 'presence_preferences'
 ]);
 const WINDOWS_INTEGRATION_FIELDS = Object.freeze([
-  'aiChannelId', 'tempCreatorId', 'feeds', 'anime', 'malNews', 'levelRewards'
+  'aiChannelId', 'tempCreatorId', 'feeds', 'social', 'anime', 'malNews', 'levelRewards'
 ]);
 const LEGACY_JSON_FILES = Object.freeze([
   'settings.json', 'warnings.json', 'features.json', 'advanced.json',
@@ -93,6 +94,12 @@ const registry = createStoreRegistry([
     portableFields: ['guilds.aiChannelId', 'guilds.tempCreatorId', 'guilds.feeds', 'guilds.anime', 'guilds.malNews', 'guilds.levelRewards'],
     excludedFields: ['guilds.seen', 'guilds.voiceSessions', 'guilds.anime.sent', 'guilds.anime.userSent', 'guilds.levelRewardRuntime', 'feed.lastKey'],
     adapters: { android: 'Optional Windows-only settings; skipped by current Android reader', windows: 'advanced.json' }
+  },
+  {
+    storeId: 'social_subscriptions', schemaVersion: 1, scope: 'guild', required: false,
+    portableFields: ['guilds.social.type', 'guilds.social.source', 'guilds.social.channelId', 'guilds.social.roleId'],
+    excludedFields: ['lastKey', 'lastSeenAt', 'lastCheckedAt', 'lastError', 'runtime', 'cache'],
+    adapters: { android: 'Optional Windows-only subscriptions; skipped by current Android reader', windows: 'advanced.json guilds.social' }
   },
   {
     storeId: 'telegram_bridges', schemaVersion: 1, scope: 'guild', required: false,
@@ -558,6 +565,29 @@ function cleanServerIntegrationsStore(native) {
   return { guilds };
 }
 
+function cleanSocialSubscriptionStore(native) {
+  const guilds = {};
+  for (const [guildId, raw] of Object.entries(object(object(native).guilds))) {
+    if (!validSnowflake(guildId)) continue;
+    const sources = pickArray(object(raw).social, item => {
+      if (!isRecord(item)) return null;
+      const type = String(item.type || '').toLowerCase();
+      const source = cleanFeedSource(type, item.source);
+      if (!source || !validSnowflake(String(item.channelId || ''))) return null;
+      const url = type === 'youtube'
+        ? 'https://www.youtube.com/channel/' + source
+        : type === 'twitch'
+          ? 'https://www.twitch.tv/' + source
+          : 'https://github.com/' + source;
+      const result = { type, source, url, channelId: String(item.channelId) };
+      if (validSnowflake(String(item.roleId || ''))) result.roleId = String(item.roleId);
+      return result;
+    }, 100);
+    guilds[guildId] = { social: sources };
+  }
+  return { guilds };
+}
+
 function cleanTelegramBridgeStore(native) {
   const guilds = {};
   for (const [guildId, raw] of Object.entries(object(object(native).guilds))) {
@@ -648,6 +678,7 @@ function collectStoresFromSnapshots(snapshot) {
     { storeId: 'music', schemaVersion: 1, required: false, data: cleanMusicStore(music) },
     { storeId: 'anime_watchlist', schemaVersion: 1, required: false, data: cleanWatchlistStore(feature) },
     { storeId: 'server_integrations', schemaVersion: 1, required: false, data: cleanServerIntegrationsStore(advanced) },
+    { storeId: 'social_subscriptions', schemaVersion: 1, required: false, data: cleanSocialSubscriptionStore(advanced) },
     { storeId: 'telegram_bridges', schemaVersion: 1, required: false, data: cleanTelegramBridgeStore(snapshot.telegram) },
     { storeId: 'notification_preferences', schemaVersion: 1, required: false, data: cleanNotificationPreferencesStore(snapshot.notifications) },
     { storeId: 'presence_preferences', schemaVersion: 1, required: false, data: cleanPresencePreferencesStore(snapshot.presence) }
