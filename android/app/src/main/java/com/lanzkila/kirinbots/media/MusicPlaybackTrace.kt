@@ -23,7 +23,10 @@ internal class MusicPlaybackTrace(
 ) {
     private val stageTimesNanos = mutableMapOf<MusicPlaybackStage, Long>()
     private var acceptedFrameCount = 0L
-    private var summaryEmitted = false
+    @Volatile private var summaryEmitted = false
+
+    val isComplete: Boolean
+        get() = summaryEmitted
 
     init {
         require(steadyStateFrameTarget > 0L) {
@@ -42,6 +45,7 @@ internal class MusicPlaybackTrace(
      */
     @Synchronized
     fun recordKoeFrameAccepted(atNanos: Long = System.nanoTime()): String? {
+        if (summaryEmitted) return null
         acceptedFrameCount += 1L
         stageTimesNanos.putIfAbsent(MusicPlaybackStage.FIRST_KOE_FRAME_ACCEPTED, atNanos)
 
