@@ -3,7 +3,6 @@ package com.lanzkila.kirinbots.media
 import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertArrayEquals
-import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -93,19 +92,26 @@ class OggOpusStreamParserTest {
         val partialLength = 13
         parser.consume(page.copyOfRange(0, partialLength), partialLength)
 
-        assertThrows(IllegalStateException::class.java) {
-            kotlinx.coroutines.runBlocking { parser.finish() }
+        var rejected = false
+        try {
+            parser.finish()
+        } catch (_: IllegalStateException) {
+            rejected = true
         }
+        assertTrue(rejected)
     }
 
     @Test
     fun rejectsInvalidPageCapturePattern() = kotlinx.coroutines.runBlocking {
         val parser = OggOpusStreamParser(onFirstPage = {}, onFrame = {})
         val invalidHeader = ByteArray(27)
-        assertThrows(IllegalStateException::class.java) {
-            kotlinx.coroutines.runBlocking { parser.consume(invalidHeader, invalidHeader.size) }
+        var rejected = false
+        try {
+            parser.consume(invalidHeader, invalidHeader.size)
+        } catch (_: IllegalStateException) {
+            rejected = true
         }
-        assertTrue(true)
+        assertTrue(rejected)
     }
 
     private fun buildPage(
