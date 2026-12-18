@@ -512,6 +512,15 @@ class FfmpegEngine {
 
                 val readyEvents = pollDescriptor.revents.toInt()
                 pollDescriptor.revents = 0
+                if ((readyEvents and OsConstants.POLLERR) != 0) {
+                    throw IllegalStateException("FFmpeg audio output pipe reported a polling error.")
+                }
+                if ((readyEvents and OsConstants.POLLHUP) != 0 &&
+                    (readyEvents and OsConstants.POLLIN) == 0
+                ) {
+                    if (completed.isCompleted) break
+                    throw IllegalStateException("FFmpeg audio output pipe closed before the FFmpeg session completed.")
+                }
                 if ((readyEvents and OsConstants.POLLIN) != 0) {
                     val bytesRead = try {
                         Os.read(descriptor, readBuffer, 0, readBuffer.size)
