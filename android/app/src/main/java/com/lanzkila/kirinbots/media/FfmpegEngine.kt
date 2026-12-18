@@ -11,6 +11,8 @@ import com.arthenica.ffmpegkit.ReturnCode
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 // import kotlinx.coroutines.delay // Used only by the retained legacy file-polling implementation.
 import kotlinx.coroutines.withContext
 import java.io.FileDescriptor
@@ -410,18 +412,22 @@ class FfmpegEngine {
                 "-ac", "2"
             )
             if (filters.isNotEmpty()) arguments += listOf("-af", filters.joinToString(","))
+            // Previous output argument order retained: -page_duration was set before -f.
             // Ogg defaults to one-second pages; use 100 ms pages for lower first-audio latency.
             arguments += listOf(
+                "-f", "ogg",
                 "-page_duration", "100000",
                 "-flush_packets", "1",
-                "-f", "ogg", pipePath
+                pipePath
             )
 
             val activeTaskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus pipe")
             taskId = activeTaskId
             finishMonitor = { success, message ->
                 if (monitorFinished.compareAndSet(false, true)) {
-                    FfmpegLiveConsoleMonitor.finish(activeTaskId, success, message)
+                    runCatching {
+                        FfmpegLiveConsoleMonitor.finish(activeTaskId, success, message)
+                    }
                 }
             }
             onTaskStarted(activeTaskId)
@@ -491,6 +497,7 @@ class FfmpegEngine {
                     ).toShort()
             }
             while (true) {
+                currentCoroutineContext().ensureActive()
                 val pollResult = try {
                     Os.poll(arrayOf(pollDescriptor), PIPE_POLL_TIMEOUT_MS)
                 } catch (error: ErrnoException) {
