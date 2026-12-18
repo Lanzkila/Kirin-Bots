@@ -1,11 +1,11 @@
 KIRIN BOTS ANDROID — NEXT DEVELOPMENT ROADMAP
 ============================================
 
-Source baseline: Android v0.3.19 (versionCode 22)
-Requested release: Android v0.3.19 (GitHub Pre-release)
-Date: 2026-12-17
+Source baseline: Android v0.3.20 (versionCode 23)
+Requested release: Android v0.3.20 (GitHub Pre-release)
+Date: 2026-12-18
 Scope: Android app roadmap, with shared three-surface backup and Windows Desktop icon dependencies.
-Release policy: Only Android v0.3.19 Pre-release is authorized for device acceptance. Do not publish Stable or Windows releases without a separate request.
+Release policy: Only Android v0.3.20 Pre-release is authorized for device acceptance. Do not promote to Stable or build Windows releases as part of this task.
 
 STATUS RULES
 ------------
@@ -37,7 +37,7 @@ Implemented in Kirin-Bots:
 - [DONE] Keep the direct 0.3.19 release at versionCode 22, following 0.3.18 versionCode 21. Reserve higher sequential versionCodes for later patch releases and legacy development cycles.
 - [DONE] Add Kotlin regression coverage for channel selection, plain pre-release tags, tag/metadata consistency, semantic version ordering, cooldown and checksum parsing.
 - [DONE] Add Python resolver tests for direct Pre-release naming, same-tag Stable promotion, next patch sequencing, legacy dev tag compatibility, draft rejection, versionCode range and invalid channels.
-- [WIP] Run final Android source CI for the background DownloadManager flow and the plain v0.3.19 release; build and native ABI checks must pass before publishing the requested APK.
+- [WIP] Run Android source verification and the v0.3.20 Pre-release pipeline; verify the five ABI APK variants, signatures, package identity, versionCode 23, checksums and DAVE/FFmpeg native libraries before device acceptance.
 - [TODO] Test on a physical Android device: background transfer after app closure, DownloadManager completion, notification tap, install permission, in-place update and return to the app.
 - [TODO] Test offline/manual/automatic checks, notification permission denied, invalid checksum, wrong APK package/signature and already-installed release.
 - [TODO] Add mocked GitHub release-response tests for HTTP failures, malformed payloads, missing APK ABI assets, checksum fetch failures and cached update serialization.
@@ -56,16 +56,19 @@ Reference implementation: Lanzkila/KirinDL
 - [WIP] Use one shared updater for automatic and manual actions. The updater selects official Stable or Nightly GitHub release channels and applies them using `YoutubeDL.updateYoutubeDL()`.
 - [WIP] Match KirinDL's auto-update policy: enabled by default, network required, downloader idle, and a selectable daily/weekly/monthly interval. Store the selected channel and last successful update/check time locally.
 - [WIP] Serialize extractor work against runtime updates. Active yt-dlp operations hold a shared read lock; replacement/update takes an exclusive write lock and must never replace a binary being used by a download.
-- [WIP] Split `Server Music Playback` from `Engine Update Check`: playback validation checks the active yt-dlp resolver, FFmpegKit execution, `libopus` encoder and HTTP/HTTPS protocols used by Discord music streaming.
-- [WIP] Keep upstream update checks independent from playback readiness. Compare the installed yt-dlp binary with its selected Stable/Nightly release, and compare the pinned youtubedl-android (`library` + `ffmpeg`) and FFmpegKit package versions with Maven Central.
-- [WIP] Keep playback and update information linked by the same installed package versions; runtime-pack and FFmpegKit package updates require a new KirinBots APK, while yt-dlp binary updates use the in-app updater.
+- [WIP] Keep `Server Music Playback` and `Engine Update Check` as two distinct KirinBots areas with shared installed-version data. Playback status must describe the active audio path; update availability must never be presented as a playback failure.
+- [WIP] `Server Music Playback` validates the active yt-dlp resolver, FFmpegKit execution, `libopus` encoder and HTTP/HTTPS protocols, and shows the versions of the same runtime packages used by Discord music.
+- [WIP] `Engine Update Check` discovers upstream yt-dlp Stable/Nightly and Maven versions independently of playback validation; distinguish an installed version from a newer version that is merely available upstream.
+- [WIP] Follow KirinDL's background-update pattern only for components that support a safe in-app update. The yt-dlp executable uses the native updater when idle and online; the youtubedl-android runtime pack and FFmpegKit remain APK-bundled and require a new KirinBots APK until a verified replaceable-runtime design exists.
+- [WIP] After a successful yt-dlp binary update, refresh the installed version and rerun the playback capability check while keeping the two areas logically separate.
 - [WIP] Detect FFmpegKit's loaded FFmpeg version from actual `ffmpeg -version` output, with `FFmpegKitConfig.getFFmpegVersion()` as a fallback. Distinguish the FFmpegKit Opus encoder from the separate FFmpeg helper bundled with youtubedl-android.
 - [WIP] Remove the superseded Chaquopy yt-dlp bridge, PyPI wheel overlay, WorkManager wheel updater and Python-only test hooks; keep Python tooling only where native build scripts require it.
 - [WIP] Verify native runtime initialization, update channel parsing, update locking, extractor output parsing, FFmpeg version detection, all Kotlin tests, five APK variants and DAVE/FFmpeg native libraries in Android CI.
 - [TODO] Test on a physical Android device: Stable update, Nightly update, auto-update disabled/enabled, daily/weekly/monthly interval, offline startup, update while a download is active, and version persistence after app restart.
 - [TODO] Test actual video downloads, music Topic filtering, progressive live Opus, FFmpegKit post-processing and yt-dlp FFmpeg muxing on the device before marking the engine migration DONE.
 - [TODO] Verify the new Server Music Playback panel reports yt-dlp, FFmpegKit, libopus and HTTP/HTTPS accurately, then test audible playback in a controlled Discord server.
-- [TODO] Verify Check Updates reports yt-dlp binary, matched youtubedl-android library/FFmpeg artifacts and FFmpegKit package versions without treating a package update notice as a playback failure.
+- [TODO] Verify Engine Update Check reports the installed yt-dlp binary, matched youtubedl-android library/FFmpeg artifacts and FFmpegKit package versions without treating a package update notice as a playback failure.
+- [TODO] Implement and test background update scheduling, cancellation, rollback and post-update playback revalidation for each runtime component that can safely be replaced without a full APK update.
 
 3. UNIVERSAL BACKUP — THREE APP SURFACES
 ---------------------------------------
@@ -126,8 +129,8 @@ Android work:
 ------------------------------
 - [DONE] Keep development on main unless the owner requests a separate branch.
 - [DONE] Do not publish a new Android or Desktop release as part of roadmap work.
-- [TODO] Do not bump the Android version or versionCode until the planned implementation is ready for an owner-approved test build.
-- [TODO] Do not create a Git tag, GitHub Release, signed APK release or Desktop installer release until the owner explicitly authorizes it.
+- [DONE] Owner approved Android v0.3.20 / versionCode 23 as a Pre-release test build; keep `RELEASE_CHANNEL` set to `PRE_RELEASE`.
+- [DONE] Run the owner-requested Android v0.3.20 Pre-release build only. Do not promote it to Stable or publish Windows assets.
 - [TODO] Before any future release, verify the exact source version, release notes, signing configuration, ABI set, checksums and successful CI run.
 
 NEXT EXECUTION ORDER
