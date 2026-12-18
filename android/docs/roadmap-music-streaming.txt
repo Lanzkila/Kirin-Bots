@@ -1,11 +1,11 @@
 ANDROID DISCORD MUSIC STREAMING — LATENCY & WINDOWS PARITY
 =============================================================
 
-Status: [WIP] Phase 0 timing, Phase 1 TLS diagnostics and Phase 2 named-pipe streaming are in progress; Android CI #282 passed; physical-device acceptance remains pending.
-Branch: fix/android-ffmpeg-failure-diagnostics
-Base: main @ c1cb2508d3842d7ef65bd621c8bbb10e8450d5da
+Status: [WIP] GnuTLS/HTTPS source build, Android unit tests and five-APK packaging pass CI; physical-device runtime and progressive-playback acceptance remain pending.
+Branch: work/android-music-streaming-optimization
+Base: main @ 1a7c3b5258a3049b0a98523922f41f5940d9b802
 Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
-Date: 2026-12-18
+Date: 2026-12-19
 Scope: Android music playback pipeline only. Windows/Desktop is the behavior and performance reference; its source and release assets must not be changed.
 Source preservation: When replacing existing source logic, retain the previous implementation verbatim in // comments and add the new active implementation below it. Do not delete legacy code without explicit approval.
 
@@ -52,15 +52,16 @@ Phase 0 — Baseline measurements and reproduction
 - [TODO] Run the same tracks on Windows under comparable network conditions to establish a real baseline.
 
 Phase 1 — Correct FFmpegKit HTTPS runtime
-- [WIP] Engine Manager now reports explicit OpenSSL/GnuTLS/mbedTLS configure flags alongside the registered HTTPS protocol; actual APK/device output still needs verification.
-- [WIP] Standalone TLS parser smoke checks passed all four cases; Android runtime readout remains pending.
-- [WIP] CI #282 validated the cached FFmpegKit AAR's four-ABI native-library presence and packaged DAVE/FFmpeg libraries in all APK variants. CI did not execute FFmpeg protocol/encoder capability checks inside the packaged APK; HTTPS, libopus and TLS runtime verification remain pending.
-- [TODO] Inspect the exact FFmpegKit AAR/native libraries loaded by the APK, including artifact origin, ABI coverage, configure flags, registered protocols, TLS libraries and libopus encoder.
-- [TODO] Provide one compatible full-featured runtime with both the existing audio/Opus functions and verified HTTPS support. Do not replace it with an HTTPS-only package that omits required audio features.
-- [TODO] Prefer a reproducible pinned source build or a verified upstream artifact. If a custom AAR is needed, document its source pin, build options, checksums, ABI outputs and license/source obligations.
-- [TODO] Build and inspect every supported ABI. Verify `https`, `http`, `libopus`, existing audio codecs/filters and FFmpeg execution from the packaged binary—not only from Gradle dependency metadata.
-- [TODO] Make the playback-support panel report package execution and each required capability independently, so a package row cannot PASS merely because `ffmpeg -version` succeeds.
-- [TODO] Preserve a clear dependency/version link between Server Music Playback, Engine Status and Engine Update Check.
+- [DONE] Corrected the maintained FFmpegKit 8.1.9 source profile to GnuTLS + GMP; OpenSSL is not the expected backend for this build. The build verifier requires CONFIG_GNUTLS=yes and CONFIG_HTTPS_PROTOCOL=yes.
+- [DONE] Pinned source tag v8.1.9-lts-android. The AAR stamp now includes the TLS profile and build-script SHA-256, and the cache key changes with that script hash to prevent reuse of an older TLS-disabled AAR.
+- [DONE] Build script verifies the generated four-ABI AAR contains arm64-v8a, armeabi-v7a, x86 and x86_64.
+- [DONE] ServerMusicPlaybackSupport checks exact registered http/https protocol entries and libopus; HTTPS is part of the readiness gate. TLS diagnostics recognise OpenSSL, GnuTLS and mbedTLS flags.
+- [DONE] JUnit tests cover exact protocol detection, TLS backend parsing, and readiness false when HTTPS is absent / true when HTTPS is present.
+- [DONE] Work-branch Android verification #289 built the custom AAR and logged “GnuTLS enabled, HTTPS protocol enabled”; main verification #288 also passed.
+- [WIP] CI verifies the FFmpeg configure flags and AAR ABI layout, but it does not execute the packaged FFmpegKit binary on the user's phone. Runtime HTTPS/TLS/Opus detection still requires device testing.
+- [TODO] Install a test build and verify the runtime reports HTTP=true, HTTPS=true, GnuTLS, and libopus from the APK actually loaded by Android.
+- [TODO] Confirm standard non-LIVE tracks start progressively without invoking the yt-dlp full-download fallback; confirm LIVE streams never use that fallback.
+- [TODO] Keep the playback-support panel and engine diagnostics consistent with the actual loaded FFmpegKit runtime.
 
 Phase 2 — Low-latency Android streaming pipeline
 - [WIP] Confirmed FFmpegKit 8.1.9 exposes registerNewFFmpegPipe/closeFFmpegPipe; added an app-cache FIFO output path with an O_RDWR non-blocking descriptor, Os.poll (100 ms timeout), POLLERR/POLLHUP handling, coroutine cancellation checks and idempotent pipe/task cleanup. Actual Android runtime/ABI behavior remains unverified.
@@ -84,15 +85,14 @@ Phase 3 — Voice delivery and player integration
 - [TODO] Keep UI/player-panel updates off the audio-critical path; no Discord message refresh or disk persistence work may block packet production/delivery.
 
 Phase 4 — Tests and CI
-- [WIP] Added JUnit coverage for playback timing, TLS backend flag parsing and incremental Ogg parsing (chunk boundaries, cross-page Opus packet reassembly, invalid/truncated data). The Android Gradle/JUnit suite passed in CI #282; physical-device/native runtime tests remain pending.
-- [WIP] A standalone Kotlin compile check for the new pipe method with Android/FFmpeg API stubs passed; the Ogg parser scenarios passed 4/4 in a local harness. Android Gradle/JUnit and debug APK assembly now pass in CI; actual named-pipe/FFmpeg runtime execution on a device remains unverified.
-- [TODO] Expand Ogg parser tests to include cancellation and malformed/EOS cases against real FFmpeg output.
-- [TODO] Unit-test HTTPS protocol detection and FFmpeg capability parsing against realistic output, including missing TLS and misleading version-only success cases.
-- [TODO] Test Ogg page/packet boundaries, OpusHead/OpusTags, multi-page packets, EOS, malformed/truncated streams and cancellation.
-- [TODO] Test bounded queue backpressure, stale generation rejection, pause/resume, skip/stop and producer failure propagation.
-- [TODO] Test the no-full-download progressive success path and the eligible non-LIVE fallback path; assert LIVE never triggers full-download fallback.
-- [DONE] GitHub Actions #282 ran Android JUnit tests, assembled debug APKs and validated five APK variants (universal + four ABI splits), with DAVE and FFmpeg libavcodec present for every packaged ABI.
-- [WIP] The five APK variants were verified only inside the CI runner; this workflow intentionally does not upload APK artifacts. No APK has yet been installed or exercised on a physical phone.
+- [DONE] JUnit coverage includes playback timing, TLS backend parsing, exact HTTP/HTTPS protocol detection, HTTPS readiness gating and incremental Ogg parsing.
+- [DONE] Work-branch Android verification #289 (2026-12-18) completed successfully: FFmpegKit source build, GnuTLS + HTTPS configure checks, four-ABI AAR validation, Android unit tests and debug APK assembly.
+- [DONE] Gradle testDebugUnitTest completed successfully in run #289.
+- [DONE] Gradle assembleDebug completed successfully in run #289. CI verified five APK variants (universal plus four ABI splits) and DAVE/FFmpeg native libraries for all four ABIs.
+- [DONE] Main-branch Android verification #288 and general CI #147 also completed successfully.
+- [WIP] Run #289 printed non-fatal llvm-strip errors for libffmpeg.zip.so and libpython.zip.so; Gradle continued, packaged those libraries without stripping, built the APKs and passed the APK validation. Investigate whether this can be cleaned up without changing the packaged binaries.
+- [WIP] GitHub Actions also reports Node.js 20 deprecation warnings for actions/cache@v4, android-actions/setup-android@v3 and gradle/actions/setup-gradle@v4; update action versions when compatible.
+- [DONE] The Android verification workflow does not upload APK artifacts. No APK artifact was produced for download; the five APKs existed only inside the CI runner.
 - [TODO] Check APK size, 16 KB native page alignment where required, DAVE native libraries, packaging/signing, and FFmpeg license/source notices.
 - [TODO] Keep Windows/Desktop CI green without modifying or rebuilding Windows/Desktop assets as part of this Android task.
 
@@ -134,21 +134,24 @@ ACCEPTANCE GATES
 
 KNOWN DEVICE FAILURE — 2026-12-18
 --------------------------------
-- [DONE] Device logs show FFmpegKit registered HTTP=true but HTTPS=false; Googlevideo HTTPS input fails with "Protocol not found".
-- [DONE] Release workflow #75 restored the old all-ABI FFmpegKit cache and skipped rebuilding dependencies. The prior cache stamp did not encode TLS configuration or build-script changes.
-- [DONE] Diagnosed CI #284: all five Android ABI builds and the AAR archive completed; the step failed only because the post-build verifier expected CONFIG_OPENSSL=yes, while the maintained FFmpegKit 8.1.9 HTTPS profile is based on GnuTLS + GMP.
-- [WIP] Corrected the source build profile to enable GnuTLS + GMP, preserve Android media/zlib and the LGPL full feature set, and verify CONFIG_GNUTLS=yes plus CONFIG_HTTPS_PROTOCOL=yes.
-- [WIP] Android CI, release cache invalidation, and on-device verification remain required before declaring HTTPS fixed.
-- [DONE] CI #284 proved the full native compile works across all target ABIs and creates the AAR; final verification failed due to the incorrect OpenSSL expectation, not a compiler error.
-- [WIP] Next CI run must rebuild with GnuTLS + GMP and verify the generated configure flags and runtime HTTPS protocol.
-- [TODO] Verify installed APK reports HTTPS=true and GnuTLS for every supported ABI, then verify progressive playback starts without yt-dlp full-download fallback.
+- [DONE] Supplied device logs showed FFmpegKit registered HTTP=true but HTTPS=false; Googlevideo HTTPS input failed with “Protocol not found”.
+- [DONE] Release workflow #75 restored an older all-ABI FFmpegKit cache. The former cache stamp did not encode TLS profile or build-script changes.
+- [DONE] The first verifier failure in CI #284 was an incorrect OpenSSL expectation; maintained FFmpegKit 8.1.9's compatible HTTPS profile for this build is GnuTLS + GMP.
+- [DONE] Build/cache configuration now identifies the GnuTLS + HTTPS profile and hashes build-ffmpeg-android.sh, forcing rebuild when the build profile/script changes.
+- [DONE] Work-branch CI #289 rebuilt the source AAR and confirmed GnuTLS + HTTPS plus all four ABI directories. Main CI #288 and general CI #147 succeeded.
+- [WIP] The installed runtime has not yet been checked. A green source build is not proof that the app-loaded binary registers HTTPS or that progressive playback starts.
+- [TODO] On device, check HTTP=true, HTTPS=true, TLS=GnuTLS and libopus; then test a regular music source and verify that fallback download is not used before first audio.
+- Note: “Playback cancelled: player was stopped.” is expected when the player is intentionally stopped; it is not the HTTPS or streaming failure and must not be treated as a bug.
 
 CURRENT EXECUTION STATUS
 ------------------------
-- [DONE] Create and use the isolated branch; record this roadmap and the baseline.
-- [WIP] Phase 0 timing instrumentation and unit tests added; physical-device reproduction and baseline measurements remain pending.
-- [WIP] Phase 1 FFmpegKit TLS/HTTPS diagnostics added; actual packaged AAR/device correction remains pending.
-- [WIP] Phase 2 named-pipe streaming path and bounded Ogg parser added; ABI/device verification pending.
-- [WIP] Phase 3 existing Koe/player raw-Opus delivery contract retained; end-to-end behavior pending.
-- [WIP] Phase 4 Android unit tests, Gradle debug APK build, five-variant packaging, cached FFmpegKit four-ABI AAR validation and DAVE/libavcodec package checks passed in GitHub Actions #282; additional edge-case tests and physical native runtime checks remain pending.
-- [TODO] Phase 5 real-device/Discord acceptance.
+- [DONE] Corrected the FFmpegKit source profile to GnuTLS + GMP and added TLS-profile/build-script-aware AAR cache invalidation.
+- [DONE] Ported the implementation into main at commit d2f3367c64999da483bc077795d7e43bc839f720; the automatic Android changelog then advanced main to 1a7c3b5258a3049b0a98523922f41f5940d9b802.
+- [DONE] The original work branch was fast-forwarded to the same main commit; this task continues only on work/android-music-streaming-optimization.
+- [DONE] Work-branch Android verification #289: source AAR built, GnuTLS/HTTPS verified, four ABIs validated, unit tests and five APK variants passed.
+- [DONE] Main Android verification #288 and general CI #147 succeeded.
+- [WIP] CI log contains non-fatal llvm-strip messages for libffmpeg.zip.so/libpython.zip.so and Node.js 20 deprecation warnings; these are recorded for cleanup, not hidden.
+- [WIP] CI intentionally does not upload APKs; no test APK is currently available as a workflow artifact.
+- [TODO] Install/test a build on a physical Android device and controlled Discord server.
+- [TODO] Do not mark this roadmap DONE until runtime HTTPS/TLS/Opus, progressive no-fallback playback, and physical-device/Discord acceptance all pass.
+
