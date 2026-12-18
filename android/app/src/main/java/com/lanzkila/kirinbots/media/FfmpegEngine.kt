@@ -154,6 +154,8 @@ class FfmpegEngine {
      * tailing completed Ogg packets. The caller receives Opus frames as soon as
      * FFmpeg writes them, instead of waiting for a complete source download.
      */
+    // Legacy cache-file polling implementation retained for rollback/reference.
+    // The Discord music player now calls streamOpusFromUrlViaPipe below.
     suspend fun streamOpusFromUrl(
         inputUrl: String,
         output: File,
