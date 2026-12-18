@@ -421,7 +421,7 @@ class FfmpegEngine {
                 pipePath
             )
 
-            val activeTaskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus pipe")
+            val activeTaskId = FfmpegLiveConsoleMonitor.begin("Progressive audio / Opus pipe")
             taskId = activeTaskId
             finishMonitor = { success, message ->
                 if (monitorFinished.compareAndSet(false, true)) {
