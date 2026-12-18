@@ -34,8 +34,8 @@ IMPLEMENTATION PHASES
 ---------------------
 
 Phase 0 — Baseline measurements and reproduction
-- [TODO] Instrument monotonic timestamps for request accepted, yt-dlp resolution complete, FFmpeg session started, first Ogg page, first Opus packet queued, first Opus frame accepted by Koe, and playback steady state.
-- [TODO] Add bounded diagnostic counters/timers without logging signed source URLs, cookies, authorization headers, bot tokens or other credentials.
+- [WIP] Added per-track monotonic timing for track selection, yt-dlp resolver start/completion, FFmpeg session start, first complete Ogg page, first Opus packet queued, first raw Opus frame accepted by Koe, and the 50-frame steady-state proxy. Physical-device timing is still pending.
+- [WIP] Added one bounded timing summary per track (or one summary at the 50-frame proxy) and fallback download timing. Diagnostics store only timestamps/counts; source URLs, cookies, headers and credentials are not recorded.
 - [TODO] Reproduce the current slow-start case on a physical Android device and a controlled Discord server.
 - [TODO] Measure the current full-download fallback frequency and determine whether HTTPS absence is what triggers it for the affected sources.
 - [TODO] Run the same tracks on Windows under comparable network conditions to establish a real baseline.
@@ -111,8 +111,8 @@ ACCEPTANCE GATES
 
 CURRENT EXECUTION STATUS
 ------------------------
-- [WIP] Create and use the isolated branch; record this roadmap and the baseline.
-- [TODO] Phase 0 measurements and reproduction.
+- [DONE] Create and use the isolated branch; record this roadmap and the baseline.
+- [WIP] Phase 0 timing instrumentation and unit tests added; physical-device reproduction and baseline measurements remain pending.
 - [TODO] Phase 1 FFmpegKit TLS/HTTPS runtime correction.
 - [TODO] Phase 2 low-latency Android streaming pipeline.
 - [TODO] Phase 3 Koe/player integration hardening.
