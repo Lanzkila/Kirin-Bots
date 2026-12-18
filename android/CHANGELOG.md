@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
+_Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 23:49 MYT_
+_Generated: 18 Dec 2026 • 17:06 MYT_
+
+## 18 Dec 2026 • 17:06 MYT — `38f5ad8`
+
+**chore(android): set 0.3.19 default channel to prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38f5ad83fd68270e02275329ea8d36e5fda4bb27)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 17 Dec 2026 • 23:49 MYT — `12394dc`
+
+**Track plain-version Android build channel metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12394dca2868630afdd134250ba1bdc8fe76dfb9)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ## 17 Dec 2026 • 23:49 MYT — `34db870`
 
@@ -691,20 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7580ffa13bcd47137405e49d872ab05bc436430)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 17 Dec 2026 • 19:59 MYT — `f693817`
-
-**fix(backup): normalize Android community vote data**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f693817120c5a5fd26f1f64e4ed787e32a6fb193)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 19:54 MYT — `f14b05e`
-
-**feat(backup): add Android KirinBackup v1 adapter**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f14b05e354fa2b99d1d64b5723078fc471d73b88)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ---
 
