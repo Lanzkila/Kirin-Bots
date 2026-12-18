@@ -5,7 +5,17 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
-const STORE_IDS = Object.freeze(['bot', 'community', 'leveling', 'music', 'anime_watchlist']);
+const STORE_IDS = Object.freeze([
+  'bot', 'community', 'leveling', 'music', 'anime_watchlist',
+  'server_integrations', 'telegram_bridges', 'notification_preferences', 'presence_preferences'
+]);
+const WINDOWS_INTEGRATION_FIELDS = Object.freeze([
+  'aiChannelId', 'tempCreatorId', 'feeds', 'anime', 'malNews', 'levelRewards'
+]);
+const LEGACY_JSON_FILES = Object.freeze([
+  'settings.json', 'warnings.json', 'features.json', 'advanced.json',
+  'music.json', 'telegram.json', 'notification-center.json', 'presence.json'
+]);
 const BOT_SETTING_FIELDS = Object.freeze([
   'welcomeChannelId', 'leaveChannelId', 'logChannelId',
   'errorLogChannelId', 'autoRoleId'
@@ -25,26 +35,27 @@ const WATCH_FIELDS = Object.freeze([
 ]);
 const COMMUNITY_SETTING_FIELDS = Object.freeze(['suggestionChannelId', 'ticketCategoryId']);
 
-function loadCore() {
+function resolveCorePath(relativePath) {
   const candidates = [
-    path.resolve(__dirname, '../../backup/src'),
-    path.resolve(__dirname, '../backup/src')
+    path.resolve(__dirname, '../../backup/src', relativePath),
+    path.resolve(__dirname, '../backup/src', relativePath)
   ];
   for (const candidate of candidates) {
-    try {
-      return require(candidate);
-    } catch (error) {
-      if (error?.code !== 'MODULE_NOT_FOUND') throw error;
-    }
+    if (fs.existsSync(candidate)) return candidate;
   }
-  throw new Error('KirinBackup core tidak dijumpai. Pastikan folder backup/ disertakan dalam runtime.');
+  throw new Error('KirinBackup core tidak lengkap. Fail hilang: ' + relativePath);
+}
+
+function loadCore() {
+  return require(resolveCorePath('index.js'));
 }
 
 const {
   createKirinBackup,
   readKirinBackup,
-  createStoreRegistry,
+  createStoreRegistry
 } = loadCore();
+const { readZip } = require(resolveCorePath('zip.js'));
 
 const registry = createStoreRegistry([
   {
@@ -76,6 +87,30 @@ const registry = createStoreRegistry([
     portableFields: ['users.watchlist'],
     excludedFields: ['tokens', 'credentials', 'cache'],
     adapters: { android: 'AnimeWatchlistDataStore', windows: 'features.json users.watchlist' }
+  },
+  {
+    storeId: 'server_integrations', schemaVersion: 1, scope: 'guild', required: false,
+    portableFields: ['guilds.aiChannelId', 'guilds.tempCreatorId', 'guilds.feeds', 'guilds.anime', 'guilds.malNews', 'guilds.levelRewards'],
+    excludedFields: ['guilds.seen', 'guilds.voiceSessions', 'guilds.anime.sent', 'guilds.anime.userSent', 'guilds.levelRewardRuntime', 'feed.lastKey'],
+    adapters: { android: 'Optional Windows-only settings; skipped by current Android reader', windows: 'advanced.json' }
+  },
+  {
+    storeId: 'telegram_bridges', schemaVersion: 1, scope: 'guild', required: false,
+    portableFields: ['guilds.bridges.id', 'guilds.bridges.telegramChatId', 'guilds.bridges.title', 'guilds.bridges.username', 'guilds.bridges.type', 'guilds.bridges.discordChannelId', 'guilds.bridges.roleId', 'guilds.bridges.enabled', 'guilds.bridges.createdAt'],
+    excludedFields: ['lastUpdateId', 'seenChats', 'pending', 'lastDeliveredUpdateId', 'lastDeliveredMessageId', 'lastError', 'credentials', 'attachments'],
+    adapters: { android: 'Optional Windows-only settings; skipped by current Android reader', windows: 'telegram.json' }
+  },
+  {
+    storeId: 'notification_preferences', schemaVersion: 1, scope: 'guild', required: false,
+    portableFields: ['guilds.quiet.enabled', 'guilds.quiet.start', 'guilds.quiet.end', 'guilds.quiet.timezone'],
+    excludedFields: ['pending', 'deliveryLog', 'runtime', 'notification-pending attachments'],
+    adapters: { android: 'Optional Windows-only settings; skipped by current Android reader', windows: 'notification-center.json' }
+  },
+  {
+    storeId: 'presence_preferences', schemaVersion: 1, scope: 'global', required: false,
+    portableFields: ['config.mode', 'config.manual', 'config.auto.intervalSeconds'],
+    excludedFields: ['Discord token', 'Gateway session', 'runtime'],
+    adapters: { android: 'Optional Windows-only settings; skipped by current Android reader', windows: 'presence.json' }
   }
 ]);
 
@@ -402,7 +437,224 @@ function cleanWatchlistStore(native) {
   return { users };
 }
 
+
+function validSnowflake(value) {
+  return typeof value === 'string' && /^\d{17,20}$/.test(value);
+}
+
+function cleanTimestamp(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? Math.min(Number.MAX_SAFE_INTEGER, Math.floor(number)) : null;
+}
+
+function cleanFeedSource(type, source) {
+  const value = String(source || '').trim();
+  if (!value || value.length > 2048) return null;
+  if (type === 'youtube') return /^UC[A-Za-z0-9_-]{20,30}$/.test(value) ? value : null;
+  if (type === 'twitch') return /^[A-Za-z0-9_]{1,25}$/.test(value) ? value.toLowerCase() : null;
+  if (type === 'github') return /^[A-Za-z0-9_.-]{1,39}\/[A-Za-z0-9_.-]{1,100}$/.test(value) ? value : null;
+  if (type !== 'rss') return null;
+
+  try {
+    const url = new URL(value);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+    for (const key of url.searchParams.keys()) {
+      if (/(token|secret|password|passwd|api[_-]?key|access[_-]?key|signature|auth)/i.test(key)) return null;
+    }
+    url.hash = '';
+    return url.href.slice(0, 2048);
+  } catch {
+    return null;
+  }
+}
+
+function cleanAnimeSubscriptions(value, includeChannel = false) {
+  return pickArray(value, raw => {
+    if (!isRecord(raw)) return null;
+    const id = Number(raw.id);
+    if (!Number.isSafeInteger(id) || id <= 0) return null;
+    const item = {
+      id,
+      title: String(raw.title || ('AniList #' + id)).slice(0, 200)
+    };
+    if (includeChannel && validSnowflake(String(raw.channelId || ''))) item.channelId = String(raw.channelId);
+    const addedAt = cleanTimestamp(raw.addedAt);
+    if (addedAt !== null) item.addedAt = addedAt;
+    return item;
+  }, 500);
+}
+
+function cleanServerIntegrationsStore(native) {
+  const source = object(native);
+  const guilds = {};
+  for (const [guildId, raw] of Object.entries(object(source.guilds))) {
+    if (!validSnowflake(guildId)) continue;
+    const item = object(raw);
+    const data = {
+      aiChannelId: validSnowflake(String(item.aiChannelId || '')) ? String(item.aiChannelId) : null,
+      tempCreatorId: validSnowflake(String(item.tempCreatorId || '')) ? String(item.tempCreatorId) : null,
+      feeds: [],
+      anime: {
+        channelId: validSnowflake(String(object(item.anime).channelId || '')) ? String(object(item.anime).channelId) : null,
+        roleId: validSnowflake(String(object(item.anime).roleId || '')) ? String(object(item.anime).roleId) : null,
+        subscriptions: cleanAnimeSubscriptions(object(item.anime).subscriptions)
+      },
+      malNews: {
+        channelId: validSnowflake(String(object(item.malNews).channelId || '')) ? String(object(item.malNews).channelId) : null,
+        roleId: validSnowflake(String(object(item.malNews).roleId || '')) ? String(object(item.malNews).roleId) : null,
+        lastSeenAt: cleanTimestamp(object(item.malNews).lastSeenAt)
+      },
+      levelRewards: {
+        enabled: Boolean(object(item.levelRewards).enabled),
+        channelId: validSnowflake(String(object(item.levelRewards).channelId || '')) ? String(object(item.levelRewards).channelId) : null,
+        roles: {}
+      }
+    };
+
+    data.feeds = pickArray(item.feeds, rawFeed => {
+      if (!isRecord(rawFeed)) return null;
+      const type = String(rawFeed.type || '').toLowerCase();
+      const source = cleanFeedSource(type, rawFeed.source);
+      if (!source || !validSnowflake(String(rawFeed.channelId || ''))) return null;
+      const feed = { type, source, channelId: String(rawFeed.channelId) };
+      const createdAt = cleanTimestamp(rawFeed.createdAt);
+      const lastSeenAt = cleanTimestamp(rawFeed.lastSeenAt);
+      const lastCheckedAt = cleanTimestamp(rawFeed.lastCheckedAt);
+      if (createdAt !== null) feed.createdAt = createdAt;
+      if (lastSeenAt !== null) feed.lastSeenAt = lastSeenAt;
+      if (lastCheckedAt !== null) feed.lastCheckedAt = lastCheckedAt;
+      return feed;
+    }, 100);
+
+    data.anime.userSubscriptions = {};
+    for (const [userId, subscriptions] of Object.entries(object(object(item.anime).userSubscriptions))) {
+      if (!validSnowflake(userId)) continue;
+      const clean = cleanAnimeSubscriptions(subscriptions, true);
+      if (clean.length) data.anime.userSubscriptions[userId] = clean;
+    }
+
+    const malLastSeen = cleanTimestamp(object(item.malNews).lastSeenAt);
+    if (malLastSeen !== null) data.malNews.lastSeenAt = malLastSeen;
+
+    for (const [level, roleId] of Object.entries(object(object(item.levelRewards).roles))) {
+      if (!/^(?:[1-9]\d{0,4})$/.test(level) || Number(level) > 10000) continue;
+      if (validSnowflake(String(roleId || ''))) data.levelRewards.roles[level] = String(roleId);
+    }
+    guilds[guildId] = data;
+  }
+  return { guilds };
+}
+
+function cleanTelegramBridgeStore(native) {
+  const guilds = {};
+  for (const [guildId, raw] of Object.entries(object(object(native).guilds))) {
+    if (!validSnowflake(guildId)) continue;
+    const bridges = pickArray(object(raw).bridges, item => {
+      if (!isRecord(item)) return null;
+      const chatId = String(item.telegramChatId || '');
+      const type = String(item.type || '').toLowerCase();
+      if (!/^-?\d{1,20}$/.test(chatId) || !['channel', 'group', 'supergroup'].includes(type)) return null;
+      if (!validSnowflake(String(item.discordChannelId || ''))) return null;
+      const id = String(item.id || '');
+      if (!/^[A-Za-z0-9-]{16,80}$/.test(id)) return null;
+      const bridge = {
+        id,
+        telegramChatId: chatId,
+        title: String(item.title || 'Telegram').slice(0, 180),
+        type,
+        discordChannelId: String(item.discordChannelId),
+        enabled: item.enabled !== false,
+        createdAt: cleanTimestamp(item.createdAt) || 0
+      };
+      const username = String(item.username || '').replace(/^@/, '');
+      if (/^[A-Za-z0-9_]{5,32}$/.test(username)) bridge.username = username;
+      if (validSnowflake(String(item.roleId || ''))) bridge.roleId = String(item.roleId);
+      return bridge;
+    }, 100);
+    guilds[guildId] = { bridges };
+  }
+  return { guilds };
+}
+
+function cleanNotificationPreferencesStore(native) {
+  const guilds = {};
+  for (const [guildId, raw] of Object.entries(object(object(native).guilds))) {
+    if (!validSnowflake(guildId)) continue;
+    const quiet = object(raw).quiet;
+    if (!isRecord(quiet)) continue;
+    const start = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(quiet.start || '')) ? String(quiet.start) : '23:00';
+    const end = /^([01]\d|2[0-3]):[0-5]\d$/.test(String(quiet.end || '')) ? String(quiet.end) : '07:00';
+    let timezone = String(quiet.timezone || 'Asia/Kuala_Lumpur').slice(0, 80);
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: timezone }).format(new Date(0));
+    } catch {
+      timezone = 'Asia/Kuala_Lumpur';
+    }
+    guilds[guildId] = { quiet: { enabled: Boolean(quiet.enabled), start, end, timezone } };
+  }
+  return { guilds };
+}
+
+function cleanPresencePreferencesStore(native) {
+  const normalizeConfig = require('./presence').normalizeConfig;
+  return { config: normalizeConfig(native) };
+}
+
+function collectStoresFromSnapshots(snapshot) {
+  const settings = object(snapshot.settings);
+  const warnings = object(snapshot.warnings);
+  const feature = object(snapshot.features);
+  const advanced = object(snapshot.advanced);
+  const music = object(snapshot.music);
+  const levelingReminders = pickArray(advanced.reminders, item => {
+    if (!isRecord(item) || !validSnowflake(String(item.guildId || '')) ||
+        !validSnowflake(String(item.userId || '')) ||
+        !validSnowflake(String(item.channelId || ''))) return null;
+    return {
+      guildId: String(item.guildId),
+      userId: String(item.userId),
+      channelId: String(item.channelId),
+      text: String(item.text || '').slice(0, 1000),
+      dueAt: Math.max(0, Number(item.at ?? item.dueAt) || 0)
+    };
+  }, 10000);
+  const botGuildIds = new Set([...Object.keys(settings), ...Object.keys(warnings)]);
+  const botGuilds = {};
+  for (const guildId of botGuildIds) {
+    if (!validSnowflake(guildId)) continue;
+    botGuilds[guildId] = {
+      settings: pick(settings[guildId], BOT_SETTING_FIELDS),
+      warnings: cleanWarnings(warnings[guildId])
+    };
+  }
+
+  return [
+    { storeId: 'bot', schemaVersion: 1, required: true, data: { guilds: botGuilds } },
+    { storeId: 'community', schemaVersion: 1, required: true, data: cleanCommunityStore(feature, {}) },
+    { storeId: 'leveling', schemaVersion: 1, required: true, data: cleanLevelingStore(advanced, levelingReminders) },
+    { storeId: 'music', schemaVersion: 1, required: false, data: cleanMusicStore(music) },
+    { storeId: 'anime_watchlist', schemaVersion: 1, required: false, data: cleanWatchlistStore(feature) },
+    { storeId: 'server_integrations', schemaVersion: 1, required: false, data: cleanServerIntegrationsStore(advanced) },
+    { storeId: 'telegram_bridges', schemaVersion: 1, required: false, data: cleanTelegramBridgeStore(snapshot.telegram) },
+    { storeId: 'notification_preferences', schemaVersion: 1, required: false, data: cleanNotificationPreferencesStore(snapshot.notifications) },
+    { storeId: 'presence_preferences', schemaVersion: 1, required: false, data: cleanPresencePreferencesStore(snapshot.presence) }
+  ];
+}
+
 function collectStores(dataDir = DATA_DIR) {
+  return collectStoresFromSnapshots({
+    settings: readJson(dataDir, 'settings.json'),
+    warnings: readJson(dataDir, 'warnings.json'),
+    features: readJson(dataDir, 'features.json'),
+    advanced: readJson(dataDir, 'advanced.json'),
+    music: readJson(dataDir, 'music.json'),
+    telegram: readJson(dataDir, 'telegram.json'),
+    notifications: readJson(dataDir, 'notification-center.json'),
+    presence: readJson(dataDir, 'presence.json')
+  });
+}
+
+function buildBackup(stores, options = {}) {
   const settings = readJson(dataDir, 'settings.json');
   const warnings = readJson(dataDir, 'warnings.json');
   const feature = readJson(dataDir, 'features.json');
@@ -461,6 +713,11 @@ function createBackup(options = {}) {
   };
 }
 
+function createBackup(options = {}) {
+  const dataDir = options.dataDir || DATA_DIR;
+  return buildBackup(collectStores(dataDir), options);
+}
+
 function inspectBackup(buffer) {
   const result = readKirinBackup(buffer, { supportedStoreIds: STORE_IDS });
   return {
@@ -482,6 +739,121 @@ function inspectBackup(buffer) {
     })),
     skippedStores: result.skippedStores
   };
+}
+
+
+function decodeLegacyJson(buffer, name) {
+  let text;
+  try {
+    text = new (require('node:util').TextDecoder)('utf-8', { fatal: true }).decode(buffer);
+  } catch {
+    throw new Error('Fail legacy JSON bukan UTF-8 yang sah: ' + name);
+  }
+  try {
+    const value = JSON.parse(text);
+    if (!isRecord(value)) throw new Error('JSON root mesti objek.');
+    return value;
+  } catch (error) {
+    throw new Error('Fail legacy JSON rosak (' + name + '): ' + error.message);
+  }
+}
+
+function importLegacyWindowsBackup(input, options = {}) {
+  const files = readZip(input, {
+    maxArchiveBytes: 64 * 1024 * 1024,
+    maxEntries: 4100,
+    maxEntryBytes: 16 * 1024 * 1024,
+    maxTotalBytes: 64 * 1024 * 1024,
+    maxCompressionRatio: 10000
+  });
+  const manifestBytes = files.get('BACKUP-MANIFEST.json');
+  if (!manifestBytes) throw new Error('ZIP bukan backup Windows Kirin yang dikenal: manifest tidak dijumpai.');
+  const manifest = decodeLegacyJson(manifestBytes, 'BACKUP-MANIFEST.json');
+  if (manifest.format !== 'kirin-discord-bot-full-data-backup' || Number(manifest.version) !== 1) {
+    throw new Error('Format legacy tidak disokong. Hanya kirin-discord-bot-full-data-backup v1 boleh diimport.');
+  }
+  const dataFiles = [...files.keys()].filter(name => name.startsWith('data/'));
+  if (!Number.isInteger(Number(manifest.dataFiles)) || Number(manifest.dataFiles) !== dataFiles.length) {
+    throw new Error('Jumlah fail dalam legacy manifest tidak sepadan dengan kandungan arkib.');
+  }
+  for (const name of files.keys()) {
+    if (name !== 'BACKUP-MANIFEST.json' && name !== 'README.txt' && !name.startsWith('data/')) {
+      throw new Error('Arkib legacy mengandungi laluan di luar skop backup: ' + name);
+    }
+  }
+
+  const snapshots = {
+    settings: {}, warnings: {}, features: {}, advanced: {}, music: {},
+    telegram: {}, notifications: {}, presence: {}
+  };
+  const allowed = new Set(LEGACY_JSON_FILES);
+  let importedJsonFiles = 0;
+  for (const filename of LEGACY_JSON_FILES) {
+    const archivePath = 'data/' + filename;
+    const payload = files.get(archivePath);
+    if (!payload) continue;
+    snapshots[filename.replace(/\.json$/, '').replace('notification-center', 'notifications')] =
+      decodeLegacyJson(payload, archivePath);
+    importedJsonFiles++;
+  }
+
+  if (!importedJsonFiles) throw new Error('Backup legacy tidak mengandungi mana-mana JSON data yang disokong.');
+  const createdAt = Date.parse(String(manifest.createdAt || ''));
+  const built = buildBackup(collectStoresFromSnapshots(snapshots), {
+    appVersion: options.appVersion || require('../package.json').version,
+    createdAtUtc: Number.isFinite(createdAt) ? new Date(createdAt).toISOString() : undefined,
+    now: Number.isFinite(createdAt) ? createdAt : undefined,
+    readme: 'Converted from Kirin Windows legacy ZIP v1. Only explicitly allowlisted JSON stores were imported. Attachments, logs, caches, temporary files, credentials and runtime queues were excluded.'
+  });
+  return {
+    ...built,
+    importedJsonFiles,
+    ignoredFiles: dataFiles.length - importedJsonFiles,
+    legacyCreatedAt: Number.isFinite(createdAt) ? new Date(createdAt).toISOString() : null
+  };
+}
+
+function writeImportedBackup(targetPath, buffer, options = {}) {
+  if (typeof targetPath !== 'string' || !targetPath.trim() || !path.isAbsolute(targetPath)) {
+    throw new Error('Pilih laluan simpan .kbu yang sah dan gunakan laluan mutlak.');
+  }
+  const output = path.resolve(targetPath);
+  if (path.extname(output).toLowerCase() !== '.kbu') {
+    throw new Error('Fail hasil import mesti menggunakan sambungan .kbu.');
+  }
+  const dataDir = path.resolve(options.dataDir || DATA_DIR);
+  const relative = path.relative(dataDir, output);
+  if (relative === '' || relative === '..' || relative.startsWith('..' + path.sep) === false && !path.isAbsolute(relative)) {
+    if (relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
+      throw new Error('Simpan fail .kbu di luar folder data bot.');
+    }
+  }
+  const { isRuntimeActive } = require('./runtime-lock');
+  if (options.requireStopped !== false && isRuntimeActive(dataDir)) {
+    throw new Error('Hentikan bot Windows dahulu sebelum menukar backup legacy.');
+  }
+  if (!Buffer.isBuffer(buffer) || buffer.length === 0) throw new Error('Arkib hasil import kosong atau tidak sah.');
+  if (fs.existsSync(output)) throw new Error('Fail destinasi sudah wujud. Pilih nama fail lain untuk mengelakkan overwrite.');
+  const directory = path.dirname(output);
+  fs.mkdirSync(directory, { recursive: true });
+  const temp = path.join(directory, '.' + path.basename(output) + '.tmp-' + process.pid + '-' + crypto.randomBytes(6).toString('hex'));
+  let descriptor = null;
+  try {
+    descriptor = fs.openSync(temp, 'wx', 0o600);
+    fs.writeFileSync(descriptor, buffer);
+    fs.fsyncSync(descriptor);
+    fs.closeSync(descriptor);
+    descriptor = null;
+    fs.linkSync(temp, output);
+    fs.unlinkSync(temp);
+  } catch (error) {
+    if (descriptor !== null) {
+      try { fs.closeSync(descriptor); } catch {}
+    }
+    try { fs.unlinkSync(temp); } catch {}
+    throw error;
+  }
+  return { name: path.basename(output), path: output, bytes: buffer.length };
 }
 
 function mergeObject(target, incoming) {
@@ -679,6 +1051,56 @@ function applyWatchlistStore(featureRoot, data) {
   return next;
 }
 
+
+function applyServerIntegrationsStore(advancedRoot, data) {
+  const next = structuredClone(object(advancedRoot));
+  next.guilds = { ...object(next.guilds) };
+  for (const [guildId, raw] of Object.entries(next.guilds)) {
+    next.guilds[guildId] = removeKeys(raw, WINDOWS_INTEGRATION_FIELDS);
+  }
+  const clean = cleanServerIntegrationsStore({ guilds: data.guilds });
+  for (const [guildId, raw] of Object.entries(clean.guilds)) {
+    next.guilds[guildId] = mergeObject(next.guilds[guildId], raw);
+  }
+  return next;
+}
+
+function applyTelegramBridgeStore(telegramRoot, data) {
+  const next = {
+    version: 1,
+    ...structuredClone(object(telegramRoot)),
+    guilds: { ...object(object(telegramRoot).guilds) }
+  };
+  for (const [guildId, raw] of Object.entries(next.guilds)) {
+    next.guilds[guildId] = { ...object(raw), bridges: [] };
+  }
+  const clean = cleanTelegramBridgeStore({ guilds: data.guilds });
+  for (const [guildId, raw] of Object.entries(clean.guilds)) {
+    next.guilds[guildId] = { ...object(next.guilds[guildId]), bridges: raw.bridges };
+  }
+  return next;
+}
+
+function applyNotificationPreferencesStore(notificationRoot, data) {
+  const next = {
+    version: 1,
+    ...structuredClone(object(notificationRoot)),
+    guilds: { ...object(object(notificationRoot).guilds) }
+  };
+  for (const [guildId, raw] of Object.entries(next.guilds)) {
+    next.guilds[guildId] = removeKeys(raw, ['quiet']);
+  }
+  const clean = cleanNotificationPreferencesStore({ guilds: data.guilds });
+  for (const [guildId, raw] of Object.entries(clean.guilds)) {
+    next.guilds[guildId] = mergeObject(next.guilds[guildId], raw);
+  }
+  return next;
+}
+
+function applyPresencePreferencesStore(data) {
+  return cleanPresencePreferencesStore(data).config;
+}
+
 function atomicWrite(file, buffer) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const temp = file + '.tmp-' + process.pid + '-' + crypto.randomBytes(6).toString('hex');
@@ -724,8 +1146,30 @@ function restoreBackup(buffer, options = {}) {
     if (stores.has('anime_watchlist')) features = applyWatchlistStore(features, stores.get('anime_watchlist'));
     plan.set('features.json', Buffer.from(JSON.stringify(features, null, 2) + '\n'));
   }
-  if (stores.has('leveling')) {
-    plan.set('advanced.json', Buffer.from(JSON.stringify(applyLevelingStore(read('advanced.json'), stores.get('leveling')), null, 2) + '\n'));
+  if (stores.has('server_integrations') || stores.has('leveling')) {
+    let advanced = read('advanced.json');
+    if (stores.has('server_integrations')) {
+      advanced = applyServerIntegrationsStore(advanced, stores.get('server_integrations'));
+    }
+    if (stores.has('leveling')) {
+      advanced = applyLevelingStore(advanced, stores.get('leveling'));
+    }
+    plan.set('advanced.json', Buffer.from(JSON.stringify(advanced, null, 2) + '\n'));
+  }
+  if (stores.has('telegram_bridges')) {
+    plan.set('telegram.json', Buffer.from(JSON.stringify(
+      applyTelegramBridgeStore(read('telegram.json'), stores.get('telegram_bridges')), null, 2
+    ) + '\n'));
+  }
+  if (stores.has('notification_preferences')) {
+    plan.set('notification-center.json', Buffer.from(JSON.stringify(
+      applyNotificationPreferencesStore(read('notification-center.json'), stores.get('notification_preferences')), null, 2
+    ) + '\n'));
+  }
+  if (stores.has('presence_preferences')) {
+    plan.set('presence.json', Buffer.from(JSON.stringify(
+      applyPresencePreferencesStore(stores.get('presence_preferences')), null, 2
+    ) + '\n'));
   }
   if (stores.has('music')) {
     plan.set('music.json', Buffer.from(JSON.stringify(applyMusicStore(read('music.json'), stores.get('music')), null, 2) + '\n'));
@@ -799,7 +1243,10 @@ module.exports = {
   STORE_IDS,
   createBackup,
   writeBackup,
+  writeImportedBackup,
+  importLegacyWindowsBackup,
   inspectBackup,
   restoreBackup,
-  collectStores
+  collectStores,
+  collectStoresFromSnapshots
 };
