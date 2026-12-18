@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:12 MYT_
+_Generated: 18 Dec 2026 • 14:13 MYT_
+
+## 18 Dec 2026 • 14:13 MYT — `3ea5012`
+
+**fix(backup): preserve target rewards absent from legacy snapshots**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ea50128ec4f55b5672ec8997a0f886d6a81dc52)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:12 MYT — `31b760d`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/198e68106db00954821a5007fc4ed5a030007f6a)
 
 - ✏️ Updated: `windows/src/full-backup.js`
-
-## 16 Dec 2026 • 18:48 MYT — `e59579c`
-
-**docs(desktop): track 0.1.7 Backup workspace prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e59579c32b2c4e0da9fd6f680ebe4b4329170fd8)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
