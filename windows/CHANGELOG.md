@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:08 MYT_
+_Generated: 18 Dec 2026 • 14:09 MYT_
+
+## 18 Dec 2026 • 14:09 MYT — `722d844`
+
+**refactor(backup): share the KirinBackup archive builder**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/722d844c9d8bb8745caf6c9d111f1b698d2f7c1f)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:08 MYT — `4fc12bb`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/91879586cf8167cbb2e53569b227b2541be12eeb)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 18:28 MYT — `2d20272`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d202722620176dc3a86471aa01f01a194c89d5e)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
