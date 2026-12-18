@@ -12,11 +12,12 @@ Date: 2026-12-17
 Current implementation status
 ------------------------------
 - [DONE] Define the shared .kbu v1 manifest, path policy and SHA-256 archive contract.
-- [DONE] Implement the Windows NodeJS adapter for the initial five portable stores, CLI inspect/create/restore, runtime lock, safety snapshot and rollback. Windows CI and the Windows bot test suite passed in [run #50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542).
+- [DONE] Implement the Windows NodeJS adapter for five shared core stores plus five optional Windows extension stores, CLI create/inspect/restore/import, runtime lock, safety snapshot and rollback. Windows source checks and the complete bot suite passed in [run #50237152681](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50237152681).
 - [WIP] Android Kotlin adapter and Backup & Restore UI are implemented in source; Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115). Binary cross-platform fixtures and physical-device restore acceptance are not complete.
 - [WIP] Windows Desktop Tauri export, inspect/preview and hash-bound confirmed restore are wired through the existing NodeJS runtime; Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). Physical-PC restore acceptance remains open.
-- [WIP] v1 currently covers only the five groups in [backup-store-matrix.md](backup-store-matrix.md). Notifications, Telegram bridge, AniList feed, RSS/advanced feeds and social state remain outside the registered allowlist pending audit.
-- [TODO] Verify Android-created .kbu on Windows and Windows-created .kbu on Android using shared binary fixtures and physical devices.
+- [WIP] Windows v1 writes ten reviewed stores; its five Windows-only optional extensions may be skipped by the current Android reader. Notification event history and pending queues remain local-only. The complete cross-platform store audit and fixtures remain open.
+- [TODO] Verify Android-created .kbu on Windows and Windows-created .kbu on Android using immutable shared binary fixtures and physical devices.
+- [DONE] Convert known Windows legacy ZIP v1 backups to `.kbu` using an allowlisted read-only importer; legacy Android ZIP and server-scoped import remain TODO.
 
 
 Architecture decisions
