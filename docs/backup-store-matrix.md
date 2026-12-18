@@ -27,6 +27,23 @@ These IDs are written by the Windows adapter as optional archive entries. The cu
 | `notification_preferences` | `notification-center.json` | Quiet Hours enabled/start/end/timezone | Pending messages, retry queue, delivery history and attachment files |
 | `presence_preferences` | `presence.json` | Manual activity, Auto mode and rotation interval | Discord Gateway/session/runtime state |
 
+## Windows persistence ownership audit
+
+| Native file / path | Owner module | Portable handling |
+| --- | --- | --- |
+| `settings.json`, `warnings.json` | `windows/src/store.js` | Shared `bot` store |
+| `features.json` | `windows/src/feature-store.js` | Shared `community` and `anime_watchlist` stores |
+| `advanced.json` | `windows/src/advanced-store.js` | Shared `leveling` plus optional server/social configuration |
+| `music.json` | `windows/src/music-store.js` | Shared `music` store; active sessions are filtered |
+| `telegram.json` | `windows/src/telegram-bridge.js` | Optional bridge configuration; queues/cursors remain local |
+| `notification-center.json` | `windows/src/notification-center.js` | Optional Quiet Hours only; queue/history/attachments remain local |
+| `notification-feed.json` | `windows/src/notification-feed.js` | Local event history; not portable |
+| `presence.json` | `windows/src/presence.js` | Optional Manual/Auto preferences; runtime state is excluded |
+| `.kirin-runtime.lock` | `windows/src/runtime-lock.js` | Ephemeral process safety lock; never portable |
+| `notification-pending/` | Notification delivery runtime | Attachment files; local-only and excluded |
+
+This inventory is based on the Windows source modules that create/read/write persistent data. Feature modules that delegate to `advanced-store.js`, `feature-store.js` or `music-store.js` do not create separate independent stores. Re-audit whenever a module adds a new persistent writer.
+
 ## Platform mapping and exclusions
 
 The adapters translate different native shapes (Android playlist buckets under `playlists.users`, Windows playlist buckets at `guild.playlists`, Android watchlists as arrays and Windows watchlists as maps). Native filenames are not part of the public archive contract.
@@ -49,6 +66,6 @@ Legacy Windows ZIP v1 conversion is implemented as a read-only migration into `.
 
 ## Validation status
 
-- Windows NodeJS adapter, ten-store create/inspect/restore, Windows legacy ZIP conversion, safety snapshots and rollback: passing in [Windows CI run #50237152681](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50237152681).
+- Windows NodeJS adapter, ten-store create/inspect/restore, Windows legacy ZIP conversion, safety snapshots and rollback: passing in [Windows CI run #50238414084](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50238414084).
 - Android Kotlin writer/reader/restore and UI integration: source verification passed; immutable cross-platform fixtures and physical-device acceptance remain open.
 - Windows Desktop uses the same Windows NodeJS adapter through the existing Tauri-managed runtime; physical-PC acceptance remains open.
