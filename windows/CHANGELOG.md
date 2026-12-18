@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:02 MYT_
+_Generated: 18 Dec 2026 • 14:03 MYT_
+
+## 18 Dec 2026 • 14:03 MYT — `f699336`
+
+**feat(backup): include safe Windows social subscriptions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f699336acd377e4b581a3778e694d1e2912bce76)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:02 MYT — `fff55e5`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e5c0adc185fb29249aaacdbf5b84b8ac0a04f8b)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 18:12 MYT — `f40bfc2`
-
-**docs(backup): align platform roadmaps with raw core first**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f40bfc29432bafc55b11a125b54353df91f81e8a)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
