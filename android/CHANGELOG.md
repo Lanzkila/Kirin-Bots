@@ -2,9 +2,37 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
+_Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 23:49 MYT_
+_Generated: 19 Dec 2026 • 01:27 MYT_
+
+## 19 Dec 2026 • 01:22 MYT — `34583e6`
+
+**chore(android): prepare v0.3.21 prerelease candidate**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34583e635ee4bc6bbdb02fde1f5ece674c231786)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 19 Dec 2026 • 01:22 MYT — `5c0267e`
+
+**docs(android): record v0.3.21 test candidate**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c0267e76aadc16cb91ed404d241ec207483c238)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+
+## 19 Dec 2026 • 01:22 MYT — `2f127cd`
+
+**docs(android): add v0.3.21 streaming pre-release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f127cd05193caa2b91e6be2cd5a0091740f261d)
+
+- ➕ Added: `android/release notes/0.3.21.md`
+
+## 19 Dec 2026 • 00:56 MYT — `063eac6`
+
+**docs(android): refresh music streaming verification roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/063eac60798ca816c07d1df9285ee9a5ac1fb5cf)
+
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
 ## 18 Dec 2026 • 23:49 MYT — `d2f3367`
 
@@ -679,34 +707,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/447c579d0db4ff3be0cf7948a25aeafac890c23a)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 17 Dec 2026 • 22:03 MYT — `8a44fa9`
-
-**test(android): verify native yt-dlp updater preferences**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8a44fa934d143d5e6955bdaa74108a1ba27d1706)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpNativeEngineTest.kt`
-
-## 17 Dec 2026 • 22:03 MYT — `1aabe4b`
-
-**fix(android): validate native yt-dlp update preferences**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1aabe4b7b7a801f2e942d42a48d90d75c9c4ab60)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpUpdateManager.kt`
-
-## 17 Dec 2026 • 22:02 MYT — `5c4fe60`
-
-**test(android): cover native yt-dlp and FFmpeg version parsing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c4fe60732ff91e496f8d30fd33f702ac33806e0)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/YtDlpNativeEngineTest.kt`
-
-## 17 Dec 2026 • 22:02 MYT — `28012fc`
-
-**docs(android): replace wheel updater roadmap with KirinDL runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28012fcab340fe19dfcc765a09dd854ed32f8a93)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ---
 
