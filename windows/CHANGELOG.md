@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:03 MYT_
+_Generated: 18 Dec 2026 • 14:04 MYT_
+
+## 18 Dec 2026 • 14:04 MYT — `a04f7cf`
+
+**fix(backup): restore social and presence preferences safely**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a04f7cf37ba8612edeada252b91c492139adf408)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:03 MYT — `f699336`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0c55c5782269d0f51a6641e1cfe8c92bfd9208a)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 18:12 MYT — `2e5c0ad`
-
-**docs(backup): align platform roadmaps with raw core first**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e5c0adc185fb29249aaacdbf5b84b8ac0a04f8b)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
