@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 18:40 MYT_
+_Generated: 18 Dec 2026 • 18:42 MYT_
+
+## 18 Dec 2026 • 18:41 MYT — `ab72fcd`
+
+**fix(android): link audio support to bundled engine versions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab72fcd84fa36f2fbcc2af31b0192b800f9518a1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 18 Dec 2026 • 18:40 MYT — `832b0b1`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84e8f611c4a3e79a97b4fcee586aeaf3b6ff9591)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 17 Dec 2026 • 20:42 MYT — `4e470b0`
-
-**fix(backup): preserve AutoMod and assign safe reminder IDs on restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e470b0dbf0e685271fe4dc66ea863472f642aeb)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
 
 ---
 
