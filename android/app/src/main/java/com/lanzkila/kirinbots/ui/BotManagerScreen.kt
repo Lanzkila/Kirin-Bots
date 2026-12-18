@@ -127,6 +127,9 @@ import com.lanzkila.kirinbots.media.FfmpegLiveConsoleSnapshot
 import com.lanzkila.kirinbots.media.FfmpegLiveTask
 import com.lanzkila.kirinbots.media.FfmpegLiveLogLine
 import com.lanzkila.kirinbots.media.parseFfmpegVersionOutput
+import com.lanzkila.kirinbots.media.ServerMusicPlaybackSupport
+import com.lanzkila.kirinbots.media.inspectServerMusicPlaybackSupport
+import com.lanzkila.kirinbots.media.hasFfmpegEncoder
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
 import com.lanzkila.kirinbots.ui.AppUpdateDialog
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -2006,9 +2009,10 @@ private enum class EngineManagerSection(
     val description: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    STATUS("Engine Status", "Installed versions and device runtime", Icons.Default.Info),
-    UPDATES("Check Updates", "Compare installed versions with upstream releases", Icons.Default.Update),
-    DIAGNOSTICS("Engine Diagnostics", "Test the local Python and FFmpeg engines", Icons.Default.Refresh),
+    MUSIC_SUPPORT("Server Music Playback", "Check yt-dlp and FFmpegKit audio capabilities", Icons.Default.GraphicEq),
+    STATUS("Engine Status", "Installed engine and runtime package versions", Icons.Default.Info),
+    UPDATES("Engine Update Check", "Compare installed engines and bundled packages with upstream releases", Icons.Default.Update),
+    DIAGNOSTICS("Engine Diagnostics", "Run local yt-dlp and FFmpegKit checks", Icons.Default.Refresh),
     FORMATS("Supported Formats", "See formats and codecs available in this APK", Icons.Default.Movie),
     HISTORY("Update History", "Recent engine update checks saved on this device", Icons.Default.History),
     INFORMATION("Engine Information", "Sources, packaging and compatibility details", Icons.Default.Code)
@@ -2036,6 +2040,7 @@ private data class EngineVersionCheck(
 private data class EngineUpdateSnapshot(
     val checkedAt: String,
     val ytDlp: EngineVersionCheck,
+    val runtimePack: EngineVersionCheck,
     val ffmpeg: EngineVersionCheck
 )
 
@@ -2061,8 +2066,11 @@ private val engineManagerHttpClient by lazy {
 private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var expandedSection by remember { mutableStateOf<EngineManagerSection?>(EngineManagerSection.STATUS) }
+    var expandedSection by remember { mutableStateOf<EngineManagerSection?>(EngineManagerSection.MUSIC_SUPPORT) }
 
+    var musicSupport by remember { mutableStateOf<ServerMusicPlaybackSupport?>(null) }
+    var musicSupportLoading by remember { mutableStateOf(false) }
+    var musicSupportError by remember { mutableStateOf<String?>(null) }
     var runtime by remember { mutableStateOf<EngineRuntimeSnapshot?>(null) }
     var statusLoading by remember { mutableStateOf(false) }
     var updates by remember { mutableStateOf<EngineUpdateSnapshot?>(null) }
@@ -2139,6 +2147,91 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             when (section) {
+                                EngineManagerSection.MUSIC_SUPPORT -> {
+                                    Text(
+                                        "Checks the local components used to play music in Discord servers. This is a playback-capability check, not an update or installation action.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    musicSupport?.let { support ->
+                                        Card(
+                                            colors = CardDefaults.cardColors(
+                                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                                            )
+                                        ) {
+                                            Column(
+                                                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Text(
+                                                    if (support.isReady) "READY FOR SERVER MUSIC" else "PLAYBACK REQUIREMENTS INCOMPLETE",
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = if (support.isReady) {
+                                                        MaterialTheme.colorScheme.tertiary
+                                                    } else {
+                                                        MaterialTheme.colorScheme.error
+                                                    }
+                                                )
+                                                EnginePlaybackCheckRow("yt-dlp audio resolver", support.ytDlpVersion, support.ytDlpAvailable)
+                                                EnginePlaybackCheckRow("FFmpegKit engine", support.ffmpegVersion, support.ffmpegExecutionAvailable)
+                                                EnginePlaybackCheckRow("Opus encoder", "libopus", support.opusEncoderAvailable)
+                                                EnginePlaybackCheckRow(
+                                                    "HTTP stream protocol",
+                                                    if (support.httpProtocolAvailable) "Available" else "Missing",
+                                                    support.httpProtocolAvailable
+                                                )
+                                                EnginePlaybackCheckRow(
+                                                    "HTTPS stream protocol",
+                                                    if (support.httpsProtocolAvailable) "Available" else "Missing",
+                                                    support.httpsProtocolAvailable
+                                                )
+                                                Text(
+                                                    "FFmpegKit API: " + support.ffmpegKitApiVersion,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                                Text(
+                                                    if (support.isReady) {
+                                                        "The local yt-dlp resolver and FFmpegKit Opus streaming requirements are available. Actual Discord voice playback still needs a live server test."
+                                                    } else {
+                                                        "One or more required playback components are unavailable. Check the failed rows before testing music in Discord."
+                                                    },
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
+                                            }
+                                        }
+                                    }
+                                    musicSupportError?.let {
+                                        Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    Button(
+                                        onClick = {
+                                            scope.launch {
+                                                musicSupportLoading = true
+                                                musicSupportError = null
+                                                try {
+                                                    musicSupport = inspectServerMusicPlaybackSupport(context)
+                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                    throw cancelled
+                                                } catch (error: Exception) {
+                                                    musicSupportError = error.message ?: "Could not inspect server music playback support."
+                                                } finally {
+                                                    musicSupportLoading = false
+                                                }
+                                            }
+                                        },
+                                        enabled = !musicSupportLoading,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        if (musicSupportLoading) {
+                                            CircularProgressIndicator(Modifier.size(17.dp), strokeWidth = 2.dp)
+                                            Spacer(Modifier.width(9.dp))
+                                        }
+                                        Text(if (musicSupportLoading) "Testing playback support…" else "Check music playback support")
+                                    }
+                                }
+
                                 EngineManagerSection.STATUS -> {
                                     if (statusLoading && runtime == null) {
                                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2147,12 +2240,11 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                         }
                                     } else {
                                         runtime?.let { snapshot ->
-                                            EngineValueRow("yt-dlp", snapshot.ytDlpVersion, "Native youtubedl-android runtime")
-                                            EngineValueRow("yt-dlp runtime pack", snapshot.youtubedlRuntimeVersion, "KirinDL-compatible native runtime package")
-                                            EngineValueRow("FFmpeg", snapshot.ffmpegVersion, "Detected from FFmpeg -version output")
-                                            EngineValueRow("FFmpeg runtime pack", snapshot.youtubedlRuntimeVersion, "Bundled native runtime used by yt-dlp")
-                                            EngineValueRow("FFmpegKit", snapshot.ffmpegKitVersion, "Android native wrapper")
-                                            EngineValueRow("FFmpegKit package", snapshot.ffmpegPackageVersion, "Native library packaged in this APK")
+                                            EngineValueRow("yt-dlp", snapshot.ytDlpVersion, "Native extractor used for video links and server music audio resolution")
+                                            EngineValueRow("yt-dlp Android runtime pack", snapshot.youtubedlRuntimeVersion, "Packages the native yt-dlp runtime and its separate FFmpeg helper")
+                                            EngineValueRow("FFmpegKit engine", snapshot.ffmpegVersion, "FFmpeg engine used for Discord music Opus streaming and audio processing")
+                                            EngineValueRow("FFmpegKit API", snapshot.ffmpegKitVersion, "Android API wrapper loaded by the app")
+                                            EngineValueRow("FFmpegKit package", snapshot.ffmpegPackageVersion, "Native FFmpegKit library bundled in this APK")
                                             EngineValueRow("App version", snapshot.appVersion, "Current KirinBots installation")
                                             EngineValueRow("Device ABI", snapshot.supportedAbis, "Supported native architectures")
                                         }
@@ -2173,7 +2265,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
 
                                 EngineManagerSection.UPDATES -> {
                                     Text(
-                                        "Checks the selected official GitHub channel. yt-dlp updates use the same native updater as KirinDL; the runtime-pack version is bundled with the app.",
+                                        "This checks versions only; it does not test or change music playback. The yt-dlp binary can update in-app. The youtubedl-android runtime pack and FFmpegKit are bundled dependencies, so their updates require a newer KirinBots APK. These are the same package versions used by the playback-support checks and engine status.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2268,8 +2360,9 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                         }
                                     }
                                     updates?.let { result ->
-                                        EngineVersionCheckRow("yt-dlp", result.ytDlp, automaticInstall = true)
-                                        EngineVersionCheckRow("FFmpegKit", result.ffmpeg)
+                                        EngineVersionCheckRow("yt-dlp binary", result.ytDlp, automaticInstall = true)
+                                        EngineVersionCheckRow("yt-dlp Android runtime pack", result.runtimePack)
+                                        EngineVersionCheckRow("FFmpegKit package", result.ffmpeg)
                                         Text("Last checked: " + result.checkedAt, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     engineUpdateMessage?.let {
@@ -2335,7 +2428,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
 
                                 EngineManagerSection.DIAGNOSTICS -> {
                                     Text(
-                                        "Runs local checks only. It verifies that the native yt-dlp runtime responds and that FFmpeg can start and access HTTP/HTTPS protocols.",
+                                        "Runs local checks only. It verifies the native yt-dlp runtime, FFmpegKit execution, the libopus encoder and HTTP/HTTPS stream protocols used by server music playback.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2424,12 +2517,12 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                 }
 
                                 EngineManagerSection.INFORMATION -> {
-                                    EngineValueRow("yt-dlp source", "yt-dlp GitHub releases", "Native updater from io.github.junkfood02.youtubedl-android")
-                                    EngineValueRow("Native runtime pack", BuildConfig.YOUTUBEDL_ANDROID_RUNTIME_VERSION, "Same package version used by KirinDL")
-                                    EngineValueRow("FFmpeg source", "FFmpegKit + runtime pack", "FFmpegKit for Opus/live; runtime FFmpeg for yt-dlp muxing")
+                                    EngineValueRow("yt-dlp binary source", "yt-dlp GitHub releases", "Installed binary updated through YoutubeDL.updateYoutubeDL()")
+                                    EngineValueRow("youtubedl-android pack", BuildConfig.YOUTUBEDL_ANDROID_RUNTIME_VERSION, "Contains the native yt-dlp wrapper and its own FFmpeg helper for yt-dlp processing")
+                                    EngineValueRow("FFmpegKit source", "Maven Central", "Separate FFmpeg engine used by Discord music Opus streaming")
                                     EngineValueRow("FFmpegKit package", BuildConfig.FFMPEG_PACKAGE_VERSION, "Native Android library packaged in this APK")
                                     Text(
-                                        "yt-dlp uses the selected Stable/Nightly GitHub channel and updates through YoutubeDL.updateYoutubeDL(). FFmpeg runtime pack is updated with the youtubedl-android dependency.",
+                                        "Server music resolves audio through yt-dlp, then FFmpegKit converts the stream to Opus frames for Discord Voice. The youtubedl-android FFmpeg helper is a separate runtime used by yt-dlp processing. Update checks track all bundled package versions independently.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -2464,6 +2557,26 @@ private fun EngineValueRow(title: String, value: String, detail: String) {
 }
 
 @Composable
+private fun EnginePlaybackCheckRow(title: String, value: String, ready: Boolean) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(value, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(
+            if (ready) "PASS" else "MISSING",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = if (ready) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.error
+        )
+    }
+}
+
+@Composable
 private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck, automaticInstall: Boolean = false) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2490,8 +2603,8 @@ private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck, aut
         )
         if (result.updateAvailable) {
             Text(
-                if (automaticInstall) "Available on the selected native yt-dlp update channel."
-                else "FFmpegKit is a native APK dependency; update it through a newer KirinBots APK.",
+                if (automaticInstall) "The installed yt-dlp binary can be updated through the in-app updater."
+                else "This is a bundled Android dependency; update it through a newer KirinBots APK.",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary
             )
@@ -2552,6 +2665,9 @@ private suspend fun runEngineDiagnostics(context: Context): String = withContext
     val protocolSession = runCatching {
         FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-protocols"))
     }
+    val encoderSession = runCatching {
+        FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-encoders"))
+    }
 
     buildString {
         append("yt-dlp runtime: ")
@@ -2571,6 +2687,12 @@ private suspend fun runEngineDiagnostics(context: Context): String = withContext
         append(if (protocolOk && hasHttp) "PASS" else "NOT AVAILABLE")
         append("\nHTTPS protocol: ")
         append(if (protocolOk && hasHttps) "PASS" else "NOT AVAILABLE")
+        val encoderOutput = encoderSession.getOrNull()?.output.orEmpty()
+        val opusReady = encoderSession.getOrNull()?.let {
+            ReturnCode.isSuccess(it.returnCode) && hasFfmpegEncoder(encoderOutput, "libopus")
+        } == true
+        append("\nOpus encoder (libopus): ")
+        append(if (opusReady) "PASS" else "NOT AVAILABLE")
         append("\nLoaded FFmpeg: ")
         append(
             ffmpegVersionSession.getOrNull()?.output?.let(::parseFfmpegVersionOutput)
@@ -2634,23 +2756,57 @@ private suspend fun checkEngineUpdates(context: Context): EngineUpdateSnapshot =
             .checkLatestVersion()
             .getOrThrow()
         EngineVersionCheck(runtime.ytDlpVersion, latest)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (error: Exception) {
         EngineVersionCheck(runtime.ytDlpVersion, null, error.message ?: "GitHub release request failed")
     }
-    val ffmpeg = try {
-        val json = requestEngineJson("https://search.maven.org/solrsearch/select?q=g%3Adev.ffmpegkit-maintained%20AND%20a%3Affmpeg-kit-full&rows=1&wt=json")
-        val docs = json.getJSONObject("response").getJSONArray("docs")
-        val latest = docs.optJSONObject(0)?.optString("latestVersion")?.takeIf { it.isNotBlank() }
-            ?: error("Maven Central did not return the FFmpeg package.")
-        EngineVersionCheck(runtime.ffmpegPackageVersion, latest)
+    val runtimePack = try {
+        val libraryLatest = latestMavenArtifactVersion("io.github.junkfood02.youtubedl-android", "library")
+        val ffmpegLatest = latestMavenArtifactVersion("io.github.junkfood02.youtubedl-android", "ffmpeg")
+        check(libraryLatest == ffmpegLatest) {
+            "The youtubedl-android library and FFmpeg artifacts have different latest versions (" +
+                libraryLatest + " / " + ffmpegLatest + ")."
+        }
+        EngineVersionCheck(runtime.youtubedlRuntimeVersion, libraryLatest)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
     } catch (error: Exception) {
-        EngineVersionCheck(runtime.ffmpegPackageVersion, null, error.message ?: "Maven Central request failed")
+        EngineVersionCheck(
+            runtime.youtubedlRuntimeVersion,
+            null,
+            error.message ?: "youtubedl-android runtime package check failed"
+        )
+    }
+    val ffmpeg = try {
+        val latest = latestMavenArtifactVersion("dev.ffmpegkit-maintained", "ffmpeg-kit-full")
+        EngineVersionCheck(runtime.ffmpegPackageVersion, latest)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        EngineVersionCheck(
+            runtime.ffmpegPackageVersion,
+            null,
+            error.message ?: "FFmpegKit Maven Central request failed"
+        )
     }
     EngineUpdateSnapshot(
         checkedAt = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date()),
         ytDlp = ytDlp,
+        runtimePack = runtimePack,
         ffmpeg = ffmpeg
     )
+}
+
+private fun latestMavenArtifactVersion(groupId: String, artifactId: String): String {
+    val encodedGroup = java.net.URLEncoder.encode(groupId, "UTF-8")
+    val encodedArtifact = java.net.URLEncoder.encode(artifactId, "UTF-8")
+    val url = "https://search.maven.org/solrsearch/select?q=g%3A" +
+        encodedGroup + "%20AND%20a%3A" + encodedArtifact + "&rows=1&wt=json"
+    val json = requestEngineJson(url)
+    val docs = json.getJSONObject("response").getJSONArray("docs")
+    return docs.optJSONObject(0)?.optString("latestVersion")?.takeIf { it.isNotBlank() }
+        ?: error("Maven Central did not return " + groupId + ":" + artifactId + ".")
 }
 
 private fun requestEngineJson(url: String): JSONObject {
@@ -2683,7 +2839,9 @@ private fun saveEngineUpdateHistory(context: Context, result: EngineUpdateSnapsh
     }
     val entry = EngineHistoryItem(
         checkedAt = result.checkedAt,
-        summary = summary("yt-dlp", result.ytDlp) + " · " + summary("FFmpeg", result.ffmpeg)
+        summary = summary("yt-dlp", result.ytDlp) +
+            " · " + summary("runtime pack", result.runtimePack) +
+            " · " + summary("FFmpegKit", result.ffmpeg)
     )
     val history = (listOf(entry) + loadEngineUpdateHistory(context)).take(8)
     val json = JSONArray()
