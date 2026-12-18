@@ -6,6 +6,13 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 13:59 MYT_
 
+## 18 Dec 2026 • 13:59 MYT — `0425525`
+
+**fix(backup): map leveling reward roles to Windows schema**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/04255255779d2a1a32696a8aa3fe2790a6a7782f)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
+
 ## 18 Dec 2026 • 13:59 MYT — `fa6c6fd`
 
 **test(backup): cover Windows optional stores and legacy ZIP import**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6c608b5a160be5eafc7fbfcf31aa453de2aa208)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `8857266`
-
-**docs(desktop): record KirinBackup integration roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8857266de426dac9126790c5f6a0504725f5967b)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
