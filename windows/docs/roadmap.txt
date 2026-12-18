@@ -33,7 +33,7 @@ Discord Presence / Activity
 - [DONE] Implement Manual mode, status inspection and idle Auto rotation with one unref'd timer, serialized Gateway updates and clean shutdown.
 - [DONE] Drive Auto overrides from real Music/Voice state: Listening to the playing track, Music Paused, Music Loading and Voice Connection reconnecting.
 - [DONE] Restore Presence on initial Ready, ShardReady and ShardResume; skip identical activity updates.
-- [DONE] Pass validation, persistence, authorization, rotation, runtime override, reset and shutdown tests in Windows CI #50237152681.
+- [DONE] Pass validation, persistence, authorization, rotation, runtime override, reset and shutdown tests in Windows CI #50238414084.
 - [TODO] Deploy the updated `/presence` command with `npm run deploy` to the intended Discord application/server and verify live global activity changes on a controlled server.
 
 Source ownership and integration
