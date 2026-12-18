@@ -62,11 +62,11 @@ Phase 1 — Correct FFmpegKit HTTPS runtime
 - [TODO] Preserve a clear dependency/version link between Server Music Playback, Engine Status and Engine Update Check.
 
 Phase 2 — Low-latency Android streaming pipeline
-- [WIP] Confirmed FFmpegKit 8.1.9 exposes registerNewFFmpegPipe/closeFFmpegPipe; added an app-cache FIFO output path using a non-blocking descriptor and Os.poll. Actual Android runtime/ABI behavior remains unverified.
+- [WIP] Confirmed FFmpegKit 8.1.9 exposes registerNewFFmpegPipe/closeFFmpegPipe; added an app-cache FIFO output path with an O_RDWR non-blocking descriptor, Os.poll (100 ms timeout), coroutine cancellation checks and idempotent pipe/task cleanup. Actual Android runtime/ABI behavior remains unverified.
 - [WIP] Added OggOpusStreamParser to decode arbitrary FIFO chunks into complete pages and raw Opus packets with a bounded page buffer; the existing OggOpusPacketAssembler remains the packet validator/reassembler.
 - [WIP] Routed the active MusicCommandPort producer through the named pipe. The previous file-polling call is retained verbatim as // comments, and its original stream method remains in FfmpegEngine.kt as legacy code.
-- [WIP] Set Ogg output page_duration to 100000 microseconds (100 ms) to reduce the muxer's default one-second page wait; benchmark page sizes/overhead and first-audio latency before acceptance.
-- [TODO] Verify the named-pipe path on every supported ABI and the minimum Android API level, including output FIFO open/read/close and FFmpeg cancellation.
+- [WIP] Set Ogg output page_duration to 100000 microseconds (100 ms) after selecting the Ogg muxer, reducing the documented one-second default page target; benchmark page sizes/overhead and first-audio latency before acceptance.
+- [TODO] Verify the named-pipe path on every supported ABI and Android API 26+, including output FIFO open/read/close and FFmpeg cancellation. A local Linux FIFO smoke test passed idle polling, writer connection/data read and writer-close behavior; device verification is still required.
 - [TODO] Avoid full-track staging for normal supported progressive playback. Keep memory bounded and let the existing player Channel backpressure the FIFO reader.
 - [TODO] Keep the legacy file-based Ogg reader only as rollback/reference until the pipe path has parity and regression coverage; do not delete its implementation without approval.
 - [TODO] Tune bounded prebuffer/packet queue behavior using measured first-audio latency and underrun/drop rates. Do not add a fixed multi-second prebuffer.
@@ -84,7 +84,7 @@ Phase 3 — Voice delivery and player integration
 
 Phase 4 — Tests and CI
 - [WIP] Added JUnit coverage for playback timing, TLS backend flag parsing and incremental Ogg parsing (chunk boundaries, cross-page Opus packet reassembly, invalid/truncated data). Full Gradle/JUnit execution is pending.
-- [WIP] A standalone Kotlin compile check for the new pipe method with Android/FFmpeg API stubs passed; this is not an Android SDK build or native runtime test.
+- [WIP] A standalone Kotlin compile check for the new pipe method with Android/FFmpeg API stubs passed; the Ogg parser scenarios passed 4/4 in a local harness. These are not an Android SDK build, actual Gradle/JUnit run or native runtime test.
 - [TODO] Expand Ogg parser tests to include cancellation and malformed/EOS cases against real FFmpeg output.
 - [TODO] Unit-test HTTPS protocol detection and FFmpeg capability parsing against realistic output, including missing TLS and misleading version-only success cases.
 - [TODO] Test Ogg page/packet boundaries, OpusHead/OpusTags, multi-page packets, EOS, malformed/truncated streams and cancellation.
