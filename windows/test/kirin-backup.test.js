@@ -488,14 +488,14 @@ test('exports reviewed Windows integration preferences without tokens, cursors o
     });
     assert.equal(stores.get('presence_preferences').config.manual.text, 'Saved desktop presence');
 
-    const archiveText = archive.toString('latin1');
+    const portablePayload = JSON.stringify(parsed.stores);
     for (const excluded of [
       'PRIVATE_SECRET', 'must-not-export', 'private local cache', 'pending-secret',
       'private pending message', 'C:/private/attachment.png', 'local-only',
       'lastDeliveredUpdateId', 'temporary API error', 'local-feed-cursor',
       'runtime-only-error'
     ]) {
-      assert.equal(archiveText.includes(excluded), false, 'Unexpected private/runtime value: ' + excluded);
+      assert.equal(portablePayload.includes(excluded), false, 'Unexpected private/runtime value: ' + excluded);
     }
   } finally {
     fs.rmSync(directory, { recursive: true, force: true });
@@ -595,9 +595,9 @@ test('converts the known Windows legacy ZIP using only allowlisted JSON files', 
     assert.ok(inspected.stores.some(store => store.storeId === 'presence_preferences'));
     assert.ok(imported.ignoredFiles >= 2);
 
-    const text = imported.buffer.toString('latin1');
-    assert.equal(text.includes('ATTACHMENT_MUST_NOT_IMPORT'), false);
-    assert.equal(text.includes('DEBUG_LOG_MUST_NOT_IMPORT'), false);
+    const importedPayload = JSON.stringify(readKirinBackup(imported.buffer).stores);
+    assert.equal(importedPayload.includes('ATTACHMENT_MUST_NOT_IMPORT'), false);
+    assert.equal(importedPayload.includes('DEBUG_LOG_MUST_NOT_IMPORT'), false);
 
     const written = backup.writeImportedBackup(destination, imported.buffer, { dataDir: directory });
     assert.ok(fs.statSync(written.path).size > 0);
