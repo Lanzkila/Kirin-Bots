@@ -720,29 +720,7 @@ function buildBackup(stores, options = {}) {
     createdAtUtc: options.createdAtUtc,
     stores,
     registry,
-    readme: options.readme || 'KirinBots.KirinBackup v1. Windows adapter exports reviewed portable data only. Credentials, tokens, active sessions, caches, logs and runtime queues are excluded.'
-  });
-  const stamp = (options.now ? new Date(options.now) : new Date()).toISOString().replace(/[:.]/g, '-');
-  return {
-    buffer,
-    name: 'KirinBots-' + stamp + '.kbu',
-    files: stores.length,
-    bytes: buffer.length,
-    stores: stores.map(item => item.storeId)
-  };
-}
-
-function createBackup(options = {}) {
-  const dataDir = options.dataDir || DATA_DIR;
-  const stores = collectStores(dataDir);
-  const buffer = createKirinBackup({
-    sourcePlatform: 'windows',
-    scope: { type: 'full', guildId: null },
-    appName: 'Kirin Bots',
-    appVersion: options.appVersion || require('../package.json').version,
-    stores,
-    registry,
-    readme: 'KirinBots.KirinBackup v1. Portable backup for Android and Windows. Credentials, tokens, active voice/music sessions, caches and runtime queues are excluded.'
+    readme: options.readme || 'KirinBots.KirinBackup v1. Portable Windows/Android core data plus optional Windows preferences. Credentials, tokens, active sessions, caches, logs and runtime queues are excluded.'
   });
   const stamp = (options.now ? new Date(options.now) : new Date()).toISOString().replace(/[:.]/g, '-');
   return {
