@@ -117,25 +117,32 @@ Use the /l4d2 map or /l4d2 addon command to publish your own L4D2 map and add-on
 
 ## KirinBackup Universal (.kbu)
 
-Windows CMD/NodeJS, Android and Windows Desktop use one portable `KirinBots.KirinBackup v1` archive. Desktop invokes the same Windows NodeJS engine; it does not create another bot process or backup implementation.
+Windows CMD/NodeJS, Android and Windows Desktop use the `KirinBots.KirinBackup v1` archive contract. Desktop calls this same Windows NodeJS adapter through its existing bundled runtime; it does not start a second bot or backup engine.
+
+The Windows adapter writes ten reviewed logical stores:
+
+- **Shared core:** `bot`, `community`, `leveling`, `music`, and `anime_watchlist`.
+- **Windows optional extensions:** `server_integrations` (RSS/AniList/MAL and level-reward configuration), `social_subscriptions` (YouTube/Twitch/GitHub), `telegram_bridges` (bridge configuration only), `notification_preferences` (Quiet Hours only), and `presence_preferences` (Manual/Auto settings).
+
+The five Windows extension stores are optional archive entries. Current Android readers may skip them until their native adapters support those IDs; this does not prevent restoring the five shared core stores. A `.kbu` full backup means all stores registered by its writer, not every file in the application's data directory.
 
 ### Create a backup
 
-Run from the `windows/` folder while the bot is stopped:
+Run from the `windows/` folder with the bot stopped:
 
 ```powershell
-npm run backup:create -- "D:\\Backups\\KirinBots.kbu"
+npm run backup:create -- "D:\Backups\KirinBots.kbu"
 ```
 
-The destination must be an absolute path outside the bot's `data/` folder. The bot's `/backup` Discord command also sends the same universal `.kbu` archive.
+The destination must be an absolute path outside the bot's `data/` folder. The owner-only Discord `/backup` command creates and attaches the same universal `.kbu` archive while the bot is running using its synchronous snapshot path.
 
 ### Inspect before restore
 
 ```powershell
-npm run backup:inspect -- "D:\\Backups\\KirinBots.kbu"
+npm run backup:inspect -- "D:\Backups\KirinBots.kbu"
 ```
 
-Inspect validates the manifest, ZIP paths, supported store schemas and SHA-256 checksums without changing the current data.
+Inspect validates the manifest, archive paths, supported store schemas and SHA-256 checksums without changing current data.
 
 ### Restore
 
@@ -146,10 +153,22 @@ Inspect validates the manifest, ZIP paths, supported store schemas and SHA-256 c
 npm run backup:restore -- "D:\Backups\KirinBots.kbu" --yes
 ```
 
-Restore refuses to run while the runtime lock is active. It snapshots every native file that will be changed before applying atomic writes. If any write fails, the adapter rolls back the files already applied. Keep the snapshot until the bot has been started and verified.
+Restore refuses to run while the runtime lock is active. It snapshots every file that will change, validates and stages the restore, then applies atomic writes. If a write fails, already-applied files are rolled back. Keep the safety snapshot until the bot has restarted and its data has been checked.
 
-The v1 adapter currently transfers five reviewed stores: bot settings/warnings, community data, leveling data, music preferences/history/playlists/favorites, and anime watchlists. Tokens, API credentials, cache, logs, temporary data and active Music/Voice sessions are excluded. Server-scoped archives and legacy ZIP import remain separate migration work.
+The adapter preserves target-local Telegram cursors/queues, notification history/attachments, social and feed polling checkpoints, active Music/Voice sessions, retry state and Presence runtime. Credentials, `.env`, API keys, logs, caches and downloaded media are never exported.
 
+### Convert a legacy Windows ZIP
+
+Older `kirin-discord-bot-full-data-backup` v1 ZIP files can be converted to `.kbu` without changing the original archive:
+
+```powershell
+npm run backup:import -- "D:\Backups\old-kirin-backup.zip" "D:\Backups\KirinBots-imported.kbu"
+npm run backup:inspect -- "D:\Backups\KirinBots-imported.kbu"
+```
+
+The converter requires the bot to be stopped, accepts only the known Windows ZIP manifest, imports only explicitly allowlisted JSON stores and ignores attachments, logs, temporary files and other payloads. It never overwrites an existing destination. Review the converted `.kbu` with `inspect` before running a separate `restore` command.
+
+Legacy ZIP is now a read-only migration input. Legacy Android ZIP import and server-scoped archive import remain separate work. `notification-feed.json` is local event history and is intentionally excluded from portable backup.
 ## Changelog
 
 See [Windows Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
