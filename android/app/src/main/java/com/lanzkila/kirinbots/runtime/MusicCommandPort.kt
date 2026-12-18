@@ -193,7 +193,7 @@ class MusicCommandPort(context: Context) {
                 buffer.writeBytes(selected.bytes)
                 val deliveredFrames = delivered.incrementAndGet()
                 this@Player.playbackTrace
-                    ?.takeIf { it.generation == this@Player.generation }
+                    ?.takeIf { it.generation == this@Player.generation && !it.isComplete }
                     ?.recordKoeFrameAccepted()
                     ?.let { RuntimeEventMonitor.info("Music latency", it) }
                 if (deliveredFrames == 1L) {
