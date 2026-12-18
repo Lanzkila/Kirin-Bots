@@ -62,7 +62,7 @@ Phase 1 — Correct FFmpegKit HTTPS runtime
 - [TODO] Preserve a clear dependency/version link between Server Music Playback, Engine Status and Engine Update Check.
 
 Phase 2 — Low-latency Android streaming pipeline
-- [WIP] Confirmed FFmpegKit 8.1.9 exposes registerNewFFmpegPipe/closeFFmpegPipe; added an app-cache FIFO output path with an O_RDWR non-blocking descriptor, Os.poll (100 ms timeout), coroutine cancellation checks and idempotent pipe/task cleanup. Actual Android runtime/ABI behavior remains unverified.
+- [WIP] Confirmed FFmpegKit 8.1.9 exposes registerNewFFmpegPipe/closeFFmpegPipe; added an app-cache FIFO output path with an O_RDWR non-blocking descriptor, Os.poll (100 ms timeout), POLLERR/POLLHUP handling, coroutine cancellation checks and idempotent pipe/task cleanup. Actual Android runtime/ABI behavior remains unverified.
 - [WIP] Added OggOpusStreamParser to decode arbitrary FIFO chunks into complete pages and raw Opus packets with a bounded page buffer; the existing OggOpusPacketAssembler remains the packet validator/reassembler.
 - [WIP] Routed the active MusicCommandPort producer through the named pipe. The previous file-polling call is retained verbatim as // comments, and its original stream method remains in FfmpegEngine.kt as legacy code.
 - [WIP] Set Ogg output page_duration to 100000 microseconds (100 ms) after selecting the Ogg muxer, reducing the documented one-second default page target; benchmark page sizes/overhead and first-audio latency before acceptance.
@@ -134,7 +134,7 @@ CURRENT EXECUTION STATUS
 ------------------------
 - [DONE] Create and use the isolated branch; record this roadmap and the baseline.
 - [WIP] Phase 0 timing instrumentation and unit tests added; physical-device reproduction and baseline measurements remain pending.
-- [TODO] Phase 1 FFmpegKit TLS/HTTPS runtime correction.
+- [WIP] Phase 1 FFmpegKit TLS/HTTPS diagnostics added; actual packaged AAR/device correction remains pending.
 - [WIP] Phase 2 named-pipe streaming path and bounded Ogg parser added; ABI/device verification pending.
 - [WIP] Phase 3 existing Koe/player raw-Opus delivery contract retained; end-to-end behavior pending.
 - [WIP] Phase 4 parser/timing/TLS tests added and a stubbed Kotlin compile check passed; full Android CI pending.
