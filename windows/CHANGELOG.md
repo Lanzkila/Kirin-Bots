@@ -6,6 +6,13 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 13:58 MYT_
 
+## 18 Dec 2026 • 13:58 MYT — `ffe8785`
+
+**feat(backup): expose legacy ZIP conversion script**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ffe8785847d9c9dc5abb2379c1599d6e7f2bfcad)
+
+- ✏️ Updated: `windows/package.json`
+
 ## 18 Dec 2026 • 13:58 MYT — `d0340f7`
 
 **feat(backup): add read-only legacy ZIP conversion command**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/417595d570409cb883fccadb1e0070f72d2f4bd0)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:39 MYT — `03fcca6`
-
-**docs: rename backup format to KirinBots.KirinBackup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03fcca6d763948b504f2bdb615284a313881a123)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
