@@ -14,7 +14,13 @@ OUTPUT_AAR="$OUTPUT_DIR/ffmpeg-kit-full-4abi.aar"
 VERSION_FILE="$OUTPUT_AAR.version"
 WORK_DIR="$ANDROID_DIR/app/build/tmp/ffmpeg-kit-source"
 SOURCE_DIR="$WORK_DIR/source"
-EXPECTED_STAMP="$FFMPEG_TAG|$NDK_VERSION|armeabi-v7a,arm64-v8a,x86,x86_64"
+# Legacy stamp retained as a comment; it did not identify the TLS configuration.
+# EXPECTED_STAMP="$FFMPEG_TAG|$NDK_VERSION|armeabi-v7a,arm64-v8a,x86,x86_64"
+# Previous profile retained for reference; it disabled the backend required by the maintained HTTPS build.
+# BUILD_PROFILE="full-openssl-https-gnutls-disabled"
+BUILD_PROFILE="full-gnutls-https-gmp"
+BUILD_SCRIPT_SHA256="$(sha256sum "${BASH_SOURCE[0]}" | awk '{print $1}')"
+EXPECTED_STAMP="$FFMPEG_TAG|$NDK_VERSION|armeabi-v7a,arm64-v8a,x86,x86_64|$BUILD_PROFILE|$BUILD_SCRIPT_SHA256"
 
 verify_aar() {
   python3 - "$OUTPUT_AAR" <<'PY'
@@ -84,13 +90,15 @@ fi
 
 (
   cd "$FFMPEG_BUILD_DIR"
-  # Keep the original LGPL codec set and Android media integration. Optional
-  # extensions that fail against the current NDK/runner toolchain are omitted;
-  # FFmpeg's built-in swresample remains available for audio resampling.
+  # Keep the original LGPL codec set and Android media integration.
+  # FFmpegKit maintained 8.1.9's HTTPS build profile uses GnuTLS + GMP.
+  # The previous OpenSSL-only attempt is retained below as a commented reference.
+  # if ! ./android.sh --full --enable-openssl --disable-lib-gnutls; then
   if ! ./android.sh --full \
+    --enable-gnutls \
+    --enable-gmp \
     --enable-android-media-codec \
     --enable-android-zlib \
-    --disable-lib-gnutls \
     --disable-lib-tesseract \
     --disable-lib-leptonica \
     --disable-lib-snappy \
@@ -108,6 +116,25 @@ fi
 )
 
 SOURCE_AAR="$FFMPEG_BUILD_DIR/prebuilt/bundle-android-aar/ffmpeg-kit/ffmpeg-kit.aar"
+CONFIG_FILE="$FFMPEG_BUILD_DIR/src/ffmpeg/ffbuild/config.mak"
+if [[ ! -s "$CONFIG_FILE" ]]; then
+  echo "FFmpeg configure output is missing: $CONFIG_FILE" >&2
+  exit 1
+fi
+for required_option in CONFIG_GNUTLS=yes CONFIG_HTTPS_PROTOCOL=yes; do
+  if ! grep -Fxq "$required_option" "$CONFIG_FILE"; then
+    echo "FFmpeg HTTPS verification failed: missing $required_option" >&2
+    grep -E '^CONFIG_(OPENSSL|GNUTLS|HTTPS_PROTOCOL|TLS_PROTOCOL)=' "$CONFIG_FILE" >&2 || true
+    exit 1
+  fi
+done
+# Previous OpenSSL-profile rejection retained for reference:
+# if grep -Fxq "CONFIG_GNUTLS=yes" "$CONFIG_FILE"; then
+#   echo "FFmpeg HTTPS verification failed: GnuTLS must be disabled for the selected OpenSSL profile." >&2
+#   exit 1
+# fi
+echo "Verified FFmpeg TLS: GnuTLS enabled, HTTPS protocol enabled."
+
 if [[ ! -s "$SOURCE_AAR" ]]; then
   echo "FFmpegKit source build did not produce the expected AAR: $SOURCE_AAR" >&2
   exit 1

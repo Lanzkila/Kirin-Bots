@@ -2,8 +2,8 @@ ANDROID DISCORD MUSIC STREAMING — LATENCY & WINDOWS PARITY
 =============================================================
 
 Status: [WIP] Phase 0 timing, Phase 1 TLS diagnostics and Phase 2 named-pipe streaming are in progress; Android CI #282 passed; physical-device acceptance remains pending.
-Branch: work/android-music-streaming-optimization
-Base: main @ fde6e63c31ab233fdc9b75eedcda3f7c8c4aa66b
+Branch: fix/android-ffmpeg-failure-diagnostics
+Base: main @ c1cb2508d3842d7ef65bd621c8bbb10e8450d5da
 Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
 Date: 2026-12-18
 Scope: Android music playback pipeline only. Windows/Desktop is the behavior and performance reference; its source and release assets must not be changed.
@@ -131,6 +131,17 @@ ACCEPTANCE GATES
 4. Playback controls, filters, queue, seek, LIVE policy, cancellation and reconnect regressions pass.
 5. CI, APK packaging, native alignment, signing and legal/source checks pass.
 6. Physical Android + controlled Discord testing confirms audible playback and a measured latency improvement against the Windows reference.
+
+KNOWN DEVICE FAILURE — 2026-12-18
+--------------------------------
+- [DONE] Device logs show FFmpegKit registered HTTP=true but HTTPS=false; Googlevideo HTTPS input fails with "Protocol not found".
+- [DONE] Release workflow #75 restored the old all-ABI FFmpegKit cache and skipped rebuilding dependencies. The prior cache stamp did not encode TLS configuration or build-script changes.
+- [DONE] Diagnosed CI #284: all five Android ABI builds and the AAR archive completed; the step failed only because the post-build verifier expected CONFIG_OPENSSL=yes, while the maintained FFmpegKit 8.1.9 HTTPS profile is based on GnuTLS + GMP.
+- [WIP] Corrected the source build profile to enable GnuTLS + GMP, preserve Android media/zlib and the LGPL full feature set, and verify CONFIG_GNUTLS=yes plus CONFIG_HTTPS_PROTOCOL=yes.
+- [WIP] Android CI, release cache invalidation, and on-device verification remain required before declaring HTTPS fixed.
+- [DONE] CI #284 proved the full native compile works across all target ABIs and creates the AAR; final verification failed due to the incorrect OpenSSL expectation, not a compiler error.
+- [WIP] Next CI run must rebuild with GnuTLS + GMP and verify the generated configure flags and runtime HTTPS protocol.
+- [TODO] Verify installed APK reports HTTPS=true and GnuTLS for every supported ABI, then verify progressive playback starts without yt-dlp full-download fallback.
 
 CURRENT EXECUTION STATUS
 ------------------------

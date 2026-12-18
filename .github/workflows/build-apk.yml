@@ -74,7 +74,9 @@ jobs:
           path: |
             android/app/libs/ffmpeg-kit-full-4abi.aar
             android/app/libs/ffmpeg-kit-full-4abi.aar.version
-          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-all-four-abis-v1
+          # Old cache retained in history only; it may contain an FFmpegKit build without HTTPS.
+          # key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-all-four-abis-v1
+          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-gnutls-https-v3-${{ hashFiles('android/tools/build-ffmpeg-android.sh') }}
 
       - name: Install FFmpeg native build dependencies
         if: steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'

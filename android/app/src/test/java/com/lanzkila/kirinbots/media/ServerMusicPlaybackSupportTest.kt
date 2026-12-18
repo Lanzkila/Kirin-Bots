@@ -58,6 +58,26 @@ class ServerMusicPlaybackSupportTest {
     }
 
     @Test
+    fun playbackReadinessRequiresRegisteredHttpsProtocol() {
+        val base = ServerMusicPlaybackSupport(
+            ytDlpVersion = "2026.12.13",
+            ffmpegVersion = "n8.1.3",
+            ffmpegKitApiVersion = "8.1",
+            ytDlpAvailable = true,
+            ffmpegExecutionAvailable = true,
+            opusEncoderAvailable = true,
+            httpProtocolAvailable = true,
+            httpsProtocolAvailable = false,
+            tlsBackendSummary = "No TLS backend flag reported"
+        )
+        assertFalse(base.isReady)
+        assertTrue(base.copy(
+            httpsProtocolAvailable = true,
+            tlsBackendSummary = "GnuTLS"
+        ).isReady)
+    }
+
+    @Test
     fun doesNotTreatProtocolNamesAsSubstrings() {
         val output = "httpproxy\nhttps"
         assertFalse(hasFfmpegProtocol(output, "http"))
