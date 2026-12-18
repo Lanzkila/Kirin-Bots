@@ -67,7 +67,7 @@ Phase 3 — Exhaustive native-store audit
 - [WIP] Audit the Android persistent-store inventory beyond the five shared core stores; notifications, Telegram, social/feed and Presence still need native mapping/acceptance.
 - [DONE] Audit the Windows owners and schemas for the ten currently registered stores across settings/warnings, features, advanced integrations/social, music, Telegram, Quiet Hours and Presence.
 - [DONE] Classify included Windows fields as portable; explicitly exclude tokens, credentials, runtime buffers, cache, logs, event history, notification attachments and polling/delivery cursors.
-- [WIP] Continue reviewing any additional Windows feature-local state before expanding the registry; portability must be proven from code that creates and writes the data.
+- [DONE] Complete the Windows persistence-owner inventory and classify the ten portable stores plus local-only event history, delivery queues, attachments and runtime files. Re-audit whenever a new feature introduces a persistent writer.
 
 Phase 4 — Final registry and cross-platform fixtures
 ----------------------------------------------------
