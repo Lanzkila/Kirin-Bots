@@ -761,7 +761,8 @@ function importLegacyWindowsBackup(input, options = {}) {
     maxEntries: 4100,
     maxEntryBytes: 16 * 1024 * 1024,
     maxTotalBytes: 64 * 1024 * 1024,
-    maxCompressionRatio: 10000
+    maxCompressionRatio: 10000,
+    allowLegacyDataPaths: true
   });
   const manifestBytes = files.get('BACKUP-MANIFEST.json');
   if (!manifestBytes) throw new Error('ZIP bukan backup Windows Kirin yang dikenal: manifest tidak dijumpai.');
