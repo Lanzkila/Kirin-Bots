@@ -50,23 +50,23 @@ Phase 2 — Raw universal core (WIP)
 - [TODO] Add immutable binary fixtures generated from the finalized v1 contract for both Kotlin and NodeJS test suites.
 - [TODO] Review the ZIP64 reader against an independently generated ZIP64 archive; current v1 writer intentionally emits bounded standard ZIP entries.
 
-Legacy Windows CMD ZIP export to Desktop — compatibility bridge
---------------------------------------------------------------
-- [DONE] Reuse `windows/src/full-backup.js` from the existing bot process for Desktop Create Backup.
-- [DONE] Add an atomic file-writing helper that calls the same `createFullBackup()` generator as CMD `/backup`.
-- [DONE] Keep the selected archive outside the bot's `data/` folder and preserve the existing secret/temp/lock filename exclusions.
-- [DONE] Route the export through the existing loopback Desktop control bridge and show the save receipt in the Desktop UI.
-- [DONE] Pass Windows bot test suite #72 (42/42 tests).
-- [WIP] Complete Desktop Rust/NSIS release verification and compare the resulting ZIP against the CMD attachment on a physical PC.
-- Important: this is a legacy ZIP export bridge only. It does not use the root `backup/` .kbu core, does not mean the Windows .kbu adapter is complete, and does not provide Restore.
+Legacy Windows ZIP v1 — read-only migration into .kbu
+-----------------------------------------------------
+- [DONE] Keep `windows/src/full-backup.js` only as the legacy Windows ZIP v1 writer/fixture source.
+- [DONE] Convert known Windows legacy ZIP v1 archives into .kbu using the `backup:import` CLI.
+- [DONE] Validate the legacy manifest, ZIP paths, root entries, declared data-file count and archive size before conversion.
+- [DONE] Import only explicit allowlisted JSON stores; ignore attachments, logs, temporary data, credentials and other unrecognized payloads.
+- [DONE] Require the bot runtime to be stopped, write to a new absolute .kbu destination and refuse to overwrite an existing file.
+- [DONE] Keep the old ZIP source untouched; inspect the converted .kbu and run Restore as a separate operation.
+- Current Discord `/backup` and Desktop backup actions use the universal .kbu adapter, not the legacy ZIP writer.
+- Legacy Android ZIP and server-scoped import remain separate migration work.
 
 Phase 3 — Exhaustive native-store audit
 ---------------------------------------
-- [WIP] Audit the five Android stores already registered; [TODO] complete the remaining persistent-store inventory, including notifications, AniList feed, Telegram bridge and social state.
-- [WIP] Audit Windows settings/warnings, features, advanced, music and watchlist sources; [TODO] complete the inventory for notifications, Telegram, RSS/feeds, presence and social state.
-- [TODO] Record owner module, native path/API, global/guild/mixed scope, current schema, write lifecycle and platform mapping for every store.
-- [TODO] Classify fields as portable, secret, OS-bound, transient or unsupported. Explicitly exclude tokens, credentials, runtime buffers, cache, logs and media.
-- [TODO] Do not infer the final registry from files currently present in a checkout; inspect the code that creates and writes each store.
+- [WIP] Audit the Android persistent-store inventory beyond the five shared core stores; notifications, Telegram, social/feed and Presence still need native mapping/acceptance.
+- [DONE] Audit the Windows owners and schemas for the ten currently registered stores across settings/warnings, features, advanced integrations/social, music, Telegram, Quiet Hours and Presence.
+- [DONE] Classify included Windows fields as portable; explicitly exclude tokens, credentials, runtime buffers, cache, logs, event history, notification attachments and polling/delivery cursors.
+- [WIP] Continue reviewing any additional Windows feature-local state before expanding the registry; portability must be proven from code that creates and writes the data.
 
 Phase 4 — Final registry and cross-platform fixtures
 ----------------------------------------------------
@@ -77,7 +77,7 @@ Phase 4 — Final registry and cross-platform fixtures
 
 Phase 5 — Native platform adapters (WIP)
 -----------------------------------------
-- [DONE] Implement the Windows NodeJS adapter in `windows/src/kirin-backup.js`; consume the root `backup/` core using the five-store explicit allowlist.
+- [DONE] Implement the Windows NodeJS adapter in `windows/src/kirin-backup.js`; consume the root `backup/` core using five shared core and five optional Windows extension stores.
 - [WIP] Android Kotlin adapter is implemented and Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115); shared binary-fixture and physical-device acceptance remain open.
 - [TODO] Keep file names, lifecycle handling and per-platform schema migration inside each adapter, not in the public .kbu format.
 - [TODO] Preserve the existing Windows bot runtime and Android single-local-runtime architecture.
@@ -85,9 +85,9 @@ Phase 5 — Native platform adapters (WIP)
 Phase 6 — Restore and legacy migration (WIP)
 ---------------------------------------------
 - [DONE] Add manifest/checksum inspect and store preview before live restore on Windows and Android; Desktop uses the same NodeJS inspect endpoint. Cross-platform fixture verification remains TODO.
-- [WIP] Windows restore uses a runtime lock, safety snapshots, atomic writes and rollback on write failure. Android uses AtomicFile, a pre-restore snapshot and rollback; CI/device acceptance remains open.
-- [TODO] Import Windows `kirin-discord-bot-full-data-backup` v1 and Android `kirinbots-full-data-backup` v1 as read-only legacy sources.
-- [TODO] Import Android `kirin-bot-config` JSON v1/v2 and its existing server-scoped ZIP wrapper into the .kbu server scope.
+- [DONE] Windows restore uses a runtime lock, pre-restore safety snapshots, staged validation, atomic writes and rollback on write failure; the ten-store paths pass Windows CI #50237152681. Physical-PC rollback acceptance remains open.
+- [DONE] Import Windows `kirin-discord-bot-full-data-backup` v1 as a read-only source into .kbu with explicit JSON allowlists and no-overwrite output.
+- [TODO] Import Android `kirinbots-full-data-backup` v1 and `kirin-bot-config` JSON v1/v2/server-scoped ZIP wrappers after their manifests and storage schemas are audited.
 - [TODO] Never import credentials or overwrite secure OS credential stores.
 
 Phase 7 — Three-surface integration and release gates (WIP)
@@ -98,13 +98,15 @@ Phase 7 — Three-surface integration and release gates (WIP)
 - [DONE] Connect Desktop controls to the shared Windows NodeJS CLI through Tauri commands; no second bot runtime or backup engine is started.
 - [TODO] Test Windows create → Android inspect/restore and Android create → Windows inspect/restore using fixed .kbu binary fixtures.
 - [TODO] Test rollback, interrupted writes, malformed/large archives, unknown stores and credential exclusion.
-- [DONE] Windows CI passed in [run #50056436542](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056436542); Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115); Desktop CI passed in [run #50056419341](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056419341). [TODO] Verify actual .kbu exchange and restore/rollback on physical Android and Windows devices.
+- [DONE] Windows ten-store create/inspect/restore, legacy ZIP conversion, source checks and complete bot tests passed in [Windows CI #50237152681](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50237152681).
+- [WIP] Re-run Desktop Rust/UI/NSIS CI against the latest shared-builder refactor; physical-PC restore acceptance remains open.
+- [TODO] Verify actual .kbu exchange and restore/rollback on physical Android and Windows devices.
 - [TODO] Keep live restore acceptance open until real device tests pass. Compilation alone does not make backup/restore DONE.
 
 Execution rules
 ---------------
 - Work on `main` unless a separate branch is explicitly requested.
 - Build and test the raw core first. Do not connect UI or production data stores before the archive tests pass.
-- The current five-store registry is provisional until the complete Android and Windows source audit is finished. See [backup-store-matrix.md](backup-store-matrix.md) for supported and deferred areas.
+- Windows currently writes ten reviewed stores: five shared core stores and five optional Windows extensions. The Android adapter currently covers the shared core stores. See [backup-store-matrix.md](backup-store-matrix.md) for exact mapping and deferred work.
 - No task becomes DONE until its listed tests pass. No restore task becomes DONE until rollback and physical-device acceptance pass.
 - Do not alter release versions or unrelated workflows as part of the backup implementation.
