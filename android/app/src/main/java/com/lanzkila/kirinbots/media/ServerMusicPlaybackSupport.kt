@@ -58,7 +58,7 @@ internal fun detectFfmpegTlsBackends(output: String): String {
         "gnutls" to "GnuTLS",
         "mbedtls" to "mbedTLS"
     )
-    val enabled = Regex("""--enable-(openssl|gnutls|mbedtls)\\b""")
+    val enabled = Regex("""--enable-(openssl|gnutls|mbedtls)\b""")
         .findAll(output)
         .mapNotNull { match -> labels[match.groupValues[1].lowercase()] }
         .distinct()
