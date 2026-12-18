@@ -4,7 +4,21 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:14 MYT_
+_Generated: 18 Dec 2026 • 14:18 MYT_
+
+## 18 Dec 2026 • 14:17 MYT — `29f2b9a`
+
+**docs(windows): record latest Windows CI and legacy preservation coverage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/29f2b9a336cd661a435b62358d34f1c37411c9cc)
+
+- ✏️ Updated: `windows/release notes/2.2.1.md`
+
+## 18 Dec 2026 • 14:17 MYT — `aeb10f7`
+
+**docs(windows): close persistent-store audit and refresh CI status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aeb10f7cc75bd54c0ced70420158674a557a320d)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 18 Dec 2026 • 14:14 MYT — `88a4a75`
 
@@ -712,20 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/732441f12c7e14c50ae1553e29a5bcbdb41dbf08)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 19:35 MYT — `6006c33`
-
-**test(windows): cover full backup export safety and archive output**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6006c33233c048a7bdee20866ddda12bedb0113b)
-
-- ➕ Added: `windows/test/full-backup.test.js`
-
-## 16 Dec 2026 • 19:35 MYT — `f2d8cc4`
-
-**feat(desktop): route backup export through bot bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d8cc4b88342ca1b556378fb4554bd83a715b01)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
 
 ---
 
