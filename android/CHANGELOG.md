@@ -4,7 +4,42 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 17:06 MYT_
+_Generated: 18 Dec 2026 • 18:40 MYT_
+
+## 18 Dec 2026 • 18:40 MYT — `832b0b1`
+
+**docs(android): update media engine roadmap status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/832b0b107ac0aa683196bbe48b4e692b58460c75)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 18 Dec 2026 • 18:40 MYT — `26cad9f`
+
+**docs(android): track playback support and engine update separation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26cad9f5a967e5c47b237ebd9d107d9272378354)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 18 Dec 2026 • 18:40 MYT — `08b77c5`
+
+**feat(android): separate server music support from engine updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08b77c5565f3bc94d91640def36e8dc851924591)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 18 Dec 2026 • 18:40 MYT — `0ce1f95`
+
+**test(android): cover server music playback capability parsing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ce1f9539eb7009802c3d6584f780def8b720f6b)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
+
+## 18 Dec 2026 • 18:40 MYT — `8eae432`
+
+**feat(android): add server music playback capability checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eae4327e2b556ed2302137dff610ad84abf3d09)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
 
 ## 18 Dec 2026 • 17:06 MYT — `38f5ad8`
 
@@ -670,41 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e470b0dbf0e685271fe4dc66ea863472f642aeb)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 20:40 MYT — `3d306e1`
-
-**fix(backup): restore Windows watchlists and portable reminders on Android**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d306e1b96338e1f6cba614fd889c2e523975312)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 20:11 MYT — `2b09160`
-
-**fix(backup): map Android music playlists and leveling stats**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b09160a90b4b28607a6198bc28118d408ec82ee)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 20:07 MYT — `2235f9a`
-
-**fix(backup): normalize Android UTC timestamps to v1 precision**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2235f9af91c6ef5970e9edec3fae55368d0b9f4a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 20:05 MYT — `b1f95a9`
-
-**fix(backup): retain music history timestamps cross-platform**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1f95a98a32488c700a950c08aa8c1d5d2db2da1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 20:00 MYT — `f7580ff`
-
-**feat(backup): connect Android KBU create preview and restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f7580ffa13bcd47137405e49d872ab05bc436430)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
 
 ---
 
