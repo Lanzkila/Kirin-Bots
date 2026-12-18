@@ -6,6 +6,13 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 14:02 MYT_
 
+## 18 Dec 2026 • 14:02 MYT — `fff55e5`
+
+**fix(backup): validate legacy ZIP input type and size**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fff55e5b1ae2b93e8f010e8223a5572057aae9ee)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
+
 ## 18 Dec 2026 • 14:01 MYT — `4e901bc`
 
 **test(backup): align restored XP expectation with source fixture**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f40bfc29432bafc55b11a125b54353df91f81e8a)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:43 MYT — `97eff54`
-
-**docs: remove duplicate KirinBackup roadmap section**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eff54f4ec9c2791f5e970357e354531311a65e)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
