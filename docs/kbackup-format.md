@@ -1,6 +1,6 @@
 # Kirin Bots KirinBackup Format (`.kbu`)
 
-Status: .kbu v1 contract and initial five-store adapters are implemented in source. Windows CI passes; Android and Desktop CI/device acceptance and immutable cross-platform fixtures remain open. The registered store matrix is provisional.
+Status: .kbu v1 contract, five shared core stores, and five optional Windows extension stores are implemented. Windows create/inspect/restore, legacy Windows ZIP conversion and rollback tests pass in CI. Android/Windows optional-store parity, immutable cross-platform fixtures and real-device acceptance remain open.
 
 ## 1. Purpose
 
