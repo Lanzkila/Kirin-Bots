@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 13:59 MYT_
+_Generated: 18 Dec 2026 • 14:00 MYT_
+
+## 18 Dec 2026 • 14:00 MYT — `2b00091`
+
+**fix(backup): use snapshot stores in archive builder**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b000910346088f888ea97ede153fc44a58177ce)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 13:59 MYT — `0425525`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f5c98ac7338d70821ec3bab69383b90303ec2a0)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `f6c608b`
-
-**docs: keep roadmap title formatting intact**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6c608b5a160be5eafc7fbfcf31aa453de2aa208)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
