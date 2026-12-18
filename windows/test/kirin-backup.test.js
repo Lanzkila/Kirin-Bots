@@ -485,6 +485,9 @@ test('exports reviewed Windows integration preferences without tokens, cursors o
     assert.equal(integrations.feeds.length, 1);
     assert.equal(integrations.feeds[0].source, 'Lanzkila/Kirin-Bots');
     assert.equal(Object.hasOwn(integrations.feeds[0], 'lastKey'), false);
+    assert.equal(Object.hasOwn(integrations.feeds[0], 'lastSeenAt'), false);
+    assert.equal(Object.hasOwn(integrations.feeds[0], 'lastCheckedAt'), false);
+    assert.equal(Object.hasOwn(integrations.malNews, 'lastSeenAt'), false);
     assert.equal(integrations.anime.subscriptions[0].id, 21);
     assert.equal(integrations.anime.userSubscriptions['423456789012345678'][0].id, 22);
     assert.deepEqual(integrations.levelRewards.roles, { '5': '523456789012345678' });
@@ -566,6 +569,9 @@ test('restores optional Windows preferences while preserving target-only runtime
     const guild = advanced.guilds['123456789012345678'];
     assert.equal(guild.aiChannelId, '223456789012345678');
     assert.equal(guild.feeds.length, 1);
+    assert.equal(Object.hasOwn(guild.feeds[0], 'lastSeenAt'), false);
+    assert.equal(Object.hasOwn(guild.feeds[0], 'lastCheckedAt'), false);
+    assert.equal(Object.hasOwn(guild.malNews, 'lastSeenAt'), false);
     assert.equal(guild.users['423456789012345678'].xp, 250);
     assert.equal(guild.users['423456789012345678'].customLocal, true);
     assert.ok(guild.voiceSessions['423456789012345678']);
