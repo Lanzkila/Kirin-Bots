@@ -668,40 +668,24 @@ function collectStores(dataDir = DATA_DIR) {
 }
 
 function buildBackup(stores, options = {}) {
-  const settings = readJson(dataDir, 'settings.json');
-  const warnings = readJson(dataDir, 'warnings.json');
-  const feature = readJson(dataDir, 'features.json');
-  const advanced = readJson(dataDir, 'advanced.json');
-  const music = readJson(dataDir, 'music.json');
-  const levelingReminders = pickArray(advanced.reminders, item => {
-    if (!isRecord(item) || !/^\d{17,20}$/.test(String(item.guildId || '')) ||
-        !/^\d{17,20}$/.test(String(item.userId || '')) ||
-        !/^\d{17,20}$/.test(String(item.channelId || ''))) return null;
-    return {
-      guildId: String(item.guildId),
-      userId: String(item.userId),
-      channelId: String(item.channelId),
-      text: String(item.text || '').slice(0, 1000),
-      dueAt: Math.max(0, Number(item.at ?? item.dueAt) || 0)
-    };
-  }, 10000);
-  const botGuildIds = new Set([...Object.keys(settings), ...Object.keys(warnings)]);
-  const botGuilds = {};
-  for (const guildId of botGuildIds) {
-    if (!/^\d{17,20}$/.test(guildId)) continue;
-    botGuilds[guildId] = {
-      settings: pick(settings[guildId], BOT_SETTING_FIELDS),
-      warnings: cleanWarnings(warnings[guildId])
-    };
-  }
-
-  return [
-    { storeId: 'bot', schemaVersion: 1, required: true, data: { guilds: botGuilds } },
-    { storeId: 'community', schemaVersion: 1, required: true, data: cleanCommunityStore(feature, {}) },
-    { storeId: 'leveling', schemaVersion: 1, required: true, data: cleanLevelingStore(advanced, levelingReminders) },
-    { storeId: 'music', schemaVersion: 1, required: false, data: cleanMusicStore(music) },
-    { storeId: 'anime_watchlist', schemaVersion: 1, required: false, data: cleanWatchlistStore(feature) }
-  ];
+  const buffer = createKirinBackup({
+    sourcePlatform: 'windows',
+    scope: { type: 'full', guildId: null },
+    appName: 'Kirin Bots',
+    appVersion: options.appVersion || require('../package.json').version,
+    createdAtUtc: options.createdAtUtc,
+    stores,
+    registry,
+    readme: options.readme || 'KirinBots.KirinBackup v1. Windows adapter exports reviewed portable data only. Credentials, tokens, active sessions, caches, logs and runtime queues are excluded.'
+  });
+  const stamp = (options.now ? new Date(options.now) : new Date()).toISOString().replace(/[:.]/g, '-');
+  return {
+    buffer,
+    name: 'KirinBots-' + stamp + '.kbu',
+    files: stores.length,
+    bytes: buffer.length,
+    stores: stores.map(item => item.storeId)
+  };
 }
 
 function createBackup(options = {}) {
