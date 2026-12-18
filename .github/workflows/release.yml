@@ -405,6 +405,45 @@ jobs:
           cp "$APK_DIR"/*.apk release-assets/android/
           cp "$APK_DIR/SHA256SUMS.txt" release-assets/android/SHA256SUMS-ANDROID.txt
 
+      - name: Sign staged Android APKs with the release keystore
+        env:
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+          ANDROID_SIGNING_KEY_ALIAS: kirinbots
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS_VERSION="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d -printf '%f\\n' | sort -V | tail -n 1)"
+          APKSIGNER="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner"
+          APK_DIR="release-assets/android"
+
+          [[ -x "$APKSIGNER" ]] || { echo "::error::Android apksigner is missing."; exit 1; }
+          [[ -s "$ANDROID_SIGNING_KEYSTORE_PATH" ]] || { echo "::error::Release keystore is missing."; exit 1; }
+
+          shopt -s nullglob
+          APK_FILES=("$APK_DIR"/*.apk)
+          [[ "${#APK_FILES[@]}" -eq 5 ]] || {
+            echo "::error::Expected exactly five staged Android APKs; found ${#APK_FILES[@]}."
+            exit 1
+          }
+
+          for APK in "${APK_FILES[@]}"; do
+            SIGNED_APK="${APK%.apk}.signed.apk"
+            rm -f "$SIGNED_APK"
+            "$APKSIGNER" sign \
+              --ks "$ANDROID_SIGNING_KEYSTORE_PATH" \
+              --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
+              --ks-pass env:ANDROID_SIGNING_PASSWORD \
+              --key-pass env:ANDROID_SIGNING_PASSWORD \
+              --out "$SIGNED_APK" \
+              "$APK"
+            "$APKSIGNER" verify --verbose "$SIGNED_APK"
+            mv -f "$SIGNED_APK" "$APK"
+            echo "Signed release APK: $(basename "$APK")"
+          done
+
+          # Recalculate checksums only after the final release signatures are applied.
+          (cd "$APK_DIR" && sha256sum ./*.apk > SHA256SUMS-ANDROID.txt)
+
       - name: Verify Android release APK signatures, identity, versions and native ABIs
         env:
           RELEASE_VERSION: ${{ needs.validate.outputs.android_version }}
