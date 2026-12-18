@@ -4,7 +4,21 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 13:57 MYT_
+_Generated: 18 Dec 2026 • 13:58 MYT_
+
+## 18 Dec 2026 • 13:58 MYT — `d0340f7`
+
+**feat(backup): add read-only legacy ZIP conversion command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0340f72365859f4991aff3d6c8b38b41588a267)
+
+- ✏️ Updated: `windows/src/kirin-backup-cli.js`
+
+## 18 Dec 2026 • 13:57 MYT — `ab63c60`
+
+**fix(backup): simplify legacy import path validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab63c6068442edd2c050bf8870c2fd6f9e98fc6d)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 13:57 MYT — `332d3b9`
 
@@ -710,20 +724,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: rename backup format to KirinBots.KirinBackup**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03fcca6d763948b504f2bdb615284a313881a123)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:35 MYT — `f9edfb4`
-
-**docs: track universal backup across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9edfb42a8b5dc72c59c3a8c6edea8c9ba31823d)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:35 MYT — `a6b8ef3`
-
-**docs: track universal backup across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6b8ef358e15c2b894a6c43b04fb9bc838163fd7)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
 
