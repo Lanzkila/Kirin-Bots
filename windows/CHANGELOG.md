@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **17 Nov 2026 — 17 Dec 2026** (rolling one-month window)_
+_Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 17 Dec 2026 • 21:02 MYT_
+_Generated: 18 Dec 2026 • 13:57 MYT_
+
+## 18 Dec 2026 • 13:57 MYT — `332d3b9`
+
+**feat(backup): extend Windows portable stores and legacy ZIP import**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/332d3b90ddf64b05d4d77dc0f1dbca76cba47c5a)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 21:02 MYT — `50a912b`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6b8ef358e15c2b894a6c43b04fb9bc838163fd7)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 16:13 MYT — `70ddb76`
-
-**docs(desktop): record v0.1.6 prerelease and CI completion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ddb76a9ef2e6049ac4b739e41a38de74c70917)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
