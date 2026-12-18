@@ -30,6 +30,7 @@ class MusicPlaybackTraceTest {
         val summary = trace.recordKoeFrameAccepted(start + 1_600_000_000L)
 
         assertNotNull(summary)
+        assertTrue(trace.isComplete)
         assertTrue(summary!!.contains("gen=7"))
         assertTrue(summary.contains("outcome=steady"))
         assertTrue(summary.contains("accepted_frames=50"))
@@ -78,9 +79,10 @@ class MusicPlaybackTraceTest {
         assertNotNull(summary)
         assertTrue(summary!!.contains("resolve_ms=n/a"))
         assertTrue(summary.contains("selected_to_first_koe_ms=500"))
+        assertTrue(trace.isComplete)
         assertNull(trace.finish("duplicate-finish"))
         assertNull(trace.recordKoeFrameAccepted(start + 600_000_000L))
-        assertFalse(summary.contains("fallback_download=incomplete"))
+        assertTrue(summary.contains("fallback_download=not-used"))
         assertEquals(1L, trace.generation)
     }
 }
