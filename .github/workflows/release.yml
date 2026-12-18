@@ -439,10 +439,12 @@ jobs:
               --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
               --ks-pass env:ANDROID_SIGNING_PASSWORD \
               --key-pass env:ANDROID_SIGNING_PASSWORD \
+              --v4-signing-enabled false \
               --out "$SIGNED_APK" \
               "$APK"
             "$APKSIGNER" verify --verbose "$SIGNED_APK"
             mv -f "$SIGNED_APK" "$APK"
+            rm -f "$SIGNED_APK.idsig" "$APK.idsig"
             echo "Signed release APK: $(basename "$APK")"
           done
 
@@ -550,11 +552,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t ASSETS < <(find release-assets/android -maxdepth 1 -type f -print | sort)
-          if (( ${#ASSETS[@]} != 6 )); then
-            echo "::error::Expected five Android APKs and one SHA256 manifest; found ${#ASSETS[@]} files."
+          shopt -s nullglob
+          APK_ASSETS=(release-assets/android/KirinBots-*.apk)
+          MANIFEST="release-assets/android/SHA256SUMS-ANDROID.txt"
+          if (( ${#APK_ASSETS[@]} != 5 )) || [[ ! -s "$MANIFEST" ]]; then
+            echo "::error::Expected five Android APKs and one SHA256 manifest; found ${#APK_ASSETS[@]} APKs."
+            find release-assets/android -maxdepth 1 -type f -printf "Staged asset: %f\\n" || true
             exit 1
           fi
+          ASSETS=("${APK_ASSETS[@]}" "$MANIFEST")
+          [[ "${#ASSETS[@]}" -eq 6 ]] || { echo "::error::Invalid Android release asset set."; exit 1; }
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
