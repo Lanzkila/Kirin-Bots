@@ -6,6 +6,13 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 13:58 MYT_
 
+## 18 Dec 2026 • 13:58 MYT — `0a0cba2`
+
+**fix(backup): correct CLI line endings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a0cba2e83e4ab607d8cc1653542f8eaa3dd51a6)
+
+- ✏️ Updated: `windows/src/kirin-backup-cli.js`
+
 ## 18 Dec 2026 • 13:58 MYT — `ffe8785`
 
 **feat(backup): expose legacy ZIP conversion script**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9a0f66a8582de037a46d1e22185054b2155ae5ac)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:39 MYT — `417595d`
-
-**docs: rename backup format to KirinBots.KirinBackup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/417595d570409cb883fccadb1e0070f72d2f4bd0)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
