@@ -124,6 +124,24 @@ function findEndRecord(buffer) {
   fail('INVALID_ZIP', 'ZIP end-of-central-directory record is missing.');
 }
 
+function validateLegacyDataPath(value) {
+  if (typeof value !== 'string' || value.length === 0 || value.length > 512) {
+    fail('INVALID_PATH', 'Legacy ZIP path must be a non-empty string of at most 512 characters.');
+  }
+  if (value !== value.normalize('NFC') || /[\u0000-\u001f\u007f]/.test(value) || value.includes('\\')) {
+    fail('INVALID_PATH', 'Legacy ZIP path contains invalid Unicode, a control character or backslash.');
+  }
+  if (value.startsWith('/') || /^[a-zA-Z]:/.test(value)) {
+    fail('INVALID_PATH', 'Absolute and drive-letter legacy paths are forbidden.');
+  }
+  const parts = value.split('/');
+  if (parts.length < 2 || parts[0] !== 'data' ||
+      parts.some(part => part.length === 0 || part === '.' || part === '..')) {
+    fail('INVALID_PATH', 'Legacy ZIP entries must be safe relative paths under data/.');
+  }
+  return value;
+}
+
 function readZip(input, options = {}) {
   const buffer = Buffer.from(input);
   const limits = {
@@ -187,7 +205,11 @@ function readZip(input, options = {}) {
     } catch {
       fail('INVALID_ZIP', 'ZIP entry name is not valid UTF-8.');
     }
-    validateArchivePath(name);
+    if (options.allowLegacyDataPaths && name.startsWith('data/')) {
+      validateLegacyDataPath(name);
+    } else {
+      validateArchivePath(name);
+    }
     if (name.endsWith('/')) fail('INVALID_ZIP', 'Directory entries are not allowed.');
     if (files.has(name)) fail('DUPLICATE_PATH', 'ZIP archive contains duplicate entry names.');
     if ((flags & 0x0001) !== 0) fail('UNSUPPORTED_FEATURE', 'Encrypted ZIP entries are not supported.');
