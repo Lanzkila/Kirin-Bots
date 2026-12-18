@@ -5,3 +5,4 @@ Purpose: Build, sign, verify and publish all five Android APK ABI variants plus 
 Source version: VERSION_NAME=0.3.19 and VERSION_CODE=22; release workflow resolves the plain v0.3.19 tag using the Android release resolver.
 Channel: Pre-release
 Acceptance: Physical-device and controlled Discord acceptance are required. Do not promote to Stable until those tests pass.
+Workflow: Final APKs are signed with the configured release keystore before checksum verification.
