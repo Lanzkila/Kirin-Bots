@@ -756,6 +756,9 @@ function decodeLegacyJson(buffer, name) {
 }
 
 function importLegacyWindowsBackup(input, options = {}) {
+  if (!Buffer.isBuffer(input) || input.length === 0 || input.length > 64 * 1024 * 1024) {
+    throw new Error('Legacy ZIP mesti berupa fail bukan kosong dan tidak melebihi 64 MiB.');
+  }
   const files = readZip(input, {
     maxArchiveBytes: 64 * 1024 * 1024,
     maxEntries: 4100,
