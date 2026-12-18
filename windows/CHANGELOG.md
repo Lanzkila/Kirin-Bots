@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:13 MYT_
+_Generated: 18 Dec 2026 • 14:14 MYT_
+
+## 18 Dec 2026 • 14:14 MYT — `f736d93`
+
+**fix(backup): detect actual portable settings in legacy ZIP**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f736d9391e63e1b13bb8178c2318e4e2a4cbf4bd)
+
+- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 18 Dec 2026 • 14:13 MYT — `3ea5012`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e66c4cbeb0b87ceb042d31204ed0b3168880f39a)
 
 - ✏️ Updated: `windows/src/index.js`
-
-## 16 Dec 2026 • 19:35 MYT — `198e681`
-
-**feat(windows): expose atomic full backup file export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/198e68106db00954821a5007fc4ed5a030007f6a)
-
-- ✏️ Updated: `windows/src/full-backup.js`
 
 ---
 
