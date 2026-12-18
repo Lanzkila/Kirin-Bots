@@ -1,7 +1,7 @@
 ANDROID DISCORD MUSIC STREAMING — LATENCY & WINDOWS PARITY
 =============================================================
 
-Status: [WIP] Phase 0 timing, Phase 1 TLS diagnostics and Phase 2 named-pipe streaming are in progress; Android CI and device acceptance remain pending.
+Status: [WIP] Phase 0 timing, Phase 1 TLS diagnostics and Phase 2 named-pipe streaming are in progress; Android CI #282 passed; physical-device acceptance remains pending.
 Branch: work/android-music-streaming-optimization
 Base: main @ fde6e63c31ab233fdc9b75eedcda3f7c8c4aa66b
 Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
@@ -46,7 +46,7 @@ IMPLEMENTATION PHASES
 Phase 0 — Baseline measurements and reproduction
 - [WIP] Added per-track monotonic timing for track selection, yt-dlp resolver start/completion, FFmpeg session start, first complete Ogg page, first Opus packet queued, first raw Opus frame accepted by Koe, and the 50-frame steady-state proxy. Physical-device timing is still pending.
 - [WIP] Added one bounded timing summary per track (or one summary at the 50-frame proxy) and fallback download timing. Diagnostics store only timestamps/counts; source URLs, cookies, headers and credentials are not recorded.
-- [WIP] Standalone Kotlin compilation and a local timing-trace smoke harness passed all three timing scenarios. Android Gradle/JUnit CI and physical-device testing have not run yet.
+- [DONE] Android Gradle/JUnit verification passed in GitHub Actions #282 (run 50294260301); physical-device timing and playback testing are still pending.
 - [TODO] Reproduce the current slow-start case on a physical Android device and a controlled Discord server.
 - [TODO] Measure the current full-download fallback frequency and determine whether HTTPS absence is what triggers it for the affected sources.
 - [TODO] Run the same tracks on Windows under comparable network conditions to establish a real baseline.
@@ -54,6 +54,7 @@ Phase 0 — Baseline measurements and reproduction
 Phase 1 — Correct FFmpegKit HTTPS runtime
 - [WIP] Engine Manager now reports explicit OpenSSL/GnuTLS/mbedTLS configure flags alongside the registered HTTPS protocol; actual APK/device output still needs verification.
 - [WIP] Standalone TLS parser smoke checks passed all four cases; Android runtime readout remains pending.
+- [WIP] CI #282 validated the cached FFmpegKit AAR's four-ABI native-library presence and packaged DAVE/FFmpeg libraries in all APK variants. CI did not execute FFmpeg protocol/encoder capability checks inside the packaged APK; HTTPS, libopus and TLS runtime verification remain pending.
 - [TODO] Inspect the exact FFmpegKit AAR/native libraries loaded by the APK, including artifact origin, ABI coverage, configure flags, registered protocols, TLS libraries and libopus encoder.
 - [TODO] Provide one compatible full-featured runtime with both the existing audio/Opus functions and verified HTTPS support. Do not replace it with an HTTPS-only package that omits required audio features.
 - [TODO] Prefer a reproducible pinned source build or a verified upstream artifact. If a custom AAR is needed, document its source pin, build options, checksums, ABI outputs and license/source obligations.
@@ -83,14 +84,15 @@ Phase 3 — Voice delivery and player integration
 - [TODO] Keep UI/player-panel updates off the audio-critical path; no Discord message refresh or disk persistence work may block packet production/delivery.
 
 Phase 4 — Tests and CI
-- [WIP] Added JUnit coverage for playback timing, TLS backend flag parsing and incremental Ogg parsing (chunk boundaries, cross-page Opus packet reassembly, invalid/truncated data). Full Gradle/JUnit execution is pending.
-- [WIP] A standalone Kotlin compile check for the new pipe method with Android/FFmpeg API stubs passed; the Ogg parser scenarios passed 4/4 in a local harness. These are not an Android SDK build, actual Gradle/JUnit run or native runtime test.
+- [WIP] Added JUnit coverage for playback timing, TLS backend flag parsing and incremental Ogg parsing (chunk boundaries, cross-page Opus packet reassembly, invalid/truncated data). The Android Gradle/JUnit suite passed in CI #282; physical-device/native runtime tests remain pending.
+- [WIP] A standalone Kotlin compile check for the new pipe method with Android/FFmpeg API stubs passed; the Ogg parser scenarios passed 4/4 in a local harness. Android Gradle/JUnit and debug APK assembly now pass in CI; actual named-pipe/FFmpeg runtime execution on a device remains unverified.
 - [TODO] Expand Ogg parser tests to include cancellation and malformed/EOS cases against real FFmpeg output.
 - [TODO] Unit-test HTTPS protocol detection and FFmpeg capability parsing against realistic output, including missing TLS and misleading version-only success cases.
 - [TODO] Test Ogg page/packet boundaries, OpusHead/OpusTags, multi-page packets, EOS, malformed/truncated streams and cancellation.
 - [TODO] Test bounded queue backpressure, stale generation rejection, pause/resume, skip/stop and producer failure propagation.
 - [TODO] Test the no-full-download progressive success path and the eligible non-LIVE fallback path; assert LIVE never triggers full-download fallback.
-- [TODO] Run Kotlin unit tests, Android source verification, native dependency checks, and all supported APK ABI packaging jobs.
+- [DONE] GitHub Actions #282 ran Android JUnit tests, assembled debug APKs and validated five APK variants (universal + four ABI splits), with DAVE and FFmpeg libavcodec present for every packaged ABI.
+- [WIP] The five APK variants were verified only inside the CI runner; this workflow intentionally does not upload APK artifacts. No APK has yet been installed or exercised on a physical phone.
 - [TODO] Check APK size, 16 KB native page alignment where required, DAVE native libraries, packaging/signing, and FFmpeg license/source notices.
 - [TODO] Keep Windows/Desktop CI green without modifying or rebuilding Windows/Desktop assets as part of this Android task.
 
@@ -137,5 +139,5 @@ CURRENT EXECUTION STATUS
 - [WIP] Phase 1 FFmpegKit TLS/HTTPS diagnostics added; actual packaged AAR/device correction remains pending.
 - [WIP] Phase 2 named-pipe streaming path and bounded Ogg parser added; ABI/device verification pending.
 - [WIP] Phase 3 existing Koe/player raw-Opus delivery contract retained; end-to-end behavior pending.
-- [WIP] Phase 4 parser/timing/TLS tests added and a stubbed Kotlin compile check passed; full Android CI pending.
+- [WIP] Phase 4 Android unit tests, Gradle debug APK build, five-variant packaging, cached FFmpegKit four-ABI AAR validation and DAVE/libavcodec package checks passed in GitHub Actions #282; additional edge-case tests and physical native runtime checks remain pending.
 - [TODO] Phase 5 real-device/Discord acceptance.
