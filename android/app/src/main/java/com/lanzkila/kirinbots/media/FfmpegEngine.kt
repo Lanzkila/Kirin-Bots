@@ -366,6 +366,8 @@ class FfmpegEngine {
         var taskId: Long? = null
         var session: com.arthenica.ffmpegkit.FFmpegSession? = null
         val completed = CompletableDeferred<com.arthenica.ffmpegkit.FFmpegSession>()
+        val monitorFinished = AtomicBoolean(false)
+        var finishMonitor: ((Boolean, String) -> Unit)? = null
 
         try {
             pipeDescriptor = Os.open(
@@ -414,8 +416,7 @@ class FfmpegEngine {
 
             val activeTaskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus pipe")
             taskId = activeTaskId
-            val monitorFinished = AtomicBoolean(false)
-            val finishMonitor: (Boolean, String) -> Unit = { success, message ->
+            finishMonitor = { success, message ->
                 if (monitorFinished.compareAndSet(false, true)) {
                     FfmpegLiveConsoleMonitor.finish(activeTaskId, success, message)
                 }
@@ -425,7 +426,7 @@ class FfmpegEngine {
             session = FFmpegKit.executeWithArgumentsAsync(
                 arguments.toTypedArray(),
                 { finished ->
-                    finishMonitor(
+                    finishMonitor?.invoke(
                         ReturnCode.isSuccess(finished.returnCode),
                         "FFmpeg exit code " + finished.returnCode
                     )
@@ -487,17 +488,10 @@ class FfmpegEngine {
             }
             parser.finish()
         } catch (cancelled: CancellationException) {
-            session?.let { activeSession -> runCatching { FFmpegKit.cancel(activeSession.sessionId) } }
             throw cancelled
         } catch (error: Exception) {
             taskId?.let {
-                if (session == null) {
-                    FfmpegLiveConsoleMonitor.finish(
-                        it,
-                        false,
-                        error.message ?: "FFmpeg audio pipe stream could not start."
-                    )
-                } else {
+                if (session != null) {
                     FfmpegLiveConsoleMonitor.log(
                         it,
                         error.message ?: "FFmpeg audio pipe stream failed.",
@@ -505,13 +499,17 @@ class FfmpegEngine {
                     )
                 }
             }
+            finishMonitor?.invoke(
+                false,
+                error.message ?: "FFmpeg audio pipe stream failed."
+            )
             throw error
         } finally {
             session
                 ?.takeIf { !completed.isCompleted }
                 ?.let { activeSession ->
                     runCatching { FFmpegKit.cancel(activeSession.sessionId) }
-                    finishMonitor(false, "FFmpeg audio pipe stream cancelled.")
+                    finishMonitor?.invoke(false, "FFmpeg audio pipe stream cancelled.")
                 }
             pipeDescriptor?.let { descriptor ->
                 runCatching { Os.close(descriptor) }
