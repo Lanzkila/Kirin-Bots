@@ -4,7 +4,14 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 13:58 MYT_
+_Generated: 18 Dec 2026 • 13:59 MYT_
+
+## 18 Dec 2026 • 13:59 MYT — `fa6c6fd`
+
+**test(backup): cover Windows optional stores and legacy ZIP import**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa6c6fd3a9acbdc20625c60f14b96c9f36a746f3)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
 
 ## 18 Dec 2026 • 13:58 MYT — `0a0cba2`
 
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8857266de426dac9126790c5f6a0504725f5967b)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `9a0f66a`
-
-**docs(windows): record KirinBackup NodeJS implementation roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9a0f66a8582de037a46d1e22185054b2155ae5ac)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
