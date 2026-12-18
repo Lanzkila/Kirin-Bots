@@ -395,9 +395,22 @@ function cleanLevelingStore(native, levelingReminders = []) {
       };
     }
     const stats = pick(item.stats, ['messages', 'voiceMinutes']);
+    const rawRewardRoles = Array.isArray(item.rewardRoles)
+      ? item.rewardRoles
+      : Object.entries(object(item.levelRewards).roles).map(([level, roleId]) => ({ level: Number(level), roleId }));
+    const rewardRoles = pickArray(rawRewardRoles, rawRole => {
+      const role = object(rawRole);
+      const level = Number(role.level);
+      if (!Number.isInteger(level) || level < 1 || level > 10000 || !validSnowflake(String(role.roleId || ''))) return null;
+      return {
+        level,
+        roleId: String(role.roleId),
+        ...(typeof role.roleName === 'string' ? { roleName: role.roleName.slice(0, 80) } : {})
+      };
+    }, 500);
     guilds[guildId] = {
       users,
-      rewardRoles: pickArray(item.rewardRoles, role => pick(role, ['level', 'roleId', 'roleName']), 500),
+      rewardRoles,
       stats: {
         messages: Math.max(0, Number(stats.messages) || 0),
         voiceMinutes: Math.max(0, Number(stats.voiceMinutes) || 0)
@@ -965,7 +978,20 @@ function applyLevelingStore(advancedRoot, data) {
     }
     current.users = currentUsers;
     current.stats = mergeObject(current.stats, pick(source.stats, ['messages', 'voiceMinutes']));
-    if (Array.isArray(source.rewardRoles)) current.rewardRoles = structuredClone(source.rewardRoles);
+    if (Array.isArray(source.rewardRoles)) {
+      const roles = {};
+      for (const rawRole of source.rewardRoles) {
+        const role = object(rawRole);
+        const level = Number(role.level);
+        if (!Number.isInteger(level) || level < 1 || level > 10000 || !/^\\d{17,20}$/.test(String(role.roleId || ''))) continue;
+        roles[String(level)] = String(role.roleId);
+      }
+      current.levelRewards = {
+        ...object(current.levelRewards),
+        roles
+      };
+    }
+    delete current.rewardRoles;
     for (const reminder of pickArray(source.reminders, item => {
       if (!isRecord(item) || !/^\d{17,20}$/.test(String(item.userId || '')) ||
           !/^\d{17,20}$/.test(String(item.channelId || ''))) return null;
