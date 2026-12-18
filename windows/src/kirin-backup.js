@@ -786,7 +786,6 @@ function importLegacyWindowsBackup(input, options = {}) {
     settings: {}, warnings: {}, features: {}, advanced: {}, music: {},
     telegram: {}, notifications: {}, presence: {}
   };
-  const allowed = new Set(LEGACY_JSON_FILES);
   let importedJsonFiles = 0;
   for (const filename of LEGACY_JSON_FILES) {
     const archivePath = 'data/' + filename;
@@ -823,10 +822,8 @@ function writeImportedBackup(targetPath, buffer, options = {}) {
   }
   const dataDir = path.resolve(options.dataDir || DATA_DIR);
   const relative = path.relative(dataDir, output);
-  if (relative === '' || relative === '..' || relative.startsWith('..' + path.sep) === false && !path.isAbsolute(relative)) {
-    if (relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
-      throw new Error('Simpan fail .kbu di luar folder data bot.');
-    }
+  if (relative === '' || (!relative.startsWith('..' + path.sep) && relative !== '..' && !path.isAbsolute(relative))) {
+    throw new Error('Simpan fail .kbu di luar folder data bot.');
   }
   const { isRuntimeActive } = require('./runtime-lock');
   if (options.requireStopped !== false && isRuntimeActive(dataDir)) {
