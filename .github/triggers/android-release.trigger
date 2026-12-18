@@ -6,3 +6,4 @@ Source version: VERSION_NAME=0.3.20 and VERSION_CODE=23; resolve the plain v0.3.
 Channel: Pre-release
 Acceptance: Physical-device and controlled Discord acceptance are required. Do not promote to Stable until those tests pass.
 Workflow: Final APKs must be signed with the configured persistent release keystore before checksum verification.
+Rebuild reason: publish the CI-verified Android music-streaming optimization from work/android-music-streaming-optimization as the existing v0.3.20 Pre-release; retain VERSION_NAME=0.3.20 and VERSION_CODE=23.
