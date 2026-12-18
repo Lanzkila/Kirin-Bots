@@ -6,6 +6,13 @@ _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
 _Generated: 18 Dec 2026 • 14:14 MYT_
 
+## 18 Dec 2026 • 14:14 MYT — `88a4a75`
+
+**test(backup): preserve newer settings during legacy ZIP restore**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/88a4a75a496e2e9591e67c42cfee77612726f850)
+
+- ✏️ Updated: `windows/test/kirin-backup.test.js`
+
 ## 18 Dec 2026 • 14:14 MYT — `f736d93`
 
 **fix(backup): detect actual portable settings in legacy ZIP**  
@@ -719,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d8cc4b88342ca1b556378fb4554bd83a715b01)
 
 - ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 16 Dec 2026 • 19:35 MYT — `e66c4cb`
-
-**feat(windows): expose full backup through desktop bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e66c4cbeb0b87ceb042d31204ed0b3168880f39a)
-
-- ✏️ Updated: `windows/src/index.js`
 
 ---
 
