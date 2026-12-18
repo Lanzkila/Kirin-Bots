@@ -5,6 +5,7 @@ Status: [WIP] GnuTLS/HTTPS source build, Android unit tests and five-APK packagi
 Branch: work/android-music-streaming-optimization
 Base: main @ 1a7c3b5258a3049b0a98523922f41f5940d9b802
 Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
+Candidate Android build: v0.3.21 (versionCode 24, PRE_RELEASE); release notes prepared for physical-device acceptance.
 Date: 2026-12-19
 Scope: Android music playback pipeline only. Windows/Desktop is the behavior and performance reference; its source and release assets must not be changed.
 Source preservation: When replacing existing source logic, retain the previous implementation verbatim in // comments and add the new active implementation below it. Do not delete legacy code without explicit approval.
@@ -117,10 +118,10 @@ Expected primary Android touch points (not a fixed file-count limit):
 
 RELEASE AND VERSION POLICY
 --------------------------
-- Do not bump versionName/versionCode while this is only a plan or while implementation is unverified.
-- Do not create a release during implementation.
-- When the code and CI are ready for physical testing, prepare the next Android version using the existing version.kt + matching release-notes workflow, then publish as GitHub Pre-release only.
-- The user performs any Stable promotion manually after testing. Never auto-promote.
+- [DONE] Prepared Android test candidate 0.3.21 / versionCode 24 in android/buildsrc/version.kt and added matching android/release notes/0.3.21.md.
+- [WIP] Candidate channel is PRE_RELEASE only. Publish it as a GitHub Pre-release for device testing; do not auto-promote to Stable.
+- [TODO] Run the release/package workflow from main after the tested branch contents are ready to be promoted; do not bypass the existing release resolver or create a release tag manually.
+- The user performs any Stable promotion manually after physical testing. Never auto-promote.
 - The APK must remain a single KirinBots app containing the selected native dependencies; do not create separate yt-dlp or FFmpegKit APKs.
 
 ACCEPTANCE GATES
@@ -155,3 +156,12 @@ CURRENT EXECUTION STATUS
 - [TODO] Install/test a build on a physical Android device and controlled Discord server.
 - [TODO] Do not mark this roadmap DONE until runtime HTTPS/TLS/Opus, progressive no-fallback playback, and physical-device/Discord acceptance all pass.
 
+
+VERSION 0.3.21 TEST CANDIDATE — 2026-12-19
+-----------------------------------------
+- [DONE] Created android/release notes/0.3.21.md for the Android Pre-release candidate.
+- [DONE] Candidate version is 0.3.21, versionCode 24, RELEASE_CHANNEL PRE_RELEASE.
+- [DONE] Release notes document GnuTLS + HTTPS build checks, four-ABI packaging, incremental Ogg/Opus FIFO path, fallback policy, and CI-known notices.
+- [WIP] CI source verification will run from work/android-music-streaming-optimization after the version source is updated.
+- [TODO] Build and publish a signed GitHub Pre-release APK through the existing release workflow after the candidate branch changes are ready to be promoted to main.
+- [TODO] Install and test on a physical Android device; Stable promotion remains manual and blocked until acceptance passes.
