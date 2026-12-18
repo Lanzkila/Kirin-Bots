@@ -13,6 +13,13 @@ const STORE_IDS = Object.freeze([
 const WINDOWS_INTEGRATION_FIELDS = Object.freeze([
   'aiChannelId', 'tempCreatorId', 'feeds', 'social', 'anime', 'malNews', 'levelRewards'
 ]);
+const WINDOWS_OPTIONAL_STORE_IDS = new Set([
+  'server_integrations',
+  'social_subscriptions',
+  'telegram_bridges',
+  'notification_preferences',
+  'presence_preferences'
+]);
 const LEGACY_JSON_FILES = Object.freeze([
   'settings.json', 'warnings.json', 'features.json', 'advanced.json',
   'music.json', 'telegram.json', 'notification-center.json', 'presence.json'
@@ -648,7 +655,7 @@ function applySocialSubscriptionStore(advancedRoot, data) {
   return next;
 }
 
-function collectStoresFromSnapshots(snapshot) {
+function collectStoresFromSnapshots(snapshot, options = {}) {
   const settings = object(snapshot.settings);
   const warnings = object(snapshot.warnings);
   const feature = object(snapshot.features);
@@ -676,7 +683,7 @@ function collectStoresFromSnapshots(snapshot) {
     };
   }
 
-  return [
+  const stores = [
     { storeId: 'bot', schemaVersion: 1, required: true, data: { guilds: botGuilds } },
     { storeId: 'community', schemaVersion: 1, required: true, data: cleanCommunityStore(feature, {}) },
     { storeId: 'leveling', schemaVersion: 1, required: true, data: cleanLevelingStore(advanced, levelingReminders) },
@@ -688,6 +695,10 @@ function collectStoresFromSnapshots(snapshot) {
     { storeId: 'notification_preferences', schemaVersion: 1, required: false, data: cleanNotificationPreferencesStore(snapshot.notifications) },
     { storeId: 'presence_preferences', schemaVersion: 1, required: false, data: cleanPresencePreferencesStore(snapshot.presence) }
   ];
+  if (!(options.optionalStoreIds instanceof Set)) return stores;
+  return stores.filter(store =>
+    !WINDOWS_OPTIONAL_STORE_IDS.has(store.storeId) || options.optionalStoreIds.has(store.storeId)
+  );
 }
 
 function collectStores(dataDir = DATA_DIR) {
@@ -812,8 +823,23 @@ function importLegacyWindowsBackup(input, options = {}) {
   }
 
   if (!importedJsonFiles) throw new Error('Backup legacy tidak mengandungi mana-mana JSON data yang disokong.');
+
+  const optionalStoreIds = new Set();
+  const advancedGuilds = Object.values(object(snapshots.advanced).guilds).map(object);
+  const serverIntegrationFields = ['aiChannelId', 'tempCreatorId', 'feeds', 'anime', 'malNews', 'levelRewards'];
+  if (advancedGuilds.some(guild =>
+    serverIntegrationFields.some(field => Object.prototype.hasOwnProperty.call(guild, field))
+  )) optionalStoreIds.add('server_integrations');
+  if (advancedGuilds.some(guild => Object.prototype.hasOwnProperty.call(guild, 'social'))) {
+    optionalStoreIds.add('social_subscriptions');
+  }
+  if (files.has('data/telegram.json')) optionalStoreIds.add('telegram_bridges');
+  if (files.has('data/notification-center.json')) optionalStoreIds.add('notification_preferences');
+  if (files.has('data/presence.json')) optionalStoreIds.add('presence_preferences');
+
   const createdAt = Date.parse(String(manifest.createdAt || ''));
-  const built = buildBackup(collectStoresFromSnapshots(snapshots), {
+  const legacyStores = collectStoresFromSnapshots(snapshots, { optionalStoreIds });
+  const built = buildBackup(legacyStores, {
     appVersion: options.appVersion || require('../package.json').version,
     createdAtUtc: Number.isFinite(createdAt) ? new Date(createdAt).toISOString() : undefined,
     now: Number.isFinite(createdAt) ? createdAt : undefined,
