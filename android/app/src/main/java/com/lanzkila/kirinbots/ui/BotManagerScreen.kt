@@ -2173,7 +2173,17 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                                     }
                                                 )
                                                 EnginePlaybackCheckRow("yt-dlp audio resolver", support.ytDlpVersion, support.ytDlpAvailable)
+                                                EnginePlaybackCheckRow(
+                                                    "yt-dlp Android runtime pack",
+                                                    BuildConfig.YOUTUBEDL_ANDROID_RUNTIME_VERSION,
+                                                    support.ytDlpAvailable
+                                                )
                                                 EnginePlaybackCheckRow("FFmpegKit engine", support.ffmpegVersion, support.ffmpegExecutionAvailable)
+                                                EnginePlaybackCheckRow(
+                                                    "FFmpegKit package",
+                                                    BuildConfig.FFMPEG_PACKAGE_VERSION,
+                                                    support.ffmpegExecutionAvailable
+                                                )
                                                 EnginePlaybackCheckRow("Opus encoder", "libopus", support.opusEncoderAvailable)
                                                 EnginePlaybackCheckRow(
                                                     "HTTP stream protocol",
@@ -2361,8 +2371,16 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                     }
                                     updates?.let { result ->
                                         EngineVersionCheckRow("yt-dlp binary", result.ytDlp, automaticInstall = true)
-                                        EngineVersionCheckRow("yt-dlp Android runtime pack", result.runtimePack)
-                                        EngineVersionCheckRow("FFmpegKit package", result.ffmpeg)
+                                        EngineVersionCheckRow(
+                                            "yt-dlp Android runtime pack",
+                                            result.runtimePack,
+                                            updateNote = "This package provides the native yt-dlp integration and its separate FFmpeg helper. Update through a newer KirinBots APK."
+                                        )
+                                        EngineVersionCheckRow(
+                                            "FFmpegKit package",
+                                            result.ffmpeg,
+                                            updateNote = "This package supplies FFmpegKit's Opus encoder for Discord music. Update through a newer KirinBots APK; an update notice alone does not mean current playback is broken."
+                                        )
                                         Text("Last checked: " + result.checkedAt, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     engineUpdateMessage?.let {
@@ -2577,7 +2595,12 @@ private fun EnginePlaybackCheckRow(title: String, value: String, ready: Boolean)
 }
 
 @Composable
-private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck, automaticInstall: Boolean = false) {
+private fun EngineVersionCheckRow(
+    title: String,
+    result: EngineVersionCheck,
+    automaticInstall: Boolean = false,
+    updateNote: String? = null
+) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(title, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
@@ -2603,8 +2626,11 @@ private fun EngineVersionCheckRow(title: String, result: EngineVersionCheck, aut
         )
         if (result.updateAvailable) {
             Text(
-                if (automaticInstall) "The installed yt-dlp binary can be updated through the in-app updater."
-                else "This is a bundled Android dependency; update it through a newer KirinBots APK.",
+                when {
+                    automaticInstall -> "The installed yt-dlp binary can be updated through the in-app updater."
+                    !updateNote.isNullOrBlank() -> updateNote
+                    else -> "This is a bundled Android dependency; update it through a newer KirinBots APK."
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.secondary
             )
