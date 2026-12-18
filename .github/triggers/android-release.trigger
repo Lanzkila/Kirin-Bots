@@ -6,5 +6,6 @@ Source version: VERSION_NAME=0.3.19 and VERSION_CODE=22; release workflow resolv
 Channel: Pre-release
 Acceptance: Physical-device and controlled Discord acceptance are required. Do not promote to Stable until those tests pass.
 Workflow: Final APKs are signed with the configured release keystore before checksum verification.
-Retry: use direct Android Build Tools executable discovery.
+Retry: parse V3 signer certificate fingerprint.
+
 Retry: normalize signer certificate digest parsing.
