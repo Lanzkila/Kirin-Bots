@@ -649,3 +649,54 @@ test('rejects unrelated ZIP files and runtime-active legacy conversion', () => {
     fs.rmSync(directory, { recursive: true, force: true });
   }
 });
+
+
+
+test('legacy ZIP without newer Windows preferences does not clear target-only settings', () => {
+  const source = temporaryDirectory();
+  const target = temporaryDirectory();
+  try {
+    seedData(source);
+    const legacy = fullBackup.createFullBackup({ dataDir: source });
+    const imported = backup.importLegacyWindowsBackup(legacy.buffer);
+    const parsed = readKirinBackup(imported.buffer);
+    const importedIds = parsed.stores.map(store => store.storeId).sort();
+
+    assert.deepEqual(importedIds, [
+      'anime_watchlist', 'bot', 'community', 'leveling', 'music'
+    ]);
+
+    seedData(target);
+    seedWindowsOnlyStores(target);
+    const receipt = backup.restoreBackup(imported.buffer, { dataDir: target, requireStopped: false });
+    assert.equal(receipt.restored.length, 5);
+    assert.equal(receipt.restored.includes('server_integrations'), false);
+    assert.equal(receipt.restored.includes('social_subscriptions'), false);
+    assert.equal(receipt.restored.includes('telegram_bridges'), false);
+    assert.equal(receipt.restored.includes('notification_preferences'), false);
+    assert.equal(receipt.restored.includes('presence_preferences'), false);
+
+    const advanced = JSON.parse(fs.readFileSync(path.join(target, 'advanced.json'), 'utf8'));
+    const guild = advanced.guilds['123456789012345678'];
+    assert.equal(guild.aiChannelId, '223456789012345678');
+    assert.equal(guild.feeds[0].source, 'Lanzkila/Kirin-Bots');
+    assert.equal(guild.social[0].source, 'Lanzkila/Kirin-Bots');
+    assert.deepEqual(guild.levelRewards.roles, { '5': '523456789012345678' });
+
+    const telegram = JSON.parse(fs.readFileSync(path.join(target, 'telegram.json'), 'utf8'));
+    assert.equal(telegram.guilds['123456789012345678'].bridges[0].telegramChatId, '-1001234567890');
+    assert.equal(telegram.pending[0].id, 'pending-secret');
+
+    const notifications = JSON.parse(fs.readFileSync(path.join(target, 'notification-center.json'), 'utf8'));
+    assert.equal(notifications.guilds['123456789012345678'].quiet.start, '22:30');
+    assert.equal(notifications.pending[0].payload.content, 'private pending message');
+
+    const presence = JSON.parse(fs.readFileSync(path.join(target, 'presence.json'), 'utf8'));
+    assert.equal(presence.mode, 'auto');
+    assert.equal(presence.manual.text, 'Saved desktop presence');
+    assert.equal(fs.existsSync(receipt.safetySnapshot), true);
+  } finally {
+    fs.rmSync(source, { recursive: true, force: true });
+    fs.rmSync(target, { recursive: true, force: true });
+  }
+});
