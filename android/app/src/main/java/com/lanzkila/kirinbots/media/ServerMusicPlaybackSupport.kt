@@ -19,7 +19,8 @@ internal data class ServerMusicPlaybackSupport(
     val ffmpegExecutionAvailable: Boolean,
     val opusEncoderAvailable: Boolean,
     val httpProtocolAvailable: Boolean,
-    val httpsProtocolAvailable: Boolean
+    val httpsProtocolAvailable: Boolean,
+    val tlsBackendSummary: String
 ) {
     val isReady: Boolean
         get() = ytDlpAvailable &&
@@ -42,6 +43,28 @@ internal fun hasFfmpegProtocol(output: String, protocolName: String): Boolean {
     return output.lineSequence().any { line ->
         line.trim().equals(protocolName, ignoreCase = true)
     }
+}
+
+/**
+ * Reports TLS libraries explicitly enabled in FFmpeg's configure summary.
+ * This is diagnostic metadata only; the registered "https" protocol remains
+ * the runtime capability gate used by [ServerMusicPlaybackSupport.isReady].
+ */
+internal fun detectFfmpegTlsBackends(output: String): String {
+    if (output.isBlank()) return "Not reported"
+
+    val labels = mapOf(
+        "openssl" to "OpenSSL",
+        "gnutls" to "GnuTLS",
+        "mbedtls" to "mbedTLS"
+    )
+    val enabled = Regex("""--enable-(openssl|gnutls|mbedtls)\\b""")
+        .findAll(output)
+        .mapNotNull { match -> labels[match.groupValues[1].lowercase()] }
+        .distinct()
+        .toList()
+
+    return enabled.takeIf { it.isNotEmpty() }?.joinToString(", ") ?: "No TLS backend flag reported"
 }
 
 internal suspend fun inspectServerMusicPlaybackSupport(
@@ -79,6 +102,11 @@ internal suspend fun inspectServerMusicPlaybackSupport(
         if (ReturnCode.isSuccess(session.returnCode)) session.output.orEmpty() else ""
     }.getOrDefault("")
 
+    val buildConfigurationOutput = runCatching {
+        val session = FFmpegKit.executeWithArguments(arrayOf("-hide_banner", "-buildconf"))
+        if (ReturnCode.isSuccess(session.returnCode)) session.output.orEmpty() else ""
+    }.getOrDefault("")
+
     ServerMusicPlaybackSupport(
         ytDlpVersion = ytDlpVersion,
         ffmpegVersion = ffmpegVersion,
@@ -88,6 +116,7 @@ internal suspend fun inspectServerMusicPlaybackSupport(
         ffmpegExecutionAvailable = ffmpegExecutionAvailable,
         opusEncoderAvailable = hasFfmpegEncoder(encoderOutput, "libopus"),
         httpProtocolAvailable = hasFfmpegProtocol(protocolOutput, "http"),
-        httpsProtocolAvailable = hasFfmpegProtocol(protocolOutput, "https")
+        httpsProtocolAvailable = hasFfmpegProtocol(protocolOutput, "https"),
+        tlsBackendSummary = detectFfmpegTlsBackends(buildConfigurationOutput)
     )
 }
