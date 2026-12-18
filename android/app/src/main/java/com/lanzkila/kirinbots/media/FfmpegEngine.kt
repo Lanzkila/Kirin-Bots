@@ -15,6 +15,7 @@ import kotlinx.coroutines.withContext
 import java.io.FileDescriptor
 import java.io.RandomAccessFile
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 
 
 internal fun parseFfmpegVersionOutput(output: String): String? =
@@ -404,17 +405,27 @@ class FfmpegEngine {
                 "-ac", "2"
             )
             if (filters.isNotEmpty()) arguments += listOf("-af", filters.joinToString(","))
-            arguments += listOf("-flush_packets", "1", "-f", "ogg", pipePath)
+            // Ogg defaults to one-second pages; use 100 ms pages for lower first-audio latency.
+            arguments += listOf(
+                "-page_duration", "100000",
+                "-flush_packets", "1",
+                "-f", "ogg", pipePath
+            )
 
             val activeTaskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus pipe")
             taskId = activeTaskId
+            val monitorFinished = AtomicBoolean(false)
+            val finishMonitor: (Boolean, String) -> Unit = { success, message ->
+                if (monitorFinished.compareAndSet(false, true)) {
+                    FfmpegLiveConsoleMonitor.finish(activeTaskId, success, message)
+                }
+            }
             onTaskStarted(activeTaskId)
 
             session = FFmpegKit.executeWithArgumentsAsync(
                 arguments.toTypedArray(),
                 { finished ->
-                    FfmpegLiveConsoleMonitor.finish(
-                        activeTaskId,
+                    finishMonitor(
                         ReturnCode.isSuccess(finished.returnCode),
                         "FFmpeg exit code " + finished.returnCode
                     )
@@ -476,10 +487,7 @@ class FfmpegEngine {
             }
             parser.finish()
         } catch (cancelled: CancellationException) {
-            session?.let { FFmpegKit.cancel(it.sessionId) }
-            taskId?.let {
-                FfmpegLiveConsoleMonitor.finish(it, false, "FFmpeg audio pipe stream cancelled.")
-            }
+            session?.let { activeSession -> runCatching { FFmpegKit.cancel(activeSession.sessionId) } }
             throw cancelled
         } catch (error: Exception) {
             taskId?.let {
@@ -499,12 +507,12 @@ class FfmpegEngine {
             }
             throw error
         } finally {
-            if (session != null && !completed.isCompleted) {
-                FFmpegKit.cancel(session!!.sessionId)
-                taskId?.let {
-                    FfmpegLiveConsoleMonitor.finish(it, false, "FFmpeg audio pipe stream cancelled.")
+            session
+                ?.takeIf { !completed.isCompleted }
+                ?.let { activeSession ->
+                    runCatching { FFmpegKit.cancel(activeSession.sessionId) }
+                    finishMonitor(false, "FFmpeg audio pipe stream cancelled.")
                 }
-            }
             pipeDescriptor?.let { descriptor ->
                 runCatching { Os.close(descriptor) }
             }
