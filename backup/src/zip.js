@@ -206,9 +206,7 @@ function readZip(input, options = {}) {
       fail('INVALID_ZIP', 'ZIP entry name is not valid UTF-8.');
     }
     if (options.allowLegacyDataPaths && (name === 'BACKUP-MANIFEST.json' || name === 'README.txt')) {
-      if (name !== 'BACKUP-MANIFEST.json' && name !== 'README.txt') {
-        fail('INVALID_PATH', 'Unexpected legacy backup root entry.');
-      }
+      // The legacy manifest and readme are the only permitted root-level entries.
     } else if (options.allowLegacyDataPaths && name.startsWith('data/')) {
       validateLegacyDataPath(name);
     } else {
