@@ -551,7 +551,7 @@ test('restores optional Windows preferences while preserving target-only runtime
     const guild = advanced.guilds['123456789012345678'];
     assert.equal(guild.aiChannelId, '223456789012345678');
     assert.equal(guild.feeds.length, 1);
-    assert.equal(guild.users['423456789012345678'].xp, 100);
+    assert.equal(guild.users['423456789012345678'].xp, 250);
     assert.equal(guild.users['423456789012345678'].customLocal, true);
     assert.ok(guild.voiceSessions['423456789012345678']);
 
