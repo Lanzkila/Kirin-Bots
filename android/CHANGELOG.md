@@ -4,7 +4,35 @@
 
 _Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 18:42 MYT_
+_Generated: 18 Dec 2026 • 18:58 MYT_
+
+## 18 Dec 2026 • 18:58 MYT — `59c228c`
+
+**docs(android): summarize v0.3.20 engine manager roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59c228c481fe424910ff68878f0c22951031a512)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 18 Dec 2026 • 18:58 MYT — `da46d61`
+
+**docs(android): record v0.3.20 engine manager plan**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da46d6167723143bca71bc5001b3a421d9cda454)
+
+- ✏️ Updated: `android/docs/roadmap-next.txt`
+
+## 18 Dec 2026 • 18:58 MYT — `71cac32`
+
+**docs(android): add v0.3.20 prerelease notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71cac32995fbd0de1da2ccb01f3ab91cf10a36f0)
+
+- ➕ Added: `android/release notes/0.3.20.md`
+
+## 18 Dec 2026 • 18:58 MYT — `1edd1f4`
+
+**chore(android): prepare v0.3.20 prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1edd1f46a3a2b690eea59b4324870a0244ec4318)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
 
 ## 18 Dec 2026 • 18:41 MYT — `ab72fcd`
 
@@ -677,34 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae474c492b1d60582df57143e464c405b9efe1fb)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpAutoUpdater.kt`
-
-## 17 Dec 2026 • 21:02 MYT — `999161f`
-
-**docs(backup): correct Android next roadmap state**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/999161f0102af97694c2deb7ac88fd25ab748316)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 21:02 MYT — `fafdb2c`
-
-**docs(backup): sync platform roadmap with implementation and CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fafdb2c81ba80085002f17311ce39011494970f7)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 17 Dec 2026 • 20:47 MYT — `16d70ba`
-
-**fix(backup): replace all restored Android leveling reminders**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16d70ba26124af9ba634dc2eb27b8e54f5ef6c4d)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/KirinBackupManager.kt`
-
-## 17 Dec 2026 • 20:47 MYT — `84e8f61`
-
-**docs(backup): update Android KBU implementation roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/84e8f611c4a3e79a97b4fcee586aeaf3b6ff9591)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
