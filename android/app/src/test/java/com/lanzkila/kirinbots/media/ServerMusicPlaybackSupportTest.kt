@@ -1,5 +1,6 @@
 package com.lanzkila.kirinbots.media
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -39,6 +40,21 @@ class ServerMusicPlaybackSupportTest {
         assertTrue(hasFfmpegProtocol(output, "https"))
         assertFalse(hasFfmpegProtocol(output, "ftp"))
         assertFalse(hasFfmpegProtocol(output, "http-proxy"))
+    }
+
+
+    @Test
+    fun identifiesExplicitTlsBackendConfigureFlags() {
+        assertEquals("OpenSSL", detectFfmpegTlsBackends("configuration: --enable-openssl --disable-gnutls"))
+        assertEquals(
+            "GnuTLS, mbedTLS",
+            detectFfmpegTlsBackends("configuration: --enable-gnutls --enable-mbedtls")
+        )
+        assertEquals(
+            "No TLS backend flag reported",
+            detectFfmpegTlsBackends("configuration: --disable-openssl --disable-gnutls")
+        )
+        assertEquals("Not reported", detectFfmpegTlsBackends(""))
     }
 
     @Test
