@@ -1,12 +1,13 @@
 ANDROID DISCORD MUSIC STREAMING — LATENCY & WINDOWS PARITY
 =============================================================
 
-Status: [WIP] Planning recorded; implementation and acceptance have not started.
+Status: [WIP] Phase 0 timing instrumentation and Phase 1 TLS diagnostics are in progress; Android CI and device acceptance remain pending.
 Branch: work/android-music-streaming-optimization
 Base: main @ fde6e63c31ab233fdc9b75eedcda3f7c8c4aa66b
 Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
 Date: 2026-12-18
 Scope: Android music playback pipeline only. Windows/Desktop is the behavior and performance reference; its source and release assets must not be changed.
+Source preservation: When replacing existing source logic, retain the previous implementation verbatim in // comments and add the new active implementation below it. Do not delete legacy code without explicit approval.
 
 GOAL
 ----
@@ -43,6 +44,7 @@ Phase 0 — Baseline measurements and reproduction
 
 Phase 1 — Correct FFmpegKit HTTPS runtime
 - [WIP] Engine Manager now reports explicit OpenSSL/GnuTLS/mbedTLS configure flags alongside the registered HTTPS protocol; actual APK/device output still needs verification.
+- [WIP] Standalone TLS parser smoke checks passed all four cases; Android runtime readout remains pending.
 - [TODO] Inspect the exact FFmpegKit AAR/native libraries loaded by the APK, including artifact origin, ABI coverage, configure flags, registered protocols, TLS libraries and libopus encoder.
 - [TODO] Provide one compatible full-featured runtime with both the existing audio/Opus functions and verified HTTPS support. Do not replace it with an HTTPS-only package that omits required audio features.
 - [TODO] Prefer a reproducible pinned source build or a verified upstream artifact. If a custom AAR is needed, document its source pin, build options, checksums, ABI outputs and license/source obligations.
