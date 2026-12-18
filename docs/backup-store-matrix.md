@@ -1,49 +1,54 @@
 # KirinBackup v1 — Portable Store Matrix
 
-Date: 2026-12-17  
-Status: Initial five-store registry implemented; full persistent-store audit remains WIP.
+Date: 2026-12-18  
+Status: Five shared core stores and five optional Windows extension stores are implemented and covered by Windows CI. Cross-platform binary fixtures and real-device restore acceptance remain open.
 
-This matrix defines exactly what the current .kbu v1 adapter exports. "Full" means all stores registered in this v1 allowlist; it does not mean every persistent feature module in Kirin Bots is included yet.
+"Full" means every store registered by the archive's source adapter, not every persistent file or event in Kirin Bots. Each adapter exports an explicit allowlist; it never recursively copies the data directory.
 
-## Registered in v1
+## Shared core stores
 
 | Logical store | Android source | Windows source | Portable data |
 | --- | --- | --- | --- |
-| bot | bot-data.json via BotDataStore | settings.json + warnings.json | Approved guild setup fields and moderation warnings |
-| community | community-data.json + cases/role menus in bot-data.json | features.json | AutoMod, suggestions/votes, tickets, moderation cases, role menus and channel/category settings |
-| leveling | leveling-data.json | advanced.json | XP, chat/voice XP, last chat, reward roles, counters and queued reminders |
-| music | music-data.json | music.json | Persistent player settings, history, playlists, favourites and listening statistics |
-| anime_watchlist | anime-watchlist-data.json | features.json | Per-user anime watchlists |
+| `bot` | BotDataStore | `settings.json` + `warnings.json` | Approved guild setup fields and moderation warnings |
+| `community` | CommunityDataStore + BotDataStore | `features.json` | AutoMod, suggestions/votes, tickets, moderation cases, role menus and channel/category settings |
+| `leveling` | LevelingDataStore | `advanced.json` | XP, chat/voice XP, last chat, reward roles, counters and queued reminders |
+| `music` | MusicDataStore | `music.json` | Persistent player settings, history, playlists, favourites and listening statistics |
+| `anime_watchlist` | AnimeWatchlistDataStore | `features.json` | Per-user anime watchlists |
 
-The platform adapters translate different native shapes (Android playlist buckets under playlists.users, Windows playlist buckets at guild.playlists, Android watchlists as arrays and Windows watchlists as maps). Those native filenames/shapes are not part of the public archive contract.
+## Optional Windows extension stores
 
-## Explicit exclusions
+These IDs are written by the Windows adapter as optional archive entries. The current Android reader may skip unknown optional stores until its native adapter implements them; the five shared core stores remain independently restorable.
 
-- Discord bot tokens, OAuth credentials, API keys, passwords, .env values and OS-bound secure storage.
-- Active Music/Voice sessions, current queues, voice checkpoints/session maps and temporary runtime state.
-- Cache, logs, downloaded media, transient notification payload files and temporary files.
-- Windows temporary role grants and pending deletion queues.
-- Local-only fields not included in the store allowlists.
+| Logical store | Windows source | Portable data | Explicitly excluded |
+| --- | --- | --- | --- |
+| `server_integrations` | `advanced.json` | RSS/GitHub feed definitions, AniList/MAL subscriptions and channels, level-reward role configuration | Polling keys/cursors, sent maps, runtime state |
+| `social_subscriptions` | `advanced.json` `guilds.social` | YouTube, Twitch and GitHub source, target channel and optional role | `lastKey`, timestamps/checkpoints, errors, caches |
+| `telegram_bridges` | `telegram.json` | Bridge-to-chat/channel mappings, title, type, enabled state and role | Telegram token, pending updates, seen chats, delivery cursors, attachments and errors |
+| `notification_preferences` | `notification-center.json` | Quiet Hours enabled/start/end/timezone | Pending messages, retry queue, delivery history and attachment files |
+| `presence_preferences` | `presence.json` | Manual activity, Auto mode and rotation interval | Discord Gateway/session/runtime state |
 
-Credentials must be entered again through the existing secure credential interface after moving data to another device.
+## Platform mapping and exclusions
 
-## Not in v1 — audit and mapping pending
+The adapters translate different native shapes (Android playlist buckets under `playlists.users`, Windows playlist buckets at `guild.playlists`, Android watchlists as arrays and Windows watchlists as maps). Native filenames are not part of the public archive contract.
 
-These stores/features are deliberately not exported until their source schemas, credential boundaries and cross-platform counterparts are audited:
+Never export Discord/OAuth tokens, API keys, passwords, `.env`, Android Keystore material, Windows Credential Manager data or OS-bound secrets. Active Music/Voice sessions, current queues, voice checkpoints, caches, logs, downloaded media, notification attachment files and temporary files remain local. `notification-feed.json` is local event history and is intentionally excluded.
 
-| Area | Known persistence/source | Current status |
+Credentials must be re-entered through the existing secure credential interface after moving data to another device.
+
+## Not registered
+
+| Area | Known persistence/source | Current handling |
 | --- | --- | --- |
-| Notifications and retry queues | Android notification stores; Windows notification-center.json and pending attachments | Not registered |
-| Telegram bridge | Android Telegram bridge store; Windows telegram.json | Not registered; token/config fields require explicit secret filtering |
-| AniList feed subscriptions/reminders | Android anilist-data.json; Windows feed logic and existing advanced feed state | Not registered |
-| RSS / advanced feeds and deduplication | Windows advanced.json guild feeds / seen fields | Not registered |
-| Social/feed event history | Android social feed store and Windows notification/social modules | Not registered |
-| Presence settings and other feature-local state | Android and Windows platform stores | Audit pending |
+| Notification event history | Windows `notification-feed.json` and Android social notification history | Local-only history; not portable |
+| Notification pending/retry queues | Windows `notification-center.json`, `notification-pending/` | Local-only; excluded |
+| Telegram pending update/media queue | Windows `telegram.json` | Local-only; excluded |
+| Windows feature runtime state | Temporary role grants, pending deletes, AniList/MAL sent maps, feed cursors | Local-only; excluded |
+| Android-specific stores beyond the shared five | Android notification, Telegram bridge, social/feed state, Presence | Audit/native mapping remains separate |
 
-A future store must have a stable ID, schema version, explicit portable-field allowlist, explicit exclusions, both platform mappings (or a documented unsupported platform result), tests and a restore migration before it is added to the registry.
+Legacy Windows ZIP v1 conversion is implemented as a read-only migration into `.kbu`; it imports only the explicitly allowlisted Windows JSON files. Legacy Android ZIP and server-scoped archive import remain separate work.
 
 ## Validation status
 
-- Windows NodeJS .kbu create/inspect/restore, safety snapshot and rollback tests: passing in [Windows CI run #50055768675](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50055768675).
-- Android Kotlin writer/reader/restore and UI integration: CI verification is running; cross-platform fixtures and physical-device acceptance remain open.
-- Windows Desktop uses the Windows NodeJS adapter through the existing Tauri-managed bot runtime; Desktop CI and device acceptance remain open.
+- Windows NodeJS adapter, ten-store create/inspect/restore, Windows legacy ZIP conversion, safety snapshots and rollback: passing in [Windows CI run #50237152681](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50237152681).
+- Android Kotlin writer/reader/restore and UI integration: source verification passed; immutable cross-platform fixtures and physical-device acceptance remain open.
+- Windows Desktop uses the same Windows NodeJS adapter through the existing Tauri-managed runtime; physical-PC acceptance remains open.
