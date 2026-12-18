@@ -3029,6 +3029,7 @@ class MusicCommandPort(context: Context) {
                         bitrate = "128k",
                         filters = filters(settings),
                         seekSeconds = seekFrom,
+                        // Previous callback form retained: onTaskStarted = { taskId -> progressiveTaskId = taskId }
                         onTaskStarted = { taskId -> progressiveTaskId = taskId },
                         onFfmpegSessionStarted = {
                             trace.mark(MusicPlaybackStage.FFMPEG_SESSION_STARTED)
