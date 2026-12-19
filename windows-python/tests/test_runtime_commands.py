@@ -49,6 +49,10 @@ class FakeBridge:
     def map_to(_name):
         return lambda callback: callback
 
+    @staticmethod
+    def bridge_option(_name, input_type=None, **_kwargs):
+        return lambda callback: callback
+
 
 class CommandRegistrationTests(unittest.TestCase):
     def test_initial_core_command_groups_are_registered(self):
