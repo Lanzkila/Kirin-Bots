@@ -39,6 +39,7 @@ jobs:
           SINCE_LABEL="$(date -d '1 month ago' +'%d %b %Y')"
           NOW_LABEL="$(date +'%d %b %Y • %H:%M MYT')"
           TRACKED_PATHS=("windows-python/" ":(exclude)$CHANGELOG")
+          CODE_TICK="$(python3 -c 'print(chr(96), end="")')"
 
           {
             echo '# 📋 Kirin-Bots Windows Python Auto Changelog'
@@ -61,7 +62,7 @@ jobs:
             TS="$(git show -s --format='%at' "$HASH")"
             DATE_LOCAL="$(TZ='Asia/Kuala_Lumpur' date -d "@$TS" +'%d %b %Y • %H:%M MYT')"
 
-            printf '## %s — \140%s\140\n\n' "$DATE_LOCAL" "$SHORT" >> "$CHANGELOG"
+            printf '## %s — %s%s%s\n\n' "$DATE_LOCAL" "$CODE_TICK" "$SHORT" "$CODE_TICK" >> "$CHANGELOG"
             {
               echo "**$MESSAGE**  "
               echo "By **$AUTHOR** • [View commit](https://github.com/$GITHUB_REPOSITORY/commit/$HASH)"
@@ -79,7 +80,7 @@ jobs:
                 C*) LABEL='📑 Copied'; FILE="$OLD → $NEW" ;;
                 *)  LABEL='🔧 Changed'; FILE="$OLD" ;;
               esac
-              printf -- '- %s: \140%s\140\n' "$LABEL" "$FILE" >> "$CHANGELOG"
+              printf -- '- %s: %s%s%s\n' "$LABEL" "$CODE_TICK" "$FILE" "$CODE_TICK" >> "$CHANGELOG"
               CHANGE_LINES=$((CHANGE_LINES + 1))
               (( CHANGE_LINES >= 20 )) && break
             done < <(git diff-tree --root --no-commit-id --name-status -r -M "$HASH" -- "${TRACKED_PATHS[@]}")
