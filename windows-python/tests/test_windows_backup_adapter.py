@@ -5,6 +5,9 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest.mock import patch
+
+import backup.windows_adapter as windows_adapter
 
 from backup import (
     BackupError,
@@ -155,6 +158,42 @@ class WindowsBackupAdapterTests(unittest.TestCase):
             self.assertTrue(music["guilds"][GUILD]["lastSession"]["keep"])
             self.assertTrue(Path(restored["safetySnapshot"]).is_dir())
             self.assertIn("music.json", restored["files"])
+
+
+    def test_restore_rolls_back_already_written_files_after_later_write_fails(self):
+        archive = build_backup(collect_stores_from_snapshots(sample_snapshot()))["buffer"]
+        with tempfile.TemporaryDirectory() as temporary:
+            data_dir = Path(temporary) / "data"
+            data_dir.mkdir()
+            initial = {
+                "settings.json": b'{"local":{"custom":"keep"}}\n',
+                "warnings.json": b'{"old":{}}\n',
+                "features.json": b'{"guilds":{},"users":{}}\n',
+                "advanced.json": b'{"guilds":{},"reminders":[]}\n',
+                "music.json": b'{"guilds":{},"users":{}}\n',
+            }
+            for filename, payload in initial.items():
+                (data_dir / filename).write_bytes(payload)
+
+            atomic_write = windows_adapter._atomic_write
+
+            def fail_when_applying_warnings(target, payload):
+                target_path = Path(target)
+                if target_path.parent == data_dir and target_path.name == "warnings.json":
+                    raise OSError("simulated disk write failure")
+                return atomic_write(target_path, payload)
+
+            with patch("backup.windows_adapter._atomic_write", side_effect=fail_when_applying_warnings):
+                with self.assertRaisesRegex(RuntimeError, "Restore gagal"):
+                    restore_backup(
+                        archive,
+                        data_dir,
+                        require_stopped=False,
+                        runtime_active_checker=lambda _path: False,
+                    )
+
+            for filename, payload in initial.items():
+                self.assertEqual((data_dir / filename).read_bytes(), payload)
 
     def test_restore_refuses_when_runtime_is_active(self):
         archive = build_backup(collect_stores_from_snapshots(sample_snapshot()))["buffer"]
