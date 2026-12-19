@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:14 MYT_
+_Generated: 20 Dec 2026 • 01:16 MYT_
+
+## 20 Dec 2026 • 01:16 MYT — `b3602ce`
+
+**test(windows-python): await async worker cleanup on cancellation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b3602ce85fa184d63e50de8a3a2da7ecfb4554b8)
+
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 01:14 MYT — `de70c57`
 
