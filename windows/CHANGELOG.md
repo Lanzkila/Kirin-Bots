@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 02:16 MYT_
+_Generated: 20 Dec 2026 • 02:22 MYT_
+
+## 20 Dec 2026 • 02:22 MYT — `48fb448`
+
+**chore(release): prepare Android 0.3.23 and Desktop 0.1.12**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48fb448c8d91b36a383a70dcec7216003716de43)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/package.json`
+- ➕ Added: `desktop/release notes/0.1.12.md`
+- ✏️ Updated: `desktop/src-tauri/Cargo.toml`
+- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
 
 ## 20 Dec 2026 • 02:16 MYT — `3f6f4c1`
 
@@ -748,13 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/171e58c07fc3ab06235acaea663ea62a56bcc451)
 
 - ✏️ Updated: `windows/release notes/2.2.1.md`
-
-## 16 Dec 2026 • 19:50 MYT — `f092a60`
-
-**docs(windows): record Desktop 0.1.8 release verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f092a60300b308fd150d43e6cdf3f7b471fc1035)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
