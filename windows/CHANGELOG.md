@@ -4,7 +4,17 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:46 MYT_
+_Generated: 19 Dec 2026 • 23:54 MYT_
+
+## 19 Dec 2026 • 23:54 MYT — `4ba4c6e`
+
+**docs(release): update Windows 2.2.1 and Desktop 0.1.11 notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ba4c6e5330aee40e3ab58f14fa5d443c1d31d43)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ➕ Added: `desktop/release notes/0.1.11.md`
+- ✏️ Updated: `windows/docs/roadmap.txt`
+- ✏️ Updated: `windows/release notes/2.2.1.md`
 
 ## 19 Dec 2026 • 23:46 MYT — `e05e3ee`
 
@@ -743,13 +753,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98e2943d7cd35f77fff51470e65eb04cf62e49c5)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:50 MYT — `5ffe56b`
-
-**docs(desktop): point README to 0.1.8 backup export release**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ffe56b6a5562705bab3b6e71cfd1b4b165b1bbe)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
