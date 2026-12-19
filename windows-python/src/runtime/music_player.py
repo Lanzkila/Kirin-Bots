@@ -55,6 +55,7 @@ class DiscordMusicPlayer:
         self._connect_timeout = timeout
         self._slots: dict[str, _PlaybackSlot] = {}
         self._guild_refs: dict[str, Any] = {}
+        self._background_tasks: set[asyncio.Task[None]] = set()
 
     def _slot(self, guild_id: object) -> tuple[str, _PlaybackSlot]:
         gid = str(guild_id).strip()
@@ -278,7 +279,23 @@ class DiscordMusicPlayer:
                 logging.getLogger(__name__).debug("AudioSource cleanup failed.", exc_info=True)
 
     def _dispatch_after(self, guild_id: str, token: int, error: Exception | None) -> None:
-        asyncio.create_task(self._handle_after(guild_id, token, error))
+        task = asyncio.create_task(
+            self._handle_after(guild_id, token, error),
+            name=f"kirin-music-after-{guild_id}-{token}",
+        )
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+        task.add_done_callback(self._report_background_failure)
+
+    def _report_background_failure(self, task: asyncio.Task[None]) -> None:
+        if task.cancelled():
+            return
+        error = task.exception()
+        if error is not None:
+            self._logger.error(
+                "[Music] Playback callback task failed.",
+                exc_info=(type(error), error, error.__traceback__),
+            )
 
     async def _handle_after(self, guild_id: str, token: int, error: Exception | None) -> None:
         slot = self._slots.get(guild_id)
@@ -425,3 +442,6 @@ class DiscordMusicPlayer:
                 await self.stop(guild, disconnect=True)
             except Exception:
                 self._logger.exception("[Music] Shutdown cleanup failed for guild %s.", guild_id)
+        pending = tuple(self._background_tasks)
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)

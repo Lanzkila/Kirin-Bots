@@ -141,7 +141,8 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
             self.sources.append(source)
             return source
 
-        self.player = DiscordMusicPlayer(self.queue, self.ytdlp, source_factory=source_factory)
+        self.source_factory = source_factory
+        self.player = DiscordMusicPlayer(self.queue, self.ytdlp, source_factory=self.source_factory)
         self.guild = FakeGuild()
         self.voice_channel = FakeVoiceChannel(self.guild, "voice-1")
         self.author = SimpleNamespace(
@@ -166,7 +167,27 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         voice.playing = False
         voice.source = None
         callback(None)
-        await asyncio.sleep(0.05)
+        await self._wait_until_playing("Track 1")
+
+    async def _wait_until_playing(self, title: str, *, source_count: int | None = None):
+        async def condition():
+            deadline = asyncio.get_running_loop().time() + 3.0
+            while asyncio.get_running_loop().time() < deadline:
+                snapshot = await self.queue.snapshot(self.guild.id)
+                voice = self.guild.voice_client
+                enough_sources = source_count is None or len(self.sources) >= source_count
+                if (
+                    snapshot["current"] is not None
+                    and snapshot["current"]["title"] == title
+                    and voice is not None
+                    and voice.is_playing()
+                    and enough_sources
+                ):
+                    return
+                await asyncio.sleep(0.01)
+            raise AssertionError(f"{title} mesti mula dimainkan dalam 3 saat.")
+
+        await asyncio.wait_for(condition(), timeout=3.2)
 
     async def test_enqueue_connects_and_advances_tracks_from_voice_callback(self):
         queued = await self.player.enqueue_tracks(self.context, make_tracks(2))
@@ -201,7 +222,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.guild.voice_client.is_playing())
 
         self.assertTrue(await self.player.skip(self.guild))
-        await asyncio.sleep(0.05)
+        await self._wait_until_playing("Track 1")
         snapshot = await self.queue.snapshot(self.guild.id)
         self.assertEqual(snapshot["current"]["title"], "Track 1")
         self.assertTrue(self.guild.voice_client.is_playing())
@@ -220,7 +241,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         await self.player.enqueue_tracks(self.context, make_tracks(1))
         await asyncio.sleep(0.03)
         volume = await self.player.set_volume(self.guild, 90)
-        await asyncio.sleep(0.05)
+        await self._wait_until_playing("Track 0", source_count=2)
 
         self.assertEqual(volume, 90)
         self.assertEqual(len(self.sources), 2)
@@ -237,7 +258,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         voice.playing = False
         voice.source = None
         callback(RuntimeError("simulated FFmpeg failure"))
-        await asyncio.sleep(0.05)
+        await self._wait_until_playing("Track 1")
 
         snapshot = await self.queue.snapshot(self.guild.id)
         self.assertEqual(snapshot["current"]["title"], "Track 1")
@@ -273,7 +294,6 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
 
         delayed.release.set()
         await pending
-        await asyncio.sleep(0.05)
         snapshot = await self.queue.snapshot(self.guild.id)
         self.assertEqual(snapshot["current"]["title"], "Track 1")
         self.assertTrue(self.guild.voice_client.is_playing())
