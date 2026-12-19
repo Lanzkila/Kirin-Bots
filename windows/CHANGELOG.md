@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:29 MYT_
+_Generated: 19 Dec 2026 • 23:30 MYT_
+
+## 19 Dec 2026 • 23:30 MYT — `0e7e984`
+
+**docs(windows): record chat presence CI results**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0e7e9842c7590a31e59b7067341bb966ef53a011)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 19 Dec 2026 • 23:29 MYT — `07c371a`
 
@@ -732,13 +739,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9202b0a16f95813cce964162610141d115285b71)
 
 - ✏️ Updated: `windows/test/full-backup.test.js`
-
-## 16 Dec 2026 • 19:39 MYT — `2293363`
-
-**test(desktop): verify Tauri backup command registration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/229336398e6d2ab7603e7c0a6d8b8d7551dc3042)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
