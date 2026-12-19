@@ -4,7 +4,22 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:45 MYT_
+_Generated: 20 Dec 2026 • 02:37 MYT_
+
+## 20 Dec 2026 • 02:36 MYT — `a5253fc`
+
+**fix(windows-python): align manual presence and owner config**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a5253fc1e2bd01bba74cfda77a422e8522f8d66c)
+
+- ✏️ Updated: `windows-python/.env.example`
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/config.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/presence.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 01:45 MYT — `53b42bb`
 
