@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 00:52 MYT_
+_Generated: 20 Dec 2026 • 00:56 MYT_
+
+## 20 Dec 2026 • 00:56 MYT — `5e6b453`
+
+**fix(windows-python): isolate yt-dlp child process on Windows**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e6b453f5a8d801ef9eba68881ed37af18227ecc)
+
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 00:52 MYT — `baf5119`
 
