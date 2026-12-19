@@ -110,7 +110,9 @@ const elements = {
 };
 
 if (elements.footerYear) {
-  elements.footerYear.textContent = String(new Date().getFullYear());
+  const currentYear = new Date().getFullYear();
+  elements.footerYear.textContent = String(currentYear);
+  elements.footerYear.dateTime = String(currentYear);
 }
 
 const views = Array.from(document.querySelectorAll('[data-view]'));

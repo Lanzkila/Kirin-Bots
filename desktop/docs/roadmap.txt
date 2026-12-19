@@ -1,6 +1,6 @@
 Year-aware copyright footer — Desktop UI (WIP 2026-12-19)
 - [DONE] Match Android's centered “© Lanzkila • [current year]” copyright format.
-- [DONE] Resolve the year at application startup instead of leaving a hard-coded calendar year.
+- [DONE] Resolve the year from the local system date at startup; keep the HTML time element empty with no hard-coded fallback year.
 - [DONE] Place the footer at the bottom of the Desktop workspace for short pages, while allowing it to follow longer page content naturally.
 - [DONE] Keep the footer centered and readable on narrow layouts without covering or squeezing page content.
 - [WIP] Run Desktop UI checks, Windows bot tests, runtime preparation, Rust tests and the Windows x64 NSIS installer build in CI.
