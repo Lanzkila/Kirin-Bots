@@ -4,7 +4,22 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 03:52 MYT_
+_Generated: 20 Dec 2026 • 03:55 MYT_
+
+## 20 Dec 2026 • 03:55 MYT — `72c5251`
+
+**feat(windows-python): port portable KirinBackup archive core**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72c52512c699cac5a95113741ce0fd2d4a6b9175)
+
+- ➕ Added: `windows-python/src/backup/__init__.py`
+- ➕ Added: `windows-python/src/backup/checksum.py`
+- ➕ Added: `windows-python/src/backup/core.py`
+- ➕ Added: `windows-python/src/backup/errors.py`
+- ➕ Added: `windows-python/src/backup/manifest.py`
+- ➕ Added: `windows-python/src/backup/path_policy.py`
+- ➕ Added: `windows-python/src/backup/registry.py`
+- ➕ Added: `windows-python/src/backup/zip_archive.py`
+- ➕ Added: `windows-python/tests/test_backup_core.py`
 
 ## 20 Dec 2026 • 03:52 MYT — `e2d3a69`
 
