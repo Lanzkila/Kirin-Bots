@@ -36,6 +36,15 @@ Discord Presence / Activity
 - [DONE] Pass validation, persistence, authorization, rotation, runtime override, reset and shutdown tests in Windows CI #50238414084.
 - [TODO] Deploy the updated `/presence` command with `npm run deploy` to the intended Discord application/server and verify live global activity changes on a controlled server.
 
+YouTube / YouTube Music playlist queue
+- [WIP] Detect finite YouTube and YouTube Music playlist URLs separately from existing single-video URLs; generated Mix/radio lists stay outside playlist expansion.
+- [DONE] Resolve playlist metadata with yt-dlp flat-playlist mode, normalize entries into individual playable video URLs, preserve the original order and intentional duplicates, and skip deleted/private/unresolvable entries without reordering the remaining tracks.
+- [DONE] Add all resolved tracks through one queue operation; update per-track requester statistics in a single store write and persist the session without changing the single-song playback path.
+- [DONE] Show playlist title and track count in the request receipt; add paginated `/queue` output so every queued track can be inspected across pages.
+- [DONE] Pass Windows syntax checks and the full Node test suite (59 passed, 0 failed) in [CI run #149](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50504102842).
+- [TODO] Verify real YouTube Music playlist extraction and ordered playback in a controlled Discord voice channel; CI uses metadata fixtures and does not replace a live yt-dlp/Discord playback test.
+- Scope: Windows NodeJS bot source only (`windows/`). Android-native music and other platform components remain unchanged until separately requested.
+
 Source ownership and integration
 - The source of truth for the original Windows bot is `windows/src/`, with dependencies and scripts in `windows/package.json` and `windows/package-lock.json`.
 - Windows Desktop under root `desktop/` packages this source and delegates backup operations to this same adapter; it must not maintain a copied or separate bot implementation.
