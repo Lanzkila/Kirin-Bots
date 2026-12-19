@@ -4,7 +4,17 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:21 MYT_
+_Generated: 19 Dec 2026 • 23:28 MYT_
+
+## 19 Dec 2026 • 23:28 MYT — `f48ac1b`
+
+**feat(windows): reflect chat activity in auto presence**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f48ac1ba048cdec8329767b4efc56062d47ddd00)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
+- ✏️ Updated: `windows/src/index.js`
+- ✏️ Updated: `windows/src/presence.js`
+- ✏️ Updated: `windows/test/presence.test.js`
 
 ## 19 Dec 2026 • 23:20 MYT — `58fe555`
 
@@ -729,13 +739,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2895bd4179e8265ad7b46f9e6f7bb9c61de7238)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 19:39 MYT — `e044b19`
-
-**fix(desktop): clarify control bridge errors and timeout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e044b19653dbb2115fd9102759b685d99c8be99a)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
