@@ -128,8 +128,9 @@ class FeatureStore:
         def mutate(root: dict[str, Any]) -> dict[str, Any]:
             settings = _ensure_guild(root, gid)["settings"]
             update = copy.deepcopy(dict(patch))
-            if isinstance(update.get("automod"), Mapping):
-                settings["automod"].update(update.pop("automod"))
+            automod_patch = update.pop("automod", None)
+            if isinstance(automod_patch, Mapping):
+                settings["automod"].update(automod_patch)
             settings.update(update)
             return root
 

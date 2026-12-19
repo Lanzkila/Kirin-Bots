@@ -69,6 +69,11 @@ class FeatureStoreTests(unittest.TestCase):
             self.assertTrue(result["automod"]["spam"])
             self.assertFalse(result["automod"]["caps"])
 
+            unchanged = store.update_settings("g", {"automod": None})
+            self.assertTrue(unchanged["automod"]["spam"])
+            unchanged = store.update_settings("g", {"automod": False})
+            self.assertTrue(unchanged["automod"]["spam"])
+
     def test_watchlist_create_update_sort_and_remove(self):
         with tempfile.TemporaryDirectory() as tmp:
             store = FeatureStore(Path(tmp) / "features.json")
