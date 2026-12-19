@@ -3029,18 +3029,10 @@ class MusicCommandPort(context: Context) {
                         bitrate = "128k",
                         filters = filters(settings),
                         seekSeconds = seekFrom,
-                        // Previous callback form retained: onTaskStarted = { taskId -> progressiveTaskId = taskId }
-                        onTaskStarted = { taskId -> progressiveTaskId = taskId },
-                        onFfmpegSessionStarted = {
-                            trace.mark(MusicPlaybackStage.FFMPEG_SESSION_STARTED)
-                        },
-                        onFirstOggPage = {
-                            trace.mark(MusicPlaybackStage.FIRST_OGG_PAGE)
-                        }
+                        onTaskStarted = { taskId -> progressiveTaskId = taskId }
                     ) { bytes ->
                         if (generation == player.generation && player.current != null) {
                             player.frames.send(FramePacket(generation, bytes))
-                            trace.mark(MusicPlaybackStage.FIRST_OPUS_PACKET_QUEUED)
                             progressiveFrames += 1L
                             if (progressiveFrames == 1L) {
                                 logVoiceTrace(

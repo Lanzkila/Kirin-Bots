@@ -168,8 +168,6 @@ class FfmpegEngine {
         filters: List<String> = emptyList(),
         seekSeconds: Long = 0L,
         onTaskStarted: (Long) -> Unit = {},
-        onFfmpegSessionStarted: () -> Unit = {},
-        onFirstOggPage: () -> Unit = {},
         onFrame: suspend (ByteArray) -> Unit
     ): Long = withContext(Dispatchers.IO) {
         val uri = android.net.Uri.parse(inputUrl)
@@ -246,7 +244,6 @@ class FfmpegEngine {
         }
         var frameCount = 0L
         try {
-            onFfmpegSessionStarted()
             while (!output.isFile && !completed.isCompleted) delay(15)
             if (!output.isFile) {
                 val finished = completed.await()
@@ -260,7 +257,6 @@ class FfmpegEngine {
             val assembler = OggOpusPacketAssembler()
             RandomAccessFile(output, "r").use { input ->
                 var pageOffset = 0L
-                var firstOggPageReported = false
                 while (true) {
                     val available = output.length() - pageOffset
                     if (available < 27L) {
@@ -302,10 +298,6 @@ class FfmpegEngine {
                     val body = ByteArray(bodyLength)
                     input.readFully(body)
                     pageOffset += pageLength
-                    if (!firstOggPageReported) {
-                        firstOggPageReported = true
-                        onFirstOggPage()
-                    }
                     for (opusPacket in assembler.consumePage(pageHeader, lacing, body)) {
                         onFrame(opusPacket)
                         frameCount += 1
