@@ -5,6 +5,7 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import AsyncMock
 from types import SimpleNamespace
 
 from config import Settings
@@ -60,6 +61,42 @@ class PrefixResolverTests(unittest.TestCase):
     "Install the optional Pycord extra to test the Gateway adapter.",
 )
 class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_gateway_typing_and_message_events_update_auto_presence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            presence = PresenceManager(Path(tmp) / "presence.json")
+            await presence.set_mode("auto")
+            bot = create_bot(
+                Settings("test-token", Path(tmp)),
+                advanced_store=FakeAdvancedStore(),
+                presence_manager=presence,
+            )
+            bot.change_presence = AsyncMock()
+            bot.process_commands = AsyncMock()
+            try:
+                await bot.on_ready()
+                self.assertTrue(presence.running)
+
+                await bot.on_typing(None, SimpleNamespace(bot=False), None)
+                self.assertEqual(presence.current_activity()["type"], "watching")
+                self.assertEqual(presence.current_activity()["text"], "Discord Chat")
+                self.assertEqual(presence.current_activity()["state"], "typing")
+
+                message = SimpleNamespace(
+                    author=SimpleNamespace(bot=False),
+                    guild=SimpleNamespace(id=123),
+                    content="hello",
+                )
+                await bot.on_message(message)
+                self.assertEqual(presence.current_activity()["type"], "playing")
+                self.assertEqual(presence.current_activity()["state"], "message")
+                bot.process_commands.assert_awaited_once_with(message)
+
+                await bot.on_typing(None, SimpleNamespace(bot=True), None)
+                self.assertEqual(presence.current_activity()["state"], "message")
+                bot.change_presence.assert_awaited()
+            finally:
+                await bot.close()
+
     async def test_factory_creates_bridge_bot_with_original_gateway_intents(self):
         from discord.ext import bridge
 

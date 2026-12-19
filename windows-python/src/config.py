@@ -78,6 +78,7 @@ class Settings:
     ffmpeg_path: str = "ffmpeg"
     yt_dlp_path: str = "yt-dlp"
     log_level: str = "INFO"
+    bot_owner_id: str = ""
 
     @classmethod
     def from_environment(
@@ -107,4 +108,5 @@ class Settings:
         log_level = str(values.get("LOG_LEVEL", "INFO")).strip().upper() or "INFO"
         if log_level not in _LOG_LEVELS:
             raise ConfigurationError("LOG_LEVEL mesti DEBUG, INFO, WARNING, ERROR atau CRITICAL.")
-        return cls(token, data_dir, ffmpeg_path, yt_dlp_path, log_level)
+        bot_owner_id = str(values.get("BOT_OWNER_ID", "")).strip()
+        return cls(token, data_dir, ffmpeg_path, yt_dlp_path, log_level, bot_owner_id)

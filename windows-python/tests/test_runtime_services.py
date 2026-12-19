@@ -37,12 +37,21 @@ class RuntimeServicesTests(unittest.TestCase):
     def test_settings_env_precedence_validation_and_secret_redaction(self):
         with tempfile.TemporaryDirectory() as tmp:
             env_file = Path(tmp) / ".env"
-            env_file.write_text('DISCORD_TOKEN="file-token"\nLOG_LEVEL=debug\n', encoding="utf-8")
+            env_file.write_text(
+                'DISCORD_TOKEN="file-token"\nLOG_LEVEL=debug\nBOT_OWNER_ID="123 456,789"\n',
+                encoding="utf-8",
+            )
             settings = Settings.from_environment(
-                {"DISCORD_TOKEN": "process-token"}, env_file=env_file
+                {"DISCORD_TOKEN": "process-token", "BOT_OWNER_ID": "999;888"},
+                env_file=env_file,
             )
             self.assertEqual(settings.discord_token, "process-token")
             self.assertEqual(settings.log_level, "DEBUG")
+            self.assertEqual(settings.bot_owner_id, "999;888")
+            file_owner_settings = Settings.from_environment(
+                {"DISCORD_TOKEN": "process-token"}, env_file=env_file
+            )
+            self.assertEqual(file_owner_settings.bot_owner_id, "123 456,789")
             self.assertNotIn("process-token", repr(settings))
             self.assertEqual(settings.data_dir.name, "data")
             self.assertEqual(settings.data_dir, Path(__file__).resolve().parents[1] / "data")
@@ -163,6 +172,32 @@ class RuntimeServicesTests(unittest.TestCase):
                 self.assertEqual(manager.current_activity()["text"], "/help")
                 self.assertEqual(applied[-1]["text"], "/help")
                 self.assertTrue(manager.running)
+                await manager.stop()
+
+        asyncio.run(scenario())
+
+    def test_set_manual_switches_from_auto_and_clears_temporary_chat_activity(self):
+        async def scenario():
+            with tempfile.TemporaryDirectory() as tmp:
+                manager = PresenceManager(Path(tmp) / "presence.json")
+                applied = []
+
+                async def apply(activity):
+                    applied.append(activity)
+
+                await manager.start(apply)
+                await manager.set_mode("auto")
+                await manager.notify_chat_activity("message", duration_ms=5_000)
+                self.assertEqual(manager.current_activity()["source"], "chat")
+
+                await manager.set_manual("watching", "Kirin Support")
+
+                self.assertEqual(manager.config["mode"], "manual")
+                self.assertEqual(manager.current_activity()["source"], "manual")
+                self.assertEqual(manager.current_activity()["text"], "Kirin Support")
+                self.assertEqual(applied[-1]["type"], "watching")
+                self.assertFalse(await manager.notify_chat_activity("typing"))
+                self.assertEqual(json.loads((Path(tmp) / "presence.json").read_text())["mode"], "manual")
                 await manager.stop()
 
         asyncio.run(scenario())

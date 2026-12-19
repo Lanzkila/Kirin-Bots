@@ -123,15 +123,18 @@ class PresenceManager:
         await self.refresh(force=True)
 
     async def set_manual(self, activity_type: object, text: object) -> None:
-        old = self._config["manual"]
+        previous = deepcopy(self._config)
         self._config["manual"] = normalize_activity(activity_type, text)
+        self._config["mode"] = "manual"
         try:
             await self._persist()
         except Exception:
-            self._config["manual"] = old
+            self._config = previous
             raise
-        if self._config["mode"] == "manual":
-            await self.refresh(force=True)
+        self._chat_activity = None
+        await self._cancel_chat_task()
+        await self._sync_rotation_task()
+        await self.refresh(force=True)
 
     async def set_mode(self, mode: str) -> None:
         value = str(mode).strip().lower()

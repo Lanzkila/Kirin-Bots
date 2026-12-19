@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import os
 import re
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -183,9 +182,7 @@ def create_bot(
                 await super().close()
 
     bot = KirinDiscordBot()
-    configured_owner_ids = resolve_owner_ids(
-        os.environ.get("BOT_OWNER_ID", "")
-    )
+    configured_owner_ids = resolve_owner_ids(settings.bot_owner_id)
 
     async def owner_check(user_id: int) -> bool:
         return await is_bot_owner(bot, user_id, configured_owner_ids)

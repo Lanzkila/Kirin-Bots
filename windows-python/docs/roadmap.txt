@@ -18,26 +18,27 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port the Node-compatible `.kirin-runtime.lock` PID-file contract as an isolated Python helper.
 - [DONE] Port the Presence manager lifecycle to `asyncio`, including serialized updates, expiry tasks, rotation, persistence and cancellation.
 - [DONE] Port `music-store.js` data operations and preserve the `guilds` / `users` JSON contract for settings, history, favorites, saved playlists, statistics and sessions.
-- [WIP] Port `advanced-store.js` XP, level, chat/voice statistics and voice-session checkpoint operations; dedicated schema and behavior tests pass locally, awaiting full Windows CI.
-- [WIP] Port `feature-store.js` settings, AutoMod, watchlist, suggestion, ticket, case, role-menu, temp-role and pending-delete operations; dedicated schema and behavior tests pass locally, awaiting full Windows CI.
-- [WIP] Port `store.js` guild settings and per-user warnings into two independent, validated JSON stores; keep original `settings.json` / `warnings.json` contracts and verify with fixture tests.
-- [WIP] Port `music-colors.js` default/HEX/RGB color selection, stable palette order, index wrapping and cancelled queue color; add parity tests.
-- [WIP] Port pure `level-rewards.js` tier definitions, legacy role-name compatibility, level thresholds and page grouping; Discord role setup/sync remains a separate runtime adapter.
-- [WIP] Port `prefix.js` custom prefix validation and command matching as pure Python rules; guild settings persistence and Discord permission/interaction handling remain adapter work.
-- [WIP] Port AniList shared text and metadata helpers (HTML cleanup, Markdown escaping, UTF-16 truncation, ID/URL validation and anime labels); GraphQL, HTTP and Discord card rendering remain adapter work.
-- [WIP] Port pure `music-lyrics.js` matching, provider selection, record normalization, timestamps and pagination; add network adapter and cache after selecting the HTTP stack.
+- [DONE] Port `advanced-store.js` XP, level, chat/voice statistics and voice-session checkpoint operations; Python 3.11–3.13 Windows/Linux CI passes. Sanitized real-data compatibility fixtures remain TODO.
+- [DONE] Port `feature-store.js` settings, AutoMod, watchlist, suggestion, ticket, case, role-menu, temp-role and pending-delete operations; Python 3.11–3.13 Windows/Linux CI passes. Sanitized real-data compatibility fixtures remain TODO.
+- [DONE] Port `store.js` guild settings and per-user warnings into two independent, validated JSON stores; retain the original `settings.json` / `warnings.json` contracts and pass Python 3.11–3.13 Windows/Linux CI. Real-data fixtures remain TODO.
+- [DONE] Port `music-colors.js` default/HEX/RGB color selection, stable palette order, index wrapping and cancelled queue color; pure-function parity tests pass on Python 3.11–3.13 Windows/Linux CI.
+- [DONE] Port pure `level-rewards.js` tier definitions, legacy role-name compatibility, level thresholds and page grouping; Discord role setup/sync remains a separate runtime adapter.
+- [DONE] Port `prefix.js` custom prefix validation and command matching as pure Python rules; guild settings persistence and Discord permission/interaction handling remain adapter work.
+- [DONE] Port AniList shared text and metadata helpers (HTML cleanup, Markdown escaping, UTF-16 truncation, ID/URL validation and anime labels); GraphQL, HTTP and Discord card rendering remain adapter work.
+- [DONE] Port pure `music-lyrics.js` matching, provider selection, record normalization, timestamps and pagination; network adapter and cache remain TODO.
 - [WIP] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup. Direct worker guards and async wrapper tests are in place; Windows async child-process integration and async wrapper cancellation remain isolated due to the hosted console runner injecting Ctrl-C; the native Windows process worker uses a kill-on-close Job Object and is tested directly for timeout/output/cancellation.
 - [WIP] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths; Windows async child-process coverage remains isolated while the runner SIGINT issue is investigated.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
 - [TODO] Verify playlist import against captured yt-dlp fixtures from private, deleted, malformed and very large playlists.
-- [WIP] Lock the Discord adapter to Pycord 2.8.1 with separate `discord` and `voice` extras; pin davey 0.1.5 for the known Pycord 2.8.1 DAVE regression. Windows/Linux dependency installation is being verified in CI.
+- [DONE] Lock the Discord adapter to Pycord 2.8.1 with separate `discord` and `voice` extras; pin davey 0.1.5 for the known Pycord 2.8.1 DAVE regression. Windows/Linux dependency and Gateway tests passed in [Python CI #50519171085](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50519171085).
 
 Python runtime (WIP)
 - [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter and shared ping/prefix/Presence Bridge commands are implemented; remaining command families and voice adapters remain TODO.
-- [TODO] Connect PresenceManager to Discord Gateway typing/message events, music state and Discord activity updates.
+- [DONE] Connect PresenceManager to Discord Gateway typing/message events and Discord activity updates; test event filtering, READY lifecycle, and command dispatch.
+- [TODO] Supply live music state and music-request events from the Python player adapter so the existing priority policy can follow real playback and /p /play requests.
 - [TODO] Implement slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
 - [TODO] Implement the async voice player, FFmpeg lifecycle, single-track yt-dlp extraction, queue operations, playlist enqueue and session recovery.
-- [TODO] Add typed service layers for remaining JSON stores and write schema migration/rollback tests before reusing old data. The two store ports above still need Windows CI and sanitized real-data fixture verification.
+- [WIP] Keep the Python JSON store ports isolated until sanitized real Windows data fixtures, schema migration and rollback behavior are verified; current synthetic contract tests pass across the Windows/Linux Python matrix.
 - [TODO] Port moderation, notifications, community tools, Anime/API feeds, Telegram, social integrations and utility commands in tested feature groups.
 - [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.
 
