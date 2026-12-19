@@ -4,7 +4,25 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:19 MYT_
+_Generated: 20 Dec 2026 • 01:20 MYT_
+
+## 20 Dec 2026 • 01:20 MYT — `f9e8773`
+
+**test(windows-python): align AniList labels with source casing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9e87737ebd7fa3e10ae3abdd43c47710429d3fd)
+
+- ✏️ Updated: `windows-python/tests/test_anime_data.py`
+
+## 20 Dec 2026 • 01:20 MYT — `55d3342`
+
+**feat(windows-python): port pure AniList data helpers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/55d3342442c181623343658b4aeecec563a6b261)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/src/core/anime_data.py`
+- ➕ Added: `windows-python/tests/test_anime_data.py`
 
 ## 20 Dec 2026 • 01:18 MYT — `c4425c2`
 
