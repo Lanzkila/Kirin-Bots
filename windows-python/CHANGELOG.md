@@ -6,6 +6,16 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 00:52 MYT_
 
+## 20 Dec 2026 • 00:52 MYT — `baf5119`
+
+**docs(windows-python): document flattened source layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/baf5119794e7cfa8c02e55b129e7445eaea3e7f0)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
+
 ## 20 Dec 2026 • 00:52 MYT — `9cf87ef`
 
 **refactor(windows-python): flatten Python source root**  
