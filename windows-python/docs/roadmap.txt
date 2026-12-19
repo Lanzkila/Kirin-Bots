@@ -47,21 +47,21 @@ Python runtime (WIP)
 - [WIP] Expand command parity beyond the first music/control set: richer embeds/components, music player panels, permissions/DJ controls, modals, autocomplete and deployment.
 - [WIP] Complete live acceptance for the async voice player, FFmpeg lifecycle, single-track/playlist extraction and reconnect/session recovery. Queue, player controller and basic command integration are implemented and covered by fake-voice tests; real Discord playback is not yet verified.
 - [WIP] Keep the Python JSON store ports isolated until sanitized real Windows data fixtures, schema migration and rollback behavior are verified; current synthetic contract tests pass across the Windows/Linux Python matrix.
-- [TODO] Port the large Community/Moderation/Ticket/AutoMod feature family and connect its existing FeatureStore contracts.
-- [TODO] Port Advanced XP/Voice/AI, rank output and reward synchronization as one feature family.
-- [TODO] Port Notification Center, offline queue delivery, scheduled notifications and backup handoff.
-- [TODO] Port Anime/AniList/MAL feeds, Social, Video and Telegram integrations in grouped feature slices.
+- [WIP] Complete Community/Moderation/Ticket/AutoMod live acceptance. Initial Pycord runtime, event handling, views, command set and Python 3.11–3.13 Windows/Linux CI are implemented.
+- [WIP] Complete Advanced XP/Voice/AI live acceptance and role reward synchronization. Chat/voice XP, reminders, temporary voice, rank/leaderboard and Gemini adapter are implemented and CI-tested.
+- [WIP] Complete Notification Center live acceptance and external source adapters. Quiet Hours, timezone policy, 48-hour queue, attachments, heartbeat, retry/expiry, flush lifecycle and operational commands are implemented and covered by unit tests.
+- [TODO] Port AniList/MAL feed polling, Social, Video and Telegram integrations in grouped feature slices.
 - [TODO] Rebuild the full interactive music panel, autoplay and remaining player controls.
-- [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.
+- [WIP] Validate the completed KirinBackup `.kbu` implementation against sanitized Node.js Windows and Android archive fixtures. Python reader/writer, manifest validation, allowlists, staging, rollback and legacy ZIP conversion are implemented and CI-tested.
 
 Large feature port order (prioritize full subsystems before isolated helpers)
 --------------------------------------------------------------------------
 1. [WIP] Music runtime parity: queue, yt-dlp playlist/search, FFmpeg voice controller and first shared commands are connected; player panel, autoplay and live reconnect acceptance remain.
-2. [TODO] KirinBackup: .kbu archive reader/writer, validation, safe staging, rollback and cross-runtime fixtures.
-3. [TODO] Community: AutoMod, suggestions/voting, tickets, moderation cases, role menus and temporary roles.
-4. [TODO] Advanced: XP/levels, voice sessions/temp channels, rank views, Gemini AI and AniList airing feed.
-5. [TODO] Notification Center: persisted pending queue, offline/heartbeat status, delivery and backup notifications.
-6. [TODO] Integrations: AniList/MAL news, Social, Video, Telegram bridge and remaining utility commands.
+2. [WIP] KirinBackup: portable `.kbu` reader/writer, validation, safe staging, rollback and legacy ZIP conversion are implemented; cross-runtime fixtures remain.
+3. [WIP] Community: AutoMod, suggestions/voting, tickets, moderation cases, role menus and temporary roles are implemented; controlled guild acceptance remains.
+4. [WIP] Advanced: XP/levels, voice sessions/temp channels, rank views, reminders and Gemini AI are implemented; reward-role sync and live API acceptance remain.
+5. [WIP] Notification Center: quiet hours, IANA timezone, persistent 48-hour queue, attachments, retries, heartbeat, startup recovery and operational commands are implemented; live Discord acceptance remains.
+6. [TODO] Integrations: AniList/MAL news, Social, Video, Telegram bridge and Health Watch.
 7. [TODO] Desktop IPC and Python packaging only after the large bot subsystems reach functional acceptance.
 
 Small standalone helper ports are deferred until these large feature families are working end-to-end.

@@ -1,6 +1,6 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — reusable core, stores, Gateway Presence, music queue, yt-dlp, FFmpeg voice controller and the first shared music command set are ported. Live Discord playback and the remaining large feature families are still in progress.**
+Status: **WIP — Python ports now include Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup and Notification Center. Automated tests cover core behaviour; live Discord acceptance, real-data compatibility fixtures, remaining integrations and Desktop parity are still in progress.**
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
@@ -10,6 +10,7 @@ This is an isolated Python implementation under `windows-python/`. Its `src/` ro
 src/
 ├── config.py
 ├── runtime_lock.py
+├── backup/
 ├── core/
 ├── runtime/
 ├── services/
@@ -22,21 +23,23 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 
 - **YouTube playlist core:** validates YouTube / YouTube Music finite playlist URLs, excludes generated Mix/radio lists, and normalizes flat-playlist metadata while preserving order and intentional duplicates.
 - **yt-dlp async adapter:** launches yt-dlp without a shell, applies a 90-second timeout and 32 MiB stdout cap, bounds captured stderr, validates JSON, and terminates the process tree on timeout or output overflow (Windows uses a kill-on-close Job Object; POSIX uses a new process group). It now resolves a single best-audio URL, fetches direct-track metadata and ranks up to 25 audio-only search candidates with the original Node scoring policy. The complete Popen/reader-thread integration is covered on Linux; the hosted Windows runner currently injects Ctrl-C when that native test starts, so Windows CI verifies compilation, packaging and the async wrapper instead.
-- **Presence core and manager:** preserves Manual/Auto rules, Voice reconnect > music request > playback > chat priority, typing/message durations, idle rotation, persisted settings, task cancellation and serialized activity callbacks. The Pycord adapter starts Presence on Gateway READY/RESUMED and maps typing/message events to the manager; actual music state and music-request events await the Python player adapter.
-- **Configuration:** typed immutable settings and a restricted `.env` parser. Process environment variables override `.env`; command substitution, variable interpolation and shell evaluation are not supported. The token is excluded from the settings representation.
+- **Presence core and manager:** preserves Manual/Auto rules, Voice reconnect > music request > playback > chat priority, typing/message durations, idle rotation, persisted settings, task cancellation and serialized activity callbacks. The Pycord adapter maps typing/message events, music queue snapshots and music-request activity into Presence updates.
+- **Configuration:** typed immutable settings and a restricted `.env` parser. Process environment variables override `.env`; command substitution, variable interpolation and shell evaluation are not supported. The token and Gemini key are excluded from the settings representation. `BOT_TIMEZONE` validates the default IANA timezone used for Quiet Hours.
 - **JSON storage:** atomic writes, fsync, thread and cross-process locks, size limits, validation and fail-closed handling of corrupt data.
 - **Music store:** ports the existing `music.json` data shape for guild settings, legacy color-mode migration, history, favorites, saved playlists, request/play statistics and current/last sessions.
 - **Music queue and voice runtime:** a per-guild asyncio queue manager provides atomic playlist insertion, a 100-track waiting cap, loop/shuffle/volume, playback checkpoints, history/stat recording and Node-compatible session snapshots. The Pycord player now connects to voice, extracts best-audio URLs with yt-dlp, starts FFmpeg Opus streams, advances or skips failed tracks and supports pause/resume/skip/stop/volume restart.
-- **Music search core:** filters music-video/live/cover results, ranks Topic and Official Audio results, normalizes direct-track metadata and resolves one best-audio media URL without a shell. Command selection and playback integration remain pending.
+- **Music search core:** filters music-video/live/cover results, ranks Topic and Official Audio results, normalizes direct-track metadata and resolves one best-audio media URL without a shell. Search selection and playback are wired into the initial command bridge.
 - **Pycord audio source factory:** builds a reconnect-aware FFmpeg Opus source with validated media URLs, legacy bass/nightcore/vaporwave/karaoke filters, 3-band EQ, bounded seek and 10–150% volume.
-- **Per-guild voice controller:** `runtime/music_player.py` connects/moves voice channels, starts the queue head, hands the Pycord audio-thread callback back to asyncio, advances or skips failed tracks, supports pause/resume/skip/stop and restarts the active stream at its checkpoint after volume changes. The controller is tested with fake voice clients; it is not registered as a Gateway command or live-tested against Discord yet.
-- **Advanced store:** ports XP totals, chat/voice statistics, level calculation and voice-session start/checkpoint/update/end behavior while preserving `guilds`, `users` and `voiceSessions` JSON fields.
-- **Feature store:** ports guild/user settings, AutoMod options, watchlists, suggestions/votes, tickets, moderation cases, role menus, temporary roles, pending channel deletions and guild settings export/import.
+- **Per-guild voice controller:** `runtime/music_player.py` connects/moves voice channels, starts the queue head, hands the Pycord audio-thread callback back to asyncio, advances or skips failed tracks, supports pause/resume/skip/stop and restarts the active stream at its checkpoint after volume changes. The initial voice commands are registered and fake-voice lifecycle tests pass; live Discord playback/reconnect acceptance remains open.
+- **Advanced runtime:** ports chat/voice XP, levels, leaderboard/rank views, persistent reminders, temporary voice channels and Gemini AI command/message handling. Voice session checkpointing and batch XP updates use the existing `guilds`, `users` and `voiceSessions` JSON contract; external Gemini live acceptance and reward-role synchronization remain open.
+- **Feature store and Community runtime:** ports guild/user settings, AutoMod options, watchlists, suggestions/votes, tickets, moderation cases, role menus, temporary roles, pending channel deletions and guild settings export/import. Pycord wires moderation commands, AutoMod message checks, ticket/suggestion views, role menus, temporary roles and member lifecycle events.
 - **Settings and warnings store:** ports the original per-guild `settings.json` merge and per-user `warnings.json` add/read/clear operations while retaining two independent data files.
 - **Music colors:** ports the immutable 14-color RGB palette, six-color legacy order, index rotation, HEX normalization and cancelled-queue accent color.
 - **Lyrics core:** ports Unicode-aware track/artist matching, LRCLIB record normalization, LiriQo candidate selection, Japanese provider preference, YouTube ID extraction, LRC timestamps and Discord-safe lyric pagination. Network lookup/cache adapters remain separate work.
 - **Level reward rules:** ports the 20 reward thresholds, eight legacy role names, XP-to-level formula, tier lookup and five-item pagination. Discord role creation, permission checks, member synchronization and notifications still require a separate adapter.
 - **Prefix parser:** ports 1–3 symbol validation and escaped custom-prefix command parsing, including JavaScript-compatible UTF-16 length checks.
+- **KirinBackup:** creates and inspects portable `.kbu` archives, validates manifests/checksums and allowlists, applies safe staging, rollback and legacy Windows ZIP import/export. Real Node.js and Android archive fixtures remain necessary for cross-runtime acceptance.
+- **Notification Center:** stores per-guild quiet hours, validates IANA timezones, persists a 48-hour offline queue and bounded attachment files, logs delivery attempts, retries missing/failed channels, expires stale entries, records heartbeat/offline duration and restores up to 30 successful sends per flush. Pycord registers `/quiet`, `/notiftest`, `/sources`, `/backup` and `/owner`; non-portable interactive Views are explicitly rejected instead of silently stripped.
 - **AniList data helpers:** ports the reusable pure text / metadata helpers for HTML cleanup, Discord-safe Markdown escaping, UTF-16 truncation, ID and HTTPS validation, title/label formatting and final-episode detection.
 - **Single-instance lock:** ports the `.kirin-runtime.lock` PID-file contract used by the Node.js runtime. It only coordinates with Node.js when both runtimes are intentionally pointed at the same data directory.
 
@@ -62,11 +65,11 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 
 Install the Discord layer with python -m pip install -e ".[discord]" and start the bot with kirin-bots or python -m runtime. Set DISCORD_TOKEN in the .env file or process environment. The adapter requests the same Guilds, GuildMembers, GuildMessages, GuildMessageTyping, MessageContent and GuildVoiceStates intents as the Node.js runtime; privileged Members and Message Content intents must also be enabled in the Discord Developer Portal.
 
-The current milestone includes Discord login, Gateway intents, Manual/Auto Presence, chat typing/message events, per-guild prefix resolution, ping/prefix/Presence commands and a first music command set: join, play, queue, nowplaying, pause, resume, skip, stop, volume, loop, shuffle, clear and remove. Playlist and search requests use the existing yt-dlp service; search results are bound to the requesting user. Owner authorization accepts BOT_OWNER_ID from .env or the process environment, then falls back to Discord application owner/team information. Presence controls remain owner-only; prefix changes require Manage Server. Live Discord playback, reconnect/session recovery and the full music panel are not yet accepted.
+The current milestone includes Discord login, Gateway intents, Presence, Music commands, Community moderation/tickets/AutoMod, Advanced rank/reminders/voice/AI and Notification Center commands. Notification Center commands include `/quiet status|set|off|flush`, `/notiftest`, `/sources`, `/backup` and `/owner`. Owner authorization accepts BOT_OWNER_ID from .env or the process environment, then falls back to Discord application owner/team information. Prefix and guild quiet-hour settings require Manage Server. Live Discord voice playback, real API acceptance and reconnect/session recovery remain open.
 
 ## Not ready yet
 
-The Discord Gateway and first music command bridge are registered. The queue, yt-dlp metadata/extraction, FFmpeg Opus source and Pycord voice controller have automated contract tests, but live Discord voice playback/reconnect acceptance, full player UI, autoplay, backup reader/writer, other large command families and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
+The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup and Notification Center adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, Music player panel/autoplay, remaining AniList/MAL/Social/Video/Telegram/Health Watch integrations and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 
@@ -84,7 +87,7 @@ python -m unittest discover -s tests -v
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-No Python package dependencies are required for the current modules. YouTube playlist import requires an installed `yt-dlp` executable and its configured JavaScript runtime. FFmpeg is not used until the voice player is implemented.
+Core tests use the Python standard library. Install `.[discord]` for Gateway and command adapters, or `.[voice]` for voice playback. YouTube playback also requires an installed `yt-dlp` executable and FFmpeg on PATH (or the configured executable paths).
 
 ## Migration rule
 
