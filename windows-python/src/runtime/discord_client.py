@@ -2,29 +2,79 @@
 from __future__ import annotations
 
 import asyncio
-import os
-import re
 import logging
+import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
 from config import Settings
 from core.prefix import DEFAULT_PREFIX, is_valid_prefix
 from storage.advanced_store import AdvancedStore
-from .presence import PresenceManager
 from .commands import register_core_commands
+from .presence import PresenceManager
 
 MusicSnapshotProvider = Callable[[], Mapping[str, Any] | None]
 
 
+def resolve_owner_ids(value: object) -> set[str]:
+    """Parse BOT_OWNER_ID using whitespace, comma or semicolon separators."""
+    if not isinstance(value, str):
+        return set()
+    return {item for item in re.split(r"[\s,;]+", value.strip()) if item}
+
+
+async def is_bot_owner(
+    bot: Any,
+    user_id: int | str,
+    configured_owner_ids: set[str] | None = None,
+) -> bool:
+    """Resolve configured owner IDs first, then Discord application owner/team."""
+    configured = configured_owner_ids or set()
+    if configured:
+        return str(user_id) in configured
+
+    known_ids: set[str] = set()
+    owner_id = getattr(bot, "owner_id", None)
+    owner_ids = getattr(bot, "owner_ids", None)
+    if owner_id is not None:
+        known_ids.add(str(owner_id))
+    if owner_ids:
+        known_ids.update(str(item) for item in owner_ids)
+    if known_ids:
+        return str(user_id) in known_ids
+
+    try:
+        application = await bot.application_info()
+    except Exception:
+        return False
+
+    owner = getattr(application, "owner", None)
+    owner_user_id = getattr(owner, "id", None)
+    if owner_user_id is not None:
+        return str(owner_user_id) == str(user_id)
+
+    team = getattr(application, "team", None)
+    members = getattr(team, "members", None)
+    if members:
+        return any(str(getattr(member, "id", "")) == str(user_id) for member in members)
+    return False
+
+
 async def resolve_prefix(message: Any, store: AdvancedStore) -> str:
-    """Resolve a guild-specific prefix without blocking the Gateway event loop."""
+    """Resolve a guild prefix without blocking the Gateway event loop."""
     guild = getattr(message, "guild", None)
     guild_id = getattr(guild, "id", None) if guild is not None else None
     if guild_id is None:
         return DEFAULT_PREFIX
 
-    value = await asyncio.to_thread(store.get_prefix, guild_id, DEFAULT_PREFIX)
+    try:
+        value = await asyncio.to_thread(store.get_prefix, guild_id, DEFAULT_PREFIX)
+    except Exception:
+        logging.getLogger("kirin_bot.discord").exception(
+            "Gagal membaca prefix untuk guild %s; prefix default digunakan.",
+            guild_id,
+        )
+        return DEFAULT_PREFIX
     return value if is_valid_prefix(value) else DEFAULT_PREFIX
 
 
@@ -131,48 +181,10 @@ def create_bot(
             finally:
                 await super().close()
 
-def resolve_owner_ids(value: object) -> set[str]:
-    """Parse the BOT_OWNER_ID list using the original whitespace/comma/semicolon separators."""
-    if not isinstance(value, str):
-        return set()
-    return {item for item in re.split(r"[\\s,;]+", value.strip()) if item}
-
-
-async def is_bot_owner(bot: Any, user_id: int, configured_owner_ids: set[str] | None = None) -> bool:
-    """Resolve configured owner IDs first, then the Discord application owner/team."""
-    configured = configured_owner_ids or set()
-    if configured:
-        return str(user_id) in configured
-
-    known_ids: set[str] = set()
-    owner_id = getattr(bot, "owner_id", None)
-    owner_ids = getattr(bot, "owner_ids", None)
-    if owner_id is not None:
-        known_ids.add(str(owner_id))
-    if owner_ids:
-        known_ids.update(str(item) for item in owner_ids)
-    if known_ids:
-        return str(user_id) in known_ids
-
-    try:
-        application = await bot.application_info()
-    except Exception:
-        return False
-
-    owner = getattr(application, "owner", None)
-    owner_user_id = getattr(owner, "id", None)
-    if owner_user_id is not None:
-        return str(owner_user_id) == str(user_id)
-
-    team = getattr(application, "team", None)
-    members = getattr(team, "members", None)
-    if members:
-        return any(str(getattr(member, "id", "")) == str(user_id) for member in members)
-    return False
-
-
     bot = KirinDiscordBot()
-    configured_owner_ids = resolve_owner_ids(os.environ.get("BOT_OWNER_ID", ""))
+    configured_owner_ids = resolve_owner_ids(
+        __import__("os").environ.get("BOT_OWNER_ID", "")
+    )
 
     async def owner_check(user_id: int) -> bool:
         return await is_bot_owner(bot, user_id, configured_owner_ids)

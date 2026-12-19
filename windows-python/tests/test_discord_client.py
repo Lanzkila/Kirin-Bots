@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from config import Settings
 from core.prefix import DEFAULT_PREFIX
-from runtime.discord_client import create_bot, resolve_prefix, resolve_owner_ids
+from runtime.discord_client import create_bot, is_bot_owner, resolve_prefix, resolve_owner_ids
 
 
 class FakeAdvancedStore:
@@ -84,6 +84,50 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual({command.name for command in presence_group.subcommands}, {"set", "auto", "reset"})
             finally:
                 await bot.close()
+
+
+class BotOwnerAuthorizationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_configured_owner_ids_take_precedence(self):
+        bot = SimpleNamespace(owner_id=111)
+
+        self.assertTrue(await is_bot_owner(bot, 222, {"222"}))
+        self.assertFalse(await is_bot_owner(bot, 111, {"222"}))
+
+    async def test_bot_owner_id_and_owner_ids_are_supported(self):
+        self.assertTrue(await is_bot_owner(SimpleNamespace(owner_id=123), 123))
+        self.assertTrue(await is_bot_owner(SimpleNamespace(owner_ids={123, 456}), 456))
+        self.assertFalse(await is_bot_owner(SimpleNamespace(owner_ids={123, 456}), 789))
+
+    async def test_application_owner_and_team_fallback(self):
+        owner_bot = SimpleNamespace(
+            owner_id=None,
+            owner_ids=None,
+            application_info=lambda: asyncio.sleep(
+                0, result=SimpleNamespace(owner=SimpleNamespace(id=321), team=None)
+            ),
+        )
+        self.assertTrue(await is_bot_owner(owner_bot, 321))
+        self.assertFalse(await is_bot_owner(owner_bot, 999))
+
+        team_bot = SimpleNamespace(
+            owner_id=None,
+            owner_ids=None,
+            application_info=lambda: asyncio.sleep(
+                0,
+                result=SimpleNamespace(
+                    owner=None,
+                    team=SimpleNamespace(members=[SimpleNamespace(id=654)]),
+                ),
+            ),
+        )
+        self.assertTrue(await is_bot_owner(team_bot, 654))
+
+    async def test_application_lookup_errors_fail_closed(self):
+        async def unavailable():
+            raise RuntimeError("Discord API unavailable")
+
+        bot = SimpleNamespace(owner_id=None, owner_ids=None, application_info=unavailable)
+        self.assertFalse(await is_bot_owner(bot, 123))
 
 
 if __name__ == "__main__":
