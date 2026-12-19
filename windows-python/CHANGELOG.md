@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:28 MYT_
+_Generated: 20 Dec 2026 • 01:31 MYT_
+
+## 20 Dec 2026 • 01:31 MYT — `4f2ffd1`
+
+**build(windows-python): lock Pycord runtime and voice extras**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4f2ffd14d6295668979f59227888b3094e16dc7f)
+
+- ✏️ Updated: `windows-python/README.md`
+- ➕ Added: `windows-python/docs/discord-stack.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/pyproject.toml`
+- ➕ Added: `windows-python/tests/test_dependency_contract.py`
 
 ## 20 Dec 2026 • 01:28 MYT — `6a61bf9`
 
