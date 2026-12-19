@@ -33,6 +33,7 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **Lyrics core:** ports Unicode-aware track/artist matching, LRCLIB record normalization, LiriQo candidate selection, Japanese provider preference, YouTube ID extraction, LRC timestamps and Discord-safe lyric pagination. Network lookup/cache adapters remain separate work.
 - **Level reward rules:** ports the 20 reward thresholds, eight legacy role names, XP-to-level formula, tier lookup and five-item pagination. Discord role creation, permission checks, member synchronization and notifications still require a separate adapter.
 - **Prefix parser:** ports 1–3 symbol validation and escaped custom-prefix command parsing, including JavaScript-compatible UTF-16 length checks.
+- **AniList data helpers:** ports the reusable pure text / metadata helpers for HTML cleanup, Discord-safe Markdown escaping, UTF-16 truncation, ID and HTTPS validation, title/label formatting and final-episode detection.
 - **Single-instance lock:** ports the `.kirin-runtime.lock` PID-file contract used by the Node.js runtime. It only coordinates with Node.js when both runtimes are intentionally pointed at the same data directory.
 
 The new stores accept explicit paths and use atomic, process-safe JSON updates. `read()` returns a detached snapshot; pass an edited object to `write(value)` rather than mutating a live cache.
