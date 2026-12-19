@@ -353,7 +353,8 @@ fn discover_media_engines_on_d() -> MediaEngineDiscovery {
     const MAX_SCAN_TIME: Duration = Duration::from_secs(10);
 
     let root = PathBuf::from("D:\\");
-    let mut queue = VecDeque::from([(root.clone(), 0usize)]);
+    let mut queue = VecDeque::new();
+    queue.push_back((root.clone(), 0usize));
     let mut ffmpeg_path = None;
     let mut ytdlp_path = None;
     let mut directories_scanned = 0usize;
@@ -386,6 +387,10 @@ fn discover_media_engines_on_d() -> MediaEngineDiscovery {
         let mut child_directories = Vec::new();
 
         for entry in entries.flatten() {
+            if started.elapsed() >= MAX_SCAN_TIME {
+                scan_limited = true;
+                break;
+            }
             let path = entry.path();
             let Ok(file_type) = entry.file_type() else {
                 continue;
@@ -415,7 +420,10 @@ fn discover_media_engines_on_d() -> MediaEngineDiscovery {
         }
 
         child_directories.sort_by_key(|path: &PathBuf| {
-            let name = path.file_name().unwrap_or_default().to_string_lossy().to_ascii_lowercase();
+            let name = path
+                .file_name()
+                .map(|value| value.to_string_lossy().to_ascii_lowercase())
+                .unwrap_or_default();
             match name.as_str() {
                 "mpc-hc" | "mpc-hc x64" | "k-lite codec pack" => 0,
                 "tools" | "apps" | "utilities" => 1,
@@ -2021,11 +2029,11 @@ mod media_engine_tests {
     #[test]
     fn extracts_versions_from_yt_dlp_and_ffmpeg_output() {
         assert_eq!(
-            extract_media_version("2026.12.19\\n", "--version"),
+            extract_media_version("2026.12.19\n", "--version"),
             Some("2026.12.19".to_string())
         );
         assert_eq!(
-            extract_media_version("ffmpeg version 9.1-full_build Copyright (c)\\n", "-version"),
+            extract_media_version("ffmpeg version 9.1-full_build Copyright (c)\n", "-version"),
             Some("9.1-full_build".to_string())
         );
     }
