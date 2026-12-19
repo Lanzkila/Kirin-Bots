@@ -34,7 +34,8 @@ def validate_manifest(manifest: object) -> dict[str, object]:
         "app", "sourcePlatform", "scope", "compression", "encryption", "entries",
     }, "Manifest")
 
-    if manifest.get("format") != FORMAT_ID or manifest.get("formatVersion") != FORMAT_VERSION:
+    format_version = manifest.get("formatVersion")
+    if manifest.get("format") != FORMAT_ID or not _is_int(format_version) or format_version != FORMAT_VERSION:
         fail("UNSUPPORTED_FORMAT", "Backup format identifier or version is not supported.")
     minimum_reader = manifest.get("minimumReaderVersion")
     if not _is_int(minimum_reader) or not 1 <= minimum_reader <= FORMAT_VERSION:
@@ -54,14 +55,16 @@ def validate_manifest(manifest: object) -> dict[str, object]:
     _only_keys(app, {"name", "version"}, "Manifest app")
     if not isinstance(app.get("name"), str) or not app["name"].strip() or not isinstance(app.get("version"), str) or not app["version"].strip():
         fail("INVALID_MANIFEST", "Manifest app name and version are required.")
-    if manifest.get("sourcePlatform") not in {"android", "windows"}:
+    source_platform = manifest.get("sourcePlatform")
+    if not isinstance(source_platform, str) or source_platform not in {"android", "windows"}:
         fail("INVALID_MANIFEST", "sourcePlatform must be android or windows.")
 
     scope = manifest.get("scope")
     if not isinstance(scope, dict):
         fail("INVALID_SCOPE", "Manifest scope must be an object.")
     _only_keys(scope, {"type", "guildId"}, "Manifest scope")
-    if scope.get("type") not in {"full", "server"}:
+    scope_type = scope.get("type")
+    if not isinstance(scope_type, str) or scope_type not in {"full", "server"}:
         fail("INVALID_SCOPE", "Manifest scope must be full or server.")
     if scope["type"] == "full" and scope.get("guildId") is not None:
         fail("INVALID_SCOPE", "Full backup guildId must be null.")

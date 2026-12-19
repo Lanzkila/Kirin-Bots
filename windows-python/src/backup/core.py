@@ -70,7 +70,8 @@ def stable_json(value: object) -> str:
 
 
 def _now_utc() -> str:
-    now = datetime.now(timezone.utc).replace(microsecond=(datetime.now(timezone.utc).microsecond // 1000) * 1000)
+    current = datetime.now(timezone.utc)
+    now = current.replace(microsecond=(current.microsecond // 1000) * 1000)
     return now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
@@ -86,7 +87,7 @@ def create_kirin_backup(options: Mapping[str, Any]) -> bytes:
     source_platform = _get(options, "source_platform", "sourcePlatform")
     scope = _get(options, "scope", "scope", {"type": "full", "guildId": None})
     stores = _get(options, "stores", "stores")
-    if source_platform not in {"android", "windows"}:
+    if not isinstance(source_platform, str) or source_platform not in {"android", "windows"}:
         fail("INVALID_ARGUMENT", "sourcePlatform must be android or windows.")
     if not isinstance(stores, list) or not stores:
         fail("INVALID_ARGUMENT", "At least one explicitly selected store snapshot is required.")
@@ -241,7 +242,15 @@ def read_kirin_backup(
             fail("CHECKSUM_MISMATCH", f"SHA-256 verification failed for {name}")
 
     supported_raw = _get(settings, "supported_store_ids", "supportedStoreIds")
-    supported = set(supported_raw) if supported_raw is not None else None
+    if supported_raw is None:
+        supported = None
+    elif isinstance(supported_raw, (list, tuple, set, frozenset)):
+        try:
+            supported = set(supported_raw)
+        except TypeError:
+            fail("INVALID_ARGUMENT", "supportedStoreIds must contain hashable store IDs.")
+    else:
+        fail("INVALID_ARGUMENT", "supportedStoreIds must be an array or set.")
     stores: list[dict[str, Any]] = []
     skipped: list[dict[str, Any]] = []
     for entry in manifest["entries"]:

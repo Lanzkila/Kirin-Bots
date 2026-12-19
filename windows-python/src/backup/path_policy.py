@@ -39,9 +39,12 @@ def validate_archive_path(value: object) -> str:
 
 
 def expected_store_path(scope: Mapping[str, object] | object, store_id: str) -> str:
-    if not isinstance(scope, Mapping) or scope.get("type") not in {"full", "server"}:
+    if not isinstance(scope, Mapping):
         fail("INVALID_SCOPE", "Backup scope must be full or server.")
-    if scope.get("type") == "full":
+    scope_type = scope.get("type")
+    if not isinstance(scope_type, str) or scope_type not in {"full", "server"}:
+        fail("INVALID_SCOPE", "Backup scope must be full or server.")
+    if scope_type == "full":
         if scope.get("guildId") is not None:
             fail("INVALID_SCOPE", "Full backups must have a null guildId.")
         return f"data/stores/{store_id}.json"

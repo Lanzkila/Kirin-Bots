@@ -61,7 +61,7 @@ def create_store_registry(definitions: object) -> StoreRegistry:
         if isinstance(version, bool) or not isinstance(version, int) or version < 1:
             fail("INVALID_REGISTRY", "Registry schemaVersion must be positive.")
         scope = definition.get("scope")
-        if scope not in {"global", "guild", "mixed"}:
+        if not isinstance(scope, str) or scope not in {"global", "guild", "mixed"}:
             fail("INVALID_REGISTRY", "Registry scope must be global, guild or mixed.")
 
         portable = definition.get("portableFields")
