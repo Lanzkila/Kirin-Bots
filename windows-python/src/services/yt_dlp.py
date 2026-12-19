@@ -48,45 +48,152 @@ def _drain_pipe(
         return
 
 
-def _terminate_process(process: subprocess.Popen[bytes], logger: logging.Logger) -> None:
-    """Terminate yt-dlp and any child processes without invoking a shell."""
-    if process.poll() is not None:
-        return
+def _create_windows_job(
+    process: subprocess.Popen[bytes], logger: logging.Logger
+) -> tuple[Any, Any] | None:
+    """Attach the child to a kill-on-close Job Object to own its process tree."""
+    if os.name != "nt":
+        return None
 
-    if os.name == "nt":
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class BasicLimitInformation(ctypes.Structure):
+            _fields_ = [
+                ("PerProcessUserTimeLimit", ctypes.c_longlong),
+                ("PerJobUserTimeLimit", ctypes.c_longlong),
+                ("LimitFlags", wintypes.DWORD),
+                ("MinimumWorkingSetSize", ctypes.c_size_t),
+                ("MaximumWorkingSetSize", ctypes.c_size_t),
+                ("ActiveProcessLimit", wintypes.DWORD),
+                ("Affinity", ctypes.c_size_t),
+                ("PriorityClass", wintypes.DWORD),
+                ("SchedulingClass", wintypes.DWORD),
+            ]
+
+        class IoCounters(ctypes.Structure):
+            _fields_ = [
+                ("ReadOperationCount", ctypes.c_ulonglong),
+                ("WriteOperationCount", ctypes.c_ulonglong),
+                ("OtherOperationCount", ctypes.c_ulonglong),
+                ("ReadTransferCount", ctypes.c_ulonglong),
+                ("WriteTransferCount", ctypes.c_ulonglong),
+                ("OtherTransferCount", ctypes.c_ulonglong),
+            ]
+
+        class ExtendedLimitInformation(ctypes.Structure):
+            _fields_ = [
+                ("BasicLimitInformation", BasicLimitInformation),
+                ("IoInfo", IoCounters),
+                ("ProcessMemoryLimit", ctypes.c_size_t),
+                ("JobMemoryLimit", ctypes.c_size_t),
+                ("PeakProcessMemoryUsed", ctypes.c_size_t),
+                ("PeakJobMemoryUsed", ctypes.c_size_t),
+            ]
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+        kernel32.CreateJobObjectW.restype = wintypes.HANDLE
+        kernel32.SetInformationJobObject.argtypes = [
+            wintypes.HANDLE, wintypes.INT, ctypes.c_void_p, wintypes.DWORD
+        ]
+        kernel32.SetInformationJobObject.restype = wintypes.BOOL
+        kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+        kernel32.OpenProcess.restype = wintypes.HANDLE
+        kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+
+        job_handle = kernel32.CreateJobObjectW(None, None)
+        if not job_handle:
+            raise OSError(ctypes.get_last_error(), "CreateJobObjectW gagal.")
+
+        information = ExtendedLimitInformation()
+        information.BasicLimitInformation.LimitFlags = 0x00002000
+        if not kernel32.SetInformationJobObject(
+            job_handle, 9, ctypes.byref(information), ctypes.sizeof(information)
+        ):
+            error_code = ctypes.get_last_error()
+            kernel32.CloseHandle(job_handle)
+            raise OSError(error_code, "SetInformationJobObject gagal.")
+
+        process_handle = kernel32.OpenProcess(
+            0x0001 | 0x0100,
+            False,
+            process.pid,
+        )
+        if not process_handle:
+            error_code = ctypes.get_last_error()
+            kernel32.CloseHandle(job_handle)
+            raise OSError(error_code, "OpenProcess gagal untuk yt-dlp.")
+
         try:
-            subprocess.run(
-                ["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                check=False,
-                timeout=5.0,
-                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-            )
-        except (OSError, subprocess.TimeoutExpired):
-            pass
-    else:
+            if not kernel32.AssignProcessToJobObject(job_handle, process_handle):
+                error_code = ctypes.get_last_error()
+                kernel32.CloseHandle(job_handle)
+                raise OSError(error_code, "AssignProcessToJobObject gagal.")
+        finally:
+            kernel32.CloseHandle(process_handle)
+
+        return kernel32, job_handle
+    except (AttributeError, OSError, TypeError, ValueError) as error:
+        logger.warning(
+            "Windows Job Object tidak tersedia untuk yt-dlp; direct-process cleanup digunakan: %s",
+            error,
+        )
+        return None
+
+
+def _close_windows_job(job: tuple[Any, Any] | None) -> None:
+    if job is None:
+        return
+    kernel32, handle = job
+    try:
+        kernel32.CloseHandle(handle)
+    except (OSError, ValueError):
+        pass
+
+
+def _terminate_process(
+    process: subprocess.Popen[bytes],
+    logger: logging.Logger,
+    windows_job: tuple[Any, Any] | None = None,
+) -> None:
+    """Terminate yt-dlp and owned child processes without an external shell."""
+    if windows_job is not None:
+        kernel32, job_handle = windows_job
         try:
-            os.killpg(process.pid, signal.SIGKILL)
-        except (OSError, ProcessLookupError):
-            pass
+            if not kernel32.TerminateJobObject(job_handle, 1) and process.poll() is None:
+                logger.warning("TerminateJobObject gagal; menamatkan proses yt-dlp secara terus.")
+                process.kill()
+        except (OSError, ValueError):
+            if process.poll() is None:
+                process.kill()
+    elif process.poll() is None:
+        if os.name == "nt":
+            process.kill()
+        else:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except (OSError, ProcessLookupError):
+                if process.poll() is None:
+                    try:
+                        process.kill()
+                    except OSError:
+                        pass
 
     if process.poll() is None:
         try:
-            process.kill()
-        except OSError:
-            pass
-
-    try:
-        process.wait(timeout=5.0)
-    except subprocess.TimeoutExpired:
-        logger.error("yt-dlp process PID %s tidak berhenti selepas arahan kill.", process.pid)
-        try:
-            process.kill()
             process.wait(timeout=5.0)
-        except (OSError, subprocess.TimeoutExpired):
-            logger.error("yt-dlp process PID %s masih aktif selepas cubaan kedua.", process.pid)
+        except subprocess.TimeoutExpired:
+            logger.error("yt-dlp process PID %s tidak berhenti selepas arahan kill.", process.pid)
+            try:
+                process.kill()
+                process.wait(timeout=5.0)
+            except (OSError, subprocess.TimeoutExpired):
+                logger.error("yt-dlp process PID %s masih aktif selepas cubaan kedua.", process.pid)
 
 
 class YtDlpClient:
@@ -147,6 +254,8 @@ class YtDlpClient:
         except (OSError, ValueError) as error:
             raise YtDlpError(f"yt-dlp tidak dapat dijalankan: {error}") from error
 
+        windows_job = _create_windows_job(process, self._logger) if os.name == "nt" else None
+
         assert process.stdout is not None and process.stderr is not None
         stdout_reader = threading.Thread(
             target=_drain_pipe,
@@ -170,15 +279,15 @@ class YtDlpClient:
             while process.poll() is None:
                 if cancel_event.is_set():
                     cancelled = True
-                    _terminate_process(process, self._logger)
+                    _terminate_process(process, self._logger, windows_job)
                     break
                 if output_overflow.is_set():
-                    _terminate_process(process, self._logger)
+                    _terminate_process(process, self._logger, windows_job)
                     break
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
                     timed_out = True
-                    _terminate_process(process, self._logger)
+                    _terminate_process(process, self._logger, windows_job)
                     break
                 try:
                     process.wait(timeout=min(0.05, remaining))
@@ -189,7 +298,7 @@ class YtDlpClient:
                 reader.join(timeout=5.0)
 
             if stdout_reader.is_alive() or stderr_reader.is_alive():
-                _terminate_process(process, self._logger)
+                _terminate_process(process, self._logger, windows_job)
                 for stream in (process.stdout, process.stderr):
                     try:
                         stream.close()
@@ -216,7 +325,7 @@ class YtDlpClient:
             return bytes(stdout_buffer), stderr, return_code
         finally:
             if process.poll() is None:
-                _terminate_process(process, self._logger)
+                _terminate_process(process, self._logger, windows_job)
             for stream in (process.stdout, process.stderr):
                 try:
                     stream.close()
@@ -224,6 +333,7 @@ class YtDlpClient:
                     pass
             stdout_reader.join(timeout=1.0)
             stderr_reader.join(timeout=1.0)
+            _close_windows_job(windows_job)
 
     async def _run_json(self, args: Sequence[str]) -> Mapping[str, Any]:
         command = [*(self._command_prefix or (self._executable,)), *args]
