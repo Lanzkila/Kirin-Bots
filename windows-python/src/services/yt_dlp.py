@@ -96,13 +96,15 @@ def _create_windows_job(
         kernel32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
         kernel32.CreateJobObjectW.restype = wintypes.HANDLE
         kernel32.SetInformationJobObject.argtypes = [
-            wintypes.HANDLE, wintypes.INT, ctypes.c_void_p, wintypes.DWORD
+            wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD
         ]
         kernel32.SetInformationJobObject.restype = wintypes.BOOL
         kernel32.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
         kernel32.OpenProcess.restype = wintypes.HANDLE
         kernel32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
         kernel32.AssignProcessToJobObject.restype = wintypes.BOOL
+        kernel32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+        kernel32.TerminateJobObject.restype = wintypes.BOOL
         kernel32.CloseHandle.argtypes = [wintypes.HANDLE]
         kernel32.CloseHandle.restype = wintypes.BOOL
 
@@ -234,7 +236,6 @@ class YtDlpClient:
         output_overflow = threading.Event()
         if os.name == "nt":
             # Keep console control events from crossing into the bot process.
-            # taskkill /T is used for process-tree cleanup on this platform.
             creation_flags = (
                 getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
                 | getattr(subprocess, "CREATE_NO_WINDOW", 0)
