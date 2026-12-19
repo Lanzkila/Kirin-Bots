@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:16 MYT_
+_Generated: 20 Dec 2026 • 01:17 MYT_
+
+## 20 Dec 2026 • 01:16 MYT — `c31429a`
+
+**feat(windows-python): port pure level reward tier rules**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c31429a1e2ec60a5121ca57b276da03299a9c5de)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/src/core/level_rewards.py`
+- ➕ Added: `windows-python/tests/test_level_rewards.py`
 
 ## 20 Dec 2026 • 01:16 MYT — `b3602ce`
 
