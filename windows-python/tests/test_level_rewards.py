@@ -47,7 +47,7 @@ class LevelRewardTierTests(unittest.TestCase):
         self.assertEqual(level_from_xp(2500), 5)
         self.assertEqual(tier_for_xp(2499), None)
         self.assertEqual(tier_for_xp(2500), TIERS[0])
-        self.assertEqual(tier_for_xp(10_000_000), TIERS[-1])
+        self.assertEqual(tier_for_xp(10_000_000_000), TIERS[-1])
 
     def test_tier_lookup_uses_highest_reached_tier(self):
         self.assertIsNone(tier_for_level(4))
