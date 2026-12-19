@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:18 MYT_
+_Generated: 20 Dec 2026 • 01:19 MYT_
+
+## 20 Dec 2026 • 01:18 MYT — `c4425c2`
+
+**test(windows-python): correct absolute tier xp threshold**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4425c225dad0cca67b263687d2afc2511c55e4f)
+
+- ✏️ Updated: `windows-python/tests/test_level_rewards.py`
 
 ## 20 Dec 2026 • 01:18 MYT — `72cce7b`
 
