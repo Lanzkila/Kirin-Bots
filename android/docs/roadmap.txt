@@ -1,15 +1,25 @@
 NEXT DEVELOPMENT PLAN
 ---------------------
+Android 0.3.23 — playlist queue and chat-aware Presence (PRE_RELEASE preparation 2026-12-20)
+- [DONE] Set the next Android version after published v0.3.22: VERSION_NAME 0.3.23, VERSION_CODE 38, channel PRE_RELEASE.
+- [DONE] Add YouTube / YouTube Music playlist URL expansion through the existing yt-dlp Python bridge; preserve order and duplicates, skip unavailable items, and enqueue up to 100 playable tracks as one bounded batch.
+- [DONE] Add queue Previous / Next pagination and batched request-stat recording while retaining saved playlists and single-track search.
+- [DONE] Add temporary Auto Presence for Discord typing, chat messages and music requests; Manual Presence remains authoritative and voice/music priority is preserved.
+- [DONE] Pass Android source verification #50521501588: Python bridge tests, Kotlin unit tests, five debug APK variants and DAVE/FFmpeg ABI checks.
+- [WIP] Keep this a testing pre-release until playlist playback, queue transitions, Presence expiry, reconnect and Gateway typing pass on a physical Android device and controlled Discord server.
+- [TODO] Update the Android release trigger to v0.3.23 only when ready to start the dedicated APK release; do not arm the trigger from this preparation commit.
+
 - [WIP] Android v0.3.20 (versionCode 23) Pre-release records the separate `Server Music Playback` and `Engine Update Check` areas, linked through the same installed component versions. Playback readiness and update availability remain distinct; only safely updatable runtime components may update in-app, while bundled youtubedl-android/FFmpegKit package changes still require a newer APK. Background runtime-package replacement and physical-device/Discord acceptance remain open; see [Android next development roadmap](roadmap-next.txt).
 - [WIP] Optimize Android Discord music startup and progressive Opus delivery against the Windows reference without changing Windows/Desktop; work is isolated on `work/android-music-streaming-optimization`. See [Android music streaming roadmap](roadmap-music-streaming.txt).
 - [WIP] Align Android App Update with KirinDL: Stable/Pre-release sequencing, channel synchronization and verified DownloadManager background install are implemented; final CI and physical-device acceptance remain open. See [Android next development roadmap](roadmap-next.txt).
 - [WIP] Follow the dedicated [Android next development roadmap](roadmap-next.txt) for updater, three-surface universal backup, Desktop icon matching, and release gates. Keep this file as the historical/current Android feature roadmap; do not overwrite its older entries.
 
 Android playlist URL queue + chat-aware Presence parity
-- [WIP] Add bounded YouTube/YouTube Music playlist metadata expansion to Android's existing yt-dlp bridge; preserve playlist order and duplicate entries, skip unavailable items and enqueue all accepted tracks in one queue transaction.
-- [WIP] Add batched music-request statistics, a 100-track queue limit and paginated Previous/Next queue view; preserve existing stored playlists and single-track search behavior.
-- [WIP] Add Auto Presence overlays for Discord typing (Watching), chat messages (Playing) and music requests (Listening), with 8s/6s/15s expiry and priority order Voice reconnect > music request > active playback > ordinary chat > idle rotation.
-- [TODO] Pass Android JVM/source CI and Python bridge syntax/contract tests; then verify playlist playback, expiry, voice priority and Gateway typing events on a physical Android device.
+- [DONE] Add bounded YouTube/YouTube Music playlist metadata expansion to Android's existing yt-dlp bridge; preserve order and duplicates, skip unavailable items and enqueue accepted tracks in one transaction.
+- [DONE] Add batched music-request statistics, a 100-track queue limit and paginated Previous/Next queue view; preserve stored playlists and single-track search.
+- [DONE] Add Auto Presence overlays for Discord typing (Watching), chat messages (Playing) and music requests (Listening), with 8s/6s/15s expiry and priority Voice reconnect > music request > active playback > ordinary chat > idle rotation.
+- [DONE] Pass Android JVM/source CI and Python bridge syntax/contract tests in [Android source verification #50521501588](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50521501588).
+- [TODO] Verify live playlist playback, queue transitions, activity expiry, voice priority and Gateway typing events on a physical Android device.
 
 KirinBots.KirinBackup — Android integration (WIP 2026-12-17)
 - [DONE] Preserve the existing app-private daily/manual ZIP snapshot as a separate device-local legacy backup.
