@@ -2,9 +2,18 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
+_Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:54 MYT_
+_Generated: 20 Dec 2026 • 02:16 MYT_
+
+## 20 Dec 2026 • 02:16 MYT — `3f6f4c1`
+
+**fix(desktop): align settings cards and space backup status badge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f6f4c10e4da0879afca34631cdcbe5aff8e8c30)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 19 Dec 2026 • 23:54 MYT — `4ba4c6e`
 
@@ -746,13 +755,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f092a60300b308fd150d43e6cdf3f7b471fc1035)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:50 MYT — `98e2943`
-
-**docs(desktop): record successful 0.1.8 backup export release**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98e2943d7cd35f77fff51470e65eb04cf62e49c5)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
