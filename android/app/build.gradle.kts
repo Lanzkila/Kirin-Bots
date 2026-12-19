@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+    id("com.chaquo.python")
 }
 val versionSource = rootProject.file("buildsrc/version.kt").readText()
 val appVersionName = Regex("""VERSION_NAME\s*=\s*"([^"]+)""")
@@ -109,6 +110,16 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        buildPython("python3.11")
+        pip {
+            install("yt-dlp==2026.10.26")
+        }
     }
 }
 

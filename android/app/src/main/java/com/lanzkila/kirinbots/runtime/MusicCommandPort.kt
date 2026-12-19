@@ -3022,42 +3022,14 @@ class MusicCommandPort(context: Context) {
                 var progressiveFrames = 0L
                 var progressiveTaskId: Long? = null
                 try {
-//                     ff.streamOpusFromUrl(
-//                         inputUrl = streamUrl,
-//                         output = opus,
-//                         headers = headers,
-//                         bitrate = "128k",
-//                         filters = filters(settings),
-//                         seekSeconds = seekFrom,
-//                         // Previous callback form retained: onTaskStarted = { taskId -> progressiveTaskId = taskId }
-//                         onTaskStarted = { taskId -> progressiveTaskId = taskId },
-//                         onFfmpegSessionStarted = {
-//                             trace.mark(MusicPlaybackStage.FFMPEG_SESSION_STARTED)
-//                         },
-//                         onFirstOggPage = {
-//                             trace.mark(MusicPlaybackStage.FIRST_OGG_PAGE)
-//                         }
-//                     ) { bytes ->
-//                         if (generation == player.generation && player.current != null) {
-//                             player.frames.send(FramePacket(generation, bytes))
-//                             trace.mark(MusicPlaybackStage.FIRST_OPUS_PACKET_QUEUED)
-//                             progressiveFrames += 1L
-//                             if (progressiveFrames == 1L) {
-//                                 logVoiceTrace(
-//                                     player,
-//                                     "First progressive Opus packet queued for Kord (" + bytes.size + " bytes)."
-//                                 )
-//                             }
-//                         }
-//                     }
-
-                    ff.streamOpusFromUrlViaPipe(
-                        context = app,
+                    ff.streamOpusFromUrl(
                         inputUrl = streamUrl,
+                        output = opus,
                         headers = headers,
                         bitrate = "128k",
                         filters = filters(settings),
                         seekSeconds = seekFrom,
+                        // Previous callback form retained: onTaskStarted = { taskId -> progressiveTaskId = taskId }
                         onTaskStarted = { taskId -> progressiveTaskId = taskId },
                         onFfmpegSessionStarted = {
                             trace.mark(MusicPlaybackStage.FFMPEG_SESSION_STARTED)
@@ -3078,6 +3050,34 @@ class MusicCommandPort(context: Context) {
                             }
                         }
                     }
+
+//                     ff.streamOpusFromUrlViaPipe(
+//                         context = app,
+//                         inputUrl = streamUrl,
+//                         headers = headers,
+//                         bitrate = "128k",
+//                         filters = filters(settings),
+//                         seekSeconds = seekFrom,
+//                         onTaskStarted = { taskId -> progressiveTaskId = taskId },
+//                         onFfmpegSessionStarted = {
+//                             trace.mark(MusicPlaybackStage.FFMPEG_SESSION_STARTED)
+//                         },
+//                         onFirstOggPage = {
+//                             trace.mark(MusicPlaybackStage.FIRST_OGG_PAGE)
+//                         }
+//                     ) { bytes ->
+//                         if (generation == player.generation && player.current != null) {
+//                             player.frames.send(FramePacket(generation, bytes))
+//                             trace.mark(MusicPlaybackStage.FIRST_OPUS_PACKET_QUEUED)
+//                             progressiveFrames += 1L
+//                             if (progressiveFrames == 1L) {
+//                                 logVoiceTrace(
+//                                     player,
+//                                     "First progressive Opus packet queued for Kord (" + bytes.size + " bytes)."
+//                                 )
+//                             }
+//                         }
+//                     }
                 } catch (progressiveError: Exception) {
                     if (progressiveError is CancellationException) throw progressiveError
                     if (generation != player.generation || player.current == null) throw progressiveError

@@ -1,11 +1,11 @@
 ANDROID DISCORD MUSIC STREAMING — LATENCY & WINDOWS PARITY
 =============================================================
 
-Status: [WIP] GnuTLS/HTTPS source build, Android unit tests and five-APK packaging pass CI; physical-device runtime and progressive-playback acceptance remain pending.
-Branch: work/android-music-streaming-optimization
-Base: main @ 1a7c3b5258a3049b0a98523922f41f5940d9b802
-Baseline Android app: v0.3.20 (versionCode 23, PRE_RELEASE)
-Candidate Android build: v0.3.21 (versionCode 24, PRE_RELEASE); release notes prepared for physical-device acceptance.
+Status: [WIP] Selective audio rollback to the v0.3.16 playback path is being verified; physical-device playback acceptance remains pending.
+Branch: main
+Base: main @ e97552b5530404333672aaa825a035d11a7f48eb
+Baseline reference: v0.3.16 source archive (tag v0.3.16).
+Current Android package version retained: v0.3.21 (versionCode 24, PRE_RELEASE); no release trigger or version bump in this change.
 Date: 2026-12-19
 Scope: Android music playback pipeline only. Windows/Desktop is the behavior and performance reference; its source and release assets must not be changed.
 Source preservation: When replacing existing source logic, retain the previous implementation verbatim in // comments and add the new active implementation below it. Do not delete legacy code without explicit approval.
@@ -25,14 +25,15 @@ ORIGINAL ANDROID PATH — BASELINE BEFORE THIS BRANCH
 5. If progressive streaming fails before any packet is emitted, a non-LIVE track may fall back to a full yt-dlp download followed by FFmpeg conversion. This fallback can substantially delay first audio.
 6. Current playback support reports HTTPS as missing in the supplied device screenshot. The active FFmpegKit binary/package must be verified; a successful FFmpeg version command alone is not proof of HTTPS support.
 
-CURRENT BRANCH PATH — IMPLEMENTATION UNDER TEST
------------------------------------------------
-1. Resolve the source URL and request headers with the existing yt-dlp resolver.
-2. Run FFmpegKit against that URL and write Ogg/Opus to an FFmpegKit-owned FIFO created under app cache.
-3. Read FIFO data through a non-blocking Android file descriptor and Os.poll; parse complete Ogg pages incrementally.
-4. Reuse OggOpusPacketAssembler to emit the same raw Opus frame contract into the existing bounded player Channel and Koe provider.
-5. Set Ogg page duration to 100 ms (rather than FFmpeg's one-second default) as a startup-latency measure; benchmark this setting on device before acceptance.
-6. The former file-polling player call is retained as // comments and the original stream method is kept as legacy code; the active player call is the named-pipe method. The normal non-LIVE full-download fallback remains available if the pipe path fails before emitting a frame.
+CURRENT MAIN PATH — SELECTIVE AUDIO RESTORE
+------------------------------------------
+1. YtDlpEngine uses the original v0.3.16 Chaquopy/Python bridge (ytdlp_bridge.py and music_search.py); Python is initialized lazily when media work is requested.
+2. FfmpegEngine.streamOpusFromUrl writes Ogg/Opus to an app-cache file and incrementally reads completed pages with OggOpusPacketAssembler.
+3. MusicCommandPort calls the original file-polling stream path. Its raw Opus packet/channel/Koe delivery contract remains unchanged.
+4. The newer native yt-dlp resolver and named-pipe playback method are retained in // comments and are not used by the active music path.
+5. Native yt-dlp auto-update at app startup is paused so it cannot take an exclusive runtime lock while audio requests are starting.
+6. The current FFmpegKit 8.1.9 GnuTLS + HTTPS all-ABI build, Koe/DAVE voice transport, music queue, filters, reconnect logic and latency tracing remain in place.
+7. The legacy non-LIVE full-download fallback remains in place; device testing will confirm whether it is still entered for normal progressive sources.
 
 WINDOWS REFERENCE
 -----------------
@@ -66,10 +67,9 @@ Phase 1 — Correct FFmpegKit HTTPS runtime
 
 Phase 2 — Low-latency Android streaming pipeline
 - [WIP] Confirmed FFmpegKit 8.1.9 exposes registerNewFFmpegPipe/closeFFmpegPipe; added an app-cache FIFO output path with an O_RDWR non-blocking descriptor, Os.poll (100 ms timeout), POLLERR/POLLHUP handling, coroutine cancellation checks and idempotent pipe/task cleanup. Actual Android runtime/ABI behavior remains unverified.
-- [WIP] Added OggOpusStreamParser to decode arbitrary FIFO chunks into complete pages and raw Opus packets with a bounded page buffer; the existing OggOpusPacketAssembler remains the packet validator/reassembler.
-- [WIP] Routed the active MusicCommandPort producer through the named pipe. The previous file-polling call is retained verbatim as // comments, and its original stream method remains in FfmpegEngine.kt as legacy code.
-- [WIP] Set Ogg output page_duration to 100000 microseconds (100 ms) after selecting the Ogg muxer, reducing the documented one-second default page target; benchmark page sizes/overhead and first-audio latency before acceptance.
-- [TODO] Verify the named-pipe path on every supported ABI and Android API 26+, including output FIFO open/read/close and FFmpeg cancellation. A local Linux FIFO smoke test passed idle polling, writer connection/data read and writer-close behavior; device verification is still required.
+- [DONE] Re-enabled the v0.3.16 cache-file Ogg/Opus reader and MusicCommandPort call; the named-pipe call and implementation are now retained only as // comments.
+- [WIP] OggOpusStreamParser and its unit tests remain available as dormant support for the disabled FIFO implementation; they are not part of the active music playback route.
+- [TODO] Verify the restored file-polling path on a physical Android device across supported ABIs and confirm cancellation, Ogg packet parsing and first-frame timing.
 - [TODO] Avoid full-track staging for normal supported progressive playback. Keep memory bounded and let the existing player Channel backpressure the FIFO reader.
 - [TODO] Keep the legacy file-based Ogg reader only as rollback/reference until the pipe path has parity and regression coverage; do not delete its implementation without approval.
 - [TODO] Tune bounded prebuffer/packet queue behavior using measured first-audio latency and underrun/drop rates. Do not add a fixed multi-second prebuffer.
@@ -78,7 +78,7 @@ Phase 2 — Low-latency Android streaming pipeline
 - [TODO] Keep full-download fallback only as a deliberate recoverable path for eligible non-LIVE sources. Never silently fall back to full download for LIVE streams.
 
 Phase 3 — Voice delivery and player integration
-- [WIP] The pipe parser still emits raw Opus ByteArrays into the existing generation-tagged FramePacket Channel; Koe AudioFrameProvider and its codec/voice-ready checks are unchanged. Runtime behavior remains unverified.
+- [WIP] Restored file-polling Ogg parser emits raw Opus ByteArrays into the existing generation-tagged FramePacket Channel; Koe AudioFrameProvider and its codec/voice-ready checks remain unchanged. Runtime behavior remains unverified.
 - [TODO] Preserve Koe AudioFrameProvider and raw Opus packet delivery; verify codec changes and voice-transport readiness before sending frames.
 - [TODO] Maintain queue advancement, first-frame accounting, end-of-track detection, pause/resume, stop, skip, seek/restart and reconnect behavior.
 - [TODO] Keep multi-guild isolation, bounded channels, serialized state transitions and existing cancellation/generation guards.

@@ -3,11 +3,11 @@ package com.lanzkila.kirinbots
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.LaunchedEffect
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import com.lanzkila.kirinbots.media.YtDlpRuntime
-import com.lanzkila.kirinbots.media.YtDlpUpdateManager
+// import androidx.compose.runtime.LaunchedEffect // Paused while the v0.3.16 Python music resolver is active.
+// import kotlinx.coroutines.Dispatchers // Paused while the v0.3.16 Python music resolver is active.
+// import kotlinx.coroutines.withContext // Paused while the v0.3.16 Python music resolver is active.
+// import com.lanzkila.kirinbots.media.YtDlpRuntime // Paused while the v0.3.16 Python music resolver is active.
+// import com.lanzkila.kirinbots.media.YtDlpUpdateManager // Paused while the v0.3.16 Python music resolver is active.
 import com.lanzkila.kirinbots.runtime.AppUpdateManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -21,14 +21,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val manager = BotManagerViewModel(applicationContext)
         setContent {
-            LaunchedEffect(Unit) {
-                withContext(Dispatchers.IO) {
-                    runCatching {
-                        YtDlpRuntime.initialize(applicationContext)
-                        YtDlpUpdateManager(applicationContext).checkAndUpdateIfDue()
-                    }
-                }
-            }
+            // Disabled: native yt-dlp auto-update could occupy its exclusive runtime lock during startup.
+//             LaunchedEffect(Unit) {
+//                 withContext(Dispatchers.IO) {
+//                     runCatching {
+//                         YtDlpRuntime.initialize(applicationContext)
+//                         YtDlpUpdateManager(applicationContext).checkAndUpdateIfDue()
+//                     }
+//                 }
+//             }
             KirinBotsTheme(themeMode = manager.themeMode) {
                 BotManagerScreen(manager)
             }

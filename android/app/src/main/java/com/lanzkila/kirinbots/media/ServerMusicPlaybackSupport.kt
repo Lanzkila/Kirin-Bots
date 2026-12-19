@@ -73,7 +73,7 @@ internal suspend fun inspectServerMusicPlaybackSupport(
 ): ServerMusicPlaybackSupport = withContext(Dispatchers.IO) {
     val appContext = context.applicationContext
     val ytDlpVersion = try {
-        YtDlpRuntime.installedVersion(appContext)
+        YtDlpEngine(appContext).installedVersion()
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
         throw cancelled
     } catch (error: Exception) {
