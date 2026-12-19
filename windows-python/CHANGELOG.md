@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:24 MYT_
+_Generated: 20 Dec 2026 • 01:26 MYT_
+
+## 20 Dec 2026 • 01:26 MYT — `89b9993`
+
+**test(windows-python): isolate hosted Windows process worker test**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89b9993f8016146435257161035f6a05cede2df2)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 01:23 MYT — `6e54546`
 
