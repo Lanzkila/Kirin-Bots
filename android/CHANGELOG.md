@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 02:08 MYT_
+_Generated: 20 Dec 2026 • 02:23 MYT_
+
+## 20 Dec 2026 • 02:22 MYT — `48fb448`
+
+**chore(release): prepare Android 0.3.23 and Desktop 0.1.12**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48fb448c8d91b36a383a70dcec7216003716de43)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ➕ Added: `android/release notes/0.3.23.md`
 
 ## 20 Dec 2026 • 02:07 MYT — `3cafd1f`
 
@@ -720,13 +729,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad8da667b228e07b450eb5b8cc8f51760e328a9b)
 
 - ✏️ Updated: `android/PORT_MAP.md`
-
-## 17 Dec 2026 • 22:13 MYT — `e858a1f`
-
-**docs(android): update compatibility for native media runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e858a1fd9479980456bfea3547078b9ba0de4f4c)
-
-- ✏️ Updated: `android/COMPATIBILITY.md`
 
 ---
 
