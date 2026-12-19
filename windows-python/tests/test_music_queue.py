@@ -141,6 +141,58 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(snapshot["loop"])
         self.assertEqual(self.store.user_stats("guild-1", "user-1")["played"], 1)
 
+    async def test_autoplay_inserts_only_when_enabled_and_queue_is_empty(self):
+        await self.enqueue(tracks("original", 1))
+        await self.manager.set_autoplay("guild-1", True)
+        await self.manager.mark_playing("guild-1")
+        self.assertIsNone(await self.manager.finish_current("guild-1", elapsed_seconds=180))
+
+        candidate = {
+            "url": "https://youtube.com/watch?v=autoplay0001",
+            "title": "Autoplay Track",
+            "author": "Kirin Artist",
+            "duration": 200,
+        }
+        inserted = await self.manager.enqueue_autoplay_track(
+            "guild-1", candidate, requester_id="user-1"
+        )
+        snapshot = await self.manager.snapshot("guild-1")
+        self.assertEqual(inserted["title"], "Autoplay Track")
+        self.assertEqual(snapshot["current"]["title"], "Autoplay Track")
+        self.assertEqual(snapshot["current"]["requester"], "user-1")
+        self.assertTrue(snapshot["autoplay"])
+        self.assertEqual(self.store.user_stats("guild-1", "user-1")["requests"], 1)
+        self.assertIsNone(await self.manager.enqueue_autoplay_track(
+            "guild-1", candidate, requester_id="user-1"
+        ))
+
+    async def test_autoplay_rejects_disabled_state_and_rolls_back_failed_save(self):
+        await self.enqueue(tracks("original", 1))
+        await self.manager.mark_playing("guild-1")
+        await self.manager.finish_current("guild-1", elapsed_seconds=180)
+        candidate = {
+            "url": "https://youtube.com/watch?v=autoplay0002",
+            "title": "Autoplay Track",
+            "author": "Kirin Artist",
+        }
+        self.assertIsNone(await self.manager.enqueue_autoplay_track("guild-1", candidate))
+
+        await self.manager.set_autoplay("guild-1", True)
+        original_save = self.store.save_session
+
+        def fail_save(*_args):
+            raise OSError("simulated autoplay disk failure")
+
+        self.store.save_session = fail_save
+        with self.assertRaisesRegex(OSError, "simulated autoplay disk failure"):
+            await self.manager.enqueue_autoplay_track("guild-1", candidate, requester_id="user-1")
+        self.store.save_session = original_save
+
+        snapshot = await self.manager.snapshot("guild-1")
+        self.assertIsNone(snapshot["current"])
+        self.assertEqual(snapshot["queue"], [])
+        self.assertTrue(snapshot["autoplay"])
+
     async def test_pause_resume_and_volume_checkpoint(self):
         await self.enqueue(tracks("song", 1))
         await self.manager.mark_playing("guild-1")

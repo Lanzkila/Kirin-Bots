@@ -53,17 +53,25 @@ class StubPlayer:
 
 
 class StubQueue:
+    def __init__(self):
+        self.autoplay_calls = []
+
     async def snapshot(self, _guild_id):
         return {
             "current": {"title": "Track A", "url": "https://example.test/a", "duration": 120},
             "queue": [],
             "volume": 70,
             "loop": False,
+            "autoplay": False,
             "queueLimit": 100,
             "state": "playing",
         }
 
     async def set_loop(self, _guild_id, enabled):
+        return enabled
+
+    async def set_autoplay(self, guild_id, enabled):
+        self.autoplay_calls.append((guild_id, enabled))
         return enabled
 
     async def shuffle(self, _guild_id):
@@ -93,7 +101,7 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         names = {command.name for command in self.bot.bridge_commands}
         self.assertTrue({
             "join", "play", "queue", "nowplaying", "pause", "resume", "skip",
-            "stop", "volume", "loop", "shuffle", "clear", "remove",
+            "stop", "volume", "loop", "autoplay", "shuffle", "clear", "remove",
         }.issubset(names))
 
     def test_play_uses_player_and_updates_presence(self):
@@ -116,6 +124,35 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.presence.refresh.assert_awaited_once()
         ctx.respond.assert_awaited_once()
         self.assertIn("Track A", ctx.respond.await_args.args[0])
+
+    def test_autoplay_command_toggles_using_the_normal_control_guard(self):
+        command = next(item for item in self.bot.bridge_commands if item.name == "autoplay")
+        voice_channel = SimpleNamespace(id="voice-1")
+        member = SimpleNamespace(
+            id="user-1",
+            voice=SimpleNamespace(channel=voice_channel),
+            roles=[],
+        )
+        guild = SimpleNamespace(
+            id="guild-1",
+            voice_client=SimpleNamespace(
+                channel=voice_channel,
+                is_connected=lambda: True,
+            ),
+        )
+        ctx = SimpleNamespace(
+            is_app=False,
+            guild=guild,
+            author=member,
+            channel=SimpleNamespace(id="text-1"),
+            respond=AsyncMock(),
+        )
+
+        asyncio.run(command.callback(ctx))
+
+        self.assertEqual(self.queue.autoplay_calls, [("guild-1", True)])
+        ctx.respond.assert_awaited_once()
+        self.assertIn("diaktifkan", ctx.respond.await_args.args[0])
 
     def test_request_rejects_users_outside_voice(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")

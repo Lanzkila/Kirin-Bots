@@ -108,12 +108,24 @@ class FakeYtDlp:
     def __init__(self, failures=None):
         self.failures = set(failures or ())
         self.calls = []
+        self.search_results = []
+        self.search_calls = []
+        self.search_started = None
+        self.search_release = None
 
     async def fetch_audio_url(self, source):
         self.calls.append(source)
         if source in self.failures:
             raise RuntimeError("simulated extraction failure")
         return f"https://cdn.example.test/{source.rsplit('=', 1)[-1]}.opus"
+
+    async def search_candidates(self, query, requester_id, limit=5):
+        self.search_calls.append((query, requester_id, limit))
+        if self.search_started is not None:
+            self.search_started.set()
+        if self.search_release is not None:
+            await self.search_release.wait()
+        return list(self.search_results[:limit])
 
 
 def make_tracks(count=2):
@@ -301,6 +313,86 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(self.sources[0].cleaned)
         self.assertTrue(self.sources[-1].cleaned)
         await player.shutdown()
+
+    async def test_autoplay_finds_and_starts_a_fresh_track_when_queue_ends(self):
+        self.ytdlp.search_results = [{
+            "url": "https://youtube.com/watch?v=autoplay001",
+            "title": "Autoplay Result",
+            "author": "Another Artist",
+            "duration": 210,
+        }]
+        await self.queue.set_autoplay(self.guild.id, True)
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+
+        voice = self.guild.voice_client
+        callback = voice.after
+        voice.after = None
+        voice.playing = False
+        voice.source = None
+        callback(None)
+
+        await self._wait_until_playing("Autoplay Result", source_count=2)
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Autoplay Result")
+        self.assertEqual(snapshot["current"]["requester"], "user-1")
+        self.assertEqual(self.ytdlp.search_calls, [("Track 0 Artist audio", "user-1", 5)])
+
+    async def test_autoplay_does_not_repeat_current_or_recent_history(self):
+        self.ytdlp.search_results = [make_tracks(1)[0]]
+        await self.queue.set_autoplay(self.guild.id, True)
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+
+        voice = self.guild.voice_client
+        callback = voice.after
+        voice.after = None
+        voice.playing = False
+        voice.source = None
+        callback(None)
+
+        await asyncio.sleep(0.05)
+        pending = tuple(self.player._background_tasks)
+        if pending:
+            await asyncio.gather(*pending)
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertIsNone(snapshot["current"])
+        self.assertEqual(snapshot["queue"], [])
+        self.assertEqual(len(self.ytdlp.search_calls), 1)
+
+    async def test_autoplay_yields_to_manual_request_added_during_search(self):
+        started = asyncio.Event()
+        release = asyncio.Event()
+        self.ytdlp.search_started = started
+        self.ytdlp.search_release = release
+        self.ytdlp.search_results = [{
+            "url": "https://youtube.com/watch?v=autoplay002",
+            "title": "Autoplay Result",
+            "author": "Another Artist",
+            "duration": 210,
+        }]
+        await self.queue.set_autoplay(self.guild.id, True)
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+
+        voice = self.guild.voice_client
+        callback = voice.after
+        voice.after = None
+        voice.playing = False
+        voice.source = None
+        callback(None)
+        await asyncio.wait_for(started.wait(), timeout=2.0)
+
+        manual_track = {
+            "url": "https://youtube.com/watch?v=manual003",
+            "title": "Manual Priority",
+            "author": "User Choice",
+            "duration": 190,
+        }
+        await self.player.enqueue_tracks(self.context, [manual_track])
+        release.set()
+
+        await self._wait_until_playing("Manual Priority", source_count=2)
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Manual Priority")
+        self.assertEqual(snapshot["queue"], [])
 
     async def test_permission_check_and_stop_disconnect(self):
         self.voice_channel.permissions.speak = False
