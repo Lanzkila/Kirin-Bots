@@ -11,10 +11,12 @@ from config import Settings
 from core.prefix import DEFAULT_PREFIX, is_valid_prefix
 from runtime.music_player import DiscordMusicPlayer
 from runtime.music_queue import MusicQueueManager
+from runtime.notifications import NotificationRuntime, register_notification_commands
 from services.yt_dlp import YtDlpClient
 from storage.advanced_store import AdvancedStore
 from storage.feature_store import FeatureStore
 from storage.music_store import MusicStore
+from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 from .commands import register_core_commands
 from .advanced import register_advanced_commands
@@ -96,6 +98,7 @@ def create_bot(
     music_store: MusicStore | None = None,
     music_queue: MusicQueueManager | None = None,
     music_player: DiscordMusicPlayer | None = None,
+    notification_runtime: NotificationRuntime | None = None,
     logger: logging.Logger | None = None,
 ) -> Any:
     """Create the Pycord bot and wire the music runtime to Gateway commands.
@@ -120,6 +123,7 @@ def create_bot(
         logger=resolved_logger,
     )
     resolved_music_store = music_store or MusicStore(settings.data_dir / "music.json")
+    settings_warning_store = SettingsWarningStore(settings.data_dir)
     queue = music_queue or MusicQueueManager(resolved_music_store, logger=resolved_logger)
     ytdlp = YtDlpClient(settings.yt_dlp_path, logger=resolved_logger)
     player = music_player or DiscordMusicPlayer(
@@ -154,6 +158,7 @@ def create_bot(
             self._kirin_music_store = resolved_music_store
             self._kirin_music_queue = queue
             self._kirin_music_player = player
+            self._kirin_notifications = notification_runtime
             self._kirin_logger = resolved_logger
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
@@ -172,6 +177,9 @@ def create_bot(
                     )
             except Exception:
                 self._kirin_logger.exception("[Discord] Presence gagal dimulakan.")
+            notifications = getattr(self, "_kirin_notifications", None)
+            if notifications is not None:
+                await notifications.on_ready(self)
             user = self.user
             self._kirin_logger.info(
                 "Kirin Bots connected as %s",
@@ -183,6 +191,9 @@ def create_bot(
                 await self._kirin_presence.refresh(force=True)
             except Exception:
                 self._kirin_logger.exception("[Discord] Presence resume gagal.")
+            notifications = getattr(self, "_kirin_notifications", None)
+            if notifications is not None:
+                await notifications.on_resumed(self)
 
         async def on_typing(self, channel: Any, user: Any, when: Any) -> None:
             if getattr(user, "bot", False):
@@ -228,6 +239,12 @@ def create_bot(
                     await community.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Community] Shutdown gagal membersihkan tugas.")
+            notifications = getattr(self, "_kirin_notifications", None)
+            if notifications is not None:
+                try:
+                    await notifications.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Notification] Shutdown gagal checkpoint queue.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -276,7 +293,7 @@ def create_bot(
         bot,
         bridge,
         FeatureStore(settings.data_dir / "features.json"),
-        SettingsWarningStore(settings.data_dir),
+        settings_warning_store,
         resolved_logger,
         discord_module=discord,
     )
@@ -284,4 +301,19 @@ def create_bot(
     bot.add_listener(community.on_ready, "on_ready")
     bot.add_listener(community.on_member_join, "on_member_join")
     bot.add_listener(community.on_member_remove, "on_member_remove")
+
+    notifications = notification_runtime or register_notification_commands(
+        bot,
+        bridge,
+        NotificationStore(settings.data_dir, default_timezone=settings.bot_timezone),
+        settings_warning_store,
+        resolved_logger,
+        discord_module=discord,
+        owner_check=owner_check,
+        advanced_store=store,
+        music_runtime=player,
+    )
+    if notification_runtime is not None:
+        notifications.register_commands(bot, bridge)
+    bot._kirin_notifications = notifications
     return bot

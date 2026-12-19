@@ -65,6 +65,11 @@ class RuntimeServicesTests(unittest.TestCase):
                     {"DISCORD_TOKEN": "x", "LOG_LEVEL": "VERBOSE"},
                     env_file=no_token_env,
                 )
+            with self.assertRaises(ConfigurationError):
+                Settings.from_environment(
+                    {"DISCORD_TOKEN": "x", "BOT_TIMEZONE": "Mars/NotAZone"},
+                    env_file=no_token_env,
+                )
 
     def test_json_store_atomic_corruption_and_process_lock(self):
         with tempfile.TemporaryDirectory() as tmp:

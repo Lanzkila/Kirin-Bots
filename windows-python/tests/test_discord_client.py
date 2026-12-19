@@ -115,7 +115,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
                 registered = {command.name for command in bot.bridge_commands}
-                self.assertTrue({"ping", "prefix", "presence", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
                 prefix_group = next(command for command in bot.bridge_commands if command.name == "prefix")
                 presence_group = next(command for command in bot.bridge_commands if command.name == "presence")
                 suggestion_group = next(command for command in bot.bridge_commands if command.name == "suggestconfig")
@@ -123,6 +123,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 automod_group = next(command for command in bot.bridge_commands if command.name == "automod")
                 role_menu_group = next(command for command in bot.bridge_commands if command.name == "rolemenu")
                 case_admin_group = next(command for command in bot.bridge_commands if command.name == "caseadmin")
+                quiet_group = next(command for command in bot.bridge_commands if command.name == "quiet")
                 self.assertEqual({command.name for command in prefix_group.subcommands}, {"set", "reset"})
                 self.assertEqual({command.name for command in presence_group.subcommands}, {"set", "auto", "reset"})
                 self.assertEqual({command.name for command in suggestion_group.subcommands}, {"setchannel", "removechannel"})
@@ -130,6 +131,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual({command.name for command in automod_group.subcommands}, {"spam", "duplicates", "mentions", "invites", "caps"})
                 self.assertEqual({command.name for command in role_menu_group.subcommands}, {"create"})
                 self.assertEqual({command.name for command in case_admin_group.subcommands}, {"delete"})
+                self.assertEqual({command.name for command in quiet_group.subcommands}, {"status", "set", "off", "flush"})
             finally:
                 await bot.close()
 
