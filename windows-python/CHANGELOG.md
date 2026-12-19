@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:57 MYT_
+_Generated: 20 Dec 2026 • 04:59 MYT_
+
+## 20 Dec 2026 • 04:58 MYT — `8d3d261`
+
+**fix(windows-python): harden notification health and file bounds**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d3d261bacbaff76bc787453b345381cf6368989)
+
+- ✏️ Updated: `windows-python/src/runtime/notifications.py`
+- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 
 ## 20 Dec 2026 • 04:57 MYT — `ff83c1b`
 
