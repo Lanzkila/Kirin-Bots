@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 05:42 MYT_
+_Generated: 20 Dec 2026 • 05:47 MYT_
+
+## 20 Dec 2026 • 05:47 MYT — `26da0d9`
+
+**docs(windows-python): prioritize complete major feature families**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26da0d9252bdb9947a171d9094228ab0b97dee23)
+
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 05:42 MYT — `fba05f1`
 
