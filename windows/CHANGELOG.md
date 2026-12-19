@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 11:51 MYT_
+_Generated: 19 Dec 2026 • 11:52 MYT_
+
+## 19 Dec 2026 • 11:52 MYT — `fcc367a`
+
+**fix(desktop): harden media engine scan and version tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fcc367a662df5c76487fcba92f8b7c28a0775e95)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ## 19 Dec 2026 • 11:51 MYT — `b75585c`
 
@@ -724,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/589f45ac14beb81ce1550f60fdc767cb2a879478)
 
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 19:37 MYT — `778bb29`
-
-**feat(desktop): enable live backup ZIP export from Desktop**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/778bb295e8b59fc3de607cb9536e9cbffa488feb)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
