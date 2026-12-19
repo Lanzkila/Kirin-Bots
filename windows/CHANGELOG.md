@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 11:52 MYT_
+_Generated: 19 Dec 2026 • 12:17 MYT_
+
+## 19 Dec 2026 • 12:17 MYT — `5dcdac7`
+
+**fix(ci): repair Android coroutine scope and Desktop async join**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dcdac7bbe9f43bb77032dd24604cb8a0dd94600)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ## 19 Dec 2026 • 11:52 MYT — `fcc367a`
 
@@ -724,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2806e762eba50738048a790aeb7219a70bd6619b)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 19:37 MYT — `589f45a`
-
-**style(desktop): show connected Windows backup engine status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/589f45ac14beb81ce1550f60fdc767cb2a879478)
-
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
