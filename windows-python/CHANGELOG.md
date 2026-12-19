@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 01:17 MYT_
 
+## 20 Dec 2026 • 01:17 MYT — `c7733c9`
+
+**refactor(windows-python): simplify level tier lookup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c7733c9b2b666c4255986924fb40265cd69a2991)
+
+- ✏️ Updated: `windows-python/src/core/level_rewards.py`
+
 ## 20 Dec 2026 • 01:16 MYT — `c31429a`
 
 **feat(windows-python): port pure level reward tier rules**  
