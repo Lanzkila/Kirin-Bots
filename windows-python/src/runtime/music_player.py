@@ -219,6 +219,12 @@ class DiscordMusicPlayer:
         getter = getattr(guild, "get_channel", None)
         channel = getter(int(voice_id)) if callable(getter) and voice_id.isdigit() else None
         if channel is None:
+            channels = getattr(guild, "channels", ()) or ()
+            channel = next(
+                (item for item in channels if str(getattr(item, "id", "")) == voice_id),
+                None,
+            )
+        if channel is None:
             self._logger.warning("[Music] Voice channel %s hilang untuk guild %s.", voice_id, gid)
             self._schedule_panel_refresh(gid)
             return False
@@ -256,7 +262,11 @@ class DiscordMusicPlayer:
             self._schedule_panel_refresh(gid)
             return False
 
-        await self.start_current(guild, seek_seconds=position)
+        started = await self.start_current(guild, seek_seconds=position)
+        if not started:
+            self._logger.warning("[Music] Reconnect guild %s berjaya tetapi audio tidak dapat dimulakan.", gid)
+            self._schedule_panel_refresh(gid)
+            return False
         if was_paused:
             voice = getattr(guild, "voice_client", None)
             if self._connected(voice) and self._playing(voice):
