@@ -2,9 +2,21 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **18 Nov 2026 — 18 Dec 2026** (rolling one-month window)_
+_Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 18 Dec 2026 • 14:19 MYT_
+_Generated: 19 Dec 2026 • 11:51 MYT_
+
+## 19 Dec 2026 • 11:51 MYT — `b75585c`
+
+**feat(desktop): detect local media engines and check stable updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b75585ce297b90ec0897b3863e649ef25256caf3)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 18 Dec 2026 • 14:19 MYT — `f1db973`
 
@@ -719,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/778bb295e8b59fc3de607cb9536e9cbffa488feb)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 19:37 MYT — `912e60c`
-
-**feat(desktop): connect backup page to Windows CMD ZIP export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912e60c6251d3dd8ecfc31377bc0ed49f964a1a1)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
