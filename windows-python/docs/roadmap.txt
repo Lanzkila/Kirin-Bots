@@ -33,11 +33,13 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Lock the Discord adapter to Pycord 2.8.1 with separate `discord` and `voice` extras; pin davey 0.1.5 for the known Pycord 2.8.1 DAVE regression. Windows/Linux dependency and Gateway tests passed in [Python CI #50519171085](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50519171085).
 
 Python runtime (WIP)
+- [DONE] Add an adapter-neutral per-guild music queue core with atomic playlist batches, a 100-track waiting cap, loop/shuffle/volume, pause/resume position checkpoints, history/stat updates, Presence snapshots and Node-compatible session restore; dedicated async tests pass on all six Python core CI matrix jobs.
+- [WIP] Connect MusicQueueManager to Pycord commands, voice-channel lifecycle and the existing playlist yt-dlp service; queue/session logic is separate from audio-process management.
 - [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter and shared ping/prefix/Presence Bridge commands are implemented; remaining command families and voice adapters remain TODO.
 - [DONE] Connect PresenceManager to Discord Gateway typing/message events and Discord activity updates; test event filtering, READY lifecycle, and command dispatch.
 - [TODO] Supply live music state and music-request events from the Python player adapter so the existing priority policy can follow real playback and /p /play requests.
 - [TODO] Implement slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
-- [TODO] Implement the async voice player, FFmpeg lifecycle, single-track yt-dlp extraction, queue operations, playlist enqueue and session recovery.
+- [WIP] Implement the async voice player, FFmpeg lifecycle and single-track yt-dlp extraction; the queue/session foundation is now implemented, while voice playback, playlist command integration and real Discord reconnect tests remain TODO.
 - [WIP] Keep the Python JSON store ports isolated until sanitized real Windows data fixtures, schema migration and rollback behavior are verified; current synthetic contract tests pass across the Windows/Linux Python matrix.
 - [TODO] Port moderation, notifications, community tools, Anime/API feeds, Telegram, social integrations and utility commands in tested feature groups.
 - [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.

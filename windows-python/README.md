@@ -26,6 +26,7 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **Configuration:** typed immutable settings and a restricted `.env` parser. Process environment variables override `.env`; command substitution, variable interpolation and shell evaluation are not supported. The token is excluded from the settings representation.
 - **JSON storage:** atomic writes, fsync, thread and cross-process locks, size limits, validation and fail-closed handling of corrupt data.
 - **Music store:** ports the existing `music.json` data shape for guild settings, legacy color-mode migration, history, favorites, saved playlists, request/play statistics and current/last sessions.
+- **Music queue core:** adds a per-guild asyncio queue manager with atomic batch insertion, a 100-track waiting limit, request IDs, loop/shuffle/volume controls, playback checkpoints, history/stat recording and Node-compatible active/last-session snapshots. This core is not connected to Pycord voice playback yet.
 - **Advanced store:** ports XP totals, chat/voice statistics, level calculation and voice-session start/checkpoint/update/end behavior while preserving `guilds`, `users` and `voiceSessions` JSON fields.
 - **Feature store:** ports guild/user settings, AutoMod options, watchlists, suggestions/votes, tickets, moderation cases, role menus, temporary roles, pending channel deletions and guild settings export/import.
 - **Settings and warnings store:** ports the original per-guild `settings.json` merge and per-user `warnings.json` add/read/clear operations while retaining two independent data files.
@@ -58,11 +59,11 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 
 Install the Discord layer with python -m pip install -e ".[discord]" and start the bot with kirin-bots or python -m runtime. Set DISCORD_TOKEN in the .env file or process environment. The adapter requests the same Guilds, GuildMembers, GuildMessages, GuildMessageTyping, MessageContent and GuildVoiceStates intents as the Node.js runtime; privileged Members and Message Content intents must also be enabled in the Discord Developer Portal.
 
-The current milestone includes Discord login, Gateway intents, Manual/Auto Presence, chat typing/message events, per-guild prefix resolution and shared ping/prefix/Presence commands. Owner authorization accepts the optional BOT_OWNER_ID value from .env or the process environment, then falls back to Discord application owner/team information. Presence controls remain owner-only; prefix changes require Manage Server. Music request detection, the voice player, remaining feature command families and voice session recovery are not wired yet.
+The current milestone includes Discord login, Gateway intents, Manual/Auto Presence, chat typing/message events, per-guild prefix resolution and shared ping/prefix/Presence commands. Owner authorization accepts the optional BOT_OWNER_ID value from .env or the process environment, then falls back to Discord application owner/team information. Presence controls remain owner-only; prefix changes require Manage Server. The new music queue core is unit tested but is not yet connected to commands, the voice player, music request events or voice session recovery.
 
 ## Not ready yet
 
-The initial Discord client, Gateway event adapter and ping/prefix/Presence commands are present, but the full command catalogue, voice player, music queue/session runtime, backup reader/writer and Desktop control bridge are not implemented. The playlist fetcher and music store are building blocks, not a usable Discord music bot yet. Do not point Desktop at this project or use it as a production replacement.
+The initial Discord client, Gateway event adapter and ping/prefix/Presence commands are present. A tested queue/session core is now available, but command integration, actual voice playback, FFmpeg/yt-dlp streaming, reconnect recovery, backup reader/writer and Desktop control bridge remain incomplete. The playlist fetcher and music store are building blocks, not a usable Discord music bot yet. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 
