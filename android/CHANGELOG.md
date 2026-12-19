@@ -4,7 +4,23 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 01:27 MYT_
+_Generated: 19 Dec 2026 • 11:07 MYT_
+
+## 19 Dec 2026 • 11:07 MYT — `4340669`
+
+**fix(android music): restore v0.3.16 resolver and file streaming path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4340669c3b3d44c7c81b1c8889679335e95d86aa)
+
+- ✏️ Updated: `android/app/build.gradle.kts`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+- ➕ Added: `android/app/src/main/python/music_search.py`
+- ➕ Added: `android/app/src/main/python/ytdlp_bridge.py`
+- ✏️ Updated: `android/build.gradle.kts`
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
 ## 19 Dec 2026 • 01:22 MYT — `34583e6`
 
@@ -700,13 +716,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c7e49df6293b2a0aa26a17a1b65bfea6da05cfd2)
 
 - ✏️ Updated: `android/build.gradle.kts`
-
-## 17 Dec 2026 • 22:04 MYT — `447c579`
-
-**docs(android): track KirinDL native media runtime migration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/447c579d0db4ff3be0cf7948a25aeafac890c23a)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
