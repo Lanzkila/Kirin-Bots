@@ -70,9 +70,18 @@ class RuntimeServicesTests(unittest.TestCase):
             ]
             for worker in workers:
                 worker.start()
-            for worker in workers:
-                worker.join(15)
-                self.assertEqual(worker.exitcode, 0)
+            try:
+                for worker in workers:
+                    worker.join(15)
+                for worker in workers:
+                    self.assertFalse(worker.is_alive(), "JSON store worker mesti tamat dalam 15 saat.")
+                    self.assertEqual(worker.exitcode, 0)
+            finally:
+                for worker in workers:
+                    if worker.is_alive():
+                        worker.terminate()
+                        worker.join(5)
+                    worker.close()
 
             self.assertEqual(store.load()["value"], 24)
             Path(path).write_text("{bad", encoding="utf-8")
