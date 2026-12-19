@@ -23,7 +23,7 @@ Foundation and audit (WIP 2026-12-20)
 - [WIP] Port `store.js` guild settings and per-user warnings into two independent, validated JSON stores; keep original `settings.json` / `warnings.json` contracts and verify with fixture tests.
 - [WIP] Port `music-colors.js` default/HEX/RGB color selection, stable palette order, index wrapping and cancelled queue color; add parity tests.
 - [WIP] Port pure `music-lyrics.js` matching, provider selection, record normalization, timestamps and pagination; add network adapter and cache after selecting the HTTP stack.
-- [WIP] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup. Direct worker guards and async wrapper tests are in place; Windows async child-process integration still needs a stable CI verification.
+- [WIP] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup. Direct worker guards and async wrapper tests are in place; Windows async child-process integration remains isolated, while the native Windows process worker now uses a kill-on-close Job Object and passes direct timeout/output/cancellation checks.
 - [WIP] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths; Windows async child-process coverage remains isolated while the runner SIGINT issue is investigated.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
 - [TODO] Verify playlist import against captured yt-dlp fixtures from private, deleted, malformed and very large playlists.

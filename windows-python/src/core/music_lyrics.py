@@ -39,6 +39,9 @@ def _js_string(value: object) -> str:
         return ""
     if value is True:
         return "true"
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if value == 0 or (isinstance(value, float) and math.isnan(value)):
+            return ""
     return str(value)
 
 

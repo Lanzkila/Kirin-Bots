@@ -22,6 +22,7 @@ class LyricsMatchingTests(unittest.TestCase):
     def test_normalizes_text_and_supports_unicode_similarity(self):
         self.assertEqual(normalize("YOASOBI — アイドル"), "yoasobi アイドル")
         self.assertEqual(normalize("アイドル"), "アイドル")
+        self.assertEqual(normalize(0), "")
         self.assertEqual(similarity("Idol", "Idol"), 1.0)
         self.assertEqual(title_similarity("The Beginning (Album Version)", "The Beginning"), 1.0)
         self.assertTrue(contains_japanese_script("アイドル"))
@@ -105,6 +106,21 @@ class LyricsMatchingTests(unittest.TestCase):
         self.assertEqual(record["plainLyrics"], "Japanese line")
         self.assertEqual(format_lrc_timestamp(12345), "[00:12.34]")
 
+
+    def test_accepts_romanized_liriqo_metadata_for_japanese_query_with_video_identity(self):
+        track = {
+            "title": "アイドル",
+            "author": "YOASOBI",
+            "duration": 210,
+            "url": "https://www.youtube.com/watch?v=abcdefghijk",
+        }
+        record = to_liriqo_record({
+            "metadata": {"title": "Idol", "artist": "YOASOBI", "duration": 210},
+            "primary": {"provider": "ytm_line", "plain": "Matched provider line"},
+        }, track)
+        self.assertEqual(record["title"], "Idol")
+        self.assertEqual(record["providerId"], "ytm_line")
+
     def test_liriqo_rejects_mismatched_metadata_without_video_identity(self):
         self.assertIsNone(choose_liriqo_candidate({
             "metadata": {"title": "Unrelated Song", "artist": "Different Artist"},
@@ -113,7 +129,7 @@ class LyricsMatchingTests(unittest.TestCase):
 
     def test_page_splitting_respects_limits_and_preserves_text(self):
         source = "\n".join(
-            f"Line {index} - " + "lyric " * 8 for index in range(80)
+            (f"Line {index} - " + "lyric " * 8).rstrip() for index in range(80)
         )
         pages = split_pages(source, 500)
         self.assertGreater(len(pages), 1)
