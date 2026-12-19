@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 05:00 MYT_
+_Generated: 20 Dec 2026 • 05:01 MYT_
+
+## 20 Dec 2026 • 05:00 MYT — `a4e16c5`
+
+**fix(windows-python): defer slow notification commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a4e16c5f513ffe926f4be519695d70f60635439f)
+
+- ✏️ Updated: `windows-python/src/runtime/notifications.py`
+- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 
 ## 20 Dec 2026 • 04:59 MYT — `13a3e70`
 
