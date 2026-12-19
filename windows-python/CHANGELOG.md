@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:00 MYT_
+_Generated: 20 Dec 2026 • 04:01 MYT_
+
+## 20 Dec 2026 • 04:01 MYT — `c13db2b`
+
+**test(windows-python): validate restored legacy backup stores**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c13db2bf0522b21fc6c2371dd050d0ec7df2b852)
+
+- ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
 
 ## 20 Dec 2026 • 04:00 MYT — `9c8a97f`
 
