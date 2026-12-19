@@ -198,7 +198,7 @@ class WindowsBackupAdapterTests(unittest.TestCase):
         converted = import_legacy_windows_backup(output.getvalue())
         self.assertEqual(converted["importedJsonFiles"], 2)
         self.assertEqual(converted["ignoredFiles"], 0)
-        restored = read_kirin_backup(converted["buffer"], {"supported_store_ids": ["bot", "leveling"]})
+        restored = read_kirin_backup(converted["buffer"])
         self.assertEqual(restored["manifest"]["sourcePlatform"], "windows")
         self.assertEqual(restored["manifest"]["createdAtUtc"], "2026-12-16T09:30:00.000Z")
 
