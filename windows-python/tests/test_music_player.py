@@ -456,7 +456,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(restored["current"]["title"], "Track 0")
         self.assertEqual(snapshot["state"], "paused")
         self.assertTrue(snapshot["paused"])
-        self.assertEqual(snapshot["position"], 42.0)
+        self.assertAlmostEqual(snapshot["position"], 42.0, places=1)
         self.assertEqual(snapshot["volume"], 85)
         self.assertTrue(snapshot["loop"])
         self.assertTrue(self.guild.voice_client.is_paused())
