@@ -4,7 +4,18 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:37 MYT_
+_Generated: 19 Dec 2026 • 23:43 MYT_
+
+## 19 Dec 2026 • 23:43 MYT — `79a7e0b`
+
+**feat(desktop): add Android-matched year-aware footer**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/79a7e0b18eeaaef2b90e86503071e1ebea329fef)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 19 Dec 2026 • 23:36 MYT — `ef6fd1e`
 
@@ -736,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eda5d297a97c3c0642573e240f0e175941871e18)
 
 - ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:40 MYT — `3f17e64`
-
-**docs(desktop): record passing Windows backup tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f17e642d031adea1b0dec3284a5dccca5e8947a)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
