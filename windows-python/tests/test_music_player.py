@@ -157,6 +157,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.player = DiscordMusicPlayer(self.queue, self.ytdlp, source_factory=self.source_factory)
         self.guild = FakeGuild()
         self.voice_channel = FakeVoiceChannel(self.guild, "voice-1")
+        self.guild.channels = [self.voice_channel]
         self.author = SimpleNamespace(
             id="user-1",
             voice=SimpleNamespace(channel=self.voice_channel),
@@ -406,6 +407,59 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         snapshot = await self.queue.snapshot(self.guild.id)
         self.assertIsNone(snapshot["current"])
         self.assertEqual(snapshot["queue"], [])
+
+
+    async def test_previous_replays_last_track_and_keeps_active_track_queued(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(2))
+        await self._finish_current()
+
+        self.assertTrue(await self.player.previous(self.guild))
+        await self._wait_until_playing("Track 0", source_count=3)
+        snapshot = await self.queue.snapshot(self.guild.id)
+
+        self.assertEqual(snapshot["current"]["title"], "Track 0")
+        self.assertEqual(snapshot["queue"][0]["title"], "Track 1")
+
+    async def test_shutdown_checkpoints_session_without_clearing_queue(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(2))
+        voice = self.guild.voice_client
+
+        await self.player.shutdown()
+
+        saved = self.store.get_session(self.guild.id)
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["current"]["title"], "Track 0")
+        self.assertEqual(saved["queue"][0]["title"], "Track 1")
+        self.assertFalse(voice.is_connected())
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 0")
+        self.assertEqual(snapshot["queue"][0]["title"], "Track 1")
+
+    async def test_restore_last_session_restores_position_and_paused_state(self):
+        self.store.save_last_session(self.guild.id, {
+            "voiceChannelId": "voice-1",
+            "textChannelId": "text-1",
+            "current": make_tracks(1)[0],
+            "queue": make_tracks(2)[1:],
+            "position": 42.0,
+            "paused": True,
+            "volume": 85,
+            "loop": True,
+            "autoplay": False,
+        })
+
+        restored = await self.player.restore_last_session(
+            self.guild, member=self.author, text_channel_id="text-1"
+        )
+        snapshot = await self.queue.snapshot(self.guild.id)
+
+        self.assertEqual(restored["current"]["title"], "Track 0")
+        self.assertEqual(snapshot["state"], "paused")
+        self.assertTrue(snapshot["paused"])
+        self.assertEqual(snapshot["position"], 42.0)
+        self.assertEqual(snapshot["volume"], 85)
+        self.assertTrue(snapshot["loop"])
+        self.assertTrue(self.guild.voice_client.is_paused())
 
 
 if __name__ == "__main__":

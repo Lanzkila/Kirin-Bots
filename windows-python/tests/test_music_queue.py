@@ -285,5 +285,23 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await self.manager.presence_snapshot())["state"], "buffering")
 
 
+    async def test_rewind_history_promotes_previous_and_keeps_current_as_next(self):
+        await self.enqueue(tracks("rewind", 3))
+        await self.manager.finish_current("guild-1", elapsed_seconds=180)
+        before = await self.manager.snapshot("guild-1")
+        self.assertEqual(before["current"]["title"], "rewind track 1")
+
+        previous = await self.manager.rewind_history("guild-1")
+        after = await self.manager.snapshot("guild-1")
+
+        self.assertEqual(previous["title"], "rewind track 0")
+        self.assertEqual(after["current"]["title"], "rewind track 0")
+        self.assertEqual(after["queue"][0]["title"], "rewind track 1")
+        self.assertEqual(after["queue"][1]["title"], "rewind track 2")
+        self.assertEqual(after["current"]["requester"], "user-1")
+        self.assertEqual(self.store.get_session("guild-1")["current"]["title"], "rewind track 0")
+
+
+
 if __name__ == "__main__":
     unittest.main()

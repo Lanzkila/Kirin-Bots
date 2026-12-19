@@ -56,6 +56,26 @@ class DiscordMusicPlayer:
         self._slots: dict[str, _PlaybackSlot] = {}
         self._guild_refs: dict[str, Any] = {}
         self._background_tasks: set[asyncio.Task[None]] = set()
+        self._recovery_tasks: dict[str, asyncio.Task[bool]] = {}
+        self._panel_manager: Any = None
+
+    def set_panel_manager(self, manager: Any) -> None:
+        self._panel_manager = manager
+
+    def _schedule_panel_refresh(self, guild_id: object) -> None:
+        manager = self._panel_manager
+        if manager is None:
+            return
+        try:
+            task = asyncio.create_task(
+                manager.refresh(guild_id),
+                name=f"kirin-music-panel-{guild_id}",
+            )
+        except RuntimeError:
+            return
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+        task.add_done_callback(self._report_background_failure)
 
     def _slot(self, guild_id: object) -> tuple[str, _PlaybackSlot]:
         gid = str(guild_id).strip()
@@ -83,6 +103,181 @@ class DiscordMusicPlayer:
     def _paused(voice: Any) -> bool:
         method = getattr(voice, "is_paused", None)
         return bool(method()) if callable(method) else False
+
+    @staticmethod
+    def _privileged_member(member: Any, settings: Mapping[str, Any]) -> bool:
+        permissions = getattr(member, "guild_permissions", None)
+        if any(getattr(permissions, name, False) for name in ("manage_guild", "manage_channels", "manage_messages")):
+            return True
+        role_id = str(settings.get("djRoleId") or "").strip()
+        roles = getattr(member, "roles", ()) or ()
+        return bool(role_id and any(str(getattr(role, "id", role)) == role_id for role in roles))
+
+    async def restore_last_session(
+        self,
+        guild: Any,
+        *,
+        member: Any = None,
+        text_channel_id: object = None,
+        automatic: bool = False,
+    ) -> dict[str, Any]:
+        """Restore a saved track, queue, playback position and modes into a voice session."""
+        if guild is None:
+            raise ValueError("Server tidak dijumpai.")
+        gid = str(guild.id)
+        active = await self._queue.snapshot(gid)
+        if active.get("current") is not None or active.get("queue"):
+            raise RuntimeError("Sesi muzik sedang aktif. Hentikan sesi semasa dahulu.")
+
+        saved = await self._queue.last_session(gid)
+        if not isinstance(saved, Mapping) or not str(saved.get("voiceChannelId") or "").strip():
+            raise ValueError("Tiada sesi muzik lama untuk dipulihkan.")
+        settings = self._settings_provider(gid)
+        if not isinstance(settings, Mapping):
+            settings = {}
+        if automatic and settings.get("twentyFourSeven") is not True:
+            raise PermissionError("Auto-restore memerlukan mod 24/7 aktif.")
+
+        voice_id = str(saved.get("voiceChannelId") or "").strip()
+        getter = getattr(guild, "get_channel", None)
+        channel = getter(int(voice_id)) if callable(getter) and voice_id.isdigit() else None
+        if channel is None:
+            channels = getattr(guild, "channels", ()) or ()
+            channel = next(
+                (item for item in channels if str(getattr(item, "id", "")) == voice_id),
+                None,
+            )
+        if channel is None:
+            raise ValueError("Voice channel sesi lama sudah tidak wujud.")
+
+        if not automatic:
+            member_channel = getattr(getattr(member, "voice", None), "channel", None)
+            privileged = self._privileged_member(member, settings)
+            if not privileged and str(getattr(member_channel, "id", "")) != voice_id:
+                raise PermissionError(
+                    f"Masuk voice channel {getattr(channel, 'mention', 'sesi lama')} dahulu untuk pulihkan sesi."
+                )
+            if settings.get("djMode") is True and not privileged:
+                raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh pulihkan sesi.")
+
+        await self.connect(guild, channel)
+        restored = await self._queue.restore_last_session(gid)
+        position = max(0.0, float(restored.get("position") or 0.0))
+        started = await self.start_current(guild, seek_seconds=position)
+        if not started:
+            snapshot = await self._queue.snapshot(gid)
+            if snapshot.get("current") is None:
+                raise RuntimeError("Sesi dipulihkan tetapi audio tidak dapat dimulakan.")
+        if restored.get("paused") is True:
+            voice = getattr(guild, "voice_client", None)
+            if self._connected(voice) and self._playing(voice):
+                voice.pause()
+                await self._queue.pause(gid)
+        self._schedule_panel_refresh(gid)
+        return await self._queue.snapshot(gid)
+
+    async def recover_voice(self, guild: Any, *, attempts: int = 2) -> bool:
+        """Reconnect an interrupted active session with bounded retries and position restore."""
+        if guild is None or isinstance(attempts, bool) or not 1 <= int(attempts) <= 3:
+            return False
+        gid, slot = self._slot(guild.id)
+        snapshot = await self._queue.snapshot(gid)
+        if snapshot.get("current") is None:
+            return False
+        voice_id = str(snapshot.get("voiceChannelId") or "").strip()
+        getter = getattr(guild, "get_channel", None)
+        channel = getter(int(voice_id)) if callable(getter) and voice_id.isdigit() else None
+        if channel is None:
+            self._logger.warning("[Music] Voice channel %s hilang untuk guild %s.", voice_id, gid)
+            self._schedule_panel_refresh(gid)
+            return False
+
+        position = max(0.0, float(snapshot.get("position") or 0.0))
+        was_paused = snapshot.get("paused") is True
+        async with slot.lock:
+            old_token = slot.generation
+            slot.generation += 1
+            slot.preparing = False
+            source = slot.source
+            slot.source = None
+            slot.skip_tokens.discard(old_token)
+            slot.restart_positions.pop(old_token, None)
+            voice = getattr(guild, "voice_client", None)
+            if self._connected(voice) and (self._playing(voice) or self._paused(voice)):
+                voice.stop()
+            self._cleanup_source(source)
+        await self._queue.mark_reconnecting(gid, True)
+
+        recovered = False
+        for attempt in range(int(attempts)):
+            try:
+                await self.connect(guild, channel)
+                recovered = True
+                break
+            except (RuntimeError, OSError, PermissionError, TimeoutError) as error:
+                self._logger.warning(
+                    "[Music] Reconnect guild %s gagal (%d/%d): %s",
+                    gid, attempt + 1, attempts, error,
+                )
+                if attempt + 1 < attempts:
+                    await asyncio.sleep(1.0 * (attempt + 1))
+        if not recovered:
+            self._schedule_panel_refresh(gid)
+            return False
+
+        await self.start_current(guild, seek_seconds=position)
+        if was_paused:
+            voice = getattr(guild, "voice_client", None)
+            if self._connected(voice) and self._playing(voice):
+                voice.pause()
+                await self._queue.pause(gid)
+        self._schedule_panel_refresh(gid)
+        return True
+
+    def _schedule_recovery(self, guild: Any) -> None:
+        gid = str(getattr(guild, "id", "") or "")
+        if not gid:
+            return
+        existing = self._recovery_tasks.get(gid)
+        if existing is not None and not existing.done():
+            return
+        task = asyncio.create_task(
+            self.recover_voice(guild),
+            name=f"kirin-music-recovery-{gid}",
+        )
+        self._recovery_tasks[gid] = task
+
+        def finished(done: asyncio.Task[bool]) -> None:
+            if self._recovery_tasks.get(gid) is done:
+                self._recovery_tasks.pop(gid, None)
+            self._background_tasks.discard(done)  # type: ignore[arg-type]
+            self._report_background_failure(done)  # type: ignore[arg-type]
+
+        self._background_tasks.add(task)  # type: ignore[arg-type]
+        task.add_done_callback(finished)
+
+    async def on_voice_state_update(self, member: Any, before: Any, after: Any) -> None:
+        guild = getattr(member, "guild", None)
+        bot_member = getattr(guild, "me", None)
+        if guild is None or bot_member is None:
+            return
+        if str(getattr(member, "id", "")) != str(getattr(bot_member, "id", "")):
+            return
+        snapshot = await self._queue.snapshot(guild.id)
+        if snapshot.get("current") is None:
+            return
+        expected = str(snapshot.get("voiceChannelId") or "")
+        actual_channel = getattr(after, "channel", None)
+        actual = str(getattr(actual_channel, "id", "")) if actual_channel is not None else ""
+        if actual != expected:
+            await self._queue.mark_reconnecting(guild.id, True)
+            self._schedule_recovery(guild)
+
+    async def on_gateway_resumed(self) -> None:
+        for guild in tuple(self._guild_refs.values()):
+            voice = getattr(guild, "voice_client", None)
+            if not self._connected(voice):
+                self._schedule_recovery(guild)
 
     async def connect(self, guild: Any, channel: Any) -> Any:
         """Connect to or move the guild's existing Pycord VoiceClient."""
@@ -137,6 +332,7 @@ class DiscordMusicPlayer:
             text_channel_id=getattr(getattr(context, "channel", None), "id", None),
         )
         await self.start_current(guild)
+        self._schedule_panel_refresh(guild.id)
         return queued
 
     async def resolve_request(self, query: str, requester_id: object) -> dict[str, Any]:
@@ -253,6 +449,7 @@ class DiscordMusicPlayer:
                 try:
                     voice.play(source, after=after, signal_type="music")
                     await self._queue.mark_playing(gid)
+                    self._schedule_panel_refresh(gid)
                     return True
                 except Exception as error:
                     play_error = error
@@ -405,6 +602,7 @@ class DiscordMusicPlayer:
         if next_track is None and current is not None and error is None:
             await self._try_autoplay(guild, current)
         await self.start_current(guild)
+        self._schedule_panel_refresh(guild_id)
 
     async def pause(self, guild: Any) -> bool:
         gid = str(guild.id)
@@ -413,7 +611,9 @@ class DiscordMusicPlayer:
             return False
         voice.pause()
         try:
-            return await self._queue.pause(gid)
+            changed = await self._queue.pause(gid)
+            self._schedule_panel_refresh(gid)
+            return changed
         except Exception:
             voice.resume()
             raise
@@ -425,7 +625,9 @@ class DiscordMusicPlayer:
             return False
         voice.resume()
         try:
-            return await self._queue.resume(gid)
+            changed = await self._queue.resume(gid)
+            self._schedule_panel_refresh(gid)
+            return changed
         except Exception:
             voice.pause()
             raise
@@ -458,6 +660,39 @@ class DiscordMusicPlayer:
             return True
         return False
 
+    async def previous(self, guild: Any) -> bool:
+        """Replay the latest completed track and retain the active track as next."""
+        gid, slot = self._slot(guild.id)
+        voice = getattr(guild, "voice_client", None)
+        async with slot.lock:
+            snapshot = await self._queue.snapshot(gid)
+            if not snapshot.get("current") or not snapshot.get("history"):
+                return False
+            previous = await self._queue.rewind_history(gid)
+            if previous is None:
+                return False
+            token = slot.generation
+            if slot.preparing:
+                slot.generation += 1
+                slot.preparing = False
+                slot.restart_positions.pop(token, None)
+                restart_now = True
+            elif slot.source is not None and self._connected(voice) and (
+                self._playing(voice) or self._paused(voice)
+            ):
+                slot.restart_positions[token] = 0.0
+                voice.stop()
+                self._schedule_panel_refresh(gid)
+                return True
+            else:
+                slot.generation += 1
+                restart_now = True
+
+        if restart_now:
+            await self.start_current(guild, seek_seconds=0.0)
+        self._schedule_panel_refresh(gid)
+        return True
+
     async def set_volume(self, guild: Any, value: object) -> int:
         gid, slot = self._slot(guild.id)
         before = await self._queue.snapshot(gid)
@@ -484,6 +719,7 @@ class DiscordMusicPlayer:
 
         if restart_now:
             await self.start_current(guild, seek_seconds=before["position"])
+        self._schedule_panel_refresh(gid)
         return volume
 
     async def stop(self, guild: Any, *, disconnect: bool = False) -> bool:
@@ -512,11 +748,39 @@ class DiscordMusicPlayer:
         return True
 
     async def shutdown(self) -> None:
+        """Checkpoint active sessions, then disconnect without deleting their queue."""
+        for task in tuple(self._recovery_tasks.values()):
+            task.cancel()
+        if self._recovery_tasks:
+            await asyncio.gather(*self._recovery_tasks.values(), return_exceptions=True)
+        self._recovery_tasks.clear()
+
         for guild_id, guild in tuple(self._guild_refs.items()):
+            slot = self._slots.get(guild_id)
+            if slot is None:
+                continue
             try:
-                await self.stop(guild, disconnect=True)
+                snapshot = await self._queue.snapshot(guild_id)
+                if snapshot.get("current") is not None:
+                    # Persist the current offset before VoiceClient.stop() invokes its callback.
+                    await self._queue.mark_reconnecting(guild_id, True)
+                async with slot.lock:
+                    old_token = slot.generation
+                    slot.generation += 1
+                    slot.preparing = False
+                    source = slot.source
+                    slot.source = None
+                    slot.skip_tokens.discard(old_token)
+                    slot.restart_positions.pop(old_token, None)
+                    voice = getattr(guild, "voice_client", None)
+                    if self._connected(voice):
+                        if self._playing(voice) or self._paused(voice):
+                            voice.stop()
+                        await voice.disconnect(force=True)
+                    self._cleanup_source(source)
             except Exception:
-                self._logger.exception("[Music] Shutdown cleanup failed for guild %s.", guild_id)
+                self._logger.exception("[Music] Shutdown checkpoint gagal untuk guild %s.", guild_id)
+
         pending = tuple(self._background_tasks)
         if pending:
             await asyncio.gather(*pending, return_exceptions=True)

@@ -524,6 +524,54 @@ class MusicQueueManager:
                 self._logger.exception("[Music] Completed-track statistics could not be saved for guild %s.", gid)
         return next_track
 
+    async def rewind_history(self, guild_id: object) -> dict[str, Any] | None:
+        """Promote the most recently completed track and preserve the active one in front."""
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            await self._ensure_loaded(gid, state)
+            if not state.history:
+                return None
+
+            previous_track = MusicStore.clean_track(state.history[-1])
+            if not previous_track or not previous_track.get("url"):
+                return None
+
+            previous = (
+                copy.deepcopy(state.queue),
+                _copy_track(state.current),
+                state.position_seconds,
+                state.paused,
+                state.playback_state,
+                state.started_monotonic,
+            )
+            if state.current is not None:
+                state.queue.insert(0, copy.deepcopy(state.current))
+            state.current = copy.deepcopy(previous_track)
+            state.position_seconds = 0.0
+            state.paused = False
+            state.playback_state = "buffering"
+            state.started_monotonic = None
+            try:
+                await self._persist_locked(gid, state)
+            except BaseException:
+                (
+                    state.queue,
+                    state.current,
+                    state.position_seconds,
+                    state.paused,
+                    state.playback_state,
+                    state.started_monotonic,
+                ) = previous
+                raise
+            return copy.deepcopy(state.current)
+
+    async def last_session(self, guild_id: object) -> dict[str, Any] | None:
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            await self._ensure_loaded(gid, state)
+            saved = await self._store_call(self._store.get_last_session, gid)
+            return copy.deepcopy(saved) if isinstance(saved, Mapping) else None
+
     async def restore_last_session(self, guild_id: object) -> dict[str, Any]:
         """Restore the saved track order and playback metadata without connecting voice."""
         gid, state = self._state(guild_id)
