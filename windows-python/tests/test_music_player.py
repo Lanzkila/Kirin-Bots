@@ -297,7 +297,9 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         snapshot = await self.queue.snapshot(self.guild.id)
         self.assertEqual(snapshot["current"]["title"], "Track 1")
         self.assertTrue(self.guild.voice_client.is_playing())
-        self.assertTrue(self.sources[0].cleaned)
+        self.assertEqual(len(self.sources), 2)
+        self.assertFalse(self.sources[0].cleaned)
+        self.assertTrue(self.sources[-1].cleaned)
         await player.shutdown()
 
     async def test_permission_check_and_stop_disconnect(self):
