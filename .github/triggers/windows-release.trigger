@@ -1,8 +1,8 @@
-# Dormant Windows release trigger. Arm only for the next intentional Windows prerelease.
-# The unified workflow ignores this file unless it is changed with the exact enabled marker.
+# Windows release trigger for the next Desktop testing prerelease.
+# This commit targets Windows Desktop only; Android release assets remain unchanged.
 enabled: true
 platform: Windows
-current_release: desktop-v0.1.8
-next_expected_release: desktop-v0.1.9
-required_release_notes: desktop/release notes/0.1.9.md
-# request: desktop-v0.1.9 prerelease
+current_release: desktop-v0.1.9
+next_expected_release: desktop-v0.1.10
+required_release_notes: desktop/release notes/0.1.10.md
+# request: desktop-v0.1.10 prerelease
