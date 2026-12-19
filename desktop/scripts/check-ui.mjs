@@ -197,6 +197,12 @@ const versionLabelsWired = html.includes('id="desktop-sidebar-version"')
   && js.includes('elements.desktopHeaderVersion.textContent = version')
   && tauriSource.includes('fn get_desktop_app_version')
   && tauriSource.includes('get_desktop_app_version,');
+const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
+  && /\.credential-panel, \.data-panel\s*\{[^}]*min-height:\s*270px;/.test(style);
+const backupEngineBadgeSpacing = /\.backup-engine-status\s*\{[^}]*min-height:\s*24px;[^}]*padding:\s*0 10px;/.test(style)
+  && html.includes('id="backup-engine-status"')
+  && js.includes("'KIRINBACKUP ENGINE READY'");
+
 const yearAwareFooterWired = html.includes('<footer class="app-footer" aria-label="Application copyright">')
   && html.includes('© Lanzkila')
   && html.includes('<time id="footer-year"></time>')
@@ -242,6 +248,8 @@ if (!chatPresenceRuntimeWired) failures.push('Discord chat and music-request Pre
 if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must label typing, chat messages and music-request activity.');
 if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
 if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
+if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
+if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
 if (!windowsIconConfigured) failures.push('Tauri must bundle icons/icon.ico for Windows executables and shortcuts.');

@@ -1,3 +1,8 @@
+Desktop Settings card alignment and KirinBackup status badge (WIP 2026-12-20)
+- [WIP] Stretch the Desktop data / Local Storage card to match the Bot token card height in the two-column Settings layout; retain the responsive stacked layout.
+- [WIP] Add a small amount of padding to the green KirinBackup readiness badge without changing or removing its exact “KIRINBACKUP ENGINE READY” text or runtime status behavior.
+- [TODO] Pass Desktop UI checks and Windows Desktop CI, then verify the Settings and Backup pages in the built app.
+
 Desktop 0.1.11 — playlist, Presence and footer release notes (WIP 2026-12-19)
 - [DONE] Add the next Desktop updater release note after the published `desktop-v0.1.10` release.
 - [DONE] Document the shared YouTube / YouTube Music playlist queue and chat-aware Presence integration without creating a second bot runtime.
