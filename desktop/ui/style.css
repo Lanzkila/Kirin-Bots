@@ -133,7 +133,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .sidebar-runtime small { margin-top: 3px; color: var(--muted-2); font-size: 9px; }
 .local-lock { color: #6fd9b3; font-size: 9px; }
 .sidebar-footer { display: flex; justify-content: space-between; padding: 17px 5px 0; color: #64718d; font-size: 8px; font-weight: 800; letter-spacing: 1.05px; }
-.workspace { flex: 1; min-width: 0; }
+.workspace { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
 .topbar {
   min-height: 116px;
   display: flex;
@@ -168,7 +168,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .status-dot.idle { background: #8390aa; box-shadow: none; }
 .version-chip { color: #7f8ca8; }
 .version-chip strong { color: #c5cde1; font-weight: 700; }
-.main-content { width: min(1450px, 100%); margin: 0 auto; padding: 31px clamp(22px, 4vw, 54px) 23px; }
+.main-content { width: min(1450px, 100%); flex: 1; display: flex; flex-direction: column; margin: 0 auto; padding: 31px clamp(22px, 4vw, 54px) 23px; }
 .view { display: none; animation: view-in .22s ease both; }
 .view.is-active { display: block; }
 @keyframes view-in { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
@@ -320,7 +320,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.app-footer { display: flex; justify-content: space-between; gap: 14px; padding: 19px 2px 0; color: #677691; font-size: 9px; }
+.app-footer { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: auto; padding: 18px 2px 10px; color: #677691; font-size: 9px; text-align: center; }
+.app-footer-copyright { letter-spacing: .1px; }
 .footer-separator { padding: 0 5px; color: #43516b; }
 .console-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 .console-panel { padding: 0; overflow: hidden; }
@@ -444,7 +445,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .overview-grid { gap: 12px; margin-top: 12px; }
   .panel { padding: 17px; }
   .activity-panel { margin-top: 12px; }
-  .app-footer { flex-direction: column; gap: 6px; }
   .credential-footer { align-items: flex-start; flex-direction: column; }
   .inline-actions { align-self: flex-end; }
   .console-output { margin: 0 10px 10px; min-height: 250px; }

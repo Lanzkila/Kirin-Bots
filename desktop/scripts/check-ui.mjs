@@ -197,6 +197,16 @@ const versionLabelsWired = html.includes('id="desktop-sidebar-version"')
   && js.includes('elements.desktopHeaderVersion.textContent = version')
   && tauriSource.includes('fn get_desktop_app_version')
   && tauriSource.includes('get_desktop_app_version,');
+const yearAwareFooterWired = html.includes('<footer class="app-footer" aria-label="Application copyright">')
+  && html.includes('© Lanzkila')
+  && html.includes('id="footer-year"')
+  && js.includes("footerYear: document.getElementById('footer-year')")
+  && js.includes('elements.footerYear.textContent = String(new Date().getFullYear())')
+  && style.includes('min-height: 100vh;')
+  && style.includes('flex: 1; display: flex; flex-direction: column;')
+  && style.includes('margin-top: auto;')
+  && style.includes('justify-content: center;')
+  && style.includes('text-align: center;');
 
 const updaterWired = html.includes('Automatic app updates')
   && js.includes("invoke('check_app_update')")
@@ -228,6 +238,7 @@ if (!playlistRuntimeWired) failures.push('YouTube / YouTube Music playlist suppo
 if (!chatPresenceRuntimeWired) failures.push('Discord chat and music-request Presence events or their regression tests are missing from the Desktop-bundled bot runtime.');
 if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must label typing, chat messages and music-request activity.');
 if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
+if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
 if (!windowsIconConfigured) failures.push('Tauri must bundle icons/icon.ico for Windows executables and shortcuts.');
@@ -240,6 +251,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, Android branding and Windows self-update wiring).' 
+    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, Android branding, year-aware copyright footer and Windows self-update wiring).' 
   );
 }

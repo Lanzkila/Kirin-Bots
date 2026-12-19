@@ -105,8 +105,13 @@ const elements = {
   installAppUpdate: document.getElementById('install-app-update'),
   closeUpdateDialog: document.getElementById('close-update-dialog'),
   desktopSidebarVersion: document.getElementById('desktop-sidebar-version'),
-  desktopHeaderVersion: document.getElementById('desktop-header-version')
+  desktopHeaderVersion: document.getElementById('desktop-header-version'),
+  footerYear: document.getElementById('footer-year')
 };
+
+if (elements.footerYear) {
+  elements.footerYear.textContent = String(new Date().getFullYear());
+}
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
 const navButtons = Array.from(document.querySelectorAll('[data-view-target]'));

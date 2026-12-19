@@ -1,3 +1,10 @@
+Year-aware copyright footer — Desktop UI (WIP 2026-12-19)
+- [DONE] Match Android's centered “© Lanzkila • [current year]” copyright format.
+- [DONE] Resolve the year at application startup instead of leaving a hard-coded calendar year.
+- [DONE] Place the footer at the bottom of the Desktop workspace for short pages, while allowing it to follow longer page content naturally.
+- [DONE] Keep the footer centered and readable on narrow layouts without covering or squeezing page content.
+- [WIP] Run Desktop UI checks, Windows bot tests, runtime preparation, Rust tests and the Windows x64 NSIS installer build in CI.
+
 Playlist Queues + Chat-Aware Auto Presence — Desktop integration (WIP 2026-12-19)
 - [DONE] Reuse the shared Windows bot runtime: prepare-runtime.mjs copies the complete current windows/src/ tree and production dependencies into the Desktop bundle; do not fork or duplicate the playlist or Presence engine.
 - [DONE] Verify the bundled music runtime contains YouTube / YouTube Music playlist detection, flat metadata extraction, ordered queue conversion and its regression test.
