@@ -204,6 +204,24 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "Tiada sesi"):
             await other.restore_last_session("guild-2")
 
+    async def test_cached_presence_snapshot_tracks_music_lifecycle_without_async_io(self):
+        await self.enqueue(tracks("presence", 1))
+        self.assertEqual(self.manager.presence_snapshot_cached(), {
+            "state": "buffering", "title": "presence track 0"
+        })
+        await self.manager.mark_playing("guild-1")
+        self.assertEqual(self.manager.presence_snapshot_cached(), {
+            "state": "playing", "title": "presence track 0"
+        })
+        await self.manager.pause("guild-1")
+        self.assertEqual(self.manager.presence_snapshot_cached(), {
+            "state": "paused", "title": "presence track 0"
+        })
+        await self.manager.mark_reconnecting("guild-1", True)
+        self.assertEqual(self.manager.presence_snapshot_cached(), {
+            "state": "reconnecting", "title": ""
+        })
+
     async def test_presence_snapshot_prioritizes_reconnecting_over_active_playback(self):
         await self.enqueue(tracks("song", 1))
         await self.manager.mark_playing("guild-1")

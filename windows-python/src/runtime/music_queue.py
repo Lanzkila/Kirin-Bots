@@ -574,19 +574,35 @@ class MusicQueueManager:
             "queueLimit": self._max_queue_tracks,
         }
 
+    def presence_snapshot_cached(self) -> dict[str, Any]:
+        """Read the in-memory aggregate without disk I/O for Presence callbacks.
+
+        All mutations happen on the bot event loop. This synchronous snapshot
+        avoids blocking PresenceManager's synchronous provider with an await.
+        """
+        active = [state for state in self._guilds.values() if state.current is not None]
+        if any(state.playback_state == "reconnecting" for state in active):
+            return {"state": "reconnecting", "title": ""}
+        for state_name in ("playing", "paused", "buffering"):
+            candidates = [
+                state for state in active
+                if (state_name == "paused" and state.paused)
+                or (state_name != "paused" and state.playback_state == state_name)
+            ]
+            if candidates:
+                selected = max(
+                    candidates,
+                    key=lambda state: state.started_monotonic or 0.0,
+                )
+                return {
+                    "state": state_name,
+                    "title": str(selected.current.get("title") or ""),
+                }
+        return {"state": "idle", "title": ""}
+
     async def presence_snapshot(self, guild_id: object | None = None) -> dict[str, Any]:
         """Return aggregate playback state compatible with PresencePolicy."""
         if guild_id is not None:
             snapshot = await self.snapshot(guild_id)
             return {"state": snapshot["state"], "title": snapshot["title"]}
-
-        active: list[dict[str, Any]] = []
-        for gid in tuple(self._guilds):
-            active.append(await self.snapshot(gid))
-        if any(item["state"] == "reconnecting" for item in active):
-            return {"state": "reconnecting"}
-        for state_name in ("playing", "paused", "buffering"):
-            candidates = [item for item in active if item["state"] == state_name]
-            if candidates:
-                return {"state": state_name, "title": candidates[0]["title"]}
-        return {"state": "idle", "title": ""}
+        return self.presence_snapshot_cached()
