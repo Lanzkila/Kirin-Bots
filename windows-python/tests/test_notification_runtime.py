@@ -10,6 +10,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from runtime.notifications import NotificationRuntime
+from storage.notification_store import MAX_ATTACHMENT_BYTES
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 
@@ -156,6 +157,17 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
             result = await self.runtime.flush(self.client)
         self.assertEqual(result["sent"], 1)
         self.assertEqual(self.channel.messages[0][1]["file_bytes"], [b"data"])
+        self.assertEqual(self.store.pending_items(), [])
+
+    async def test_oversized_attachment_is_rejected_before_queue_write(self):
+        with patch.object(self.store, "is_quiet", return_value=True):
+            with patch("runtime.notifications.MAX_ATTACHMENT_BYTES", 5):
+                with self.assertRaisesRegex(ValueError, "melebihi had 25 MiB"):
+                    await self.runtime.send_or_queue(
+                        self.channel,
+                        {"content": "large", "file": {"name": "big.bin", "attachment": b"123456"}},
+                        "test",
+                    )
         self.assertEqual(self.store.pending_items(), [])
 
     async def test_nonportable_interactive_view_is_rejected_instead_of_lost(self):

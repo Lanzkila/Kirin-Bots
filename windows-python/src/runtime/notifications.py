@@ -16,6 +16,7 @@ from core.notification_policy import human_duration, validate_time, validate_tim
 from storage.notification_store import (
     LOCAL_RETENTION_MS,
     MAX_QUEUE_SEND_PER_FLUSH,
+    MAX_ATTACHMENT_BYTES,
     NotificationStore,
 )
 from storage.settings_warning_store import SettingsWarningStore
@@ -75,19 +76,33 @@ def _attachment_bytes(value: Any, index: int) -> tuple[str, bytes]:
         filename = candidate.get("name") or candidate.get("filename") or filename
         candidate = candidate.get("attachment", candidate.get("path", candidate.get("data")))
     if isinstance(candidate, memoryview):
-        return str(filename), candidate.tobytes()
+        data = candidate.tobytes()
+        if len(data) > MAX_ATTACHMENT_BYTES:
+            raise ValueError("Satu lampiran melebihi had 25 MiB.")
+        return str(filename), data
     if isinstance(candidate, (bytes, bytearray)):
-        return str(filename), bytes(candidate)
+        data = bytes(candidate)
+        if len(data) > MAX_ATTACHMENT_BYTES:
+            raise ValueError("Satu lampiran melebihi had 25 MiB.")
+        return str(filename), data
     if isinstance(candidate, os.PathLike):
         path = Path(candidate).expanduser()
         if not path.is_file():
             raise FileNotFoundError("Fail lampiran tidak dijumpai.")
-        return str(filename if filename != f"attachment-{index + 1}.bin" else path.name), path.read_bytes()
+        with path.open("rb") as stream:
+            data = stream.read(MAX_ATTACHMENT_BYTES + 1)
+        if len(data) > MAX_ATTACHMENT_BYTES:
+            raise ValueError("Satu lampiran melebihi had 25 MiB.")
+        return str(filename if filename != f"attachment-{index + 1}.bin" else path.name), data
     if isinstance(candidate, str):
         path = Path(candidate).expanduser()
         if not path.is_file():
             raise ValueError("Lampiran string mesti menunjuk kepada fail tempatan yang wujud.")
-        return str(filename if filename != f"attachment-{index + 1}.bin" else path.name), path.read_bytes()
+        with path.open("rb") as stream:
+            data = stream.read(MAX_ATTACHMENT_BYTES + 1)
+        if len(data) > MAX_ATTACHMENT_BYTES:
+            raise ValueError("Satu lampiran melebihi had 25 MiB.")
+        return str(filename if filename != f"attachment-{index + 1}.bin" else path.name), data
 
     stream = getattr(candidate, "fp", candidate)
     reader = getattr(stream, "read", None)
@@ -96,10 +111,16 @@ def _attachment_bytes(value: Any, index: int) -> tuple[str, bytes]:
         try:
             if callable(getattr(stream, "tell", None)):
                 position = stream.tell()
-            data = reader()
+            try:
+                data = reader(MAX_ATTACHMENT_BYTES + 1)
+            except TypeError:
+                data = reader()
             if not isinstance(data, (bytes, bytearray, memoryview)):
                 raise TypeError("Stream lampiran tidak memulangkan bytes.")
-            return str(filename), bytes(data)
+            normalized = bytes(data)
+            if len(normalized) > MAX_ATTACHMENT_BYTES:
+                raise ValueError("Satu lampiran melebihi had 25 MiB.")
+            return str(filename), normalized
         finally:
             if position is not None and callable(getattr(stream, "seek", None)):
                 try:
@@ -584,12 +605,9 @@ class NotificationRuntime:
             f"**Quiet Queue** — {local['pending']} pending",
             f"**Quiet Hours** — {self.quiet_text(guild.id) if guild is not None else 'Per-server'}",
         ]
-        for name, provider in (
-            ("AniList / MAL", self.advanced_store),
-            ("Telegram", self.telegram_bridge),
-            ("Health Watch", self.health_watch),
-        ):
-            rows.append(f"**{name}** — {'adapter tersedia' if provider is not None else 'belum dipautkan'}")
+        failures = False
+
+        health_results: dict[str, Any] = {}
         if self.health_watch is not None:
             checker = getattr(self.health_watch, "check_all", None)
             if callable(checker):
@@ -597,17 +615,94 @@ class NotificationRuntime:
                     result = checker()
                     if inspect.isawaitable(result):
                         result = await result
-                    for name, status in (result or {}).items():
-                        ok = status.get("ok") if isinstance(status, Mapping) else None
-                        detail = status.get("detail", "checked") if isinstance(status, Mapping) else str(status)
-                        label = "OK" if ok is True else "FAIL" if ok is False else "CHECK"
-                        rows.append(f"{label} {name}: {_short(detail, 120)}")
+                    if isinstance(result, Mapping):
+                        health_results = dict(result)
                 except Exception as error:
-                    rows.append(f"Health Watch check gagal: {_short(error, 120)}")
+                    failures = True
+                    rows.append(f"FAIL Health Watch: {_short(error, 120)}")
+            else:
+                rows.append("**Health Watch** — adapter tiada kaedah check_all().")
+        else:
+            rows.append("**Health Watch** — belum dipautkan.")
+
+        for key, label in (("AniList", "AniList"), ("MAL News", "MAL News")):
+            status = health_results.get(key)
+            if isinstance(status, Mapping) and status.get("ok") is not None:
+                ok = status.get("ok") is True
+                failures = failures or not ok
+                detail = _short(status.get("detail") or ("available" if ok else "unavailable"), 140)
+                rows.append(f"{'OK' if ok else 'FAIL'} **{label}** — {detail}")
+            else:
+                rows.append(f"**{label}** — API health belum disediakan oleh adapter.")
+
+        if guild is not None and self.advanced_store is not None:
+            try:
+                data = await asyncio.to_thread(self.advanced_store.guild, guild.id)
+                social = data.get("social") if isinstance(data.get("social"), list) else []
+                feeds = data.get("feeds") if isinstance(data.get("feeds"), list) else []
+                errors = sum(bool(item.get("lastError")) for item in social if isinstance(item, Mapping))
+                latest_social = max(
+                    (int(item.get("lastCheckedAt") or 0) for item in social if isinstance(item, Mapping)),
+                    default=0,
+                )
+                latest_feed = max(
+                    (int(item.get("lastCheckedAt") or 0) for item in feeds if isinstance(item, Mapping)),
+                    default=0,
+                )
+                failures = failures or errors > 0
+                rows.append(
+                    f"{'FAIL' if errors else 'OK' if social else 'CHECK'} **Social** — "
+                    f"{len(social)} source • error {errors} • last poll {latest_social or 'belum'}"
+                )
+                rows.append(
+                    f"{'OK' if feeds else 'CHECK'} **Notify / RSS** — "
+                    f"{len(feeds)} source • last poll {latest_feed or 'belum'}"
+                )
+            except Exception as error:
+                failures = True
+                rows.append(f"FAIL **Social / RSS store** — {_short(error, 120)}")
+        else:
+            rows.append("**Social / Notify / RSS** — source store belum tersedia.")
+
+        if self.telegram_bridge is not None:
+            health = getattr(self.telegram_bridge, "health", None)
+            stats_provider = getattr(self.telegram_bridge, "stats", None)
+            try:
+                tg_health = health() if callable(health) else {"ok": None, "detail": "health() tidak tersedia"}
+                if inspect.isawaitable(tg_health):
+                    tg_health = await tg_health
+                tg_stats = stats_provider(getattr(guild, "id", None)) if callable(stats_provider) else {}
+                if inspect.isawaitable(tg_stats):
+                    tg_stats = await tg_stats
+                tg_stats = tg_stats if isinstance(tg_stats, Mapping) else {}
+                tg_ok = tg_health.get("ok") if isinstance(tg_health, Mapping) else None
+                failures = failures or tg_ok is False
+                label = "OK" if tg_ok is True else "FAIL" if tg_ok is False else "CHECK"
+                detail = tg_health.get("detail", "status tidak diketahui") if isinstance(tg_health, Mapping) else str(tg_health)
+                rows.append(
+                    f"{label} **Telegram** — {_short(detail, 100)} • "
+                    f"{int(tg_stats.get('bridges') or 0)} bridge • "
+                    f"{int(tg_stats.get('pending') or 0)} pending"
+                )
+            except Exception as error:
+                failures = True
+                rows.append(f"FAIL **Telegram** — {_short(error, 120)}")
+        else:
+            rows.append("**Telegram** — belum dipautkan.")
+
+        for name, status in health_results.items():
+            if name in {"AniList", "MAL News"} or not isinstance(status, Mapping):
+                continue
+            ok = status.get("ok")
+            label = "OK" if ok is True else "FAIL" if ok is False else "CHECK"
+            failures = failures or ok is False
+            detail = _short(status.get("detail") or "status tidak diketahui", 120)
+            rows.append(f"{label} **{name}** — {detail}")
+
         embed = self.discord.Embed(
             title="Kirin • Source Health",
             description="\n".join(rows)[:4000],
-            color=0x57F287,
+            color=0xFEE75C if failures else 0x57F287,
         )
         await _respond(ctx, "", embed=embed)
 
