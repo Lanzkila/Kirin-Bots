@@ -6,6 +6,18 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 01:06 MYT_
 
+## 20 Dec 2026 • 01:06 MYT — `69517f4`
+
+**feat(windows-python): port guild settings and warning store**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69517f4f264615b21efd60aec82078509efa2926)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/storage/__init__.py`
+- ➕ Added: `windows-python/src/storage/settings_warning_store.py`
+- ✏️ Updated: `windows-python/tests/test_persistent_stores.py`
+
 ## 20 Dec 2026 • 01:05 MYT — `8c6c565`
 
 **test(windows-python): stabilize subprocess fixtures across platforms**  
