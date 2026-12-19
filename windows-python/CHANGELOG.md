@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 03:56 MYT_
+_Generated: 20 Dec 2026 • 04:00 MYT_
+
+## 20 Dec 2026 • 04:00 MYT — `9c8a97f`
+
+**feat(windows-python): port Windows KirinBackup store adapter**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c8a97f476cd861a2bb79607059f4fe1b69c6408)
+
+- ✏️ Updated: `windows-python/src/backup/__init__.py`
+- ➕ Added: `windows-python/src/backup/windows_adapter.py`
+- ➕ Added: `windows-python/tests/test_windows_backup_adapter.py`
 
 ## 20 Dec 2026 • 03:56 MYT — `e0217a4`
 
