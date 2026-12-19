@@ -4,7 +4,17 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:43 MYT_
+_Generated: 19 Dec 2026 • 23:46 MYT_
+
+## 19 Dec 2026 • 23:46 MYT — `e05e3ee`
+
+**fix(desktop): remove hard-coded footer year**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e05e3eeff5afcdb59d95b28168c469c5e260fe01)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 19 Dec 2026 • 23:43 MYT — `79a7e0b`
 
@@ -740,13 +750,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ffe56b6a5562705bab3b6e71cfd1b4b165b1bbe)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 19:44 MYT — `eda5d29`
-
-**docs(windows): track Desktop CMD backup export bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eda5d297a97c3c0642573e240f0e175941871e18)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ---
 
