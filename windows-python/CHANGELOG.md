@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:21 MYT_
+_Generated: 20 Dec 2026 • 01:24 MYT_
+
+## 20 Dec 2026 • 01:23 MYT — `6e54546`
+
+**test(windows-python): isolate Windows async cancellation edge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e545467ded8340efc44e616fb51c0f304ff16bb)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/tests/test_anime_data.py`
+- ✏️ Updated: `windows-python/tests/test_level_rewards.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 01:21 MYT — `fe6123e`
 
