@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:17 MYT_
+_Generated: 20 Dec 2026 • 01:18 MYT_
+
+## 20 Dec 2026 • 01:18 MYT — `72cce7b`
+
+**feat(windows-python): port custom prefix parser**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72cce7bf77a3aa177362e420f4a65ae372ddc527)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/src/core/prefix.py`
+- ➕ Added: `windows-python/tests/test_prefix.py`
 
 ## 20 Dec 2026 • 01:17 MYT — `c7733c9`
 
