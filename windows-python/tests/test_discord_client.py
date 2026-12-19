@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from config import Settings
 from core.prefix import DEFAULT_PREFIX
 from runtime.discord_client import create_bot, is_bot_owner, resolve_prefix, resolve_owner_ids
+from runtime.presence import PresenceManager
 
 
 class FakeAdvancedStore:
