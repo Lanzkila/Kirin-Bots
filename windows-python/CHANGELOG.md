@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:12 MYT_
+_Generated: 20 Dec 2026 • 01:13 MYT_
+
+## 20 Dec 2026 • 01:12 MYT — `1735e47`
+
+**fix(windows-python): configure Windows job object API signatures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1735e47ae789610c9b6bf73ec7d73a7145ae36d2)
+
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 
 ## 20 Dec 2026 • 01:12 MYT — `42330bc`
 
