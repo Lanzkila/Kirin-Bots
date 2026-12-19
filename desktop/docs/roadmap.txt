@@ -1,3 +1,12 @@
+Playlist Queues + Chat-Aware Auto Presence — Desktop integration (WIP 2026-12-19)
+- [DONE] Reuse the shared Windows bot runtime: prepare-runtime.mjs copies the complete current windows/src/ tree and production dependencies into the Desktop bundle; do not fork or duplicate the playlist or Presence engine.
+- [DONE] Verify the bundled music runtime contains YouTube / YouTube Music playlist detection, flat metadata extraction, ordered queue conversion and its regression test.
+- [DONE] Extend the Desktop Presence preview to identify Discord typing, chat messages and temporary music-request activity.
+- [DONE] Document Manual/Auto behavior, activity priority, supported Discord request paths and the external yt-dlp / FFmpeg requirement.
+- [WIP] Run Desktop JavaScript/UI checks, Windows bot tests, runtime preparation, Rust tests and Windows x64 installer build in CI.
+- [TODO] On a real Windows PC, test a YouTube playlist and YouTube Music playlist with yt-dlp, then verify the complete queue/order and playback.
+- [TODO] On a real Discord server, verify typing, messages, prefix p / play, slash /p /play and Music Player Add behavior in Auto mode; confirm Manual mode stays unchanged and other apps are not detected.
+
 Media Engine Discovery & Stable Update Check — WIP
 - [WIP] Add a bounded manual scan of D:\\ for standalone ffmpeg.exe and yt-dlp.exe, with Windows PATH fallback; do not assume MPC-HC internal codec DLLs are executable FFmpeg.
 - [WIP] Read installed versions by invoking only the discovered executable's version command with a six-second timeout.

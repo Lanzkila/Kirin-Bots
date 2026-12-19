@@ -3,11 +3,17 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, bridge, botIndex, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, iconSvg, windowsWorkflow, releaseWorkflow] = await Promise.all([
+const [html, js, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, iconSvg, windowsWorkflow, releaseWorkflow] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
+  readFile(resolve(root, '../windows/src/music.js'), 'utf8'),
+  readFile(resolve(root, '../windows/src/music-playlist.js'), 'utf8'),
+  readFile(resolve(root, '../windows/src/presence.js'), 'utf8'),
+  readFile(resolve(root, '../windows/test/music-playlist.test.js'), 'utf8'),
+  readFile(resolve(root, '../windows/test/presence.test.js'), 'utf8'),
+  readFile(resolve(root, 'scripts/prepare-runtime.mjs'), 'utf8'),
   readFile(resolve(root, '../windows/src/kirin-backup.js'), 'utf8'),
   readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
   readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
@@ -159,6 +165,29 @@ const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
+const sharedBotRuntime = runtimeScript.includes("await cp(join(windowsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });")
+  && runtimeScript.includes("await cp(join(windowsDir, 'package.json'), join(botRuntimeDir, 'package.json'));");
+const playlistRuntimeWired = sharedBotRuntime
+  && botMusic.includes("require('./music-playlist')")
+  && botMusic.includes('--flat-playlist')
+  && botMusic.includes('--yes-playlist')
+  && botPlaylist.includes('function isPlaylistUrl')
+  && botPlaylist.includes('function playlistTracksFromMetadata')
+  && playlistTest.includes('preserves playlist order and intentional duplicate entries')
+  && windowsWorkflow.includes('run: npm test');
+const chatPresenceRuntimeWired = sharedBotRuntime
+  && botIndex.includes('GatewayIntentBits.GuildMessageTyping')
+  && botIndex.includes('client.on(Events.TypingStart')
+  && botIndex.includes('client.on(Events.MessageCreate')
+  && botIndex.includes("notifyChatActivity('music_request'")
+  && botPresence.includes('function notifyChatActivity')
+  && botPresence.includes('CHAT_ACTIVITY_DURATION_MS')
+  && presenceTest.includes('Auto Presence reflects Discord typing, chat messages and song requests');
+const desktopChatPresenceUiWired = js.includes("chat: 'CHAT ACTIVITY'")
+  && js.includes("typing: 'Discord typing'")
+  && js.includes("message: 'Discord message'")
+  && js.includes("music_request: 'Music request'")
+  && html.includes('/p, /play and Music Player requests');
 const versionLabelsWired = html.includes('id="desktop-sidebar-version"')
   && html.includes('id="desktop-header-version"')
   && !html.includes('<span>0.1.6</span>')
@@ -194,6 +223,10 @@ if (!backupCreateWired) failures.push('Backup Create must call the shared KBU CL
 if (!backupRestoreWired) failures.push('Backup Restore must preview and validate the selected .kbu before requiring explicit confirmation; only a stopped bot may restore.');
 if (!backupBridgeWired) failures.push('Desktop KBU export bridge and shared NodeJS adapter are not connected.');
 if (missingHandlers) failures.push('Presence form or polling lifecycle handlers are missing.');
+if (!sharedBotRuntime) failures.push('Desktop must package the shared Windows bot source and package metadata without creating a second bot runtime.');
+if (!playlistRuntimeWired) failures.push('YouTube / YouTube Music playlist support or its regression test is missing from the Desktop-bundled bot runtime.');
+if (!chatPresenceRuntimeWired) failures.push('Discord chat and music-request Presence events or their regression tests are missing from the Desktop-bundled bot runtime.');
+if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must label typing, chat messages and music-request activity.');
 if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
@@ -207,6 +240,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, Presence, universal backup preview/restore, version sync, Android branding and Windows self-update wiring).' 
+    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, Android branding and Windows self-update wiring).' 
   );
 }

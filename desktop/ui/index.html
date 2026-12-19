@@ -330,7 +330,7 @@ The original bot engine remains separate from this application.</pre>
                   <h3>Automatic rotation</h3>
                 </div>
               </div>
-              <p class="panel-description">Rotate idle activities and let music or Voice states take priority automatically.</p>
+              <p class="panel-description">Rotate idle activities and temporarily reflect Discord chat and music requests alongside live music and Voice state.</p>
               <div class="presence-form">
                 <label for="presence-interval">Idle rotation interval</label>
                 <div class="presence-interval-input">
@@ -359,7 +359,7 @@ The original bot engine remains separate from this application.</pre>
             <div class="presence-rotation-list" id="presence-rotation-list" aria-live="polite">
               <p class="presence-rotation-empty">Start the bot to load its live idle rotation.</p>
             </div>
-            <p class="panel-footnote">While Auto is enabled, music playback, pause, buffering and Voice reconnecting override the idle sequence. Manual mode keeps the selected activity fixed.</p>
+            <p class="panel-footnote">While Auto is enabled, Discord typing and messages appear during idle periods; /p, /play and Music Player requests briefly show the requested song. Voice reconnecting stays highest priority, and the current music state resumes after the request window. Manual mode stays fixed.</p>
           </article>
         </section>
 

@@ -862,7 +862,8 @@ function renderPresence() {
   const sourceLabels = {
     manual: 'MANUAL',
     auto: 'IDLE ROTATION',
-    runtime: 'RUNTIME OVERRIDE'
+    runtime: 'RUNTIME OVERRIDE',
+    chat: 'CHAT ACTIVITY'
   };
   elements.presenceSourceLabel.textContent = sourceLabels[snapshot.source] || (ready ? 'DISCORD PRESENCE' : 'NOT CONNECTED');
   elements.presenceModeLabel.textContent = snapshot.autoEnabled ? 'Auto' : snapshot.mode === 'manual' ? 'Manual' : '—';
@@ -873,7 +874,10 @@ function renderPresence() {
     playing: 'Music playing',
     paused: 'Music paused',
     buffering: 'Music buffering',
-    reconnecting: 'Voice reconnecting'
+    reconnecting: 'Voice reconnecting',
+    typing: 'Discord typing',
+    message: 'Discord message',
+    music_request: 'Music request'
   };
   elements.presenceRuntimeLabel.textContent = runtimeLabels[snapshot.runtimeState] || (processRunning ? 'Waiting for Discord' : 'Bot stopped');
   elements.presenceAutoLabel.textContent = snapshot.autoEnabled ? String(snapshot.intervalSeconds || 45) + 's interval' : 'OFF';
