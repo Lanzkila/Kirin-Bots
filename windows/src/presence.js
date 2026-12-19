@@ -420,7 +420,7 @@ async function handleInteraction(interaction, client, manager) {
     await interaction.reply({
       ...ephemeral,
       content: enabled
-        ? '✅ Auto Presence **ON**. Activity idle bertukar setiap **' + active.intervalSeconds + ' saat**. Semasa muzik atau Voice reconnect, activity mengikut keadaan sebenar. Tetapan ini global untuk bot di semua server.'
+        ? '✅ Auto Presence **ON**. Activity idle bertukar setiap **' + active.intervalSeconds + ' saat**. Semasa muzik, Voice reconnect atau aktiviti chat, activity mengikut keadaan sebenar. Tetapan ini global untuk bot di semua server.'
         : '✅ Auto Presence **OFF**. Bot kembali menggunakan Activity manual yang terakhir disimpan.'
     });
     return true;
@@ -430,7 +430,9 @@ async function handleInteraction(interaction, client, manager) {
     const current = manager.status();
     const label = current.mode === 'manual'
       ? 'Manual'
-      : current.source === 'runtime' ? 'Auto • ' + current.runtimeState : 'Auto • Idle rotation';
+      : current.source === 'runtime' ? 'Auto • ' + current.runtimeState
+        : current.source === 'chat' ? 'Auto • Chat • ' + current.runtimeState
+          : 'Auto • Idle rotation';
     const typeName = current.effective.type[0].toUpperCase() + current.effective.type.slice(1);
     const modeInfo = current.autoEnabled ? 'Auto rotation: ' + current.intervalSeconds + ' saat' : 'Auto rotation: OFF';
     const rotation = current.rotationEntries.map(item =>
