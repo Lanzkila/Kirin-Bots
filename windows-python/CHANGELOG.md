@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:42 MYT_
+_Generated: 20 Dec 2026 • 01:43 MYT_
+
+## 20 Dec 2026 • 01:43 MYT — `6efb015`
+
+**fix(windows-python): return initialized Pycord bot from factory**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6efb015e1a86a82df7122aa57f64c245bb684705)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ## 20 Dec 2026 • 01:41 MYT — `810a67b`
 
