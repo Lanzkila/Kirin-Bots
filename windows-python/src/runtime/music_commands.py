@@ -370,6 +370,23 @@ def register_music_commands(
             return
         await _send(ctx, f"🔁 Loop {'ON' if enabled else 'OFF'}.")
 
+    @bot.bridge_command(name="autoplay", description="Hidup atau matikan carian lagu seterusnya secara automatik")
+    async def music_autoplay(ctx: Any) -> None:
+        try:
+            guild, _member, _settings = await _control_context(ctx, store)
+            snapshot = await queue.snapshot(guild.id)
+            enabled = not bool(snapshot.get("autoplay", False))
+            enabled = await queue.set_autoplay(guild.id, enabled)
+            await _refresh_presence(presence)
+        except Exception as error:
+            await report_error(ctx, error)
+            return
+        message = (
+            "AutoPlay diaktifkan. Lagu seterusnya dicari apabila queue kosong."
+            if enabled else "AutoPlay dimatikan."
+        )
+        await _send(ctx, message)
+
     @bot.bridge_command(name="shuffle", description="Susun semula lagu yang menunggu")
     async def music_shuffle(ctx: Any) -> None:
         try:
@@ -413,5 +430,5 @@ def register_music_commands(
 
     logger.info(
         "Registered Python music commands: join, play, queue, nowplaying, pause, resume, "
-        "skip, stop, volume, loop, shuffle, clear, remove."
+        "skip, stop, volume, loop, autoplay, shuffle, clear, remove."
     )

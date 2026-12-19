@@ -270,6 +270,53 @@ class MusicQueueManager:
             self._logger.exception("[Music] Request statistics could not be saved for guild %s.", gid)
         return queued
 
+    async def enqueue_autoplay_track(
+        self,
+        guild_id: object,
+        track: object,
+        *,
+        requester_id: object = None,
+    ) -> dict[str, Any] | None:
+        """Start one autoplay result only while the queue is still empty."""
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            await self._ensure_loaded(gid, state)
+            if not state.autoplay or state.current is not None or state.queue:
+                return None
+            if not state.voice_channel_id:
+                return None
+
+            item = self._normalise_track(track, requester_id, state.request_count + 1)
+            if item is None:
+                return None
+
+            previous = (
+                copy.deepcopy(state.queue),
+                _copy_track(state.current),
+                state.request_count,
+                state.position_seconds,
+                state.paused,
+                state.playback_state,
+                state.started_monotonic,
+            )
+            state.queue.append(item)
+            state.request_count += 1
+            self._start_next_locked(state)
+            try:
+                await self._persist_locked(gid, state)
+            except BaseException:
+                (
+                    state.queue,
+                    state.current,
+                    state.request_count,
+                    state.position_seconds,
+                    state.paused,
+                    state.playback_state,
+                    state.started_monotonic,
+                ) = previous
+                raise
+            return copy.deepcopy(item)
+
     async def mark_playing(self, guild_id: object) -> bool:
         gid, state = self._state(guild_id)
         async with state.lock:

@@ -297,6 +297,79 @@ class DiscordMusicPlayer:
                 exc_info=(type(error), error, error.__traceback__),
             )
 
+    async def _try_autoplay(self, guild: Any, ended: Mapping[str, Any]) -> bool:
+        """Find one fresh audio-only result without overriding a new manual queue."""
+        guild_id = str(guild.id)
+        snapshot = await self._queue.snapshot(guild_id)
+        if (
+            snapshot.get("autoplay") is not True
+            or snapshot.get("current") is not None
+            or snapshot.get("queue")
+        ):
+            return False
+
+        title = " ".join(str(ended.get("title") or "").split())
+        author = " ".join(str(ended.get("author") or "").split())
+        if not title:
+            return False
+        query = f"{title} {author} audio".strip()[:512]
+        requester_id = ended.get("requester")
+
+        try:
+            candidates = await self._ytdlp.search_candidates(query, requester_id, 5)
+        except Exception as error:
+            self._logger.info("[Music] Autoplay search failed for guild %s: %s", guild_id, error)
+            return False
+
+        if not isinstance(candidates, Sequence) or isinstance(candidates, (str, bytes)):
+            return False
+
+        def signature(item: object) -> tuple[str, str]:
+            if not isinstance(item, Mapping):
+                return ("", "")
+            item_title = " ".join(str(item.get("title") or "").casefold().split())
+            item_author = " ".join(str(item.get("author") or "").casefold().split())
+            return item_title, item_author
+
+        recent = [ended, *(snapshot.get("history") or [])[-10:]]
+        recent_urls = {
+            str(item.get("url") or "").strip()
+            for item in recent
+            if isinstance(item, Mapping) and item.get("url")
+        }
+        recent_signatures = {
+            value for item in recent
+            if (value := signature(item)) != ("", "")
+        }
+
+        for candidate in candidates[:5]:
+            if not isinstance(candidate, Mapping):
+                continue
+            url = str(candidate.get("url") or "").strip()
+            candidate_signature = signature(candidate)
+            if not url or url in recent_urls:
+                continue
+            if candidate_signature != ("", "") and candidate_signature in recent_signatures:
+                continue
+
+            queued = await self._queue.enqueue_autoplay_track(
+                guild_id,
+                candidate,
+                requester_id=requester_id,
+            )
+            if queued is None:
+                # A manual request may have arrived while yt-dlp was searching.
+                return False
+            self._logger.info(
+                "[Music] Autoplay queued '%s' for guild %s.",
+                queued.get("title", "Unknown"),
+                guild_id,
+            )
+            return True
+
+        self._logger.debug("[Music] Autoplay found no fresh candidate for guild %s.", guild_id)
+        return False
+
     async def _handle_after(self, guild_id: str, token: int, error: Exception | None) -> None:
         slot = self._slots.get(guild_id)
         guild = self._guild_refs.get(guild_id)
@@ -324,11 +397,13 @@ class DiscordMusicPlayer:
         duration = float(current.get("duration") or 0) if current else 0.0
         if duration > 0:
             elapsed = min(duration, elapsed)
-        await self._queue.finish_current(
+        next_track = await self._queue.finish_current(
             guild_id,
             elapsed_seconds=elapsed,
             skipped=skipped or error is not None,
         )
+        if next_track is None and current is not None and error is None:
+            await self._try_autoplay(guild, current)
         await self.start_current(guild)
 
     async def pause(self, guild: Any) -> bool:
