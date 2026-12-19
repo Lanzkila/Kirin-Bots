@@ -87,7 +87,7 @@ class Settings:
         env_file: Path | str | None = None,
         require_token: bool = True,
     ) -> "Settings":
-        project_root = Path(__file__).resolve().parents[2]
+        project_root = Path(__file__).resolve().parents[1]
         dotenv_path = Path(env_file).expanduser() if env_file is not None else project_root / ".env"
         values = _parse_env_file(dotenv_path)
         values.update(dict(os.environ if environ is None else environ))

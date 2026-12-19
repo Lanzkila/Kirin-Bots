@@ -9,11 +9,11 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any, Awaitable
 
-from kirin_bot.core.presence_policy import (
+from core.presence_policy import (
     DEFAULT_INTERVAL_SECONDS, default_config, effective_activity, make_chat_activity,
     normalize_activity, normalize_config, normalize_interval,
 )
-from kirin_bot.storage import JsonStore
+from storage import JsonStore
 
 ActivityCallback = Callable[[dict[str, str]], Awaitable[None] | None]
 MusicSnapshotProvider = Callable[[], Mapping[str, Any] | None]

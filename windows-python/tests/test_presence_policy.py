@@ -1,6 +1,6 @@
 import unittest
 
-from kirin_bot.core.presence_policy import (
+from core.presence_policy import (
     default_config,
     effective_activity,
     make_chat_activity,

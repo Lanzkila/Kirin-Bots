@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from kirin_bot.core.youtube_playlist import is_playlist_url, playlist_tracks_from_metadata
+from core.youtube_playlist import is_playlist_url, playlist_tracks_from_metadata
 
 
 class YtDlpError(RuntimeError):

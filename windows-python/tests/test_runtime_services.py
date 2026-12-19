@@ -8,16 +8,16 @@ import textwrap
 import unittest
 from pathlib import Path
 
-from kirin_bot.config import ConfigurationError, Settings
-from kirin_bot.runtime.presence import PresenceManager
-from kirin_bot.runtime_lock import LOCK_FILENAME, acquire_runtime_lock, is_runtime_active
-from kirin_bot.services.yt_dlp import (
+from config import ConfigurationError, Settings
+from runtime.presence import PresenceManager
+from runtime_lock import LOCK_FILENAME, acquire_runtime_lock, is_runtime_active
+from services.yt_dlp import (
     YtDlpClient,
     YtDlpError,
     YtDlpOutputLimitError,
     YtDlpTimeoutError,
 )
-from kirin_bot.storage import JsonStore, MusicStore, StoreCorruptionError
+from storage import JsonStore, MusicStore, StoreCorruptionError
 
 
 def _increment(path: str, count: int) -> None:
