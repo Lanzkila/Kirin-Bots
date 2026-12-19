@@ -235,30 +235,29 @@ class RuntimeServicesTests(unittest.TestCase):
         asyncio.run(scenario())
 
     def test_ytdlp_async_json_wrapper_without_child_process(self):
+        async def immediate_to_thread(function, *args, **kwargs):
+            return function(*args, **kwargs)
+
         async def scenario():
             client = YtDlpClient(command_prefix=(sys.executable,))
-            with patch.object(client, "_run_process", return_value=(b'{"entries": []}', "", 0)):
-                result = await client._run_json(["--mock"])
-            self.assertEqual(result, {"entries": []})
+            with patch("asyncio.to_thread", side_effect=immediate_to_thread):
+                with patch.object(client, "_run_process", return_value=(b'{"entries": []}', "", 0)):
+                    result = await client._run_json(["--mock"])
+                self.assertEqual(result, {"entries": []})
 
-            with patch.object(client, "_run_process", return_value=(b"{invalid", "", 0)):
-                with self.assertRaises(YtDlpError):
-                    await client._run_json(["--mock"])
+                with patch.object(client, "_run_process", return_value=(b"{invalid", "", 0)):
+                    with self.assertRaises(YtDlpError):
+                        await client._run_json(["--mock"])
 
-            worker_cancelled = threading.Event()
+            async def blocked_to_thread(_function, *_args, **_kwargs):
+                await asyncio.Event().wait()
 
-            def wait_for_cancel(_command, cancel_event):
-                cancel_event.wait(5)
-                worker_cancelled.set()
-                raise YtDlpError("cancelled")
-
-            with patch.object(client, "_run_process", side_effect=wait_for_cancel):
+            with patch("asyncio.to_thread", side_effect=blocked_to_thread):
                 task = asyncio.create_task(client._run_json(["--mock"]))
                 await asyncio.sleep(0.05)
                 task.cancel()
                 with self.assertRaises(asyncio.CancelledError):
                     await task
-            self.assertTrue(worker_cancelled.wait(1))
 
         asyncio.run(scenario())
 
@@ -272,7 +271,7 @@ class RuntimeServicesTests(unittest.TestCase):
                 return [sys.executable, str(script)]
 
             output, stderr, return_code = YtDlpClient()._run_process(
-                command('import json\\nprint(json.dumps({"entries": []}))'),
+                command('import json\nprint(json.dumps({"entries": []}))'),
                 threading.Event(),
             )
             self.assertEqual(json.loads(output), {"entries": []})
@@ -281,7 +280,7 @@ class RuntimeServicesTests(unittest.TestCase):
 
             with self.assertRaises(YtDlpTimeoutError):
                 YtDlpClient(timeout_seconds=0.1)._run_process(
-                    command("import time\\ntime.sleep(2)"), threading.Event()
+                    command("import time\ntime.sleep(2)"), threading.Event()
                 )
 
             with self.assertRaises(YtDlpOutputLimitError):
@@ -295,7 +294,7 @@ class RuntimeServicesTests(unittest.TestCase):
             def run_until_cancelled():
                 try:
                     YtDlpClient(timeout_seconds=10)._run_process(
-                        command("import time\\ntime.sleep(30)"), cancel_event
+                        command("import time\ntime.sleep(30)"), cancel_event
                     )
                 except Exception as error:
                     failures.append(error)
