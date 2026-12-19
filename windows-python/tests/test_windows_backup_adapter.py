@@ -176,14 +176,16 @@ class WindowsBackupAdapterTests(unittest.TestCase):
                 (data_dir / filename).write_bytes(payload)
 
             atomic_write = windows_adapter._atomic_write
+            write_calls = [0]
 
-            def fail_when_applying_warnings(target, payload):
-                target_path = Path(target)
-                if target_path.parent == data_dir and target_path.name == "warnings.json":
+            def fail_second_apply_write(target, payload):
+                write_calls[0] += 1
+                # Five existing files are snapshotted before restore applies its plan.
+                if write_calls[0] == 7:
                     raise OSError("simulated disk write failure")
-                return atomic_write(target_path, payload)
+                return atomic_write(Path(target), payload)
 
-            with patch("backup.windows_adapter._atomic_write", side_effect=fail_when_applying_warnings):
+            with patch("backup.windows_adapter._atomic_write", side_effect=fail_second_apply_write):
                 with self.assertRaisesRegex(RuntimeError, "Restore gagal"):
                     restore_backup(
                         archive,
