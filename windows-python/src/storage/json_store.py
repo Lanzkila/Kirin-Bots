@@ -125,7 +125,17 @@ class JsonStore:
                 handle.write(encoded)
                 handle.flush()
                 os.fsync(handle.fileno())
-            os.replace(temporary_path, self.path)
+            replace_attempts = 8 if os.name == "nt" else 1
+            for attempt in range(replace_attempts):
+                try:
+                    os.replace(temporary_path, self.path)
+                    break
+                except PermissionError:
+                    # Windows security scanners can briefly hold the destination open.
+                    # Keep retries bounded; never fall back to a non-atomic overwrite.
+                    if os.name != "nt" or attempt + 1 >= replace_attempts:
+                        raise
+                    time.sleep(min(0.025 * (2 ** attempt), 0.2))
             temporary_path = None
             self._fsync_parent()
         except OSError as error:

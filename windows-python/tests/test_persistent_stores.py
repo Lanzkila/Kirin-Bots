@@ -102,6 +102,8 @@ class FeatureStoreTests(unittest.TestCase):
             self.assertEqual(voted["down"], ["u1"])
             status = store.set_suggestion_status("g", fresh["id"], "accepted", now=new_time + 1)
             self.assertEqual(status["updatedAt"], new_time + 1)
+            updated_message = store.update_suggestion_message("g", fresh["id"], "message-123")
+            self.assertEqual(updated_message["messageId"], "message-123")
             removed = store.cleanup(now=new_time)
             self.assertEqual(removed, 1)
             self.assertIsNone(store.suggestion("g", old["id"]))

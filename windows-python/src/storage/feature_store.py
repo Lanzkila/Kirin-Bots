@@ -242,6 +242,23 @@ class FeatureStore:
         self._store.update(mutate)
         return result
 
+    def update_suggestion_message(self, guild_id: object, item_id: object, message_id: object) -> dict[str, Any] | None:
+        result: dict[str, Any] | None = None
+        gid, key = str(guild_id), str(item_id)
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            nonlocal result
+            bucket = _ensure_guild(root, gid)["suggestions"]["items"]
+            item = bucket.get(key)
+            if isinstance(item, Mapping):
+                updated = {**dict(item), "messageId": str(message_id)}
+                bucket[key] = updated
+                result = copy.deepcopy(updated)
+            return root
+
+        self._store.update(mutate)
+        return result
+
     def set_suggestion_status(self, guild_id: object, item_id: object, status: str, *, now: int | None = None) -> dict[str, Any] | None:
         result: dict[str, Any] | None = None
         gid, key = str(guild_id), str(item_id)

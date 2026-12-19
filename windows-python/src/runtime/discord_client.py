@@ -13,8 +13,11 @@ from runtime.music_player import DiscordMusicPlayer
 from runtime.music_queue import MusicQueueManager
 from services.yt_dlp import YtDlpClient
 from storage.advanced_store import AdvancedStore
+from storage.feature_store import FeatureStore
 from storage.music_store import MusicStore
+from storage.settings_warning_store import SettingsWarningStore
 from .commands import register_core_commands
+from .community import register_community_commands
 from .music_commands import register_music_commands
 from .presence import PresenceManager
 
@@ -195,9 +198,19 @@ def create_bot(
                 await self._kirin_presence.notify_chat_activity("message")
             except Exception:
                 self._kirin_logger.exception("[Discord] Presence message gagal.")
+            community = getattr(self, "_kirin_community", None)
+            if community is not None and getattr(message, "guild", None) is not None:
+                if await community.on_message(message):
+                    return
             await self.process_commands(message)
 
         async def close(self) -> None:
+            community = getattr(self, "_kirin_community", None)
+            if community is not None:
+                try:
+                    await community.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Community] Shutdown gagal membersihkan tugas.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -231,4 +244,16 @@ def create_bot(
         resolved_logger,
         discord_module=discord,
     )
+    community = register_community_commands(
+        bot,
+        bridge,
+        FeatureStore(settings.data_dir / "features.json"),
+        SettingsWarningStore(settings.data_dir),
+        resolved_logger,
+        discord_module=discord,
+    )
+    bot._kirin_community = community
+    bot.add_listener(community.on_ready, "on_ready")
+    bot.add_listener(community.on_member_join, "on_member_join")
+    bot.add_listener(community.on_member_remove, "on_member_remove")
     return bot
