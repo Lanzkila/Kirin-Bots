@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:11 MYT_
+_Generated: 20 Dec 2026 • 01:12 MYT_
+
+## 20 Dec 2026 • 01:12 MYT — `42330bc`
+
+**fix(windows-python): manage yt-dlp process trees with job objects**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42330bcaa0e55c0edb8feb3b4a5753f6e1b6296d)
+
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 
 ## 20 Dec 2026 • 01:11 MYT — `8c17a0d`
 
