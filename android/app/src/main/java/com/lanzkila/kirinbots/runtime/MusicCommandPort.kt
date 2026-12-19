@@ -85,7 +85,23 @@ class MusicCommandPort(context: Context) {
     private val pendingSelections = ConcurrentHashMap<String, PendingMusicSelection>()
     private val pendingLyrics = ConcurrentHashMap<String, PendingLyricsPanel>()
 
+    @Volatile
+    private var presenceRequestListener: ((String) -> Unit)? = null
+
+    fun setPresenceRequestListener(listener: (String) -> Unit) {
+        presenceRequestListener = listener
+    }
+
+    private fun notifyMusicRequest(query: String) {
+        runCatching { presenceRequestListener?.invoke(query) }
+            .onFailure { RuntimeEventMonitor.warning("Discord Presence", "Music request activity could not be queued.", it) }
+    }
+
     private data class FramePacket(val generation: Long, val bytes: ByteArray)
+    private data class MusicRequestResolution(
+        val tracks: List<MusicTrack>,
+        val playlist: YouTubeMusicPlaylist? = null
+    )
     private data class PendingMusicSelection(
         val guildId: String,
         val requesterId: String,
@@ -124,6 +140,7 @@ class MusicCommandPort(context: Context) {
         @Volatile var panelMessage: Message? = null
         @Volatile var renderedPanelKey: String? = null
         val panelMutex = Mutex()
+        val queueMutationMutex = Mutex()
         @Volatile var panelTicker: Job? = null
         @Volatile var voiceId: String? = null
         @Volatile var lastVoiceId: String? = null
@@ -490,8 +507,17 @@ class MusicCommandPort(context: Context) {
                 val response = i.deferEphemeralResponse()
                 try {
                     val player = connectForUser(event)
-                    val tracks = resolveTracks(query, i.user.id.toString())
-                    if (tracks.size > 1) {
+                    notifyMusicRequest(query)
+                    val resolved = resolveMusicRequest(query, i.user.id.toString())
+                    val playlist = resolved.playlist
+                    val tracks = resolved.tracks
+                    if (playlist != null) {
+                        val accepted = enqueueMany(player, tracks)
+                        response.respond {
+                            content = playlistReceipt(playlist, accepted, player)
+                            requestActionRow(accepted.first(), player)
+                        }
+                    } else if (tracks.size > 1) {
                         val token = selectionToken()
                         pendingSelections[token] = PendingMusicSelection(
                             guildId = guildId,
@@ -1082,8 +1108,17 @@ class MusicCommandPort(context: Context) {
                         return true
                     }
                     val player = connectForUser(kord, guildSnowflake, userId, channelId)
-                    val tracks = resolveTracks(argument, userId.toString())
-                    if (command == "playselect" && tracks.size > 1) {
+                    notifyMusicRequest(argument)
+                    val resolved = resolveMusicRequest(argument, userId.toString())
+                    val tracks = resolved.tracks
+                    val playlist = resolved.playlist
+                    if (playlist != null) {
+                        val accepted = enqueueMany(player, tracks)
+                        message.channel.createMessage {
+                            content = playlistReceipt(playlist, accepted, player)
+                            requestActionRow(accepted.first(), player)
+                        }
+                    } else if (command == "playselect" && tracks.size > 1) {
                         showPublicSearchMenu(kord, guildId, userId.toString(), channelId.toString(), tracks)
                     } else {
                         val track = tracks.first()
@@ -2013,7 +2048,18 @@ class MusicCommandPort(context: Context) {
         }
         try {
             val requesterId = interaction.user.id.toString()
-            val tracks = resolveTracks(query, requesterId)
+            notifyMusicRequest(query)
+            val resolved = resolveMusicRequest(query, requesterId)
+            val playlist = resolved.playlist
+            val tracks = resolved.tracks
+            if (playlist != null) {
+                val accepted = enqueueMany(originPlayer, tracks)
+                interaction.respondEphemeral {
+                    content = playlistReceipt(playlist, accepted, originPlayer)
+                    requestActionRow(accepted.first(), originPlayer)
+                }
+                return true
+            }
             val token = selectionToken()
             pendingSelections[token] = PendingMusicSelection(
                 guildId = interaction.guildId.toString(),
@@ -2129,9 +2175,31 @@ class MusicCommandPort(context: Context) {
         return true
     }
 
+    private suspend fun handleQueuePageButton(event: GuildButtonInteractionCreateEvent): Boolean {
+        val interaction = event.interaction
+        val requestedPage = interaction.componentId.substringAfterLast(':').toIntOrNull()
+        if (requestedPage == null) {
+            interaction.respondEphemeral { content = "Halaman queue tidak sah." }
+            return true
+        }
+        val player = players[interaction.guildId.toString()]
+        if (player == null) {
+            interaction.respondEphemeral { content = "Sesi muzik sudah tamat. Buka /queue semula." }
+            return true
+        }
+
+        val totalPages = maxOf(1, (player.queue.size + QUEUE_PAGE_SIZE - 1) / QUEUE_PAGE_SIZE)
+        val page = requestedPage.coerceIn(0, totalPages - 1)
+        val ephemeral = interaction.message.flags?.let { MessageFlag.Ephemeral in it } == true
+        if (ephemeral) interaction.updateEphemeralMessage { queueCard(player, page) }
+        else interaction.updatePublicMessage { queueCard(player, page) }
+        return true
+    }
+
     suspend fun handleButton(event: GuildButtonInteractionCreateEvent): Boolean {
         val interaction = event.interaction
         val componentId = interaction.componentId
+        if (componentId.startsWith("music:queuepage:")) return handleQueuePageButton(event)
         if (componentId.startsWith("music:lyrics:")) return handleLyricsButton(event)
         if (componentId.startsWith("music:request:")) return handleRequestButton(event)
         if (!componentId.startsWith("music:")) return false
@@ -2884,6 +2952,26 @@ class MusicCommandPort(context: Context) {
         }
     }
 
+    private suspend fun resolveMusicRequest(query: String, requesterId: String): MusicRequestResolution {
+        if (YouTubeMusicPlaylistParser.isPlaylistUrl(query)) {
+            val metadata = yt.inspectPlaylist(query, YouTubeMusicPlaylistParser.MAX_TRACKS + 1)
+            val playlist = YouTubeMusicPlaylistParser.parse(metadata, query, requesterId)
+            return MusicRequestResolution(playlist.tracks, playlist)
+        }
+        return MusicRequestResolution(resolveTracks(query, requesterId))
+    }
+
+    private fun playlistReceipt(
+        playlist: YouTubeMusicPlaylist,
+        accepted: List<MusicTrack>,
+        player: Player
+    ): String {
+        val first = accepted.firstOrNull()
+        val status = first?.let { playbackStatus(player, it) } ?: "✅ Queue dikemas kini"
+        return "📃 **" + safe(playlist.title) + "** — **" + accepted.size + "** lagu dimasukkan ke queue.\n" +
+            (first?.let { "▶️ " + status + ": **" + safe(it.title) + "** — " + safe(it.author) } ?: "")
+    }
+
     private suspend fun resolveTracks(query: String, requesterId: String): List<MusicTrack> {
         val direct = query.startsWith("https://", true) || query.startsWith("http://", true)
         val results = if (direct) {
@@ -2929,15 +3017,36 @@ class MusicCommandPort(context: Context) {
             track.copy(requestId = java.util.UUID.randomUUID().toString())
         } else track
 
-    private suspend fun enqueue(player: Player, track: MusicTrack): MusicTrack {
-        require(player.queue.size < MAX_QUEUE) { "Queue sudah penuh (maksimum " + MAX_QUEUE + " lagu)." }
-        val accepted = ensureRequestId(track)
-        player.queue.addLast(accepted)
-        accepted.requesterId?.takeIf { it.isNotBlank() }?.let { store.recordRequest(player.guildId, it, accepted) }
-        if (player.current == null) playNext(player) else save(player)
-        refreshPanel(player)
-        return accepted
-    }
+    private suspend fun enqueue(player: Player, track: MusicTrack): MusicTrack =
+        player.queueMutationMutex.withLock {
+            require(player.queue.size < MAX_QUEUE) {
+                "Queue sudah penuh (maksimum " + MAX_QUEUE + " lagu)."
+            }
+            val accepted = ensureRequestId(track)
+            player.queue.addLast(accepted)
+            accepted.requesterId?.takeIf { it.isNotBlank() }?.let {
+                store.recordRequest(player.guildId, it, accepted)
+            }
+            if (player.current == null) playNext(player) else save(player)
+            refreshPanel(player)
+            accepted
+        }
+
+    private suspend fun enqueueMany(player: Player, tracks: List<MusicTrack>): List<MusicTrack> =
+        player.queueMutationMutex.withLock {
+            require(tracks.isNotEmpty()) { "Playlist tidak mengandungi lagu yang boleh dimainkan." }
+            val availableSlots = (MAX_QUEUE - player.queue.size).coerceAtLeast(0)
+            require(tracks.size <= availableSlots) {
+                "Queue hanya mempunyai ruang untuk " + availableSlots + " daripada " + tracks.size + " lagu playlist."
+            }
+
+            val accepted = tracks.map(::ensureRequestId)
+            store.recordRequests(player.guildId, accepted)
+            player.queue.addAll(accepted)
+            if (player.current == null) playNext(player) else save(player)
+            refreshPanel(player)
+            accepted
+        }
 
     private suspend fun playNext(player: Player) = player.advanceMutex.withLock {
         if (player.current != null) return@withLock
@@ -3473,15 +3582,28 @@ class MusicCommandPort(context: Context) {
         store.updateSettings(guildId, change(store.settings(guildId)))
     }
 
-    private fun dev.kord.rest.builder.message.MessageBuilder.queueCard(player: Player) {
+    private fun dev.kord.rest.builder.message.MessageBuilder.queueCard(player: Player, requestedPage: Int = 0) {
         val settings = store.settings(player.guildId)
-        val description = queueText(player).removePrefix("## 📜 Music Queue\n").take(4090)
+        val totalPages = maxOf(1, (player.queue.size + QUEUE_PAGE_SIZE - 1) / QUEUE_PAGE_SIZE)
+        val page = requestedPage.coerceIn(0, totalPages - 1)
         content = null
         embeds = mutableListOf()
         embed {
             color = currentPlayerAccent(player, settings)
             title = "📜 Music Queue"
-            this.description = description
+            description = queueText(player, page).removePrefix("## 📜 Music Queue\n").take(4090)
+        }
+        if (totalPages > 1) {
+            actionRow {
+                interactionButton(ButtonStyle.Secondary, "music:queuepage:" + (page - 1)) {
+                    label = "Previous"
+                    disabled = page <= 0
+                }
+                interactionButton(ButtonStyle.Secondary, "music:queuepage:" + (page + 1)) {
+                    label = "Next"
+                    disabled = page >= totalPages - 1
+                }
+            }
         }
     }
 
@@ -3495,29 +3617,40 @@ class MusicCommandPort(context: Context) {
         }
     }
 
-    private fun queueText(player: Player): String = buildString {
+    private fun queueText(player: Player, page: Int = 0): String = buildString {
+        val queued = player.queue.toList()
+        val totalPages = maxOf(1, (queued.size + QUEUE_PAGE_SIZE - 1) / QUEUE_PAGE_SIZE)
+        val safePage = page.coerceIn(0, totalPages - 1)
+        val start = safePage * QUEUE_PAGE_SIZE
         append("## 📜 Music Queue\n")
-        player.current?.let {
-            val status = when {
-                player.playbackFailed -> "❌ Audio gagal diproses"
-                player.delivered.get() > 0L -> "▶️ Now Playing"
-                else -> "⏳ Menyediakan audio"
-            }
-            append("**").append(status).append(":** ")
-                .append(safe(it.title)).append(" — ").append(safe(it.author)).append("\n")
-        } ?: append(
-            if (player.playbackFailed || player.lastPlaybackError != null) {
-                "❌ Lagu terakhir gagal diproses: " + (player.lastPlaybackError ?: "Semak Console.") + "\n"
-            } else "Tiada lagu sedang dimainkan.\n"
-        )
-        if (player.queue.isEmpty()) append("\nQueue kosong.")
-        else {
-            player.queue.take(15).forEachIndexed { index, track ->
-                append(index + 1).append(". **").append(safe(track.title)).append("** — ")
-                    .append(safe(track.author)).append("\n")
-            }
-            if (player.queue.size > 15) append("… dan ").append(player.queue.size - 15).append(" lagu lagi.")
+        if (safePage == 0) {
+            player.current?.let {
+                val status = when {
+                    player.playbackFailed -> "❌ Audio gagal diproses"
+                    player.delivered.get() > 0L -> "▶️ Now Playing"
+                    else -> "⏳ Menyediakan audio"
+                }
+                append("**").append(status).append(":** ")
+                    .append(safe(it.title).take(100)).append(" — ").append(safe(it.author).take(80)).append("\n")
+            } ?: append(
+                if (player.playbackFailed || player.lastPlaybackError != null) {
+                    "❌ Lagu terakhir gagal diproses: " + (player.lastPlaybackError ?: "Semak Console.") + "\n"
+                } else "Tiada lagu sedang dimainkan.\n"
+            )
         }
+
+        val pageTracks = queued.drop(start).take(QUEUE_PAGE_SIZE)
+        if (pageTracks.isEmpty()) append("\nQueue kosong.")
+        else {
+            pageTracks.forEachIndexed { index, track ->
+                append(start + index + 1).append(". **").append(safe(track.title).take(100)).append("** — ")
+                    .append(safe(track.author).take(80)).append("\n")
+            }
+        }
+        append("\n-# ").append(if (queued.isEmpty()) 0 else start + 1)
+            .append("–").append(minOf(start + QUEUE_PAGE_SIZE, queued.size))
+            .append(" / ").append(queued.size).append(" lagu menunggu • Halaman ")
+            .append(safePage + 1).append("/").append(totalPages)
     }
 
     private fun nowPlaying(player: Player): String {
@@ -3599,6 +3732,7 @@ class MusicCommandPort(context: Context) {
     private companion object {
         const val TAG = "KirinBotsMusic"
         const val MAX_QUEUE = 100
+        const val QUEUE_PAGE_SIZE = 15
         const val FRAME_MS = 20L
         const val VOICE_STATE_RESET_SUPPRESSION_MS = 45_000L
         const val CHECKPOINT_MS = 30_000L

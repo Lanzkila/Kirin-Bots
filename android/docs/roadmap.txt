@@ -5,6 +5,12 @@ NEXT DEVELOPMENT PLAN
 - [WIP] Align Android App Update with KirinDL: Stable/Pre-release sequencing, channel synchronization and verified DownloadManager background install are implemented; final CI and physical-device acceptance remain open. See [Android next development roadmap](roadmap-next.txt).
 - [WIP] Follow the dedicated [Android next development roadmap](roadmap-next.txt) for updater, three-surface universal backup, Desktop icon matching, and release gates. Keep this file as the historical/current Android feature roadmap; do not overwrite its older entries.
 
+Android playlist URL queue + chat-aware Presence parity
+- [WIP] Add bounded YouTube/YouTube Music playlist metadata expansion to Android's existing yt-dlp bridge; preserve playlist order and duplicate entries, skip unavailable items and enqueue all accepted tracks in one queue transaction.
+- [WIP] Add batched music-request statistics, a 100-track queue limit and paginated Previous/Next queue view; preserve existing stored playlists and single-track search behavior.
+- [WIP] Add Auto Presence overlays for Discord typing (Watching), chat messages (Playing) and music requests (Listening), with 8s/6s/15s expiry and priority order Voice reconnect > music request > active playback > ordinary chat > idle rotation.
+- [TODO] Pass Android JVM/source CI and Python bridge syntax/contract tests; then verify playlist playback, expiry, voice priority and Gateway typing events on a physical Android device.
+
 KirinBots.KirinBackup — Android integration (WIP 2026-12-17)
 - [DONE] Preserve the existing app-private daily/manual ZIP snapshot as a separate device-local legacy backup.
 - [WIP] Kotlin-native .kbu writer/reader, strict manifest/checksum verification, ZIP path/size checks and the initial five portable stores are implemented; shared binary fixtures and physical-device acceptance remain open.

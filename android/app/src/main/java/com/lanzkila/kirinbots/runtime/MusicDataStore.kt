@@ -286,6 +286,25 @@ class MusicDataStore(context: Context) {
         writeRoot(root)
     }
 
+    fun recordRequests(guildId: String, tracks: List<MusicTrack>) = synchronized(LOCK) {
+        val requests = tracks.filter { !it.requesterId.isNullOrBlank() }
+        if (requests.isEmpty()) return@synchronized
+
+        val root = readRoot()
+        val guild = guild(root, guildId)
+        val stats = guild.optJSONObject("stats") ?: JSONObject().also { guild.put("stats", it) }
+        val users = stats.optJSONObject("users") ?: JSONObject().also { stats.put("users", it) }
+
+        requests.forEach { track ->
+            val userId = track.requesterId ?: return@forEach
+            val userStats = users.optJSONObject(userId) ?: JSONObject().also { users.put(userId, it) }
+            userStats.put("requests", userStats.optInt("requests") + 1)
+            increment(userStats, "tracks", track.title)
+            increment(userStats, "artists", track.author)
+        }
+        writeRoot(root)
+    }
+
     fun recordPlayed(guildId: String, userId: String, track: MusicTrack, seconds: Long) = synchronized(LOCK) {
         val root = readRoot()
         val guild = guild(root, guildId)

@@ -97,6 +97,79 @@ class PresencePolicyTest {
     }
 
     @Test
+    fun autoModeTemporarilyReflectsTypingMessagesAndMusicRequests() {
+        val config = PresenceConfig(mode = PresenceMode.AUTO)
+        val typing = PresencePolicy.chatActivity(PresenceChatKind.TYPING)!!
+        val message = PresencePolicy.chatActivity(PresenceChatKind.MESSAGE)!!
+        val song = PresencePolicy.chatActivity(PresenceChatKind.MUSIC_REQUEST, " YOASOBI  -  Idol ")!!
+
+        val typingResult = PresencePolicy.resolve(config, MusicPresenceSnapshot(), 1, typing)
+        assertEquals(PresenceActivity(PresenceActivityType.WATCHING, "Discord Chat"), typingResult.activity)
+        assertEquals("chat", typingResult.source)
+
+        val messageResult = PresencePolicy.resolve(config, MusicPresenceSnapshot(), 1, message)
+        assertEquals(PresenceActivity(PresenceActivityType.PLAYING, "Discord Chat"), messageResult.activity)
+        assertEquals("chat", messageResult.source)
+
+        val musicRequest = PresencePolicy.resolve(config, MusicPresenceSnapshot(), 1, song)
+        assertEquals(PresenceActivity(PresenceActivityType.LISTENING, "YOASOBI - Idol"), musicRequest.activity)
+        assertEquals("chat", musicRequest.source)
+    }
+
+    @Test
+    fun voiceReconnectAndMusicPlaybackKeepTheirPriorityOverOrdinaryChat() {
+        val config = PresenceConfig(mode = PresenceMode.AUTO)
+        val typing = PresencePolicy.chatActivity(PresenceChatKind.TYPING)!!
+        val music = MusicPresenceSnapshot(MusicPresenceState.PLAYING, "Current Song")
+        assertEquals(
+            PresenceActivity(PresenceActivityType.LISTENING, "Current Song"),
+            PresencePolicy.resolve(config, music, 0, typing).activity
+        )
+        assertEquals(
+            PresenceActivity(PresenceActivityType.WATCHING, "Voice Connection"),
+            PresencePolicy.resolve(
+                config,
+                MusicPresenceSnapshot(MusicPresenceState.RECONNECTING),
+                0,
+                typing
+            ).activity
+        )
+    }
+
+    @Test
+    fun musicRequestActivityOverridesPlayingMusicButNotVoiceReconnect() {
+        val config = PresenceConfig(mode = PresenceMode.AUTO)
+        val request = PresencePolicy.chatActivity(
+            PresenceChatKind.MUSIC_REQUEST,
+            "https://www.youtube.com/playlist?list=PL123456789"
+        )!!
+        assertEquals(
+            PresenceActivity(PresenceActivityType.LISTENING, "YouTube Playlist"),
+            PresencePolicy.resolve(config, MusicPresenceSnapshot(MusicPresenceState.PLAYING, "Current Song"), 0, request).activity
+        )
+        assertEquals(
+            PresenceActivity(PresenceActivityType.LISTENING, "YouTube Music"),
+            PresencePolicy.chatActivity(PresenceChatKind.MUSIC_REQUEST, "https://youtu.be/abcdefghi")!!.activity
+        )
+    }
+
+    @Test
+    fun manualPresenceCannotBeOverriddenByChatActivity() {
+        val manual = PresenceActivity(PresenceActivityType.COMPETING, "Kirin Tournament")
+        val result = PresencePolicy.resolve(
+            PresenceConfig(mode = PresenceMode.MANUAL, manual = manual),
+            MusicPresenceSnapshot(MusicPresenceState.PLAYING, "Ignored"),
+            0,
+            PresencePolicy.chatActivity(PresenceChatKind.MESSAGE)
+        )
+        assertEquals(manual, result.activity)
+        assertEquals("manual", result.source)
+        assertEquals(8_000L, PresenceChatKind.TYPING.defaultDurationMillis)
+        assertEquals(6_000L, PresenceChatKind.MESSAGE.defaultDurationMillis)
+        assertEquals(15_000L, PresenceChatKind.MUSIC_REQUEST.defaultDurationMillis)
+    }
+
+    @Test
     fun idleAutoModeRotatesThroughTheReferenceActivityList() {
         val config = PresenceConfig(mode = PresenceMode.AUTO)
         PresencePolicy.AUTO_ACTIVITIES.forEachIndexed { index, expected ->

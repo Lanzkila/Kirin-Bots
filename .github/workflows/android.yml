@@ -53,6 +53,11 @@ jobs:
       - name: Test Android release channel resolver
         run: python3 -m unittest discover -s .github/scripts -p 'test_android_release.py' -v
 
+      - name: Test Android yt-dlp playlist bridge contract
+        run: |
+          python3 -m py_compile android/app/src/main/python/ytdlp_bridge.py
+          python3 -m unittest discover -s .github/scripts -p 'test_android_ytdlp_playlist.py' -v
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
         with:

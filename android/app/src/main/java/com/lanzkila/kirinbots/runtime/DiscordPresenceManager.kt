@@ -1,6 +1,7 @@
 package com.lanzkila.kirinbots.runtime
 
 import android.content.Context
+import android.os.SystemClock
 import dev.kord.common.entity.PresenceStatus
 import dev.kord.core.Kord
 import kotlinx.coroutines.CancellationException
@@ -41,6 +42,17 @@ enum class MusicPresenceState {
     BUFFERING,
     RECONNECTING
 }
+
+enum class PresenceChatKind(val defaultDurationMillis: Long) {
+    TYPING(8_000L),
+    MESSAGE(6_000L),
+    MUSIC_REQUEST(15_000L)
+}
+
+data class PresenceChatActivity(
+    val kind: PresenceChatKind,
+    val activity: PresenceActivity
+)
 
 data class PresenceActivity(
     val type: PresenceActivityType,
@@ -114,10 +126,34 @@ object PresencePolicy {
         return seconds
     }
 
+    fun chatActivity(kind: PresenceChatKind, value: String = ""): PresenceChatActivity? {
+        val activity = when (kind) {
+            PresenceChatKind.TYPING -> PresenceActivity(PresenceActivityType.WATCHING, "Discord Chat")
+            PresenceChatKind.MESSAGE -> PresenceActivity(PresenceActivityType.PLAYING, "Discord Chat")
+            PresenceChatKind.MUSIC_REQUEST -> {
+                val query = value.trim()
+                if (query.isEmpty()) return null
+                val display = if (query.startsWith("http://", true) || query.startsWith("https://", true)) {
+                    if (YouTubeMusicPlaylistParser.isPlaylistUrl(query)) "YouTube Playlist" else "YouTube Music"
+                } else {
+                    query
+                        .replace(Regex("[\\r\\n\\t]+"), " ")
+                        .replace(Regex("\\s{2,}"), " ")
+                        .filterNot { Character.isISOControl(it) }
+                        .trim()
+                        .ifBlank { "Music" }
+                }
+                PresenceActivity(PresenceActivityType.LISTENING, truncateActivityText(display))
+            }
+        }
+        return PresenceChatActivity(kind, activity)
+    }
+
     fun resolve(
         config: PresenceConfig,
         music: MusicPresenceSnapshot,
-        rotationIndex: Int
+        rotationIndex: Int,
+        chatActivity: PresenceChatActivity? = null
     ): PresencePresentation {
         if (config.mode == PresenceMode.MANUAL) {
             return PresencePresentation(
@@ -127,13 +163,15 @@ object PresencePolicy {
             )
         }
 
-        return when (music.state) {
-            MusicPresenceState.RECONNECTING -> PresencePresentation(
+        return when {
+            music.state == MusicPresenceState.RECONNECTING -> PresencePresentation(
                 PresenceActivity(PresenceActivityType.WATCHING, "Voice Connection"),
                 "runtime",
                 music.state
             )
-            MusicPresenceState.PLAYING -> {
+            chatActivity?.kind == PresenceChatKind.MUSIC_REQUEST ->
+                PresencePresentation(chatActivity.activity, "chat", music.state)
+            music.state == MusicPresenceState.PLAYING -> {
                 val title = runCatching { normalizeText(music.title) }
                     .getOrDefault("Music")
                     .let(::truncateActivityText)
@@ -143,17 +181,18 @@ object PresencePolicy {
                     music.state
                 )
             }
-            MusicPresenceState.PAUSED -> PresencePresentation(
+            music.state == MusicPresenceState.PAUSED -> PresencePresentation(
                 PresenceActivity(PresenceActivityType.PLAYING, "Music • Paused"),
                 "runtime",
                 music.state
             )
-            MusicPresenceState.BUFFERING -> PresencePresentation(
+            music.state == MusicPresenceState.BUFFERING -> PresencePresentation(
                 PresenceActivity(PresenceActivityType.PLAYING, "Music • Loading"),
                 "runtime",
                 music.state
             )
-            MusicPresenceState.IDLE -> {
+            chatActivity != null -> PresencePresentation(chatActivity.activity, "chat", music.state)
+            else -> {
                 val index = Math.floorMod(rotationIndex, AUTO_ACTIVITIES.size)
                 PresencePresentation(AUTO_ACTIVITIES[index], "auto", music.state)
             }
@@ -235,7 +274,15 @@ object BotPresenceUiState {
  * Configuration is stored separately from the encrypted Discord token.
  */
 class DiscordPresenceManager(context: Context) {
+    private data class TimedChatActivity(
+        val value: PresenceChatActivity,
+        val expiresAtElapsedMillis: Long
+    )
+
     private val store = PresenceSettingsStore(context.applicationContext)
+
+    @Volatile
+    private var pendingChatActivity: TimedChatActivity? = null
 
     @Volatile
     private var monitorJob: Job? = null
@@ -249,6 +296,47 @@ class DiscordPresenceManager(context: Context) {
     @Volatile
     private var lastFailureLogAtMillis = 0L
 
+    @Synchronized
+    fun notifyChatActivity(
+        kind: PresenceChatKind,
+        value: String = "",
+        durationMillis: Long? = null
+    ): Boolean {
+        if (store.load().mode != PresenceMode.AUTO) {
+            pendingChatActivity = null
+            forceRefresh = true
+            return false
+        }
+
+        val activity = PresencePolicy.chatActivity(kind, value) ?: return false
+        val duration = durationMillis?.coerceIn(MIN_CHAT_DURATION_MILLIS, MAX_CHAT_DURATION_MILLIS)
+            ?: kind.defaultDurationMillis
+        pendingChatActivity = TimedChatActivity(
+            value = activity,
+            expiresAtElapsedMillis = SystemClock.elapsedRealtime() + duration
+        )
+        forceRefresh = true
+        return true
+    }
+
+    @Synchronized
+    fun clearChatActivity() {
+        if (pendingChatActivity != null) {
+            pendingChatActivity = null
+            forceRefresh = true
+        }
+    }
+
+    @Synchronized
+    private fun activeChatActivity(nowElapsedMillis: Long): PresenceChatActivity? {
+        val pending = pendingChatActivity ?: return null
+        if (nowElapsedMillis >= pending.expiresAtElapsedMillis) {
+            pendingChatActivity = null
+            return null
+        }
+        return pending.value
+    }
+
     fun start(
         kord: Kord,
         musicSnapshot: () -> MusicPresenceSnapshot
@@ -260,9 +348,11 @@ class DiscordPresenceManager(context: Context) {
 
         forceRefresh = true
         lastAppliedKey = null
+        clearChatActivity()
         monitorJob = kord.launch {
             var rotationIndex = 0
             var lastMusicState: MusicPresenceState? = null
+            var wasChatActive = false
             var idleSinceMillis = System.currentTimeMillis()
 
             try {
@@ -271,13 +361,22 @@ class DiscordPresenceManager(context: Context) {
                     val music = runCatching { musicSnapshot() }
                         .getOrDefault(MusicPresenceSnapshot())
                     val now = System.currentTimeMillis()
+                    val chat = if (config.mode == PresenceMode.AUTO) {
+                        activeChatActivity(SystemClock.elapsedRealtime())
+                    } else {
+                        clearChatActivity()
+                        null
+                    }
+                    val chatActive = chat != null
 
                     if (config.mode == PresenceMode.AUTO) {
                         if (music.state == MusicPresenceState.IDLE) {
-                            if (lastMusicState != MusicPresenceState.IDLE) {
+                            if (lastMusicState != MusicPresenceState.IDLE || (wasChatActive && !chatActive)) {
                                 idleSinceMillis = now
                             }
-                            if (now - idleSinceMillis >= config.intervalSeconds * 1_000L) {
+                            if (chatActive) {
+                                idleSinceMillis = now
+                            } else if (now - idleSinceMillis >= config.intervalSeconds * 1_000L) {
                                 rotationIndex = (rotationIndex + 1) % PresencePolicy.AUTO_ACTIVITIES.size
                                 idleSinceMillis = now
                             }
@@ -287,8 +386,9 @@ class DiscordPresenceManager(context: Context) {
                     } else {
                         idleSinceMillis = now
                     }
+                    wasChatActive = chatActive
 
-                    val presentation = PresencePolicy.resolve(config, music, rotationIndex)
+                    val presentation = PresencePolicy.resolve(config, music, rotationIndex, chat)
                     val snapshot = BotPresenceSnapshot(
                         running = true,
                         mode = config.mode,
@@ -346,6 +446,7 @@ class DiscordPresenceManager(context: Context) {
     fun stop() {
         monitorJob?.cancel()
         monitorJob = null
+        pendingChatActivity = null
         forceRefresh = true
         lastAppliedKey = null
         BotPresenceUiState.update(snapshotFor(store.load(), running = false))
@@ -367,5 +468,7 @@ class DiscordPresenceManager(context: Context) {
     companion object {
         private const val POLL_INTERVAL_MILLIS = 1_000L
         private const val FAILURE_LOG_INTERVAL_MILLIS = 30_000L
+        private const val MIN_CHAT_DURATION_MILLIS = 50L
+        private const val MAX_CHAT_DURATION_MILLIS = 60_000L
     }
 }

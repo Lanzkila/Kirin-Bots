@@ -70,6 +70,84 @@ def inspect(url):
         return json.dumps({"error": str(error)[:800]}, ensure_ascii=False)
 
 
+def inspect_playlist(url, max_entries=101):
+    """Read a bounded, flat YouTube playlist without downloading any media."""
+    try:
+        target = _validate_url(url)
+        max_entries = max(1, min(int(max_entries or 101), 101))
+        options = _base_options()
+        options.update({
+            "skip_download": True,
+            "noplaylist": False,
+            "extract_flat": "in_playlist",
+            "ignoreerrors": True,
+            "playlistend": max_entries,
+            "socket_timeout": 15,
+            "retries": 1,
+            "fragment_retries": 1,
+        })
+        with YoutubeDL(options) as downloader:
+            info = downloader.extract_info(target, download=False)
+
+        if not isinstance(info, dict) or (not info.get("entries") and info.get("_type") not in ("playlist", "multi_video")):
+            raise RuntimeError("Pautan itu bukan playlist YouTube yang boleh dibaca.")
+
+        raw_entries = info.get("entries")
+        if raw_entries is None:
+            raise RuntimeError("Playlist tidak mengandungi senarai lagu.")
+
+        entries = []
+        for index, item in enumerate(raw_entries):
+            if index >= max_entries:
+                break
+            if not isinstance(item, dict):
+                entries.append(None)
+                continue
+
+            thumbnails = item.get("thumbnails") or []
+            thumbnail = item.get("thumbnail")
+            if not thumbnail and isinstance(thumbnails, list):
+                for candidate in reversed(thumbnails):
+                    if isinstance(candidate, dict) and candidate.get("url"):
+                        thumbnail = candidate.get("url")
+                        break
+
+            entries.append({
+                "id": str(item.get("id") or "")[:128],
+                "url": str(item.get("url") or "")[:2048],
+                "webpage_url": str(item.get("webpage_url") or "")[:2048],
+                "original_url": str(item.get("original_url") or "")[:2048],
+                "title": str(item.get("title") or "")[:240],
+                "track": str(item.get("track") or "")[:240],
+                "artist": str(item.get("artist") or "")[:160],
+                "creator": str(item.get("creator") or "")[:160],
+                "uploader": str(item.get("uploader") or "")[:160],
+                "channel": str(item.get("channel") or "")[:160],
+                "duration": item.get("duration"),
+                "thumbnail": str(thumbnail or "")[:2048],
+                "album": str(item.get("album") or "")[:160],
+                "release_year": item.get("release_year"),
+                "release_date": str(item.get("release_date") or "")[:16],
+                "upload_date": str(item.get("upload_date") or "")[:16],
+                "abr": item.get("abr"),
+                "availability": str(item.get("availability") or "")[:32],
+                "is_private": bool(item.get("is_private")),
+            })
+
+        result = {
+            "title": str(info.get("title") or info.get("playlist_title") or "YouTube Playlist")[:240],
+            "url": str(info.get("webpage_url") or target)[:2048],
+            "thumbnail": str(info.get("thumbnail") or "")[:2048],
+            "entries": entries,
+        }
+        encoded = json.dumps(result, ensure_ascii=False, separators=(",", ":"))
+        if len(encoded.encode("utf-8")) > 4 * 1024 * 1024:
+            raise RuntimeError("Metadata playlist terlalu besar untuk diproses.")
+        return encoded
+    except Exception as error:
+        return json.dumps({"error": str(error)[:800]}, ensure_ascii=False)
+
+
 def download(url, output_directory, audio_only=False):
     try:
         target = _validate_url(url)

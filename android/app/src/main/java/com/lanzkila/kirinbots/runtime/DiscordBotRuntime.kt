@@ -15,6 +15,7 @@ import dev.kord.core.event.gateway.ReadyEvent
 import dev.kord.core.event.gateway.ResumedEvent
 import dev.kord.core.event.guild.MemberJoinEvent
 import dev.kord.core.event.guild.MemberLeaveEvent
+import dev.kord.core.event.channel.TypingStartEvent
 import dev.kord.core.event.user.VoiceStateUpdateEvent
 import dev.kord.core.event.interaction.ChatInputCommandInteractionCreateEvent
 import dev.kord.core.event.interaction.GuildButtonInteractionCreateEvent
@@ -63,6 +64,12 @@ class DiscordBotRuntime(
     private val presenceManager = DiscordPresenceManager(context.applicationContext)
     private val backupManager = DataBackupManager(context.applicationContext)
     private val ownerCommands = OwnerCommandPort(context.applicationContext, token)
+
+    init {
+        musicCommands.setPresenceRequestListener { query ->
+            presenceManager.notifyChatActivity(PresenceChatKind.MUSIC_REQUEST, query)
+        }
+    }
 
     @Volatile
     private var client: Kord? = null
@@ -293,8 +300,23 @@ class DiscordBotRuntime(
                 .launchIn(kord)
 
             kord.events
+                .filterIsInstance<TypingStartEvent>()
+                .onEach { event ->
+                    if (event.guildId != null) {
+                        val user = runCatching { event.getUserOrNull() }.getOrNull()
+                        if (user?.isBot != true) {
+                            presenceManager.notifyChatActivity(PresenceChatKind.TYPING)
+                        }
+                    }
+                }
+                .launchIn(kord)
+
+            kord.events
                 .filterIsInstance<MessageCreateEvent>()
                 .onEach { event ->
+                    if (event.guildId != null && event.message.author?.isBot == false) {
+                        presenceManager.notifyChatActivity(PresenceChatKind.MESSAGE)
+                    }
                     try {
                         val moderated = communityCommands.onMessage(event)
                         if (!moderated) {
@@ -377,6 +399,9 @@ class DiscordBotRuntime(
             kord.events
                 .filterIsInstance<ChatInputCommandInteractionCreateEvent>()
                 .onEach { event ->
+                    if (event is GuildChatInputCommandInteractionCreateEvent && !event.interaction.user.isBot) {
+                        presenceManager.notifyChatActivity(PresenceChatKind.MESSAGE)
+                    }
                     try {
                         val handled = if (event is GuildChatInputCommandInteractionCreateEvent) {
                             communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
@@ -408,6 +433,7 @@ class DiscordBotRuntime(
             kord.login {
                 intents += Intent.Guilds
                 intents += Intent.GuildMessages
+                intents += Intent.GuildMessageTyping
                 intents += Intent.GuildVoiceStates
                 @OptIn(PrivilegedIntent::class)
                 intents += Intent.MessageContent

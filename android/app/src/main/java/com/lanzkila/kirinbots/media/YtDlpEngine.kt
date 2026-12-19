@@ -22,6 +22,16 @@ class YtDlpEngine(context: Context) {
         json
     }
 
+
+    suspend fun inspectPlaylist(url: String, maxEntries: Int = 101): JSONObject = withContext(Dispatchers.IO) {
+        require(maxEntries in 1..101) { "Had pembacaan playlist tidak sah." }
+        val json = JSONObject(module().callAttr("inspect_playlist", url, maxEntries).toString())
+        if (json.has("error")) {
+            throw IllegalStateException(json.optString("error", "yt-dlp could not inspect this playlist."))
+        }
+        json
+    }
+
     suspend fun download(url: String, audioOnly: Boolean = false): List<File> {
         if (!audioOnly) return listOf(downloadAdaptive(url))
         return withContext(Dispatchers.IO) {
