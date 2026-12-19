@@ -1,3 +1,14 @@
+Media Engine Discovery & Stable Update Check — WIP
+- [WIP] Add a bounded manual scan of D:\\ for standalone ffmpeg.exe and yt-dlp.exe, with Windows PATH fallback; do not assume MPC-HC internal codec DLLs are executable FFmpeg.
+- [WIP] Read installed versions by invoking only the discovered executable's version command with a six-second timeout.
+- [WIP] Compare yt-dlp against its GitHub latest Stable release and FFmpeg against the Gyan.dev Windows Stable release version.
+- [WIP] Show executable path, installed version, latest Stable version and comparison result in Desktop Settings.
+- [DONE] Keep discovery separate from saving settings; the user must review the detected paths and press Save settings before the bot uses them.
+- [DONE] Keep update checking read-only. Do not download, replace or execute an installer for media engines from this feature.
+- [TODO] Run Windows Desktop UI checks, Rust tests and NSIS build in CI; then verify D: discovery and version parsing on a real PC with the actual MPC-HC / FFmpeg / yt-dlp folders.
+- [TODO] Verify Git/snapshot FFmpeg builds are reported as not directly comparable rather than incorrectly marked outdated.
+- [TODO] Keep automatic update scheduling and engine replacement outside this scope until a separate safe update flow is approved.
+
 Universal KirinBackup (.kbu) — Desktop integration (WIP 2026-12-17)
 - [DONE] Reuse the existing Tauri-managed Windows NodeJS runtime and package the root backup core with that runtime; do not create a second bot process or backup engine.
 - [DONE] Replace the Desktop ZIP-only export with universal .kbu Create through the Windows CLI.

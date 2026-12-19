@@ -998,3 +998,70 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .backup-safety-grid { grid-template-columns: 1fr; }
   .backup-overview-meta { flex-direction: column; gap: 6px; }
 }
+
+
+/* Local yt-dlp and FFmpeg engine version checker */
+.engine-update-panel { grid-column: 1 / -1; }
+.engine-update-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.engine-update-row {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: rgba(255,255,255,.018);
+}
+.engine-update-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+}
+.engine-update-heading > strong { color: #e0e7f7; font-size: 12px; }
+.engine-update-state {
+  max-width: 68%;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.4;
+  text-align: right;
+}
+.engine-update-state.available { color: #e7bd7a; }
+.engine-update-state.current { color: #78d9b2; }
+.engine-update-state.unknown { color: #9aa8c4; }
+.engine-update-version-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.engine-update-version-grid > div { min-width: 0; display: grid; gap: 5px; }
+.engine-update-version-grid small {
+  color: var(--muted-2);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: .65px;
+}
+.engine-update-version-grid strong {
+  color: #dce4f5;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.engine-update-path {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--stroke);
+  color: var(--muted-2);
+  font-size: 8px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.engine-update-footer { align-items: center; margin-top: 14px; }
+.engine-update-footer .helper-text { min-width: 180px; max-width: 560px; line-height: 1.6; }
+@media (max-width: 700px) {
+  .engine-update-list { grid-template-columns: 1fr; }
+  .engine-update-footer { align-items: flex-start; flex-direction: column; }
+}

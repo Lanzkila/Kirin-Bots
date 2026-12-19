@@ -34,6 +34,17 @@ const elements = {
   guildId: document.getElementById('guild-id'),
   ffmpegPath: document.getElementById('ffmpeg-path'),
   ytdlpPath: document.getElementById('ytdlp-path'),
+  ffmpegEngineStatus: document.getElementById('ffmpeg-engine-status'),
+  ffmpegEngineInstalled: document.getElementById('ffmpeg-engine-installed'),
+  ffmpegEngineLatest: document.getElementById('ffmpeg-engine-latest'),
+  ffmpegEnginePath: document.getElementById('ffmpeg-engine-path'),
+  ytdlpEngineStatus: document.getElementById('ytdlp-engine-status'),
+  ytdlpEngineInstalled: document.getElementById('ytdlp-engine-installed'),
+  ytdlpEngineLatest: document.getElementById('ytdlp-engine-latest'),
+  ytdlpEnginePath: document.getElementById('ytdlp-engine-path'),
+  findMediaEngines: document.getElementById('find-media-engines'),
+  checkMediaEngineUpdates: document.getElementById('check-media-engine-updates'),
+  engineUpdateNote: document.getElementById('engine-update-note'),
   saveSettings: document.getElementById('save-settings'),
   deployCommands: document.getElementById('deploy-commands'),
   settingsState: document.getElementById('settings-state'),
@@ -645,6 +656,65 @@ for (const filter of document.querySelectorAll('[data-notification-filter]')) {
 }
 document.getElementById('refresh-notifications').addEventListener('click', refreshNotifications);
 
+function renderMediaEngineInfo(prefix, info) {
+  const statusElement = elements[prefix + 'EngineStatus'];
+  const installedElement = elements[prefix + 'EngineInstalled'];
+  const latestElement = elements[prefix + 'EngineLatest'];
+  const pathElement = elements[prefix + 'EnginePath'];
+  if (!info) return;
+
+  installedElement.textContent = info.installed_version || 'Not detected';
+  latestElement.textContent = info.latest_version || 'Unavailable';
+  pathElement.textContent = info.executable_path || 'Executable not found; set a path or search D:.';
+  statusElement.textContent = info.status || 'No status available';
+  statusElement.classList.toggle('available', info.update_available === true);
+  statusElement.classList.toggle('current', info.update_available === false);
+  statusElement.classList.toggle('unknown', info.update_available === null || info.update_available === undefined);
+}
+
+async function discoverMediaEngines() {
+  if (!invoke || actionBusy) return;
+  elements.findMediaEngines.disabled = true;
+  elements.engineUpdateNote.textContent = 'Scanning D: for standalone ffmpeg.exe and yt-dlp.exe…';
+  try {
+    const result = await invoke('bot_discover_media_engines');
+    if (result.ffmpeg_path) elements.ffmpegPath.value = result.ffmpeg_path;
+    if (result.ytdlp_path) elements.ytdlpPath.value = result.ytdlp_path;
+    elements.engineUpdateNote.textContent = result.message
+      + ' Save settings to keep the detected paths for the next bot start.';
+    if (result.ffmpeg_path || result.ytdlp_path) {
+      toast('Media executable paths detected. Review them and save settings.');
+    }
+  } catch (error) {
+    elements.engineUpdateNote.textContent = 'Engine discovery failed: ' + String(error?.message || error).slice(0, 220);
+  } finally {
+    elements.findMediaEngines.disabled = false;
+  }
+}
+
+async function checkMediaEngineUpdates() {
+  if (!invoke || actionBusy) return;
+  elements.checkMediaEngineUpdates.disabled = true;
+  elements.engineUpdateNote.textContent = 'Reading local engine versions and checking current Stable releases…';
+  try {
+    const report = await invoke('bot_check_media_engine_updates', {
+      ffmpegPath: elements.ffmpegPath.value.trim(),
+      ytdlpPath: elements.ytdlpPath.value.trim()
+    });
+    renderMediaEngineInfo('ffmpeg', report.ffmpeg);
+    renderMediaEngineInfo('ytdlp', report.ytdlp);
+    const available = [report.ffmpeg, report.ytdlp]
+      .filter(item => item?.update_available === true).length;
+    elements.engineUpdateNote.textContent = available
+      ? available + ' engine update(s) available. This check does not install or replace anything.'
+      : 'Engine version check completed. Review each engine status; Git/snapshot builds may not be comparable to Stable.';
+  } catch (error) {
+    elements.engineUpdateNote.textContent = 'Engine update check failed: ' + String(error?.message || error).slice(0, 220);
+  } finally {
+    elements.checkMediaEngineUpdates.disabled = false;
+  }
+}
+
 async function refreshDesktopSettings() {
   if (!invoke) return;
   try {
@@ -1128,6 +1198,9 @@ elements.importEnv.addEventListener('click', async () => {
   }
 });
 
+elements.findMediaEngines.addEventListener('click', discoverMediaEngines);
+elements.checkMediaEngineUpdates.addEventListener('click', checkMediaEngineUpdates);
+
 elements.saveSettings.addEventListener('click', async () => {
   setBusy(true);
   try {
@@ -1280,6 +1353,8 @@ if (!invoke) {
   elements.removeToken.disabled = true;
   elements.checkAppUpdates.disabled = true;
   elements.autoUpdateChecks.disabled = true;
+  elements.findMediaEngines.disabled = true;
+  elements.checkMediaEngineUpdates.disabled = true;
   elements.installAppUpdate.disabled = true;
   elements.closeUpdateDialog.disabled = true;
   updatePresenceButtons();

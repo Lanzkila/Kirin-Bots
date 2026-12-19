@@ -68,6 +68,36 @@ struct BotStatus {
     log_path: String,
 }
 
+#[derive(Serialize)]
+struct MediaEngineDiscovery {
+    root: String,
+    ffmpeg_path: Option<String>,
+    ytdlp_path: Option<String>,
+    directories_scanned: usize,
+    scan_limited: bool,
+    message: String,
+}
+
+#[derive(Serialize)]
+struct MediaEngineInfo {
+    executable_path: Option<String>,
+    installed_version: Option<String>,
+    latest_version: Option<String>,
+    update_available: Option<bool>,
+    status: String,
+}
+
+#[derive(Serialize)]
+struct MediaEngineUpdateReport {
+    ffmpeg: MediaEngineInfo,
+    ytdlp: MediaEngineInfo,
+}
+
+#[derive(Deserialize)]
+struct GithubReleaseMetadata {
+    tag_name: String,
+}
+
 #[cfg(windows)]
 fn command_available(program: &str) -> bool {
     let mut command = Command::new("where.exe");
@@ -88,6 +118,358 @@ fn command_available(program: &str) -> bool {
         .status()
         .map(|status| status.success())
         .unwrap_or(false)
+}
+
+fn find_executable_on_path(program: &str) -> Option<PathBuf> {
+    #[cfg(windows)]
+    let output = {
+        let mut command = Command::new("where.exe");
+        command
+            .arg(program)
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW);
+        command.output().ok()?
+    };
+
+    #[cfg(not(windows))]
+    let output = Command::new("which").arg(program).output().ok()?;
+
+    if !output.status.success() {
+        return None;
+    }
+
+    String::from_utf8_lossy(&output.stdout)
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .map(PathBuf::from)
+        .find(|path| path.is_file())
+}
+
+fn resolve_media_executable(configured: &str, program: &str) -> Option<PathBuf> {
+    let configured = configured.trim().trim_matches('"');
+    if !configured.is_empty() {
+        let path = PathBuf::from(configured);
+        if path.is_file() {
+            return Some(path);
+        }
+    }
+    find_executable_on_path(program)
+}
+
+fn run_media_version_command(executable: &Path, argument: &str) -> Result<String, String> {
+    let mut command = Command::new(executable);
+    command
+        .arg(argument)
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+
+    #[cfg(windows)]
+    command.creation_flags(CREATE_NO_WINDOW);
+
+    let mut child = command
+        .spawn()
+        .map_err(|error| format!("Tidak dapat menjalankan {}: {error}", executable.display()))?;
+    let deadline = Instant::now() + Duration::from_secs(6);
+
+    loop {
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                let output = child
+                    .wait_with_output()
+                    .map_err(|error| format!("Tidak dapat membaca versi enjin: {error}"))?;
+                if !status.success() {
+                    let detail = String::from_utf8_lossy(&output.stderr);
+                    return Err(format!(
+                        "Arahan versi keluar dengan kod {}: {}",
+                        status.code().unwrap_or(-1),
+                        detail.trim().chars().take(180).collect::<String>()
+                    ));
+                }
+
+                let stdout = String::from_utf8_lossy(&output.stdout);
+                let stderr = String::from_utf8_lossy(&output.stderr);
+                let combined = if stdout.trim().is_empty() { stderr.as_ref() } else { stdout.as_ref() };
+                return extract_media_version(combined, argument)
+                    .ok_or_else(|| "Output versi enjin tidak dapat dikenal pasti.".to_string());
+            }
+            Ok(None) if Instant::now() < deadline => thread::sleep(Duration::from_millis(40)),
+            Ok(None) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err("Semakan versi melebihi had masa 6 saat.".to_string());
+            }
+            Err(error) => {
+                let _ = child.kill();
+                let _ = child.wait();
+                return Err(format!("Gagal memeriksa proses enjin: {error}"));
+            }
+        }
+    }
+}
+
+fn extract_media_version(output: &str, argument: &str) -> Option<String> {
+    let first_line = output.lines().find(|line| !line.trim().is_empty())?.trim();
+    let token = if argument == "-version" {
+        let words = first_line.split_whitespace().collect::<Vec<_>>();
+        let version_index = words.iter().position(|word| *word == "version")?;
+        *words.get(version_index + 1)?
+    } else {
+        first_line.split_whitespace().next()?
+    };
+
+    let token = token.trim_matches(|character: char| {
+        !(character.is_ascii_alphanumeric() || character == '.' || character == '-' || character == '_')
+    });
+    if token.is_empty() {
+        None
+    } else {
+        Some(token.to_string())
+    }
+}
+
+fn parse_media_version(value: &str) -> Option<Version> {
+    let value = value.trim().trim_start_matches(|character| character == 'v' || character == 'V');
+    let lower = value.to_ascii_lowercase();
+    if lower.contains("git") || lower.starts_with("n-") || lower.starts_with("unknown") {
+        return None;
+    }
+
+    let core = value.split(|character| character == '-' || character == '+' || character == '_').next()?;
+    let numbers = core
+        .split('.')
+        .map(|part| part.parse::<u64>().ok())
+        .collect::<Option<Vec<_>>>()?;
+
+    match numbers.as_slice() {
+        [major, minor] => Some(Version::new(*major, *minor, 0)),
+        [major, minor, patch] => Some(Version::new(*major, *minor, *patch)),
+        _ => None,
+    }
+}
+
+fn build_media_engine_info(
+    path: Option<PathBuf>,
+    installed: Option<Result<String, String>>,
+    latest: Result<String, String>,
+) -> MediaEngineInfo {
+    let executable_path = path.as_ref().map(|value| value.to_string_lossy().into_owned());
+    let installed_version = installed.as_ref().and_then(|result| result.as_ref().ok().cloned());
+    let latest_version = latest.as_ref().ok().cloned();
+
+    let status = match (&path, &installed, &latest) {
+        (None, _, Ok(_)) => "Executable tidak dijumpai. Pilih fail secara manual atau gunakan Find on D:.".to_string(),
+        (None, _, Err(error)) => format!("Executable tidak dijumpai; semakan versi terbaru gagal: {error}"),
+        (Some(_), Some(Err(error)), _) => format!("Versi terpasang tidak dapat dibaca: {error}"),
+        (Some(_), None, _) => "Versi terpasang tidak tersedia.".to_string(),
+        (Some(_), Some(Ok(_)), Err(error)) => format!("Versi terpasang berjaya dibaca; semakan terbaru gagal: {error}"),
+        (Some(_), Some(Ok(installed)), Ok(latest)) => {
+            match (parse_media_version(installed), parse_media_version(latest)) {
+                (Some(installed_version), Some(latest_version)) if latest_version > installed_version => {
+                    "Update tersedia.".to_string()
+                }
+                (Some(_), Some(_)) => "Versi sudah terkini.".to_string(),
+                _ => "Versi dikesan, tetapi binaan Git/snapshot tidak boleh dibandingkan secara stabil.".to_string(),
+            }
+        }
+    };
+
+    let update_available = match (installed.as_ref(), latest.as_ref()) {
+        (Some(Ok(installed)), Ok(latest)) => {
+            match (parse_media_version(installed), parse_media_version(latest)) {
+                (Some(installed_version), Some(latest_version)) => Some(latest_version > installed_version),
+                _ => None,
+            }
+        }
+        _ => None,
+    };
+
+    MediaEngineInfo {
+        executable_path,
+        installed_version,
+        latest_version,
+        update_available,
+        status,
+    }
+}
+
+async fn latest_ytdlp_stable_version() -> Result<String, String> {
+    let client = reqwest::Client::builder()
+        .user_agent("KirinBotsDesktop-EngineChecker")
+        .timeout(Duration::from_secs(12))
+        .build()
+        .map_err(|error| format!("HTTP client gagal: {error}"))?;
+
+    let release = client
+        .get("https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest")
+        .send()
+        .await
+        .map_err(|error| format!("GitHub tidak dapat dicapai: {error}"))?
+        .error_for_status()
+        .map_err(|error| format!("GitHub memulangkan ralat HTTP: {error}"))?
+        .json::<GithubReleaseMetadata>()
+        .await
+        .map_err(|error| format!("Maklumat release yt-dlp tidak sah: {error}"))?;
+
+    let version = release.tag_name.trim().trim_start_matches('v').to_string();
+    parse_media_version(&version)
+        .map(|_| version)
+        .ok_or_else(|| format!("Tag yt-dlp tidak dikenali: {}", release.tag_name))
+}
+
+async fn latest_ffmpeg_stable_version() -> Result<String, String> {
+    let client = reqwest::Client::builder()
+        .user_agent("KirinBotsDesktop-EngineChecker")
+        .timeout(Duration::from_secs(12))
+        .build()
+        .map_err(|error| format!("HTTP client gagal: {error}"))?;
+
+    let version = client
+        .get("https://www.gyan.dev/ffmpeg/builds/release-version")
+        .send()
+        .await
+        .map_err(|error| format!("Server binaan FFmpeg tidak dapat dicapai: {error}"))?
+        .error_for_status()
+        .map_err(|error| format!("Server binaan FFmpeg memulangkan ralat HTTP: {error}"))?
+        .text()
+        .await
+        .map_err(|error| format!("Versi FFmpeg tidak dapat dibaca: {error}"))?
+        .trim()
+        .to_string();
+
+    parse_media_version(&version)
+        .map(|_| version.clone())
+        .ok_or_else(|| format!("Versi release FFmpeg tidak sah: {version}"))
+}
+
+#[cfg(windows)]
+fn discover_media_engines_on_d() -> MediaEngineDiscovery {
+    use std::collections::VecDeque;
+
+    const MAX_DIRECTORIES: usize = 8_000;
+    const MAX_DEPTH: usize = 9;
+    const MAX_SCAN_TIME: Duration = Duration::from_secs(10);
+
+    let root = PathBuf::from("D:\\");
+    let mut queue = VecDeque::from([(root.clone(), 0usize)]);
+    let mut ffmpeg_path = None;
+    let mut ytdlp_path = None;
+    let mut directories_scanned = 0usize;
+    let started = Instant::now();
+    let mut scan_limited = false;
+
+    let ignored = [
+        "$recycle.bin",
+        "system volume information",
+        "recovery",
+        "windows",
+        "programdata",
+        "node_modules",
+        ".git",
+        ".cache",
+        ".gradle",
+        "target",
+    ];
+
+    while let Some((directory, depth)) = queue.pop_front() {
+        if directories_scanned >= MAX_DIRECTORIES || started.elapsed() >= MAX_SCAN_TIME {
+            scan_limited = true;
+            break;
+        }
+        directories_scanned += 1;
+
+        let Ok(entries) = fs::read_dir(&directory) else {
+            continue;
+        };
+        let mut child_directories = Vec::new();
+
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Ok(file_type) = entry.file_type() else {
+                continue;
+            };
+
+            if file_type.is_file() {
+                let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                if name == "ffmpeg.exe" && ffmpeg_path.is_none() {
+                    ffmpeg_path = Some(path.clone());
+                } else if name == "yt-dlp.exe" && ytdlp_path.is_none() {
+                    ytdlp_path = Some(path.clone());
+                }
+            } else if file_type.is_dir() && depth < MAX_DEPTH {
+                let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
+                if !ignored.contains(&name.as_str()) {
+                    child_directories.push(path);
+                }
+            }
+
+            if ffmpeg_path.is_some() && ytdlp_path.is_some() {
+                break;
+            }
+        }
+
+        if ffmpeg_path.is_some() && ytdlp_path.is_some() {
+            break;
+        }
+
+        child_directories.sort_by_key(|path: &PathBuf| {
+            let name = path.file_name().unwrap_or_default().to_string_lossy().to_ascii_lowercase();
+            match name.as_str() {
+                "mpc-hc" | "mpc-hc x64" | "k-lite codec pack" => 0,
+                "tools" | "apps" | "utilities" => 1,
+                "ffmpeg" | "yt-dlp" | "bin" => 2,
+                "program files" | "program files (x86)" => 3,
+                _ => 4,
+            }
+        });
+        for child in child_directories {
+            queue.push_back((child, depth + 1));
+        }
+    }
+
+    let ffmpeg_path = ffmpeg_path.or_else(|| find_executable_on_path("ffmpeg.exe"));
+    let ytdlp_path = ytdlp_path.or_else(|| find_executable_on_path("yt-dlp.exe"));
+    let mut found = Vec::new();
+    if let Some(path) = &ffmpeg_path {
+        found.push(format!("FFmpeg: {}", path.display()));
+    }
+    if let Some(path) = &ytdlp_path {
+        found.push(format!("yt-dlp: {}", path.display()));
+    }
+
+    let suffix = if scan_limited {
+        " Imbasan dihentikan pada had keselamatan; lokasi lebih dalam mungkin belum diperiksa."
+    } else {
+        ""
+    };
+    let message = if found.is_empty() {
+        format!("Tiada ffmpeg.exe atau yt-dlp.exe dijumpai pada D:\\ atau Windows PATH selepas memeriksa {directories_scanned} folder.{suffix}")
+    } else {
+        format!("Dijumpai: {}. Laluan belum disimpan; tekan Save settings untuk menggunakannya.{}", found.join(" · "), suffix)
+    };
+
+    MediaEngineDiscovery {
+        root: root.to_string_lossy().into_owned(),
+        ffmpeg_path: ffmpeg_path.map(|path| path.to_string_lossy().into_owned()),
+        ytdlp_path: ytdlp_path.map(|path| path.to_string_lossy().into_owned()),
+        directories_scanned,
+        scan_limited,
+        message,
+    }
+}
+
+#[cfg(not(windows))]
+fn discover_media_engines_on_d() -> MediaEngineDiscovery {
+    MediaEngineDiscovery {
+        root: "D:\\\\".to_string(),
+        ffmpeg_path: find_executable_on_path("ffmpeg").map(|path| path.to_string_lossy().into_owned()),
+        ytdlp_path: find_executable_on_path("yt-dlp").map(|path| path.to_string_lossy().into_owned()),
+        directories_scanned: 0,
+        scan_limited: false,
+        message: "Carian pemacu D: hanya tersedia pada Windows; laluan PATH diperiksa sebagai gantian.".to_string(),
+    }
 }
 
 fn app_data_dir(app: &AppHandle) -> Result<PathBuf, String> {
@@ -417,6 +799,42 @@ fn bot_save_settings(
     };
     save_desktop_settings(&app, &settings)?;
     Ok(settings)
+}
+
+#[tauri::command]
+fn bot_discover_media_engines() -> MediaEngineDiscovery {
+    discover_media_engines_on_d()
+}
+
+#[tauri::command]
+async fn bot_check_media_engine_updates(
+    ffmpeg_path: String,
+    ytdlp_path: String,
+) -> Result<MediaEngineUpdateReport, String> {
+    let ffmpeg_path = validate_executable_path(&ffmpeg_path, "FFmpeg")?;
+    let ytdlp_path = validate_executable_path(&ytdlp_path, "yt-dlp")?;
+    let ffmpeg_executable = resolve_media_executable(&ffmpeg_path, "ffmpeg.exe");
+    let ytdlp_executable = resolve_media_executable(&ytdlp_path, "yt-dlp.exe");
+
+    let (latest_ffmpeg, latest_ytdlp) = tokio::join!(
+        latest_ffmpeg_stable_version(),
+        latest_ytdlp_stable_version()
+    );
+
+    let ffmpeg_for_read = ffmpeg_executable.clone();
+    let ytdlp_for_read = ytdlp_executable.clone();
+    let local_versions = tokio::task::spawn_blocking(move || {
+        let ffmpeg = ffmpeg_for_read.map(|path| run_media_version_command(&path, "-version"));
+        let ytdlp = ytdlp_for_read.map(|path| run_media_version_command(&path, "--version"));
+        (ffmpeg, ytdlp)
+    })
+    .await
+    .map_err(|error| format!("Worker semakan enjin gagal: {error}"))?;
+
+    Ok(MediaEngineUpdateReport {
+        ffmpeg: build_media_engine_info(ffmpeg_executable, local_versions.0, latest_ffmpeg),
+        ytdlp: build_media_engine_info(ytdlp_executable, local_versions.1, latest_ytdlp),
+    })
 }
 
 #[tauri::command]
@@ -1524,6 +1942,8 @@ fn main() {
             bot_clear_token,
             bot_get_settings,
             bot_save_settings,
+            bot_discover_media_engines,
+            bot_check_media_engine_updates,
             bot_deploy_commands,
             bot_read_logs,
             bot_read_notifications,
@@ -1594,6 +2014,40 @@ mod log_tail_tests {
         let _ = fs::remove_file(path);
     }
 }
+#[cfg(test)]
+mod media_engine_tests {
+    use super::{extract_media_version, parse_media_version};
+
+    #[test]
+    fn extracts_versions_from_yt_dlp_and_ffmpeg_output() {
+        assert_eq!(
+            extract_media_version("2026.12.19\\n", "--version"),
+            Some("2026.12.19".to_string())
+        );
+        assert_eq!(
+            extract_media_version("ffmpeg version 9.1-full_build Copyright (c)\\n", "-version"),
+            Some("9.1-full_build".to_string())
+        );
+    }
+
+    #[test]
+    fn compares_yt_dlp_date_versions_and_ffmpeg_release_versions() {
+        let installed_ytdlp = parse_media_version("2026.10.26").unwrap();
+        let latest_ytdlp = parse_media_version("2026.12.19").unwrap();
+        assert!(latest_ytdlp > installed_ytdlp);
+
+        let installed_ffmpeg = parse_media_version("7.1.1-full_build").unwrap();
+        let latest_ffmpeg = parse_media_version("9.1").unwrap();
+        assert!(latest_ffmpeg > installed_ffmpeg);
+    }
+
+    #[test]
+    fn does_not_claim_git_snapshot_versions_are_stable_comparable_releases() {
+        assert!(parse_media_version("2026-12-17-git-56e11dfd4e").is_none());
+        assert!(parse_media_version("N-119202-gabc123").is_none());
+    }
+}
+
 #[cfg(test)]
 mod app_update_tests {
     use super::{parse_release_checksum, windows_release_version};

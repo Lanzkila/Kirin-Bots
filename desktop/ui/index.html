@@ -588,6 +588,51 @@ The original bot engine remains separate from this application.</pre>
               <p class="panel-footnote">Import your current Windows bot .env to carry over Gemini, Twitch, Telegram and other integration settings. The file is copied into this desktop profile only; Discord token and command IDs are excluded and remain managed by this app.</p>
 
             </article>
+            <article class="panel engine-update-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">LOCAL MEDIA RUNTIME</span>
+                  <h3>yt-dlp &amp; FFmpeg Engines</h3>
+                </div>
+                <span class="panel-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 4v6m10-6v6M5 13h14v7H5zM9 16h2m2 0h2"/></svg>
+                </span>
+              </div>
+              <p class="panel-description">Find standalone executables on D: (including the MPC-HC folder), read their installed versions and compare them with current Stable releases.</p>
+              <div class="engine-update-list">
+                <div class="engine-update-row">
+                  <div class="engine-update-heading">
+                    <strong>FFmpeg</strong>
+                    <span id="ffmpeg-engine-status" class="engine-update-state">Not checked</span>
+                  </div>
+                  <div class="engine-update-version-grid">
+                    <div><small>Installed</small><strong id="ffmpeg-engine-installed">—</strong></div>
+                    <div><small>Latest Stable</small><strong id="ffmpeg-engine-latest">—</strong></div>
+                  </div>
+                  <p class="engine-update-path" id="ffmpeg-engine-path">Executable path not checked.</p>
+                </div>
+                <div class="engine-update-row">
+                  <div class="engine-update-heading">
+                    <strong>yt-dlp</strong>
+                    <span id="ytdlp-engine-status" class="engine-update-state">Not checked</span>
+                  </div>
+                  <div class="engine-update-version-grid">
+                    <div><small>Installed</small><strong id="ytdlp-engine-installed">—</strong></div>
+                    <div><small>Latest Stable</small><strong id="ytdlp-engine-latest">—</strong></div>
+                  </div>
+                  <p class="engine-update-path" id="ytdlp-engine-path">Executable path not checked.</p>
+                </div>
+              </div>
+              <div class="credential-footer config-footer engine-update-footer">
+                <span id="engine-update-note" class="helper-text" role="status">Use Find on D: to search for ffmpeg.exe and yt-dlp.exe, then check for updates.</span>
+                <div class="inline-actions">
+                  <button id="find-media-engines" class="button secondary-button compact-button" type="button">Find on D:</button>
+                  <button id="check-media-engine-updates" class="button primary-button compact-button" type="button">Check updates</button>
+                </div>
+              </div>
+              <p class="panel-footnote">Detection only: no files are downloaded, replaced or modified. MPC-HC internal codecs are not standalone FFmpeg executables; a real ffmpeg.exe is required.</p>
+            </article>
+
             <article class="panel app-update-panel">
               <div class="panel-heading">
                 <div>

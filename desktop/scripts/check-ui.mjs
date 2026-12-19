@@ -83,6 +83,28 @@ const missingCommands = [
 ].filter(command => !js.includes(command));
 const missingNavigation = !/data-view-target=["']presence["']/.test(html)
   || !/data-view=["']presence["']/.test(html);
+const mediaEngineIds = [
+  'ffmpeg-engine-status',
+  'ffmpeg-engine-installed',
+  'ffmpeg-engine-latest',
+  'ffmpeg-engine-path',
+  'ytdlp-engine-status',
+  'ytdlp-engine-installed',
+  'ytdlp-engine-latest',
+  'ytdlp-engine-path',
+  'find-media-engines',
+  'check-media-engine-updates',
+  'engine-update-note'
+];
+const missingMediaEngineIds = mediaEngineIds.filter(id => !seen.has(id));
+const mediaEngineWired = js.includes("invoke('bot_discover_media_engines')")
+  && js.includes("invoke('bot_check_media_engine_updates'")
+  && tauriSource.includes('fn bot_discover_media_engines')
+  && tauriSource.includes('fn bot_check_media_engine_updates')
+  && tauriSource.includes('latest_ytdlp_stable_version')
+  && tauriSource.includes('latest_ffmpeg_stable_version')
+  && html.includes('Find on D:');
+
 const backupIds = [
   'view-backup',
   'backup-engine-status',
@@ -164,6 +186,8 @@ if (missing.length) failures.push('JavaScript references missing HTML IDs: ' + m
 if (missingPresenceIds.length) failures.push('Missing Presence UI IDs: ' + missingPresenceIds.join(', '));
 if (missingCommands.length) failures.push('Missing Tauri Presence command bindings: ' + missingCommands.join(', '));
 if (missingNavigation) failures.push('Presence navigation or full-page view is missing.');
+if (missingMediaEngineIds.length) failures.push('Missing media engine UI IDs: ' + missingMediaEngineIds.join(', '));
+if (!mediaEngineWired) failures.push('Desktop media-engine discovery and Stable update comparison are not fully wired.');
 if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));
 if (missingBackupNavigation) failures.push('Backup navigation or page metadata is missing.');
 if (!backupCreateWired) failures.push('Backup Create must call the shared KBU CLI and remain disabled while the bot is running.');
