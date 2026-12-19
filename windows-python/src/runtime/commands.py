@@ -97,7 +97,7 @@ def register_core_commands(
 
     @prefix.command(name="set", description="Tukar simbol prefix bot")
     @bridge.bridge_option(
-        "symbol",
+        "symbol", str,
         description="Gunakan 1–3 simbol, contoh = atau !!",
         min_length=1,
         max_length=3,
@@ -146,12 +146,12 @@ def register_core_commands(
 
     @presence_status.command(name="set", description="Tetapkan satu Activity manual")
     @bridge.bridge_option(
-        "activity_type",
+        "activity_type", str,
         description="Jenis Activity",
         choices=["playing", "listening", "watching", "competing"],
     )
     @bridge.bridge_option(
-        "text",
+        "text", str,
         description="Teks Activity",
         min_length=1,
         max_length=128,
@@ -172,9 +172,9 @@ def register_core_commands(
         )
 
     @presence_status.command(name="auto", description="Hidup atau matikan Auto Presence")
-    @bridge.bridge_option("state", description="Keadaan Auto", choices=["on", "off"])
+    @bridge.bridge_option("state", str, description="Keadaan Auto", choices=["on", "off"])
     @bridge.bridge_option(
-        "interval",
+        "interval", int,
         description="Sela pertukaran idle, 30–3600 saat",
         min_value=30,
         max_value=3600,
