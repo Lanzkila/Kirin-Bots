@@ -115,7 +115,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
                 registered = {command.name for command in bot.bridge_commands}
-                self.assertTrue({"ping", "prefix", "presence", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai"}.issubset(registered))
                 prefix_group = next(command for command in bot.bridge_commands if command.name == "prefix")
                 presence_group = next(command for command in bot.bridge_commands if command.name == "presence")
                 suggestion_group = next(command for command in bot.bridge_commands if command.name == "suggestconfig")

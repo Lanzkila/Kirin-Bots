@@ -1,0 +1,620 @@
+"""Advanced XP, voice-session, temporary-channel, reminder and AI runtime."""
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import random
+import re
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from typing import Any
+
+from config import Settings
+from core.level_rewards import level_from_xp, tier_for_xp, xp_required_for_level
+from storage.advanced_store import AdvancedStore
+
+
+_SNOWFLAKE = re.compile(r"^\d{17,20}$")
+
+
+def _is_bot(member: Any) -> bool:
+    return bool(getattr(member, "bot", False) or getattr(getattr(member, "user", None), "bot", False))
+_MENTION = re.compile(r"<@!?\d{17,20}>")
+
+
+def _number(value: object) -> float:
+    try:
+        result = float(value or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    return result if result >= 0 and result < float("inf") else 0.0
+
+
+def _short(value: object, limit: int = 100) -> str:
+    text = " ".join(str(value or "").replace(chr(96), "'").split())
+    return text if len(text) <= limit else text[: limit - 1] + "…"
+
+
+def _has(member: Any, permission: str) -> bool:
+    return bool(getattr(getattr(member, "guild_permissions", None), permission, False))
+
+
+async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any = None, view: Any = None) -> None:
+    callback = getattr(ctx, "respond", None)
+    if callable(callback):
+        kwargs: dict[str, Any] = {"ephemeral": bool(ephemeral and getattr(ctx, "is_app", False))}
+        if embed is not None:
+            kwargs["embed"] = embed
+        if view is not None:
+            kwargs["view"] = view
+        await callback(content, **kwargs)
+        return
+    callback = getattr(ctx, "send", None)
+    if not callable(callback):
+        raise RuntimeError("Context Discord tidak menyediakan kaedah menghantar mesej.")
+    kwargs = {}
+    if embed is not None:
+        kwargs["embed"] = embed
+    if view is not None:
+        kwargs["view"] = view
+    await callback(content, **kwargs)
+
+
+class AdvancedRuntime:
+    """Gateway adapter; all persistent mutations go through AdvancedStore."""
+
+    def __init__(
+        self,
+        store: AdvancedStore,
+        settings: Settings,
+        logger: logging.Logger,
+        *,
+        discord_module: Any,
+    ) -> None:
+        self.store = store
+        self.settings = settings
+        self.logger = logger
+        self.discord = discord_module
+        self.bot: Any = None
+        self._poll_task: asyncio.Task[None] | None = None
+        self._restored = False
+        self._ai_semaphore = asyncio.Semaphore(2)
+        self._ai_cooldowns: dict[str, float] = {}
+        self._voice_locks: dict[str, asyncio.Lock] = {}
+
+    async def _store(self, method: str, *args: Any, **kwargs: Any) -> Any:
+        return await asyncio.to_thread(getattr(self.store, method), *args, **kwargs)
+
+    async def on_message(self, message: Any) -> None:
+        guild = getattr(message, "guild", None)
+        author = getattr(message, "author", None)
+        if guild is None or author is None or getattr(author, "bot", False):
+            return
+        try:
+            existing = await self._store("user", guild.id, author.id)
+            now_ms = int(time.time() * 1000)
+            if now_ms - int(_number(existing.get("lastChat"))) > 60_000:
+                amount = random.randint(15, 25)
+                await self._store("award_chat_xp", guild.id, author.id, amount, now=now_ms)
+        except Exception:
+            self.logger.exception("[Advanced] Chat XP gagal disimpan.")
+
+        try:
+            guild_data = await self._store("guild", guild.id)
+            ai_channel_id = str(guild_data.get("aiChannelId") or "")
+            bot_id = str(getattr(getattr(self.bot, "user", None), "id", ""))
+            mentioned = bool(
+                bot_id
+                and any(str(getattr(user, "id", "")) == bot_id for user in (getattr(message, "mentions", []) or []))
+            )
+            in_ai_channel = ai_channel_id and str(getattr(message.channel, "id", "")) == ai_channel_id
+            if not (mentioned or in_ai_channel):
+                return
+            prompt = _MENTION.sub("", str(getattr(message, "content", "") or "")).strip()
+            if not prompt:
+                return
+            user_id = str(author.id)
+            now = time.monotonic()
+            last = self._ai_cooldowns.get(user_id, 0.0)
+            if now - last < 8:
+                return
+            self._ai_cooldowns[user_id] = now
+            if len(self._ai_cooldowns) > 5000:
+                self._ai_cooldowns = {
+                    key: value for key, value in self._ai_cooldowns.items()
+                    if now - value < 3600
+                }
+            async with self._ai_semaphore:
+                async with message.channel.typing():
+                    response = await self.ask_ai(prompt, str(author))
+            await message.reply(
+                response,
+                mention_author=False,
+                allowed_mentions=self.discord.AllowedMentions.none(),
+            )
+        except Exception as error:
+            self.logger.exception("[Advanced] AI message handler gagal.")
+            try:
+                await message.reply(
+                    f"❌ {_short(error, 180)}",
+                    mention_author=False,
+                    allowed_mentions=self.discord.AllowedMentions.none(),
+                )
+            except Exception:
+                self.logger.debug("[Advanced] AI error reply tidak dapat dihantar.", exc_info=True)
+
+    async def ask_ai(self, prompt: str, user_label: str) -> str:
+        api_key = self.settings.gemini_api_key
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY belum diisi dalam .env.")
+        clean_prompt = prompt.strip()
+        if not clean_prompt or len(clean_prompt) > 4000:
+            raise ValueError("Soalan mesti mengandungi 1 hingga 4000 aksara.")
+        body = {
+            "contents": [{
+                "parts": [{
+                    "text": f"Jawab ringkas dan sesuai untuk Discord. Pengguna {user_label}: {clean_prompt}"
+                }]
+            }],
+            "generationConfig": {"maxOutputTokens": 700, "temperature": 0.7},
+        }
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            "gemini-2.5-flash:generateContent?key="
+            + api_key
+        )
+
+        def request() -> str:
+            payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=25) as response:
+                    result = json.loads(response.read(2 * 1024 * 1024).decode("utf-8"))
+            except urllib.error.HTTPError as error:
+                detail = ""
+                try:
+                    parsed = json.loads(error.read(32 * 1024).decode("utf-8"))
+                    detail = str(parsed.get("error", {}).get("message") or "")
+                except Exception:
+                    pass
+                raise RuntimeError(f"Gemini API menolak permintaan ({error.code}): {_short(detail, 140)}") from error
+            except (urllib.error.URLError, TimeoutError, OSError) as error:
+                raise RuntimeError("Gemini API tidak dapat dihubungi.") from error
+            candidates = result.get("candidates") or []
+            parts = (candidates[0].get("content") or {}).get("parts") or [] if candidates else []
+            answer = "\n".join(str(part.get("text") or "") for part in parts).strip()
+            if not answer:
+                raise RuntimeError("Gemini tidak memulangkan jawapan teks.")
+            return answer[:1900]
+
+        return await asyncio.to_thread(request)
+
+    async def on_voice_state_update(self, member: Any, before: Any, after: Any) -> None:
+        if _is_bot(member):
+            return
+        guild = getattr(member, "guild", None)
+        if guild is None:
+            return
+        guild_id, user_id = str(guild.id), str(member.id)
+        before_channel = getattr(before, "channel", None)
+        after_channel = getattr(after, "channel", None)
+        now = int(time.time() * 1000)
+        try:
+            if before_channel is None and after_channel is not None:
+                await self._store("start_voice_session", guild_id, user_id, after_channel.id, now)
+            elif before_channel is not None and after_channel is not None and before_channel.id != after_channel.id:
+                await self._store("update_voice_session", guild_id, user_id, after_channel.id, now)
+            elif before_channel is not None and after_channel is None:
+                await self._store("end_voice_session", guild_id, user_id, now)
+        except Exception:
+            self.logger.exception("[Advanced] Voice XP session update gagal.")
+
+        try:
+            await self._sync_temporary_voice(member, before_channel, after_channel)
+        except Exception:
+            self.logger.exception("[Advanced] Temporary voice channel update gagal.")
+
+    async def _sync_temporary_voice(self, member: Any, old_channel: Any, new_channel: Any) -> None:
+        guild = member.guild
+        guild_id = str(guild.id)
+        lock = self._voice_locks.setdefault(guild_id, asyncio.Lock())
+        async with lock:
+            config = await self._store("guild", guild.id)
+            creator_id = str(config.get("tempCreatorId") or "")
+            if new_channel is not None and str(new_channel.id) == creator_id:
+                overwrite = self.discord.PermissionOverwrite(
+                    manage_channels=True,
+                    move_members=True,
+                    connect=True,
+                    speak=True,
+                )
+                display_name = re.sub(r"[\r\n]", " ", str(getattr(member, "display_name", "Member")))
+                channel = await guild.create_voice_channel(
+                    name=f"🔊 {display_name}"[:100],
+                    category=getattr(new_channel, "category", None),
+                    overwrites={member: overwrite},
+                    reason=f"Temporary voice channel for {display_name}",
+                )
+                ids = [str(item) for item in config.get("tempChannels", []) if str(item).isdigit()]
+                ids.append(str(channel.id))
+                await self._store("update_guild_fields", guild.id, {"tempChannels": list(dict.fromkeys(ids))})
+                try:
+                    await member.move_to(channel, reason="Kirin temporary voice channel")
+                except Exception:
+                    try:
+                        await self._store("update_guild_fields", guild.id, {
+                            "tempChannels": [value for value in ids if value != str(channel.id)]
+                        })
+                        await channel.delete(reason="Kirin temporary voice setup failed")
+                    except Exception:
+                        self.logger.exception("[Advanced] Temporary voice rollback failed.")
+                    raise
+
+            if old_channel is not None:
+                latest = await self._store("guild", guild.id)
+                tracked = [str(item) for item in latest.get("tempChannels", [])]
+                if str(old_channel.id) in tracked and not getattr(old_channel, "members", []):
+                    try:
+                        await old_channel.delete(reason="Kirin temporary voice channel is empty")
+                    except Exception:
+                        self.logger.exception("[Advanced] Temporary voice delete failed.")
+                        return
+                    remaining = [value for value in tracked if value != str(old_channel.id)]
+                    await self._store("update_guild_fields", guild.id, {"tempChannels": remaining})
+
+    async def checkpoint_voice(self) -> None:
+        now = int(time.time() * 1000)
+        active: list[dict[str, str]] = []
+        for guild in list(getattr(self.bot, "guilds", []) or []):
+            for member in list(getattr(guild, "members", []) or []):
+                if _is_bot(member):
+                    continue
+                channel = getattr(getattr(member, "voice", None), "channel", None)
+                if channel is None:
+                    continue
+                active.append({
+                    "guildId": str(guild.id),
+                    "userId": str(member.id),
+                    "channelId": str(channel.id),
+                })
+        await self._store("sync_voice_sessions", active, now)
+
+    async def restore(self) -> None:
+        if self.bot is None:
+            return
+        active: list[dict[str, str]] = []
+        for guild in list(getattr(self.bot, "guilds", []) or []):
+            config = await self._store("guild", guild.id)
+            temporary_ids = [str(item) for item in config.get("tempChannels", [])]
+            remaining = []
+            for channel_id in temporary_ids:
+                channel = guild.get_channel(int(channel_id)) if channel_id.isdigit() else None
+                if channel is None and channel_id.isdigit():
+                    try:
+                        channel = await guild.fetch_channel(int(channel_id))
+                    except Exception:
+                        channel = None
+                if channel is None:
+                    continue
+                if not getattr(channel, "members", []):
+                    try:
+                        await channel.delete(reason="Kirin restore: empty temporary voice channel")
+                    except Exception:
+                        remaining.append(channel_id)
+                else:
+                    remaining.append(channel_id)
+            if remaining != temporary_ids:
+                await self._store("update_guild_fields", guild.id, {"tempChannels": remaining})
+
+            for member in list(getattr(guild, "members", []) or []):
+                if _is_bot(member):
+                    continue
+                channel = getattr(getattr(member, "voice", None), "channel", None)
+                if channel is None:
+                    continue
+                active.append({
+                    "guildId": str(guild.id),
+                    "userId": str(member.id),
+                    "channelId": str(channel.id),
+                })
+
+        # Reset checkpoints at startup: time spent offline must never generate XP.
+        await self._store("sync_voice_sessions", active, int(time.time() * 1000), reset=True)
+
+    async def poll_reminders(self) -> None:
+        due = await self._store(
+            "take_due_reminders",
+            int(time.time() * 1000),
+            catchup_window_ms=86_400_000,
+        )
+        for item in due:
+            guild_id = str(item.get("guildId") or "")
+            channel_id = str(item.get("channelId") or "")
+            user_id = str(item.get("userId") or "")
+            channel = None
+            if channel_id.isdigit():
+                channel = self.bot.get_channel(int(channel_id))
+                if channel is None:
+                    try:
+                        channel = await self.bot.fetch_channel(int(channel_id))
+                    except Exception:
+                        channel = None
+            if channel is None or not callable(getattr(channel, "send", None)):
+                continue
+            try:
+                await channel.send(
+                    f"⏰ <@{user_id}> {_short(item.get('text'), 1500)}",
+                    allowed_mentions=(
+                        self.discord.AllowedMentions(users=[self.discord.Object(id=int(user_id))], roles=False, everyone=False)
+                        if _SNOWFLAKE.fullmatch(user_id)
+                        else self.discord.AllowedMentions.none()
+                    ),
+                )
+            except Exception:
+                self.logger.exception("[Advanced] Reminder delivery gagal (%s/%s).", guild_id, channel_id)
+
+    async def on_ready(self) -> None:
+        if not self._restored:
+            try:
+                await self.restore()
+                await self.poll_reminders()
+            except Exception:
+                self.logger.exception("[Advanced] Restore runtime gagal.")
+            self._restored = True
+        if self._poll_task is None or self._poll_task.done():
+            self._poll_task = asyncio.create_task(self._poll_loop(), name="kirin-advanced-poller")
+
+    async def _poll_loop(self) -> None:
+        try:
+            while True:
+                await asyncio.sleep(60)
+                try:
+                    await self.checkpoint_voice()
+                except Exception:
+                    self.logger.exception("[Advanced] Voice checkpoint gagal; poller diteruskan.")
+                try:
+                    await self.poll_reminders()
+                except Exception:
+                    self.logger.exception("[Advanced] Reminder polling gagal; poller diteruskan.")
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            self.logger.exception("[Advanced] Poller berhenti selepas ralat.")
+            self._poll_task = None
+
+    async def shutdown(self) -> None:
+        task = self._poll_task
+        self._poll_task = None
+        if task is not None and not task.done():
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
+        try:
+            await self.checkpoint_voice()
+        except Exception:
+            self.logger.exception("[Advanced] Final voice checkpoint gagal.")
+
+    def _rank_data(self, guild_data: dict[str, Any], user_id: object) -> tuple[dict[str, Any], int | None, list[tuple[str, dict[str, Any]]]]:
+        users = guild_data.get("users") if isinstance(guild_data.get("users"), dict) else {}
+        entries = [
+            (str(key), value if isinstance(value, dict) else {})
+            for key, value in users.items()
+        ]
+        entries.sort(key=lambda pair: (
+            -_number(pair[1].get("xp")),
+            -_number(pair[1].get("voiceXp")),
+            pair[0],
+        ))
+        rank_index = next((index for index, (key, _value) in enumerate(entries) if key == str(user_id)), None)
+        selected = dict(users.get(str(user_id)) or {})
+        return selected, rank_index + 1 if rank_index is not None else None, entries
+
+    def _rank_embed(self, guild: Any, user: Any, member: Any, data: dict[str, Any], rank: int | None) -> Any:
+        xp = int(_number(data.get("xp")))
+        level = level_from_xp(xp)
+        start_xp = xp_required_for_level(level)
+        next_xp = xp_required_for_level(level + 1)
+        needed = max(1, next_xp - start_xp)
+        current = max(0, xp - start_xp)
+        percent = max(0, min(100, int(current / needed * 100)))
+        filled = max(0, min(14, round(percent / 100 * 14)))
+        bar = "▰" * filled + "▱" * (14 - filled)
+        tier = tier_for_xp(xp)
+        tier_name = f"Kirin {tier.name}" if tier and not tier.name.startswith("Kirin ") else (tier.name if tier else "Belum ada")
+        name = getattr(member, "display_name", None) or getattr(user, "global_name", None) or getattr(user, "name", "User")
+        embed = self.discord.Embed(
+            title=f"{_short(name, 100)} • Level {level}",
+            description=(
+                f"**Server Rank:** {f'#{rank}' if rank else '—'} · **{xp:,} XP**\n"
+                f"**Progress ke Level {level + 1}**\n{bar} **{percent}%**\n"
+                f"{current:,} / {needed:,} XP"
+            ),
+            color=getattr(member, "color", None) or 0x5865F2,
+        )
+        embed.add_field(name="💬 Chat XP", value=f"{int(_number(data.get('chatXp'))):,}", inline=True)
+        embed.add_field(name="🔊 Voice XP", value=f"{int(_number(data.get('voiceXp'))):,}", inline=True)
+        embed.add_field(name="🎖️ Tier", value=_short(tier_name, 80), inline=True)
+        avatar = getattr(getattr(user, "display_avatar", None), "url", None)
+        if avatar:
+            embed.set_thumbnail(url=avatar)
+        embed.set_footer(text=f"Kirin Leveling • {guild.name}")
+        return embed
+
+    def _leaderboard_embed(self, guild: Any, entries: list[tuple[str, dict[str, Any]]], page: int, page_size: int = 10) -> Any:
+        total_pages = max(1, (len(entries) + page_size - 1) // page_size)
+        start = page * page_size
+        rows = []
+        for index, (user_id, data) in enumerate(entries[start:start + page_size], start + 1):
+            level = level_from_xp(data.get("xp"))
+            medal = ("🥇", "🥈", "🥉")[index - 1] if index <= 3 else f"**{index}.**"
+            rows.append(
+                f"{medal} <@{user_id}> · **Lv.{level}** · **{int(_number(data.get('xp'))):,} XP**\n"
+                f"╰ 💬 {int(_number(data.get('chatXp'))):,} · 🔊 {int(_number(data.get('voiceXp'))):,}"
+            )
+        embed = self.discord.Embed(
+            title=f"{guild.name} • Level Leaderboard",
+            description="\n\n".join(rows) or "Belum ada data level dalam server ini.",
+            color=0xFEE75C if page == 0 else 0x5865F2,
+        )
+        embed.set_footer(text=f"Halaman {page + 1}/{total_pages} • {len(entries)} pemain")
+        return embed
+
+    def _leaderboard_view(self, ctx: Any, entries: list[tuple[str, dict[str, Any]]], page: int, page_size: int = 10) -> Any:
+        total_pages = max(1, (len(entries) + page_size - 1) // page_size)
+        holder = {"page": page}
+        view = self.discord.ui.View(timeout=120)
+        previous = self.discord.ui.Button(
+            label="Prev", emoji="◀️", style=self.discord.ButtonStyle.secondary,
+            disabled=page <= 0,
+        )
+        following = self.discord.ui.Button(
+            label="Next", emoji="▶️", style=self.discord.ButtonStyle.secondary,
+            disabled=page >= total_pages - 1,
+        )
+
+        async def move(interaction: Any, delta: int) -> None:
+            if str(interaction.user.id) != str(ctx.author.id):
+                await interaction.response.send_message(
+                    "❌ Hanya orang yang membuka leaderboard ini boleh menukar halaman.",
+                    ephemeral=True,
+                )
+                return
+            holder["page"] = max(0, min(total_pages - 1, holder["page"] + delta))
+            await interaction.response.edit_message(
+                embed=self._leaderboard_embed(ctx.guild, entries, holder["page"], page_size),
+                view=self._leaderboard_view(ctx, entries, holder["page"], page_size),
+            )
+
+        previous.callback = lambda interaction: move(interaction, -1)
+        following.callback = lambda interaction: move(interaction, 1)
+        view.add_item(previous)
+        view.add_item(following)
+        return view
+
+    async def _require_manage_guild(self, ctx: Any) -> bool:
+        if getattr(ctx, "guild", None) is None:
+            await _respond(ctx, "❌ Command ini hanya boleh digunakan dalam server.")
+            return False
+        if _has(getattr(ctx, "author", None), "manage_guild"):
+            return True
+        await _respond(ctx, "❌ Command ini memerlukan permission Manage Server.")
+        return False
+
+    def register_commands(self, bot: Any, bridge: Any) -> None:
+        self.bot = bot
+        discord = self.discord
+
+        @bot.bridge_command(name="rank", description="Lihat level dan XP")
+        @bridge.bridge_option("user", discord.User, description="Pengguna pilihan", required=False)
+        async def rank(ctx: Any, user: Any = None) -> None:
+            if getattr(ctx, "guild", None) is None:
+                await _respond(ctx, "❌ Command ini hanya boleh digunakan dalam server.")
+                return
+            target = user or ctx.author
+            member = ctx.guild.get_member(target.id)
+            if member is None:
+                try:
+                    member = await ctx.guild.fetch_member(target.id)
+                except Exception:
+                    member = None
+            data = await self._store("user", ctx.guild.id, target.id)
+            guild_data = await self._store("guild", ctx.guild.id)
+            selected, rank_position, _entries = self._rank_data(guild_data, target.id)
+            await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, selected or data, rank_position))
+
+        @bot.bridge_command(name="leaderboard", description="Top level server")
+        async def leaderboard(ctx: Any) -> None:
+            if getattr(ctx, "guild", None) is None:
+                await _respond(ctx, "❌ Command ini hanya boleh digunakan dalam server.")
+                return
+            guild_data = await self._store("guild", ctx.guild.id)
+            _selected, _rank, entries = self._rank_data(guild_data, "")
+            total_pages = max(1, (len(entries) + 9) // 10)
+            await _respond(
+                ctx,
+                "",
+                ephemeral=False,
+                embed=self._leaderboard_embed(ctx.guild, entries, 0),
+                view=self._leaderboard_view(ctx, entries, 0) if total_pages > 1 else None,
+            )
+
+        @bot.bridge_command(name="reminder", description="Buat reminder")
+        @bridge.bridge_option("minutes", int, description="Minit dari sekarang", min_value=1, max_value=525600)
+        @bridge.bridge_option("text", str, description="Isi reminder", min_length=1, max_length=1500)
+        async def reminder(ctx: Any, minutes: int, text: str) -> None:
+            if getattr(ctx, "guild", None) is None:
+                await _respond(ctx, "❌ Command ini hanya boleh digunakan dalam server.")
+                return
+            item = {
+                "guildId": str(ctx.guild.id),
+                "channelId": str(ctx.channel.id),
+                "userId": str(ctx.author.id),
+                "text": text.strip(),
+                "at": int(time.time() * 1000) + minutes * 60_000,
+            }
+            await self._store("add_reminder", item)
+            await _respond(ctx, f"✅ Aku ingatkan dalam {minutes} minit.")
+
+        @bot.bridge_command(name="serverstats", description="Statistik server dan aktiviti")
+        async def serverstats(ctx: Any) -> None:
+            if getattr(ctx, "guild", None) is None:
+                await _respond(ctx, "❌ Command ini hanya boleh digunakan dalam server.")
+                return
+            guild_data = await self._store("guild", ctx.guild.id)
+            stats = guild_data.get("stats") or {}
+            embed = discord.Embed(title=f"Statistik {ctx.guild.name}", color=0x57F287)
+            embed.add_field(name="Ahli", value=str(ctx.guild.member_count or 0), inline=True)
+            embed.add_field(name="Mesej direkod", value=str(int(_number(stats.get("messages")))), inline=True)
+            embed.add_field(name="Minit voice", value=str(int(_number(stats.get("voiceMinutes")))), inline=True)
+            embed.add_field(name="Sumber notifikasi", value=str(len(guild_data.get("feeds") or [])), inline=True)
+            await _respond(ctx, "", ephemeral=False, embed=embed)
+
+        @bot.bridge_command(name="setaichannel", description="Tetapkan channel AI khas")
+        @bridge.bridge_option("channel", discord.TextChannel, description="Channel AI")
+        async def setaichannel(ctx: Any, channel: Any) -> None:
+            if not await self._require_manage_guild(ctx):
+                return
+            await self._store("update_guild_fields", ctx.guild.id, {"aiChannelId": str(channel.id)})
+            await _respond(ctx, f"✅ Channel AI ditetapkan ke {channel.mention}.")
+
+        @bot.bridge_command(name="settempvoice", description="Tetapkan voice pencipta temp channel")
+        @bridge.bridge_option("channel", discord.VoiceChannel, description="Voice pencipta")
+        async def settempvoice(ctx: Any, channel: Any) -> None:
+            if not await self._require_manage_guild(ctx):
+                return
+            await self._store("update_guild_fields", ctx.guild.id, {"tempCreatorId": str(channel.id)})
+            await _respond(ctx, f"✅ Voice pencipta temp channel ditetapkan ke {channel.mention}.")
+
+        @bot.bridge_command(name="ai", description="Tanya Gemini AI")
+        @bridge.bridge_option("prompt", str, description="Soalan untuk AI", min_length=1, max_length=4000)
+        async def ai(ctx: Any, prompt: str) -> None:
+            try:
+                response = await self.ask_ai(prompt, str(ctx.author))
+            except Exception as error:
+                await _respond(ctx, f"❌ {_short(error, 180)}")
+                return
+            await _respond(ctx, response, ephemeral=False)
+
+
+def register_advanced_commands(
+    bot: Any,
+    bridge: Any,
+    store: AdvancedStore,
+    settings: Settings,
+    logger: logging.Logger,
+    *,
+    discord_module: Any,
+) -> AdvancedRuntime:
+    runtime = AdvancedRuntime(store, settings, logger, discord_module=discord_module)
+    runtime.register_commands(bot, bridge)
+    return runtime

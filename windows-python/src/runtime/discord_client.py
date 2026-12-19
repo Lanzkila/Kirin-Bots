@@ -17,6 +17,7 @@ from storage.feature_store import FeatureStore
 from storage.music_store import MusicStore
 from storage.settings_warning_store import SettingsWarningStore
 from .commands import register_core_commands
+from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
 from .presence import PresenceManager
@@ -202,9 +203,25 @@ def create_bot(
             if community is not None and getattr(message, "guild", None) is not None:
                 if await community.on_message(message):
                     return
+            advanced = getattr(self, "_kirin_advanced", None)
+            if advanced is not None and getattr(message, "guild", None) is not None:
+                prefix = await resolve_prefix(message, store)
+                if not str(getattr(message, "content", "")).startswith(prefix):
+                    await advanced.on_message(message)
             await self.process_commands(message)
 
+        async def on_voice_state_update(self, member: Any, before: Any, after: Any) -> None:
+            advanced = getattr(self, "_kirin_advanced", None)
+            if advanced is not None:
+                await advanced.on_voice_state_update(member, before, after)
+
         async def close(self) -> None:
+            advanced = getattr(self, "_kirin_advanced", None)
+            if advanced is not None:
+                try:
+                    await advanced.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Advanced] Shutdown gagal checkpoint voice.")
             community = getattr(self, "_kirin_community", None)
             if community is not None:
                 try:
@@ -244,6 +261,17 @@ def create_bot(
         resolved_logger,
         discord_module=discord,
     )
+    advanced = register_advanced_commands(
+        bot,
+        bridge,
+        store,
+        settings,
+        resolved_logger,
+        discord_module=discord,
+    )
+    bot._kirin_advanced = advanced
+    bot.add_listener(advanced.on_ready, "on_ready")
+    bot.add_listener(advanced.on_voice_state_update, "on_voice_state_update")
     community = register_community_commands(
         bot,
         bridge,

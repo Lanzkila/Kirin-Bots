@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 import math
 import time
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -143,6 +143,92 @@ class AdvancedStore:
         self._store.update(mutate)
         return prefix
 
+    def update_guild_fields(self, guild_id: object, patch: Mapping[str, Any]) -> dict[str, Any]:
+        if not isinstance(patch, Mapping):
+            raise TypeError("patch guild mesti berupa objek mapping.")
+        gid = str(guild_id)
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            guild = _ensure_guild(root, gid)
+            guild.update(copy.deepcopy(dict(patch)))
+            return root
+
+        root = self._store.update(mutate)
+        return copy.deepcopy(_ensure_guild(root, gid))
+
+    def award_chat_xp(
+        self, guild_id: object, user_id: object, amount: object, *,
+        now: object | None = None, cooldown_ms: int = 60_000,
+    ) -> dict[str, Any]:
+        gid, uid = str(guild_id), str(user_id)
+        current = int(_number(now) or _now_ms())
+        cooldown = max(0, int(cooldown_ms))
+        earned = max(0.0, _number(amount))
+        result: dict[str, Any] = {"awarded": False, "amount": 0}
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            guild = _ensure_guild(root, gid)
+            user = _ensure_user(guild, uid)
+            last_chat = int(_number(user.get("lastChat")))
+            if current - last_chat <= cooldown:
+                result["user"] = copy.deepcopy(user)
+                result["stats"] = copy.deepcopy(guild["stats"])
+                return root
+            user["lastChat"] = current
+            user["xp"] += earned
+            user["chatXp"] += earned
+            guild["stats"]["messages"] += 1
+            result.update({
+                "awarded": True,
+                "amount": earned,
+                "user": copy.deepcopy(user),
+                "stats": copy.deepcopy(guild["stats"]),
+            })
+            return root
+
+        self._store.update(mutate)
+        return result
+
+    def add_reminder(self, item: Mapping[str, Any]) -> dict[str, Any]:
+        if not isinstance(item, Mapping):
+            raise TypeError("reminder mesti berupa objek mapping.")
+        reminder = copy.deepcopy(dict(item))
+        required = ("guildId", "channelId", "userId", "text", "at")
+        if any(key not in reminder for key in required):
+            raise ValueError("Reminder mesti mengandungi guildId, channelId, userId, text dan at.")
+        reminder["guildId"] = str(reminder["guildId"])
+        reminder["channelId"] = str(reminder["channelId"])
+        reminder["userId"] = str(reminder["userId"])
+        reminder["text"] = str(reminder["text"])[:1500]
+        reminder["at"] = max(0, int(_number(reminder["at"])))
+        self._store.update(lambda root: (root["reminders"].append(reminder), root)[1])
+        return copy.deepcopy(reminder)
+
+    def take_due_reminders(
+        self, now: object | None = None, *, catchup_window_ms: int = 86_400_000
+    ) -> list[dict[str, Any]]:
+        current = int(_number(now) or _now_ms())
+        cutoff = current - max(0, int(catchup_window_ms))
+        due: list[dict[str, Any]] = []
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            remaining = []
+            for raw in root["reminders"]:
+                if not isinstance(raw, Mapping):
+                    continue
+                item = dict(raw)
+                due_at = int(_number(item.get("at")))
+                if due_at <= current:
+                    if due_at >= cutoff:
+                        due.append(copy.deepcopy(item))
+                    continue
+                remaining.append(item)
+            root["reminders"] = remaining
+            return root
+
+        self._store.update(mutate)
+        return due
+
     def add_xp(self, guild_id: object, user_id: object, amount: object, kind: str = "chat") -> dict[str, Any]:
         gid, uid = str(guild_id), str(user_id)
         safe_amount = max(0.0, _number(amount))
@@ -212,6 +298,72 @@ class AdvancedStore:
     def get_voice_session(self, guild_id: object, user_id: object) -> dict[str, Any] | None:
         session = self.read()["voiceSessions"].get(_voice_key(str(guild_id), str(user_id)))
         return copy.deepcopy(session) if isinstance(session, Mapping) else None
+
+    def sync_voice_sessions(
+        self,
+        active_sessions: Sequence[Mapping[str, Any]],
+        now: object | None = None,
+        *,
+        reset: bool = False,
+    ) -> list[dict[str, Any]]:
+        if isinstance(active_sessions, (str, bytes, bytearray)) or not isinstance(active_sessions, Sequence):
+            raise TypeError("active_sessions mesti berupa senarai session.")
+        current = int(_number(now) or _now_ms())
+        active: list[tuple[str, str, str]] = []
+        seen: set[str] = set()
+        for item in active_sessions:
+            if not isinstance(item, Mapping):
+                raise TypeError("Setiap active session mesti berupa mapping.")
+            guild_id = str(item.get("guildId") or "")
+            user_id = str(item.get("userId") or "")
+            channel_id = str(item.get("channelId") or "")
+            if not guild_id or not user_id or not channel_id:
+                raise ValueError("Active voice session memerlukan guildId, userId dan channelId.")
+            key = _voice_key(guild_id, user_id)
+            if key in seen:
+                raise ValueError("Active voice session mengandungi ahli duplicate.")
+            seen.add(key)
+            active.append((guild_id, user_id, channel_id))
+
+        result: list[dict[str, Any]] = []
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            if reset:
+                root["voiceSessions"].clear()
+            for guild_id, user_id, channel_id in active:
+                key = _voice_key(guild_id, user_id)
+                session = root["voiceSessions"].get(key)
+                if isinstance(session, Mapping) and not reset:
+                    if str(session.get("channelId") or "") != channel_id:
+                        _checkpoint(root, guild_id, user_id, current)
+                        session = dict(root["voiceSessions"].get(key) or {})
+                        session["channelId"] = channel_id
+                        session["lastSeenAt"] = current
+                        root["voiceSessions"][key] = session
+                    else:
+                        _checkpoint(root, guild_id, user_id, current)
+                else:
+                    root["voiceSessions"][key] = {
+                        "guildId": guild_id,
+                        "userId": user_id,
+                        "channelId": channel_id,
+                        "startedAt": current,
+                        "checkpointAt": current,
+                        "lastSeenAt": current,
+                    }
+            if not reset:
+                for key in list(root["voiceSessions"]):
+                    if key not in seen:
+                        root["voiceSessions"].pop(key, None)
+            result.extend(
+                copy.deepcopy(dict(root["voiceSessions"][key]))
+                for key in seen
+                if isinstance(root["voiceSessions"].get(key), Mapping)
+            )
+            return root
+
+        self._store.update(mutate)
+        return result
 
     def checkpoint_voice_session(
         self, guild_id: object, user_id: object, now: object | None = None

@@ -38,7 +38,7 @@ class RuntimeServicesTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env_file = Path(tmp) / ".env"
             env_file.write_text(
-                'DISCORD_TOKEN="file-token"\nLOG_LEVEL=debug\nBOT_OWNER_ID="123 456,789"\n',
+                'DISCORD_TOKEN="file-token"\nLOG_LEVEL=debug\nBOT_OWNER_ID="123 456,789"\nGEMINI_API_KEY="private-ai-key"\n',
                 encoding="utf-8",
             )
             settings = Settings.from_environment(

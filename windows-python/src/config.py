@@ -79,6 +79,7 @@ class Settings:
     yt_dlp_path: str = "yt-dlp"
     log_level: str = "INFO"
     bot_owner_id: str = ""
+    gemini_api_key: str = field(default="", repr=False)
 
     @classmethod
     def from_environment(
@@ -109,4 +110,5 @@ class Settings:
         if log_level not in _LOG_LEVELS:
             raise ConfigurationError("LOG_LEVEL mesti DEBUG, INFO, WARNING, ERROR atau CRITICAL.")
         bot_owner_id = str(values.get("BOT_OWNER_ID", "")).strip()
-        return cls(token, data_dir, ffmpeg_path, yt_dlp_path, log_level, bot_owner_id)
+        gemini_api_key = str(values.get("GEMINI_API_KEY", "")).strip()
+        return cls(token, data_dir, ffmpeg_path, yt_dlp_path, log_level, bot_owner_id, gemini_api_key)
