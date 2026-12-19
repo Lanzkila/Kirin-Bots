@@ -12,7 +12,9 @@ import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 
+from core.music_search import search_candidates_from_metadata, single_track_from_metadata
 from core.youtube_playlist import is_playlist_url, playlist_tracks_from_metadata
 
 
@@ -26,6 +28,22 @@ class YtDlpTimeoutError(YtDlpError):
 
 class YtDlpOutputLimitError(YtDlpError):
     """yt-dlp exceeded the maximum metadata output size."""
+
+
+def _http_source(value: object) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("Pautan sumber mesti berupa URL HTTP atau HTTPS.")
+    source = value.strip()
+    if any(ord(character) < 32 for character in source):
+        raise ValueError("Pautan sumber mengandungi aksara kawalan.")
+    try:
+        parsed = urlsplit(source)
+        if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+            raise ValueError
+        _ = parsed.port
+    except ValueError as error:
+        raise ValueError("Pautan sumber mesti berupa URL HTTP atau HTTPS yang sah.") from error
+    return source
 
 
 def _drain_pipe(
@@ -336,7 +354,7 @@ class YtDlpClient:
             stderr_reader.join(timeout=1.0)
             _close_windows_job(windows_job)
 
-    async def _run_json(self, args: Sequence[str]) -> Mapping[str, Any]:
+    async def _run_output(self, args: Sequence[str]) -> tuple[bytes, str]:
         command = [*(self._command_prefix or (self._executable,)), *args]
         cancel_event = threading.Event()
         worker = asyncio.create_task(
@@ -344,7 +362,7 @@ class YtDlpClient:
             name="kirin-ytdlp-process",
         )
         try:
-            stdout, stderr, return_code = await asyncio.shield(worker)
+            stdout, stderr, _return_code = await asyncio.shield(worker)
         except asyncio.CancelledError:
             cancel_event.set()
             try:
@@ -352,14 +370,75 @@ class YtDlpClient:
             except Exception:
                 pass
             raise
+        return stdout, stderr
 
+    async def _run_json(self, args: Sequence[str]) -> Mapping[str, Any]:
+        stdout, _stderr = await self._run_output(args)
         try:
             metadata = json.loads(stdout)
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise YtDlpError("yt-dlp memulangkan metadata JSON yang tidak sah.") from error
         if not isinstance(metadata, Mapping):
-            raise YtDlpError("Format metadata playlist yt-dlp tidak sah.")
+            raise YtDlpError("Format metadata yt-dlp tidak sah.")
         return metadata
+
+    async def _run_text(self, args: Sequence[str]) -> str:
+        stdout, _stderr = await self._run_output(args)
+        try:
+            return stdout.decode("utf-8-sig").strip()
+        except UnicodeDecodeError as error:
+            raise YtDlpError("yt-dlp memulangkan teks URL yang tidak sah.") from error
+
+    async def fetch_audio_url(self, source: str) -> str:
+        """Resolve a single best-audio media URL for the Pycord FFmpeg source."""
+        source = _http_source(source)
+        output = await self._run_text((
+            "--js-runtimes", "node", "--format", "bestaudio/best",
+            "--get-url", "--no-playlist", "--no-warnings", source.strip(),
+        ))
+        urls = [line.strip() for line in output.splitlines() if line.strip()]
+        if len(urls) != 1:
+            raise YtDlpError("yt-dlp tidak memulangkan satu URL audio yang sah.")
+        try:
+            parsed = urlsplit(urls[0])
+            if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+                raise ValueError
+            _ = parsed.port
+        except ValueError as error:
+            raise YtDlpError("URL audio yang dipulangkan yt-dlp tidak sah.") from error
+        return urls[0]
+
+    async def fetch_track(self, source: str, requester: object) -> dict[str, Any]:
+        """Fetch a direct single-track URL and map it to the legacy music schema."""
+        source = _http_source(source)
+        metadata = await self._run_json((
+            "--js-runtimes", "node", "--dump-single-json", "--no-playlist",
+            "--no-warnings", source.strip(),
+        ))
+        track = single_track_from_metadata(metadata, requester)
+        if track is None:
+            raise YtDlpError("Metadata lagu tidak mengandungi URL yang boleh dimainkan.")
+        return track
+
+    async def search_candidates(
+        self, query: str, requester: object, limit: int = 5
+    ) -> list[dict[str, Any]]:
+        """Search audio-only candidates using the same scoring as the Node runtime."""
+        text = str(query or "").strip()
+        if not text or len(text) > 512 or any(ord(character) < 32 for character in text):
+            raise ValueError("Carian lagu mesti antara 1 hingga 512 aksara tanpa aksara kawalan.")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 25:
+            raise ValueError("Had carian mesti antara 1 hingga 25.")
+        metadata = await self._run_json((
+            "--js-runtimes", "node", "--dump-single-json", "--no-playlist",
+            "--no-warnings", f"ytsearch15:{text}",
+        ))
+        tracks = search_candidates_from_metadata(metadata, text, requester, limit)
+        if not tracks:
+            raise YtDlpError(
+                "Lagu music-only tidak dijumpai. Cuba nama artis + tajuk yang lebih tepat, atau gunakan link lagu terus."
+            )
+        return tracks
 
     async def fetch_playlist_tracks(self, source: str, requester: object) -> list[dict[str, Any]]:
         """Fetch a finite YouTube playlist, then normalize queue-ready tracks."""

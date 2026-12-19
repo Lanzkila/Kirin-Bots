@@ -34,6 +34,7 @@ Foundation and audit (WIP 2026-12-20)
 
 Python runtime (WIP)
 - [DONE] Add an adapter-neutral per-guild music queue core with atomic playlist batches, a 100-track waiting cap, loop/shuffle/volume, pause/resume position checkpoints, history/stat updates, Presence snapshots and Node-compatible session restore; dedicated async tests pass on all six Python core CI matrix jobs.
+- [WIP] Port yt-dlp single-track metadata, best-audio URL extraction and audio-only search ranking; add fixtures for Topic, Official Audio, live/video filtering and URL safety before connecting playback.
 - [WIP] Connect MusicQueueManager to Pycord commands, voice-channel lifecycle and the existing playlist yt-dlp service; queue/session logic is separate from audio-process management.
 - [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter and shared ping/prefix/Presence Bridge commands are implemented; remaining command families and voice adapters remain TODO.
 - [DONE] Connect PresenceManager to Discord Gateway typing/message events and Discord activity updates; test event filtering, READY lifecycle, and command dispatch.
