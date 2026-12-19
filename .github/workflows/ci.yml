@@ -8,7 +8,6 @@ on:
       - "windows/test/**"
       - "windows/package.json"
       - "windows/package-lock.json"
-      - "windows-python/**"
       - "android/legacy-server/**"
       - ".github/workflows/**"
   pull_request:
@@ -17,7 +16,6 @@ on:
       - "windows/test/**"
       - "windows/package.json"
       - "windows/package-lock.json"
-      - "windows-python/**"
       - "android/legacy-server/**"
       - ".github/workflows/**"
   workflow_dispatch:
@@ -63,21 +61,6 @@ jobs:
       - name: Run Windows bot tests
         working-directory: windows
         run: npm test
-
-  windows-python:
-    name: Windows Python core checks and tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Compile Python package
-        working-directory: windows-python
-        run: python -m compileall -q src tests
-      - name: Run Python core tests
-        working-directory: windows-python
-        run: PYTHONPATH=src python -m unittest discover -s tests -v
 
   legacy-controller:
     name: Legacy hosted-controller tests

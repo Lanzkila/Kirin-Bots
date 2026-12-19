@@ -12,6 +12,12 @@ This folder is an isolated Python implementation of the Windows bot. It does not
 
 These are Python translations of stable domain rules. They do not import or execute the JavaScript modules.
 
+## Dedicated automation
+
+- CI: [Windows Python CI](../.github/workflows/windows-python.yml) validates Python 3.11, 3.12 and 3.13 only.
+- Auto changelog: [Windows Python Changelog](../.github/workflows/changelog-windows-python.yml) writes to [CHANGELOG.md](CHANGELOG.md).
+- Neither workflow runs the Node.js Windows bot tests or updates `windows/CHANGELOG.md`.
+
 ## What is not ready
 
 There is no Discord client, login entry point, command registration, voice player, queue/session runtime, persistent store adapter, or Desktop control bridge in this folder yet. Do not use this folder as a replacement bot or change the Desktop runtime to point at it.

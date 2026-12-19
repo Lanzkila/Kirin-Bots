@@ -8,7 +8,9 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port finite YouTube playlist URL detection and yt-dlp metadata normalization, preserving order and intentional duplicate tracks.
 - [DONE] Port Presence activity validation, config normalization, chat activity mapping/durations and activity-priority selection as pure Python logic.
 - [DONE] Add isolated unit tests for both core modules.
-- [DONE] Add Python core validation to the repository CI workflow.
+- [DONE] Add an independent Python CI workflow for Python 3.11, 3.12 and 3.13.
+- [DONE] Add a Python-only rolling one-month changelog workflow writing to `windows-python/CHANGELOG.md`.
+- [DONE] Keep Node.js CI and Windows changelog tracking separate from Python-only source changes.
 - [TODO] Verify the Python port against additional captured real yt-dlp playlist fixtures, including malformed/private/deleted entries.
 - [TODO] Decide and document the Python Discord library and voice dependency set before implementing the runtime.
 
@@ -26,6 +28,7 @@ Desktop and release parity (TODO)
 - [TODO] Define a versioned local IPC contract for Desktop presence and backup controls.
 - [TODO] Implement the Python Desktop adapter without changing the currently released Node.js Desktop runtime.
 - [TODO] Add Python Windows packaging and installer verification in a separate workflow.
+- [TODO] Create an independent Python release workflow and versioned release-note structure after the Python runtime reaches a usable release candidate.
 - [TODO] Complete functional parity, migration, backup/restore, live Discord and physical Windows tests before considering a production switch.
 
 Release rule

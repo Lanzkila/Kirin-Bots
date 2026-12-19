@@ -1,0 +1,51 @@
+name: Kirin-Bots Windows Python CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'windows-python/**'
+      - '!windows-python/CHANGELOG.md'
+      - '.github/workflows/windows-python.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'windows-python/**'
+      - '!windows-python/CHANGELOG.md'
+      - '.github/workflows/windows-python.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-python-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python-core:
+    name: Python core checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.12', '3.13']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Compile Python package and tests
+        working-directory: windows-python
+        run: python -m compileall -q src tests
+
+      - name: Run Python unit tests
+        working-directory: windows-python
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
