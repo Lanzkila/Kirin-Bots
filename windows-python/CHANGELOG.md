@@ -4,7 +4,20 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:03 MYT_
+_Generated: 20 Dec 2026 • 04:16 MYT_
+
+## 20 Dec 2026 • 04:15 MYT — `7352b33`
+
+**feat(windows-python): port Community moderation and AutoMod runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7352b332f54407273e8e44e77181c6a5cc26eac3)
+
+- ➕ Added: `windows-python/src/runtime/community.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/storage/feature_store.py`
+- ✏️ Updated: `windows-python/src/storage/json_store.py`
+- ➕ Added: `windows-python/tests/test_community.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_persistent_stores.py`
 
 ## 20 Dec 2026 • 04:03 MYT — `83e25e9`
 
