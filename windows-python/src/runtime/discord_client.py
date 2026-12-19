@@ -311,7 +311,6 @@ def create_bot(
         discord_module=discord,
         owner_check=owner_check,
         advanced_store=store,
-        music_runtime=player,
     )
     if notification_runtime is not None:
         notifications.register_commands(bot, bridge)

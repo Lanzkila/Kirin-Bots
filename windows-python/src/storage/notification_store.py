@@ -29,6 +29,7 @@ MAX_TOTAL_ATTACHMENT_BYTES = 50 * 1024 * 1024
 MAX_PAYLOAD_BYTES = 2 * 1024 * 1024
 _DEFAULT_TIMEZONE = "Asia/Kuala_Lumpur"
 _INVALID_FILENAME = re.compile(r'[\\/:*?"<>|\x00-\x1f\x7f]')
+_QUEUE_FILE_PATTERN = re.compile(r"^[0-9a-f]{32}-\d+-")
 
 
 def _now_ms() -> int:
@@ -474,6 +475,8 @@ class NotificationStore:
         filename = str(name or "")
         if not filename or Path(filename).name != filename or filename in {".", ".."}:
             raise ValueError("Nama fail lampiran queue tidak sah.")
+        if not _QUEUE_FILE_PATTERN.match(filename):
+            raise ValueError("Nama fail bukan lampiran yang dimiliki notification queue.")
         candidate = (self.files_dir / filename).resolve()
         if candidate.parent != self.files_dir or not candidate.is_file():
             raise FileNotFoundError("Fail lampiran notification queue tidak dijumpai.")
@@ -489,7 +492,11 @@ class NotificationStore:
         }
         removed = 0
         for candidate in self.files_dir.iterdir():
-            if not candidate.is_file() or candidate.name in referenced:
+            if (
+                not candidate.is_file()
+                or candidate.name in referenced
+                or not _QUEUE_FILE_PATTERN.match(candidate.name)
+            ):
                 continue
             try:
                 candidate.unlink()

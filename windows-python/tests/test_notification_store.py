@@ -108,11 +108,14 @@ class NotificationStoreTests(unittest.TestCase):
     def test_orphan_cleanup_only_removes_unreferenced_files(self):
         item = self.store.enqueue("g", "c", "feed", {"content": "keep"}, [("keep.bin", b"keep")])
         referenced = item["payload"]["files"][0]["path"]
-        orphan = self.store.files_dir / "orphan.tmp"
+        orphan = self.store.files_dir / f"{'b' * 32}-0-orphan.bin"
         orphan.write_bytes(b"orphan")
+        active_temp = self.store.files_dir / f".{'c' * 32}-0-active.tmp"
+        active_temp.write_bytes(b"being written")
         self.assertEqual(self.store.cleanup_orphan_attachments(), 1)
         self.assertTrue((self.store.files_dir / referenced).exists())
         self.assertFalse(orphan.exists())
+        self.assertTrue(active_temp.exists())
 
 
 if __name__ == "__main__":

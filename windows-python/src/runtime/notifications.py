@@ -15,12 +15,13 @@ from backup.windows_adapter import create_backup
 from core.notification_policy import human_duration, validate_time, validate_timezone
 from storage.notification_store import (
     MAX_ATTACHMENT_BYTES,
+    MAX_PENDING_ITEMS,
     MAX_QUEUE_SEND_PER_FLUSH,
     NotificationStore,
 )
 from storage.settings_warning_store import SettingsWarningStore
 
-MAX_SCAN_PER_FLUSH = MAX_QUEUE_SEND_PER_FLUSH * 4
+MAX_SCAN_PER_FLUSH = MAX_PENDING_ITEMS
 DEFAULT_POLL_SECONDS = 30.0
 BACKUP_DISCORD_LIMIT = 24 * 1024 * 1024
 
@@ -151,7 +152,6 @@ class NotificationRuntime:
         health_watch: Any = None,
         telegram_bridge: Any = None,
         advanced_store: Any = None,
-        music_runtime: Any = None,
     ) -> None:
         if poll_interval < 5 or poll_interval > 3600:
             raise ValueError("Poll notification mesti antara 5 hingga 3600 saat.")
@@ -164,7 +164,6 @@ class NotificationRuntime:
         self.health_watch = health_watch
         self.telegram_bridge = telegram_bridge
         self.advanced_store = advanced_store
-        self.music_runtime = music_runtime
         self.bot: Any = None
         self._poll_task: asyncio.Task[None] | None = None
         self._flush_lock = asyncio.Lock()
@@ -403,12 +402,14 @@ class NotificationRuntime:
             items = await self._store_call("pending_items")
             quiet_cache: dict[str, bool] = {}
             for item in items:
-                if sent >= MAX_QUEUE_SEND_PER_FLUSH or scanned >= MAX_SCAN_PER_FLUSH:
+                if sent >= MAX_QUEUE_SEND_PER_FLUSH:
                     break
-                scanned += 1
                 item_guild = str(item["guildId"])
                 if guild_id is not None and item_guild != str(guild_id):
                     continue
+                if scanned >= MAX_SCAN_PER_FLUSH:
+                    break
+                scanned += 1
                 if not force:
                     if item_guild not in quiet_cache:
                         quiet_cache[item_guild] = await self._store_call("is_quiet", item_guild)
@@ -906,7 +907,6 @@ def register_notification_commands(
     health_watch: Any = None,
     telegram_bridge: Any = None,
     advanced_store: Any = None,
-    music_runtime: Any = None,
 ) -> NotificationRuntime:
     runtime = NotificationRuntime(
         store,
@@ -918,7 +918,6 @@ def register_notification_commands(
         health_watch=health_watch,
         telegram_bridge=telegram_bridge,
         advanced_store=advanced_store,
-        music_runtime=music_runtime,
     )
     runtime.register_commands(bot, bridge)
     return runtime

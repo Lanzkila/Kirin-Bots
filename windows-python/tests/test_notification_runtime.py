@@ -149,6 +149,20 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.channel.messages[0][1]["content"], "now")
         self.assertEqual(self.store.stats("10")["sent"], 1)
 
+    async def test_guild_force_flush_is_not_blocked_by_other_guild_queue(self):
+        for index in range(125):
+            self.store.enqueue(
+                "other-guild",
+                str(1000 + index),
+                "other",
+                {"content": f"unrelated-{index}"},
+            )
+        target = self.store.enqueue("10", "20", "target", {"content": "target"})
+        result = await self.runtime.flush(self.client, guild_id="10", force=True)
+        self.assertEqual(result, {"sent": 1, "expired": 0, "failed": 0})
+        self.assertEqual(self.channel.messages[0][1]["content"], "target")
+        self.assertNotIn(target["id"], [item["id"] for item in self.store.pending_items()])
+
     async def test_flush_restores_payload_and_removes_queue_entry(self):
         with patch.object(self.store, "is_quiet", return_value=True):
             await self.runtime.send_or_queue(self.channel, {"content": "back online"}, "feed")
