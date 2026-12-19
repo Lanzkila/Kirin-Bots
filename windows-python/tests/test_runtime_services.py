@@ -251,15 +251,26 @@ class RuntimeServicesTests(unittest.TestCase):
                     with self.assertRaises(YtDlpError):
                         await client._run_json(["--mock"])
 
-            async def blocked_to_thread(_function, *_args, **_kwargs):
-                await asyncio.Event().wait()
+            worker_finished = threading.Event()
 
-            with patch("asyncio.to_thread", side_effect=blocked_to_thread):
+            def blocking_worker(_function, _command, cancel_event):
+                cancel_event.wait(3)
+                worker_finished.set()
+                return b'{"entries": []}', "", 0
+
+            async def controlled_to_thread(function, *args, **kwargs):
+                loop = asyncio.get_running_loop()
+                return await loop.run_in_executor(
+                    None, blocking_worker, function, *args
+                )
+
+            with patch("asyncio.to_thread", side_effect=controlled_to_thread):
                 task = asyncio.create_task(client._run_json(["--mock"]))
                 await asyncio.sleep(0.05)
                 task.cancel()
                 with self.assertRaises(asyncio.CancelledError):
                     await task
+            self.assertTrue(worker_finished.wait(1))
 
         asyncio.run(scenario())
 
