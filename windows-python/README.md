@@ -30,6 +30,7 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **Feature store:** ports guild/user settings, AutoMod options, watchlists, suggestions/votes, tickets, moderation cases, role menus, temporary roles, pending channel deletions and guild settings export/import.
 - **Settings and warnings store:** ports the original per-guild `settings.json` merge and per-user `warnings.json` add/read/clear operations while retaining two independent data files.
 - **Music colors:** ports the immutable 14-color RGB palette, six-color legacy order, index rotation, HEX normalization and cancelled-queue accent color.
+- **Lyrics core:** ports Unicode-aware track/artist matching, LRCLIB record normalization, LiriQo candidate selection, Japanese provider preference, YouTube ID extraction, LRC timestamps and Discord-safe lyric pagination. Network lookup/cache adapters remain separate work.
 - **Single-instance lock:** ports the `.kirin-runtime.lock` PID-file contract used by the Node.js runtime. It only coordinates with Node.js when both runtimes are intentionally pointed at the same data directory.
 
 The new stores accept explicit paths and use atomic, process-safe JSON updates. `read()` returns a detached snapshot; pass an edited object to `write(value)` rather than mutating a live cache.
