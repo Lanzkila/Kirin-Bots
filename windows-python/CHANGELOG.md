@@ -4,7 +4,20 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 02:50 MYT_
+_Generated: 20 Dec 2026 • 02:53 MYT_
+
+## 20 Dec 2026 • 02:53 MYT — `b44681e`
+
+**feat(windows-python): add yt-dlp search and audio URL extraction**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b44681e78d0588550bce73e7310f31bbb19ba366)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/src/core/music_search.py`
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
+- ➕ Added: `windows-python/tests/test_music_search.py`
+- ➕ Added: `windows-python/tests/test_ytdlp_media.py`
 
 ## 20 Dec 2026 • 02:50 MYT — `2f4f67b`
 
