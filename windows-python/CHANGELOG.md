@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:43 MYT_
+_Generated: 20 Dec 2026 • 01:44 MYT_
+
+## 20 Dec 2026 • 01:44 MYT — `77e318d`
+
+**fix(windows-python): use BridgeOption for bridge subcommands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77e318da2bd9a2c34e30fe5724fc6d12221b39d0)
+
+- ✏️ Updated: `windows-python/src/runtime/commands.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
 
 ## 20 Dec 2026 • 01:43 MYT — `6efb015`
 
