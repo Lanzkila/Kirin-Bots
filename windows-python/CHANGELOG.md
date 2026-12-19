@@ -4,7 +4,22 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:16 MYT_
+_Generated: 20 Dec 2026 • 04:23 MYT_
+
+## 20 Dec 2026 • 04:22 MYT — `d30c031`
+
+**feat(windows-python): port Advanced leveling voice and reminders**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d30c031ea5d2b5d07edfe049f150ba07b1fe55d4)
+
+- ✏️ Updated: `windows-python/.env.example`
+- ✏️ Updated: `windows-python/src/config.py`
+- ➕ Added: `windows-python/src/runtime/advanced.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/storage/advanced_store.py`
+- ➕ Added: `windows-python/tests/test_advanced_runtime.py`
+- ✏️ Updated: `windows-python/tests/test_advanced_store.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 04:15 MYT — `7352b33`
 
