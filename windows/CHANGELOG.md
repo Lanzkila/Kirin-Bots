@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 12:42 MYT_
+_Generated: 19 Dec 2026 • 13:17 MYT_
+
+## 19 Dec 2026 • 13:17 MYT — `c01183a`
+
+**release(desktop): add v0.1.10 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c01183a09711f5c2256cd722153ddb8104480107)
+
+- ➕ Added: `desktop/release notes/0.1.10.md`
 
 ## 19 Dec 2026 • 12:42 MYT — `3919ea5`
 
@@ -724,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/628ed9221cf1eb733959feeb1b435f6f0b82c6ad)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:38 MYT — `67257b4`
-
-**docs(desktop): document live CMD-compatible backup export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67257b4d0ecd4f35864992206cc5ba8c3dbecb6c)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
