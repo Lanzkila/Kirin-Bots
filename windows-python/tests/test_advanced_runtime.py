@@ -47,6 +47,10 @@ class FakeObject:
         self.id = id
 
 
+class HashableNamespace(SimpleNamespace):
+    __hash__ = object.__hash__
+
+
 class FakeDiscord:
     Embed = FakeEmbed
     PermissionOverwrite = FakePermissionOverwrite
@@ -113,7 +117,7 @@ class AdvancedRuntimeTests(unittest.TestCase):
                 create_voice_channel=AsyncMock(return_value=created),
             )
             creator = SimpleNamespace(id=456, category=SimpleNamespace(id=77))
-            member = SimpleNamespace(
+            member = HashableNamespace(
                 id=789,
                 bot=False,
                 guild=guild,
