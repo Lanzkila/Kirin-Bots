@@ -1,6 +1,6 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — reusable core, storage, Presence and YouTube playlist services are ported; Discord and voice runtime are not ready.**
+Status: **WIP — reusable core, stores, Gateway Presence, music queue, yt-dlp, FFmpeg voice controller and the first shared music command set are ported. Live Discord playback and the remaining large feature families are still in progress.**
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
@@ -26,7 +26,7 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **Configuration:** typed immutable settings and a restricted `.env` parser. Process environment variables override `.env`; command substitution, variable interpolation and shell evaluation are not supported. The token is excluded from the settings representation.
 - **JSON storage:** atomic writes, fsync, thread and cross-process locks, size limits, validation and fail-closed handling of corrupt data.
 - **Music store:** ports the existing `music.json` data shape for guild settings, legacy color-mode migration, history, favorites, saved playlists, request/play statistics and current/last sessions.
-- **Music queue core:** adds a per-guild asyncio queue manager with atomic batch insertion, a 100-track waiting limit, request IDs, loop/shuffle/volume controls, playback checkpoints, history/stat recording and Node-compatible active/last-session snapshots. The queue is not connected to Pycord voice playback yet.
+- **Music queue and voice runtime:** a per-guild asyncio queue manager provides atomic playlist insertion, a 100-track waiting cap, loop/shuffle/volume, playback checkpoints, history/stat recording and Node-compatible session snapshots. The Pycord player now connects to voice, extracts best-audio URLs with yt-dlp, starts FFmpeg Opus streams, advances or skips failed tracks and supports pause/resume/skip/stop/volume restart.
 - **Music search core:** filters music-video/live/cover results, ranks Topic and Official Audio results, normalizes direct-track metadata and resolves one best-audio media URL without a shell. Command selection and playback integration remain pending.
 - **Pycord audio source factory:** builds a reconnect-aware FFmpeg Opus source with validated media URLs, legacy bass/nightcore/vaporwave/karaoke filters, 3-band EQ, bounded seek and 10–150% volume.
 - **Per-guild voice controller:** `runtime/music_player.py` connects/moves voice channels, starts the queue head, hands the Pycord audio-thread callback back to asyncio, advances or skips failed tracks, supports pause/resume/skip/stop and restarts the active stream at its checkpoint after volume changes. The controller is tested with fake voice clients; it is not registered as a Gateway command or live-tested against Discord yet.
@@ -62,11 +62,11 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 
 Install the Discord layer with python -m pip install -e ".[discord]" and start the bot with kirin-bots or python -m runtime. Set DISCORD_TOKEN in the .env file or process environment. The adapter requests the same Guilds, GuildMembers, GuildMessages, GuildMessageTyping, MessageContent and GuildVoiceStates intents as the Node.js runtime; privileged Members and Message Content intents must also be enabled in the Discord Developer Portal.
 
-The current milestone includes Discord login, Gateway intents, Manual/Auto Presence, chat typing/message events, per-guild prefix resolution and shared ping/prefix/Presence commands. Owner authorization accepts the optional BOT_OWNER_ID value from .env or the process environment, then falls back to Discord application owner/team information. Presence controls remain owner-only; prefix changes require Manage Server. Queue, media search, audio-source and per-guild voice-controller layers now exist as tested modules, but they are not registered as bot commands and live Discord playback/session recovery is not yet verified.
+The current milestone includes Discord login, Gateway intents, Manual/Auto Presence, chat typing/message events, per-guild prefix resolution, ping/prefix/Presence commands and a first music command set: join, play, queue, nowplaying, pause, resume, skip, stop, volume, loop, shuffle, clear and remove. Playlist and search requests use the existing yt-dlp service; search results are bound to the requesting user. Owner authorization accepts BOT_OWNER_ID from .env or the process environment, then falls back to Discord application owner/team information. Presence controls remain owner-only; prefix changes require Manage Server. Live Discord playback, reconnect/session recovery and the full music panel are not yet accepted.
 
 ## Not ready yet
 
-The initial Discord client, Gateway event adapter and ping/prefix/Presence commands are present. The queue, yt-dlp metadata/extraction, FFmpeg Opus source and Pycord voice controller have test coverage, but Gateway command registration, live Discord voice playback/reconnect acceptance, backup reader/writer and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
+The Discord Gateway and first music command bridge are registered. The queue, yt-dlp metadata/extraction, FFmpeg Opus source and Pycord voice controller have automated contract tests, but live Discord voice playback/reconnect acceptance, full player UI, autoplay, backup reader/writer, other large command families and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 

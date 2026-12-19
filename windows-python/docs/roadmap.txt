@@ -37,16 +37,34 @@ Python runtime (WIP)
 - [DONE] Port yt-dlp single-track metadata, best-audio URL extraction and audio-only search ranking; fixtures cover Topic, Official Audio, live/video filtering, direct links and URL safety across the Windows/Linux Python matrix.
 - [DONE] Add a Pycord FFmpeg Opus AudioSource factory with safe URL/executable validation, reconnect options, seek, volume, bass/nightcore/vaporwave/karaoke filters and 3-band equalizer; factory contract tests pass without launching FFmpeg.
 - [DONE] Build an isolated per-guild Pycord VoiceClient controller with connect/move, AudioSource ownership, callback handoff from the audio thread, queue advance, unavailable-track skip, pause/resume/skip/stop and seek-preserving volume restart; fake-voice lifecycle tests pass in CI.
-- [WIP] Register music request and player controls as shared slash/prefix commands, connect MusicQueueManager snapshots to PresenceManager, persist/recover voice session on READY/resume, and test live Gateway/voice reconnect on a controlled Discord server.
-- [WIP] Connect MusicQueueManager to Pycord commands, voice-channel lifecycle and the existing playlist yt-dlp service; queue/session logic is separate from audio-process management.
-- [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter and shared ping/prefix/Presence Bridge commands are implemented; remaining command families and voice adapters remain TODO.
+- [DONE] Register the initial music slash/prefix command group: join, play, queue, nowplaying, pause, resume, skip, stop, volume, loop, shuffle, clear and remove. Search choices are bound to the requesting user and playlist requests enqueue as a batch; command adapter tests pass.
+- [DONE] Wire the queue synchronous Presence snapshot into PresenceManager and emit music-request activity when a track or playlist is requested.
+- [WIP] Persist/recover active voice sessions on READY/resume and verify reconnect/playback on a controlled Discord server.
+- [DONE] Connect MusicQueueManager, DiscordMusicPlayer and the playlist/direct-track yt-dlp service to Pycord voice-channel commands; retain separate queue and audio-process ownership.
+- [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter, shared ping/prefix/Presence Bridge commands and the first music command bridge are implemented; remaining command families and advanced voice-session recovery remain TODO.
 - [DONE] Connect PresenceManager to Discord Gateway typing/message events and Discord activity updates; test event filtering, READY lifecycle, and command dispatch.
-- [TODO] Supply live music state and music-request events from the Python player adapter so the existing priority policy can follow real playback and /p /play requests.
-- [TODO] Implement slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
-- [WIP] Implement the async voice player, FFmpeg lifecycle and single-track yt-dlp extraction; the queue/session foundation is now implemented, while voice playback, playlist command integration and real Discord reconnect tests remain TODO.
+- [DONE] Supply in-memory music queue snapshots and music-request events to PresenceManager; live reconnect-priority recovery still needs a controlled Discord acceptance test.
+- [WIP] Expand command parity beyond the first music/control set: richer embeds/components, music player panels, permissions/DJ controls, modals, autocomplete and deployment.
+- [WIP] Complete live acceptance for the async voice player, FFmpeg lifecycle, single-track/playlist extraction and reconnect/session recovery. Queue, player controller and basic command integration are implemented and covered by fake-voice tests; real Discord playback is not yet verified.
 - [WIP] Keep the Python JSON store ports isolated until sanitized real Windows data fixtures, schema migration and rollback behavior are verified; current synthetic contract tests pass across the Windows/Linux Python matrix.
-- [TODO] Port moderation, notifications, community tools, Anime/API feeds, Telegram, social integrations and utility commands in tested feature groups.
+- [TODO] Port the large Community/Moderation/Ticket/AutoMod feature family and connect its existing FeatureStore contracts.
+- [TODO] Port Advanced XP/Voice/AI, rank output and reward synchronization as one feature family.
+- [TODO] Port Notification Center, offline queue delivery, scheduled notifications and backup handoff.
+- [TODO] Port Anime/AniList/MAL feeds, Social, Video and Telegram integrations in grouped feature slices.
+- [TODO] Rebuild the full interactive music panel, autoplay and remaining player controls.
 - [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.
+
+Large feature port order (prioritize full subsystems before isolated helpers)
+--------------------------------------------------------------------------
+1. [WIP] Music runtime parity: queue, yt-dlp playlist/search, FFmpeg voice controller and first shared commands are connected; player panel, autoplay and live reconnect acceptance remain.
+2. [TODO] KirinBackup: .kbu archive reader/writer, validation, safe staging, rollback and cross-runtime fixtures.
+3. [TODO] Community: AutoMod, suggestions/voting, tickets, moderation cases, role menus and temporary roles.
+4. [TODO] Advanced: XP/levels, voice sessions/temp channels, rank views, Gemini AI and AniList airing feed.
+5. [TODO] Notification Center: persisted pending queue, offline/heartbeat status, delivery and backup notifications.
+6. [TODO] Integrations: AniList/MAL news, Social, Video, Telegram bridge and remaining utility commands.
+7. [TODO] Desktop IPC and Python packaging only after the large bot subsystems reach functional acceptance.
+
+Small standalone helper ports are deferred until these large feature families are working end-to-end.
 
 Desktop and release parity (TODO)
 - [TODO] Define a versioned local IPC contract for Desktop presence and backup controls.
