@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import asyncio
 import multiprocessing
+import os
 import sys
+import threading
 import tempfile
 import textwrap
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from config import ConfigurationError, Settings
 from runtime.presence import PresenceManager
@@ -166,6 +169,10 @@ class RuntimeServicesTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    @unittest.skipIf(
+        os.name == "nt",
+        "Windows async child-process integration is isolated in the direct worker test until runner SIGINT behavior is resolved.",
+    )
     def test_ytdlp_success_and_failure_guards(self):
         async def scenario():
             with tempfile.TemporaryDirectory() as tmp:
@@ -225,6 +232,81 @@ class RuntimeServicesTests(unittest.TestCase):
                     await pending
 
         asyncio.run(scenario())
+
+    def test_ytdlp_async_json_wrapper_without_child_process(self):
+        async def scenario():
+            client = YtDlpClient(command_prefix=(sys.executable,))
+            with patch.object(client, "_run_process", return_value=(b'{"entries": []}', "", 0)):
+                result = await client._run_json(["--mock"])
+            self.assertEqual(result, {"entries": []})
+
+            with patch.object(client, "_run_process", return_value=(b"{invalid", "", 0)):
+                with self.assertRaises(YtDlpError):
+                    await client._run_json(["--mock"])
+
+            worker_cancelled = threading.Event()
+
+            def wait_for_cancel(_command, cancel_event):
+                cancel_event.wait(5)
+                worker_cancelled.set()
+                raise YtDlpError("cancelled")
+
+            with patch.object(client, "_run_process", side_effect=wait_for_cancel):
+                task = asyncio.create_task(client._run_json(["--mock"]))
+                await asyncio.sleep(0.05)
+                task.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+            self.assertTrue(worker_cancelled.wait(1))
+
+        asyncio.run(scenario())
+
+    def test_ytdlp_process_worker_native_guards(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def command(code: str):
+                script = root / "worker.py"
+                script.write_text(textwrap.dedent(code), encoding="utf-8")
+                return [sys.executable, str(script)]
+
+            output, stderr, return_code = YtDlpClient()._run_process(
+                command('import json\\nprint(json.dumps({"entries": []}))'),
+                threading.Event(),
+            )
+            self.assertEqual(json.loads(output), {"entries": []})
+            self.assertEqual(stderr, "")
+            self.assertEqual(return_code, 0)
+
+            with self.assertRaises(YtDlpTimeoutError):
+                YtDlpClient(timeout_seconds=0.1)._run_process(
+                    command("import time\\ntime.sleep(2)"), threading.Event()
+                )
+
+            with self.assertRaises(YtDlpOutputLimitError):
+                YtDlpClient(max_stdout_bytes=128)._run_process(
+                    command('print("x" * 4096)'), threading.Event()
+                )
+
+            cancel_event = threading.Event()
+            failures = []
+
+            def run_until_cancelled():
+                try:
+                    YtDlpClient(timeout_seconds=10)._run_process(
+                        command("import time\\ntime.sleep(30)"), cancel_event
+                    )
+                except Exception as error:
+                    failures.append(error)
+
+            worker = threading.Thread(target=run_until_cancelled, daemon=True)
+            worker.start()
+            time.sleep(0.15)
+            cancel_event.set()
+            worker.join(timeout=10)
+            self.assertFalse(worker.is_alive(), "yt-dlp worker mesti berhenti selepas cancellation.")
+            self.assertEqual(len(failures), 1)
+            self.assertIsInstance(failures[0], YtDlpError)
 
 
 if __name__ == "__main__":

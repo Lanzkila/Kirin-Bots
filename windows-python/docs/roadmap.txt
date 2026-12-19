@@ -18,10 +18,10 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port the Node-compatible `.kirin-runtime.lock` PID-file contract as an isolated Python helper.
 - [DONE] Port the Presence manager lifecycle to `asyncio`, including serialized updates, expiry tasks, rotation, persistence and cancellation.
 - [DONE] Port `music-store.js` data operations and preserve the `guilds` / `users` JSON contract for settings, history, favorites, saved playlists, statistics and sessions.
-- [WIP] Port `advanced-store.js` XP, level, chat/voice statistics and voice-session checkpoint operations; add schema and behavior tests.
-- [WIP] Port `feature-store.js` settings, AutoMod, watchlist, suggestion, ticket, case, role-menu, temp-role and pending-delete operations; add schema and behavior tests.
-- [DONE] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup.
-- [DONE] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths.
+- [WIP] Port `advanced-store.js` XP, level, chat/voice statistics and voice-session checkpoint operations; dedicated schema and behavior tests pass locally, awaiting full Windows CI.
+- [WIP] Port `feature-store.js` settings, AutoMod, watchlist, suggestion, ticket, case, role-menu, temp-role and pending-delete operations; dedicated schema and behavior tests pass locally, awaiting full Windows CI.
+- [WIP] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup. Direct worker guards and async wrapper tests are in place; Windows async child-process integration still needs a stable CI verification.
+- [WIP] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths; Windows async child-process coverage remains isolated while the runner SIGINT issue is investigated.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
 - [TODO] Verify playlist import against captured yt-dlp fixtures from private, deleted, malformed and very large playlists.
 - [TODO] Decide and document the Python Discord library and voice dependency set before implementing Gateway and voice adapters.

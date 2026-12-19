@@ -21,7 +21,7 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 ## Ported modules
 
 - **YouTube playlist core:** validates YouTube / YouTube Music finite playlist URLs, excludes generated Mix/radio lists, and normalizes flat-playlist metadata while preserving order and intentional duplicates.
-- **yt-dlp async adapter:** launches yt-dlp without a shell, applies a 90-second timeout and 32 MiB stdout cap, bounds captured stderr, validates JSON, and terminates the process tree on timeout or output overflow. It produces the same normalized track records for a future music queue adapter.
+- **yt-dlp async adapter:** launches yt-dlp without a shell, applies a 90-second timeout and 32 MiB stdout cap, bounds captured stderr, validates JSON, and terminates the process tree on timeout or output overflow. Its process worker and async wrapper are separately tested; full async child-process integration is still being verified on Windows CI.
 - **Presence core and manager:** preserves Manual/Auto rules, Voice reconnect > music request > playback > chat priority, chat typing/message status durations, idle rotation, persisted settings, task cancellation and serialized activity callbacks. The manager is adapter-neutral; it does not connect to Discord Gateway yet.
 - **Configuration:** typed immutable settings and a restricted `.env` parser. Process environment variables override `.env`; command substitution, variable interpolation and shell evaluation are not supported. The token is excluded from the settings representation.
 - **JSON storage:** atomic writes, fsync, thread and cross-process locks, size limits, validation and fail-closed handling of corrupt data.
