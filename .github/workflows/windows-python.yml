@@ -83,7 +83,7 @@ jobs:
         working-directory: windows-python
         run: |
           python -m pip wheel . --no-deps --wheel-dir dist
-          python -c "import pathlib, zipfile; wheel = next(pathlib.Path('dist').glob('*.whl')); names = set(zipfile.ZipFile(wheel).namelist()); required = {'config.py', 'runtime_lock.py', 'core/__init__.py', 'core/presence_policy.py', 'core/music_colors.py', 'core/music_search.py', 'core/music_lyrics.py', 'core/level_rewards.py', 'core/prefix.py', 'core/anime_data.py', 'runtime/presence.py', 'services/yt_dlp.py', 'storage/music_store.py', 'storage/advanced_store.py', 'storage/feature_store.py', 'storage/settings_warning_store.py', 'runtime/music_queue.py'}; missing = required - names; assert not missing, f'Missing wheel files: {sorted(missing)}'; assert not any(name.startswith('kirin_bot/') for name in names), 'Legacy package path included'"
+          python -c "import pathlib, zipfile; wheel = next(pathlib.Path('dist').glob('*.whl')); names = set(zipfile.ZipFile(wheel).namelist()); required = {'config.py', 'runtime_lock.py', 'runtime/audio_source.py', 'core/__init__.py', 'core/presence_policy.py', 'core/music_colors.py', 'core/music_search.py', 'core/music_lyrics.py', 'core/level_rewards.py', 'core/prefix.py', 'core/anime_data.py', 'runtime/presence.py', 'services/yt_dlp.py', 'storage/music_store.py', 'storage/advanced_store.py', 'storage/feature_store.py', 'storage/settings_warning_store.py', 'runtime/music_queue.py'}; missing = required - names; assert not missing, f'Missing wheel files: {sorted(missing)}'; assert not any(name.startswith('kirin_bot/') for name in names), 'Legacy package path included'"
 
       - name: Run Python unit tests
         shell: bash
