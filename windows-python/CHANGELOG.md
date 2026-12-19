@@ -4,31 +4,31 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 00:13 MYT_
+_Generated: 20 Dec 2026 • 00:14 MYT_
 
-## 20 Dec 2026 • 00:13 MYT — 
+## 20 Dec 2026 • 00:13 MYT — `0ef11ab`
 
 **ci(windows-python): isolate Python CI and changelog automation**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ef11ab6b64bc3494207a15659029883c0f0ddc7)
 
-- ✏️ Updated: 
-- ✏️ Updated: 
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
-## 20 Dec 2026 • 00:09 MYT — 
+## 20 Dec 2026 • 00:09 MYT — `6645b4a`
 
 **feat(windows-python): add isolated Python core port foundation**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6645b4abe3df422490a6911f009e740a4da2919c)
 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
-- ➕ Added: 
+- ➕ Added: `windows-python/README.md`
+- ➕ Added: `windows-python/docs/porting-matrix.md`
+- ➕ Added: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/pyproject.toml`
+- ➕ Added: `windows-python/src/kirin_bot/__init__.py`
+- ➕ Added: `windows-python/src/kirin_bot/core/__init__.py`
+- ➕ Added: `windows-python/src/kirin_bot/core/presence_policy.py`
+- ➕ Added: `windows-python/src/kirin_bot/core/youtube_playlist.py`
+- ➕ Added: `windows-python/tests/test_presence_policy.py`
+- ➕ Added: `windows-python/tests/test_youtube_playlist.py`
 
 ---
 
