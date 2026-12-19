@@ -1,0 +1,219 @@
+from __future__ import annotations
+
+import asyncio
+import multiprocessing
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+from kirin_bot.config import ConfigurationError, Settings
+from kirin_bot.runtime.presence import PresenceManager
+from kirin_bot.runtime_lock import LOCK_FILENAME, acquire_runtime_lock, is_runtime_active
+from kirin_bot.services.yt_dlp import (
+    YtDlpClient,
+    YtDlpError,
+    YtDlpOutputLimitError,
+    YtDlpTimeoutError,
+)
+from kirin_bot.storage import JsonStore, MusicStore, StoreCorruptionError
+
+
+def _increment(path: str, count: int) -> None:
+    store = JsonStore(path, lambda: {"value": 0})
+    for _ in range(count):
+        store.update(lambda data: data.update(value=data["value"] + 1))
+
+
+class RuntimeServicesTests(unittest.TestCase):
+    def test_settings_env_precedence_validation_and_secret_redaction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env_file = Path(tmp) / ".env"
+            env_file.write_text('DISCORD_TOKEN="file-token"\nLOG_LEVEL=debug\n', encoding="utf-8")
+            settings = Settings.from_environment(
+                {"DISCORD_TOKEN": "process-token"}, env_file=env_file
+            )
+            self.assertEqual(settings.discord_token, "process-token")
+            self.assertEqual(settings.log_level, "DEBUG")
+            self.assertNotIn("process-token", repr(settings))
+            self.assertEqual(settings.data_dir.name, "data")
+
+            no_token_env = Path(tmp) / "empty.env"
+            no_token_env.write_text("", encoding="utf-8")
+            with self.assertRaises(ConfigurationError):
+                Settings.from_environment({}, env_file=no_token_env, require_token=True)
+            with self.assertRaises(ConfigurationError):
+                Settings.from_environment(
+                    {"DISCORD_TOKEN": "x", "LOG_LEVEL": "VERBOSE"},
+                    env_file=no_token_env,
+                )
+
+    def test_json_store_atomic_corruption_and_process_lock(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = str(Path(tmp) / "counter.json")
+            store = JsonStore(path, lambda: {"value": 0})
+            original = store.load()
+            original["value"] = 99
+            self.assertEqual(store.load()["value"], 0)
+
+            context = multiprocessing.get_context("spawn")
+            workers = [
+                context.Process(target=_increment, args=(path, 8)) for _ in range(3)
+            ]
+            for worker in workers:
+                worker.start()
+            for worker in workers:
+                worker.join(15)
+                self.assertEqual(worker.exitcode, 0)
+
+            self.assertEqual(store.load()["value"], 24)
+            Path(path).write_text("{bad", encoding="utf-8")
+            with self.assertRaises(StoreCorruptionError):
+                store.load()
+
+    def test_music_store_preserves_legacy_shape_and_data_behaviour(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = MusicStore(Path(tmp) / "music.json")
+            self.assertEqual(store.settings("guild")["playerColorMode"], "rgb")
+            store.write(
+                {
+                    "guilds": {"old": {"settings": {"playerColor": "#FF00AA"}}},
+                    "users": {},
+                }
+            )
+            self.assertEqual(store.settings("old")["playerColorMode"], "static")
+
+            track = {
+                "url": "https://video.test/1",
+                "title": "Track",
+                "author": "Artist",
+            }
+            saved = store.save_playlist("g", "u", "Road Trip", [track] * 103)
+            self.assertEqual(len(saved["tracks"]), 100)
+            self.assertEqual(
+                store.get_playlist("g", "u", "ROAD TRIP")["tracks"][0]["title"],
+                "Track",
+            )
+            self.assertTrue(store.delete_playlist("g", "u", "road trip"))
+            self.assertTrue(store.toggle_favorite("u", track)["added"])
+            self.assertFalse(store.toggle_favorite("u", track)["added"])
+
+            for _ in range(52):
+                store.add_history("g", track)
+            self.assertEqual(len(store.history("g")), 50)
+
+            store.record_requests("g", "u", [track, track])
+            store.record_played("g", "u", track, 10.6)
+            stats = store.user_stats("g", "u")
+            self.assertEqual(
+                (stats["requests"], stats["played"], stats["seconds"]),
+                (2, 1, 11),
+            )
+
+            session = {"voiceChannelId": "voice", "current": track, "queue": []}
+            store.save_session("g", session)
+            self.assertEqual(store.sessions(), [("g", session)])
+            store.clear_session("g")
+            self.assertEqual(store.get_last_session("g"), session)
+
+    def test_runtime_lock_rejects_second_instance_and_releases_idempotently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            release = acquire_runtime_lock(tmp)
+            self.assertTrue(is_runtime_active(tmp))
+            self.assertTrue((Path(tmp) / LOCK_FILENAME).exists())
+            with self.assertRaises(RuntimeError):
+                acquire_runtime_lock(tmp)
+            release()
+            release()
+            self.assertFalse(is_runtime_active(tmp))
+
+    def test_presence_manager_chat_expiry_priority_manual_and_cleanup(self):
+        async def scenario():
+            with tempfile.TemporaryDirectory() as tmp:
+                manager = PresenceManager(Path(tmp) / "presence.json")
+                applied = []
+
+                async def apply(activity):
+                    applied.append(activity)
+
+                await manager.start(apply, lambda: {"state": "idle"})
+                await manager.set_mode("auto")
+                await manager.notify_chat_activity("message", duration_ms=70)
+                self.assertEqual(applied[-1]["text"], "Discord Chat")
+                await asyncio.sleep(0.12)
+                self.assertNotEqual(applied[-1]["text"], "Discord Chat")
+
+                await manager.notify_chat_activity(
+                    "music_request",
+                    "https://music.youtube.com/playlist?list=PLabc",
+                )
+                self.assertEqual(applied[-1]["text"], "YouTube Playlist")
+                await manager.set_manual("playing", "/help")
+                await manager.set_mode("manual")
+                self.assertEqual(applied[-1]["text"], "/help")
+                await manager.stop()
+                self.assertFalse(manager.running)
+
+                async def fail(_activity):
+                    raise RuntimeError("adapter unavailable")
+
+                failed = PresenceManager(Path(tmp) / "failed.json")
+                with self.assertRaises(RuntimeError):
+                    await failed.start(fail)
+                self.assertFalse(failed.running)
+
+        asyncio.run(scenario())
+
+    def test_ytdlp_success_and_failure_guards(self):
+        async def scenario():
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+
+                def client(code: str, **options):
+                    script = root / "fake.py"
+                    script.write_text(textwrap.dedent(code), encoding="utf-8")
+                    return YtDlpClient(
+                        command_prefix=(sys.executable, str(script)), **options
+                    )
+
+                good = client(
+                    'import json\nprint(json.dumps({"entries":[{"id":"video_001","title":"Track","artist":"Artist"}]}))'
+                )
+                rows = await good.fetch_playlist_tracks(
+                    "https://music.youtube.com/playlist?list=PLabc",
+                    "requester",
+                )
+                self.assertEqual(
+                    (rows[0]["title"], rows[0]["requester"]),
+                    ("Track", "requester"),
+                )
+
+                with self.assertRaises(ValueError):
+                    await good.fetch_playlist_tracks(
+                        "https://youtube.com/watch?v=single", "u"
+                    )
+                with self.assertRaises(YtDlpError):
+                    await client(
+                        'import sys\nprint("extract failed", file=sys.stderr)\nsys.exit(3)'
+                    ).fetch_playlist_tracks(
+                        "https://youtube.com/playlist?list=PLabc", "u"
+                    )
+                with self.assertRaises(YtDlpTimeoutError):
+                    await client(
+                        "import time\ntime.sleep(2)", timeout_seconds=0.1
+                    ).fetch_playlist_tracks(
+                        "https://youtube.com/playlist?list=PLabc", "u"
+                    )
+                with self.assertRaises(YtDlpOutputLimitError):
+                    await client(
+                        'print("x" * 4096)', max_stdout_bytes=128
+                    ).fetch_playlist_tracks(
+                        "https://youtube.com/playlist?list=PLabc", "u"
+                    )
+
+        asyncio.run(scenario())
+
+
+if __name__ == "__main__":
+    unittest.main()

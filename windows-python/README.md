@@ -1,39 +1,44 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — core logic port only; Discord runtime is not ready.**
+Status: **WIP — reusable core, storage, Presence and YouTube playlist services are ported; Discord and voice runtime are not ready.**
 
-This folder is an isolated Python implementation of the Windows bot. It does not replace `windows/`, and it is not yet connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
+This is an isolated Python implementation under `windows-python/`. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
-## What is ported now
+## Ported modules
 
-- YouTube / YouTube Music playlist URL detection, including exclusion of generated Mix/radio IDs.
-- Playlist metadata normalization into the existing queue track shape. Valid entries retain their original order and intentional duplicates; private, deleted, and malformed entries are skipped.
-- Presence activity validation, saved-config normalization, Chat Activity mapping, temporary activity durations, and the existing activity-priority rules.
+- **YouTube playlist core:** validates YouTube / YouTube Music finite playlist URLs, excludes generated Mix/radio lists, and normalizes flat-playlist metadata while preserving order and intentional duplicates.
+- **yt-dlp async adapter:** launches yt-dlp without a shell, applies a 90-second timeout and 32 MiB stdout cap, bounds captured stderr, validates JSON, and terminates the process tree on timeout or output overflow. It produces the same normalized track records for a future music queue adapter.
+- **Presence core and manager:** preserves Manual/Auto rules, Voice reconnect > music request > playback > chat priority, chat typing/message status durations, idle rotation, persisted settings, task cancellation and serialized activity callbacks. The manager is adapter-neutral; it does not connect to Discord Gateway yet.
+- **Configuration:** typed immutable settings and a restricted `.env` parser. Process environment variables override `.env`; command substitution, variable interpolation and shell evaluation are not supported. The token is excluded from the settings representation.
+- **JSON storage:** atomic writes, fsync, thread and cross-process locks, size limits, validation and fail-closed handling of corrupt data.
+- **Music store:** ports the existing `music.json` data shape for guild settings, legacy color-mode migration, history, favorites, saved playlists, request/play statistics and current/last sessions.
+- **Single-instance lock:** ports the `.kirin-runtime.lock` PID-file contract used by the Node.js runtime. It only coordinates with Node.js when both runtimes are intentionally pointed at the same data directory.
 
-These are Python translations of stable domain rules. They do not import or execute the JavaScript modules.
+The Python process currently uses `windows-python/data` by default. It must not read or mutate `windows/data` until a tested migration plan is approved.
 
 ## Dedicated automation
 
 - CI: [Windows Python CI](../.github/workflows/windows-python.yml) validates Python 3.11, 3.12 and 3.13 only.
 - Auto changelog: [Windows Python Changelog](../.github/workflows/changelog-windows-python.yml) writes to [CHANGELOG.md](CHANGELOG.md).
-- Neither workflow runs the Node.js Windows bot tests or updates `windows/CHANGELOG.md`.
+- Neither workflow runs Node.js Windows tests or updates `windows/CHANGELOG.md`.
 
-## What is not ready
+## Not ready yet
 
-There is no Discord client, login entry point, command registration, voice player, queue/session runtime, persistent store adapter, or Desktop control bridge in this folder yet. Do not use this folder as a replacement bot or change the Desktop runtime to point at it.
+There is no Discord client/login entry point, Gateway event adapter, slash/prefix command router, voice player, music queue/session runtime, backup reader/writer, or Desktop control bridge. The playlist fetcher and music store are building blocks, not a usable Discord music bot yet. Do not point Desktop at this project or use it as a production replacement.
 
-The exact port/rewrite boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md). Work status is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
+The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 
-## Run the core tests
+## Run checks
 
-From this directory, with Python 3.11 or newer:
+From this directory with Python 3.11 or newer:
 
 ```bash
+python -m compileall -q src tests
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-No third-party Python packages are required for the current core tests.
+No Python package dependencies are required for the current modules. YouTube playlist import requires an installed `yt-dlp` executable and its configured JavaScript runtime. FFmpeg is not used until the voice player is implemented.
 
 ## Migration rule
 
-Keep `windows/` unchanged while this port is developed. Port one bounded feature at a time, preserve its data contract and expected behavior, add Python tests, and only consider runtime parity after the Discord, voice, storage, backup, and Desktop integration layers have been implemented and verified separately.
+Keep `windows/` unchanged while this port is developed. Port one bounded feature at a time, preserve data contracts, test concurrency and failure behavior, and only consider runtime parity after Discord, voice, backup and Desktop integration layers have been implemented and verified separately.

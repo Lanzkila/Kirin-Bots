@@ -7,20 +7,27 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Document which domain rules/contracts can be carried over and which Node.js integrations require a Python rewrite.
 - [DONE] Port finite YouTube playlist URL detection and yt-dlp metadata normalization, preserving order and intentional duplicate tracks.
 - [DONE] Port Presence activity validation, config normalization, chat activity mapping/durations and activity-priority selection as pure Python logic.
-- [DONE] Add isolated unit tests for both core modules.
+- [DONE] Add isolated unit tests for both original core modules.
 - [DONE] Add an independent Python CI workflow for Python 3.11, 3.12 and 3.13.
 - [DONE] Add a Python-only rolling one-month changelog workflow writing to `windows-python/CHANGELOG.md`.
 - [DONE] Keep Node.js CI and Windows changelog tracking separate from Python-only source changes.
-- [TODO] Verify the Python port against additional captured real yt-dlp playlist fixtures, including malformed/private/deleted entries.
-- [TODO] Decide and document the Python Discord library and voice dependency set before implementing the runtime.
+- [DONE] Add typed configuration and a restricted `.env` parser; exclude secrets from object representations and add `.env` ignore rules.
+- [DONE] Add atomic JSON storage with validation, size caps, fsync, thread/process locking and fail-closed corruption behavior.
+- [DONE] Port the Node-compatible `.kirin-runtime.lock` PID-file contract as an isolated Python helper.
+- [DONE] Port the Presence manager lifecycle to `asyncio`, including serialized updates, expiry tasks, rotation, persistence and cancellation.
+- [DONE] Port `music-store.js` data operations and preserve the `guilds` / `users` JSON contract for settings, history, favorites, saved playlists, statistics and sessions.
+- [DONE] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup.
+- [DONE] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths.
+- [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
+- [TODO] Verify playlist import against captured yt-dlp fixtures from private, deleted, malformed and very large playlists.
+- [TODO] Decide and document the Python Discord library and voice dependency set before implementing Gateway and voice adapters.
 
-Python runtime (TODO)
-- [TODO] Add a typed configuration layer and safe `.env` loading without committing secrets.
-- [TODO] Implement atomic JSON stores, process locking and schema migration tests.
-- [TODO] Implement Discord login, Gateway intents, lifecycle, error handling and clean shutdown.
-- [TODO] Port slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
-- [TODO] Implement the async voice player, FFmpeg lifecycle, yt-dlp extraction, queue operations, playlist enqueue and session recovery.
-- [TODO] Connect the Python Presence core to Discord Gateway updates, Auto rotation, chat events, Music state and safe task cancellation.
+Python runtime (WIP)
+- [TODO] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown.
+- [TODO] Connect PresenceManager to Discord Gateway typing/message events, music state and Discord activity updates.
+- [TODO] Implement slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
+- [TODO] Implement the async voice player, FFmpeg lifecycle, single-track yt-dlp extraction, queue operations, playlist enqueue and session recovery.
+- [TODO] Add typed service layers for the remaining JSON stores and write schema migration/rollback tests before reusing old data.
 - [TODO] Port moderation, notifications, community tools, Anime/API feeds, Telegram, social integrations and utility commands in tested feature groups.
 - [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.
 

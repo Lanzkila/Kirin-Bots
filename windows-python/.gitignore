@@ -1,0 +1,24 @@
+# Local secrets and runtime data
+.env
+.env.*
+!.env.example
+data/*.json
+data/*.lock
+data/.kirin-runtime.lock
+!data/.gitkeep
+
+# Python build and cache output
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Local logs
+*.log

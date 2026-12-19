@@ -1,50 +1,53 @@
 # Windows Node.js → Python porting matrix
 
-This audit is based on the current `windows/src/` modules, `windows/package.json`, the existing Windows roadmap, and the Desktop runtime packager.
+This audit is based on the current `windows/src/` modules, `windows/package.json`, the Windows roadmap, and the Desktop runtime packager.
 
-## Ported as Python core logic
+## Ported into Python
 
-| Existing Node.js source | What can carry over | Python status |
+| Existing Node.js source | Carried contract / behavior | Python implementation |
 |---|---|---|
-| `music-playlist.js` | YouTube host rules, finite-playlist detection, Mix/radio exclusion, metadata filtering, track field mapping, order and duplicate behavior | **PORTED** to `src/kirin_bot/core/youtube_playlist.py`; covered by unit tests |
-| `presence.js` | Activity types, text/interval validation, default config shape, chat activity labels/durations, activity priority and idle rotation selection | **PORTED** as pure rules to `src/kirin_bot/core/presence_policy.py`; covered by unit tests |
-| `music.js` playlist integration | Playlist entries are added in order, invalid items are skipped, requester statistics/session state are updated once | **RULES AUDITED; ADAPTER TODO** — queue mutation, statistics and session persistence must be implemented around the Python core |
-| `presence.js` runtime manager | Manual/Auto behavior, priority rules, reconnect/playback/chat states | **RULES PORTED; MANAGER TODO** — Gateway updates, timer lifecycle, serialization and persistence must be rewritten |
+| `music-playlist.js` | YouTube host rules, finite playlist detection, Mix/radio exclusion, metadata filtering, track mapping, order and duplicate behavior | `core/youtube_playlist.py` — unit tested |
+| `music.js` playlist metadata process | Flat playlist options, timeout and size limits, bounded stderr, JSON parsing and process cleanup | `services/yt_dlp.py` — async, shell-free subprocess adapter; Discord queue integration remains TODO |
+| `presence.js` activity policy | Activity types, text/interval validation, default config, chat labels/durations, activity priority and idle rotation | `core/presence_policy.py` — unit tested |
+| `presence.js` runtime manager | Manual/Auto behavior, Voice reconnect > music request > playback > chat priority, chat expiry, idle rotation and serialized updates | `runtime/presence.py` — adapter-neutral asyncio manager; Discord Gateway integration remains TODO |
+| `music-store.js` | Default guild settings, legacy color migration, history, favorites, saved playlists, statistics and current/last sessions | `storage/music_store.py` — retains `guilds` / `users` JSON contract and uses atomic process-safe storage |
+| `runtime-lock.js` | PID file, stale PID cleanup, single-instance acquisition and release | `runtime_lock.py` — same `.kirin-runtime.lock` name and PID text contract |
+| `store.js` / JSON writing patterns | Durable replacement, defaults, validation and serialized read-modify-write behavior | `storage/json_store.py` — atomic JSON file store; feature-specific stores are still TODO |
+| Startup configuration | `DISCORD_TOKEN`, `FFMPEG_PATH`, `YTDLP_PATH` and data directory settings | `config.py` and `.env.example` — safe subset parser, no shell evaluation |
 
-## Reusable without copying JavaScript code
+## Reusable contracts; implementation still required
 
-| Area | Reusable contract or behavior | Work still required |
+| Node.js area | What can be preserved | Remaining work |
 |---|---|---|
-| JSON stores (`store.js`, `advanced-store.js`, `feature-store.js`, `music-store.js`, and feature-owned stores) | Existing JSON field names, reviewed schemas, defaults and migration expectations | Implement Python validation, atomic writes, locking, backups and migration tests. Do not blindly share live session or queue files. |
-| KirinBackup (`kirin-backup.js`, `full-backup.js`, root `backup/`) | `.kbu` archive format, manifest shape, allowlisted data fields, exclusions and restore safety requirements | Implement a Python reader/writer and cross-runtime fixtures. JavaScript implementation is not directly importable. |
-| External APIs and feeds | Existing API endpoints, request parameters, mapping rules, deduplication keys and output semantics | Replace Node SDKs and `rss-parser` with Python HTTP/feed clients, retries, timeouts and async-safe scheduling. |
-| Feature behavior | Moderation rules, XP calculations, rank ordering, quiet-hour rules, notification retention and Telegram bridge mappings | Port as domain services, then connect them to Python Discord objects and persistent stores. |
-| YouTube tooling | Existing yt-dlp command options and normalized metadata contract | Keep yt-dlp as an external tool if still suitable; rewrite subprocess execution, cancellation, timeout and process cleanup in Python. |
+| `advanced-store.js`, `feature-store.js` and feature-owned stores | Existing JSON field names, defaults, calculations and migration expectations | Port each store to typed services using `JsonStore`; add old-data fixtures and rollback tests |
+| `music.js` runtime | Track schema, queue order, session checkpoint shape, playback options, user stats and player settings | Build a Python async queue/player, voice connection adapter, interaction views, FFmpeg source lifecycle and reconnection logic |
+| KirinBackup (`kirin-backup.js`, `full-backup.js`, root `backup/`) | `.kbu` archive structure, manifest shape, allowlists, exclusions and restore rules | Implement Python archive reader/writer with staging, validation, rollback and cross-runtime fixtures |
+| External APIs and feeds | Endpoints, request parameters, response mappings and deduplication keys | Replace Node SDKs / `rss-parser` with Python async HTTP/feed clients, bounded retries and scheduled tasks |
+| Feature behavior | Moderation rules, XP calculations, rank order, quiet hours, notifications and Telegram mappings | Split into domain services, API adapters, Discord adapters and stores; port in bounded feature groups |
 
 ## Must be rewritten for Python
 
-| Node.js implementation | Why it cannot be reused directly | Python replacement boundary |
+| Node.js implementation | Why it cannot be reused directly | Python boundary |
 |---|---|---|
-| `index.js`, `commands.js`, `deploy-commands.js`, `help.js`, `prefix.js` | Discord.js client, Gateway intents, events, interactions, cache and command APIs are Node-specific | New Discord client lifecycle, event listeners, slash/prefix commands, permissions, embeds, components and error handling |
-| `music.js` voice runtime and `music-panel.js` | `@discordjs/voice`, Discord.js voice states, collectors, message components and Node child-process handling | New async voice adapter/player, queue/session manager, interaction views, FFmpeg source lifecycle and safe cancellation |
-| `presence.js` manager | Discord.js `ClientUser.setActivity`, Node timers and Promise queue are not Python APIs | Python Discord Gateway adapter, `asyncio` tasks, serialized activity updates, shutdown cancellation and config store |
-| Node file/process utilities | `fs`, `path`, `process`, `WeakMap`, Node streams and child-process handles are runtime-specific | `pathlib`, `json`, `os`, `asyncio`, Python subprocess/stream handling and cross-platform file locking |
-| `rank-card.js`, `anime-cards.js`, `music-colors.js` rendering | `@napi-rs/canvas` and JavaScript canvas APIs cannot be imported into Python | Rebuild rendering with a selected Python image/vector library and pixel/layout tests |
-| `advanced.js`, `anilist.js`, `mal-news.js`, `social.js`, `video.js`, `telegram-bridge.js`, `notification-center.js`, `health-watch.js` | These modules combine Node dependencies, Discord payloads, polling loops, mutable state and process lifecycle | Split each into domain logic, API adapter, Discord adapter and persistent store; port feature by feature |
-| Desktop control integration | Current Desktop controller injects hooks into the Node runtime; `globalThis` contracts do not exist in Python | Define a versioned local IPC contract and implement it on both sides only after the Python runtime is ready |
-| Packaging and release | Current Desktop packaging downloads Node and copies `windows/src/` plus `node_modules` | Separate Python packaging/build/release workflow; keep existing Desktop installer workflow unchanged until migration acceptance |
+| `index.js`, `commands.js`, `deploy-commands.js`, `help.js`, `prefix.js` | Discord.js client, Gateway intents, events, interactions and cache are Node-specific | New Discord client lifecycle, Gateway listeners, command registration, permissions, embeds, components and error handling |
+| `music.js` voice player and `music-panel.js` | `@discordjs/voice`, Discord.js collectors/components and Node child-process streams are runtime-specific | Python voice library adapter, async audio player, queue/session orchestration and FFmpeg lifecycle |
+| Node file/process utilities outside the ported contracts | `fs`, `path`, `process`, Node streams and timers are runtime-specific | `pathlib`, `json`, `os`, `asyncio`, subprocess and explicit task lifecycle |
+| `rank-card.js`, `anime-cards.js`, `music-colors.js` rendering | `@napi-rs/canvas` APIs cannot be imported into Python | Rebuild with a selected Python image/vector library and visual regression tests |
+| `advanced.js`, `anilist.js`, `mal-news.js`, `social.js`, `video.js`, `telegram-bridge.js`, `notification-center.js`, `health-watch.js` | These combine Discord payloads, Node dependencies, mutable state, polling loops and process lifecycle | Split each into domain logic, Python API adapter, Discord adapter and persistent store |
+| Desktop control integration | Current Desktop controller injects hooks into Node `globalThis` | Define a versioned local IPC contract and implement it on both sides only after the Python bot runtime is ready |
+| Packaging and release | Current Desktop packaging downloads Node and copies `windows/src/` plus `node_modules` | Separate Python package/installer/release workflow; keep current Desktop release workflow unchanged until acceptance |
 
 ## Recommended implementation order
 
-1. Finish tested pure-core ports and record behavior parity.
-2. Add Python configuration/storage primitives and compatibility fixtures for existing JSON data.
-3. Implement the Discord client, command routing and permission adapters.
-4. Implement voice playback, yt-dlp/FFmpeg process management, queue persistence and playlist integration.
-5. Implement Presence Gateway adapter and lifecycle management.
-6. Port remaining features in bounded groups, with isolated tests for every service.
-7. Implement `.kbu` compatibility and rollback tests.
-8. Design Desktop IPC and packaging only after the Python bot can pass runtime parity tests.
+1. Finish tested core translations and verify them against sanitized source fixtures.
+2. Complete data-store ports and migration tests before touching production data.
+3. Select the Discord Python library and implement the client/Gateway lifecycle.
+4. Connect PresenceManager and existing playlist/music stores to Discord events.
+5. Implement the voice player, extraction streams, queue actions, playlist enqueue and session recovery.
+6. Port remaining commands and features in small, independently tested groups.
+7. Implement `.kbu` compatibility with rollback and cross-runtime tests.
+8. Design Desktop IPC, packaging and release only after Python runtime parity has been verified.
 
 ## Safety boundary
 
-`windows/` is still the production Node.js source used by the current Desktop packager. Do not delete it, redirect Desktop to Python, or declare the Python bot production-ready while any adapter/runtime section above remains incomplete.
+`windows/` remains the production Node.js source used by the current Desktop packager. Do not delete it, redirect Desktop to Python, share live data directories, or declare the Python bot production-ready while any runtime adapter above remains incomplete.

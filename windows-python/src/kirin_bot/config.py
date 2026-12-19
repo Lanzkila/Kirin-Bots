@@ -1,0 +1,110 @@
+"""Typed, secret-safe application settings for the Python runtime."""
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+
+_ENV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+_LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
+
+
+class ConfigurationError(ValueError):
+    """Raised when application configuration is invalid."""
+
+
+def _parse_env_file(path: Path) -> dict[str, str]:
+    """Parse a restricted dotenv subset; never evaluate shell expressions."""
+    try:
+        lines = path.read_text(encoding="utf-8-sig").splitlines()
+    except FileNotFoundError:
+        return {}
+    except OSError as error:
+        raise ConfigurationError(f"Tidak dapat membaca fail environment: {path}") from error
+
+    values: dict[str, str] = {}
+    for line_number, raw_line in enumerate(lines, 1):
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        key, separator, raw_value = line.partition("=")
+        key = key.strip()
+        if not separator or not _ENV_KEY.fullmatch(key):
+            raise ConfigurationError(f"Sintaks .env tidak sah pada baris {line_number}.")
+
+        value = raw_value.strip()
+        if value.startswith(("'", '"')):
+            quote = value[0]
+            closing = -1
+            for index in range(1, len(value)):
+                if value[index] != quote:
+                    continue
+                backslashes = 0
+                cursor = index - 1
+                while cursor >= 0 and value[cursor] == "\\":
+                    backslashes += 1
+                    cursor -= 1
+                if quote == "'" or backslashes % 2 == 0:
+                    closing = index
+                    break
+            if closing < 0:
+                raise ConfigurationError(f"Petikan .env tidak ditutup pada baris {line_number}.")
+            trailing = value[closing + 1 :].strip()
+            if trailing and not trailing.startswith("#"):
+                raise ConfigurationError(f"Teks selepas nilai .env tidak sah pada baris {line_number}.")
+            value = value[1:closing]
+            if quote == '"':
+                value = value.replace("\\n", "\n").replace("\\r", "\r").replace('\\"', '"').replace("\\\\", "\\")
+        else:
+            comment = re.search(r"\s+#", value)
+            if comment:
+                value = value[: comment.start()]
+            value = value.strip()
+        if "\x00" in value:
+            raise ConfigurationError(f"Nilai .env mengandungi aksara NUL pada baris {line_number}.")
+        values[key] = value
+    return values
+
+
+@dataclass(frozen=True, slots=True)
+class Settings:
+    """Immutable application settings; the token is excluded from repr."""
+    discord_token: str = field(repr=False)
+    data_dir: Path
+    ffmpeg_path: str = "ffmpeg"
+    yt_dlp_path: str = "yt-dlp"
+    log_level: str = "INFO"
+
+    @classmethod
+    def from_environment(
+        cls,
+        environ: Mapping[str, str] | None = None,
+        *,
+        env_file: Path | str | None = None,
+        require_token: bool = True,
+    ) -> "Settings":
+        project_root = Path(__file__).resolve().parents[2]
+        dotenv_path = Path(env_file).expanduser() if env_file is not None else project_root / ".env"
+        values = _parse_env_file(dotenv_path)
+        values.update(dict(os.environ if environ is None else environ))
+
+        token = str(values.get("DISCORD_TOKEN", "")).strip()
+        if require_token and not token:
+            raise ConfigurationError("DISCORD_TOKEN belum ditetapkan dalam environment atau fail .env.")
+
+        raw_data_dir = str(values.get("KIRIN_DATA_DIR", "")).strip()
+        data_dir = Path(raw_data_dir).expanduser() if raw_data_dir else project_root / "data"
+        data_dir = data_dir.resolve()
+        if data_dir.exists() and not data_dir.is_dir():
+            raise ConfigurationError("KIRIN_DATA_DIR mesti menunjuk kepada folder.")
+
+        ffmpeg_path = str(values.get("FFMPEG_PATH", "ffmpeg")).strip() or "ffmpeg"
+        yt_dlp_path = str(values.get("YTDLP_PATH", "yt-dlp")).strip() or "yt-dlp"
+        log_level = str(values.get("LOG_LEVEL", "INFO")).strip().upper() or "INFO"
+        if log_level not in _LOG_LEVELS:
+            raise ConfigurationError("LOG_LEVEL mesti DEBUG, INFO, WARNING, ERROR atau CRITICAL.")
+        return cls(token, data_dir, ffmpeg_path, yt_dlp_path, log_level)
