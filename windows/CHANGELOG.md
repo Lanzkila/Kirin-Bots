@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:19 MYT_
+_Generated: 19 Dec 2026 • 23:21 MYT_
+
+## 19 Dec 2026 • 23:20 MYT — `58fe555`
+
+**docs(windows): track playlist queue acceptance**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58fe55554eea2f30845b286ad3ecedb90ce7ebc2)
+
+- ✏️ Updated: `windows/docs/roadmap.txt`
 
 ## 19 Dec 2026 • 23:19 MYT — `da695ba`
 
@@ -729,13 +736,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e044b19653dbb2115fd9102759b685d99c8be99a)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 19:38 MYT — `02d05e2`
-
-**docs(desktop): add 0.1.8 backup export release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02d05e2d2e66b3d415a2b4899ccc8f5ca1d24d8d)
-
-- ➕ Added: `desktop/release notes/0.1.8.md`
 
 ---
 
