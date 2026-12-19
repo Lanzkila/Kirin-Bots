@@ -122,7 +122,7 @@ class MusicPanelManager:
 
     async def publish_safely(self, guild: Any, channel: Any = None) -> Any:
         try:
-            return await self.publish_safely(guild, channel)
+            return await self.publish(guild, channel)
         except Exception as error:
             self._logger.warning("[Music] Panel tidak dapat dihantar: %s", error)
             return None

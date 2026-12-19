@@ -66,6 +66,30 @@ class FakeDiscord:
     ui = SimpleNamespace(View=FakeView, Button=FakeButton, Select=FakeSelect)
 
 
+class FakeMessage:
+    def __init__(self, guild):
+        self.id = "panel-1"
+        self.guild = guild
+        self.edits = []
+
+    async def edit(self, **kwargs):
+        self.edits.append(kwargs)
+
+    async def delete(self):
+        return None
+
+
+class FakeTextChannel:
+    def __init__(self, guild):
+        self.guild = guild
+        self.id = "text-1"
+        self.message = FakeMessage(guild)
+
+    async def send(self, **kwargs):
+        self.message.payload = kwargs
+        return self.message
+
+
 class FakeQueue:
     def __init__(self, snapshot):
         self.value = snapshot
@@ -145,6 +169,16 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
             data={},
             channel=SimpleNamespace(id="text-1"),
         )
+
+    async def test_publish_safely_sends_and_attaches_a_real_panel_message(self):
+        channel = FakeTextChannel(self.guild)
+
+        message = await self.manager.publish_safely(self.guild, channel)
+
+        self.assertIs(message, channel.message)
+        self.assertIs(self.manager._panels["guild-1"], message)
+        self.assertIsNotNone(channel.message.payload["embed"])
+        self.assertIsNotNone(channel.message.payload["view"])
 
     def test_active_player_contains_real_controls_and_metadata(self):
         embed, view = self.manager._build_panel(self.guild, self.snapshot, None)
