@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 11:09 MYT_
+_Generated: 19 Dec 2026 • 12:17 MYT_
+
+## 19 Dec 2026 • 12:17 MYT — `5dcdac7`
+
+**fix(ci): repair Android coroutine scope and Desktop async join**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dcdac7bbe9f43bb77032dd24604cb8a0dd94600)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
 
 ## 19 Dec 2026 • 11:09 MYT — `d829573`
 
@@ -710,13 +717,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f41e0808ac3bc046a29164d77cf234669e5aeea0)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 22:06 MYT — `f0b14dc`
-
-**build(android): use official Compose plugin marker resolution**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f0b14dc90b9c1c9de44ef7a80b9733caff3b3548)
-
-- ✏️ Updated: `android/settings.gradle.kts`
 
 ---
 
