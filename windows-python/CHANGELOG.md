@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:56 MYT_
+_Generated: 20 Dec 2026 • 04:57 MYT_
+
+## 20 Dec 2026 • 04:57 MYT — `ff83c1b`
+
+**fix(windows-python): include timezone database on Windows**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff83c1b8fca4de57b602989745425317820a9595)
+
+- ✏️ Updated: `windows-python/pyproject.toml`
+- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 
 ## 20 Dec 2026 • 04:56 MYT — `bff5ce7`
 
