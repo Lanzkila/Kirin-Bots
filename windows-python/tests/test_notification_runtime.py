@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from runtime.notifications import NotificationRuntime
+from runtime.notifications import NotificationRuntime, _defer
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 
@@ -112,6 +112,21 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
         temp = getattr(self, "temp", None)
         if temp is not None:
             temp.cleanup()
+
+    async def test_slow_application_commands_can_defer_ephemerally(self):
+        calls = []
+
+        class Context:
+            is_app = True
+
+            async def defer(self, **kwargs):
+                calls.append(kwargs)
+
+        await _defer(Context())
+        self.assertEqual(calls, [{"ephemeral": True}])
+
+        await _defer(SimpleNamespace())
+        self.assertEqual(calls, [{"ephemeral": True}])
 
     async def test_send_or_queue_stores_quiet_notification_without_sending(self):
         with patch.object(self.store, "is_quiet", return_value=True):

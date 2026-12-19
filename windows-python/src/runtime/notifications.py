@@ -34,6 +34,13 @@ def _short(value: object, limit: int = 180) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+async def _defer(ctx: Any, *, ephemeral: bool = True) -> None:
+    """Acknowledge slow application commands before network or archive work."""
+    callback = getattr(ctx, "defer", None)
+    if callable(callback):
+        await callback(ephemeral=bool(ephemeral and getattr(ctx, "is_app", False)))
+
+
 async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any = None) -> None:
     callback = getattr(ctx, "respond", None)
     if callable(callback):
@@ -589,6 +596,7 @@ class NotificationRuntime:
             await _respond(ctx, "Channel test mesti text channel.")
             return
         sources = ["anilist", "mal", "social", "telegram", "notify"] if source == "all" else [source]
+        await _defer(ctx)
         for item in sources:
             await target.send(embed=self._test_embed(item))
         await _respond(
@@ -598,6 +606,7 @@ class NotificationRuntime:
         )
 
     async def _source_health(self, ctx: Any) -> None:
+        await _defer(ctx)
         guild = getattr(ctx, "guild", None)
         local = await self._store_call("stats", getattr(guild, "id", None))
         rows = [
@@ -709,6 +718,7 @@ class NotificationRuntime:
         if not await self._is_owner(ctx):
             await _respond(ctx, "Full backup hanya untuk pemilik bot kerana ia mengandungi data persistent semua server.")
             return
+        await _defer(ctx)
         try:
             result = await asyncio.to_thread(create_backup, self.store.data_dir)
             buffer = result.get("buffer")
@@ -740,6 +750,7 @@ class NotificationRuntime:
         if not await self._is_owner(ctx):
             await _respond(ctx, "Owner dashboard hanya untuk pemilik bot.")
             return
+        await _defer(ctx)
         stats = await self._store_call("stats")
         client = getattr(ctx, "bot", None) or self.bot
         guilds = list(getattr(client, "guilds", []) or [])
@@ -762,6 +773,12 @@ class NotificationRuntime:
             pass
         embed = self.discord.Embed(title="Kirin Bot • Owner Dashboard", color=0x5865F2)
         embed.add_field(name="Uptime", value=human_duration((time.monotonic() - self._started_at) * 1000), inline=True)
+        last_offline = stats.get("lastOfflineMs")
+        embed.add_field(
+            name="Last Offline",
+            value="N/A" if last_offline is None else human_duration(last_offline),
+            inline=True,
+        )
         embed.add_field(name="Servers / Members", value=f"{len(guilds)} / {members}", inline=True)
         embed.add_field(name="Memory", value=memory, inline=True)
         embed.add_field(name="Data", value=f"{data_bytes / 1024 / 1024:.2f} MiB", inline=True)
@@ -842,6 +859,7 @@ class NotificationRuntime:
         async def quiet_flush(ctx: Any) -> None:
             if not await self._require_manage_guild(ctx):
                 return
+            await _defer(ctx)
             result = await self.flush(ctx.bot, guild_id=ctx.guild.id, force=True)
             await _respond(
                 ctx,
