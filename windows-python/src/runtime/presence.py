@@ -107,6 +107,21 @@ class PresenceManager:
         await self.refresh()
         return True
 
+    async def reset(self) -> None:
+        """Restore the original global Presence defaults and apply them immediately."""
+        previous = deepcopy(self._config)
+        self._config = default_config()
+        try:
+            await self._persist()
+        except Exception:
+            self._config = previous
+            raise
+        self._rotation_index = 0
+        self._chat_activity = None
+        await self._cancel_chat_task()
+        await self._sync_rotation_task(restart=True)
+        await self.refresh(force=True)
+
     async def set_manual(self, activity_type: object, text: object) -> None:
         old = self._config["manual"]
         self._config["manual"] = normalize_activity(activity_type, text)

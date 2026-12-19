@@ -33,7 +33,7 @@ Foundation and audit (WIP 2026-12-20)
 - [WIP] Lock the Discord adapter to Pycord 2.8.1 with separate `discord` and `voice` extras; pin davey 0.1.5 for the known Pycord 2.8.1 DAVE regression. Windows/Linux dependency installation is being verified in CI.
 
 Python runtime (WIP)
-- [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter is in place; command and voice adapters remain TODO.
+- [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter and shared ping/prefix/Presence Bridge commands are implemented; remaining command families and voice adapters remain TODO.
 - [TODO] Connect PresenceManager to Discord Gateway typing/message events, music state and Discord activity updates.
 - [TODO] Implement slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
 - [TODO] Implement the async voice player, FFmpeg lifecycle, single-track yt-dlp extraction, queue operations, playlist enqueue and session recovery.

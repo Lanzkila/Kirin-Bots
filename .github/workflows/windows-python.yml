@@ -50,7 +50,7 @@ jobs:
         env:
           PYTHONPATH: src
         shell: bash
-        run: python -m unittest discover -s tests -p test_discord_client.py -v
+        run: python -m unittest discover -s tests -p test_discord_client.py -v && python -m unittest discover -s tests -p test_runtime_commands.py -v
 
       - name: Verify Discord and voice dependency contract
         working-directory: windows-python

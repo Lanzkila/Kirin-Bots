@@ -16,6 +16,7 @@ from unittest.mock import patch
 
 from config import ConfigurationError, Settings
 from runtime.presence import PresenceManager
+from core.presence_policy import default_config
 from runtime_lock import LOCK_FILENAME, acquire_runtime_lock, is_runtime_active
 from services.yt_dlp import (
     YtDlpClient,
@@ -143,6 +144,28 @@ class RuntimeServicesTests(unittest.TestCase):
             release()
             release()
             self.assertFalse(is_runtime_active(tmp))
+
+    def test_presence_manager_reset_restores_default_manual_and_idle_interval(self):
+        async def scenario():
+            with tempfile.TemporaryDirectory() as tmp:
+                manager = PresenceManager(Path(tmp) / "presence.json")
+                applied = []
+
+                async def apply(activity):
+                    applied.append(activity)
+
+                await manager.start(apply)
+                await manager.set_mode("auto")
+                await manager.set_interval(90)
+                await manager.notify_chat_activity("message")
+                await manager.reset()
+                self.assertEqual(manager.config, default_config())
+                self.assertEqual(manager.current_activity()["text"], "/help")
+                self.assertEqual(applied[-1]["text"], "/help")
+                self.assertTrue(manager.running)
+                await manager.stop()
+
+        asyncio.run(scenario())
 
     def test_presence_manager_chat_expiry_priority_manual_and_cleanup(self):
         async def scenario():

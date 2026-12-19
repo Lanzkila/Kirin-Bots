@@ -58,7 +58,7 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 
 Install the Discord layer with python -m pip install -e ".[discord]" and start the bot with kirin-bots or python -m runtime. Set DISCORD_TOKEN in the .env file or process environment. The adapter requests the same Guilds, GuildMembers, GuildMessages, GuildMessageTyping, MessageContent and GuildVoiceStates intents as the Node.js runtime; privileged Members and Message Content intents must also be enabled in the Discord Developer Portal.
 
-This milestone starts the Gateway, applies Manual/Auto Presence, tracks chat typing/messages and resolves per-guild prefixes from advanced.json. Command registration, command feature ports, music queue/player and voice connection are not wired yet.
+This milestone starts the Gateway, applies Manual/Auto Presence, tracks chat typing/messages and resolves per-guild prefixes from advanced.json. Initial shared slash/prefix commands now include ping, prefix show/set/reset and presence status/set/auto/reset. Presence controls retain the original bot-owner-only restriction; prefix changes require Manage Server. The remaining command catalogue, feature handlers, music queue/player and voice connection are not wired yet.
 
 ## Not ready yet
 
