@@ -4,7 +4,15 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 12:17 MYT_
+_Generated: 19 Dec 2026 • 12:46 MYT_
+
+## 19 Dec 2026 • 12:45 MYT — `f711063`
+
+**release(android): prepare v0.3.22 prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f711063e1bb07c096e235c4ed3c1a331ecdff7fc)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.22.md`
 
 ## 19 Dec 2026 • 12:17 MYT — `5dcdac7`
 
@@ -710,13 +718,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1206742bdddecf413a9fdc711e7eea45c509b322)
 
 - ✏️ Updated: `android/README.md`
-
-## 17 Dec 2026 • 22:07 MYT — `f41e080`
-
-**fix(android): remove stale Python engine diagnostics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f41e0808ac3bc046a29164d77cf234669e5aeea0)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
