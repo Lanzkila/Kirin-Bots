@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import io
 import logging
 import tempfile
 import unittest
@@ -10,7 +9,6 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from runtime.notifications import NotificationRuntime
-from storage.notification_store import MAX_ATTACHMENT_BYTES
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 

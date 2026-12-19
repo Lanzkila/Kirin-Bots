@@ -14,9 +14,8 @@ from typing import Any
 from backup.windows_adapter import create_backup
 from core.notification_policy import human_duration, validate_time, validate_timezone
 from storage.notification_store import (
-    LOCAL_RETENTION_MS,
-    MAX_QUEUE_SEND_PER_FLUSH,
     MAX_ATTACHMENT_BYTES,
+    MAX_QUEUE_SEND_PER_FLUSH,
     NotificationStore,
 )
 from storage.settings_warning_store import SettingsWarningStore
