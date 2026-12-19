@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 00:56 MYT_
+_Generated: 20 Dec 2026 • 01:02 MYT_
+
+## 20 Dec 2026 • 01:02 MYT — `efcb086`
+
+**feat(windows-python): port advanced and feature stores**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/efcb086e6a7bb2a1c02c83e50ad6099913800125)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/storage/__init__.py`
+- ➕ Added: `windows-python/src/storage/advanced_store.py`
+- ➕ Added: `windows-python/src/storage/feature_store.py`
+- ➕ Added: `windows-python/tests/test_persistent_stores.py`
 
 ## 20 Dec 2026 • 00:56 MYT — `5e6b453`
 
