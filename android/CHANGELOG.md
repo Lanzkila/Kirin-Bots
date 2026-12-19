@@ -2,9 +2,25 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
+_Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 12:46 MYT_
+_Generated: 20 Dec 2026 • 02:08 MYT_
+
+## 20 Dec 2026 • 02:07 MYT — `3cafd1f`
+
+**feat(android): port playlist queue and chat presence updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cafd1fed2cb0e1919d717a523d023abe8059993)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeMusicPlaylistParser.kt`
+- ✏️ Updated: `android/app/src/main/python/ytdlp_bridge.py`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresencePolicyTest.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/YouTubeMusicPlaylistParserTest.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 19 Dec 2026 • 12:45 MYT — `f711063`
 
@@ -711,13 +727,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e858a1fd9479980456bfea3547078b9ba0de4f4c)
 
 - ✏️ Updated: `android/COMPATIBILITY.md`
-
-## 17 Dec 2026 • 22:13 MYT — `1206742`
-
-**docs(android): update README for native KirinDL media runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1206742bdddecf413a9fdc711e7eea45c509b322)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
