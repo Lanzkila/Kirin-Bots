@@ -2,7 +2,7 @@
 # This commit targets Windows Desktop only; Android release assets remain unchanged.
 enabled: true
 platform: Windows
-current_release: desktop-v0.1.9
-next_expected_release: desktop-v0.1.10
-required_release_notes: desktop/release notes/0.1.10.md
-# request: desktop-v0.1.10 prerelease
+current_release: desktop-v0.1.10
+next_expected_release: desktop-v0.1.11
+required_release_notes: desktop/release notes/0.1.11.md
+# request: desktop-v0.1.11 prerelease
