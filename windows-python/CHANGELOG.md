@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:24 MYT_
+_Generated: 20 Dec 2026 • 04:52 MYT_
+
+## 20 Dec 2026 • 04:52 MYT — `02c1e4b`
+
+**feat(windows-python): add notification policy and persistent queue**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02c1e4b956e0a6604c6b66b11f351ae85215e1fc)
+
+- ➕ Added: `windows-python/src/core/notification_policy.py`
+- ➕ Added: `windows-python/src/storage/notification_store.py`
 
 ## 20 Dec 2026 • 04:24 MYT — `1cc127f`
 
