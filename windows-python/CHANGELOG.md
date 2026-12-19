@@ -6,6 +6,15 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 03:51 MYT_
 
+## 20 Dec 2026 • 03:51 MYT — `61f5c11`
+
+**docs(windows-python): prioritize large feature family ports**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61f5c113ad4bef34c2cb6f523bc739f2274f771b)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
 ## 20 Dec 2026 • 03:50 MYT — `ce0d492`
 
 **feat(windows-python): connect music commands to voice runtime**  
