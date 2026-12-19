@@ -25,7 +25,7 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port pure `level-rewards.js` tier definitions, legacy role-name compatibility, level thresholds and page grouping; Discord role setup/sync remains a separate runtime adapter.
 - [DONE] Port `prefix.js` custom prefix validation and command matching as pure Python rules; guild settings persistence and Discord permission/interaction handling remain adapter work.
 - [DONE] Port AniList shared text and metadata helpers (HTML cleanup, Markdown escaping, UTF-16 truncation, ID/URL validation and anime labels); GraphQL, HTTP and Discord card rendering remain adapter work.
-- [DONE] Port pure `music-lyrics.js` matching, provider selection, record normalization, timestamps and pagination; network adapter and cache remain TODO.
+- [DONE] Port pure `music-lyrics.js` matching, provider selection, record normalization, timestamps and pagination; add async LiriQo-first lookup with LRCLIB fallback, bounded cache, request timeouts and provider/service tests.
 - [WIP] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup. Direct worker guards and async wrapper tests are in place; Windows async child-process integration and async wrapper cancellation remain isolated due to the hosted console runner injecting Ctrl-C; the native Windows process worker uses a kill-on-close Job Object and is tested directly for timeout/output/cancellation.
 - [WIP] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths; Windows async child-process coverage remains isolated while the runner SIGINT issue is investigated.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
@@ -39,20 +39,20 @@ Python runtime (WIP)
 - [DONE] Build an isolated per-guild Pycord VoiceClient controller with connect/move, AudioSource ownership, callback handoff from the audio thread, queue advance, unavailable-track skip, pause/resume/skip/stop and seek-preserving volume restart; fake-voice lifecycle tests pass in CI.
 - [DONE] Register the initial music slash/prefix command group: join, play, queue, nowplaying, pause, resume, skip, stop, volume, loop, autoplay, shuffle, clear and remove. Search choices are bound to the requesting user and playlist requests enqueue as a batch; command adapter tests pass.
 - [DONE] Wire the queue synchronous Presence snapshot into PresenceManager and emit music-request activity when a track or playlist is requested.
-- [WIP] Persist/recover active voice sessions on READY/resume and verify reconnect/playback on a controlled Discord server.
+- [DONE] Persist and recover active voice sessions on READY/resume; 30-second checkpoints and clean shutdown preserve the current track, queue, position and playback modes. Manual resume and 24/7 auto-restore are connected and covered by tests.
 - [DONE] Connect MusicQueueManager, DiscordMusicPlayer and the playlist/direct-track yt-dlp service to Pycord voice-channel commands; retain separate queue and audio-process ownership.
-- [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Initial Gateway/Presence/prefix adapter, shared ping/prefix/Presence Bridge commands and the first music command bridge are implemented; remaining command families and advanced voice-session recovery remain TODO.
+- [WIP] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown using Pycord 2.8.1. Gateway/Presence/prefix adapters, Music player panel, session restore and voice reconnect are integrated; remaining command families and controlled live acceptance continue in their own feature slices.
 - [DONE] Connect PresenceManager to Discord Gateway typing/message events and Discord activity updates; test event filtering, READY lifecycle, and command dispatch.
-- [DONE] Supply in-memory music queue snapshots and music-request events to PresenceManager; live reconnect-priority recovery still needs a controlled Discord acceptance test.
-- [WIP] Expand command parity beyond the first music/control set: richer embeds/components, music player panels, permissions/DJ controls, modals, autocomplete and deployment.
-- [WIP] Complete live acceptance for the async voice player, FFmpeg lifecycle, single-track/playlist extraction and reconnect/session recovery. Queue, player controller and basic command integration are implemented and covered by fake-voice tests; real Discord playback is not yet verified.
+- [DONE] Supply in-memory music queue snapshots and music-request events to PresenceManager; bounded reconnect recovery preserves playback position and pause state and is covered by fake-voice tests.
+- [DONE] Build the interactive Music player panel with playback controls, volume, loop, AutoPlay, shuffle, queue/history/favourite/playlist pickers, playlist saving, track details, lyrics paging and add-track modal. Panel controls use the existing DJ/voice/request permission guards.
+- [WIP] Complete controlled Discord acceptance for the async voice player, FFmpeg lifecycle, single-track/playlist extraction and Gateway reconnect/session recovery. The complete Python suite now passes 203 tests on the Windows/Linux and Python 3.11–3.13 matrix; real Discord playback is not yet verified.
 - [WIP] Keep the Python JSON store ports isolated until sanitized real Windows data fixtures, schema migration and rollback behavior are verified; current synthetic contract tests pass across the Windows/Linux Python matrix.
 - [WIP] Complete Community/Moderation/Ticket/AutoMod live acceptance. Initial Pycord runtime, event handling, views, command set and Python 3.11–3.13 Windows/Linux CI are implemented.
 - [WIP] Complete Advanced XP/Voice/AI live acceptance and role reward synchronization. Chat/voice XP, reminders, temporary voice, rank/leaderboard and Gemini adapter are implemented and CI-tested.
 - [WIP] Complete Notification Center live acceptance and external source adapters. Quiet Hours, timezone policy, 48-hour queue, attachments, heartbeat, retry/expiry, flush lifecycle and operational commands are implemented and covered by unit tests.
 - [TODO] Port AniList/MAL feed polling, Social, Video and Telegram integrations in grouped feature slices.
 - [DONE] Port Music AutoPlay: bounded yt-dlp search when the queue drains, excludes the completed/recent tracks, preserves the original requester, commits atomically only if no manual request arrived, and persists the toggle; queue/player/command race and failure tests cover the flow.
-- [TODO] Rebuild the full interactive music panel and remaining player controls.
+- [DONE] Complete the interactive Music panel and remaining player controls, including paginated queue/history/favourites, playlist selection/saving, lyrics, session resume and live panel refresh.
 - [WIP] Validate the completed KirinBackup `.kbu` implementation against sanitized Node.js Windows and Android archive fixtures. Python reader/writer, manifest validation, allowlists, staging, rollback and legacy ZIP conversion are implemented and CI-tested.
 
 Execution priority policy
@@ -61,7 +61,7 @@ Complete large user-facing feature families end-to-end before starting any addit
 
 Large feature execution order
 -----------------------------
-1. [WIP] Music runtime parity: finish the interactive player panel and remaining controls, then session recovery, reconnect handling, playback lifecycle and controlled Discord acceptance. Queue, yt-dlp playlist/search, FFmpeg voice controller, initial commands and queue-empty AutoPlay are connected.
+1. [WIP] Music runtime parity: interactive player panel, full controls, lyrics lookup, queue-empty AutoPlay, 30-second session checkpoints, manual/24/7 restore and bounded voice reconnect are implemented and pass 203 automated tests across Windows/Linux and Python 3.11–3.13. Only controlled real Discord playback, FFmpeg and Gateway acceptance remain.
 2. [WIP] KirinBackup: complete the whole backup/restore experience, validate portable `.kbu` creation and inspection, safe staging/rollback and legacy ZIP conversion against sanitized Node.js Windows and Android fixtures.
 3. [WIP] Community: finish AutoMod, moderation, suggestions/voting, tickets, role menus, temporary roles and guild/member lifecycle as one usable subsystem; complete controlled guild acceptance.
 4. [WIP] Advanced: finish XP/levels, voice sessions/temp channels, rank views, reminders and Gemini AI, including reward-role sync, permission handling and live API acceptance.
@@ -72,7 +72,7 @@ Large feature execution order
 Deferred small work
 -------------------
 - [DEFERRED] Additional standalone parsers, formatters, converters, presentation helpers, and isolated utility ports.
-- [DEFERRED] Optional lyrics HTTP/cache and other helper-only extensions that do not block a complete major subsystem.
+- [DEFERRED] Other isolated helper-only integrations that do not block a complete major subsystem.
 - [DEFERRED] Cosmetic refactors or micro-optimizations not required to resolve a major feature defect.
 
 Existing small helpers already marked DONE remain completed and are not to be revisited unless a large feature requires a correctness fix.
