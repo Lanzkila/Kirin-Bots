@@ -18,6 +18,8 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port the Node-compatible `.kirin-runtime.lock` PID-file contract as an isolated Python helper.
 - [DONE] Port the Presence manager lifecycle to `asyncio`, including serialized updates, expiry tasks, rotation, persistence and cancellation.
 - [DONE] Port `music-store.js` data operations and preserve the `guilds` / `users` JSON contract for settings, history, favorites, saved playlists, statistics and sessions.
+- [WIP] Port `advanced-store.js` XP, level, chat/voice statistics and voice-session checkpoint operations; add schema and behavior tests.
+- [WIP] Port `feature-store.js` settings, AutoMod, watchlist, suggestion, ticket, case, role-menu, temp-role and pending-delete operations; add schema and behavior tests.
 - [DONE] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup.
 - [DONE] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
@@ -29,7 +31,7 @@ Python runtime (WIP)
 - [TODO] Connect PresenceManager to Discord Gateway typing/message events, music state and Discord activity updates.
 - [TODO] Implement slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
 - [TODO] Implement the async voice player, FFmpeg lifecycle, single-track yt-dlp extraction, queue operations, playlist enqueue and session recovery.
-- [TODO] Add typed service layers for the remaining JSON stores and write schema migration/rollback tests before reusing old data.
+- [TODO] Add typed service layers for remaining JSON stores and write schema migration/rollback tests before reusing old data. The two store ports above still need Windows CI and sanitized real-data fixture verification.
 - [TODO] Port moderation, notifications, community tools, Anime/API feeds, Telegram, social integrations and utility commands in tested feature groups.
 - [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.
 
