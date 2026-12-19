@@ -32,9 +32,12 @@ Discord Presence / Activity
 - [DONE] Persist global Presence settings atomically in `windows/data/presence.json`; do not store credentials or the bot token there.
 - [DONE] Implement Manual mode, status inspection and idle Auto rotation with one unref'd timer, serialized Gateway updates and clean shutdown.
 - [DONE] Drive Auto overrides from real Music/Voice state: Listening to the playing track, Music Paused, Music Loading and Voice Connection reconnecting.
+- [DONE] Detect Discord GuildMessageTyping and posted guild messages as temporary Auto Presence states; detect song search requests from slash `/p` and `/play`, prefix play commands and the player Add modal.
+- [DONE] Keep Manual Presence unchanged, prioritise Voice reconnect and Music playback over normal chat activity, and briefly surface a requested song title before the normal Music state takes over.
 - [DONE] Restore Presence on initial Ready, ShardReady and ShardResume; skip identical activity updates.
 - [DONE] Pass validation, persistence, authorization, rotation, runtime override, reset and shutdown tests in Windows CI #50238414084.
 - [TODO] Deploy the updated `/presence` command with `npm run deploy` to the intended Discord application/server and verify live global activity changes on a controlled server.
+- [TODO] Verify real Discord typing, message and `/p` / `/play` activity transitions in a controlled server; automated tests use a mock Gateway client.
 
 YouTube / YouTube Music playlist queue
 - [WIP] Detect finite YouTube and YouTube Music playlist URLs separately from existing single-video URLs; generated Mix/radio lists stay outside playlist expansion.

@@ -67,7 +67,7 @@ music.setPresenceListener(() => presenceManager.refresh());
 if (!process.env.DISCORD_TOKEN) throw new Error('DISCORD_TOKEN belum diisi dalam .env');
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageTyping, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates],
   partials: [Partials.GuildMember]
 });
 
@@ -164,8 +164,18 @@ client.on(Events.ShardResume, () => {
   presenceManager.refresh(true).catch(error => console.error('Presence shard resume:', error.message || error));
 });
 
+client.on(Events.TypingStart, typing => {
+  if (typing.user?.bot || !(typing.guild || typing.channel?.guild)) return;
+  presenceManager.notifyChatActivity('typing').catch(error => {
+    console.error('Presence chat typing:', error.message || error);
+  });
+});
+
 client.on(Events.MessageCreate, async message => {
   if (message.author.bot || !message.guild) return;
+  presenceManager.notifyChatActivity('message').catch(error => {
+    console.error('Presence chat message:', error.message || error);
+  });
   try {
     if (await community.onMessage(message)) return;
   } catch (error) {
@@ -307,6 +317,7 @@ client.on(Events.MessageCreate, async message => {
 
     if (name === 'playdirect') {
       if (!match[2]) return message.reply(`❌ Masukkan nama lagu atau link selepas ${prefix}p.`);
+      presenceManager.notifyChatActivity('music_request', match[2]).catch(error => console.error('Presence music request:', error.message || error));
       const track = await music.play(message, match[2]);
       await message.reply(music.queueCard(track, message.guildId, { requestControls: true }));
       const panel = await message.reply(music.view(message.guildId));
@@ -316,6 +327,7 @@ client.on(Events.MessageCreate, async message => {
 
     if (name === 'playselect') {
       if (!match[2]) return message.reply(`❌ Masukkan nama lagu atau link selepas ${prefix}ps.`);
+      presenceManager.notifyChatActivity('music_request', match[2]).catch(error => console.error('Presence music request:', error.message || error));
       const result = await music.request(message, match[2], { requestControls: true });
       if (result.kind === 'select') {
         await message.reply(result.payload);
@@ -492,6 +504,10 @@ client.on(Events.InteractionCreate, async interaction => {
     return;
   }
   if (interaction.inGuild() && interaction.isModalSubmit() && interaction.customId.startsWith('music_add:')) {
+    try {
+      presenceManager.notifyChatActivity('music_request', interaction.fields.getTextInputValue('music_query'))
+        .catch(error => console.error('Presence music modal:', error.message || error));
+    } catch {}
     await music.modal(interaction).catch(async error => {
       console.error(error);
       errorLog.report(interaction.guildId, 'Music add modal', error).catch(() => {});
@@ -585,6 +601,9 @@ client.on(Events.InteractionCreate, async interaction => {
     if (handled) return;
   }
   if (!interaction.isChatInputCommand() || !interaction.inGuild()) return;
+  presenceManager.notifyChatActivity('message').catch(error => {
+    console.error('Presence slash command:', error.message || error);
+  });
   try {
     const slashAliases = { j:'join', p:'play', u:'pause', r:'resume', k:'skip', s:'stop', q:'queue', l:'loop', n:'nowplaying' };
     const name = slashAliases[interaction.commandName] || interaction.commandName;
@@ -602,8 +621,10 @@ client.on(Events.InteractionCreate, async interaction => {
       return;
     }
     if (name === 'play') {
+      const query = interaction.options.getString('query', true);
+      presenceManager.notifyChatActivity('music_request', query).catch(error => console.error('Presence music request:', error.message || error));
       await interaction.deferReply();
-      const result = await music.request(interaction, interaction.options.getString('query', true));
+      const result = await music.request(interaction, query);
       if (result.kind === 'select') {
         await interaction.editReply(result.payload);
         return;

@@ -125,6 +125,58 @@ test('Auto mode rotates only while idle and uses real music/Voice states as over
   } finally { h.cleanup(); }
 });
 
+test('Auto Presence reflects Discord typing, chat messages and song requests as temporary activity', async () => {
+  const h = createHarness();
+  try {
+    await h.start();
+    await h.manager.setAuto(true, 30);
+
+    await h.manager.notifyChatActivity('typing', '', 500);
+    assert.deepEqual(h.calls.at(-1), { name: 'Discord Chat', type: 3 });
+    assert.equal(h.manager.status().source, 'chat');
+    assert.equal(h.manager.status().runtimeState, 'typing');
+
+    await h.manager.notifyChatActivity('message', '', 500);
+    assert.deepEqual(h.calls.at(-1), { name: 'Discord Chat', type: 0 });
+    assert.equal(h.manager.status().runtimeState, 'message');
+
+    await h.manager.notifyChatActivity('music_request', 'YOASOBI - Idol', 500);
+    assert.deepEqual(h.calls.at(-1), { name: 'YOASOBI - Idol', type: 2 });
+    assert.equal(h.manager.status().runtimeState, 'music_request');
+
+    h.setMusicState({ state: 'playing', title: 'Current Song' });
+    await h.manager.refresh();
+    assert.deepEqual(h.calls.at(-1), { name: 'YOASOBI - Idol', type: 2 });
+
+    h.setMusicState({ state: 'reconnecting' });
+    await h.manager.refresh();
+    assert.deepEqual(h.calls.at(-1), { name: 'Voice Connection', type: 3 });
+
+    h.setMusicState({ state: 'idle' });
+    await h.manager.notifyChatActivity('typing', '', 500);
+    await new Promise(resolve => setTimeout(resolve, 550));
+    assert.equal(h.manager.status().source, 'auto');
+    assert.equal(h.manager.status().runtimeState, 'idle');
+    assert.deepEqual(h.calls.at(-1), { name: AUTO_ACTIVITIES[0].text, type: 0 });
+  } finally { h.cleanup(); }
+});
+
+test('chat activity never overrides Manual Presence and music playback stays above ordinary chat activity', async () => {
+  const h = createHarness();
+  try {
+    await h.start();
+    await h.manager.setManual('watching', 'Kirin Manual');
+    assert.equal(await h.manager.notifyChatActivity('typing'), false);
+    assert.deepEqual(h.calls.at(-1), { name: 'Kirin Manual', type: 3 });
+
+    await h.manager.setAuto(true, 30);
+    h.setMusicState({ state: 'playing', title: 'Current Song' });
+    await h.manager.refresh();
+    await h.manager.notifyChatActivity('message');
+    assert.deepEqual(h.calls.at(-1), { name: 'Current Song', type: 2 });
+  } finally { h.cleanup(); }
+});
+
 test('Auto OFF returns to the last manually configured activity', async () => {
   const h = createHarness();
   try {

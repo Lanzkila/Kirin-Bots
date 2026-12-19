@@ -20,6 +20,7 @@ const DEFAULT_INTERVAL_SECONDS = 45;
 const MIN_INTERVAL_SECONDS = 30;
 const MAX_INTERVAL_SECONDS = 3600;
 const MAX_ACTIVITY_LENGTH = 128;
+const CHAT_ACTIVITY_DURATION_MS = Object.freeze({ typing: 8_000, message: 6_000, music_request: 15_000 });
 
 function cloneActivity(activity) {
   return { type: activity.type, text: activity.text };
@@ -107,6 +108,8 @@ function createPresenceManager(options = {}) {
   let getMusicSnapshot = () => ({ state: 'idle' });
   let rotationIndex = 0;
   let rotationTimer = null;
+  let chatActivity = null;
+  let chatActivityTimer = null;
   let stopped = true;
   let lastAppliedKey = null;
   let applyQueue = Promise.resolve();
@@ -139,6 +142,57 @@ function createPresenceManager(options = {}) {
     return { state: 'idle', title: '' };
   }
 
+
+  function clearChatActivity() {
+    if (chatActivityTimer) clearTimeout(chatActivityTimer);
+    chatActivityTimer = null;
+    chatActivity = null;
+  }
+
+  function notifyChatActivity(kind, value = '', durationMs) {
+    if (stopped || config.mode !== 'auto') return false;
+
+    let activity;
+    if (kind === 'typing') {
+      activity = { kind, type: 'watching', text: 'Discord Chat' };
+    } else if (kind === 'message') {
+      activity = { kind, type: 'playing', text: 'Discord Chat' };
+    } else if (kind === 'music_request') {
+      let title = String(value || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+      if (!title) return false;
+
+      if (/^https?:\/\//i.test(title)) {
+        title = /[?&]list=/i.test(title) ? 'YouTube Playlist' : 'YouTube Music';
+      }
+      const chars = [...title];
+      if (chars.length > MAX_ACTIVITY_LENGTH) {
+        title = chars.slice(0, MAX_ACTIVITY_LENGTH - 1).join('') + '…';
+      }
+      activity = { kind, type: 'listening', text: title };
+    } else {
+      return false;
+    }
+
+    clearChatActivity();
+    chatActivity = activity;
+    const requestedDuration = Number(durationMs);
+    const duration = Number.isFinite(requestedDuration)
+      ? Math.max(50, Math.min(60_000, Math.floor(requestedDuration)))
+      : CHAT_ACTIVITY_DURATION_MS[kind];
+
+    chatActivityTimer = setTimeout(() => {
+      if (chatActivity !== activity) return;
+      chatActivityTimer = null;
+      chatActivity = null;
+      apply(false).catch(error => {
+        logger.error?.('[Presence] Chat activity timeout gagal: ' + (error.message || error));
+      });
+    }, duration);
+    chatActivityTimer.unref?.();
+
+    return apply(false);
+  }
+
   function currentActivity() {
     if (config.mode !== 'auto') {
       return { ...cloneActivity(config.manual), source: 'manual', state: 'manual' };
@@ -147,6 +201,9 @@ function createPresenceManager(options = {}) {
     const runtime = musicState();
     if (runtime.state === 'reconnecting') {
       return { type: 'watching', text: 'Voice Connection', source: 'runtime', state: runtime.state };
+    }
+    if (chatActivity?.kind === 'music_request') {
+      return { type: chatActivity.type, text: chatActivity.text, source: 'chat', state: chatActivity.kind };
     }
     if (runtime.state === 'playing') {
       const title = runtime.title || 'Music';
@@ -161,6 +218,9 @@ function createPresenceManager(options = {}) {
     }
     if (runtime.state === 'buffering') {
       return { type: 'playing', text: 'Music • Loading', source: 'runtime', state: runtime.state };
+    }
+    if (chatActivity) {
+      return { type: chatActivity.type, text: chatActivity.text, source: 'chat', state: chatActivity.kind };
     }
 
     const idle = AUTO_ACTIVITIES[rotationIndex % AUTO_ACTIVITIES.length];
@@ -198,7 +258,7 @@ function createPresenceManager(options = {}) {
       rotationTimer = null;
       if (stopped || config.mode !== 'auto') return;
 
-      if (musicState().state === 'idle') {
+      if (musicState().state === 'idle' && !chatActivity) {
         rotationIndex = (rotationIndex + 1) % AUTO_ACTIVITIES.length;
       }
 
@@ -220,6 +280,7 @@ function createPresenceManager(options = {}) {
     if (typeof snapshotProvider === 'function') getMusicSnapshot = snapshotProvider;
     config = readConfig(filePath, logger);
     rotationIndex = 0;
+    clearChatActivity();
     lastAppliedKey = null;
     stopped = false;
     scheduleRotation();
@@ -230,6 +291,7 @@ function createPresenceManager(options = {}) {
     config.manual = normalizeActivity(type, text);
     config.mode = 'manual';
     rotationIndex = 0;
+    clearChatActivity();
     persist();
     scheduleRotation();
     return apply(true);
@@ -240,6 +302,7 @@ function createPresenceManager(options = {}) {
     config.auto.intervalSeconds = normalizeInterval(intervalSeconds, config.auto.intervalSeconds);
     config.mode = enabled ? 'auto' : 'manual';
     rotationIndex = 0;
+    clearChatActivity();
     persist();
     scheduleRotation();
     return apply(true);
@@ -248,6 +311,7 @@ function createPresenceManager(options = {}) {
   function reset() {
     config = createDefaultConfig();
     rotationIndex = 0;
+    clearChatActivity();
     persist();
     scheduleRotation();
     return apply(true);
@@ -259,7 +323,7 @@ function createPresenceManager(options = {}) {
 
   async function tick() {
     if (stopped || config.mode !== 'auto') return false;
-    if (musicState().state === 'idle') {
+    if (musicState().state === 'idle' && !chatActivity) {
       rotationIndex = (rotationIndex + 1) % AUTO_ACTIVITIES.length;
     }
     return apply(false);
@@ -283,11 +347,12 @@ function createPresenceManager(options = {}) {
   function stop() {
     stopped = true;
     clearRotationTimer();
+    clearChatActivity();
     client = null;
     lastAppliedKey = null;
   }
 
-  return { start, setManual, setAuto, reset, refresh, tick, status, stop };
+  return { start, setManual, setAuto, reset, refresh, notifyChatActivity, tick, status, stop };
 }
 
 const ownerCache = new WeakMap();
