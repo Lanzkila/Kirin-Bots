@@ -123,6 +123,26 @@ class AdvancedStore:
         root = self.read()
         return copy.deepcopy(_ensure_user(_ensure_guild(root, str(guild_id)), str(user_id)))
 
+    def get_prefix(self, guild_id: object, default: str = "~") -> str:
+        """Read a guild prefix without creating or rewriting a guild record."""
+        guild = _mapping(self.read()["guilds"].get(str(guild_id)))
+        value = guild.get("prefix")
+        return value if isinstance(value, str) and value else default
+
+    def set_prefix(self, guild_id: object, prefix: str) -> str:
+        """Persist a custom guild prefix without overwriting other guild state."""
+        if not isinstance(prefix, str):
+            raise TypeError("prefix mesti berupa teks.")
+        gid = str(guild_id)
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            guild = _ensure_guild(root, gid)
+            guild["prefix"] = prefix
+            return root
+
+        self._store.update(mutate)
+        return prefix
+
     def add_xp(self, guild_id: object, user_id: object, amount: object, kind: str = "chat") -> dict[str, Any]:
         gid, uid = str(guild_id), str(user_id)
         safe_amount = max(0.0, _number(amount))

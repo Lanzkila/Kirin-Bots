@@ -54,6 +54,12 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 - Auto changelog: [Windows Python Changelog](../.github/workflows/changelog-windows-python.yml) writes to [CHANGELOG.md](CHANGELOG.md).
 - Neither workflow runs Node.js Windows tests or updates `windows/CHANGELOG.md`.
 
+## Start the Discord Gateway
+
+Install the Discord layer with python -m pip install -e ".[discord]" and start the bot with kirin-bots or python -m runtime. Set DISCORD_TOKEN in the .env file or process environment. The adapter requests the same Guilds, GuildMembers, GuildMessages, GuildMessageTyping, MessageContent and GuildVoiceStates intents as the Node.js runtime; privileged Members and Message Content intents must also be enabled in the Discord Developer Portal.
+
+This milestone starts the Gateway, applies Manual/Auto Presence, tracks chat typing/messages and resolves per-guild prefixes from advanced.json. Command registration, command feature ports, music queue/player and voice connection are not wired yet.
+
 ## Not ready yet
 
 There is no Discord client/login entry point, Gateway event adapter, slash/prefix command router, voice player, music queue/session runtime, backup reader/writer, or Desktop control bridge. The playlist fetcher and music store are building blocks, not a usable Discord music bot yet. Do not point Desktop at this project or use it as a production replacement.

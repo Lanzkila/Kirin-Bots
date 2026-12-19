@@ -12,6 +12,9 @@ license = { text = "Proprietary" }
 authors = [{ name = "Lanzkila" }]
 dependencies = []
 
+[project.scripts]
+kirin-bots = "runtime.cli:main"
+
 [project.optional-dependencies]
 discord = [
     "py-cord==2.8.1",
