@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 05:01 MYT_
+_Generated: 20 Dec 2026 • 05:02 MYT_
+
+## 20 Dec 2026 • 05:02 MYT — `381b4f5`
+
+**fix(windows-python): harden notification queue cleanup and fairness**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/381b4f516b67e7895b76a1202e01bbf0f6c88366)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/notifications.py`
+- ✏️ Updated: `windows-python/src/storage/notification_store.py`
+- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
+- ✏️ Updated: `windows-python/tests/test_notification_store.py`
 
 ## 20 Dec 2026 • 05:00 MYT — `a4e16c5`
 
