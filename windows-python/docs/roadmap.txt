@@ -1,0 +1,34 @@
+Kirin Bots — Windows Python Port Roadmap
+========================================
+
+Foundation and audit (WIP 2026-12-20)
+- [DONE] Create an isolated root-level `windows-python/` project without changing the existing `windows/` Node.js source or `desktop/` runtime.
+- [DONE] Audit the Windows source modules, runtime dependencies, persistent stores, backup contract and Desktop packaging boundary.
+- [DONE] Document which domain rules/contracts can be carried over and which Node.js integrations require a Python rewrite.
+- [DONE] Port finite YouTube playlist URL detection and yt-dlp metadata normalization, preserving order and intentional duplicate tracks.
+- [DONE] Port Presence activity validation, config normalization, chat activity mapping/durations and activity-priority selection as pure Python logic.
+- [DONE] Add isolated unit tests for both core modules.
+- [DONE] Add Python core validation to the repository CI workflow.
+- [TODO] Verify the Python port against additional captured real yt-dlp playlist fixtures, including malformed/private/deleted entries.
+- [TODO] Decide and document the Python Discord library and voice dependency set before implementing the runtime.
+
+Python runtime (TODO)
+- [TODO] Add a typed configuration layer and safe `.env` loading without committing secrets.
+- [TODO] Implement atomic JSON stores, process locking and schema migration tests.
+- [TODO] Implement Discord login, Gateway intents, lifecycle, error handling and clean shutdown.
+- [TODO] Port slash commands, prefix commands, permissions, embeds, buttons, modals and command deployment.
+- [TODO] Implement the async voice player, FFmpeg lifecycle, yt-dlp extraction, queue operations, playlist enqueue and session recovery.
+- [TODO] Connect the Python Presence core to Discord Gateway updates, Auto rotation, chat events, Music state and safe task cancellation.
+- [TODO] Port moderation, notifications, community tools, Anime/API feeds, Telegram, social integrations and utility commands in tested feature groups.
+- [TODO] Reimplement KirinBackup `.kbu` read/write/restore using the existing manifest contract, allowlists, staging, rollback and cross-platform fixtures.
+
+Desktop and release parity (TODO)
+- [TODO] Define a versioned local IPC contract for Desktop presence and backup controls.
+- [TODO] Implement the Python Desktop adapter without changing the currently released Node.js Desktop runtime.
+- [TODO] Add Python Windows packaging and installer verification in a separate workflow.
+- [TODO] Complete functional parity, migration, backup/restore, live Discord and physical Windows tests before considering a production switch.
+
+Release rule
+- The existing `windows/` Node.js bot remains the working source of truth.
+- `desktop/` continues packaging the Node.js runtime until Python runtime and Desktop parity are fully verified and explicitly approved.
+- Do not mark Python runtime or Desktop migration DONE based only on core unit tests.
