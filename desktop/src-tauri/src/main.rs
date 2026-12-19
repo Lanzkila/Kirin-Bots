@@ -1,6 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use futures_util::StreamExt;
+use futures_util::{future::join, StreamExt};
 use keyring::Entry;
 use semver::Version;
 use sha2::{Digest, Sha256};
@@ -824,10 +824,11 @@ async fn bot_check_media_engine_updates(
     let ffmpeg_executable = resolve_media_executable(&ffmpeg_path, "ffmpeg.exe");
     let ytdlp_executable = resolve_media_executable(&ytdlp_path, "yt-dlp.exe");
 
-    let (latest_ffmpeg, latest_ytdlp) = tokio::join!(
+    let (latest_ffmpeg, latest_ytdlp) = join(
         latest_ffmpeg_stable_version(),
         latest_ytdlp_stable_version()
-    );
+    )
+    .await;
 
     let ffmpeg_for_read = ffmpeg_executable.clone();
     let ytdlp_for_read = ytdlp_executable.clone();

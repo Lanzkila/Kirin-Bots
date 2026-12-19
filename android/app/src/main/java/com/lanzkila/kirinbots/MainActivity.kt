@@ -4,19 +4,24 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 // import androidx.compose.runtime.LaunchedEffect // Paused while the v0.3.16 Python music resolver is active.
-// import kotlinx.coroutines.Dispatchers // Paused while the v0.3.16 Python music resolver is active.
+import kotlinx.coroutines.Dispatchers
 // import kotlinx.coroutines.withContext // Paused while the v0.3.16 Python music resolver is active.
 // import com.lanzkila.kirinbots.media.YtDlpRuntime // Paused while the v0.3.16 Python music resolver is active.
 // import com.lanzkila.kirinbots.media.YtDlpUpdateManager // Paused while the v0.3.16 Python music resolver is active.
 import com.lanzkila.kirinbots.runtime.AppUpdateManager
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.lanzkila.kirinbots.ui.BotManagerScreen
 import com.lanzkila.kirinbots.ui.BotManagerViewModel
 import com.lanzkila.kirinbots.ui.theme.KirinBotsTheme
 
 class MainActivity : ComponentActivity() {
+    private val activityScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var pendingUpdateResumeJob: Job? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val manager = BotManagerViewModel(applicationContext)
@@ -38,8 +43,16 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            AppUpdateManager.resumePendingBackgroundAppUpdate(applicationContext)
+        if (pendingUpdateResumeJob?.isActive != true) {
+            pendingUpdateResumeJob = activityScope.launch(Dispatchers.IO) {
+                AppUpdateManager.resumePendingBackgroundAppUpdate(applicationContext)
+            }
         }
+    }
+
+    override fun onDestroy() {
+        pendingUpdateResumeJob = null
+        activityScope.cancel()
+        super.onDestroy()
     }
 }
