@@ -80,9 +80,6 @@ def level_from_xp(xp: object) -> int:
 
 def tier_for_level(level: object) -> LevelTier | None:
     """Return the highest reward tier reached at an integer player level."""
-    current_level = level_from_xp(level * level * 100) if isinstance(level, (int, float)) else 0
-    # The formula above normalizes numeric input through the original XP curve.
-    # Correct the value to the requested level after sanitizing non-finite values.
     if isinstance(level, bool):
         current_level = 0
     else:
