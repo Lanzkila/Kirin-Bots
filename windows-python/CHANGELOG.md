@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:54 MYT_
+_Generated: 20 Dec 2026 • 04:55 MYT_
+
+## 20 Dec 2026 • 04:55 MYT — `5cfd102`
+
+**test(windows-python): cover notification queue and runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cfd10245f036ef19df5e28212514020a56b4edd)
+
+- ➕ Added: `windows-python/tests/test_notification_policy.py`
+- ➕ Added: `windows-python/tests/test_notification_runtime.py`
+- ➕ Added: `windows-python/tests/test_notification_store.py`
 
 ## 20 Dec 2026 • 04:54 MYT — `5830a7b`
 
