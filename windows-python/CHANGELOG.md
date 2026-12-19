@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 00:42 MYT_
+_Generated: 20 Dec 2026 • 00:47 MYT_
+
+## 20 Dec 2026 • 00:47 MYT — `8e209d3`
+
+**fix(windows-python): make yt-dlp process adapter Windows-safe**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e209d354000e37fc3a7cc76a3a07fe36cb4ae6c)
+
+- ✏️ Updated: `windows-python/src/kirin_bot/services/yt_dlp.py`
 
 ## 20 Dec 2026 • 00:42 MYT — `b96ba68`
 
