@@ -45,14 +45,15 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 
 ## Recommended implementation order
 
-1. Finish tested core translations and verify them against sanitized source fixtures.
-2. Complete data-store ports and migration tests before touching production data.
-3. Select the Discord Python library and implement the client/Gateway lifecycle.
-4. Complete the largest vertical slice first: connect the queue, playlist/search service, FFmpeg voice player, music commands and Presence (initial command bridge is now in place).
-5. Port the next large feature families: KirinBackup, Community/Moderation/Tickets, Advanced XP/Voice/AI, then Notification Center.
-6. Port Anime/API feeds, Social, Video and Telegram integrations as grouped features; postpone isolated helper-only ports until the large feature families are functional.
-7. Implement `.kbu` compatibility with rollback and cross-runtime tests.
-8. Design Desktop IPC, packaging and release only after Python runtime parity has been verified.
+1. Finish the Music runtime as one complete user-facing subsystem: interactive player panel, queue controls, AutoPlay, session resume, reconnect, permissions and controlled Discord playback tests.
+2. Finish KirinBackup end-to-end, including cross-runtime Node.js/Android fixtures, restore safety and rollback.
+3. Finish Community/Moderation/Tickets/AutoMod as a complete guild-tested subsystem.
+4. Finish Advanced XP/Voice/AI/Reminders, including reward-role synchronization and live API acceptance.
+5. Finish Notification Center end-to-end, including Discord delivery, recovery and failure-path acceptance.
+6. Port AniList/MAL, Social, Video, Telegram and Health Watch as complete large integrations.
+7. Design Desktop IPC, Python packaging and release only after the large bot subsystems are functionally accepted.
+
+Do not schedule additional isolated helper ports, cosmetic rewrites or non-blocking utility work ahead of these phases. Already completed helpers remain untouched unless a major feature exposes a real correctness dependency.
 
 ## Safety boundary
 

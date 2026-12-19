@@ -55,17 +55,27 @@ Python runtime (WIP)
 - [TODO] Rebuild the full interactive music panel and remaining player controls.
 - [WIP] Validate the completed KirinBackup `.kbu` implementation against sanitized Node.js Windows and Android archive fixtures. Python reader/writer, manifest validation, allowlists, staging, rollback and legacy ZIP conversion are implemented and CI-tested.
 
-Large feature port order (prioritize full subsystems before isolated helpers)
---------------------------------------------------------------------------
-1. [WIP] Music runtime parity: queue, yt-dlp playlist/search, FFmpeg voice controller, first shared commands and queue-empty AutoPlay are connected; the interactive player panel and live reconnect acceptance remain.
-2. [WIP] KirinBackup: portable `.kbu` reader/writer, validation, safe staging, rollback and legacy ZIP conversion are implemented; cross-runtime fixtures remain.
-3. [WIP] Community: AutoMod, suggestions/voting, tickets, moderation cases, role menus and temporary roles are implemented; controlled guild acceptance remains.
-4. [WIP] Advanced: XP/levels, voice sessions/temp channels, rank views, reminders and Gemini AI are implemented; reward-role sync and live API acceptance remain.
-5. [WIP] Notification Center: quiet hours, IANA timezone, persistent 48-hour queue, attachments, retries, heartbeat, startup recovery and operational commands are implemented; live Discord acceptance remains.
-6. [TODO] Integrations: AniList/MAL news, Social, Video, Telegram bridge and Health Watch.
-7. [TODO] Desktop IPC and Python packaging only after the large bot subsystems reach functional acceptance.
+Execution priority policy
+-------------------------
+Complete large user-facing feature families end-to-end before starting any additional isolated helper ports. Existing completed helpers stay as they are; do not expand them or start new small utility ports while a higher-priority subsystem remains incomplete. A feature is not complete merely because its pure core or unit tests pass: runtime wiring, persistence, permissions, failure handling, UI/commands and acceptance tests must be covered.
 
-Small standalone helper ports are deferred until these large feature families are working end-to-end.
+Large feature execution order
+-----------------------------
+1. [WIP] Music runtime parity: finish the interactive player panel and remaining controls, then session recovery, reconnect handling, playback lifecycle and controlled Discord acceptance. Queue, yt-dlp playlist/search, FFmpeg voice controller, initial commands and queue-empty AutoPlay are connected.
+2. [WIP] KirinBackup: complete the whole backup/restore experience, validate portable `.kbu` creation and inspection, safe staging/rollback and legacy ZIP conversion against sanitized Node.js Windows and Android fixtures.
+3. [WIP] Community: finish AutoMod, moderation, suggestions/voting, tickets, role menus, temporary roles and guild/member lifecycle as one usable subsystem; complete controlled guild acceptance.
+4. [WIP] Advanced: finish XP/levels, voice sessions/temp channels, rank views, reminders and Gemini AI, including reward-role sync, permission handling and live API acceptance.
+5. [WIP] Notification Center: finish quiet hours, persistent offline queue, attachments, retry/expiry, startup/resume recovery and operational commands with controlled Discord acceptance.
+6. [TODO] Large integrations: port AniList/MAL feeds, Social, Video, Telegram bridge and Health Watch as complete vertical feature slices, not scattered helper-only ports.
+7. [TODO] Desktop integration and Python packaging: only after the bot subsystems above are functionally accepted; keep the current Node.js Desktop runtime untouched until explicit parity approval.
+
+Deferred small work
+-------------------
+- [DEFERRED] Additional standalone parsers, formatters, converters, presentation helpers, and isolated utility ports.
+- [DEFERRED] Optional lyrics HTTP/cache and other helper-only extensions that do not block a complete major subsystem.
+- [DEFERRED] Cosmetic refactors or micro-optimizations not required to resolve a major feature defect.
+
+Existing small helpers already marked DONE remain completed and are not to be revisited unless a large feature requires a correctness fix.
 
 Desktop and release parity (TODO)
 - [TODO] Define a versioned local IPC contract for Desktop presence and backup controls.
