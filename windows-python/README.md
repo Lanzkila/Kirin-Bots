@@ -2,7 +2,21 @@
 
 Status: **WIP — reusable core, storage, Presence and YouTube playlist services are ported; Discord and voice runtime are not ready.**
 
-This is an isolated Python implementation under `windows-python/`. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
+This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
+
+## Source layout
+
+```text
+src/
+├── config.py
+├── runtime_lock.py
+├── core/
+├── runtime/
+├── services/
+└── storage/
+```
+
+The four folders are Python packages. `config.py` and `runtime_lock.py` are top-level modules and are included in the built wheel.
 
 ## Ported modules
 
@@ -34,6 +48,11 @@ From this directory with Python 3.11 or newer:
 
 ```bash
 python -m compileall -q src tests
+# Windows PowerShell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -v
+
+# Linux / macOS
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 

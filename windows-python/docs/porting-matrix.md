@@ -6,14 +6,14 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 
 | Existing Node.js source | Carried contract / behavior | Python implementation |
 |---|---|---|
-| `music-playlist.js` | YouTube host rules, finite playlist detection, Mix/radio exclusion, metadata filtering, track mapping, order and duplicate behavior | `core/youtube_playlist.py` — unit tested |
-| `music.js` playlist metadata process | Flat playlist options, timeout and size limits, bounded stderr, JSON parsing and process cleanup | `services/yt_dlp.py` — async, shell-free subprocess adapter; Discord queue integration remains TODO |
-| `presence.js` activity policy | Activity types, text/interval validation, default config, chat labels/durations, activity priority and idle rotation | `core/presence_policy.py` — unit tested |
-| `presence.js` runtime manager | Manual/Auto behavior, Voice reconnect > music request > playback > chat priority, chat expiry, idle rotation and serialized updates | `runtime/presence.py` — adapter-neutral asyncio manager; Discord Gateway integration remains TODO |
-| `music-store.js` | Default guild settings, legacy color migration, history, favorites, saved playlists, statistics and current/last sessions | `storage/music_store.py` — retains `guilds` / `users` JSON contract and uses atomic process-safe storage |
-| `runtime-lock.js` | PID file, stale PID cleanup, single-instance acquisition and release | `runtime_lock.py` — same `.kirin-runtime.lock` name and PID text contract |
-| `store.js` / JSON writing patterns | Durable replacement, defaults, validation and serialized read-modify-write behavior | `storage/json_store.py` — atomic JSON file store; feature-specific stores are still TODO |
-| Startup configuration | `DISCORD_TOKEN`, `FFMPEG_PATH`, `YTDLP_PATH` and data directory settings | `config.py` and `.env.example` — safe subset parser, no shell evaluation |
+| `music-playlist.js` | YouTube host rules, finite playlist detection, Mix/radio exclusion, metadata filtering, track mapping, order and duplicate behavior | `src/core/youtube_playlist.py` — unit tested |
+| `music.js` playlist metadata process | Flat playlist options, timeout and size limits, bounded stderr, JSON parsing and process cleanup | `src/services/yt_dlp.py` — async, shell-free subprocess adapter; Discord queue integration remains TODO |
+| `presence.js` activity policy | Activity types, text/interval validation, default config, chat labels/durations, activity priority and idle rotation | `src/core/presence_policy.py` — unit tested |
+| `presence.js` runtime manager | Manual/Auto behavior, Voice reconnect > music request > playback > chat priority, chat expiry, idle rotation and serialized updates | `src/runtime/presence.py` — adapter-neutral asyncio manager; Discord Gateway integration remains TODO |
+| `music-store.js` | Default guild settings, legacy color migration, history, favorites, saved playlists, statistics and current/last sessions | `src/storage/music_store.py` — retains `guilds` / `users` JSON contract and uses atomic process-safe storage |
+| `runtime-lock.js` | PID file, stale PID cleanup, single-instance acquisition and release | `src/runtime_lock.py` — same `.kirin-runtime.lock` name and PID text contract |
+| `store.js` / JSON writing patterns | Durable replacement, defaults, validation and serialized read-modify-write behavior | `src/storage/json_store.py` — atomic JSON file store; feature-specific stores are still TODO |
+| Startup configuration | `DISCORD_TOKEN`, `FFMPEG_PATH`, `YTDLP_PATH` and data directory settings | `src/config.py` and `.env.example` — safe subset parser, no shell evaluation |
 
 ## Reusable contracts; implementation still required
 

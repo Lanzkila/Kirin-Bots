@@ -3,6 +3,8 @@ Kirin Bots — Windows Python Port Roadmap
 
 Foundation and audit (WIP 2026-12-20)
 - [DONE] Create an isolated root-level `windows-python/` project without changing the existing `windows/` Node.js source or `desktop/` runtime.
+- [DONE] Remove the extra `src/kirin_bot/` wrapper and place the Python modules directly under `src/`, matching the `windows/src/` layout boundary.
+- [DONE] Update Python imports, `.env` / data-root resolution, setuptools metadata and tests for the flattened source root.
 - [DONE] Audit the Windows source modules, runtime dependencies, persistent stores, backup contract and Desktop packaging boundary.
 - [DONE] Document which domain rules/contracts can be carried over and which Node.js integrations require a Python rewrite.
 - [DONE] Port finite YouTube playlist URL detection and yt-dlp metadata normalization, preserving order and intentional duplicate tracks.

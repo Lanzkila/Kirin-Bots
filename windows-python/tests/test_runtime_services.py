@@ -38,6 +38,7 @@ class RuntimeServicesTests(unittest.TestCase):
             self.assertEqual(settings.log_level, "DEBUG")
             self.assertNotIn("process-token", repr(settings))
             self.assertEqual(settings.data_dir.name, "data")
+            self.assertEqual(settings.data_dir, Path(__file__).resolve().parents[1] / "data")
 
             no_token_env = Path(tmp) / "empty.env"
             no_token_env.write_text("", encoding="utf-8")
