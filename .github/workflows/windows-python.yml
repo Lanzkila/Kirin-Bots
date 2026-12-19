@@ -75,6 +75,9 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
 
+      - name: Install runtime timezone database
+        run: python -m pip install "tzdata>=2024.1"
+
       - name: Compile Python package and tests
         working-directory: windows-python
         run: python -m compileall -q src tests
