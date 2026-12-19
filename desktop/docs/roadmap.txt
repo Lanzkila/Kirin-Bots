@@ -109,3 +109,11 @@ Rules
 - Do not create another Discord client or bot process for the Desktop UI.
 - Keep real-Windows-PC installation, Discord Gateway/Presence, process shutdown, Credential Manager, music/voice and persistence acceptance as TODO until physically tested.
 - Mark code/CI tasks DONE only after automated checks pass; mark live feature acceptance DONE only after controlled desktop/Discord verification passes.
+
+Desktop multi-platform builds — PROPOSAL ONLY (not scheduled)
+- [PROPOSAL] Evaluate Windows ARM64, Linux x64/ARM64, and macOS Intel x64/Apple Silicon ARM64 as future Desktop build targets; keep the current Windows x64 build as the primary supported target.
+- [PROPOSAL] Publish a separate installer/package for each supported operating system and CPU architecture; do not combine unrelated desktop architectures into one installer.
+- [PROPOSAL] Consider Windows x86 only if there is a confirmed 32-bit user requirement and all required Tauri, Rust, Node.js runtime and dependency components still support it.
+- [PROPOSAL] Before implementation, audit platform-specific process handling, Credential Manager/keyring integration, bundled Node.js runtime availability, media-engine executable discovery, and FFmpeg/yt-dlp path handling for each target.
+- [PROPOSAL] If approved later, add a dedicated CI build/test matrix and native smoke tests per OS/architecture; verify package signing/notarization and update channels where required.
+- Scope: planning note only. Do not change source code, Tauri targets, release workflows, CI matrices, installers or runtime packaging until separately approved.
