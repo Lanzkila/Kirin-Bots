@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:28 MYT_
+_Generated: 19 Dec 2026 • 23:29 MYT_
+
+## 19 Dec 2026 • 23:29 MYT — `07c371a`
+
+**fix(windows): expose chat state in presence status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07c371a7d5524b1a28d8214aa8a5598c50c0088b)
+
+- ✏️ Updated: `windows/src/presence.js`
 
 ## 19 Dec 2026 • 23:28 MYT — `f48ac1b`
 
@@ -732,13 +739,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/229336398e6d2ab7603e7c0a6d8b8d7551dc3042)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 19:39 MYT — `f2895bd`
-
-**fix(desktop): format backup module labels correctly**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2895bd4179e8265ad7b46f9e6f7bb9c61de7238)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
