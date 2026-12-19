@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 02:53 MYT_
+_Generated: 20 Dec 2026 • 02:56 MYT_
+
+## 20 Dec 2026 • 02:56 MYT — `d0bebc7`
+
+**feat(windows-python): add Pycord FFmpeg Opus source factory**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0bebc7e2533c4b501886a2a31a925e29bd0e939)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/src/runtime/audio_source.py`
+- ➕ Added: `windows-python/tests/test_audio_source.py`
 
 ## 20 Dec 2026 • 02:53 MYT — `b44681e`
 
