@@ -35,8 +35,8 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 
 | Node.js implementation | Why it cannot be reused directly | Python boundary |
 |---|---|---|
-| `index.js`, `commands.js`, `deploy-commands.js`, `help.js`, `prefix.js` | Discord.js client, Gateway intents, events, interactions and cache are Node-specific | New Discord client lifecycle, Gateway listeners, command registration, permissions, embeds, components and error handling |
-| `music.js` voice player and `music-panel.js` | `@discordjs/voice`, Discord.js collectors/components and Node child-process streams are runtime-specific | Python voice library adapter, async audio player, queue/session orchestration and FFmpeg lifecycle |
+| `index.js`, `commands.js`, `deploy-commands.js`, `help.js`, `prefix.js` | Discord.js client, Gateway intents, events, interactions and cache are Node-specific | Rewrite with Pycord 2.8.1 (`discord.Bot` / `discord.ext.bridge.Bot`), with the client lifecycle, Gateway listeners, command registration, permissions, embeds, components and error handling kept behind Python adapters |
+| `music.js` voice player and `music-panel.js` | `@discordjs/voice`, Discord.js collectors/components and Node child-process streams are runtime-specific | Pycord 2.8.1 voice adapter (optional `voice` extra with `davey==0.1.5`), async audio player, queue/session orchestration and FFmpeg lifecycle |
 | Node file/process utilities outside the ported contracts | `fs`, `path`, `process`, Node streams and timers are runtime-specific | `pathlib`, `json`, `os`, `asyncio`, subprocess and explicit task lifecycle |
 | `rank-card.js`, `anime-cards.js`, `music-colors.js` rendering | `@napi-rs/canvas` APIs cannot be imported into Python | Rebuild with a selected Python image/vector library and visual regression tests |
 | `advanced.js`, `anilist.js`, `mal-news.js`, `social.js`, `video.js`, `telegram-bridge.js`, `notification-center.js`, `health-watch.js` | These combine Discord payloads, Node dependencies, mutable state, polling loops and process lifecycle | Split each into domain logic, Python API adapter, Discord adapter and persistent store |

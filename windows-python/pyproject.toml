@@ -12,6 +12,15 @@ license = { text = "Proprietary" }
 authors = [{ name = "Lanzkila" }]
 dependencies = []
 
+[project.optional-dependencies]
+discord = [
+    "py-cord==2.8.1",
+]
+voice = [
+    "py-cord[voice]==2.8.1",
+    "davey==0.1.5",
+]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 py-modules = ["config", "runtime_lock"]

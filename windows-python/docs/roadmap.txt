@@ -30,7 +30,7 @@ Foundation and audit (WIP 2026-12-20)
 - [WIP] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths; Windows async child-process coverage remains isolated while the runner SIGINT issue is investigated.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.
 - [TODO] Verify playlist import against captured yt-dlp fixtures from private, deleted, malformed and very large playlists.
-- [TODO] Decide and document the Python Discord library and voice dependency set before implementing Gateway and voice adapters.
+- [WIP] Lock the Discord adapter to Pycord 2.8.1 with separate `discord` and `voice` extras; pin davey 0.1.5 for the known Pycord 2.8.1 DAVE regression. Windows/Linux dependency installation is being verified in CI.
 
 Python runtime (WIP)
 - [TODO] Implement Discord login, Gateway intents, event adapters, lifecycle, structured error handling and clean shutdown.

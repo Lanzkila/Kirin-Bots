@@ -23,6 +23,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+
+  discord-dependency-contract:
+    name: Pycord voice dependencies on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pinned Pycord voice extra
+        working-directory: windows-python
+        run: python -m pip install --no-cache-dir ".[voice]"
+
+      - name: Verify Discord and voice dependency contract
+        working-directory: windows-python
+        run: |
+          python -c "from importlib.metadata import version; import discord, nacl, davey; assert version('py-cord') == '2.8.1'; assert version('davey') == '0.1.5'; pynacl = tuple(int(part) for part in version('PyNaCl').split('.')[:3]); assert (1, 6, 2) <= pynacl < (1, 7, 0), f'Unexpected PyNaCl: {pynacl}'; assert hasattr(discord.Bot, 'slash_command'); from discord.ext import commands, bridge; assert hasattr(commands.Bot, 'command'); assert hasattr(bridge.Bot, 'bridge_command'); print('Pycord voice dependency contract OK')"
+
   python-core:
     name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}

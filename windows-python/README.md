@@ -40,6 +40,14 @@ The new stores accept explicit paths and use atomic, process-safe JSON updates. 
 
 The Python process currently uses `windows-python/data` by default. It must not read or mutate `windows/data` until a tested migration plan is approved.
 
+## Discord runtime dependency decision
+
+The planned Discord adapter uses **Pycord 2.8.1**. It supports this project's Python 3.11–3.13 targets, slash commands, prefixed commands and the application-command bridge. Install only the text/Gateway layer with `python -m pip install -e ".[discord]"`; install voice support with `python -m pip install -e ".[voice]"`.
+
+Voice remains optional so storage and core tests do not pull in audio/crypto dependencies. The voice extra pins `davey==0.1.5`: Pycord 2.8.1's published voice range also accepts davey 0.2.0, but that version has a DAVE handshake regression with Pycord 2.8.1 that leaves outgoing audio inaudible. Pycord maintainers marked the issue fixed by pinning davey and planned to update the dependency constraint later. Pycord's voice extra currently requires PyNaCl 1.6.2 or newer in the 1.6 line. FFmpeg remains an external executable used by the future player, not a Python package dependency.
+
+References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.8.1/installing.html), [prefix command API](https://docs.pycord.dev/en/v2.8.1/ext/commands/api.html), [prefix/slash bridge](https://docs.pycord.dev/en/v2.8.1/ext/bridge/index.html), [Pycord DAVE regression #3442](https://github.com/Pycord-Development/pycord/issues/3442).
+
 ## Dedicated automation
 
 - CI: [Windows Python CI](../.github/workflows/windows-python.yml) validates Python 3.11, 3.12 and 3.13 only.
