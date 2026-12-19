@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 01:02 MYT_
+_Generated: 20 Dec 2026 • 01:04 MYT_
+
+## 20 Dec 2026 • 01:03 MYT — `ee13502`
+
+**test(windows-python): isolate Windows async subprocess coverage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ee135025bac1bff67d63cd5647d18e0646a89579)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 01:02 MYT — `efcb086`
 
