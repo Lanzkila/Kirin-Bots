@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 03:10 MYT_
+_Generated: 20 Dec 2026 • 03:51 MYT_
+
+## 20 Dec 2026 • 03:50 MYT — `ce0d492`
+
+**feat(windows-python): connect music commands to voice runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce0d492e066ca9b756a800aad25227a71e19b1fa)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ➕ Added: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+- ➕ Added: `windows-python/tests/test_music_commands.py`
 
 ## 20 Dec 2026 • 03:10 MYT — `cd2d5d6`
 
