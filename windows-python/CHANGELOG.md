@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 03:55 MYT_
+_Generated: 20 Dec 2026 • 03:56 MYT_
+
+## 20 Dec 2026 • 03:56 MYT — `e0217a4`
+
+**fix(windows-python): harden backup metadata validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e0217a468a675672bfd2008da68a9d7c84665cc1)
+
+- ✏️ Updated: `windows-python/src/backup/core.py`
+- ✏️ Updated: `windows-python/src/backup/manifest.py`
+- ✏️ Updated: `windows-python/src/backup/path_policy.py`
+- ✏️ Updated: `windows-python/src/backup/registry.py`
 
 ## 20 Dec 2026 • 03:55 MYT — `72c5251`
 
