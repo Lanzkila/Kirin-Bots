@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 04:55 MYT_
+_Generated: 20 Dec 2026 • 04:56 MYT_
+
+## 20 Dec 2026 • 04:56 MYT — `bff5ce7`
+
+**docs(windows-python): document notification center port**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bff5ce77bea8c66104cc6a0fa39d0036d6b0a5f6)
+
+- ✏️ Updated: `windows-python/.env.example`
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 04:55 MYT — `5cfd102`
 
