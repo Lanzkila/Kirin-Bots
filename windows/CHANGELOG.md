@@ -4,7 +4,14 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 12:17 MYT_
+_Generated: 19 Dec 2026 • 12:42 MYT_
+
+## 19 Dec 2026 • 12:42 MYT — `3919ea5`
+
+**docs(desktop): record multi-platform build proposal**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3919ea5696ec4e6156134d1286558b272a558d8f)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ## 19 Dec 2026 • 12:17 MYT — `5dcdac7`
 
@@ -724,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67257b4d0ecd4f35864992206cc5ba8c3dbecb6c)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 19:37 MYT — `2806e76`
-
-**test(desktop): verify live CMD backup bridge and restore lock**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2806e762eba50738048a790aeb7219a70bd6619b)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
