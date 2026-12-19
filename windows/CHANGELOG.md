@@ -4,7 +4,19 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 13:17 MYT_
+_Generated: 19 Dec 2026 • 23:19 MYT_
+
+## 19 Dec 2026 • 23:19 MYT — `da695ba`
+
+**feat(windows): support YouTube Music playlist queues**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da695ba7149133d2ab3e1a14490909ecb2a7df19)
+
+- ✏️ Updated: `windows/package.json`
+- ✏️ Updated: `windows/src/index.js`
+- ➕ Added: `windows/src/music-playlist.js`
+- ✏️ Updated: `windows/src/music-store.js`
+- ✏️ Updated: `windows/src/music.js`
+- ➕ Added: `windows/test/music-playlist.test.js`
 
 ## 19 Dec 2026 • 13:17 MYT — `c01183a`
 
@@ -724,13 +736,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02d05e2d2e66b3d415a2b4899ccc8f5ca1d24d8d)
 
 - ➕ Added: `desktop/release notes/0.1.8.md`
-
-## 16 Dec 2026 • 19:38 MYT — `628ed92`
-
-**docs(desktop): track 0.1.8 backup export integration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/628ed9221cf1eb733959feeb1b435f6f0b82c6ad)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
