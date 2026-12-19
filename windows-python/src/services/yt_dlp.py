@@ -36,7 +36,8 @@ def _drain_pipe(
 ) -> None:
     """Drain a child pipe continuously while retaining only a bounded prefix."""
     try:
-        while chunk := stream.read(64 * 1024):
+        read_chunk = getattr(stream, "read1", stream.read)
+        while chunk := read_chunk(64 * 1024):
             remaining = limit - len(capture)
             if len(chunk) > remaining and overflow is not None:
                 overflow.set()
@@ -124,10 +125,16 @@ class YtDlpClient:
         stdout_buffer = bytearray()
         stderr_buffer = bytearray()
         output_overflow = threading.Event()
-        options: dict[str, Any] = (
-            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
-            if os.name == "nt" else {"start_new_session": True}
-        )
+        if os.name == "nt":
+            # Keep console control events from crossing into the bot process.
+            # taskkill /T is used for process-tree cleanup on this platform.
+            creation_flags = (
+                getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+                | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+            )
+            options: dict[str, Any] = {"creationflags": creation_flags}
+        else:
+            options = {"start_new_session": True}
         try:
             process = subprocess.Popen(
                 list(command),

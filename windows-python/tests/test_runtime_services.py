@@ -213,6 +213,17 @@ class RuntimeServicesTests(unittest.TestCase):
                         "https://youtube.com/playlist?list=PLabc", "u"
                     )
 
+                cancelled_client = client("import time\ntime.sleep(30)")
+                pending = asyncio.create_task(
+                    cancelled_client.fetch_playlist_tracks(
+                        "https://youtube.com/playlist?list=PLabc", "u"
+                    )
+                )
+                await asyncio.sleep(0.15)
+                pending.cancel()
+                with self.assertRaises(asyncio.CancelledError):
+                    await pending
+
         asyncio.run(scenario())
 
 
