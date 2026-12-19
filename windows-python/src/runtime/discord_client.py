@@ -1,4 +1,4 @@
-"""Pycord Gateway adapter; command handlers and voice player remain separate."""
+"""Pycord Gateway adapter and composition root for the Python runtime."""
 from __future__ import annotations
 
 import asyncio
@@ -9,8 +9,13 @@ from typing import Any
 
 from config import Settings
 from core.prefix import DEFAULT_PREFIX, is_valid_prefix
+from runtime.music_player import DiscordMusicPlayer
+from runtime.music_queue import MusicQueueManager
+from services.yt_dlp import YtDlpClient
 from storage.advanced_store import AdvancedStore
+from storage.music_store import MusicStore
 from .commands import register_core_commands
+from .music_commands import register_music_commands
 from .presence import PresenceManager
 
 MusicSnapshotProvider = Callable[[], Mapping[str, Any] | None]
@@ -84,12 +89,16 @@ def create_bot(
     advanced_store: AdvancedStore | None = None,
     presence_manager: PresenceManager | None = None,
     music_snapshot_provider: MusicSnapshotProvider | None = None,
+    music_store: MusicStore | None = None,
+    music_queue: MusicQueueManager | None = None,
+    music_player: DiscordMusicPlayer | None = None,
     logger: logging.Logger | None = None,
 ) -> Any:
-    """Create a Pycord bridge bot using the original Node.js Gateway intents.
+    """Create the Pycord bot and wire the music runtime to Gateway commands.
 
-    Pycord is imported lazily so core/storage tooling works without optional
-    Discord packages installed.
+    Pycord is imported lazily so storage and core tests do not require optional
+    Discord packages. Voice support is activated when the first voice command
+    connects; install the project's voice extra for actual playback.
     """
     try:
         import discord
@@ -104,6 +113,16 @@ def create_bot(
     store = advanced_store or AdvancedStore(settings.data_dir / "advanced.json")
     presence = presence_manager or PresenceManager(
         settings.data_dir / "presence.json",
+        logger=resolved_logger,
+    )
+    resolved_music_store = music_store or MusicStore(settings.data_dir / "music.json")
+    queue = music_queue or MusicQueueManager(resolved_music_store, logger=resolved_logger)
+    ytdlp = YtDlpClient(settings.yt_dlp_path, logger=resolved_logger)
+    player = music_player or DiscordMusicPlayer(
+        queue,
+        ytdlp,
+        ffmpeg_path=settings.ffmpeg_path,
+        settings_provider=lambda guild_id: resolved_music_store.settings(guild_id),
         logger=resolved_logger,
     )
 
@@ -127,7 +146,10 @@ def create_bot(
                 case_insensitive=True,
             )
             self._kirin_presence = presence
-            self._kirin_music_snapshot = music_snapshot_provider or (lambda: {"state": "idle"})
+            self._kirin_music_snapshot = music_snapshot_provider or queue.presence_snapshot_cached
+            self._kirin_music_store = resolved_music_store
+            self._kirin_music_queue = queue
+            self._kirin_music_player = player
             self._kirin_logger = resolved_logger
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
@@ -177,6 +199,10 @@ def create_bot(
 
         async def close(self) -> None:
             try:
+                await self._kirin_music_player.shutdown()
+            except Exception:
+                self._kirin_logger.exception("[Music] Shutdown gagal membersihkan voice player.")
+            try:
                 await self._kirin_presence.stop()
             finally:
                 await super().close()
@@ -194,5 +220,15 @@ def create_bot(
         presence,
         owner_check,
         resolved_logger,
+    )
+    register_music_commands(
+        bot,
+        bridge,
+        player,
+        queue,
+        resolved_music_store,
+        presence,
+        resolved_logger,
+        discord_module=discord,
     )
     return bot

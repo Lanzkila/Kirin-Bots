@@ -115,7 +115,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
                 registered = {command.name for command in bot.bridge_commands}
-                self.assertTrue({"ping", "prefix", "presence"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle"}.issubset(registered))
                 prefix_group = next(command for command in bot.bridge_commands if command.name == "prefix")
                 presence_group = next(command for command in bot.bridge_commands if command.name == "presence")
                 self.assertEqual({command.name for command in prefix_group.subcommands}, {"set", "reset"})

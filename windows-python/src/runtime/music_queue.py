@@ -582,7 +582,7 @@ class MusicQueueManager:
         """
         active = [state for state in self._guilds.values() if state.current is not None]
         if any(state.playback_state == "reconnecting" for state in active):
-            return {"state": "reconnecting", "title": ""}
+            return {"state": "reconnecting"}
         for state_name in ("playing", "paused", "buffering"):
             candidates = [
                 state for state in active
