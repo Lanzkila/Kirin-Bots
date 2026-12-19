@@ -1,0 +1,298 @@
+from __future__ import annotations
+
+import asyncio
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+from runtime.music_player import DiscordMusicPlayer
+from runtime.music_queue import MusicQueueManager
+from storage.music_store import MusicStore
+
+
+class FakeAudioSource:
+    def __init__(self, url, **kwargs):
+        self.url = url
+        self.options = kwargs
+        self.cleaned = False
+
+    def cleanup(self):
+        self.cleaned = True
+
+
+class FakeVoiceClient:
+    def __init__(self, channel):
+        self.channel = channel
+        self.connected = True
+        self.playing = False
+        self.paused = False
+        self.source = None
+        self.after = None
+        self.play_calls = []
+
+    def is_connected(self):
+        return self.connected
+
+    def is_playing(self):
+        return self.playing
+
+    def is_paused(self):
+        return self.paused
+
+    def play(self, source, *, after, signal_type="audio"):
+        if self.playing or self.paused:
+            raise RuntimeError("Already playing")
+        self.source = source
+        self.after = after
+        self.playing = True
+        self.play_calls.append({"source": source, "signal_type": signal_type})
+
+    def pause(self):
+        if self.playing:
+            self.playing = False
+            self.paused = True
+
+    def resume(self):
+        if self.paused:
+            self.paused = False
+            self.playing = True
+
+    def stop(self):
+        callback = self.after
+        self.after = None
+        self.playing = False
+        self.paused = False
+        self.source = None
+        if callback:
+            callback(None)
+
+    async def move_to(self, channel):
+        self.channel = channel
+
+    async def disconnect(self, *, force=False):
+        self.connected = False
+        self.stop()
+
+
+class FakeVoiceChannel:
+    def __init__(self, guild, channel_id):
+        self.guild = guild
+        self.id = channel_id
+        self.permissions = SimpleNamespace(connect=True, speak=True)
+
+    def permissions_for(self, _member):
+        return self.permissions
+
+    async def connect(self, *, timeout, reconnect):
+        self.guild.voice_client = FakeVoiceClient(self)
+        return self.guild.voice_client
+
+
+class FakeGuild:
+    def __init__(self, guild_id="guild-1"):
+        self.id = guild_id
+        self.me = object()
+        self.voice_client = None
+        self.voice_state_updates = []
+
+    async def change_voice_state(self, *, channel, self_deaf=False, self_mute=False):
+        self.voice_state_updates.append({
+            "channel": channel,
+            "self_deaf": self_deaf,
+            "self_mute": self_mute,
+        })
+
+
+class FakeYtDlp:
+    def __init__(self, failures=None):
+        self.failures = set(failures or ())
+        self.calls = []
+
+    async def fetch_audio_url(self, source):
+        self.calls.append(source)
+        if source in self.failures:
+            raise RuntimeError("simulated extraction failure")
+        return f"https://cdn.example.test/{source.rsplit('=', 1)[-1]}.opus"
+
+
+def make_tracks(count=2):
+    return [
+        {
+            "url": f"https://youtube.com/watch?v=track{index:02d}",
+            "title": f"Track {index}",
+            "duration": 180,
+            "author": "Artist",
+        }
+        for index in range(count)
+    ]
+
+
+class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.store = MusicStore(Path(self.temp.name) / "music.json")
+        self.queue = MusicQueueManager(self.store)
+        self.ytdlp = FakeYtDlp()
+        self.sources = []
+
+        def source_factory(url, **kwargs):
+            source = FakeAudioSource(url, **kwargs)
+            self.sources.append(source)
+            return source
+
+        self.player = DiscordMusicPlayer(self.queue, self.ytdlp, source_factory=source_factory)
+        self.guild = FakeGuild()
+        self.voice_channel = FakeVoiceChannel(self.guild, "voice-1")
+        self.author = SimpleNamespace(
+            id="user-1",
+            voice=SimpleNamespace(channel=self.voice_channel),
+        )
+        self.context = SimpleNamespace(
+            guild=self.guild,
+            author=self.author,
+            channel=SimpleNamespace(id="text-1"),
+        )
+
+    async def asyncTearDown(self):
+        await self.player.shutdown()
+        self.temp.cleanup()
+
+    async def _finish_current(self):
+        voice = self.guild.voice_client
+        callback = voice.after
+        self.assertIsNotNone(callback)
+        voice.after = None
+        voice.playing = False
+        voice.source = None
+        callback(None)
+        await asyncio.sleep(0.05)
+
+    async def test_enqueue_connects_and_advances_tracks_from_voice_callback(self):
+        queued = await self.player.enqueue_tracks(self.context, make_tracks(2))
+        voice = self.guild.voice_client
+        self.assertEqual(len(queued), 2)
+        self.assertTrue(voice.is_playing())
+        self.assertEqual(voice.source.url, "https://cdn.example.test/track00.opus")
+        self.assertEqual(voice.play_calls[0]["signal_type"], "music")
+        self.assertEqual(self.guild.voice_state_updates[-1]["self_deaf"], True)
+
+        await self._finish_current()
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 1")
+        self.assertTrue(self.guild.voice_client.is_playing())
+        self.assertEqual(len(self.sources), 2)
+
+    async def test_connect_moves_existing_voice_client_and_retains_self_deaf(self):
+        await self.player.connect(self.guild, self.voice_channel)
+        next_channel = FakeVoiceChannel(self.guild, "voice-2")
+        moved = await self.player.connect(self.guild, next_channel)
+
+        self.assertIs(moved, self.guild.voice_client)
+        self.assertEqual(moved.channel.id, "voice-2")
+        self.assertEqual(len(self.guild.voice_state_updates), 2)
+        self.assertTrue(all(item["self_deaf"] for item in self.guild.voice_state_updates))
+
+    async def test_pause_resume_and_skip_move_to_next_track(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(2))
+        self.assertTrue(await self.player.pause(self.guild))
+        self.assertTrue(self.guild.voice_client.is_paused())
+        self.assertTrue(await self.player.resume(self.guild))
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+        self.assertTrue(await self.player.skip(self.guild))
+        await asyncio.sleep(0.05)
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 1")
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+    async def test_unavailable_track_is_skipped_without_blocking_the_remaining_queue(self):
+        rows = make_tracks(2)
+        self.ytdlp.failures.add(rows[0]["url"])
+        await self.player.enqueue_tracks(self.context, rows)
+
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 1")
+        self.assertTrue(self.guild.voice_client.is_playing())
+        self.assertEqual(len(self.sources), 1)
+
+    async def test_volume_change_restarts_at_saved_position_with_new_volume(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+        await asyncio.sleep(0.03)
+        volume = await self.player.set_volume(self.guild, 90)
+        await asyncio.sleep(0.05)
+
+        self.assertEqual(volume, 90)
+        self.assertEqual(len(self.sources), 2)
+        self.assertEqual(self.sources[-1].options["volume"], 90)
+        self.assertGreaterEqual(self.sources[-1].options["seek_seconds"], 0)
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+    async def test_voice_callback_error_skips_failed_track_and_advances(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(2))
+        voice = self.guild.voice_client
+        callback = voice.after
+        self.assertIsNotNone(callback)
+        voice.after = None
+        voice.playing = False
+        voice.source = None
+        callback(RuntimeError("simulated FFmpeg failure"))
+        await asyncio.sleep(0.05)
+
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 1")
+        self.assertTrue(voice.is_playing())
+        self.assertEqual(snapshot["history"], [])
+
+    async def test_skip_during_extraction_ignores_the_stale_audio_source(self):
+        class BlockingYtDlp(FakeYtDlp):
+            def __init__(self):
+                super().__init__()
+                self.started = asyncio.Event()
+                self.release = asyncio.Event()
+                self.calls = 0
+
+            async def fetch_audio_url(self, source):
+                self.calls += 1
+                if self.calls == 1:
+                    self.started.set()
+                    await self.release.wait()
+                return f"https://cdn.example.test/{source.rsplit('=', 1)[-1]}.opus"
+
+        delayed = BlockingYtDlp()
+        player = DiscordMusicPlayer(
+            self.queue, delayed, source_factory=self.source_factory
+        )
+        pending = asyncio.create_task(player.enqueue_tracks(self.context, make_tracks(2)))
+        await asyncio.wait_for(delayed.started.wait(), timeout=2)
+
+        self.assertTrue(await player.skip(self.guild))
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 1")
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+        delayed.release.set()
+        await pending
+        await asyncio.sleep(0.05)
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Track 1")
+        self.assertTrue(self.guild.voice_client.is_playing())
+        self.assertTrue(self.sources[0].cleaned)
+        await player.shutdown()
+
+    async def test_permission_check_and_stop_disconnect(self):
+        self.voice_channel.permissions.speak = False
+        with self.assertRaisesRegex(PermissionError, "Speak"):
+            await self.player.enqueue_tracks(self.context, make_tracks(1))
+
+        self.voice_channel.permissions.speak = True
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+        self.assertTrue(await self.player.stop(self.guild, disconnect=True))
+        self.assertFalse(self.guild.voice_client.is_connected())
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertIsNone(snapshot["current"])
+        self.assertEqual(snapshot["queue"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
