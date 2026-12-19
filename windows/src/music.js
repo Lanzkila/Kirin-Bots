@@ -22,6 +22,7 @@ const {
 } = require('@discordjs/voice');
 const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
+const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload } = require('./music-panel');
 const { lookupLyrics, lyricsPages } = require('./music-lyrics');
@@ -514,6 +515,94 @@ function rawMetadata(source) {
   });
 }
 
+
+const PLAYLIST_METADATA_TIMEOUT_MS = 90_000;
+const PLAYLIST_METADATA_MAX_BYTES = 32 * 1024 * 1024;
+
+function rawPlaylistMetadata(source) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let output = '';
+    let stderr = '';
+    let outputBytes = 0;
+    let proc;
+
+    const finishReject = error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
+      reject(error instanceof Error ? error : new Error(String(error)));
+    };
+
+    const timeout = setTimeout(() => {
+      finishReject(new Error('Masa membaca playlist tamat. Cuba pautan playlist yang lebih kecil atau cuba lagi.'));
+      try { proc?.kill(); } catch {}
+    }, PLAYLIST_METADATA_TIMEOUT_MS);
+    timeout.unref?.();
+
+    try {
+      proc = spawn(
+        ytdlp(),
+        [
+          '--js-runtimes', 'node',
+          '--dump-single-json',
+          '--flat-playlist',
+          '--yes-playlist',
+          '--ignore-errors',
+          '--no-warnings',
+          source
+        ],
+        { windowsHide: true }
+      );
+    } catch (error) {
+      finishReject(new Error('yt-dlp tidak dapat dijalankan: ' + error.message));
+      return;
+    }
+
+    proc.stdout?.on('data', data => {
+      if (settled) return;
+      const chunk = Buffer.isBuffer(data) ? data : Buffer.from(String(data));
+      outputBytes += chunk.length;
+      if (outputBytes > PLAYLIST_METADATA_MAX_BYTES) {
+        finishReject(new Error('Data playlist terlalu besar untuk diproses dengan selamat.'));
+        try { proc.kill(); } catch {}
+        return;
+      }
+      output += chunk.toString('utf8');
+    });
+
+    proc.stderr?.on('data', data => {
+      if (settled || stderr.length >= 8_192) return;
+      stderr += String(data).slice(0, 8_192 - stderr.length);
+    });
+
+    proc.on('error', error => {
+      finishReject(new Error('yt-dlp tidak dapat dijalankan: ' + error.message));
+    });
+
+    proc.on('close', code => {
+      if (settled) return;
+      if (code !== 0) {
+        finishReject(new Error(stderr.trim() || 'yt-dlp gagal membaca playlist (kod ' + code + ').'));
+        return;
+      }
+
+      try {
+        const result = JSON.parse(output);
+        if (!Array.isArray(result.entries)) {
+          finishReject(new Error('Pautan itu tidak mengandungi playlist YouTube yang boleh dibaca.'));
+          return;
+        }
+        settled = true;
+        clearTimeout(timeout);
+        resolve(result);
+      } catch (error) {
+        finishReject(new Error('Metadata playlist tidak sah: ' + error.message));
+      }
+    });
+  });
+}
+
 function toTrack(item, requester, direct = false) {
   if (!item?.webpage_url && !item?.original_url && !item?.url) return null;
   return {
@@ -650,54 +739,97 @@ function queueCard(track, gid, options = {}) {
   const positionInQueue = s ? s.queue.findIndex(item => item === track) + 1 : 0;
   const nowPlaying = s?.current === track;
   const cancelled = options.status === 'cancelled';
+  const playlist = options.playlist || null;
 
   const embed = new EmbedBuilder()
     .setColor(activePlayerColor(gid, cancelled))
     .setAuthor({
-      name: cancelled
-        ? '❌ Request Dibatalkan'
-        : nowPlaying ? '▶️ Now Playing' : '✅ Added to Queue'
+      name: playlist
+        ? '📃 Playlist Added to Queue'
+        : cancelled
+          ? '❌ Request Dibatalkan'
+          : nowPlaying ? '▶️ Now Playing' : '✅ Added to Queue'
     })
-    .setTitle(track.title.slice(0, 256))
-    .setURL(track.url)
-    .setDescription(
-      `${track.author || 'Tidak diketahui'} • ${track.duration ? time(track.duration) : 'LIVE / Unknown'}`
-      + (!cancelled && !nowPlaying && positionInQueue ? `\nPosisi queue: **#${positionInQueue}**` : '')
-    );
+    .setTitle(short(playlist?.title || track.title, 256))
+    .setURL(playlist?.url || track.url)
+    .setDescription(playlist
+      ? '**' + playlist.count + ' lagu** dimasukkan mengikut susunan asal playlist.\n\n▶️ Bermula dengan: [' + short(track.title, 90) + '](' + track.url + ')'
+      : (track.author || 'Tidak diketahui') + ' • ' + (track.duration ? time(track.duration) : 'LIVE / Unknown')
+        + (!cancelled && !nowPlaying && positionInQueue ? '\nPosisi queue: **#' + positionInQueue + '**' : ''));
 
-  if (track.thumbnail) embed.setThumbnail(track.thumbnail);
+  if (playlist?.thumbnail) embed.setThumbnail(playlist.thumbnail);
+  else if (track.thumbnail && !playlist) embed.setThumbnail(track.thumbnail);
+  if (playlist) embed.setFooter({ text: 'Semua lagu ditambah dalam susunan playlist asal.' });
 
   return {
     embeds: [embed],
-    components: options.requestControls ? requestButtons(track, cancelled) : []
+    components: !playlist && options.requestControls ? requestButtons(track, cancelled) : []
   };
 }
 
-function queueView(gid) {
+const QUEUE_PAGE_SIZE = 10;
+
+function queueView(gid, requestedPage = 0) {
   const s = state(gid);
+  const total = s.queue.length;
+  const totalPages = Math.max(1, Math.ceil(total / QUEUE_PAGE_SIZE));
+  const requested = Number.isFinite(Number(requestedPage)) ? Math.floor(Number(requestedPage)) : 0;
+  const page = Math.max(0, Math.min(totalPages - 1, requested));
+  const start = page * QUEUE_PAGE_SIZE;
+  const pageTracks = s.queue.slice(start, start + QUEUE_PAGE_SIZE);
   const rows = [];
 
-  if (s.current) {
-    rows.push(`▶️ **Now:** [${short(s.current.title, 80)}](${s.current.url}) • ${time(s.current.duration)}`);
+  if (page === 0 && s.current) {
+    rows.push('▶️ **Now:** [' + short(s.current.title, 76) + '](' + s.current.url + ') • ' + time(s.current.duration));
   }
 
-  s.queue.slice(0, 15).forEach((track, index) => {
-    rows.push(`**${index + 1}.** [${short(track.title, 76)}](${track.url}) • ${time(track.duration)}`);
+  pageTracks.forEach((track, index) => {
+    rows.push('**' + (start + index + 1) + '.** [' + short(track.title, 70) + '](' + track.url + ') • ' + time(track.duration));
   });
 
-  const more = Math.max(0, s.queue.length - 15);
-  if (more) rows.push(`\n…and **${more}** lagu lagi.`);
+  if (!rows.length) rows.push('Queue kosong.');
+
+  const range = total ? (start + 1) + '–' + Math.min(start + QUEUE_PAGE_SIZE, total) : '0';
+  const components = totalPages > 1 ? [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId('music_queue_page:' + (page - 1))
+        .setLabel('Sebelumnya')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(page === 0),
+      new ButtonBuilder()
+        .setCustomId('music_queue_page:' + (page + 1))
+        .setLabel('Seterusnya')
+        .setStyle(ButtonStyle.Secondary)
+        .setDisabled(page >= totalPages - 1)
+    )
+  ] : [];
 
   return {
     embeds: [
       new EmbedBuilder()
         .setColor(activePlayerColor(gid))
         .setTitle('📜 Music Queue')
-        .setDescription(rows.join('\n') || 'Queue kosong.')
-        .setFooter({ text: `${s.queue.length} menunggu • ${s.history.length} dalam history` })
-    ]
+        .setDescription(rows.join('\n'))
+        .setFooter({ text: range + ' / ' + total + ' lagu menunggu • Halaman ' + (page + 1) + '/' + totalPages + ' • ' + s.history.length + ' dalam history' })
+    ],
+    components
   };
 }
+
+async function queuePageButton(i) {
+  const match = /^music_queue_page:(\d+)$/.exec(i.customId);
+  if (!match) return false;
+
+  if (i.message?.author?.id !== i.client.user.id) {
+    await i.reply({ content: 'Panel queue ini bukan milik bot.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  await i.update(queueView(i.guildId, Number(match[1])));
+  return true;
+}
+
 
 function short(value, max) {
   const text = String(value || 'Unknown').replace(/\s+/g, ' ').trim();
@@ -1004,10 +1136,13 @@ function join(context) {
   return voice;
 }
 
-async function enqueueTrack(context, track) {
+async function enqueueTracks(context, tracks) {
   assertRequestChannel(context);
   const voice = context.member?.voice?.channel;
   if (!voice) throw new Error('Masuk voice channel dahulu.');
+
+  const validTracks = Array.isArray(tracks) ? tracks.filter(track => track?.url) : [];
+  if (!validTracks.length) throw new Error('Tiada lagu yang sah untuk dimasukkan ke queue.');
 
   const gid = context.guildId || context.guild.id;
   const s = state(gid);
@@ -1015,16 +1150,24 @@ async function enqueueTrack(context, track) {
   cancelIdle(s);
 
   const requester = (context.user || context.author).id;
-  const queued = { ...track, requester };
-  queued.queueNumber = ++s.requestCount;
-  queued.requestId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-  s.queue.push(queued);
+  const queued = validTracks.map(track => ({
+    ...track,
+    requester,
+    queueNumber: ++s.requestCount,
+    requestId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+  }));
+
+  s.queue.push(...queued);
   s.textChannelId = context.channelId || context.channel?.id || s.textChannelId;
-  musicStore.recordRequest(gid, requester, queued);
+  musicStore.recordRequests(gid, requester, queued);
   persistSession(gid);
 
   await next(gid);
   return queued;
+}
+
+async function enqueueTrack(context, track) {
+  return (await enqueueTracks(context, [track]))[0];
 }
 
 async function play(context, query) {
@@ -1285,19 +1428,34 @@ function selectPayload(title, description, tracks, userId, type, extra = {}) {
 
 async function request(context, query, options = {}) {
   assertRequestChannel(context);
+  const requester = (context.user || context.author).id;
+
   if (/^https?:\/\//i.test(query)) {
-    const requester = (context.user || context.author).id;
+    if (isPlaylistUrl(query)) {
+      const playlistMetadata = await rawPlaylistMetadata(query);
+      const tracks = playlistTracksFromMetadata(playlistMetadata, requester);
+      if (!tracks.length) {
+        throw new Error('Playlist ini tiada lagu yang boleh dimainkan atau semua entry tidak tersedia.');
+      }
 
-    // Resolve metadata first. attach() removes the previous panel only after
-    // its replacement is sent, so a failed request/send cannot leave no player.
-    const tracks = [await metadata(query, requester)];
+      const queued = await enqueueTracks(context, tracks);
+      return {
+        kind: 'played',
+        track: queued[0],
+        playlist: {
+          title: playlistMetadata.title || playlistMetadata.playlist_title || 'YouTube Music Playlist',
+          url: playlistMetadata.webpage_url || query,
+          thumbnail: playlistMetadata.thumbnail || null,
+          count: queued.length
+        }
+      };
+    }
 
-    const queued = [];
-    for (const track of tracks) queued.push(await enqueueTrack(context, track));
-    return { kind: 'played', track: queued[0] };
+    // Single-song links retain the existing single-track metadata path.
+    const track = await metadata(query, requester);
+    return { kind: 'played', track: await enqueueTrack(context, track) };
   }
 
-  const requester = (context.user || context.author).id;
   const gid = context.guildId || context.guild.id;
   const tracks = await searchCandidates(query, requester, 5);
   if (tracks.length === 1) return { kind: 'played', track: await enqueueTrack(context, tracks[0]) };
@@ -1306,7 +1464,7 @@ async function request(context, query, options = {}) {
     kind: 'select',
     payload: selectPayload(
       '🔎 Music Search • Pilih Lagu',
-      tracks.map((track, index) => `**${index + 1}.** ${short(track.title, 70)} — ${short(track.author, 45)}`).join('\n'),
+      tracks.map((track, index) => '**' + (index + 1) + '.** ' + short(track.title, 70) + ' — ' + short(track.author, 45)).join('\n'),
       tracks,
       requester,
       'search',
@@ -2012,7 +2170,7 @@ async function modal(i) {
   await i.deferReply({ flags: MessageFlags.Ephemeral });
   try {
     const result = await request(i, query, { reusePanel: false, requestControls: true });
-    await i.editReply(result.kind === 'select' ? result.payload : queueCard(result.track, i.guildId, { requestControls: true }));
+    await i.editReply(result.kind === 'select' ? result.payload : queueCard(result.track, i.guildId, { requestControls: true, playlist: result.playlist }));
     if (result.kind === 'played') {
       // The form/search receipt stays private; the new player is a public message.
       const panel = await i.followUp({ ...view(i.guildId), fetchReply: true }).catch(() => {
@@ -2028,6 +2186,7 @@ async function modal(i) {
 }
 
 async function button(i) {
+  if (i.customId.startsWith('music_queue_page:')) return queuePageButton(i);
   if (i.customId.startsWith('music_lyrics_')) return lyricsPageButton(i);
   if (i.customId.startsWith('music_req_')) return requestButton(i);
   if (i.customId === 'music_resume_session') {

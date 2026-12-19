@@ -609,7 +609,7 @@ client.on(Events.InteractionCreate, async interaction => {
         return;
       }
       const track = result.track;
-      await interaction.editReply(music.queueCard(track, interaction.guildId));
+      await interaction.editReply(music.queueCard(track, interaction.guildId, { playlist: result.playlist }));
       const panel = await interaction.followUp({ ...music.view(interaction.guildId), fetchReply: true });
       music.attach(interaction.guildId, panel);
       return;

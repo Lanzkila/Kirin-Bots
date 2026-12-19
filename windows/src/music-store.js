@@ -183,6 +183,19 @@ function recordRequest(guildId, userId, track) {
   write();
 }
 
+function recordRequests(guildId, userId, tracks) {
+  const items = Array.isArray(tracks) ? tracks.filter(Boolean) : [];
+  if (!userId || !items.length) return;
+
+  const stats = statUser(guildId, userId);
+  stats.requests += items.length;
+  for (const track of items) {
+    incrementMap(stats.tracks, track.title || track.url);
+    incrementMap(stats.artists, track.author || 'Unknown');
+  }
+  write();
+}
+
 function recordPlayed(guildId, userId, track, seconds = 0) {
   if (!userId || !track) return;
   const g = guild(guildId);
@@ -270,6 +283,7 @@ module.exports = {
   deletePlaylist,
   listPlaylists,
   recordRequest,
+  recordRequests,
   recordPlayed,
   userStats,
   serverStats,
