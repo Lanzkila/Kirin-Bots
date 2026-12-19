@@ -4,7 +4,18 @@
 
 _Period: **19 Nov 2026 — 19 Dec 2026** (rolling one-month window)_
 
-_Generated: 19 Dec 2026 • 23:30 MYT_
+_Generated: 19 Dec 2026 • 23:37 MYT_
+
+## 19 Dec 2026 • 23:36 MYT — `ef6fd1e`
+
+**feat(desktop): expose playlist and chat presence support**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef6fd1ef1dab4f8427335a791d1cb208c43b4415)
+
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 19 Dec 2026 • 23:30 MYT — `0e7e984`
 
@@ -732,13 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f17e642d031adea1b0dec3284a5dccca5e8947a)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:39 MYT — `9202b0a`
-
-**test(windows): match backup path validation message**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9202b0a16f95813cce964162610141d115285b71)
-
-- ✏️ Updated: `windows/test/full-backup.test.js`
 
 ---
 
