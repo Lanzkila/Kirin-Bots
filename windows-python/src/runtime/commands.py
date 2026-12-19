@@ -63,7 +63,6 @@ def _presence_status(manager: Any) -> str:
 
 def register_core_commands(
     bot: Any,
-    discord: Any,
     bridge: Any,
     store: Any,
     presence: Any,
@@ -97,7 +96,7 @@ def register_core_commands(
         )
 
     @prefix.command(name="set", description="Tukar simbol prefix bot")
-    @discord.option(
+    @bridge.bridge_option(
         "symbol",
         description="Gunakan 1–3 simbol, contoh = atau !!",
         min_length=1,
@@ -146,12 +145,12 @@ def register_core_commands(
         await _respond(ctx, _presence_status(presence))
 
     @presence_status.command(name="set", description="Tetapkan satu Activity manual")
-    @discord.option(
+    @bridge.bridge_option(
         "activity_type",
         description="Jenis Activity",
         choices=["playing", "listening", "watching", "competing"],
     )
-    @discord.option(
+    @bridge.bridge_option(
         "text",
         description="Teks Activity",
         min_length=1,
@@ -173,8 +172,8 @@ def register_core_commands(
         )
 
     @presence_status.command(name="auto", description="Hidup atau matikan Auto Presence")
-    @discord.option("state", description="Keadaan Auto", choices=["on", "off"])
-    @discord.option(
+    @bridge.bridge_option("state", description="Keadaan Auto", choices=["on", "off"])
+    @bridge.bridge_option(
         "interval",
         description="Sela pertukaran idle, 30–3600 saat",
         min_value=30,

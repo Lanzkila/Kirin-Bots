@@ -50,12 +50,6 @@ class FakeBridge:
         return lambda callback: callback
 
 
-class FakeDiscord:
-    @staticmethod
-    def option(_name, **_kwargs):
-        return lambda callback: callback
-
-
 class CommandRegistrationTests(unittest.TestCase):
     def test_initial_core_command_groups_are_registered(self):
         bot = FakeBot()
@@ -63,7 +57,6 @@ class CommandRegistrationTests(unittest.TestCase):
             presence = PresenceManager(Path(tmp) / "presence.json")
             register_core_commands(
                 bot,
-                FakeDiscord,
                 FakeBridge,
                 AdvancedStore(Path(tmp) / "advanced.json"),
                 presence,

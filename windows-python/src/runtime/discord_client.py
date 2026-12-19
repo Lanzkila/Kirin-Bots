@@ -191,7 +191,6 @@ def create_bot(
 
     register_core_commands(
         bot,
-        discord,
         bridge,
         store,
         presence,
