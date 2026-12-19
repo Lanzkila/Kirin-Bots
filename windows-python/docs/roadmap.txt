@@ -37,7 +37,7 @@ Python runtime (WIP)
 - [DONE] Port yt-dlp single-track metadata, best-audio URL extraction and audio-only search ranking; fixtures cover Topic, Official Audio, live/video filtering, direct links and URL safety across the Windows/Linux Python matrix.
 - [DONE] Add a Pycord FFmpeg Opus AudioSource factory with safe URL/executable validation, reconnect options, seek, volume, bass/nightcore/vaporwave/karaoke filters and 3-band equalizer; factory contract tests pass without launching FFmpeg.
 - [DONE] Build an isolated per-guild Pycord VoiceClient controller with connect/move, AudioSource ownership, callback handoff from the audio thread, queue advance, unavailable-track skip, pause/resume/skip/stop and seek-preserving volume restart; fake-voice lifecycle tests pass in CI.
-- [DONE] Register the initial music slash/prefix command group: join, play, queue, nowplaying, pause, resume, skip, stop, volume, loop, shuffle, clear and remove. Search choices are bound to the requesting user and playlist requests enqueue as a batch; command adapter tests pass.
+- [DONE] Register the initial music slash/prefix command group: join, play, queue, nowplaying, pause, resume, skip, stop, volume, loop, autoplay, shuffle, clear and remove. Search choices are bound to the requesting user and playlist requests enqueue as a batch; command adapter tests pass.
 - [DONE] Wire the queue synchronous Presence snapshot into PresenceManager and emit music-request activity when a track or playlist is requested.
 - [WIP] Persist/recover active voice sessions on READY/resume and verify reconnect/playback on a controlled Discord server.
 - [DONE] Connect MusicQueueManager, DiscordMusicPlayer and the playlist/direct-track yt-dlp service to Pycord voice-channel commands; retain separate queue and audio-process ownership.
@@ -51,12 +51,13 @@ Python runtime (WIP)
 - [WIP] Complete Advanced XP/Voice/AI live acceptance and role reward synchronization. Chat/voice XP, reminders, temporary voice, rank/leaderboard and Gemini adapter are implemented and CI-tested.
 - [WIP] Complete Notification Center live acceptance and external source adapters. Quiet Hours, timezone policy, 48-hour queue, attachments, heartbeat, retry/expiry, flush lifecycle and operational commands are implemented and covered by unit tests.
 - [TODO] Port AniList/MAL feed polling, Social, Video and Telegram integrations in grouped feature slices.
-- [TODO] Rebuild the full interactive music panel, autoplay and remaining player controls.
+- [DONE] Port Music AutoPlay: bounded yt-dlp search when the queue drains, excludes the completed/recent tracks, preserves the original requester, commits atomically only if no manual request arrived, and persists the toggle; queue/player/command race and failure tests cover the flow.
+- [TODO] Rebuild the full interactive music panel and remaining player controls.
 - [WIP] Validate the completed KirinBackup `.kbu` implementation against sanitized Node.js Windows and Android archive fixtures. Python reader/writer, manifest validation, allowlists, staging, rollback and legacy ZIP conversion are implemented and CI-tested.
 
 Large feature port order (prioritize full subsystems before isolated helpers)
 --------------------------------------------------------------------------
-1. [WIP] Music runtime parity: queue, yt-dlp playlist/search, FFmpeg voice controller and first shared commands are connected; player panel, autoplay and live reconnect acceptance remain.
+1. [WIP] Music runtime parity: queue, yt-dlp playlist/search, FFmpeg voice controller, first shared commands and queue-empty AutoPlay are connected; the interactive player panel and live reconnect acceptance remain.
 2. [WIP] KirinBackup: portable `.kbu` reader/writer, validation, safe staging, rollback and legacy ZIP conversion are implemented; cross-runtime fixtures remain.
 3. [WIP] Community: AutoMod, suggestions/voting, tickets, moderation cases, role menus and temporary roles are implemented; controlled guild acceptance remains.
 4. [WIP] Advanced: XP/levels, voice sessions/temp channels, rank views, reminders and Gemini AI are implemented; reward-role sync and live API acceptance remain.
