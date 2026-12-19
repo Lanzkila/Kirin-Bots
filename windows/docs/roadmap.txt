@@ -1,3 +1,9 @@
+Windows source 2.2.1 — playlist queues and chat-aware Presence release notes (WIP 2026-12-19)
+- [DONE] Extend the existing unreleased `2.2.1.md` development note with playlist queue and chat-aware Auto Presence changes.
+- [DONE] Record playlist CI #149 (59 tests passed) and Presence CI #150 (61 tests passed).
+- [TODO] Complete live yt-dlp/Discord playlist playback and Chat Activity Presence acceptance before publishing or tagging 2.2.1.
+- Scope: `windows/` source version only. Do not bump the package version or create a release until release approval.
+
 Kirin Bots — Windows NodeJS Bot Source Roadmap
 =================================================
 
@@ -41,7 +47,7 @@ Discord Presence / Activity
 - [TODO] Verify real Discord typing, message and `/p` / `/play` activity transitions in a controlled server; automated tests use a mock Gateway client.
 
 YouTube / YouTube Music playlist queue
-- [WIP] Detect finite YouTube and YouTube Music playlist URLs separately from existing single-video URLs; generated Mix/radio lists stay outside playlist expansion.
+- [DONE] Detect finite YouTube and YouTube Music playlist URLs separately from existing single-video URLs; generated Mix/radio lists stay outside playlist expansion.
 - [DONE] Resolve playlist metadata with yt-dlp flat-playlist mode, normalize entries into individual playable video URLs, preserve the original order and intentional duplicates, and skip deleted/private/unresolvable entries without reordering the remaining tracks.
 - [DONE] Add all resolved tracks through one queue operation; update per-track requester statistics in a single store write and persist the session without changing the single-song playback path.
 - [DONE] Show playlist title and track count in the request receipt; add paginated `/queue` output so every queued track can be inspected across pages.

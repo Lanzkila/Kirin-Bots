@@ -1,3 +1,10 @@
+Desktop 0.1.11 — playlist, Presence and footer release notes (WIP 2026-12-19)
+- [DONE] Add the next Desktop updater release note after the published `desktop-v0.1.10` release.
+- [DONE] Document the shared YouTube / YouTube Music playlist queue and chat-aware Presence integration without creating a second bot runtime.
+- [DONE] Document the automatic current-year copyright footer and its layout behavior.
+- [WIP] Verify Windows bot tests, Desktop UI checks, runtime preparation, Rust tests and the Windows x64 NSIS installer in [Desktop CI #50506816155](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50506816155); installer build was still running when notes were prepared.
+- [TODO] Test the installer and live playlist/Discord Presence behavior on a real Windows PC before publishing `desktop-v0.1.11`.
+
 Year-aware copyright footer — Desktop UI (WIP 2026-12-19)
 - [DONE] Match Android's centered “© Lanzkila • [current year]” copyright format.
 - [DONE] Resolve the year from the local system date at startup; keep the HTML time element empty with no hard-coded fallback year.
