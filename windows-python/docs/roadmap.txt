@@ -20,6 +20,7 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port `music-store.js` data operations and preserve the `guilds` / `users` JSON contract for settings, history, favorites, saved playlists, statistics and sessions.
 - [WIP] Port `advanced-store.js` XP, level, chat/voice statistics and voice-session checkpoint operations; dedicated schema and behavior tests pass locally, awaiting full Windows CI.
 - [WIP] Port `feature-store.js` settings, AutoMod, watchlist, suggestion, ticket, case, role-menu, temp-role and pending-delete operations; dedicated schema and behavior tests pass locally, awaiting full Windows CI.
+- [WIP] Port `store.js` guild settings and per-user warnings into two independent, validated JSON stores; keep original `settings.json` / `warnings.json` contracts and verify with fixture tests.
 - [WIP] Port playlist yt-dlp subprocess integration with shell-free execution, time/output bounds, bounded stderr and process-tree cleanup. Direct worker guards and async wrapper tests are in place; Windows async child-process integration still needs a stable CI verification.
 - [WIP] Add tests for settings parsing, concurrency, music-store behavior, runtime locking, Presence lifecycle and yt-dlp failure paths; Windows async child-process coverage remains isolated while the runner SIGINT issue is investigated.
 - [TODO] Compare the Python MusicStore against sanitized real `music.json` fixtures from Windows and verify all legacy fields/migrations.

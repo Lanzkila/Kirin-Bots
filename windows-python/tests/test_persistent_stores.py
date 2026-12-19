@@ -6,6 +6,7 @@ from pathlib import Path
 from storage.advanced_store import AdvancedStore
 from storage.feature_store import FeatureStore
 from storage.json_store import StoreCorruptionError
+from storage.settings_warning_store import SettingsWarningStore
 
 
 class AdvancedStoreTests(unittest.TestCase):
@@ -141,6 +142,48 @@ class FeatureStoreTests(unittest.TestCase):
             store = FeatureStore(path)
             with self.assertRaises(StoreCorruptionError):
                 store.read()
+
+
+class SettingsWarningStoreTests(unittest.TestCase):
+    def test_settings_merge_and_warnings_lifecycle_preserve_json_shape(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = SettingsWarningStore(tmp)
+            self.assertEqual(store.get_settings("g"), {})
+            self.assertEqual(store.get_warnings("g", "u"), [])
+
+            first = store.update_settings("g", {"prefix": "!", "language": "ms"})
+            second = store.update_settings("g", {"prefix": "?", "musicChannel": "c1"})
+            self.assertEqual(first, {"prefix": "!", "language": "ms"})
+            self.assertEqual(second, {
+                "prefix": "?", "language": "ms", "musicChannel": "c1"
+            })
+            self.assertEqual(store.get_settings("g"), second)
+
+            warnings = store.add_warning("g", "u", {"reason": "spam", "at": 100})
+            warnings = store.add_warning("g", "u", {"reason": "caps", "at": 200})
+            self.assertEqual(len(warnings), 2)
+            self.assertEqual(store.get_warnings("g", "u")[1]["reason"], "caps")
+
+            data_dir = Path(tmp)
+            settings_data = json.loads((data_dir / "settings.json").read_text(encoding="utf-8"))
+            warnings_data = json.loads((data_dir / "warnings.json").read_text(encoding="utf-8"))
+            self.assertEqual(settings_data, {"g": second})
+            self.assertEqual(len(warnings_data["g"]["u"]), 2)
+
+            store.clear_warnings("g", "u")
+            self.assertEqual(store.get_warnings("g", "u"), [])
+            self.assertEqual(store.get_warnings("g", "other"), [])
+
+    def test_settings_and_warning_schema_fail_closed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            (data_dir / "settings.json").write_text('{"g": []}', encoding="utf-8")
+            (data_dir / "warnings.json").write_text('{"g": {"u": {}}}', encoding="utf-8")
+            store = SettingsWarningStore(data_dir)
+            with self.assertRaises(StoreCorruptionError):
+                store.get_settings("g")
+            with self.assertRaises(StoreCorruptionError):
+                store.get_warnings("g", "u")
 
 
 if __name__ == "__main__":

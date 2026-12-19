@@ -12,7 +12,8 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 | `presence.js` runtime manager | Manual/Auto behavior, Voice reconnect > music request > playback > chat priority, chat expiry, idle rotation and serialized updates | `src/runtime/presence.py` — adapter-neutral asyncio manager; Discord Gateway integration remains TODO |
 | `music-store.js` | Default guild settings, legacy color migration, history, favorites, saved playlists, statistics and current/last sessions | `src/storage/music_store.py` — retains `guilds` / `users` JSON contract and uses atomic process-safe storage |
 | `runtime-lock.js` | PID file, stale PID cleanup, single-instance acquisition and release | `src/runtime_lock.py` — same `.kirin-runtime.lock` name and PID text contract |
-| `store.js` / JSON writing patterns | Durable replacement, defaults, validation and serialized read-modify-write behavior | `src/storage/json_store.py` — atomic JSON file store; feature-specific stores are still TODO |
+| `store.js` | Per-guild settings merge and per-user warning add/read/clear behavior | `src/storage/settings_warning_store.py` — keeps separate `settings.json` / `warnings.json` files and uses atomic process-safe updates |
+| JSON writing patterns | Durable replacement, defaults, validation and serialized read-modify-write behavior | `src/storage/json_store.py` — shared atomic JSON file store |
 | Startup configuration | `DISCORD_TOKEN`, `FFMPEG_PATH`, `YTDLP_PATH` and data directory settings | `src/config.py` and `.env.example` — safe subset parser, no shell evaluation |
 
 ## Reusable contracts; implementation still required
