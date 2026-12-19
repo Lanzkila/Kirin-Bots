@@ -141,12 +141,17 @@ def register_music_commands(
     logger: logging.Logger,
     *,
     discord_module: Any = None,
+    panel_manager: Any = None,
 ) -> None:
     """Register slash/prefix music commands with requester-bound search choices."""
 
     async def report_error(ctx: Any, error: Exception) -> None:
         logger.info("[Music] Command ditolak/gagal: %s", error)
         await _send(ctx, f"❌ {error}", ephemeral=True)
+
+    async def refresh_panel(guild_id: object) -> None:
+        if panel_manager is not None:
+            await panel_manager.refresh(guild_id)
 
     @bot.bridge_command(name="join", description="Sambungkan bot ke voice channel kau")
     async def music_join(ctx: Any) -> None:
@@ -205,6 +210,8 @@ def register_music_commands(
                         selected = tracks[index]
                         await _request_context(interaction, store)
                         queued = await player.enqueue_tracks(interaction, [selected])
+                        if panel_manager is not None:
+                            await panel_manager.publish_safely(interaction.guild, interaction.channel)
                         await _refresh_presence(presence, request=query)
                         title = _short(queued[0].get("title") or "Lagu", 150)
                         await interaction.followup.send(
@@ -229,6 +236,8 @@ def register_music_commands(
                 message = f"✅ **{count} lagu** daripada playlist ditambah. Bermula dengan **{title}**."
             else:
                 message = f"✅ Ditambah ke queue: **{title}**."
+            if panel_manager is not None:
+                await panel_manager.publish_safely(_guild(ctx), getattr(ctx, "channel", None))
             await _refresh_presence(presence, request=query)
             await _send(ctx, message)
         except Exception as error:
@@ -241,6 +250,9 @@ def register_music_commands(
             await report_error(ctx, ValueError("Queue hanya tersedia dalam server."))
             return
         try:
+            if panel_manager is not None:
+                await panel_manager.send_queue(ctx)
+                return
             snapshot = await queue.snapshot(guild.id)
         except Exception as error:
             await report_error(ctx, error)
@@ -282,6 +294,11 @@ def register_music_commands(
         if not track:
             await _send(ctx, "⏹️ Tiada lagu sedang dimainkan.")
             return
+        if panel_manager is not None:
+            try:
+                await panel_manager.publish_safely(guild, getattr(ctx, "channel", None))
+            except Exception as error:
+                logger.warning("[Music] Panel player gagal dihantar: %s", error)
         state = str(snapshot.get("state") or "idle").title()
         title = _short(track.get("title"), 180)
         url = str(track.get("url") or "").strip()
@@ -365,6 +382,7 @@ def register_music_commands(
             enabled = state == "on"
             await queue.set_loop(guild.id, enabled)
             await _refresh_presence(presence)
+            await refresh_panel(guild.id)
         except Exception as error:
             await report_error(ctx, error)
             return
@@ -378,6 +396,7 @@ def register_music_commands(
             enabled = not bool(snapshot.get("autoplay", False))
             enabled = await queue.set_autoplay(guild.id, enabled)
             await _refresh_presence(presence)
+            await refresh_panel(guild.id)
         except Exception as error:
             await report_error(ctx, error)
             return
@@ -393,6 +412,7 @@ def register_music_commands(
             guild, _member, _settings = await _control_context(ctx, store)
             count = await queue.shuffle(guild.id)
             await _refresh_presence(presence)
+            await refresh_panel(guild.id)
         except Exception as error:
             await report_error(ctx, error)
             return
@@ -404,6 +424,7 @@ def register_music_commands(
             guild, _member, _settings = await _control_context(ctx, store)
             count = await queue.clear_queue(guild.id)
             await _refresh_presence(presence)
+            await refresh_panel(guild.id)
         except Exception as error:
             await report_error(ctx, error)
             return
@@ -423,6 +444,7 @@ def register_music_commands(
             if not removed:
                 raise RuntimeError("Lagu berubah semasa operasi. Semak queue dan cuba lagi.")
             await _refresh_presence(presence)
+            await refresh_panel(guild.id)
         except Exception as error:
             await report_error(ctx, error)
             return

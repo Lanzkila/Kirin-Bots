@@ -58,9 +58,35 @@ class DiscordMusicPlayer:
         self._background_tasks: set[asyncio.Task[None]] = set()
         self._recovery_tasks: dict[str, asyncio.Task[bool]] = {}
         self._panel_manager: Any = None
+        self._checkpoint_task: asyncio.Task[None] | None = None
+        self._shutting_down = False
 
     def set_panel_manager(self, manager: Any) -> None:
         self._panel_manager = manager
+
+    def _ensure_checkpoint_task(self) -> None:
+        if self._shutting_down:
+            return
+        if self._checkpoint_task is not None and not self._checkpoint_task.done():
+            return
+        self._checkpoint_task = asyncio.create_task(
+            self._checkpoint_sessions(),
+            name="kirin-music-session-checkpoint",
+        )
+        self._checkpoint_task.add_done_callback(self._report_background_failure)
+
+    async def _checkpoint_sessions(self) -> None:
+        while True:
+            await asyncio.sleep(30.0)
+            for guild_id in tuple(self._guild_refs):
+                try:
+                    await self._queue.checkpoint(guild_id)
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    self._logger.exception(
+                        "[Music] Session checkpoint gagal untuk guild %s.", guild_id
+                    )
 
     def _schedule_panel_refresh(self, guild_id: object) -> None:
         manager = self._panel_manager
@@ -161,7 +187,11 @@ class DiscordMusicPlayer:
                 raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh pulihkan sesi.")
 
         await self.connect(guild, channel)
-        restored = await self._queue.restore_last_session(gid)
+        restored = await self._queue.restore_last_session(
+            gid,
+            text_channel_id=text_channel_id,
+        )
+        self._ensure_checkpoint_task()
         position = max(0.0, float(restored.get("position") or 0.0))
         started = await self.start_current(guild, seek_seconds=position)
         if not started:
@@ -184,6 +214,7 @@ class DiscordMusicPlayer:
         snapshot = await self._queue.snapshot(gid)
         if snapshot.get("current") is None:
             return False
+        was_paused = snapshot.get("paused") is True
         voice_id = str(snapshot.get("voiceChannelId") or "").strip()
         getter = getattr(guild, "get_channel", None)
         channel = getter(int(voice_id)) if callable(getter) and voice_id.isdigit() else None
@@ -192,8 +223,6 @@ class DiscordMusicPlayer:
             self._schedule_panel_refresh(gid)
             return False
 
-        position = max(0.0, float(snapshot.get("position") or 0.0))
-        was_paused = snapshot.get("paused") is True
         async with slot.lock:
             old_token = slot.generation
             slot.generation += 1
@@ -207,6 +236,8 @@ class DiscordMusicPlayer:
                 voice.stop()
             self._cleanup_source(source)
         await self._queue.mark_reconnecting(gid, True)
+        checkpoint = await self._queue.snapshot(gid)
+        position = max(0.0, float(checkpoint.get("position") or 0.0))
 
         recovered = False
         for attempt in range(int(attempts)):
@@ -235,6 +266,8 @@ class DiscordMusicPlayer:
         return True
 
     def _schedule_recovery(self, guild: Any) -> None:
+        if self._shutting_down:
+            return
         gid = str(getattr(guild, "id", "") or "")
         if not gid:
             return
@@ -257,6 +290,8 @@ class DiscordMusicPlayer:
         task.add_done_callback(finished)
 
     async def on_voice_state_update(self, member: Any, before: Any, after: Any) -> None:
+        if self._shutting_down:
+            return
         guild = getattr(member, "guild", None)
         bot_member = getattr(guild, "me", None)
         if guild is None or bot_member is None:
@@ -377,6 +412,7 @@ class DiscordMusicPlayer:
         """Prepare a source outside the lock, then commit only if its token is current."""
         gid, slot = self._slot(guild.id)
         self._guild_refs[gid] = guild
+        self._ensure_checkpoint_task()
 
         for _attempt in range(101):
             async with slot.lock:
@@ -745,15 +781,21 @@ class DiscordMusicPlayer:
             await self._queue.finish_current(gid, skipped=True)
         if disconnect and self._connected(voice):
             await voice.disconnect(force=True)
+        self._schedule_panel_refresh(gid)
         return True
 
     async def shutdown(self) -> None:
         """Checkpoint active sessions, then disconnect without deleting their queue."""
+        self._shutting_down = True
         for task in tuple(self._recovery_tasks.values()):
             task.cancel()
         if self._recovery_tasks:
             await asyncio.gather(*self._recovery_tasks.values(), return_exceptions=True)
         self._recovery_tasks.clear()
+        if self._checkpoint_task is not None:
+            self._checkpoint_task.cancel()
+            await asyncio.gather(self._checkpoint_task, return_exceptions=True)
+            self._checkpoint_task = None
 
         for guild_id, guild in tuple(self._guild_refs.items()):
             slot = self._slots.get(guild_id)

@@ -348,7 +348,7 @@ class MusicQueueManager:
             if enabled:
                 state.position_seconds = self._position(state)
                 state.started_monotonic = None
-                state.paused = False
+                # Keep pause intent so recovery can resume the same user-visible state.
                 state.playback_state = "reconnecting"
             else:
                 state.playback_state = "buffering"
@@ -535,6 +535,8 @@ class MusicQueueManager:
             previous_track = MusicStore.clean_track(state.history[-1])
             if not previous_track or not previous_track.get("url"):
                 return None
+            if state.current is not None and len(state.queue) >= self._max_queue_tracks:
+                return None
 
             previous = (
                 copy.deepcopy(state.queue),
@@ -572,7 +574,12 @@ class MusicQueueManager:
             saved = await self._store_call(self._store.get_last_session, gid)
             return copy.deepcopy(saved) if isinstance(saved, Mapping) else None
 
-    async def restore_last_session(self, guild_id: object) -> dict[str, Any]:
+    async def restore_last_session(
+        self,
+        guild_id: object,
+        *,
+        text_channel_id: object = None,
+    ) -> dict[str, Any]:
         """Restore the saved track order and playback metadata without connecting voice."""
         gid, state = self._state(guild_id)
         async with state.lock:
@@ -611,7 +618,11 @@ class MusicQueueManager:
             }
             state.request_count = next_number
             state.voice_channel_id = str(saved["voiceChannelId"])
-            state.text_channel_id = str(saved.get("textChannelId") or "") or None
+            state.text_channel_id = (
+                str(text_channel_id).strip()
+                if text_channel_id is not None and str(text_channel_id).strip()
+                else str(saved.get("textChannelId") or "") or None
+            )
             raw_volume = saved.get("volume", 70)
             if isinstance(raw_volume, bool):
                 raw_volume = 70
@@ -642,6 +653,16 @@ class MusicQueueManager:
                 raise
             return self._snapshot_locked(state)
 
+    async def checkpoint(self, guild_id: object) -> bool:
+        """Persist the latest playback offset without changing the playback state."""
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            await self._ensure_loaded(gid, state)
+            if state.current is None and not state.queue:
+                return False
+            await self._persist_locked(gid, state)
+            return True
+
     async def snapshot(self, guild_id: object) -> dict[str, Any]:
         gid, state = self._state(guild_id)
         async with state.lock:
@@ -651,7 +672,7 @@ class MusicQueueManager:
     def _snapshot_locked(self, state: _GuildQueue) -> dict[str, Any]:
         current = _copy_track(state.current)
         playback_state = state.playback_state if current else "idle"
-        if current and state.paused:
+        if current and state.paused and playback_state != "reconnecting":
             playback_state = "paused"
         return {
             "state": playback_state,

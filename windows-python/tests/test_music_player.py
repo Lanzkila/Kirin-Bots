@@ -462,5 +462,24 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.guild.voice_client.is_paused())
 
 
+    async def test_recover_voice_reconnects_and_resumes_from_saved_position(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+        await self.queue.mark_playing(self.guild.id)
+        await asyncio.sleep(0.03)
+        before = await self.queue.snapshot(self.guild.id)
+        old_voice = self.guild.voice_client
+        old_voice.connected = False
+
+        recovered = await self.player.recover_voice(self.guild, attempts=1)
+
+        self.assertTrue(recovered)
+        self.assertIsNot(self.guild.voice_client, old_voice)
+        self.assertTrue(self.guild.voice_client.is_playing())
+        after = await self.queue.snapshot(self.guild.id)
+        self.assertGreaterEqual(after["position"], before["position"])
+        self.assertEqual(after["state"], "playing")
+
+
+
 if __name__ == "__main__":
     unittest.main()

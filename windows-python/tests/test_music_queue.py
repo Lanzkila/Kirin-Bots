@@ -303,5 +303,25 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    async def test_checkpoint_persists_position_and_reconnecting_preserves_pause_intent(self):
+        await self.enqueue(tracks("checkpoint", 1))
+        await self.manager.mark_playing("guild-1")
+        await asyncio.sleep(0.02)
+        self.assertTrue(await self.manager.checkpoint("guild-1"))
+        saved = self.store.get_session("guild-1")
+        self.assertGreater(saved["position"], 0)
+
+        self.assertTrue(await self.manager.pause("guild-1"))
+        paused_before = await self.manager.snapshot("guild-1")
+        self.assertTrue(await self.manager.mark_reconnecting("guild-1", True))
+        reconnecting = await self.manager.snapshot("guild-1")
+
+        self.assertTrue(reconnecting["paused"])
+        self.assertEqual(reconnecting["state"], "reconnecting")
+        self.assertAlmostEqual(reconnecting["position"], paused_before["position"], places=1)
+        self.assertTrue(self.store.get_session("guild-1")["paused"])
+
+
+
 if __name__ == "__main__":
     unittest.main()

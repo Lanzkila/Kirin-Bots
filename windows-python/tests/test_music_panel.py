@@ -1,0 +1,255 @@
+from __future__ import annotations
+
+import asyncio
+import unittest
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+from runtime.music_panel import MusicPanelManager
+
+
+class FakeEmbed:
+    def __init__(self, *, title=None, description=None, colour=None, url=None):
+        self.title = title
+        self.description = description
+        self.colour = colour
+        self.url = url
+        self.fields = []
+        self.thumbnail = None
+        self.footer = None
+
+    def add_field(self, *, name, value, inline=False):
+        self.fields.append({"name": name, "value": value, "inline": inline})
+
+    def set_thumbnail(self, *, url):
+        self.thumbnail = url
+
+    def set_footer(self, *, text):
+        self.footer = text
+
+
+class FakeView:
+    def __init__(self, *, timeout=180):
+        self.timeout = timeout
+        self.children = []
+        self.stopped = False
+
+    def add_item(self, item):
+        self.children.append(item)
+
+    def stop(self):
+        self.stopped = True
+
+
+class FakeButton:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+        self.callback = None
+
+
+class FakeSelect:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+        self.callback = None
+        self.values = []
+
+
+class FakeSelectOption:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+
+
+class FakeDiscord:
+    Embed = FakeEmbed
+    SelectOption = FakeSelectOption
+    ButtonStyle = SimpleNamespace(primary=1, secondary=2, danger=3)
+    ui = SimpleNamespace(View=FakeView, Button=FakeButton, Select=FakeSelect)
+
+
+class FakeQueue:
+    def __init__(self, snapshot):
+        self.value = snapshot
+
+    async def snapshot(self, _guild_id):
+        return self.value
+
+    async def last_session(self, _guild_id):
+        return None
+
+
+class FakeBot:
+    def __init__(self, guild):
+        self.guild = guild
+
+    def get_guild(self, _guild_id):
+        return self.guild
+
+
+class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.user = SimpleNamespace(id="user-1")
+        self.guild = SimpleNamespace(
+            id="guild-1",
+            voice_client=SimpleNamespace(is_connected=lambda: True),
+        )
+        self.snapshot = {
+            "state": "playing",
+            "current": {
+                "requestId": "request-1",
+                "url": "https://youtube.com/watch?v=abcdefghijk",
+                "title": "Track A",
+                "author": "Artist A",
+                "duration": 180,
+                "thumbnail": "https://img.example.test/cover.jpg",
+                "requester": "12345678901234567",
+            },
+            "queue": [
+                {"requestId": "next-1", "url": "https://youtube.com/watch?v=nexttrack0001",
+                 "title": "Track B", "duration": 200},
+            ],
+            "history": [],
+            "volume": 70,
+            "loop": False,
+            "autoplay": True,
+            "paused": False,
+            "voiceChannelId": "voice-1",
+            "position": 15.0,
+        }
+        self.queue = FakeQueue(self.snapshot)
+        self.store = SimpleNamespace(
+            settings=lambda _gid: {},
+            sessions=lambda: [],
+        )
+        self.player = SimpleNamespace()
+        self.lyrics = SimpleNamespace()
+        self.manager = MusicPanelManager(
+            FakeBot(self.guild),
+            self.player,
+            self.queue,
+            self.store,
+            self.lyrics,
+            discord_module=FakeDiscord,
+        )
+
+    def make_interaction(self, user=None):
+        return SimpleNamespace(
+            user=user or self.user,
+            guild=self.guild,
+            response=SimpleNamespace(
+                is_done=lambda: False,
+                send_message=AsyncMock(),
+                edit_message=AsyncMock(),
+                defer=AsyncMock(),
+            ),
+            followup=SimpleNamespace(send=AsyncMock()),
+            data={},
+            channel=SimpleNamespace(id="text-1"),
+        )
+
+    def test_active_player_contains_real_controls_and_metadata(self):
+        embed, view = self.manager._build_panel(self.guild, self.snapshot, None)
+
+        self.assertEqual(embed.title, "Track A")
+        self.assertEqual(embed.url, self.snapshot["current"]["url"])
+        self.assertEqual(embed.thumbnail, self.snapshot["current"]["thumbnail"])
+        self.assertEqual(len(embed.fields), 5)
+        self.assertEqual(len(view.children), 6)
+        self.assertEqual(
+            [item.custom_id for item in view.children[:5]],
+            [
+                "kirin_music:previous",
+                "kirin_music:toggle",
+                "kirin_music:skip",
+                "kirin_music:queue",
+                "kirin_music:favorite",
+            ],
+        )
+        menu_options = view.children[5].options
+        self.assertIn("lyrics", [item.value for item in menu_options])
+        self.assertIn("autoplay", [item.value for item in menu_options])
+        self.assertIn("save_playlist", [item.value for item in menu_options])
+
+    def test_idle_panel_exposes_resume_only_when_a_saved_session_exists(self):
+        snapshot = {**self.snapshot, "state": "idle", "current": None, "queue": []}
+        saved = {"current": {"title": "Saved Track", "duration": 190}, "queue": []}
+
+        embed, view = self.manager._build_panel(self.guild, snapshot, saved)
+
+        self.assertIn("Sesi terakhir tersedia", [field["name"] for field in embed.fields])
+        self.assertIn("resume", [item.value for item in view.children[-1].options])
+        self.assertIn("replay", [item.value for item in view.children[-1].options])
+
+        _, empty_view = self.manager._build_panel(self.guild, snapshot, None)
+        self.assertNotIn("resume", [item.value for item in empty_view.children[-1].options])
+
+    async def test_main_panel_select_uses_component_values(self):
+        from unittest.mock import AsyncMock
+
+        self.manager._dispatch_panel_action = AsyncMock()
+        _embed, view = self.manager._build_panel(self.guild, self.snapshot, None)
+        selector = view.children[-1]
+        selector.values = ["lyrics"]
+        interaction = self.make_interaction()
+
+        await selector.callback(interaction)
+
+        self.manager._dispatch_panel_action.assert_awaited_once_with(interaction, "lyrics")
+
+    async def test_idle_panel_select_routes_resume_action(self):
+        from unittest.mock import AsyncMock
+
+        self.manager._dispatch_panel_action = AsyncMock()
+        snapshot = {**self.snapshot, "state": "idle", "current": None, "queue": []}
+        saved = {"current": {"title": "Saved Track", "duration": 190}, "queue": []}
+        _embed, view = self.manager._build_panel(self.guild, snapshot, saved)
+        selector = view.children[-1]
+        selector.values = ["resume"]
+        interaction = self.make_interaction()
+
+        await selector.callback(interaction)
+
+        self.manager._dispatch_panel_action.assert_awaited_once_with(interaction, "resume")
+
+    async def test_track_picker_paginates_and_blocks_other_users(self):
+        tracks = [
+            {"url": f"https://example.test/{index}", "title": f"Track {index}", "author": "Artist"}
+            for index in range(26)
+        ]
+        embed, view = self.manager._track_picker_payload(
+            SimpleNamespace(user=self.user),
+            tracks,
+            "History",
+            "history",
+            0,
+        )
+        self.assertIn("Halaman 1/2", embed.footer)
+        self.assertEqual(len(view.children[0].options), 25)
+
+        intruder = self.make_interaction(SimpleNamespace(id="other-user"))
+        await view.children[1].callback(intruder)
+        intruder.response.send_message.assert_awaited_once()
+        self.assertTrue(intruder.response.send_message.await_args.kwargs["ephemeral"])
+
+        owner = self.make_interaction()
+        await view.children[2].callback(owner)
+        owner.response.edit_message.assert_awaited_once()
+        next_embed = owner.response.edit_message.await_args.kwargs["embed"]
+        self.assertIn("Halaman 2/2", next_embed.footer)
+
+    async def test_queue_pagination_updates_the_original_ephemeral_message(self):
+        self.snapshot["queue"] = [
+            {"requestId": str(index), "title": f"Track {index}", "duration": 180}
+            for index in range(12)
+        ]
+        owner = SimpleNamespace(user=self.user, guild=self.guild)
+        view = self.manager._queue_view(owner, self.snapshot, 0)
+
+        interaction = self.make_interaction()
+        await view.children[1].callback(interaction)
+
+        interaction.response.edit_message.assert_awaited_once()
+        self.assertIn("Track 11", interaction.response.edit_message.await_args.kwargs["embed"].description)
+
+
+if __name__ == "__main__":
+    unittest.main()

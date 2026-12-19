@@ -11,8 +11,10 @@ from config import Settings
 from core.prefix import DEFAULT_PREFIX, is_valid_prefix
 from runtime.music_player import DiscordMusicPlayer
 from runtime.music_queue import MusicQueueManager
+from runtime.music_panel import MusicPanelManager
 from runtime.notifications import NotificationRuntime, register_notification_commands
 from services.yt_dlp import YtDlpClient
+from services.music_lyrics import MusicLyricsService
 from storage.advanced_store import AdvancedStore
 from storage.feature_store import FeatureStore
 from storage.music_store import MusicStore
@@ -158,6 +160,7 @@ def create_bot(
             self._kirin_music_store = resolved_music_store
             self._kirin_music_queue = queue
             self._kirin_music_player = player
+            self._kirin_music_panel: MusicPanelManager | None = None
             self._kirin_notifications = notification_runtime
             self._kirin_logger = resolved_logger
 
@@ -180,6 +183,12 @@ def create_bot(
             notifications = getattr(self, "_kirin_notifications", None)
             if notifications is not None:
                 await notifications.on_ready(self)
+            music_panel = getattr(self, "_kirin_music_panel", None)
+            if music_panel is not None:
+                try:
+                    await music_panel.on_ready(self)
+                except Exception:
+                    self._kirin_logger.exception("[Music] Panel/session restore gagal semasa READY.")
             user = self.user
             self._kirin_logger.info(
                 "Kirin Bots connected as %s",
@@ -194,6 +203,12 @@ def create_bot(
             notifications = getattr(self, "_kirin_notifications", None)
             if notifications is not None:
                 await notifications.on_resumed(self)
+            music_panel = getattr(self, "_kirin_music_panel", None)
+            if music_panel is not None:
+                try:
+                    await music_panel.on_gateway_resumed()
+                except Exception:
+                    self._kirin_logger.exception("[Music] Voice recovery gagal selepas Gateway resume.")
 
         async def on_typing(self, channel: Any, user: Any, when: Any) -> None:
             if getattr(user, "bot", False):
@@ -222,6 +237,12 @@ def create_bot(
             await self.process_commands(message)
 
         async def on_voice_state_update(self, member: Any, before: Any, after: Any) -> None:
+            music_panel = getattr(self, "_kirin_music_panel", None)
+            if music_panel is not None:
+                try:
+                    await music_panel.on_voice_state_update(member, before, after)
+                except Exception:
+                    self._kirin_logger.exception("[Music] Voice-state recovery gagal.")
             advanced = getattr(self, "_kirin_advanced", None)
             if advanced is not None:
                 await advanced.on_voice_state_update(member, before, after)
@@ -255,6 +276,21 @@ def create_bot(
                 await super().close()
 
     bot = KirinDiscordBot()
+    lyrics = MusicLyricsService(logger=resolved_logger)
+    music_panel = MusicPanelManager(
+        bot,
+        player,
+        queue,
+        resolved_music_store,
+        lyrics,
+        discord_module=discord,
+        presence_manager=presence,
+        logger=resolved_logger,
+    )
+    set_panel_manager = getattr(player, "set_panel_manager", None)
+    if callable(set_panel_manager):
+        set_panel_manager(music_panel)
+    bot._kirin_music_panel = music_panel
     configured_owner_ids = resolve_owner_ids(settings.bot_owner_id)
 
     async def owner_check(user_id: int) -> bool:
@@ -277,6 +313,7 @@ def create_bot(
         presence,
         resolved_logger,
         discord_module=discord,
+        panel_manager=music_panel,
     )
     advanced = register_advanced_commands(
         bot,
