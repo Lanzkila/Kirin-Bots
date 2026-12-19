@@ -251,6 +251,15 @@ class RuntimeServicesTests(unittest.TestCase):
                     with self.assertRaises(YtDlpError):
                         await client._run_json(["--mock"])
 
+        asyncio.run(scenario())
+
+    @unittest.skipIf(
+        os.name == "nt",
+        "Windows console runner injects Ctrl-C during this asyncio cancellation test; native worker cancellation is tested separately.",
+    )
+    def test_ytdlp_async_wrapper_waits_for_worker_cleanup_on_cancellation(self):
+        async def scenario():
+            client = YtDlpClient(command_prefix=(sys.executable,))
             worker_finished = threading.Event()
 
             def blocking_worker(_function, _command, cancel_event):

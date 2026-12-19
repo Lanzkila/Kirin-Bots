@@ -27,7 +27,7 @@ class LevelRewardTierTests(unittest.TestCase):
         )
         self.assertEqual([tier.name for tier in TIERS[8:]], [
             "Kirin Mythic", "Kirin Immortal", "Kirin Ascendant", "Kirin Celestial",
-            "Kirin Cosmic", "Kirin Divine", "Kirin Transcendent", "Kirin Primordial",
+            "Kirin Cosmic", "Kirin Eternal", "Kirin Divine", "Kirin Transcendent", "Kirin Primordial",
             "Kirin Sovereign", "Kirin Omniversal", "Kirin Absolute",
         ])
         self.assertTrue(all(tier.reuse_existing for tier in TIERS[:8]))

@@ -36,7 +36,7 @@ class AnimeTextTests(unittest.TestCase):
     def test_crop_uses_utf16_limit_and_removes_partial_surrogate_or_backslash(self):
         self.assertEqual(crop("abcdef", 4), "abc…")
         self.assertEqual(crop("😀x", 2), "…")
-        self.assertEqual(crop("abc\\", 4), "ab…")
+        self.assertEqual(crop("ab\\cd", 4), "ab…")
         self.assertEqual(crop("text", 0), "")
 
 
