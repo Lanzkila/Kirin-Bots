@@ -107,8 +107,12 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.client = FakeClient(self.guild)
 
     async def _cleanup(self):
-        await self.runtime.shutdown()
-        self.temp.cleanup()
+        runtime = getattr(self, "runtime", None)
+        if runtime is not None:
+            await runtime.shutdown()
+        temp = getattr(self, "temp", None)
+        if temp is not None:
+            temp.cleanup()
 
     async def test_send_or_queue_stores_quiet_notification_without_sending(self):
         with patch.object(self.store, "is_quiet", return_value=True):
