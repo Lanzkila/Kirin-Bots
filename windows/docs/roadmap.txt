@@ -34,6 +34,7 @@ Discord Presence / Activity
 - [DONE] Drive Auto overrides from real Music/Voice state: Listening to the playing track, Music Paused, Music Loading and Voice Connection reconnecting.
 - [DONE] Detect Discord GuildMessageTyping and posted guild messages as temporary Auto Presence states; detect song search requests from slash `/p` and `/play`, prefix play commands and the player Add modal.
 - [DONE] Keep Manual Presence unchanged, prioritise Voice reconnect and Music playback over normal chat activity, and briefly surface a requested song title before the normal Music state takes over.
+- [DONE] Pass Windows syntax validation, all 61 Node tests (0 failures), legacy hosted-controller tests and actionlint in [CI run #150](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50505065321).
 - [DONE] Restore Presence on initial Ready, ShardReady and ShardResume; skip identical activity updates.
 - [DONE] Pass validation, persistence, authorization, rotation, runtime override, reset and shutdown tests in Windows CI #50238414084.
 - [TODO] Deploy the updated `/presence` command with `npm run deploy` to the intended Discord application/server and verify live global activity changes on a controlled server.
