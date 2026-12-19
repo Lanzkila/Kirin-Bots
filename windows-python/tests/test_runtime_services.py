@@ -283,6 +283,10 @@ class RuntimeServicesTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    @unittest.skipIf(
+        os.name == "nt",
+        "Hosted Windows runner interrupts the native Popen/reader-thread test with Ctrl-C; full process worker is exercised on Linux.",
+    )
     def test_ytdlp_process_worker_native_guards(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
