@@ -219,7 +219,7 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         })
         await self.manager.mark_reconnecting("guild-1", True)
         self.assertEqual(self.manager.presence_snapshot_cached(), {
-            "state": "reconnecting", "title": ""
+            "state": "reconnecting"
         })
 
     async def test_presence_snapshot_prioritizes_reconnecting_over_active_playback(self):
