@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:53 MYT_
+_Generated: 20 Dec 2026 • 11:54 MYT_
+
+## 20 Dec 2026 • 11:54 MYT — `8feddb8`
+
+**feat(windows-python): register Health Watch with Gateway**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8feddb82b406ede1315c881e1f6944d90d57cc73)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ## 20 Dec 2026 • 11:53 MYT — `76cbf76`
 
@@ -919,14 +927,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/src/storage/advanced_store.py`
 - ➕ Added: `windows-python/src/storage/feature_store.py`
 - ➕ Added: `windows-python/tests/test_persistent_stores.py`
-
-## 20 Dec 2026 • 00:56 MYT — `5e6b453`
-
-**fix(windows-python): isolate yt-dlp child process on Windows**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e6b453f5a8d801ef9eba68881ed37af18227ecc)
-
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
