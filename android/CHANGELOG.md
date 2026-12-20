@@ -4,7 +4,26 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 02:23 MYT_
+_Generated: 20 Dec 2026 • 15:57 MYT_
+
+## 20 Dec 2026 • 15:56 MYT — `e3a9148`
+
+**feat(branding): unify Kirin Bots mascot across desktop and Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3a91482968da3f0b505f57da541948af286d2e0)
+
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ➕ Added: `android/app/src/main/res/drawable-nodpi/kirinbots_brand.png`
+- ➕ Added: `android/app/src/main/res/drawable-nodpi/kirinbots_launcher.png`
+- ➕ Added: `android/app/src/main/res/drawable-nodpi/kirinbots_monochrome.png`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_logo.xml`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_logo_foreground.xml`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_monochrome.xml`
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_notification.xml`
+- ✏️ Updated: `android/branding/README.md`
+- ➖ Deleted: `android/branding/kirin-bots-mark.svg`
+- ➖ Deleted: `android/branding/kirin-bots-wordmark.svg`
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 02:22 MYT — `48fb448`
 
@@ -722,13 +741,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/41dc819f4558586427883b77fc311570b6497ac9)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 22:13 MYT — `ad8da66`
-
-**docs(android): update port map for native yt-dlp runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad8da667b228e07b450eb5b8cc8f51760e328a9b)
-
-- ✏️ Updated: `android/PORT_MAP.md`
 
 ---
 
