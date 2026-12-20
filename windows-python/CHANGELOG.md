@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:35 MYT_
+_Generated: 20 Dec 2026 • 11:36 MYT_
+
+## 20 Dec 2026 • 11:36 MYT — `948b02e`
+
+**docs(windows-python): document AniList and MAL integration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/948b02e5e8e6112c3f322c5388034321c3725d55)
+
+- ✏️ Updated: `windows-python/README.md`
+- ➕ Added: `windows-python/docs/anilist-mal-runtime.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 11:35 MYT — `cbaa845`
 
