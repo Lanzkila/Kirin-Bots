@@ -71,6 +71,13 @@ def _memory_mb() -> float | None:
             counters.cb = ctypes.sizeof(ProcessMemoryCounters)
             kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
             psapi = ctypes.WinDLL("psapi", use_last_error=True)
+            kernel32.GetCurrentProcess.restype = wintypes.HANDLE
+            psapi.GetProcessMemoryInfo.argtypes = (
+                wintypes.HANDLE,
+                ctypes.POINTER(ProcessMemoryCounters),
+                wintypes.DWORD,
+            )
+            psapi.GetProcessMemoryInfo.restype = wintypes.BOOL
             process = kernel32.GetCurrentProcess()
             ok = psapi.GetProcessMemoryInfo(
                 process, ctypes.byref(counters), counters.cb,
