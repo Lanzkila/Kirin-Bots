@@ -4,6 +4,7 @@ import logging
 import unittest
 from types import SimpleNamespace
 
+from core.prefix import DEFAULT_PREFIX
 from runtime.help import (
     _available_categories,
     _category_state,
@@ -172,7 +173,7 @@ class HelpRegistrationTests(unittest.IsolatedAsyncioTestCase):
         context.respond = respond
         await bot.callback(context)
         self.assertNotIn("ephemeral", response)
-        self.assertIn("Prefix server: !", response["embed"].footer["text"])
+        self.assertIn(f"Prefix server: {DEFAULT_PREFIX}", response["embed"].footer["text"])
 
     async def test_view_blocks_another_user_and_another_guild(self):
         categories = _available_categories({"help": "Help", "play": "Play"})
