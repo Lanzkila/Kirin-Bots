@@ -217,6 +217,27 @@ class RuntimeServicesTests(unittest.TestCase):
             self.assertEqual(read_lock_pid(path), other_pid)
             path.unlink()
 
+    def test_runtime_lock_waits_for_newly_created_empty_node_lockfile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / LOCK_FILENAME
+            path.touch()
+
+            def write_owner_pid():
+                time.sleep(0.04)
+                path.write_text(str(os.getpid()), encoding="utf-8")
+
+            writer = threading.Thread(target=write_owner_pid)
+            writer.start()
+            try:
+                with self.assertRaisesRegex(RuntimeError, "sudah berjalan"):
+                    acquire_runtime_lock(tmp)
+            finally:
+                writer.join(timeout=2)
+
+            self.assertFalse(writer.is_alive())
+            self.assertEqual(read_lock_pid(path), os.getpid())
+            path.unlink()
+
     def test_runtime_lock_concurrent_acquisition_has_exactly_one_owner(self):
         with tempfile.TemporaryDirectory() as tmp:
             barrier = threading.Barrier(2)
