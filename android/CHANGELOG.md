@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 19:21 MYT_
 
+## 20 Dec 2026 • 19:21 MYT — `00e2b16`
+
+**Show transparent platform logos on Android splash screen**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/00e2b160eabf1ad1b9be17ac9041fd8266649e23)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
+
 ## 20 Dec 2026 • 19:20 MYT — `50f37e6`
 
 **Add transparent platform_python platform icon**  
@@ -741,13 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2a3513c9d3a7c76e3e07ec0fb4819cac424d3b4)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-
-## 17 Dec 2026 • 23:44 MYT — `4704645`
-
-**Allow plain version names for GitHub pre-releases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/470464593bd1b392901ef951e739f834b1cb3b71)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
