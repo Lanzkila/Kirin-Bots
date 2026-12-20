@@ -13,7 +13,7 @@ from runtime.commands import _is_manage_guild, _respond
 from services.rss_feed import fetch_rss_items, normalize_public_feed_url
 
 POLL_SECONDS = 300.0
-CATCHUP_MS = 48 * 60 * 60 * 1000
+CATCHUP_MS = 24 * 60 * 60 * 1000
 LEGACY_CHECKPOINT_MS = 24 * 60 * 60 * 1000
 MAX_FEEDS = 50
 FEED_TYPES = frozenset({"youtube", "twitch", "github", "rss"})

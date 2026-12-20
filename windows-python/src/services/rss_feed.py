@@ -42,7 +42,8 @@ def normalize_public_feed_url(value: object) -> str:
                 continue
     if not addresses or any(not address.is_global for address in addresses):
         raise ValueError("Feed RSS mesti menuju ke alamat IP awam.")
-    return urlunsplit(("https", host, parts.path or "/", parts.query, ""))
+    netloc = f"[{host}]" if ":" in host else host
+    return urlunsplit(("https", netloc, parts.path or "/", parts.query, ""))
 
 
 class _PublicRedirectHandler(HTTPRedirectHandler):

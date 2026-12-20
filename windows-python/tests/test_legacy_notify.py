@@ -77,6 +77,8 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
         ]):
             with self.assertRaises(ValueError):
                 normalize_public_feed_url("https://private.example/feed")
+        ipv6 = normalize_public_feed_url("https://[2606:4700:4700::1111]/feed.xml")
+        self.assertEqual(ipv6, "https://[2606:4700:4700::1111]/feed.xml")
 
     def test_rss_parser_maps_entries_and_rejects_entities(self):
         fixture = b"""<?xml version="1.0"?><rss version="2.0"><channel><item><title>Release A</title><link>https://example.com/release</link><guid>release-a</guid><pubDate>Sun, 20 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"""
