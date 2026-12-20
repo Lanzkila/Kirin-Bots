@@ -17,6 +17,8 @@ MAX_PER_POLL=20
 COLOR=0x229ED9
 def _short(value:object,limit:int=200)->str:
     text=" ".join(str(value or "").split());return text if len(text)<=limit else text[:limit-1].rstrip()+"…"
+def _valid_chat(chat:Mapping[str,Any])->bool:
+    return str(chat.get('type') or '').lower() in {'channel','supergroup','group'}
 def _post_url(chat:Mapping[str,Any],message_id:object)->str|None:
     username=str(chat.get("username") or "").lstrip("@")
     try:mid=int(message_id)
@@ -142,7 +144,7 @@ class TelegramBridgeRuntime:
         if not _is_manage_guild(ctx):await _respond(ctx,"Command ini memerlukan Manage Server.");return False
         if not self.api.configured:await _respond(ctx,"Tetapkan TELEGRAM_BOT_TOKEN dalam .env dahulu.");return False
         return True
-    async def register_commands(self,bot:Any,bridge:Any)->None:
+    def register_commands(self,bot:Any,bridge:Any)->None:
         self.bot=bot
         @bot.bridge_group(name="telegram",description="Bridge Telegram ke Discord",invoke_without_command=True)
         @bridge.map_to("list")

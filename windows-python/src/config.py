@@ -115,6 +115,7 @@ class Settings:
     bot_timezone: str = "Asia/Kuala_Lumpur"
     twitch_client_id: str = field(default="", repr=False)
     twitch_client_secret: str = field(default="", repr=False)
+    telegram_bot_token: str = field(default="", repr=False)
 
     @classmethod
     def from_environment(
@@ -150,6 +151,7 @@ class Settings:
         bot_timezone = str(values.get("BOT_TIMEZONE", "Asia/Kuala_Lumpur")).strip() or "Asia/Kuala_Lumpur"
         twitch_client_id = str(values.get("TWITCH_CLIENT_ID", "")).strip()
         twitch_client_secret = str(values.get("TWITCH_CLIENT_SECRET", "")).strip()
+        telegram_bot_token = str(values.get("TELEGRAM_BOT_TOKEN", "")).strip()
         try:
             from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
             ZoneInfo(bot_timezone)
@@ -157,5 +159,5 @@ class Settings:
             raise ConfigurationError("BOT_TIMEZONE mesti nama IANA yang sah, contohnya Asia/Kuala_Lumpur.") from error
         return cls(
             token, data_dir, ffmpeg_path, yt_dlp_path, log_level, bot_owner_id,
-            gemini_api_key, bot_timezone, twitch_client_id, twitch_client_secret,
+            gemini_api_key, bot_timezone, twitch_client_id, twitch_client_secret, telegram_bot_token,
         )

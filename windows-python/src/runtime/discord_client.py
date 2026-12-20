@@ -27,6 +27,9 @@ from .music_commands import register_music_commands
 from .anime_integrations import register_anime_commands
 from .social_integrations import register_social_commands
 from .video import register_video_commands
+from .telegram_bridge import register_telegram_commands
+from services.telegram_api import TelegramBotApi
+from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
 from .presence import PresenceManager
 
@@ -169,6 +172,7 @@ def create_bot(
             self._kirin_anime: Any = None
             self._kirin_social: Any = None
             self._kirin_video: Any = None
+            self._kirin_telegram: Any = None
             self._kirin_ytdlp = ytdlp
             self._kirin_logger = resolved_logger
 
@@ -209,6 +213,12 @@ def create_bot(
                     await social.on_ready(self)
                 except Exception:
                     self._kirin_logger.exception("[Social] Runtime feed gagal dimulakan.")
+            telegram = getattr(self, "_kirin_telegram", None)
+            if telegram is not None:
+                try:
+                    await telegram.on_ready(self)
+                except Exception:
+                    self._kirin_logger.exception("[Telegram] Bridge gagal dimulakan.")
             user = self.user
             self._kirin_logger.info(
                 "Kirin Bots connected as %s",
@@ -241,6 +251,12 @@ def create_bot(
                     await social.on_resumed()
                 except Exception:
                     self._kirin_logger.exception("[Social] Poller tidak dapat dipulihkan selepas Gateway resume.")
+            telegram = getattr(self, "_kirin_telegram", None)
+            if telegram is not None:
+                try:
+                    await telegram.on_resumed()
+                except Exception:
+                    self._kirin_logger.exception("[Telegram] Poller gagal disambung semula.")
 
         async def on_typing(self, channel: Any, user: Any, when: Any) -> None:
             if getattr(user, "bot", False):
@@ -310,6 +326,12 @@ def create_bot(
                     await social.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Social] Shutdown gagal membersihkan poller.")
+            telegram = getattr(self, "_kirin_telegram", None)
+            if telegram is not None:
+                try:
+                    await telegram.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Telegram] Shutdown gagal membersihkan poller.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -423,4 +445,11 @@ def create_bot(
         discord_module=discord,
     )
     bot._kirin_video = video_runtime
+    telegram_runtime = register_telegram_commands(
+        bot, bridge, TelegramStore(settings.data_dir / 'telegram.json'),
+        TelegramBotApi(settings.telegram_bot_token),
+        NotificationFeedStore(settings.data_dir / 'notification-feed.json'),
+        resolved_logger, discord_module=discord, notification_runtime=notifications,
+    )
+    bot._kirin_telegram = telegram_runtime
     return bot

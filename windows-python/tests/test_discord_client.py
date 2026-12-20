@@ -124,7 +124,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
                 registered = {command.name for command in bot.bridge_commands}
-                self.assertTrue({"ping", "prefix", "presence", "anilist", "malnews", "social", "video", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "anilist", "malnews", "social", "video", "telegram", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
                 prefix_group = next(command for command in bot.bridge_commands if command.name == "prefix")
                 presence_group = next(command for command in bot.bridge_commands if command.name == "presence")
                 suggestion_group = next(command for command in bot.bridge_commands if command.name == "suggestconfig")
@@ -136,6 +136,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 anilist_group = next(command for command in bot.bridge_commands if command.name == "anilist")
                 malnews_group = next(command for command in bot.bridge_commands if command.name == "malnews")
                 social_group = next(command for command in bot.bridge_commands if command.name == "social")
+                telegram_group = next(command for command in bot.bridge_commands if command.name == "telegram")
                 self.assertEqual({command.name for command in prefix_group.subcommands}, {"set", "reset"})
                 self.assertEqual({command.name for command in presence_group.subcommands}, {"set", "auto", "reset"})
                 self.assertEqual({command.name for command in suggestion_group.subcommands}, {"setchannel", "removechannel"})
@@ -160,6 +161,8 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNotNone(bot._kirin_social)
                 self.assertIsNotNone(bot._kirin_video)
                 self.assertIs(bot._kirin_ytdlp, bot._kirin_video.ytdlp)
+                self.assertEqual({command.name for command in telegram_group.subcommands}, {"add", "remove", "discover", "test", "status"})
+                self.assertIsNotNone(bot._kirin_telegram)
             finally:
                 await bot.close()
 
