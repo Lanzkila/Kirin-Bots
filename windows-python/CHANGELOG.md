@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:02 MYT_
+_Generated: 20 Dec 2026 • 22:03 MYT_
+
+## 20 Dec 2026 • 22:03 MYT — `4e3aba7`
+
+**fix(python): restore comma in anime help examples**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e3aba7d718348d9bf14836796ee79c0e4d04644)
+
+- ✏️ Updated: `windows-python/src/runtime/help.py`
 
 ## 20 Dec 2026 • 22:02 MYT — `fe886cb`
 
@@ -946,14 +953,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/tests/test_anime_data.py`
 - ✏️ Updated: `windows-python/tests/test_level_rewards.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:21 MYT — `fe6123e`
-
-**fix(windows-python): preserve automod on empty patches**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe6123e02e82e0ce901b827b850157cde5921064)
-
-- ✏️ Updated: `windows-python/src/storage/feature_store.py`
-- ✏️ Updated: `windows-python/tests/test_persistent_stores.py`
 
 ---
 
