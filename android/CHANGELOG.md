@@ -4,7 +4,28 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:27 MYT_
+_Generated: 20 Dec 2026 • 19:52 MYT_
+
+## 20 Dec 2026 • 19:51 MYT — `d9ff75a`
+
+**docs(android): note app bar validation status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9ff75a18541258ee657ec699474a1ec9775f85c)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:50 MYT — `d63504d`
+
+**ui(android): move settings action beside refresh**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d63504d3c6979c31c757c09b88868cad70000bb0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 20 Dec 2026 • 19:28 MYT — `c285c22`
+
+**docs(android): mark 0.3.25 release preparation complete**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c285c22e078251cb225cc045ac10c823f325dbe8)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 19:27 MYT — `2cf0cbb`
 
@@ -727,27 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cc78eb39955fdcf4686690316c6ce767bf1288c)
 
 - ✏️ Updated: `android/app/build.gradle.kts`
-
-## 17 Dec 2026 • 23:46 MYT — `0b2f606`
-
-**Add explicit Android build channel metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0b2f6063d24e3ff011f29575ea07dfb0bae20426)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 17 Dec 2026 • 23:46 MYT — `3a2be3c`
-
-**Correct Android 0.3.19 roadmap naming and channel policy**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a2be3c86a40d8159ab0518e485caac6a55e2651)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 23:46 MYT — `aadfff6`
-
-**Remove incorrectly suffixed Android dev release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aadfff615321819e596b3fc9257bd64f0329606c)
-
-- ➖ Deleted: `android/release notes/0.3.19-dev-1.md`
 
 ---
 
