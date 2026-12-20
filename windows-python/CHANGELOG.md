@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:45 MYT_
 
+## 20 Dec 2026 • 22:45 MYT — `c2800fd`
+
+**test(python): verify playlist queue card rendering**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2800fdd8cd7b7271d597fe0e0f94d6ac44d070d)
+
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+
 ## 20 Dec 2026 • 22:45 MYT — `6f50b06`
 
 **feat(python): render Node-compatible playlist queue card**  
@@ -902,13 +909,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/music_queue.py`
 - ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 03:07 MYT — `e5cbd6d`
-
-**test(windows-python): assert cleanup of stale extraction source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e5cbd6d754fc6c6f98b2ef7b4e61e5433911d9bf)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ---
 
