@@ -22,7 +22,7 @@ async def _respond(ctx: Any, content: str) -> None:
     await ctx.respond(content, ephemeral=bool(getattr(ctx, "is_app", False)))
 
 
-async async def handle_prefix_message(message: Any, store: Any) -> bool:
+async def handle_prefix_message(message: Any, store: Any) -> bool:
     """Handle the Node.js '<prefix> ke <symbol>' message shortcut."""
     guild = getattr(message, "guild", None)
     guild_id = getattr(guild, "id", None)
