@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:08 MYT_
+_Generated: 20 Dec 2026 • 19:10 MYT_
+
+## 20 Dec 2026 • 19:10 MYT — `01c0ad0`
+
+**Document platform versions under splash heading**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01c0ad0fa18a1d5a0ae5f5b5872687b037dddfea)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:09 MYT — `9580da3`
+
+**Show platform versions beneath splash heading**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9580da3a806fb1303f516345c27edf0b4b32d38c)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 20 Dec 2026 • 19:08 MYT — `05e3e92`
 
@@ -734,20 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/245b90982c635cf5ee071a62529a5107315a4068)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:31 MYT — `abda81b`
-
-**Track Android app update port in top-level roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/abda81bcbba14b8d01b2654192295e88e6737774)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 17 Dec 2026 • 23:31 MYT — `1523294`
-
-**Update Android App Update roadmap and release readiness**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15232942310ad81896fa3c1f1b87e2ae92aa610d)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ---
 
