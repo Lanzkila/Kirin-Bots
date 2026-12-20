@@ -6,6 +6,14 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 11:25 MYT_
 
+## 20 Dec 2026 • 11:25 MYT — `b336d8c`
+
+**fix(windows-python): make MPCHC path resolution testable**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b336d8c530e760d3eb6823dfe2368277b650e784)
+
+- ✏️ Updated: `windows-python/src/config.py`
+- ✏️ Updated: `windows-python/tests/test_config.py`
+
 ## 20 Dec 2026 • 11:25 MYT — `94cfbdf`
 
 **fix(windows-python): resolve yt-dlp and FFmpeg from D MPCHC**  
