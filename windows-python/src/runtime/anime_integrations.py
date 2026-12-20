@@ -96,7 +96,7 @@ def normalize_anime_state(value: object) -> dict[str, Any]:
                 "id": media_id,
                 "title": _short(item.get("title") or f"AniList #{media_id}", 160),
                 "addedBy": _snowflake(item.get("addedBy")) or "",
-                "addedAt": max(0, _nonnegative_int(item.get("addedAt"), maximum=9_223_372_036_854_775_807)),
+                "addedAt": _nonnegative_int(item.get("addedAt"), maximum=9_223_372_036_854_775_807),
             })
             seen_ids.add(media_id)
     state["subscriptions"] = subscriptions
@@ -302,11 +302,22 @@ class AnimeIntegrationsRuntime:
         if self.client is None or self._poll_lock.locked():
             return
         async with self._poll_lock:
-            await self._poll_anilist()
+            try:
+                await self._poll_anilist()
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                self.logger.exception("[AniList] Poll sumber gagal; MAL tetap diteruskan.")
+
             now = time.monotonic()
             if now - self._last_mal_poll >= self.mal_poll_interval:
                 self._last_mal_poll = now
-                await self._poll_mal_news()
+                try:
+                    await self._poll_mal_news()
+                except asyncio.CancelledError:
+                    raise
+                except Exception:
+                    self.logger.exception("[MAL News] Poll sumber gagal.")
 
     async def _guild_ids(self, feature: str) -> list[str]:
         root = await asyncio.to_thread(self.store.read)

@@ -261,6 +261,18 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime.shutdown()
         self.assertTrue(task.done())
 
+    async def test_anilist_failure_does_not_block_mal_poll(self):
+        calls = []
+        async def fail_anilist():
+            raise RuntimeError("AniList unavailable")
+        async def poll_mal():
+            calls.append("mal")
+        self.runtime._poll_anilist = fail_anilist
+        self.runtime._poll_mal_news = poll_mal
+        self.runtime._last_mal_poll = 0
+        await self.runtime.poll_once()
+        self.assertEqual(calls, ["mal"])
+
 
 if __name__ == "__main__":
     unittest.main()

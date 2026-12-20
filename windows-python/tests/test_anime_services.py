@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 import unittest
+from unittest.mock import patch
 
 from services.anilist import (
     AniListClient,
@@ -72,7 +72,7 @@ class AniListClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(_safe_positive_int("21"), 21)
 
 
-class MalNewsParserTests(unittest.TestCase):
+class MalNewsParserTests(unittest.IsolatedAsyncioTestCase):
     def test_rss_parser_reads_content_encoded_and_sorts_by_publish_time(self):
         rss = b'''<?xml version="1.0" encoding="UTF-8"?>
         <rss version="2.0"
@@ -106,6 +106,9 @@ class MalNewsParserTests(unittest.TestCase):
     def test_rejects_doctype_and_oversized_payload(self):
         with self.assertRaises(MalNewsError):
             parse_rss(b'<!DOCTYPE rss [<!ENTITY x "bad">]><rss/>')
+        with patch("services.mal_news.MAX_FEED_BYTES", 4):
+            with self.assertRaises(MalNewsError):
+                parse_rss(b"<rss/>")
 
     def test_article_url_requires_the_mal_news_route(self):
         self.assertEqual(
@@ -141,18 +144,16 @@ class MalNewsParserTests(unittest.TestCase):
         self.assertIsNone(parse_item_time("not a date"))
         self.assertEqual(
             parse_item_time("Tue, 02 Dec 2025 10:00:00 GMT"),
-            1_764_668_400_000,
+            1_764_669_600_000,
         )
 
     async def test_tag_cache_is_reused(self):
         client = MalNewsClient()
-        item = {
-            "link": "https://myanimelist.net/news/123",
-            "tags": [{"name": "Anime", "group": 1}],
-        }
-        first = await client.enrich(item)
-        second = await client.enrich({"link": item["link"]})
-        self.assertEqual(first["tags"], second["tags"])
+        link = "https://myanimelist.net/news/123"
+        expected = [{"name": "Anime", "group": 1}]
+        client._tag_cache[link] = (9_999_999_999_999, expected)
+        second = await client.enrich({"link": link})
+        self.assertEqual(second["tags"], expected)
 
 
 if __name__ == "__main__":
