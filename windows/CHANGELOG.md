@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 02:22 MYT_
+_Generated: 20 Dec 2026 • 15:56 MYT_
+
+## 20 Dec 2026 • 15:56 MYT — `e3a9148`
+
+**feat(branding): unify Kirin Bots mascot across desktop and Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3a91482968da3f0b505f57da541948af286d2e0)
+
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ➕ Added: `desktop/ui/assets/kirinbots-brand.png`
+- ➕ Added: `desktop/ui/assets/kirinbots-icon.png`
+- ➖ Deleted: `desktop/ui/assets/kirinbots-icon.svg`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 20 Dec 2026 • 02:22 MYT — `48fb448`
 
@@ -752,13 +766,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ca804c96a3d931af7fbbee1472c9282d74cc71)
 
 - ✏️ Updated: `desktop/release notes/0.1.8.md`
-
-## 16 Dec 2026 • 19:50 MYT — `171e58c`
-
-**docs(windows): document Desktop export bridge in 2.2.1 notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/171e58c07fc3ab06235acaea663ea62a56bcc451)
-
-- ✏️ Updated: `windows/release notes/2.2.1.md`
 
 ---
 
