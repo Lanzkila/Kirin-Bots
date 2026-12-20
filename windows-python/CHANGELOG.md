@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:25 MYT_
+_Generated: 20 Dec 2026 • 11:27 MYT_
+
+## 20 Dec 2026 • 11:27 MYT — `993f69f`
+
+**feat(windows-python): add AniList and MAL feed clients**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/993f69f5bf8240850e81dee1460c437039c28a20)
+
+- ➕ Added: `windows-python/src/services/anilist.py`
+- ➕ Added: `windows-python/src/services/mal_news.py`
 
 ## 20 Dec 2026 • 11:25 MYT — `b336d8c`
 
