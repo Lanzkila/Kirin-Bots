@@ -9,13 +9,35 @@ from unittest.mock import AsyncMock
 from runtime.music_commands import register_music_commands
 
 
+class FakeGroup:
+    def __init__(self, name, callback):
+        self.name = name
+        self.callback = callback
+        self.subcommands = {}
+
+    def command(self, *, name, description):
+        def decorate(callback):
+            self.subcommands[name] = callback
+            return callback
+        return decorate
+
+
 class FakeBot:
     def __init__(self):
         self.bridge_commands = []
+        self.bridge_groups = []
 
     def bridge_command(self, name=None, description=None):
         def decorate(callback):
             self.bridge_commands.append(SimpleNamespace(name=name or callback.__name__, callback=callback))
+            return callback
+        return decorate
+
+    def bridge_group(self, *, name, description, invoke_without_command=False):
+        def decorate(callback):
+            group = FakeGroup(name, callback)
+            callback.command = group.command
+            self.bridge_groups.append(group)
             return callback
         return decorate
 
@@ -111,6 +133,15 @@ class MusicCommandRegistrationTests(unittest.TestCase):
             "back", "history", "favorites", "playlistlist", "playlistsave",
             "playlistload", "playlistdelete", "mystats", "musicstats", "lyrics",
         }.issubset(names))
+
+    def test_registers_node_compatible_playlist_dj_groups_and_short_aliases(self):
+        names = {command.name for command in self.bot.bridge_commands}
+        self.assertTrue({"j", "p", "u", "r", "k", "s", "q", "l", "n"}.issubset(names))
+        groups = {group.name: group for group in self.bot.bridge_groups}
+        self.assertIn("playlist", groups)
+        self.assertIn("dj", groups)
+        self.assertEqual(set(groups["playlist"].subcommands), {"list", "save", "load", "delete"})
+        self.assertEqual(set(groups["dj"].subcommands), {"status", "mode", "role", "removerole", "idle"})
 
     def test_play_uses_player_and_updates_presence(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")

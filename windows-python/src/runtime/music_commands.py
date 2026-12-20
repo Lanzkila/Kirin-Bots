@@ -803,11 +803,16 @@ def register_music_commands(
         await _send(ctx, f"🔊 Volume ditetapkan kepada **{volume}%**.")
 
     @bot.bridge_command(name="loop", description="Hidup atau matikan loop lagu semasa")
-    @bridge.bridge_option("state", str, description="Keadaan loop", choices=["on", "off"])
-    async def music_loop(ctx: Any, state: str) -> None:
+    @bridge.bridge_option("state", str, description="Keadaan loop; kosong = toggle", choices=["on", "off"], required=False)
+    async def music_loop(ctx: Any, state: str | None = None) -> None:
         try:
             guild, _member, _settings = await _control_context(ctx, store)
-            enabled = state == "on"
+            snapshot = await queue.snapshot(guild.id)
+            enabled = (
+                not bool(snapshot.get("loop"))
+                if state is None
+                else str(state).lower() == "on"
+            )
             await queue.set_loop(guild.id, enabled)
             await _refresh_presence(presence)
             await refresh_panel(guild.id)
@@ -1118,7 +1123,97 @@ def register_music_commands(
         except Exception as error:
             await report_error(ctx, error)
 
+    # Node-compatible grouped command entry points; root commands remain available.
+    @bot.bridge_group(name="playlist", description="Kelola playlist muzik tersimpan", invoke_without_command=True)
+    async def playlist_group(ctx: Any) -> None:
+        await music_playlist_list(ctx)
+
+    @playlist_group.command(name="list", description="Lihat playlist tersimpan")
+    async def playlist_group_list(ctx: Any) -> None:
+        await music_playlist_list(ctx)
+
+    @playlist_group.command(name="save", description="Simpan lagu semasa dan queue")
+    @bridge.bridge_option("name", str, description="Nama playlist", min_length=1, max_length=50)
+    async def playlist_group_save(ctx: Any, name: str) -> None:
+        await music_playlist_save(ctx, name)
+
+    @playlist_group.command(name="load", description="Tambah playlist ke queue")
+    @bridge.bridge_option("name", str, description="Nama playlist", min_length=1, max_length=50)
+    async def playlist_group_load(ctx: Any, name: str) -> None:
+        await music_playlist_load(ctx, name)
+
+    @playlist_group.command(name="delete", description="Padam playlist tersimpan")
+    @bridge.bridge_option("name", str, description="Nama playlist", min_length=1, max_length=50)
+    async def playlist_group_delete(ctx: Any, name: str) -> None:
+        await music_playlist_delete(ctx, name)
+
+    @bot.bridge_group(name="dj", description="Tetapan DJ dan Idle Disconnect", invoke_without_command=True)
+    async def dj_group(ctx: Any) -> None:
+        await music_dj_status(ctx)
+
+    @dj_group.command(name="status", description="Lihat tetapan DJ")
+    async def dj_group_status(ctx: Any) -> None:
+        await music_dj_status(ctx)
+
+    @dj_group.command(name="mode", description="Hidup atau matikan DJ Mode")
+    @bridge.bridge_option("state", str, description="Keadaan DJ Mode", choices=["on", "off"])
+    async def dj_group_mode(ctx: Any, state: str) -> None:
+        await music_dj_mode(ctx, state)
+
+    role_type = getattr(discord_module, "Role", str)
+    @dj_group.command(name="role", description="Tetapkan role DJ")
+    @bridge.bridge_option("role", role_type, description="Role DJ")
+    async def dj_group_role(ctx: Any, role: Any) -> None:
+        await music_dj_role(ctx, _id(role))
+
+    @dj_group.command(name="removerole", description="Buang role DJ")
+    async def dj_group_remove_role(ctx: Any) -> None:
+        await music_dj_remove_role(ctx)
+
+    @dj_group.command(name="idle", description="Minit sebelum auto disconnect; 0 = OFF")
+    @bridge.bridge_option("minutes", int, description="0 hingga 30 minit", min_value=0, max_value=30)
+    async def dj_group_idle(ctx: Any, minutes: int) -> None:
+        await music_dj_idle(ctx, minutes)
+
+    # Compact aliases retained from the Node.js schema.
+    @bot.bridge_command(name="j", description="Alias pendek /join")
+    async def music_alias_join(ctx: Any) -> None:
+        await music_join(ctx)
+
+    @bot.bridge_command(name="p", description="Alias pendek /play")
+    @bridge.bridge_option("query", str, description="Nama lagu atau URL terus", min_length=1, max_length=512)
+    async def music_alias_play(ctx: Any, query: str) -> None:
+        await music_play(ctx, query)
+
+    @bot.bridge_command(name="u", description="Alias pendek /pause")
+    async def music_alias_pause(ctx: Any) -> None:
+        await music_pause(ctx)
+
+    @bot.bridge_command(name="r", description="Alias pendek /resume")
+    async def music_alias_resume(ctx: Any) -> None:
+        await music_resume(ctx)
+
+    @bot.bridge_command(name="k", description="Alias pendek /skip")
+    async def music_alias_skip(ctx: Any) -> None:
+        await music_skip(ctx)
+
+    @bot.bridge_command(name="s", description="Alias pendek /stop")
+    async def music_alias_stop(ctx: Any) -> None:
+        await music_stop(ctx)
+
+    @bot.bridge_command(name="q", description="Alias pendek /queue")
+    async def music_alias_queue(ctx: Any) -> None:
+        await music_queue(ctx)
+
+    @bot.bridge_command(name="l", description="Alias pendek /loop")
+    async def music_alias_loop(ctx: Any) -> None:
+        await music_loop(ctx)
+
+    @bot.bridge_command(name="n", description="Alias pendek /nowplaying")
+    async def music_alias_nowplaying(ctx: Any) -> None:
+        await music_nowplaying(ctx)
+
     logger.info(
-        "Registered Python music commands: join, play, queue, nowplaying, pause, resume, "
+        "Registered Python music commands and Node-compatible playlist/DJ groups and aliases: join, play, queue, nowplaying, pause, resume, "
         "skip, stop, volume, loop, autoplay, shuffle, clear, remove, vote skip, session restore, DJ and audio settings."
     )
