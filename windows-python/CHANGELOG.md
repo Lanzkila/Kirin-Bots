@@ -6,6 +6,15 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 11:42 MYT_
 
+## 20 Dec 2026 • 11:42 MYT — `593e66e`
+
+**test(windows-python): correct social feed date and config checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/593e66ea3dc90b3b0705d46e753fb6dc2464036b)
+
+- ✏️ Updated: `windows-python/.env.example`
+- ✏️ Updated: `windows-python/tests/test_config.py`
+- ✏️ Updated: `windows-python/tests/test_social_services.py`
+
 ## 20 Dec 2026 • 11:42 MYT — `d2ff82a`
 
 **feat(windows-python): register Social runtime with Gateway**  
@@ -942,22 +951,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 00:09 MYT — `6645b4a`
-
-**feat(windows-python): add isolated Python core port foundation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6645b4abe3df422490a6911f009e740a4da2919c)
-
-- ➕ Added: `windows-python/README.md`
-- ➕ Added: `windows-python/docs/porting-matrix.md`
-- ➕ Added: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/pyproject.toml`
-- ➕ Added: `windows-python/src/kirin_bot/__init__.py`
-- ➕ Added: `windows-python/src/kirin_bot/core/__init__.py`
-- ➕ Added: `windows-python/src/kirin_bot/core/presence_policy.py`
-- ➕ Added: `windows-python/src/kirin_bot/core/youtube_playlist.py`
-- ➕ Added: `windows-python/tests/test_presence_policy.py`
-- ➕ Added: `windows-python/tests/test_youtube_playlist.py`
 
 ---
 
