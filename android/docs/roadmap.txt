@@ -1,3 +1,11 @@
+KirinDL-style Android splash refinement — WIP (2026-12-20)
+- [DONE] Inspect the `Lanzkila/KirinDL` fork's Compose `SplashScreen.kt` and use its centered logo, glow/fade, text hierarchy and footer as the visual reference.
+- [WIP] Replace the experimental hand-hug overlay with a simple Kirin Bots splash using the existing mascot artwork.
+- [WIP] Add the “DISCORD BOT MANAGER” label and a short description beneath the logo without duplicating the wordmark embedded in the artwork.
+- [WIP] Show the dashboard only after the startup splash completes; preserve the saved one-time startup state across Activity recreation.
+- [TODO] Pass Android source verification and inspect logo sizing, text spacing, theme contrast and splash-to-dashboard transition on a physical device.
+- Scope: Android splash only; do not change the app version, release trigger, Windows bot or Desktop app.
+
 Android 0.3.24 — animated mascot splash and Presence full-page fix (PRE_RELEASE preparation 2026-12-20)
 - [DONE] Set Android source version to VERSION_NAME 0.3.24, VERSION_CODE 51 and RELEASE_CHANNEL PRE_RELEASE after published v0.3.23.
 - [DONE] Add matching release notes at `android/release notes/0.3.24.md`; keep APK publication separate from source/version preparation.
@@ -8,13 +16,11 @@ Android 0.3.24 — animated mascot splash and Presence full-page fix (PRE_RELEAS
 - [TODO] Inspect the hug animation, mask edges, timing, Light/Dark themes and full-screen Presence behavior on a physical Android device.
 - [TODO] Arm the Android release trigger and publish v0.3.24 only after device/Discord acceptance and explicit release approval.
 
-Animated Kirin mascot + Discord hug splash — WIP (2026-12-20)
-- [DONE] Reuse the canonical `branding/kirinbots-brand.png` artwork through the existing Android drawable resource; do not introduce a second mascot identity.
-- [DONE] Add a one-shot Compose intro over the ready dashboard: mascot fade/scale-in, then vector forearms/paws animate inward to hug the Discord badge.
-- [DONE] Preserve the native Android launch splash as the immediate first frame while Compose starts.
-- [DONE] Fade the intro away to the dashboard; save the completion flag across Activity recreation to avoid replaying during configuration changes.
-- [DONE] Pass Android source verification #50605876394 with Kotlin tests, five debug APK variants and DAVE/FFmpeg ABI checks; run the same gate again for the new version metadata.
-- [TODO] Inspect the arm alignment, mask edges, timings and Light/Dark rendering on physical devices before promoting the animation to final.
+Superseded experiment — animated Kirin mascot + Discord hug splash (2026-12-20)
+- [DONE] The earlier one-shot Compose hug animation was implemented and passed the prior Android source verification.
+- [DONE] Retire the vector arm/paw overlay and remove the animated hug component from the active Android startup path.
+- [DONE] Keep the canonical Kirin Bots mascot artwork and the existing native launch resource.
+- [TODO] Verify the replacement splash layout, text spacing, glow and Light/Dark appearance on a physical Android device.
 
 Discord Presence opaque full-page overlay — WIP (2026-12-20)
 - [DONE] Give the Presence destination an opaque theme-matched background across the full Scaffold content viewport so the previous page cannot show through.
