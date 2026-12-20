@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:45 MYT_
+_Generated: 20 Dec 2026 • 21:47 MYT_
+
+## 20 Dec 2026 • 21:47 MYT — `6c100bc`
+
+**feat(python): port throttled Discord error log**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c100bcb94f33699ef6051e08f6d0932a6ce93ce)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ➕ Added: `windows-python/src/runtime/error_log.py`
+- ➕ Added: `windows-python/tests/test_error_log.py`
 
 ## 20 Dec 2026 • 21:45 MYT — `ae5c6af`
 
@@ -935,17 +947,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b3602ce85fa184d63e50de8a3a2da7ecfb4554b8)
 
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:14 MYT — `de70c57`
-
-**test(windows-python): tighten lyrics fixtures and process notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de70c57a6cd5f4f723b4f19c5bc77cb641cade48)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/core/music_lyrics.py`
-- ✏️ Updated: `windows-python/tests/test_music_lyrics.py`
 
 ---
 
