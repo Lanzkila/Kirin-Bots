@@ -86,6 +86,16 @@ class DiscordMusicPlayer:
         if task is not None and task is not asyncio.current_task() and not task.done():
             task.cancel()
 
+    async def _schedule_idle_if_empty(self, guild: Any) -> bool:
+        if guild is None:
+            return False
+        snapshot = await self._queue.snapshot(guild.id)
+        if snapshot.get("current") is not None or snapshot.get("queue"):
+            return False
+        reason = "voice" if self._voice_empty.get(str(guild.id), False) else "queue"
+        self._schedule_idle_disconnect(guild, reason=reason)
+        return True
+
     def _schedule_idle_disconnect(self, guild: Any, *, reason: str) -> None:
         if guild is None or self._shutting_down:
             return
@@ -574,7 +584,9 @@ class DiscordMusicPlayer:
             voice_channel_id=channel.id,
             text_channel_id=getattr(getattr(context, "channel", None), "id", None),
         )
-        await self.start_current(guild)
+        started = await self.start_current(guild)
+        if not started:
+            await self._schedule_idle_if_empty(guild)
         self._schedule_panel_refresh(guild.id)
         return queued
 
@@ -848,10 +860,7 @@ class DiscordMusicPlayer:
             await self._try_autoplay(guild, current)
         started = await self.start_current(guild)
         if not started:
-            latest = await self._queue.snapshot(guild_id)
-            if latest.get("current") is None and not latest.get("queue"):
-                reason = "voice" if self._voice_empty.get(guild_id, False) else "queue"
-                self._schedule_idle_disconnect(guild, reason=reason)
+            await self._schedule_idle_if_empty(guild)
         self._schedule_panel_refresh(guild_id)
 
     async def pause(self, guild: Any) -> bool:
@@ -910,6 +919,8 @@ class DiscordMusicPlayer:
             next_track = await self._queue.finish_current(gid, skipped=True)
             if next_track is not None:
                 await self.start_current(guild)
+            else:
+                await self._schedule_idle_if_empty(guild)
             return True
         return False
 

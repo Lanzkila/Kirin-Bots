@@ -71,12 +71,12 @@ async def _send(
         await send(content, **kwargs)
 
 
-async def _defer(ctx: Any) -> None:
+async def _defer(ctx: Any, *, ephemeral: bool = False) -> None:
     if not getattr(ctx, "is_app", False):
         return
     defer = getattr(ctx, "defer", None)
     if callable(defer):
-        await defer(ephemeral=False)
+        await defer(ephemeral=ephemeral)
 
 
 async def _guild_settings(store: Any, guild_id: object) -> Mapping[str, Any]:
@@ -464,15 +464,20 @@ def register_music_commands(
     @bot.bridge_command(name="stop", description="Hentikan muzik dan putuskan voice")
     async def music_stop(ctx: Any) -> None:
         try:
-            guild, _member, _settings = await _control_context(ctx, store)
-            changed = await player.stop(guild, disconnect=True)
+            guild, _member, settings = await _control_context(ctx, store)
+            disconnect = settings.get("twentyFourSeven") is not True
+            changed = await player.stop(guild, disconnect=disconnect)
             if not changed:
                 raise ValueError("Tiada sesi muzik aktif.")
             await _refresh_presence(presence)
         except Exception as error:
             await report_error(ctx, error)
             return
-        await _send(ctx, "⏹️ Muzik dihentikan dan bot keluar dari voice channel.")
+        await _send(
+            ctx,
+            "⏹️ Muzik dihentikan dan bot keluar dari voice channel."
+            if disconnect else "⏹️ Muzik dihentikan. Bot kekal dalam voice channel (24/7).",
+        )
 
     @bot.bridge_command(name="history", description="Pilih lagu daripada history server")
     async def music_history(ctx: Any) -> None:
@@ -659,7 +664,6 @@ def register_music_commands(
             track = snapshot.get("current")
             if not isinstance(track, Mapping):
                 raise ValueError("Tiada lagu sedang dimainkan.")
-            await _defer(ctx)
             result = await panel_manager._lyrics.lookup(track)
             record = result.get("record")
             if not isinstance(record, Mapping):
@@ -848,26 +852,9 @@ def register_music_commands(
         except Exception as error:
             await report_error(ctx, error)
 
-    @bot.bridge_command(name="musicconfig", description="Lihat konfigurasi Music")
+    @bot.bridge_command(name="musicconfig", description="Lihat atau ringkaskan konfigurasi Music")
     async def music_config(ctx: Any) -> None:
-        try:
-            guild = await _require_manage_guild(ctx)
-            settings = await _guild_settings(store, guild.id)
-            equalizer = settings.get("equalizer") if isinstance(settings.get("equalizer"), Mapping) else {}
-            idle = max(0, min(30, int(settings.get("idleMinutes", 5))))
-            lines = [
-                "**Kirin Music Settings**",
-                f"24/7 Voice: **{'ON' if settings.get('twentyFourSeven') else 'OFF'}**",
-                f"Vote Skip: **{'ON' if settings.get('voteSkip') else 'OFF'}**",
-                f"Idle Disconnect: **{'OFF' if idle == 0 else str(idle) + ' minit'}**",
-                f"Request Channel: **{settings.get('requestChannelId') or 'Semua channel'}**",
-                f"Filter: **{str(settings.get('filter') or 'off').upper()}**",
-                f"Equalizer: **Bass {equalizer.get('bass', 0)} · Mid {equalizer.get('mid', 0)} · Treble {equalizer.get('treble', 0)} dB**",
-                f"Karaoke: **{'ON' if settings.get('karaokeMode') else 'OFF'}**",
-            ]
-            await _send(ctx, "\n".join(lines), ephemeral=True)
-        except Exception as error:
-            await report_error(ctx, error)
+        await music_dj_status(ctx)
 
     @bot.bridge_command(name="music247", description="Hidup atau matikan 24/7 Voice")
     @bridge.bridge_option("state", str, description="Keadaan 24/7", choices=["on", "off"])

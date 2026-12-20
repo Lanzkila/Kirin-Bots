@@ -148,9 +148,17 @@ class MusicStore:
         key = str(guild_id)
         def mutate(root: dict[str, Any]) -> dict[str, Any]:
             target = _guild(root, key)["settings"]
-            target.update(copy.deepcopy(dict(patch)))
             if isinstance(patch.get("equalizer"), Mapping):
-                target["equalizer"] = {"bass": 0, "mid": 0, "treble": 0, **_dict(target.get("equalizer")), **dict(patch["equalizer"])}
+                equalizer = {**_dict(target.get("equalizer")), **dict(patch["equalizer"])}
+                other_settings = {
+                    name: value for name, value in patch.items() if name != "equalizer"
+                }
+                target.update(copy.deepcopy(other_settings))
+                target["equalizer"] = {
+                    "bass": 0, "mid": 0, "treble": 0, **equalizer,
+                }
+            else:
+                target.update(copy.deepcopy(dict(patch)))
             return root
         return copy.deepcopy(_guild(self._store.update(mutate), key)["settings"])
 

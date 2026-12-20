@@ -50,7 +50,7 @@ class MusicStoreSettingsTests(unittest.TestCase):
                         "filter": "not-a-filter",
                         "karaokeMode": "true",
                         "voteSkip": 1,
-                        "equalizer": {"bass": 80, "mid": float("inf"), "treble": -40},
+                        "equalizer": {"bass": 80, "mid": "Infinity", "treble": -40},
                         "playerColor": "invalid",
                         "playerColorMode": "unknown",
                         "djRoleId": "not-an-id",
