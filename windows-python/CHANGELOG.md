@@ -6,6 +6,20 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:51 MYT_
 
+## 20 Dec 2026 • 22:51 MYT — `0d5f8a3`
+
+**docs(python): update async yt-dlp Windows test coverage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d5f8a3a505edb48e104e62952f60bdd437a9d4b)
+
+- ✏️ Updated: `windows-python/README.md`
+
+## 20 Dec 2026 • 22:51 MYT — `c0e0944`
+
+**docs(python): update yt-dlp Windows async verification matrix**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c0e094480906a1b90912f80c8d21d084fb93e8e3)
+
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+
 ## 20 Dec 2026 • 22:50 MYT — `e4082ad`
 
 **docs(python): mark yt-dlp async process port verified**  
@@ -877,31 +891,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/backup/__init__.py`
 - ➕ Added: `windows-python/src/backup/windows_adapter.py`
 - ➕ Added: `windows-python/tests/test_windows_backup_adapter.py`
-
-## 20 Dec 2026 • 03:56 MYT — `e0217a4`
-
-**fix(windows-python): harden backup metadata validation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e0217a468a675672bfd2008da68a9d7c84665cc1)
-
-- ✏️ Updated: `windows-python/src/backup/core.py`
-- ✏️ Updated: `windows-python/src/backup/manifest.py`
-- ✏️ Updated: `windows-python/src/backup/path_policy.py`
-- ✏️ Updated: `windows-python/src/backup/registry.py`
-
-## 20 Dec 2026 • 03:55 MYT — `72c5251`
-
-**feat(windows-python): port portable KirinBackup archive core**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72c52512c699cac5a95113741ce0fd2d4a6b9175)
-
-- ➕ Added: `windows-python/src/backup/__init__.py`
-- ➕ Added: `windows-python/src/backup/checksum.py`
-- ➕ Added: `windows-python/src/backup/core.py`
-- ➕ Added: `windows-python/src/backup/errors.py`
-- ➕ Added: `windows-python/src/backup/manifest.py`
-- ➕ Added: `windows-python/src/backup/path_policy.py`
-- ➕ Added: `windows-python/src/backup/registry.py`
-- ➕ Added: `windows-python/src/backup/zip_archive.py`
-- ➕ Added: `windows-python/tests/test_backup_core.py`
 
 ---
 
