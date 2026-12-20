@@ -1,5 +1,13 @@
 NEXT DEVELOPMENT PLAN
 ---------------------
+Animated Kirin mascot + Discord hug splash — WIP (2026-12-20)
+- [DONE] Reuse the canonical `branding/kirinbots-brand.png` artwork through the existing Android drawable resource; do not introduce a second mascot identity.
+- [DONE] Add a one-shot Compose intro over the ready dashboard: mascot fade/scale-in, then vector forearms/paws animate inward to hug the Discord badge.
+- [DONE] Preserve the native Android launch splash as the immediate first frame while Compose starts.
+- [DONE] Fade the intro away to the dashboard; save the completion flag across Activity recreation to avoid replaying during configuration changes.
+- [WIP] Run Kotlin unit tests, Android resource compilation and debug APK builds in CI.
+- [TODO] Inspect the arm alignment, mask edges, timings and Light/Dark rendering on physical devices before promoting the animation to final.
+
 Discord Presence opaque full-page overlay — WIP (2026-12-20)
 - [DONE] Give the Presence destination an opaque theme-matched background across the full Scaffold content viewport so the previous page cannot show through.
 - [DONE] Keep the previous destination composed underneath the Presence layer, preserving its current scroll position and UI state.
