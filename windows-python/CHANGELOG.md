@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:48 MYT_
+_Generated: 20 Dec 2026 • 22:51 MYT_
+
+## 20 Dec 2026 • 22:50 MYT — `e4082ad`
+
+**docs(python): mark yt-dlp async process port verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4082add3d68e8880fa97b0bcf55c32a86fe9134)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 22:48 MYT — `2f4b8ea`
 
@@ -895,13 +902,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/src/backup/registry.py`
 - ➕ Added: `windows-python/src/backup/zip_archive.py`
 - ➕ Added: `windows-python/tests/test_backup_core.py`
-
-## 20 Dec 2026 • 03:52 MYT — `e2d3a69`
-
-**test(windows-python): align reconnect Presence snapshot with Node**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2d3a69b83d22cd57cb26270d8c3a82b453f2029)
-
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ---
 
