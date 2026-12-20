@@ -58,9 +58,9 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
     },
     "notify": {
         "label": "Notification", "emoji": "🔔",
-        "description": "AniList, MAL News, Social, Video, Telegram dan Quiet Hours.",
+        "description": "AniList, MAL News, Notify/RSS, Social, Video, Telegram dan Quiet Hours.",
         "items": [
-            (("malnews", "social"), "Urus feed MAL, YouTube, Twitch dan GitHub."),
+            (("notify", "malnews", "social"), "Urus feed RSS, MAL, YouTube, Twitch dan GitHub."),
             (("video",), "Paparkan maklumat video daripada pautan disokong."),
             (("telegram",), "Urus bridge Telegram ke Discord."),
             (("quiet", "notiftest", "sources"), "Quiet Hours, ujian notifikasi dan status sumber."),

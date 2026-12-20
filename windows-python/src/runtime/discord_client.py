@@ -36,6 +36,7 @@ from .health_watch import register_healthwatch_commands
 from .help import register_help_command
 from .system_commands import register_system_commands
 from .error_log import ErrorLogRuntime
+from .legacy_notify import register_legacy_notify_commands
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -224,6 +225,12 @@ def create_bot(
                     await social.on_ready(self)
                 except Exception:
                     self._kirin_logger.exception("[Social] Runtime feed gagal dimulakan.")
+            notify = getattr(self, "_kirin_legacy_notify", None)
+            if notify is not None:
+                try:
+                    await notify.on_ready(self)
+                except Exception:
+                    self._kirin_logger.exception("[Notify] Runtime feed gagal dimulakan.")
             telegram = getattr(self, "_kirin_telegram", None)
             if telegram is not None:
                 try:
@@ -268,6 +275,12 @@ def create_bot(
                     await social.on_resumed()
                 except Exception:
                     self._kirin_logger.exception("[Social] Poller tidak dapat dipulihkan selepas Gateway resume.")
+            notify = getattr(self, "_kirin_legacy_notify", None)
+            if notify is not None:
+                try:
+                    await notify.on_resumed()
+                except Exception:
+                    self._kirin_logger.exception("[Notify] Poller gagal disambung semula.")
             telegram = getattr(self, "_kirin_telegram", None)
             if telegram is not None:
                 try:
@@ -350,6 +363,12 @@ def create_bot(
                     await anime.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Anime] Shutdown gagal membersihkan poller.")
+            notify = getattr(self, "_kirin_legacy_notify", None)
+            if notify is not None:
+                try:
+                    await notify.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Notify] Shutdown gagal membersihkan poller.")
             social = getattr(self, "_kirin_social", None)
             if social is not None:
                 try:
@@ -481,6 +500,13 @@ def create_bot(
         notification_runtime=notifications,
     )
     bot._kirin_social = social_runtime
+    legacy_notify = register_legacy_notify_commands(
+        bot, bridge, store, resolved_logger,
+        discord_module=discord,
+        social_sources=social_runtime.sources,
+        notification_runtime=notifications,
+    )
+    bot._kirin_legacy_notify = legacy_notify
     video_runtime = register_video_commands(
         bot,
         bridge,
