@@ -7,6 +7,7 @@ from pathlib import Path
 from collections.abc import Callable
 
 LOCK_FILENAME = ".kirin-runtime.lock"
+MAX_SAFE_PID = 2**53 - 1
 
 
 def read_lock_pid(path: Path | str) -> int | None:
@@ -14,7 +15,7 @@ def read_lock_pid(path: Path | str) -> int | None:
         pid = int(Path(path).read_text(encoding="utf-8").strip())
     except (OSError, UnicodeError, ValueError):
         return None
-    return pid if pid > 0 else None
+    return pid if 0 < pid <= MAX_SAFE_PID else None
 
 
 def pid_is_running(pid: int) -> bool:
