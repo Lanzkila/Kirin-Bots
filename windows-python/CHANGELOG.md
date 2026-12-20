@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:20 MYT_
+_Generated: 20 Dec 2026 • 23:23 MYT_
+
+## 20 Dec 2026 • 23:23 MYT — `04e831c`
+
+**fix(python): restore async Presence owner guard**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/04e831c34ab0452d42a62de910eb13de0bcb2602)
+
+- ✏️ Updated: `windows-python/src/runtime/commands.py`
 
 ## 20 Dec 2026 • 23:20 MYT — `2363832`
 
@@ -864,14 +871,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **style(windows-python): clean notification imports**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13a3e70d2a7c2fd32474b8ba5f4e1520e7faf15d)
-
-- ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
-
-## 20 Dec 2026 • 04:58 MYT — `8d3d261`
-
-**fix(windows-python): harden notification health and file bounds**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d3d261bacbaff76bc787453b345381cf6368989)
 
 - ✏️ Updated: `windows-python/src/runtime/notifications.py`
 - ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
