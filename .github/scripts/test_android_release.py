@@ -124,6 +124,17 @@ class ResolveAndroidReleaseTests(unittest.TestCase):
         self.assertEqual("android/release notes/0.3.23.md", result["release_notes_path"])
         self.assertEqual("true", result["prerelease"])
 
+    def test_next_pre_release_after_stable_v0_3_23_uses_v0_3_24_and_reserved_code(self):
+        releases = [
+            {"tag_name": "v0.3.23", "prerelease": False, "draft": False},
+        ]
+        result = resolve_android_release("0.3.24", 51, releases, "Pre-release")
+        self.assertEqual("0.3.24", result["version"])
+        self.assertEqual("v0.3.24", result["tag"])
+        self.assertEqual("51", result["version_code"])
+        self.assertEqual("android/release notes/0.3.24.md", result["release_notes_path"])
+        self.assertEqual("true", result["prerelease"])
+
     def test_version_code_limit_is_enforced(self):
         with self.assertRaisesRegex(ValueError, "versionCode"):
             resolve_android_release(

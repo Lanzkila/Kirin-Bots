@@ -1,25 +1,33 @@
-NEXT DEVELOPMENT PLAN
----------------------
+Android 0.3.24 — animated mascot splash and Presence full-page fix (PRE_RELEASE preparation 2026-12-20)
+- [DONE] Set Android source version to VERSION_NAME 0.3.24, VERSION_CODE 51 and RELEASE_CHANNEL PRE_RELEASE after published v0.3.23.
+- [DONE] Add matching release notes at `android/release notes/0.3.24.md`; keep APK publication separate from source/version preparation.
+- [DONE] Reuse the canonical Kirin Bots mascot PNG for the new one-shot startup intro; animate vector arms/paws inward around the Discord badge before fading to the dashboard.
+- [DONE] Make the Android Discord Presence destination fully opaque and preserve the previous page's scroll/UI state when returning.
+- [DONE] Verify the splash and Presence implementation in Android source verification #50605876394: Kotlin tests, five debug APK variants and DAVE/FFmpeg checks for all four ABIs passed before the version-only update.
+- [WIP] Run Android source verification again for the 0.3.24 / versionCode 51 metadata update.
+- [TODO] Inspect the hug animation, mask edges, timing, Light/Dark themes and full-screen Presence behavior on a physical Android device.
+- [TODO] Arm the Android release trigger and publish v0.3.24 only after device/Discord acceptance and explicit release approval.
+
 Animated Kirin mascot + Discord hug splash — WIP (2026-12-20)
 - [DONE] Reuse the canonical `branding/kirinbots-brand.png` artwork through the existing Android drawable resource; do not introduce a second mascot identity.
 - [DONE] Add a one-shot Compose intro over the ready dashboard: mascot fade/scale-in, then vector forearms/paws animate inward to hug the Discord badge.
 - [DONE] Preserve the native Android launch splash as the immediate first frame while Compose starts.
 - [DONE] Fade the intro away to the dashboard; save the completion flag across Activity recreation to avoid replaying during configuration changes.
-- [WIP] Run Kotlin unit tests, Android resource compilation and debug APK builds in CI.
+- [DONE] Pass Android source verification #50605876394 with Kotlin tests, five debug APK variants and DAVE/FFmpeg ABI checks; run the same gate again for the new version metadata.
 - [TODO] Inspect the arm alignment, mask edges, timings and Light/Dark rendering on physical devices before promoting the animation to final.
 
 Discord Presence opaque full-page overlay — WIP (2026-12-20)
 - [DONE] Give the Presence destination an opaque theme-matched background across the full Scaffold content viewport so the previous page cannot show through.
 - [DONE] Keep the previous destination composed underneath the Presence layer, preserving its current scroll position and UI state.
 - [DONE] Keep toolbar Back and Android system Back returning to the exact previous destination.
-- [WIP] Run Android source verification, Kotlin unit tests and debug APK compilation for this UI-only change.
+- [DONE] Pass Android source verification #50605876394, including Kotlin tests and all five debug APK variants.
 - [TODO] Verify full-page coverage, theme colors, entry/exit animation and return-to-page state on a physical Android device.
 
 Unified Kirin Bots mascot branding — WIP (2026-12-20)
 - [DONE] Add the shared transparent full mascot + wordmark PNG to Android drawable-nodpi resources.
 - [DONE] Use an adaptive-safe version for launcher/round launcher icons and a white monochrome variant for themed launcher and notification surfaces.
 - [DONE] Route Android splash resources and the main app header through the new shared mascot artwork.
-- [WIP] Run Android source verification, resource compilation, unit tests and debug APK builds with the new PNG resources.
+- [DONE] Verify shared PNG resources and Android builds in source verification #50605876394.
 - [TODO] Inspect launcher masking, notification silhouette and splash/header rendering on a physical Android device.
 
 Android 0.3.23 — playlist queue and chat-aware Presence (PRE_RELEASE preparation 2026-12-20)

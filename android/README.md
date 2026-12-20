@@ -41,7 +41,7 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 
 ## Current state
 
-The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current prepared source version is `0.3.14` (version code 17). It is not a published release until the unified App Release workflow completes.
+The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current prepared source version is `0.3.24` (version code 51, PRE_RELEASE channel). It is not a published release until the unified App Release workflow completes.
 
 The push verification workflow runs unit tests and assembles debug APKs for validation; it does not publish releases or upload APK artifacts. The separate manual Build APKs workflow uploads debug APK artifacts. The unified App Release workflow builds and publishes signed APK assets when dispatched for Android or when the dedicated Android release trigger file is changed.
 

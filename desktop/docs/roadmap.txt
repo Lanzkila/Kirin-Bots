@@ -1,3 +1,11 @@
+Desktop 0.1.13 — shared Kirin mascot and Windows icon update (release notes prepared; publication deferred 2026-12-20)
+- [DONE] Prepare `desktop/release notes/0.1.13.md` as the next Desktop note after published `desktop-v0.1.12`.
+- [DONE] Record the shared transparent mascot artwork, Desktop logo/favicon references and Tauri Windows icon generated from the canonical PNG.
+- [DONE] Pass Windows Desktop CI #50601791932: bot tests, Desktop JavaScript/UI checks, runtime preparation, Rust tests, Tauri icon generation and NSIS installer build.
+- [DONE] Keep Desktop source versions at 0.1.12; no package.json, Tauri or Cargo version bump is included.
+- [WIP] Do not dispatch or publish the Desktop 0.1.13 release yet; the current scope is branding/icon only and release is intentionally deferred.
+- [TODO] Inspect the installed app icon, taskbar icon, shortcut, installer and branded UI on a physical Windows PC before a later Desktop release.
+
 Unified Kirin Bots mascot branding — WIP (2026-12-20)
 - [DONE] Add one transparent mascot + wordmark PNG master and share the exact artwork across the Desktop UI and Android resources.
 - [DONE] Replace the old Desktop sidebar/overview SVG references with transparent PNG assets and add the PNG favicon.
