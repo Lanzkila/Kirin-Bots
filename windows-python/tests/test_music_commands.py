@@ -8,6 +8,24 @@ from unittest.mock import AsyncMock
 
 from runtime.music_commands import register_music_commands
 
+class FakeEmbed:
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+        self.author = None
+        self.thumbnail = None
+        self.footer = None
+
+    def set_author(self, **kwargs):
+        self.author = kwargs
+
+    def set_thumbnail(self, **kwargs):
+        self.thumbnail = kwargs
+
+    def set_footer(self, **kwargs):
+        self.footer = kwargs
+
+
+
 
 class FakeGroup:
     def __init__(self, name, callback):
@@ -163,6 +181,65 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.presence.refresh.assert_awaited_once()
         ctx.respond.assert_awaited_once()
         self.assertIn("Track A", ctx.respond.await_args.args[0])
+
+    def test_playlist_play_response_uses_node_compatible_queue_embed(self):
+        bot = FakeBot()
+        self.player.request = AsyncMock(return_value={
+            "kind": "played",
+            "track": {
+                "url": "https://www.youtube.com/watch?v=video_A123",
+                "title": "First Song",
+                "author": "Artist",
+                "duration": 180,
+            },
+            "playlist": {
+                "title": "Kirin Favorites",
+                "url": "https://www.youtube.com/playlist?list=PLabc123",
+                "thumbnail": "https://i.ytimg.com/vi/video_A123/hqdefault.jpg",
+                "count": 12,
+            },
+        })
+        discord = SimpleNamespace(Embed=FakeEmbed, Role=str)
+        register_music_commands(
+            bot,
+            FakeBridge,
+            self.player,
+            self.queue,
+            StubStore(),
+            self.presence,
+            logging.getLogger("test.music.playlist-card"),
+            discord_module=discord,
+        )
+        command = next(item for item in bot.bridge_commands if item.name == "play")
+        voice_channel = SimpleNamespace(id="voice-1")
+        ctx = SimpleNamespace(
+            is_app=False,
+            guild=SimpleNamespace(id="guild-1", voice_client=None),
+            author=SimpleNamespace(
+                id="user-1",
+                voice=SimpleNamespace(channel=voice_channel),
+            ),
+            channel=SimpleNamespace(id="text-1"),
+            respond=AsyncMock(),
+        )
+
+        asyncio.run(command.callback(ctx, "https://www.youtube.com/playlist?list=PLabc123"))
+
+        self.player.request.assert_awaited_once()
+        ctx.respond.assert_awaited_once()
+        self.assertFalse(ctx.respond.await_args.args)
+        embed = ctx.respond.await_args.kwargs["embed"]
+        self.assertEqual(embed.author, {"name": "📃 Playlist Added to Queue"})
+        self.assertEqual(embed.kwargs["title"], "Kirin Favorites")
+        self.assertEqual(embed.kwargs["url"], "https://www.youtube.com/playlist?list=PLabc123")
+        self.assertIn("12 lagu", embed.kwargs["description"])
+        self.assertIn("[First Song](https://www.youtube.com/watch?v=video_A123)", embed.kwargs["description"])
+        self.assertEqual(
+            embed.thumbnail,
+            {"url": "https://i.ytimg.com/vi/video_A123/hqdefault.jpg"},
+        )
+        self.assertEqual(embed.footer, {"text": "Semua lagu ditambah dalam susunan playlist asal."})
+        self.assertNotIn("view", ctx.respond.await_args.kwargs)
 
     def test_autoplay_command_toggles_using_the_normal_control_guard(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "autoplay")
