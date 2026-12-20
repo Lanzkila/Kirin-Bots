@@ -42,6 +42,24 @@ class AudioSourceFactoryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_filter_chain(filter_name="unknown")
 
+    def test_all_node_audio_filter_presets_keep_exact_ffmpeg_parameters(self):
+        self.assertEqual(
+            build_filter_chain(filter_name="bass"),
+            "volume=0.70,bass=g=8:f=110:w=0.6",
+        )
+        self.assertEqual(
+            build_filter_chain(filter_name="nightcore"),
+            "volume=0.70,asetrate=48000*1.15,aresample=48000,atempo=0.869565",
+        )
+        self.assertEqual(
+            build_filter_chain(filter_name="vaporwave"),
+            "volume=0.70,asetrate=48000*0.85,aresample=48000,atempo=1.17647",
+        )
+        self.assertEqual(
+            build_filter_chain(filter_name="karaoke"),
+            "volume=0.70,pan=stereo|c0=c0-c1|c1=c1-c0",
+        )
+
     def test_before_options_adds_bounded_seek_and_stream_reconnect(self):
         options = shlex.split(build_before_options(12.3456))
         self.assertIn("-reconnect", options)

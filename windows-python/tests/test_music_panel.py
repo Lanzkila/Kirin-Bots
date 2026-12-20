@@ -59,11 +59,27 @@ class FakeSelectOption:
         self.__dict__.update(kwargs)
 
 
+class FakeInputText:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+        self.value = ""
+
+
+class FakeModal:
+    def __init__(self, *, title, timeout=180):
+        self.title = title
+        self.timeout = timeout
+        self.children = []
+
+    def add_item(self, item):
+        self.children.append(item)
+
+
 class FakeDiscord:
     Embed = FakeEmbed
     SelectOption = FakeSelectOption
     ButtonStyle = SimpleNamespace(primary=1, secondary=2, danger=3)
-    ui = SimpleNamespace(View=FakeView, Button=FakeButton, Select=FakeSelect)
+    ui = SimpleNamespace(View=FakeView, Button=FakeButton, Select=FakeSelect, Modal=FakeModal, InputText=FakeInputText)
 
 
 class FakeMessage:
@@ -162,6 +178,7 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
             response=SimpleNamespace(
                 is_done=lambda: False,
                 send_message=AsyncMock(),
+                send_modal=AsyncMock(),
                 edit_message=AsyncMock(),
                 defer=AsyncMock(),
             ),
@@ -269,6 +286,90 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         await selector.callback(interaction)
 
         self.manager._dispatch_panel_action.assert_awaited_once_with(interaction, "resume")
+
+    async def test_add_track_modal_validates_and_routes_single_track_request(self):
+        from unittest.mock import AsyncMock
+
+        self.manager._request_guard = AsyncMock()
+        self.manager._defer = AsyncMock()
+        self.manager.publish = AsyncMock()
+        self.manager._player.request = AsyncMock(return_value={
+            "kind": "played",
+            "track": {"title": "First Song"},
+        })
+        opener = self.make_interaction()
+        await self.manager._show_add_modal(opener)
+        modal = opener.response.send_modal.await_args.args[0]
+        self.assertEqual(modal.title, "Tambah lagu")
+        self.assertEqual(modal.timeout, 120)
+        modal.query_input.value = "Artist - First Song"
+
+        submitted = self.make_interaction()
+        await modal.callback(submitted)
+
+        self.manager._request_guard.assert_awaited_once_with(submitted)
+        self.manager._defer.assert_awaited_once_with(submitted)
+        self.manager._player.request.assert_awaited_once_with(submitted, "Artist - First Song")
+        self.manager.publish.assert_awaited_once_with(self.guild, submitted.channel)
+        submitted.followup.send.assert_awaited_once()
+        self.assertIn("First Song", submitted.followup.send.await_args.args[0])
+        self.assertTrue(submitted.followup.send.await_args.kwargs["ephemeral"])
+
+    async def test_add_track_modal_routes_multiple_search_results_to_track_picker(self):
+        from unittest.mock import AsyncMock
+
+        tracks = [{"title": "Result A"}, {"title": "Result B"}]
+        self.manager._request_guard = AsyncMock()
+        self.manager._defer = AsyncMock()
+        self.manager._show_track_picker = AsyncMock()
+        self.manager._player.request = AsyncMock(return_value={"kind": "select", "tracks": tracks})
+        opener = self.make_interaction()
+        await self.manager._show_add_modal(opener)
+        modal = opener.response.send_modal.await_args.args[0]
+        modal.query_input.value = "Artist"
+
+        submitted = self.make_interaction()
+        await modal.callback(submitted)
+
+        self.manager._show_track_picker.assert_awaited_once_with(
+            submitted, tracks, "Pilih hasil carian", "search",
+        )
+        self.manager.publish = AsyncMock()
+        self.manager.publish.assert_not_awaited()
+
+    async def test_save_playlist_modal_persists_current_track_and_waiting_queue(self):
+        saved_calls = []
+
+        def save_playlist(guild_id, user_id, name, tracks):
+            saved_calls.append((guild_id, user_id, name, tracks))
+            return {"name": name, "tracks": tracks}
+
+        self.manager._store.save_playlist = save_playlist
+        snapshot = {
+            "current": {"title": "Now Playing", "url": "https://youtube.com/watch?v=now12345678"},
+            "queue": [
+                {"title": "Next A", "url": "https://youtube.com/watch?v=nextA123456"},
+                {"title": "Next B", "url": "https://youtube.com/watch?v=nextB123456"},
+            ],
+        }
+        opener = self.make_interaction()
+        await self.manager._show_save_playlist_modal(opener, snapshot)
+        modal = opener.response.send_modal.await_args.args[0]
+        self.assertEqual(modal.title, "Simpan playlist")
+        modal.name_input.value = "Kirin Favorites"
+
+        submitted = self.make_interaction()
+        await modal.callback(submitted)
+
+        self.assertEqual(len(saved_calls), 1)
+        guild_id, user_id, name, tracks = saved_calls[0]
+        self.assertEqual(guild_id, self.guild.id)
+        self.assertEqual(user_id, self.user.id)
+        self.assertEqual(name, "Kirin Favorites")
+        self.assertEqual([track["title"] for track in tracks], ["Now Playing", "Next A", "Next B"])
+        submitted.response.send_message.assert_awaited_once()
+        self.assertIn("3 lagu", submitted.response.send_message.await_args.args[0])
+        self.assertTrue(submitted.response.send_message.await_args.kwargs["ephemeral"])
 
     async def test_track_picker_paginates_and_blocks_other_users(self):
         tracks = [
