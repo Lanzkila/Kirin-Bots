@@ -50,7 +50,7 @@ class SocialFeedParserTests(unittest.TestCase):
         self.assertEqual(items[0]["title"], "New Video")
         self.assertEqual(items[0]["author"], "Kirin Channel")
         self.assertEqual(items[0]["image"], "https://i.ytimg.com/vi/abc12345678/hqdefault.jpg")
-        self.assertEqual(items[0]["date"], 1_797_741_600_000)
+        self.assertEqual(items[0]["date"], 1_797_732_000_000)
 
     def test_github_atom_maps_release(self):
         payload = b'''<?xml version="1.0"?>

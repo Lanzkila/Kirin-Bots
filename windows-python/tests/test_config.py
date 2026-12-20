@@ -83,6 +83,18 @@ class MediaExecutableResolutionTests(unittest.TestCase):
             self.assertEqual(custom.ffmpeg_path, r"E:\Media\ffmpeg.exe")
             self.assertEqual(custom.yt_dlp_path, r"E:\Media\yt-dlp.exe")
 
+    def test_twitch_credentials_are_loaded_and_redacted(self):
+        settings = Settings.from_environment(
+            environ={
+                "DISCORD_TOKEN": "token",
+                "TWITCH_CLIENT_ID": "client-id",
+                "TWITCH_CLIENT_SECRET": "client-secret",
+            },
+        )
+        self.assertEqual(settings.twitch_client_id, "client-id")
+        self.assertEqual(settings.twitch_client_secret, "client-secret")
+        self.assertNotIn("client-secret", repr(settings))
+
     def test_invalid_timezone_is_rejected(self):
         with self.assertRaises(ConfigurationError):
             Settings.from_environment(
