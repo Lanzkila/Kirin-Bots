@@ -52,7 +52,7 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
         ],
         "examples": [
             ("/animeairing hours:24", "Lihat anime yang akan airing dalam 24 jam."),
-            ("/character name:Frieren", "Cari maklumat watak.")
+            ("/character name:Frieren", "Cari maklumat watak."),
             ("/anilist seasonal", "Lihat anime mengikut musim."),
             ("/watchlist list", "Lihat watchlist peribadi."),
         ],
