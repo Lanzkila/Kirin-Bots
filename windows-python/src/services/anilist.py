@@ -49,6 +49,124 @@ query($id:Int!){
 """
 
 
+SEASONAL_QUERY = """
+query($season:MediaSeason!,$year:Int!){
+  Page(page:1,perPage:50){
+    media(
+      type:ANIME,
+      season:$season,
+      seasonYear:$year,
+      countryOfOrigin:"JP",
+      isAdult:false,
+      sort:[POPULARITY_DESC,SCORE_DESC]
+    ){
+      id idMal format status episodes averageScore popularity siteUrl
+      title{romaji english}
+      coverImage{large color}
+      nextAiringEpisode{airingAt episode}
+    }
+  }
+}
+"""
+
+SEASON_SCHEDULE_QUERY = """
+query($season:MediaSeason!,$year:Int!){
+  Page(page:1,perPage:50){
+    media(
+      type:ANIME,
+      season:$season,
+      seasonYear:$year,
+      countryOfOrigin:"JP",
+      isAdult:false,
+      sort:[POPULARITY_DESC,SCORE_DESC]
+    ){
+      id siteUrl format status
+      title{romaji english}
+      startDate{year month day}
+      nextAiringEpisode{airingAt episode}
+      airingSchedule(page:1,perPage:1){nodes{airingAt episode}}
+    }
+  }
+}
+"""
+
+STUDIO_QUERY = """
+query($name:String!){
+  Studio(search:$name){
+    id name isAnimationStudio siteUrl favourites
+    media(page:1,perPage:25,sort:POPULARITY_DESC,isMain:true){
+      nodes{
+        id type isAdult format status season seasonYear siteUrl
+        title{romaji english}
+      }
+    }
+  }
+}
+"""
+
+MANGA_QUERY = """
+query($name:String!){
+  Media(search:$name,type:MANGA,isAdult:false){
+    id idMal type format status chapters volumes averageScore popularity siteUrl
+    title{romaji english native}
+    description(asHtml:false)
+    genres
+    startDate{year month day}
+    endDate{year month day}
+    coverImage{large color}
+  }
+}
+"""
+
+STAFF_QUERY = """
+query($name:String!){
+  Staff(search:$name){
+    id siteUrl languageV2 primaryOccupations description
+    name{full native}
+    image{large}
+    staffMedia(page:1,perPage:10,sort:POPULARITY_DESC){
+      nodes{id type isAdult siteUrl title{romaji english}}
+    }
+  }
+}
+"""
+
+TRENDING_QUERY = """
+query($type:MediaType!){
+  Page(page:1,perPage:15){
+    media(type:$type,isAdult:false,sort:TRENDING_DESC){
+      id type format status episodes chapters averageScore popularity trending siteUrl
+      title{romaji english}
+    }
+  }
+}
+"""
+
+
+def _validate_search_name(value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Nama carian AniList mesti berupa teks.")
+    name = value.strip()
+    if not name or len(name) > 80 or any(ord(char) < 32 for char in name):
+        raise ValueError("Nama carian AniList mesti 1 hingga 80 aksara.")
+    return name
+
+
+def _validate_season_year(season: object, year: object) -> tuple[str, int]:
+    normalized_season = str(season or "").strip().upper()
+    if normalized_season not in {"WINTER", "SPRING", "SUMMER", "FALL"}:
+        raise ValueError("Season mesti WINTER, SPRING, SUMMER atau FALL.")
+    if isinstance(year, bool):
+        raise ValueError("Tahun season tidak sah.")
+    try:
+        normalized_year = int(year)
+    except (TypeError, ValueError, OverflowError) as error:
+        raise ValueError("Tahun season tidak sah.") from error
+    if not 1940 <= normalized_year <= 2100:
+        raise ValueError("Tahun season mesti antara 1940 hingga 2100.")
+    return normalized_season, normalized_year
+
+
 class AniListError(RuntimeError):
     """AniList transport or API response error."""
 
@@ -125,6 +243,47 @@ class AniListClient:
         data = await self.request(FIND_ANIME_QUERY, {"id": identifier})
         media = data.get("Media")
         return dict(media) if isinstance(media, Mapping) else None
+
+    async def seasonal_anime(self, season: object, year: object) -> list[dict[str, Any]]:
+        selected_season, selected_year = _validate_season_year(season, year)
+        data = await self.request(SEASONAL_QUERY, {"season": selected_season, "year": selected_year})
+        page = data.get("Page")
+        media = page.get("media") if isinstance(page, Mapping) else []
+        return [dict(item) for item in media if isinstance(item, Mapping)] if isinstance(media, list) else []
+
+    async def season_schedule(self, season: object, year: object) -> list[dict[str, Any]]:
+        selected_season, selected_year = _validate_season_year(season, year)
+        data = await self.request(SEASON_SCHEDULE_QUERY, {"season": selected_season, "year": selected_year})
+        page = data.get("Page")
+        media = page.get("media") if isinstance(page, Mapping) else []
+        return [dict(item) for item in media if isinstance(item, Mapping)] if isinstance(media, list) else []
+
+    async def find_studio(self, name: object) -> dict[str, Any] | None:
+        search = _validate_search_name(name)
+        data = await self.request(STUDIO_QUERY, {"name": search})
+        studio = data.get("Studio")
+        return dict(studio) if isinstance(studio, Mapping) else None
+
+    async def find_manga(self, name: object) -> dict[str, Any] | None:
+        search = _validate_search_name(name)
+        data = await self.request(MANGA_QUERY, {"name": search})
+        media = data.get("Media")
+        return dict(media) if isinstance(media, Mapping) else None
+
+    async def find_staff(self, name: object) -> dict[str, Any] | None:
+        search = _validate_search_name(name)
+        data = await self.request(STAFF_QUERY, {"name": search})
+        staff = data.get("Staff")
+        return dict(staff) if isinstance(staff, Mapping) else None
+
+    async def trending(self, media_type: object = "ANIME") -> list[dict[str, Any]]:
+        selected_type = str(media_type or "ANIME").strip().upper()
+        if selected_type not in {"ANIME", "MANGA"}:
+            raise ValueError("Jenis trending mesti ANIME atau MANGA.")
+        data = await self.request(TRENDING_QUERY, {"type": selected_type})
+        page = data.get("Page")
+        media = page.get("media") if isinstance(page, Mapping) else []
+        return [dict(item) for item in media if isinstance(item, Mapping)] if isinstance(media, list) else []
 
     async def recent_schedules(self, *, now_seconds: int | None = None) -> list[dict[str, Any]]:
         import time

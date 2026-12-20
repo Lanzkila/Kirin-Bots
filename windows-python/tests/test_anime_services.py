@@ -64,6 +64,41 @@ class AniListClientTests(unittest.IsolatedAsyncioTestCase):
             await client.find_anime(True)
         self.assertEqual(await client.find_anime(21), {"id": 21, "type": "ANIME"})
 
+    async def test_anilist_discovery_methods_preserve_node_query_contract(self):
+        class Client(AniListClient):
+            def __init__(self):
+                self.calls = []
+            async def request(self, query, variables=None):
+                self.calls.append((query, dict(variables or {})))
+                if "Studio(search" in query:
+                    return {"Studio": {"id": 1, "name": "Studio"}}
+                if "Media(search" in query:
+                    return {"Media": {"id": 2, "type": "MANGA"}}
+                if "Staff(search" in query:
+                    return {"Staff": {"id": 3, "name": {"full": "Staff"}}}
+                if "TRENDING_DESC" in query:
+                    return {"Page": {"media": [{"id": 4}]}}
+                return {"Page": {"media": [{"id": 5}]}}
+
+        client = Client()
+        self.assertEqual((await client.find_studio("  Kyoto Animation "))["id"], 1)
+        self.assertEqual((await client.find_manga("Frieren"))["id"], 2)
+        self.assertEqual((await client.find_staff("Yuki Kaji"))["id"], 3)
+        self.assertEqual((await client.trending("MANGA"))[0]["id"], 4)
+        self.assertEqual((await client.seasonal_anime("WINTER", 2026))[0]["id"], 5)
+        self.assertEqual((await client.season_schedule("SPRING", 2026))[0]["id"], 5)
+        self.assertEqual(client.calls[0][1], {"name": "Kyoto Animation"})
+        self.assertEqual(client.calls[3][1], {"type": "MANGA"})
+
+    async def test_anilist_discovery_rejects_invalid_parameters_before_network(self):
+        client = AniListClient()
+        with self.assertRaises(ValueError):
+            await client.find_staff(" " * 90)
+        with self.assertRaises(ValueError):
+            await client.trending("Adult")
+        with self.assertRaises(ValueError):
+            await client.seasonal_anime("MONSOON", 2026)
+
     async def test_graphql_errors_fail_closed(self):
         with self.assertRaises(AniListError):
             _decode_payload(b'{"errors":[{"message":"Invalid query"}]}')
