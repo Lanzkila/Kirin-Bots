@@ -113,6 +113,17 @@ class FakeYtDlp:
         self.search_calls = []
         self.search_started = None
         self.search_release = None
+        self.playlist_calls = []
+        self.playlist_info = {
+            "title": "Test Playlist",
+            "url": "https://www.youtube.com/playlist?list=PLtest123",
+            "thumbnail": "https://i.ytimg.com/vi/test123/hqdefault.jpg",
+            "tracks": [],
+        }
+
+    async def fetch_playlist(self, source, requester_id):
+        self.playlist_calls.append((source, requester_id))
+        return dict(self.playlist_info)
 
     async def fetch_audio_url(self, source):
         self.calls.append(source)
@@ -206,6 +217,31 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
             raise AssertionError(f"{title} mesti mula dimainkan dalam 3 saat.")
 
         await asyncio.wait_for(condition(), timeout=3.2)
+
+    async def test_playlist_request_preserves_metadata_and_enqueues_tracks_in_order(self):
+        source = "https://www.youtube.com/playlist?list=PLtest123"
+        self.ytdlp.playlist_info = {
+            "title": "Kirin Favorites",
+            "url": source,
+            "thumbnail": "https://i.ytimg.com/vi/test123/hqdefault.jpg",
+            "tracks": make_tracks(2),
+        }
+
+        result = await self.player.request(self.context, source)
+        snapshot = await self.queue.snapshot(self.guild.id)
+
+        self.assertEqual(self.ytdlp.playlist_calls, [(source, "user-1")])
+        self.assertEqual(result["kind"], "played")
+        self.assertEqual(result["track"]["title"], "Track 0")
+        self.assertEqual(result["playlist"], {
+            "title": "Kirin Favorites",
+            "url": source,
+            "thumbnail": "https://i.ytimg.com/vi/test123/hqdefault.jpg",
+            "count": 2,
+        })
+        self.assertEqual(snapshot["current"]["title"], "Track 0")
+        self.assertEqual([item["title"] for item in snapshot["queue"]], ["Track 1"])
+        self.assertTrue(self.guild.voice_client.is_playing())
 
     async def test_enqueue_connects_and_advances_tracks_from_voice_callback(self):
         queued = await self.player.enqueue_tracks(self.context, make_tracks(2))
