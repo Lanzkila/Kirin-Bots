@@ -414,6 +414,40 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot["queue"], [])
 
 
+    async def test_cancel_request_removes_a_queued_track_without_interrupting_current(self):
+        queued = await self.player.enqueue_tracks(self.context, make_tracks(2))
+        before = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(before["current"]["requestId"], queued[0]["requestId"])
+        self.assertEqual(before["queue"][0]["requestId"], queued[1]["requestId"])
+
+        result = await self.player.cancel_request(self.guild, queued[1]["requestId"])
+        after = await self.queue.snapshot(self.guild.id)
+
+        self.assertFalse(result["current"])
+        self.assertEqual(result["track"]["requestId"], queued[1]["requestId"])
+        self.assertEqual(after["current"]["requestId"], queued[0]["requestId"])
+        self.assertEqual(after["queue"], [])
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+    async def test_cancel_request_stops_only_the_target_current_track_without_history(self):
+        queued = await self.player.enqueue_tracks(self.context, make_tracks(2))
+
+        result = await self.player.cancel_request(self.guild, queued[0]["requestId"])
+        await self._wait_until_playing("Track 1")
+        after = await self.queue.snapshot(self.guild.id)
+
+        self.assertTrue(result["current"])
+        self.assertEqual(after["current"]["title"], "Track 1")
+        self.assertFalse(any(item.get("title") == "Track 0" for item in after["history"]))
+
+    async def test_cancel_request_returns_none_when_request_is_no_longer_present(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+
+        result = await self.player.cancel_request(self.guild, "missing-request")
+
+        self.assertIsNone(result)
+        self.assertTrue(self.guild.voice_client.is_playing())
+
     async def test_previous_replays_last_track_and_keeps_active_track_queued(self):
         await self.player.enqueue_tracks(self.context, make_tracks(2))
         await self._finish_current()

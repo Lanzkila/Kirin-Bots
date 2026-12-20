@@ -50,6 +50,10 @@ class StubPlayer:
         self.skip = AsyncMock(return_value=True)
         self.stop = AsyncMock(return_value=True)
         self.set_volume = AsyncMock(return_value=85)
+        self.cancel_request = AsyncMock(return_value={
+            "current": False,
+            "track": {"title": "Track A", "requestId": "request-1"},
+        })
 
 
 class StubQueue:
@@ -157,6 +161,175 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.assertEqual(self.queue.autoplay_calls, [("guild-1", True)])
         ctx.respond.assert_awaited_once()
         self.assertIn("diaktifkan", ctx.respond.await_args.args[0])
+
+    def test_play_request_receipt_has_cancel_and_delete_controls(self):
+        class FakeButton:
+            def __init__(self, **kwargs):
+                self.__dict__.update(kwargs)
+                self.callback = None
+
+        class FakeView:
+            def __init__(self, *, timeout=None):
+                self.timeout = timeout
+                self.children = []
+                self.stopped = False
+
+            def add_item(self, item):
+                self.children.append(item)
+
+            def stop(self):
+                self.stopped = True
+
+        fake_discord = SimpleNamespace(
+            ui=SimpleNamespace(Button=FakeButton, View=FakeView),
+            ButtonStyle=SimpleNamespace(secondary="secondary", danger="danger"),
+        )
+        bot = FakeBot()
+        self.player.request = AsyncMock(return_value={
+            "kind": "played",
+            "track": {
+                "title": "Track A",
+                "requestId": "request-1",
+                "requester": "user-1",
+            },
+            "playlist": None,
+        })
+        register_music_commands(
+            bot,
+            FakeBridge,
+            self.player,
+            self.queue,
+            StubStore(),
+            self.presence,
+            logging.getLogger("test.music.request-controls"),
+            discord_module=fake_discord,
+        )
+        command = next(item for item in bot.bridge_commands if item.name == "play")
+        ctx = SimpleNamespace(
+            is_app=False,
+            guild=SimpleNamespace(id="guild-1", voice_client=None),
+            author=SimpleNamespace(
+                id="user-1",
+                voice=SimpleNamespace(channel=SimpleNamespace(id="voice-1")),
+            ),
+            channel=SimpleNamespace(id="text-1"),
+            respond=AsyncMock(),
+        )
+
+        asyncio.run(command.callback(ctx, "Track A"))
+
+        view = ctx.respond.await_args.kwargs["view"]
+        self.assertEqual([item.label for item in view.children], ["Batal", "Padam"])
+        self.assertEqual(view.timeout, 600)
+        self.assertTrue(callable(view.children[0].callback))
+        self.assertTrue(callable(view.children[1].callback))
+
+    def test_request_cancel_button_is_limited_to_requester_or_message_moderator(self):
+        class FakeButton:
+            def __init__(self, **kwargs):
+                self.__dict__.update(kwargs)
+                self.callback = None
+
+        class FakeView:
+            def __init__(self, *, timeout=None):
+                self.timeout = timeout
+                self.children = []
+                self.stopped = False
+
+            def add_item(self, item):
+                self.children.append(item)
+
+            def stop(self):
+                self.stopped = True
+
+        fake_discord = SimpleNamespace(
+            ui=SimpleNamespace(Button=FakeButton, View=FakeView),
+            ButtonStyle=SimpleNamespace(secondary="secondary", danger="danger"),
+        )
+        bot = FakeBot()
+        self.player.request = AsyncMock(return_value={
+            "kind": "played",
+            "track": {
+                "title": "Track A",
+                "requestId": "request-1",
+                "requester": "user-1",
+            },
+            "playlist": None,
+        })
+        register_music_commands(
+            bot,
+            FakeBridge,
+            self.player,
+            self.queue,
+            StubStore(),
+            self.presence,
+            logging.getLogger("test.music.request-cancel"),
+            discord_module=fake_discord,
+        )
+        command = next(item for item in bot.bridge_commands if item.name == "play")
+        ctx = SimpleNamespace(
+            is_app=False,
+            guild=SimpleNamespace(id="guild-1", voice_client=None),
+            author=SimpleNamespace(
+                id="user-1",
+                voice=SimpleNamespace(channel=SimpleNamespace(id="voice-1")),
+            ),
+            channel=SimpleNamespace(id="text-1"),
+            respond=AsyncMock(),
+        )
+        asyncio.run(command.callback(ctx, "Track A"))
+        view = ctx.respond.await_args.kwargs["view"]
+
+        async def invoke_cancel():
+            response = SimpleNamespace(
+                defer=AsyncMock(),
+                send_message=AsyncMock(),
+            )
+            interaction = SimpleNamespace(
+                guild=ctx.guild,
+                user=SimpleNamespace(
+                    id="intruder",
+                    guild_permissions=SimpleNamespace(manage_messages=False),
+                ),
+                response=response,
+                message=SimpleNamespace(edit=AsyncMock()),
+                followup=SimpleNamespace(send=AsyncMock()),
+            )
+            await view.children[0].callback(interaction)
+            return interaction
+
+        interaction = asyncio.run(invoke_cancel())
+
+        self.player.cancel_request.assert_not_awaited()
+        interaction.response.send_message.assert_awaited_once()
+        self.assertIn("Hanya pembuat request", interaction.response.send_message.await_args.args[0])
+
+        async def invoke_requester_cancel():
+            response = SimpleNamespace(
+                defer=AsyncMock(),
+                send_message=AsyncMock(),
+            )
+            message = SimpleNamespace(edit=AsyncMock())
+            authorized = SimpleNamespace(
+                guild=ctx.guild,
+                user=SimpleNamespace(
+                    id="user-1",
+                    guild_permissions=SimpleNamespace(manage_messages=False),
+                ),
+                response=response,
+                message=message,
+                followup=SimpleNamespace(send=AsyncMock()),
+            )
+            await view.children[0].callback(authorized)
+            return authorized
+
+        authorized = asyncio.run(invoke_requester_cancel())
+
+        self.player.cancel_request.assert_awaited_once_with(ctx.guild, "request-1")
+        authorized.response.defer.assert_awaited_once_with(ephemeral=True)
+        authorized.message.edit.assert_awaited_once()
+        self.assertIn("Request dibatalkan", authorized.message.edit.await_args.kwargs["content"])
+        self.assertTrue(view.stopped)
 
     def test_request_rejects_users_outside_voice(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")

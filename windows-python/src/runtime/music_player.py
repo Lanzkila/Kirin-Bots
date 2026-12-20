@@ -924,6 +924,55 @@ class DiscordMusicPlayer:
             return True
         return False
 
+    async def cancel_request(self, guild: Any, request_id: object) -> dict[str, Any] | None:
+        """Cancel a specific current or queued request without recording it as played."""
+        if guild is None:
+            raise ValueError("Server Discord diperlukan.")
+        wanted = str(request_id or "").strip()
+        if not wanted:
+            raise ValueError("ID request tidak sah.")
+        gid, slot = self._slot(guild.id)
+        self._votes.pop(gid, None)
+        self._vote_track_ids.pop(gid, None)
+        self._cancel_idle(gid)
+        voice = getattr(guild, "voice_client", None)
+        restart_now = False
+
+        async with slot.lock:
+            snapshot = await self._queue.snapshot(gid)
+            current = snapshot.get("current")
+            if isinstance(current, Mapping) and str(current.get("requestId") or "") == wanted:
+                token = slot.generation
+                if slot.preparing:
+                    slot.generation += 1
+                    slot.preparing = False
+                    slot.restart_positions.pop(token, None)
+                    restart_now = True
+                elif slot.source is not None and self._connected(voice):
+                    slot.skip_tokens.add(token)
+                    voice.stop()
+                    return {"current": True, "track": dict(current)}
+                else:
+                    slot.generation += 1
+                    restart_now = True
+                cancelled = dict(current)
+            else:
+                removed = await self._queue.remove_queued(gid, wanted)
+                if removed is None:
+                    return None
+                self._schedule_panel_refresh(gid)
+                return {"current": False, "track": removed}
+
+        if restart_now:
+            next_track = await self._queue.finish_current(gid, skipped=True)
+            if next_track is not None:
+                await self.start_current(guild)
+            else:
+                await self._schedule_idle_if_empty(guild)
+            self._schedule_panel_refresh(gid)
+            return {"current": True, "track": cancelled}
+        return None
+
     async def previous(self, guild: Any) -> bool:
         """Replay the latest completed track and retain the active track as next."""
         gid, slot = self._slot(guild.id)

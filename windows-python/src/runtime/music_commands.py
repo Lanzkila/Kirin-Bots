@@ -252,6 +252,83 @@ def register_music_commands(
             raise ValueError(f"Equalizer {band} mesti nombor terhingga.")
         return max(-12, min(12, round(number)))
 
+    def _request_controls_view(guild_id: object, track: Mapping[str, Any]) -> Any:
+        if discord_module is None:
+            return None
+        request_id = str(track.get("requestId") or "").strip()
+        requester_id = str(track.get("requester") or "").strip()
+        if not request_id or not requester_id:
+            return None
+        ui = getattr(discord_module, "ui", None)
+        button_type = getattr(ui, "Button", None)
+        view_type = getattr(ui, "View", None)
+        styles = getattr(discord_module, "ButtonStyle", None)
+        if button_type is None or view_type is None or styles is None:
+            return None
+        view = view_type(timeout=600)
+        cancel_button = button_type(
+            label="Batal",
+            emoji="🚫",
+            style=styles.secondary,
+        )
+        delete_button = button_type(
+            label="Padam",
+            emoji="🗑️",
+            style=styles.danger,
+        )
+
+        async def _authorized(interaction: Any) -> bool:
+            user_id = _id(getattr(interaction, "user", None))
+            permissions = getattr(getattr(interaction, "user", None), "guild_permissions", None)
+            moderator = bool(getattr(permissions, "manage_messages", False))
+            if user_id == requester_id or moderator:
+                return True
+            await interaction.response.send_message(
+                "❌ Hanya pembuat request atau moderator (Manage Messages) boleh guna butang ini.",
+                ephemeral=True,
+            )
+            return False
+
+        async def _cancel(interaction: Any) -> None:
+            if not await _authorized(interaction):
+                return
+            try:
+                await interaction.response.defer(ephemeral=True)
+                result = await player.cancel_request(interaction.guild, request_id)
+                if result is None:
+                    await interaction.followup.send(
+                        "ℹ️ Request ini sudah tiada dalam queue atau sudah selesai.",
+                        ephemeral=True,
+                    )
+                    return
+                title = _short((result.get("track") or {}).get("title") or "Lagu", 120)
+                await interaction.message.edit(
+                    content=f"🚫 Request dibatalkan: **{title}**.",
+                    embed=None,
+                    view=None,
+                )
+                await _refresh_presence(presence)
+                await refresh_panel(guild_id)
+                view.stop()
+            except Exception as error:
+                await interaction.followup.send(f"❌ {error}", ephemeral=True)
+
+        async def _delete(interaction: Any) -> None:
+            if not await _authorized(interaction):
+                return
+            try:
+                await interaction.response.defer(ephemeral=True)
+                await interaction.message.delete()
+                view.stop()
+            except Exception as error:
+                await interaction.followup.send(f"❌ {error}", ephemeral=True)
+
+        cancel_button.callback = _cancel
+        delete_button.callback = _delete
+        view.add_item(cancel_button)
+        view.add_item(delete_button)
+        return view
+
     @bot.bridge_command(name="join", description="Sambungkan bot ke voice channel kau")
     async def music_join(ctx: Any) -> None:
         try:
@@ -316,8 +393,10 @@ def register_music_commands(
                             await panel_manager.publish_safely(interaction.guild, interaction.channel)
                         await _refresh_presence(presence, request=query)
                         title = _short(queued[0].get("title") or "Lagu", 150)
+                        controls = _request_controls_view(interaction.guild.id, queued[0])
                         await interaction.followup.send(
                             f"✅ Ditambah ke queue: **{title}**.",
+                            view=controls,
                             ephemeral=True,
                         )
                         view.stop()
@@ -341,7 +420,12 @@ def register_music_commands(
             if panel_manager is not None:
                 await panel_manager.publish_safely(_guild(ctx), getattr(ctx, "channel", None))
             await _refresh_presence(presence, request=query)
-            await _send(ctx, message)
+            controls = (
+                _request_controls_view(_guild(ctx).id, track)
+                if not isinstance(playlist, Mapping) and isinstance(track, Mapping)
+                else None
+            )
+            await _send(ctx, message, view=controls)
         except Exception as error:
             await report_error(ctx, error)
 

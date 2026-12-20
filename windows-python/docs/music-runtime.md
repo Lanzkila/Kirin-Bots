@@ -15,6 +15,7 @@ The Python Music feature port is wired in `windows-python/`. Automated regressio
 | `/volume <10..150>`, `/loop <on|off>`, `/shuffle`, `/clear`, `/remove <position>` | Adjust the queue and playback modes. |
 | `/autoplay` | Toggle queue-empty AutoPlay. Manual requests win over an in-flight AutoPlay result. |
 | `/voteskip` | Submit one vote for the active track when Vote Skip is enabled. |
+| Request receipt buttons | The requester can cancel their own current/queued track; a member with Manage Messages can cancel or delete the receipt. Cancelling the active track advances without adding it to play history. |
 
 ## Library and statistics
 
