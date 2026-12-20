@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 21:47 MYT_
 
+## 20 Dec 2026 • 21:47 MYT — `a13862b`
+
+**fix(python): declare Win32 process memory API signatures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a13862b4d584f40e85fc51c3768da81faaed1d76)
+
+- ✏️ Updated: `windows-python/src/runtime/system_commands.py`
+
 ## 20 Dec 2026 • 21:47 MYT — `6c100bc`
 
 **feat(python): port throttled Discord error log**  
@@ -940,13 +947,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/core/level_rewards.py`
 - ➕ Added: `windows-python/tests/test_level_rewards.py`
-
-## 20 Dec 2026 • 01:16 MYT — `b3602ce`
-
-**test(windows-python): await async worker cleanup on cancellation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b3602ce85fa184d63e50de8a3a2da7ecfb4554b8)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
