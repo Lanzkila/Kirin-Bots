@@ -6,6 +6,20 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 19:03 MYT_
 
+## 20 Dec 2026 • 19:03 MYT — `ccd8e71`
+
+**docs(android): track KirinDL-style splash refinement**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccd8e71dbff92fd79da8c9556a482ee60afe007d)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:03 MYT — `f5dbf45`
+
+**chore(android): remove animated mascot hug splash**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5dbf45012f1f143d34751892099da070bdb25bd)
+
+- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
+
 ## 20 Dec 2026 • 19:03 MYT — `e68d982`
 
 **refactor(android): replace hug overlay with branded splash screen**  
@@ -734,20 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c893d73cf8b87a3d77982d218fcd9a7863fe00b)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:24 MYT — `5bfa2ca`
-
-**Clear failed background app update state safely**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5bfa2ca3a5e43a350c5087208dceb4744a4f99e5)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:23 MYT — `755e17d`
-
-**Wire background app update download action into About page**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/755e17d03f145d16a09359ccd13d77b5dd55d8db)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
