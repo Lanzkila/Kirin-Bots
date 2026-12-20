@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:36 MYT_
+_Generated: 20 Dec 2026 • 11:38 MYT_
+
+## 20 Dec 2026 • 11:38 MYT — `9d211a6`
+
+**feat(windows-python): add social feed service and history store**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d211a617724c7ded8956266cf65fde3dbb3df65)
+
+- ➕ Added: `windows-python/src/services/social_sources.py`
+- ➕ Added: `windows-python/src/storage/notification_feed_store.py`
 
 ## 20 Dec 2026 • 11:36 MYT — `948b02e`
 
