@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:34 MYT_
+_Generated: 20 Dec 2026 • 11:35 MYT_
+
+## 20 Dec 2026 • 11:35 MYT — `cbaa845`
+
+**fix(windows-python): normalize AniList embed colours and schedule dates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cbaa84500f1521682f13771d8f86ba9fe572220f)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ## 20 Dec 2026 • 11:34 MYT — `4088030`
 
