@@ -21,6 +21,9 @@ class FakeAdvancedStore:
     def get_prefix(self, guild_id, default=DEFAULT_PREFIX):
         return self.prefixes.get(str(guild_id), default)
 
+    def set_prefix(self, guild_id, prefix):
+        self.prefixes[str(guild_id)] = prefix
+
     def read(self):
         return {"guilds": {}}
 
@@ -152,6 +155,33 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 )
                 bot._kirin_advanced.on_message.assert_awaited_once_with(message)
                 bot.process_commands.assert_awaited_once_with(message)
+            finally:
+                await bot.close()
+
+    async def test_message_prefix_shortcut_runs_before_command_dispatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = FakeAdvancedStore()
+            bot = create_bot(Settings("test-token", Path(tmp)), advanced_store=store)
+            bot.change_presence = AsyncMock()
+            bot._kirin_community.on_message = AsyncMock(return_value=False)
+            bot._kirin_auto_link.on_message = AsyncMock(return_value=False)
+            bot._kirin_advanced.on_message = AsyncMock()
+            bot.process_commands = AsyncMock()
+            message = SimpleNamespace(
+                author=SimpleNamespace(
+                    bot=False,
+                    guild_permissions=SimpleNamespace(manage_guild=True),
+                ),
+                guild=SimpleNamespace(id="123"),
+                content="~ ke !!",
+                reply=AsyncMock(),
+            )
+            try:
+                await bot.on_message(message)
+                self.assertEqual(store.prefixes["123"], "!!")
+                message.reply.assert_awaited_once()
+                bot.process_commands.assert_not_awaited()
+                bot._kirin_advanced.on_message.assert_not_awaited()
             finally:
                 await bot.close()
 

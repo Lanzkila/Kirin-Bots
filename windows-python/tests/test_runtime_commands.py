@@ -152,6 +152,83 @@ class CommandRegistrationTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    def test_message_prefix_shortcut_updates_prefix_for_manage_guild(self):
+        class Store:
+            prefix = "~"
+
+            def get_prefix(self, _guild_id, default):
+                return self.prefix or default
+
+            def set_prefix(self, _guild_id, value):
+                self.prefix = value
+
+        async def scenario():
+            from runtime.commands import handle_prefix_message
+
+            store = Store()
+            reply = AsyncMock()
+            message = SimpleNamespace(
+                guild=SimpleNamespace(id=123),
+                author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=True)),
+                content="  ~ ke !!  ",
+                reply=reply,
+            )
+            self.assertTrue(await handle_prefix_message(message, store))
+            self.assertEqual(store.prefix, "!!")
+            reply.assert_awaited_once()
+            self.assertIn("ditukar daripada", reply.await_args.args[0])
+
+        asyncio.run(scenario())
+
+    def test_message_prefix_shortcut_consumes_denied_and_invalid_requests(self):
+        class Store:
+            prefix = "~"
+            writes = []
+
+            def get_prefix(self, _guild_id, default):
+                return self.prefix or default
+
+            def set_prefix(self, _guild_id, value):
+                self.writes.append(value)
+                self.prefix = value
+
+        async def scenario():
+            from runtime.commands import handle_prefix_message
+
+            store = Store()
+            denied_reply = AsyncMock()
+            denied = SimpleNamespace(
+                guild=SimpleNamespace(id=123),
+                author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=False)),
+                content="~ ke !!",
+                reply=denied_reply,
+            )
+            self.assertTrue(await handle_prefix_message(denied, store))
+            self.assertIn("Manage Server", denied_reply.await_args.args[0])
+            self.assertEqual(store.writes, [])
+
+            invalid_reply = AsyncMock()
+            invalid = SimpleNamespace(
+                guild=SimpleNamespace(id=123),
+                author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=True)),
+                content="~ ke abc",
+                reply=invalid_reply,
+            )
+            self.assertTrue(await handle_prefix_message(invalid, store))
+            self.assertIn("1–3 simbol", invalid_reply.await_args.args[0])
+            self.assertEqual(store.writes, [])
+
+            unrelated = SimpleNamespace(
+                guild=SimpleNamespace(id=123),
+                author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=True)),
+                content="~play song",
+                reply=AsyncMock(),
+            )
+            self.assertFalse(await handle_prefix_message(unrelated, store))
+            unrelated.reply.assert_not_awaited()
+
+        asyncio.run(scenario())
+
     def test_manage_guild_permission_check(self):
         allowed = SimpleNamespace(author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=True)))
         denied = SimpleNamespace(author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=False)))

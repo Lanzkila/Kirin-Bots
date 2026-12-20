@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 from collections.abc import Awaitable, Callable
 from typing import Any
 
@@ -21,7 +22,49 @@ async def _respond(ctx: Any, content: str) -> None:
     await ctx.respond(content, ephemeral=bool(getattr(ctx, "is_app", False)))
 
 
-async def _presence_owner_guard(ctx: Any, is_owner: OwnerCheck) -> bool:
+async async def handle_prefix_message(message: Any, store: Any) -> bool:
+    """Handle the Node.js '<prefix> ke <symbol>' message shortcut."""
+    guild = getattr(message, "guild", None)
+    guild_id = getattr(guild, "id", None)
+    if guild_id is None:
+        return False
+
+    content = getattr(message, "content", "")
+    if not isinstance(content, str):
+        return False
+
+    current = await asyncio.to_thread(store.get_prefix, guild_id, DEFAULT_PREFIX)
+    current = current if isinstance(current, str) and current else DEFAULT_PREFIX
+    matched = re.fullmatch(
+        rf"{re.escape(current)}\s+ke\s+(\S{{1,3}})",
+        content.strip(),
+        flags=re.IGNORECASE,
+    )
+    if matched is None:
+        return False
+
+    reply = getattr(message, "reply", None)
+    if not callable(reply):
+        return True
+    permissions = getattr(getattr(message, "author", None), "guild_permissions", None)
+    if not bool(getattr(permissions, "manage_guild", False)):
+        await reply("❌ Hanya ahli dengan permission Manage Server boleh menukar prefix.")
+        return True
+
+    next_prefix = matched.group(1)
+    if not is_valid_prefix(next_prefix):
+        await reply("❌ Gunakan 1–3 simbol tanpa huruf, nombor atau ruang. Contoh: = atau !!.")
+        return True
+
+    await asyncio.to_thread(store.set_prefix, guild_id, next_prefix)
+    await reply(
+        f"✅ Prefix bot ditukar daripada {current} kepada {next_prefix}. "
+        f"Contoh command muzik: {next_prefix}p nama lagu."
+    )
+    return True
+
+
+def _presence_owner_guard(ctx: Any, is_owner: OwnerCheck) -> bool:
     if getattr(ctx, "guild", None) is None:
         await _respond(ctx, "❌ Command Presence hanya boleh digunakan dalam server Discord.")
         return False

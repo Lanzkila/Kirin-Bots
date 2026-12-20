@@ -21,7 +21,7 @@ from storage.feature_store import FeatureStore
 from storage.music_store import MusicStore
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
-from .commands import register_core_commands
+from .commands import handle_prefix_message, register_core_commands
 from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
@@ -343,6 +343,24 @@ def create_bot(
                             )
                         except Exception:
                             self._kirin_logger.exception("[Error Log] Gagal melaporkan ralat Auto-Link.")
+            if guild is not None:
+                try:
+                    if await handle_prefix_message(message, store):
+                        return
+                except Exception as error:
+                    self._kirin_logger.exception("[Prefix] Shortcut mesej gagal.")
+                    error_log = getattr(self, "_kirin_error_log", None)
+                    if error_log is not None:
+                        try:
+                            await error_log.report(
+                                getattr(guild, "id", None),
+                                "Prefix message shortcut",
+                                error,
+                                str(getattr(message, "content", ""))[:300],
+                            )
+                        except Exception:
+                            self._kirin_logger.exception("[Error Log] Gagal melaporkan ralat Prefix.")
+
             advanced = getattr(self, "_kirin_advanced", None)
             if advanced is not None and getattr(message, "guild", None) is not None:
                 prefix = await resolve_prefix(message, store)
