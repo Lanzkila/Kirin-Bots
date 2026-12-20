@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:23 MYT_
+_Generated: 20 Dec 2026 • 23:25 MYT_
+
+## 20 Dec 2026 • 23:25 MYT — `4791973`
+
+**docs(python): mark manual publisher parity CI verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/479197369542c55646834a2c9899ec9c9352487c)
+
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 23:23 MYT — `04e831c`
 
@@ -863,14 +871,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(windows-python): defer slow notification commands**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a4e16c5f513ffe926f4be519695d70f60635439f)
-
-- ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
-
-## 20 Dec 2026 • 04:59 MYT — `13a3e70`
-
-**style(windows-python): clean notification imports**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/13a3e70d2a7c2fd32474b8ba5f4e1520e7faf15d)
 
 - ✏️ Updated: `windows-python/src/runtime/notifications.py`
 - ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
