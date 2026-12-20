@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 15:56 MYT_
+_Generated: 20 Dec 2026 • 16:27 MYT_
+
+## 20 Dec 2026 • 16:26 MYT — `a651a41`
+
+**fix(branding): repair mascot PNG integrity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a651a4140f1cd8b89dd6913071e710c01663cdf4)
+
+- ✏️ Updated: `desktop/ui/assets/kirinbots-brand.png`
+- ✏️ Updated: `desktop/ui/assets/kirinbots-icon.png`
 
 ## 20 Dec 2026 • 15:56 MYT — `e3a9148`
 
@@ -759,13 +767,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 19:50 MYT — `70ca804`
-
-**docs(desktop): record 0.1.8 release workflow result**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ca804c96a3d931af7fbbee1472c9282d74cc71)
-
-- ✏️ Updated: `desktop/release notes/0.1.8.md`
 
 ---
 
