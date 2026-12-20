@@ -120,6 +120,66 @@ class YtDlpMediaTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    async def test_fetch_playlist_retains_node_queue_card_metadata_and_filters_entries(self):
+        source = "https://www.youtube.com/playlist?list=PLabc123"
+        client = StubYtDlpClient([{
+            "title": "Kirin Playlist",
+            "webpage_url": source,
+            "thumbnail": "https://i.ytimg.com/vi/video01/hqdefault.jpg",
+            "entries": [
+                {"id": "video_A123", "title": "First Song", "artist": "Artist A"},
+                {"id": "video_B456", "title": "Private video", "availability": "private"},
+                {"id": "video_C789", "title": "Deleted video"},
+                {"title": "Malformed", "webpage_url": "https://example.com/not-youtube"},
+                None,
+            ],
+        }])
+
+        playlist = await client.fetch_playlist(source, "user-1")
+
+        self.assertEqual(playlist["title"], "Kirin Playlist")
+        self.assertEqual(playlist["url"], source)
+        self.assertEqual(playlist["thumbnail"], "https://i.ytimg.com/vi/video01/hqdefault.jpg")
+        self.assertEqual(playlist["count"], 1)
+        self.assertEqual([track["title"] for track in playlist["tracks"]], ["First Song"])
+        self.assertEqual(playlist["tracks"][0]["requester"], "user-1")
+        command = client.commands[0]
+        self.assertIn("--dump-single-json", command)
+        self.assertIn("--flat-playlist", command)
+        self.assertIn("--yes-playlist", command)
+        self.assertIn("--ignore-errors", command)
+        self.assertNotIn("--no-playlist", command)
+        self.assertEqual(command[-1], source)
+
+    async def test_fetch_playlist_rejects_credentials_invalid_hosts_and_unsafe_card_urls(self):
+        invalid = StubYtDlpClient([{"entries": []}])
+        with self.assertRaises(ValueError):
+            await invalid.fetch_playlist("https://user:pass@youtube.com/playlist?list=PLabc", "u")
+        with self.assertRaises(ValueError):
+            await invalid.fetch_playlist("https://example.com/playlist?list=PLabc", "u")
+        self.assertEqual(invalid.commands, [])
+
+        source = "https://youtube.com/playlist?list=PLabc"
+        unsafe = StubYtDlpClient([{
+            "title": "Unsafe thumbnail",
+            "webpage_url": "https://example.com/redirect",
+            "thumbnail": "http://insecure.example/image.jpg",
+            "entries": [{"id": "video_A123", "title": "Song"}],
+        }])
+        result = await unsafe.fetch_playlist(source, "u")
+        self.assertEqual(result["url"], source)
+        self.assertIsNone(result["thumbnail"])
+
+    async def test_fetch_playlist_tracks_remains_a_compatible_tracks_only_wrapper(self):
+        source = "https://youtube.com/playlist?list=PLabc"
+        client = StubYtDlpClient([{
+            "title": "Playlist",
+            "entries": [{"id": "video_A123", "title": "Song"}],
+        }])
+        tracks = await client.fetch_playlist_tracks(source, "user-2")
+        self.assertEqual(len(tracks), 1)
+        self.assertEqual(tracks[0]["title"], "Song")
+
     async def test_fetch_video_info_maps_ytdlp_metadata_without_download(self):
         class Client(YtDlpClient):
             async def _run_json(self, args):
