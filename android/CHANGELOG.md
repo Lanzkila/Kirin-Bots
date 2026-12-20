@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 17:10 MYT_
+_Generated: 20 Dec 2026 • 17:25 MYT_
+
+## 20 Dec 2026 • 17:25 MYT — `2415d44`
+
+**docs(android): prepare v0.3.24 and desktop v0.1.13 notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2415d4476b6691795a67d5e287aa17264730bd5e)
+
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ➕ Added: `android/release notes/0.3.24.md`
 
 ## 20 Dec 2026 • 17:10 MYT — `7c7012e`
 
@@ -738,13 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e378601a44486febd465b204c120718924670ce7)
 
 - ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
-
-## 17 Dec 2026 • 23:23 MYT — `58c2cd9`
-
-**Add receiver for verified background app updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58c2cd92c6d137cd2053837c1d56cb76254eada3)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateDownloadReceiver.kt`
 
 ---
 
