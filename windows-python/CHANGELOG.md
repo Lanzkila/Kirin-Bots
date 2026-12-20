@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:54 MYT_
+_Generated: 20 Dec 2026 • 11:55 MYT_
+
+## 20 Dec 2026 • 11:55 MYT — `2582f4b`
+
+**fix(windows-python): harden Telegram offsets and Health Watch probes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2582f4bbbd35988375b78724ebeedc483c349d6b)
+
+- ✏️ Updated: `windows-python/src/runtime/health_watch.py`
+- ✏️ Updated: `windows-python/src/storage/telegram_store.py`
+- ✏️ Updated: `windows-python/tests/test_config.py`
 
 ## 20 Dec 2026 • 11:54 MYT — `8feddb8`
 
@@ -915,18 +924,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:02 MYT — `efcb086`
-
-**feat(windows-python): port advanced and feature stores**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/efcb086e6a7bb2a1c02c83e50ad6099913800125)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/storage/__init__.py`
-- ➕ Added: `windows-python/src/storage/advanced_store.py`
-- ➕ Added: `windows-python/src/storage/feature_store.py`
-- ➕ Added: `windows-python/tests/test_persistent_stores.py`
 
 ---
 
