@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 11:40 MYT_
 
+## 20 Dec 2026 • 11:40 MYT — `4e284c1`
+
+**feat(windows-python): add secret-safe Twitch credentials**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e284c15587993ea7107ea09a94157df1774e75c)
+
+- ✏️ Updated: `windows-python/src/config.py`
+
 ## 20 Dec 2026 • 11:39 MYT — `ee66c72`
 
 **test(windows-python): cover social feeds and notification history**  
