@@ -6,7 +6,7 @@ import re
 import shutil
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 _ENV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
@@ -37,17 +37,14 @@ def resolve_media_executable(
 
     is_windows = os.name == "nt" if windows is None else windows
     if is_windows and name in _MEDIA_TOOL_LAYOUTS:
-        root = Path("D:/MPCHC")
+        root = PureWindowsPath("D:/MPCHC")
         for relative in _MEDIA_TOOL_LAYOUTS[name]:
             candidate = root.joinpath(*relative.split("/"))
-            if candidate.is_file():
+            candidate_path = Path(str(candidate))
+            if candidate_path.is_file():
                 return str(candidate)
 
     return shutil.which(name) or name
-
-
-class ConfigurationError(ValueError):
-    """Raised when application configuration is invalid."""
 
 
 def _parse_env_file(path: Path) -> dict[str, str]:
@@ -124,6 +121,7 @@ class Settings:
         *,
         env_file: Path | str | None = None,
         require_token: bool = True,
+        windows: bool | None = None,
     ) -> "Settings":
         project_root = Path(__file__).resolve().parents[1]
         dotenv_path = Path(env_file).expanduser() if env_file is not None else project_root / ".env"
@@ -140,8 +138,8 @@ class Settings:
         if data_dir.exists() and not data_dir.is_dir():
             raise ConfigurationError("KIRIN_DATA_DIR mesti menunjuk kepada folder.")
 
-        ffmpeg_path = resolve_media_executable("ffmpeg", values.get("FFMPEG_PATH"))
-        yt_dlp_path = resolve_media_executable("yt-dlp", values.get("YTDLP_PATH"))
+        ffmpeg_path = resolve_media_executable("ffmpeg", values.get("FFMPEG_PATH"), windows=windows)
+        yt_dlp_path = resolve_media_executable("yt-dlp", values.get("YTDLP_PATH"), windows=windows)
         log_level = str(values.get("LOG_LEVEL", "INFO")).strip().upper() or "INFO"
         if log_level not in _LOG_LEVELS:
             raise ConfigurationError("LOG_LEVEL mesti DEBUG, INFO, WARNING, ERROR atau CRITICAL.")

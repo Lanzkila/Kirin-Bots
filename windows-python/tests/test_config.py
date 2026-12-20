@@ -63,12 +63,12 @@ class MediaExecutableResolutionTests(unittest.TestCase):
                     r"D:\MPCHC\ffmpeg.exe",
                     r"D:\MPCHC\yt-dlp.exe",
                 }
-            with patch("config.os.name", "nt"):
-                with patch("config.Path.is_file", autospec=True, side_effect=is_file):
-                    settings = Settings.from_environment(
-                        environ={},
-                        env_file=env_file,
-                    )
+            with patch("config.Path.is_file", autospec=True, side_effect=is_file):
+                settings = Settings.from_environment(
+                    environ={},
+                    env_file=env_file,
+                    windows=True,
+                )
             self.assertEqual(settings.ffmpeg_path, r"D:\MPCHC\ffmpeg.exe")
             self.assertEqual(settings.yt_dlp_path, r"D:\MPCHC\yt-dlp.exe")
 
