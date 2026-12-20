@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="android/branding/kirin-bots-wordmark.svg" alt="Kirin Bots — Automation Companion" width="860">
+  <img src="branding/kirinbots-brand.png" alt="Kirin Bots mascot and wordmark" width="420">
 </div>
 
 # Kirin Bots
