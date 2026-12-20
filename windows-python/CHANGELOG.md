@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:19 MYT_
+_Generated: 20 Dec 2026 • 23:20 MYT_
+
+## 20 Dec 2026 • 23:20 MYT — `2363832`
+
+**fix(python): correct prefix message handler declaration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2363832f0d3eed0cb7e04336890b7282a932e412)
+
+- ✏️ Updated: `windows-python/src/runtime/commands.py`
 
 ## 20 Dec 2026 • 23:19 MYT — `c8b16cc`
 
@@ -867,14 +874,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d3d261bacbaff76bc787453b345381cf6368989)
 
 - ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
-
-## 20 Dec 2026 • 04:57 MYT — `ff83c1b`
-
-**fix(windows-python): include timezone database on Windows**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff83c1b8fca4de57b602989745425317820a9595)
-
-- ✏️ Updated: `windows-python/pyproject.toml`
 - ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 
 ---
