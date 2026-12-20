@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:30 MYT_
+_Generated: 20 Dec 2026 • 11:31 MYT_
+
+## 20 Dec 2026 • 11:31 MYT — `ddc7d30`
+
+**test(windows-python): harden AniList and MAL feed contracts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ddc7d30a26146fb61799fe0ad1a522751f4313c6)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
+- ✏️ Updated: `windows-python/src/services/mal_news.py`
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+- ➕ Added: `windows-python/tests/test_anime_services.py`
 
 ## 20 Dec 2026 • 11:30 MYT — `f1a59f4`
 
