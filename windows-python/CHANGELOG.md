@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:51 MYT_
+_Generated: 20 Dec 2026 • 11:52 MYT_
+
+## 20 Dec 2026 • 11:52 MYT — `b64e7cf`
+
+**feat(windows-python): wire Telegram bridge into bot lifecycle**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b64e7cf353b8d2668a6f872fc939f58b133ad98c)
+
+- ✏️ Updated: `windows-python/.env.example`
+- ✏️ Updated: `windows-python/src/config.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/telegram_bridge.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ## 20 Dec 2026 • 11:51 MYT — `90ab409`
 
@@ -918,29 +929,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 00:52 MYT — `9cf87ef`
-
-**refactor(windows-python): flatten Python source root**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9cf87ef6899b60f4c599e0932b0c736d0c43051e)
-
-- ✏️ Updated: `windows-python/pyproject.toml`
-- 🔀 Renamed: `windows-python/src/kirin_bot/config.py → windows-python/src/config.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/core/__init__.py → windows-python/src/core/__init__.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/core/presence_policy.py → windows-python/src/core/presence_policy.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/core/youtube_playlist.py → windows-python/src/core/youtube_playlist.py`
-- ➖ Deleted: `windows-python/src/kirin_bot/__init__.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/runtime/__init__.py → windows-python/src/runtime/__init__.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/runtime/presence.py → windows-python/src/runtime/presence.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/runtime_lock.py → windows-python/src/runtime_lock.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/services/__init__.py → windows-python/src/services/__init__.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/services/yt_dlp.py → windows-python/src/services/yt_dlp.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/storage/__init__.py → windows-python/src/storage/__init__.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/storage/json_store.py → windows-python/src/storage/json_store.py`
-- 🔀 Renamed: `windows-python/src/kirin_bot/storage/music_store.py → windows-python/src/storage/music_store.py`
-- ✏️ Updated: `windows-python/tests/test_presence_policy.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-- ✏️ Updated: `windows-python/tests/test_youtube_playlist.py`
 
 ---
 
