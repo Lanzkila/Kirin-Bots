@@ -24,6 +24,7 @@ from .commands import register_core_commands
 from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
+from .anime_integrations import register_anime_commands
 from .presence import PresenceManager
 
 MusicSnapshotProvider = Callable[[], Mapping[str, Any] | None]
@@ -162,6 +163,7 @@ def create_bot(
             self._kirin_music_player = player
             self._kirin_music_panel: MusicPanelManager | None = None
             self._kirin_notifications = notification_runtime
+            self._kirin_anime: Any = None
             self._kirin_logger = resolved_logger
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
@@ -189,6 +191,12 @@ def create_bot(
                     await music_panel.on_ready(self)
                 except Exception:
                     self._kirin_logger.exception("[Music] Panel/session restore gagal semasa READY.")
+            anime = getattr(self, "_kirin_anime", None)
+            if anime is not None:
+                try:
+                    await anime.on_ready(self)
+                except Exception:
+                    self._kirin_logger.exception("[Anime] Runtime feed gagal dimulakan.")
             user = self.user
             self._kirin_logger.info(
                 "Kirin Bots connected as %s",
@@ -209,6 +217,12 @@ def create_bot(
                     await music_panel.on_gateway_resumed()
                 except Exception:
                     self._kirin_logger.exception("[Music] Voice recovery gagal selepas Gateway resume.")
+            anime = getattr(self, "_kirin_anime", None)
+            if anime is not None:
+                try:
+                    await anime.on_resumed()
+                except Exception:
+                    self._kirin_logger.exception("[Anime] Poller tidak dapat dipulihkan selepas Gateway resume.")
 
         async def on_typing(self, channel: Any, user: Any, when: Any) -> None:
             if getattr(user, "bot", False):
@@ -266,6 +280,12 @@ def create_bot(
                     await notifications.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Notification] Shutdown gagal checkpoint queue.")
+            anime = getattr(self, "_kirin_anime", None)
+            if anime is not None:
+                try:
+                    await anime.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Anime] Shutdown gagal membersihkan poller.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -326,6 +346,14 @@ def create_bot(
     bot._kirin_advanced = advanced
     bot.add_listener(advanced.on_ready, "on_ready")
     bot.add_listener(advanced.on_voice_state_update, "on_voice_state_update")
+    anime_integrations = register_anime_commands(
+        bot,
+        bridge,
+        store,
+        resolved_logger,
+        discord_module=discord,
+    )
+    bot._kirin_anime = anime_integrations
     community = register_community_commands(
         bot,
         bridge,
