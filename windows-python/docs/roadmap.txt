@@ -60,8 +60,8 @@ Python runtime (WIP)
 - [WIP] Complete Notification Center live acceptance and external source adapters. Quiet Hours, timezone policy, 48-hour queue, attachments, heartbeat, retry/expiry, flush lifecycle and operational commands are implemented and covered by unit tests.
 - [WIP] Port AniList/MAL feed and discovery runtime: bounded GraphQL/RSS clients, airing/news polling, initial baseline, subscriptions, personal follow, final-episode cleanup, checkpointed delivery and Discord command/embed surfaces are wired and covered by unit/CI tests; controlled live feed acceptance remains.
 - [WIP] Social, Video, Telegram Bridge and Health Watch runtime adapters are implemented and registered; current CI fixes, real-data compatibility and live API/Gateway acceptance remain.
-- [WIP] Port L4D2 manual Publisher: /l4d2 map and /l4d2 addon cards, link/image validation, Manage Server and target-channel permission guards; live Discord acceptance remains.
-- [WIP] Port Adult Publisher: /adult cosplay, manga and video commands with NSFW-only posting and bounded allowlisted Open Graph preview; live NSFW permission and preview acceptance remain.
+- [DONE] Port L4D2 manual Publisher: `/l4d2 map` and `/l4d2 addon` cards, metadata, optional image/link, safe HTTP(S) validation, Manage Server, target-channel and bot-permission guards. Publisher regression tests pass; Python CI #50643378742 passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs. Live Discord guild acceptance remains separate.
+- [DONE] Port Adult Publisher: `/adult cosplay`, `/adult manga` and `/adult video` cards with NSFW-only destination, Manage Server guard, bounded allowlisted Open Graph preview, validated manual image override and mention-safe delivery. Publisher regression tests pass; Python CI #50643378742 passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs. Live NSFW permission/preview acceptance remains separate.
 - [WIP] Port Auto-Link Publisher: known-host Adult/L4D2 URL detection, bounded previews, channel gates and mention-safe automatic cards; live message/Gateway acceptance remains.
 - [WIP] Port Anime Tools and Compare: character, seiyuu, random anime, countdown, AniList/MAL comparison and per-user watchlist; AniList/Jikan rate-limit and real API acceptance remain.
 - [WIP] Port Rank Card Renderer: Pillow PNG profile and leaderboard cards wired to /rank and /leaderboard; visual parity and Discord attachment/pagination acceptance remain.
@@ -82,7 +82,7 @@ Large feature execution order
 5. [WIP] Notification Center: finish quiet hours, persistent offline queue, attachments, retry/expiry, startup/resume recovery and operational commands with controlled Discord acceptance.
 6. [WIP] AniList/MAL feed and discovery runtime: service clients, pollers, persisted checkpoints, subscriptions, command groups and embed views are wired; live Discord/API acceptance remains.
 7. [WIP] Finish Social, Video, Telegram Bridge and Health Watch CI, Node data compatibility, live API/channel acceptance and error recovery.
-8. [WIP] Finish L4D2/Adult Publisher, Auto-Link, Anime Tools/Compare and Rank Card runtime CI, external API/permission acceptance and visual parity.
+8. [WIP] Finish Auto-Link, Anime Tools/Compare and Rank Card runtime CI; complete external API, live Discord permission and visual parity acceptance. L4D2/Adult manual Publisher code/tests are DONE; live guild acceptance is tracked separately.
 9. [TODO] Desktop integration and Python packaging: only after the bot subsystems above are functionally accepted; keep the current Node.js Desktop runtime untouched until explicit parity approval.
 
 Deferred small work
