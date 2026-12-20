@@ -95,6 +95,11 @@ class MediaExecutableResolutionTests(unittest.TestCase):
         self.assertEqual(settings.twitch_client_secret, "client-secret")
         self.assertNotIn("client-secret", repr(settings))
 
+    def test_telegram_token_is_loaded_and_hidden_from_repr(self):
+        settings = Settings.from_environment(environ={"DISCORD_TOKEN": "token", "TELEGRAM_BOT_TOKEN": "secret-token"})
+        self.assertEqual(settings.telegram_bot_token, "secret-token")
+        self.assertNotIn("secret-token", repr(settings))
+
     def test_invalid_timezone_is_rejected(self):
         with self.assertRaises(ConfigurationError):
             Settings.from_environment(

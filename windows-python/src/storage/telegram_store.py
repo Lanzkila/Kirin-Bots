@@ -92,25 +92,39 @@ class TelegramStore:
             root["pending"]=[x for x in root["pending"] if not(x["guildId"]==gid and x["bridgeId"]==bid)]
             return root
         self._store.update(mutate);return result or None
+    def advance_update(self,update_id:int)->None:
+        def mutate(root):
+            root['lastUpdateId']=max(int(root['lastUpdateId'] or 0),int(update_id))
+            return root
+        self._store.update(mutate)
     def enqueue_update(self,update:Mapping[str,Any],*,now_ms:int|None=None)->int:
         uid=_int(update.get("update_id"),-1);msg=update.get("channel_post") or update.get("message")
-        if uid<0 or not isinstance(msg,Mapping) or not isinstance(msg.get("chat"),Mapping):return 0
+        if uid<0:return 0
+        if not isinstance(msg,Mapping) or not isinstance(msg.get("chat"),Mapping):
+            self.advance_update(uid)
+            return 0
         chat=msg["chat"];self.remember_chat(chat)
         stamp=int(time.time()*1000) if now_ms is None else int(now_ms);date=_int(msg.get("date"));created=date*1000
-        if created<=0 or created<stamp-48*60*60*1000:return 0
+        if created<=0 or created<stamp-48*60*60*1000:
+            self.advance_update(uid)
+            return 0
         chat_id=str(chat.get("id"))
         snapshot={"message_id":_int(msg.get("message_id")),"date":date,"chat":{"id":chat_id,"type":_txt(chat.get("type"),30),"title":_txt(chat.get("title") or chat.get("username"),160),"username":_txt(chat.get("username"),80).lstrip("@") or None},"text":_txt(msg.get("text") or msg.get("caption"),4000),"media":_media(msg)}
         added=0
+        overflow=False
         def mutate(root):
-            nonlocal added
+            nonlocal added,overflow
             for gid,guild in root["guilds"].items():
                 for bridge in guild["bridges"]:
                     if not bridge["enabled"] or bridge["telegramChatId"]!=chat_id or uid<=bridge["lastDeliveredUpdateId"]:continue
                     identity=f"{gid}:{bridge['id']}:{uid}"
                     if any(x["id"]==identity for x in root["pending"]):continue
-                    if len(root["pending"])>=MAX_PENDING:break
+                    if len(root["pending"])>=MAX_PENDING:
+                        overflow=True
+                        break
                     root["pending"].append({"id":identity,"updateId":uid,"guildId":gid,"bridgeId":bridge["id"],"createdAt":stamp,"expiresAt":stamp+48*60*60*1000,"message":copy.deepcopy(snapshot),"attempts":0});added+=1
-            root["lastUpdateId"]=max(int(root["lastUpdateId"] or 0),uid);return root
+            if not overflow:root["lastUpdateId"]=max(int(root["lastUpdateId"] or 0),uid)
+            return root
         self._store.update(mutate);return added
     def pending(self)->list[dict[str,Any]]:
         return sorted(self.read()["pending"],key=lambda x:(x["createdAt"],x["updateId"]))

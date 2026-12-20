@@ -6,7 +6,8 @@ import time
 from collections.abc import Mapping
 from typing import Any
 from services.anilist import AniListClient
-from services.mal_news import MalNewsClient
+from services.mal_news import parse_rss
+from urllib.request import Request, urlopen
 from runtime.commands import _is_manage_guild,_respond
 
 POLL_INTERVAL_SECONDS=600.0
@@ -74,12 +75,17 @@ class HealthWatchRuntime:
         return await self._command_version(str(self.settings.ffmpeg_path),"-version")
 
     async def _check_anilist(self)->str:
-        await asyncio.wait_for(self.anilist.request("query{Viewer{id}}"),timeout=CHECK_TIMEOUT_SECONDS)
+        await asyncio.wait_for(self.anilist.request("query{Page(page:1,perPage:1){media(type:ANIME,isAdult:false){id}}}"),timeout=CHECK_TIMEOUT_SECONDS)
         return "AniList GraphQL boleh dicapai."
 
     async def _check_mal(self)->str:
-        items=await asyncio.wait_for(self.mal.latest(),timeout=CHECK_TIMEOUT_SECONDS)
-        if not isinstance(items,list):raise RuntimeError("Feed MAL memulangkan format tidak sah.")
+        def read_feed()->list[dict[str,Any]]:
+            request=Request("https://myanimelist.net/rss/news.xml",headers={"user-agent":"KirinBots-HealthWatch/1.0","accept":"application/rss+xml, application/xml"})
+            with urlopen(request,timeout=CHECK_TIMEOUT_SECONDS) as response:
+                payload=response.read(4*1024*1024+1)
+            if len(payload)>4*1024*1024:raise RuntimeError("Feed RSS MAL melebihi had 4 MiB.")
+            return parse_rss(payload)
+        items=await asyncio.wait_for(asyncio.to_thread(read_feed),timeout=CHECK_TIMEOUT_SECONDS+1)
         return f"RSS MAL boleh dicapai ({len(items)} item)."
 
     async def run_checks(self)->dict[str,dict[str,Any]]:
