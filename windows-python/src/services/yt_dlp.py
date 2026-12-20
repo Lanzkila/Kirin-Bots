@@ -194,7 +194,32 @@ def _terminate_process(
                 process.kill()
     elif process.poll() is None:
         if os.name == "nt":
-            process.kill()
+            # Job Objects can be unavailable inside a restricted/nested job.
+            # taskkill /T is the bounded Windows fallback that also terminates
+            # yt-dlp's FFmpeg/fragment child processes.
+            try:
+                completed = subprocess.run(
+                    ["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    shell=False,
+                    check=False,
+                    timeout=5.0,
+                    creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                )
+            except (OSError, subprocess.SubprocessError) as error:
+                logger.warning(
+                    "taskkill /T gagal untuk yt-dlp PID %s; guna direct-process cleanup: %s",
+                    process.pid,
+                    error,
+                )
+                completed = None
+            if (completed is None or completed.returncode != 0) and process.poll() is None:
+                try:
+                    process.kill()
+                except OSError:
+                    logger.exception("Direct kill yt-dlp PID %s juga gagal.", process.pid)
         else:
             try:
                 os.killpg(process.pid, signal.SIGKILL)
