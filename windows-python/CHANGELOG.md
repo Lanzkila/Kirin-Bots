@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:03 MYT_
+_Generated: 20 Dec 2026 • 22:11 MYT_
+
+## 20 Dec 2026 • 22:11 MYT — `79f0290`
+
+**feat(python): port config transfer and owner admin commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/79f02904cf43318c44849a4ad069e1157704153b)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/src/runtime/admin_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ➕ Added: `windows-python/tests/test_admin_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ## 20 Dec 2026 • 22:03 MYT — `4e3aba7`
 
@@ -942,16 +956,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:23 MYT — `6e54546`
-
-**test(windows-python): isolate Windows async cancellation edge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e545467ded8340efc44e616fb51c0f304ff16bb)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/tests/test_anime_data.py`
-- ✏️ Updated: `windows-python/tests/test_level_rewards.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
