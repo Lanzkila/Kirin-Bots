@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:27 MYT_
+_Generated: 20 Dec 2026 • 11:30 MYT_
+
+## 20 Dec 2026 • 11:30 MYT — `3f13fdf`
+
+**feat(windows-python): implement AniList and MAL feed runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f13fdff5dbd8761c2f11bfaacf886ff6ecbfb31)
+
+- ➕ Added: `windows-python/src/runtime/anime_integrations.py`
+- ➕ Added: `windows-python/tests/test_anime_integrations.py`
 
 ## 20 Dec 2026 • 11:27 MYT — `993f69f`
 
