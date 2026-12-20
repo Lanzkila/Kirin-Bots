@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:07 MYT_
+_Generated: 20 Dec 2026 • 19:08 MYT_
+
+## 20 Dec 2026 • 19:08 MYT — `05e3e92`
+
+**Document platform-neutral Kirin Bots branding**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05e3e9271a9a2efc7ce55d335f59f6dc27b4edbf)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:08 MYT — `893dec0`
+
+**Make Kirin Bots splash platform-neutral**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/893dec0f33bbba53ad94767e083883cdff4db499)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 20 Dec 2026 • 19:07 MYT — `f57d92b`
 
@@ -734,20 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15232942310ad81896fa3c1f1b87e2ae92aa610d)
 
 - ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 23:30 MYT — `bd51f11`
-
-**Document semantic versionCode for Android dev release**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bd51f11a845eddf902daceea2678504b985fcb6b)
-
-- ✏️ Updated: `android/release notes/0.3.19-dev-1.md`
-
-## 17 Dec 2026 • 23:29 MYT — `e6adcde`
-
-**Set Android release baseline to 0.3.19**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e6adcde2636347199ef82868697dc038812462ea)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
