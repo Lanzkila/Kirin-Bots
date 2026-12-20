@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:15 MYT_
+_Generated: 20 Dec 2026 • 11:25 MYT_
+
+## 20 Dec 2026 • 11:25 MYT — `94cfbdf`
+
+**fix(windows-python): resolve yt-dlp and FFmpeg from D MPCHC**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/94cfbdf11ac0392c2848f6edea07592c22bdc2c6)
+
+- ✏️ Updated: `windows-python/.env.example`
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/src/config.py`
+- ➕ Added: `windows-python/tests/test_config.py`
 
 ## 20 Dec 2026 • 11:15 MYT — `d130eff`
 
