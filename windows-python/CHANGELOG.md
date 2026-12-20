@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:44 MYT_
 
+## 20 Dec 2026 • 22:44 MYT — `33deca4`
+
+**test(python): verify playlist request metadata and queue ordering**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/33deca4630393d0ebb958e44491678573e0f5c35)
+
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
+
 ## 20 Dec 2026 • 22:44 MYT — `5e23820`
 
 **test(python): cover playlist metadata and compatibility wrapper**  
@@ -903,17 +910,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/music_player.py`
 - ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 20 Dec 2026 • 03:02 MYT — `e1872b5`
-
-**feat(windows-python): add per-guild Pycord voice controller**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e1872b565e425c90026d195efe142f15940c7179)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/runtime/music_player.py`
-- ➕ Added: `windows-python/tests/test_music_player.py`
 
 ---
 
