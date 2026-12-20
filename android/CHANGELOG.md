@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 17:25 MYT_
+_Generated: 20 Dec 2026 • 19:03 MYT_
+
+## 20 Dec 2026 • 19:03 MYT — `e68d982`
+
+**refactor(android): replace hug overlay with branded splash screen**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e68d98242fca3f830a7f50e3657d77292bac3357)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+
+## 20 Dec 2026 • 19:03 MYT — `1f51459`
+
+**feat(android): add KirinDL-style branded splash layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f514594315758ad235f1c97d945a5ae46bfc381)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 20 Dec 2026 • 17:25 MYT — `2415d44`
 
@@ -734,20 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/755e17d03f145d16a09359ccd13d77b5dd55d8db)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 23:23 MYT — `88347df`
-
-**Add DownloadManager option to app update dialog**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/88347df31158bfd3b976cea3ba402ba8ec984059)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AppUpdateDialog.kt`
-
-## 17 Dec 2026 • 23:23 MYT — `e378601`
-
-**Register Android DownloadManager app update receiver**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e378601a44486febd465b204c120718924670ce7)
-
-- ✏️ Updated: `android/app/src/main/AndroidManifest.xml`
 
 ---
 
