@@ -1,5 +1,12 @@
 NEXT DEVELOPMENT PLAN
 ---------------------
+Discord Presence opaque full-page overlay — WIP (2026-12-20)
+- [DONE] Give the Presence destination an opaque theme-matched background across the full Scaffold content viewport so the previous page cannot show through.
+- [DONE] Keep the previous destination composed underneath the Presence layer, preserving its current scroll position and UI state.
+- [DONE] Keep toolbar Back and Android system Back returning to the exact previous destination.
+- [WIP] Run Android source verification, Kotlin unit tests and debug APK compilation for this UI-only change.
+- [TODO] Verify full-page coverage, theme colors, entry/exit animation and return-to-page state on a physical Android device.
+
 Unified Kirin Bots mascot branding — WIP (2026-12-20)
 - [DONE] Add the shared transparent full mascot + wordmark PNG to Android drawable-nodpi resources.
 - [DONE] Use an adaptive-safe version for launcher/round launcher icons and a white monochrome variant for themed launcher and notification surfaces.

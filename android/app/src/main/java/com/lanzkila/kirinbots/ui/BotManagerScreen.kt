@@ -593,7 +593,10 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         }
         AnimatedVisibility(
             visible = page == Page.PRESENCE,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(MaterialTheme.colorScheme.background),
             enter = slideInHorizontally(
                 initialOffsetX = { width -> if (presenceDirection > 0) width else -width }
             ) + fadeIn(),
