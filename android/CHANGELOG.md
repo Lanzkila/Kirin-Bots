@@ -4,7 +4,28 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:21 MYT_
+_Generated: 20 Dec 2026 • 19:27 MYT_
+
+## 20 Dec 2026 • 19:27 MYT — `2cf0cbb`
+
+**build(android): prepare pre-release 0.3.25**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2cf0cbb130c4002cf863e556d4e79e6d87ab896b)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 20 Dec 2026 • 19:27 MYT — `ac860bb`
+
+**docs(android): track 0.3.25 splash release preparation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac860bbeae938a907af00a2bb9918260a89a21d1)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:27 MYT — `3d7da32`
+
+**docs(android): add 0.3.25 splash platform logo notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d7da328d87093715b0d18293e560cfee5119a3e)
+
+- ➕ Added: `android/release notes/0.3.25.md`
 
 ## 20 Dec 2026 • 19:21 MYT — `00e2b16`
 
@@ -727,27 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aadfff615321819e596b3fc9257bd64f0329606c)
 
 - ➖ Deleted: `android/release notes/0.3.19-dev-1.md`
-
-## 17 Dec 2026 • 23:46 MYT — `954782b`
-
-**Add Android 0.3.19 release notes without dev suffix**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/954782b6b1b034d5626ce34db70c49f0bf5970e9)
-
-- ➕ Added: `android/release notes/0.3.19.md`
-
-## 17 Dec 2026 • 23:45 MYT — `455c175`
-
-**Compare plain pre-release version tags correctly**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/455c17577e474fa9884cfe46554d03e7b5062ba4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:45 MYT — `d2a3513`
-
-**Test plain version names in the Android prerelease channel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2a3513c9d3a7c76e3e07ec0fb4819cac424d3b4)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ---
 
