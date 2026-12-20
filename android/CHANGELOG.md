@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 16:43 MYT_
+_Generated: 20 Dec 2026 • 17:01 MYT_
+
+## 20 Dec 2026 • 17:01 MYT — `c342992`
+
+**feat(android): add animated Kirin Discord hug splash**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c342992d1d024f8b2594b5e8fa12c02a8f15e19f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 16:43 MYT — `3f212bc`
 
@@ -735,13 +744,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2947bd8e5b8b5a5363580b989aec8fd7b49d138)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 22:36 MYT — `6f8717b`
-
-**Add regression tests for app update channel synchronization**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f8717b7187f73c8ea86b1f4ca4ed7d83430d220)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ---
 
