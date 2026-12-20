@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:36 MYT_
 
+## 20 Dec 2026 • 22:36 MYT — `1aa939d`
+
+**docs(python): record Presence command parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1aa939db67b4d48564602410fda7b6eb787c509b)
+
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+
 ## 20 Dec 2026 • 22:36 MYT — `451bb40`
 
 **docs(python): document Presence slash controls**  
@@ -929,13 +936,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/presence.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:45 MYT — `53b42bb`
-
-**fix(windows-python): type Pycord bridge options explicitly**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/53b42bb399daea2e3f613ce4e3c6f7d4fff707ca)
-
-- ✏️ Updated: `windows-python/src/runtime/commands.py`
 
 ---
 
