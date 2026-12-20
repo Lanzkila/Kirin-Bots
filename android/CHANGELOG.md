@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 15:57 MYT_
+_Generated: 20 Dec 2026 • 16:26 MYT_
+
+## 20 Dec 2026 • 16:26 MYT — `a651a41`
+
+**fix(branding): repair mascot PNG integrity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a651a4140f1cd8b89dd6913071e710c01663cdf4)
+
+- ✏️ Updated: `android/app/src/main/res/drawable-nodpi/kirinbots_brand.png`
 
 ## 20 Dec 2026 • 15:56 MYT — `e3a9148`
 
@@ -734,13 +741,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/79ae9ea5c598f9f940209156a55b4951398f1984)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 22:36 MYT — `41dc819`
-
-**Align app updater with Stable and dev release metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/41dc819f4558586427883b77fc311570b6497ac9)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
