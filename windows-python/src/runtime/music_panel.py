@@ -118,7 +118,7 @@ class MusicPanelManager:
         embed, view = self._build_panel(guild, snapshot, saved, settings)
         message = await target.send(embed=embed, view=view)
         self.attach(gid, message)
-        self._last_render[gid] = self._render_key(snapshot, saved)
+        self._last_render[gid] = self._render_key(snapshot, saved, settings)
         return message
 
     async def publish_safely(self, guild: Any, channel: Any = None) -> Any:

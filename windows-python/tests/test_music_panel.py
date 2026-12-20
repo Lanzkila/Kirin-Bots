@@ -179,6 +179,10 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIs(self.manager._panels["guild-1"], message)
         self.assertIsNotNone(channel.message.payload["embed"])
         self.assertIsNotNone(channel.message.payload["view"])
+        self.assertEqual(
+            self.manager._last_render["guild-1"],
+            self.manager._render_key(self.snapshot, None, {}),
+        )
 
     def test_active_player_contains_real_controls_and_metadata(self):
         embed, view = self.manager._build_panel(self.guild, self.snapshot, None)
