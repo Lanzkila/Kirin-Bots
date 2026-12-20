@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:43 MYT_
+_Generated: 20 Dec 2026 • 21:45 MYT_
+
+## 20 Dec 2026 • 21:45 MYT — `ae5c6af`
+
+**feat(python): port system status and profile commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae5c6afdf6275265b6343a13242d72a56a868cd5)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ➕ Added: `windows-python/src/runtime/system_commands.py`
+- ➕ Added: `windows-python/tests/test_system_commands.py`
 
 ## 20 Dec 2026 • 21:43 MYT — `3b78f6f`
 
@@ -934,13 +946,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/src/core/music_lyrics.py`
 - ✏️ Updated: `windows-python/tests/test_music_lyrics.py`
-
-## 20 Dec 2026 • 01:12 MYT — `1735e47`
-
-**fix(windows-python): configure Windows job object API signatures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1735e47ae789610c9b6bf73ec7d73a7145ae36d2)
-
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 
 ---
 
