@@ -218,10 +218,15 @@ class HealthWatchRuntime:
         @healthwatch_status.command(name="test",description="Jalankan pemeriksaan sekarang")
         async def healthwatch_test(ctx:Any)->None:
             if not await self._admin(ctx):return
-            await _respond(ctx,"Health Watch sedang menjalankan pemeriksaan.")
+            if getattr(ctx,"is_app",False) and callable(getattr(ctx,"defer",None)):
+                await ctx.defer(ephemeral=True)
             results=await self.poll_once()
             lines=[f"**{key}:** {'OK' if value['ok'] else 'ERROR'} — {_short(value['detail'],140)}" for key,value in results.items()]
-            await _respond(ctx,"\n".join(lines) or "Pemeriksaan sedang berjalan.")
+            message="\n".join(lines) or "Pemeriksaan sedang berjalan."
+            if getattr(ctx,"is_app",False) and callable(getattr(ctx,"edit",None)):
+                await ctx.edit(message)
+            else:
+                await _respond(ctx,message)
     
 def register_healthwatch_commands(bot:Any,bridge:Any,store:Any,settings:Any,logger:logging.Logger,*,
                                   discord_module:Any,notification_runtime:Any=None)->HealthWatchRuntime:

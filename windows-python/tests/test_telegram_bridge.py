@@ -33,7 +33,7 @@ class TelegramSourceTests(unittest.TestCase):
     def test_api_never_includes_secret_in_configuration_errors(self):
         api = TelegramBotApi("top-secret-token")
         with self.assertRaises(TelegramApiError) as caught:
-            TelegramBotApi("")._url("getMe")
+            TelegramBotApi("")._json_request("getMe")
         self.assertNotIn("top-secret-token", str(caught.exception))
         self.assertTrue(api.configured)
 
