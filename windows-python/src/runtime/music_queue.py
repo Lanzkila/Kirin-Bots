@@ -722,3 +722,22 @@ class MusicQueueManager:
             snapshot = await self.snapshot(guild_id)
             return {"state": snapshot["state"], "title": snapshot["title"]}
         return self.presence_snapshot_cached()
+
+
+    def stats(self) -> dict[str, int]:
+        """Return a synchronous in-memory summary for owner diagnostics.
+
+        Queue mutations run on the bot event loop and do not yield while changing
+        these structures, so the aggregate is safe for command rendering.
+        """
+        states = tuple(self._guilds.values())
+        return {
+            "guilds": len(states),
+            "playing": sum(
+                1 for state in states
+                if state.current is not None
+                and state.playback_state == "playing"
+                and not state.paused
+            ),
+            "queued": sum(len(state.queue) for state in states),
+        }

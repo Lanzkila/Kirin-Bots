@@ -303,6 +303,22 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    async def test_stats_reports_guild_playback_and_queue_counts(self):
+        await self.enqueue(tracks("stats-a", 2))
+        await self.manager.mark_playing("guild-1")
+        await self.manager.enqueue_tracks(
+            "guild-2",
+            "user-2",
+            tracks("stats-b", 3),
+            voice_channel_id="voice-2",
+            text_channel_id="text-2",
+        )
+        self.assertEqual(self.manager.stats(), {
+            "guilds": 2,
+            "playing": 1,
+            "queued": 3,
+        })
+
     async def test_checkpoint_persists_position_and_reconnecting_preserves_pause_intent(self):
         await self.enqueue(tracks("checkpoint", 1))
         await self.manager.mark_playing("guild-1")

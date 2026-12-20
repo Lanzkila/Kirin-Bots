@@ -37,6 +37,7 @@ from .help import register_help_command
 from .system_commands import register_system_commands
 from .error_log import ErrorLogRuntime
 from .legacy_notify import register_legacy_notify_commands
+from .admin_commands import register_admin_commands
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -532,4 +533,17 @@ def create_bot(
     bot._kirin_error_log = error_log
     register_system_commands(bot, bridge, resolved_logger, discord_module=discord)
     register_help_command(bot, store, resolved_logger, discord_module=discord)
+    register_admin_commands(
+        bot,
+        bridge,
+        settings_store=settings_warning_store,
+        music_store=resolved_music_store,
+        feature_store=feature_store,
+        advanced_store=store,
+        music_queue=queue,
+        health_watch=healthwatch_runtime,
+        owner_check=owner_check,
+        logger=resolved_logger,
+        discord_module=discord,
+    )
     return bot
