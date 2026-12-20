@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:12 MYT_
+_Generated: 20 Dec 2026 • 23:14 MYT_
+
+## 20 Dec 2026 • 23:14 MYT — `4c09c33`
+
+**test(python): use valid public URLs in publisher fixtures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c09c333b4f4e5206205612038e914d303e8df8d)
+
+- ✏️ Updated: `windows-python/tests/test_publishers.py`
 
 ## 20 Dec 2026 • 23:12 MYT — `57b56f3`
 
@@ -870,13 +877,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 04:53 MYT — `ccb4489`
-
-**feat(windows-python): add Pycord notification runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccb4489a13cdcdd8c88ab604029b3708ff4c1c68)
-
-- ➕ Added: `windows-python/src/runtime/notifications.py`
 
 ---
 
