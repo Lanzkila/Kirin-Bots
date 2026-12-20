@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:26 MYT_
+_Generated: 20 Dec 2026 • 22:35 MYT_
+
+## 20 Dec 2026 • 22:35 MYT — `9bc4253`
+
+**fix(python): add atomic Auto Presence update**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9bc42533ecbd2855714996a2544858a9e9b321dd)
+
+- ✏️ Updated: `windows-python/src/runtime/presence.py`
 
 ## 20 Dec 2026 • 22:25 MYT — `11d9de6`
 
@@ -949,18 +956,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/storage/advanced_store.py`
 - ➕ Added: `windows-python/tests/test_advanced_store.py`
 - ➕ Added: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 01:31 MYT — `4f2ffd1`
-
-**build(windows-python): lock Pycord runtime and voice extras**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4f2ffd14d6295668979f59227888b3094e16dc7f)
-
-- ✏️ Updated: `windows-python/README.md`
-- ➕ Added: `windows-python/docs/discord-stack.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/pyproject.toml`
-- ➕ Added: `windows-python/tests/test_dependency_contract.py`
 
 ---
 
