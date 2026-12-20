@@ -4,7 +4,17 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:10 MYT_
+_Generated: 20 Dec 2026 • 11:11 MYT_
+
+## 20 Dec 2026 • 11:11 MYT — `44a4dd7`
+
+**docs(windows-python): document Music command surface**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/44a4dd7b46a2006a9835aad18f836447323460f9)
+
+- ➕ Added: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 20 Dec 2026 • 11:09 MYT — `0751a87`
 
