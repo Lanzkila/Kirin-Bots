@@ -32,6 +32,7 @@ from .social_integrations import register_social_commands
 from .video import register_video_commands
 from .telegram_bridge import register_telegram_commands
 from .health_watch import register_healthwatch_commands
+from .help import register_help_command
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -496,4 +497,5 @@ def create_bot(
         discord_module=discord, notification_runtime=notifications,
     )
     bot._kirin_healthwatch = healthwatch_runtime
+    register_help_command(bot, store, resolved_logger, discord_module=discord)
     return bot

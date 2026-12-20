@@ -33,6 +33,7 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Lock the Discord adapter to Pycord 2.8.1 with separate `discord` and `voice` extras; pin davey 0.1.5 for the known Pycord 2.8.1 DAVE regression. Windows/Linux dependency and Gateway tests passed in [Python CI #50519171085](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50519171085).
 
 Python runtime (WIP)
+- [WIP] Port the interactive Node.js `help.js` command center to Pycord: live command discovery, category/page navigation, requester-scoped controls, prefix-aware examples and More Info. Add registration and interaction regression tests; require the full Python CI matrix before marking DONE.
 - [DONE] Add an adapter-neutral per-guild music queue core with atomic playlist batches, a 100-track waiting cap, loop/shuffle/volume, pause/resume position checkpoints, history/stat updates, Presence snapshots and Node-compatible session restore; dedicated async tests pass on all six Python core CI matrix jobs.
 - [DONE] Port yt-dlp single-track metadata, best-audio URL extraction and audio-only search ranking; fixtures cover Topic, Official Audio, live/video filtering, direct links and URL safety across the Windows/Linux Python matrix.
 - [WIP] Port Node-compatible audio processing: safe Pycord FFmpeg Opus source, reconnect/seek/volume, bass/nightcore/vaporwave, separate Karaoke Mode and 3-band EQ at 100/1000/10000 Hz. Factory regression tests are added; the full suite is pending.
