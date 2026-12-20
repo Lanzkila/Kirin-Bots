@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:04 MYT_
+_Generated: 20 Dec 2026 • 19:07 MYT_
+
+## 20 Dec 2026 • 19:07 MYT — `f57d92b`
+
+**docs(android): track platform versions on splash**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f57d92b7fae739b3183f588be7d905765ec6ac38)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:07 MYT — `1e17304`
+
+**feat(android): show platform versions on splash screen**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e17304f5285c527dad4c054bbc142d734c12bf0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 20 Dec 2026 • 19:03 MYT — `ccd8e71`
 
@@ -734,20 +748,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e6adcde2636347199ef82868697dc038812462ea)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 17 Dec 2026 • 23:28 MYT — `09435aa`
-
-**Add Android 0.3.19-dev-1 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09435aae2b851405a9ebe749c0aa5aa8ba285b46)
-
-- ➕ Added: `android/release notes/0.3.19-dev-1.md`
-
-## 17 Dec 2026 • 23:26 MYT — `6c893d7`
-
-**Fix background update installer PendingIntent intent construction**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c893d73cf8b87a3d77982d218fcd9a7863fe00b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
