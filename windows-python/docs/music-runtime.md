@@ -59,6 +59,7 @@ Filter, equalizer and Karaoke changes are applied to the next track; they do not
 - Idle Disconnect starts when the queue drains or the voice channel becomes empty. A returning human cancels the voice-empty timer. 24/7 mode suppresses both idle timers.
 - In 24/7 mode, `/stop` clears playback but leaves the bot connected. Outside 24/7 mode, it disconnects.
 - Music settings are normalized when read from the legacy `guilds` / `users` JSON store. Invalid filters, colors, IDs, timer values and EQ gains fall back to safe values.
+- YouTube and YouTube Music playlist requests use bounded yt-dlp flat-playlist metadata; private, deleted and malformed entries are skipped, valid tracks keep their original order, and the queue confirmation card shows the playlist title, canonical URL, thumbnail and accepted track count.
 - Current sessions are checkpointed and restored according to the 24/7 setting. Normal sessions remain available for a manual `/musicresume`.
 
 ## Acceptance still required
