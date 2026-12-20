@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:45 MYT_
+_Generated: 20 Dec 2026 • 11:51 MYT_
+
+## 20 Dec 2026 • 11:51 MYT — `90ab409`
+
+**feat(windows-python): port Telegram bridge runtime and storage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90ab409e9b58a30e17ced1bb5b71664cbf7ac818)
+
+- ➕ Added: `windows-python/src/runtime/telegram_bridge.py`
+- ➕ Added: `windows-python/src/services/telegram_api.py`
+- ➕ Added: `windows-python/src/storage/telegram_store.py`
 
 ## 20 Dec 2026 • 11:44 MYT — `5d70bf9`
 
@@ -932,13 +941,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/tests/test_presence_policy.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 - ✏️ Updated: `windows-python/tests/test_youtube_playlist.py`
-
-## 20 Dec 2026 • 00:47 MYT — `8e209d3`
-
-**fix(windows-python): make yt-dlp process adapter Windows-safe**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e209d354000e37fc3a7cc76a3a07fe36cb4ae6c)
-
-- ✏️ Updated: `windows-python/src/kirin_bot/services/yt_dlp.py`
 
 ---
 
