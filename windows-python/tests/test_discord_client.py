@@ -145,7 +145,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual({command.name for command in quiet_group.subcommands}, {"status", "set", "off", "flush"})
                 self.assertEqual(
                     {command.name for command in anilist_group.subcommands},
-                    {"setchannel", "removechannel", "setrole", "removerole", "add", "remove", "clear", "test", "follow", "unfollow", "mylist"},
+                    {"setchannel", "removechannel", "setrole", "removerole", "add", "remove", "clear", "test", "follow", "unfollow", "mylist", "seasonal", "schedule", "studio", "manga", "staff", "trending"},
                 )
                 self.assertEqual(
                     {command.name for command in malnews_group.subcommands},

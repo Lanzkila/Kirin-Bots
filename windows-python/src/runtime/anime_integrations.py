@@ -9,7 +9,7 @@ from collections.abc import Mapping
 from datetime import datetime, timezone
 from typing import Any
 
-from core.anime_data import anime_title, anime_url, is_final_episode, plain, safe
+from core.anime_data import anime_title, anime_url, format_label, https_url, is_final_episode, plain, safe, status_label
 from runtime.commands import _is_manage_guild, _respond
 from services.anilist import AniListClient
 from services.mal_news import (
@@ -772,6 +772,113 @@ class AnimeIntegrationsRuntime:
             ]
             await _respond(ctx, "**Reminder anime kamu**\n" + "\n".join(rows[:25]))
 
+
+        @anilist_list.command(name="seasonal", description="Senarai anime mengikut musim")
+        @bridge.bridge_option("season", str, description="Musim anime; kosong untuk musim semasa", choices=["WINTER", "SPRING", "SUMMER", "FALL"], required=False)
+        @bridge.bridge_option("year", int, description="Tahun anime", min_value=1940, max_value=2100, required=False)
+        async def anilist_seasonal(ctx: Any, season: str | None = None, year: int | None = None) -> None:
+            try:
+                selected_season, selected_year = self._selected_season(season, year)
+                await self._defer_public(ctx)
+                items = await self.anilist.seasonal_anime(selected_season, selected_year)
+                await self._send_paginated(
+                    ctx,
+                    items,
+                    lambda page, pages: self._seasonal_embed(items, selected_season, selected_year, page, pages),
+                    empty_title=f"AniList Seasonal · {selected_season} {selected_year}",
+                )
+            except Exception as error:
+                self.logger.exception("[AniList] Seasonal lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
+        @anilist_list.command(name="schedule", description="Jadual anime untuk satu season")
+        @bridge.bridge_option("season", str, description="Musim anime; kosong untuk musim semasa", choices=["WINTER", "SPRING", "SUMMER", "FALL"], required=False)
+        @bridge.bridge_option("year", int, description="Tahun anime", min_value=1940, max_value=2100, required=False)
+        async def anilist_schedule(ctx: Any, season: str | None = None, year: int | None = None) -> None:
+            try:
+                selected_season, selected_year = self._selected_season(season, year)
+                await self._defer_public(ctx)
+                items = await self.anilist.season_schedule(selected_season, selected_year)
+                entries = self._schedule_entries(items)
+                await self._send_paginated(
+                    ctx,
+                    entries,
+                    lambda page, pages: self._schedule_embed(entries, selected_season, selected_year, page, pages),
+                    empty_title=f"Jadual {selected_season} {selected_year}",
+                )
+            except Exception as error:
+                self.logger.exception("[AniList] Schedule lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
+        @anilist_list.command(name="studio", description="Cari studio anime")
+        @bridge.bridge_option("name", str, description="Nama studio", min_length=1, max_length=80)
+        async def anilist_studio(ctx: Any, name: str) -> None:
+            try:
+                await self._defer_public(ctx)
+                studio = await self.anilist.find_studio(name)
+                if not isinstance(studio, Mapping):
+                    await _respond(ctx, "❌ Studio tidak dijumpai.")
+                    return
+                media = studio.get("media") if isinstance(studio.get("media"), Mapping) else {}
+                works = [
+                    item for item in (media.get("nodes") or [])
+                    if isinstance(item, Mapping) and item.get("type") == "ANIME" and not item.get("isAdult")
+                ]
+                await self._send_paginated(
+                    ctx,
+                    works,
+                    lambda page, pages: self._studio_embed(studio, works, page, pages),
+                    empty_title=str(studio.get("name") or "Studio"),
+                )
+            except Exception as error:
+                self.logger.exception("[AniList] Studio lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
+        @anilist_list.command(name="manga", description="Cari maklumat manga")
+        @bridge.bridge_option("name", str, description="Nama manga", min_length=1, max_length=80)
+        async def anilist_manga(ctx: Any, name: str) -> None:
+            try:
+                await self._defer_public(ctx)
+                media = await self.anilist.find_manga(name)
+                if not isinstance(media, Mapping):
+                    await _respond(ctx, "❌ Manga tidak dijumpai.")
+                    return
+                await self._send_public(ctx, embed=self._manga_embed(media))
+            except Exception as error:
+                self.logger.exception("[AniList] Manga lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
+        @anilist_list.command(name="staff", description="Cari seiyuu atau staff anime")
+        @bridge.bridge_option("name", str, description="Nama staff atau seiyuu", min_length=1, max_length=80)
+        async def anilist_staff(ctx: Any, name: str) -> None:
+            try:
+                await self._defer_public(ctx)
+                staff = await self.anilist.find_staff(name)
+                if not isinstance(staff, Mapping):
+                    await _respond(ctx, "❌ Staff/seiyuu tidak dijumpai.")
+                    return
+                await self._send_public(ctx, embed=self._staff_embed(staff))
+            except Exception as error:
+                self.logger.exception("[AniList] Staff lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
+        @anilist_list.command(name="trending", description="Lihat anime atau manga trending")
+        @bridge.bridge_option("type", str, description="Jenis media", choices=["ANIME", "MANGA"], required=False)
+        async def anilist_trending(ctx: Any, type: str = "ANIME") -> None:
+            try:
+                selected_type = str(type or "ANIME").upper()
+                await self._defer_public(ctx)
+                items = await self.anilist.trending(selected_type)
+                await self._send_paginated(
+                    ctx,
+                    items,
+                    lambda page, pages: self._trending_embed(items, selected_type, page, pages),
+                    empty_title=f"AniList Trending · {selected_type}",
+                )
+            except Exception as error:
+                self.logger.exception("[AniList] Trending lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
         @bot.bridge_group(name="malnews", description="Kelola berita MyAnimeList", invoke_without_command=True)
         @bridge.map_to("status")
         async def malnews_status(ctx: Any) -> None:
@@ -834,6 +941,306 @@ class AnimeIntegrationsRuntime:
             except Exception as error:
                 self.logger.exception("[MAL News] Ujian feed gagal.")
                 await _respond(ctx, f"❌ {_short(error, 200)}")
+
+
+    def _selected_season(self, season: object = None, year: object = None) -> tuple[str, int]:
+        current = datetime.now(timezone.utc)
+        month = current.month
+        current_season = (
+            "WINTER" if month <= 3 else
+            "SPRING" if month <= 6 else
+            "SUMMER" if month <= 9 else "FALL"
+        )
+        return str(season or current_season).upper(), int(year or current.year)
+
+    async def _defer_public(self, ctx: Any) -> None:
+        if not getattr(ctx, "is_app", False):
+            return
+        defer = getattr(ctx, "defer", None)
+        if callable(defer):
+            await defer()
+
+    async def _send_public(self, ctx: Any, *, embed: Any, view: Any = None) -> None:
+        respond = getattr(ctx, "respond", None)
+        if callable(respond):
+            await respond(embed=embed, view=view, ephemeral=False)
+            return
+        send = getattr(ctx, "send", None)
+        if not callable(send):
+            raise RuntimeError("Context Discord tidak menyediakan kaedah menghantar mesej.")
+        await send(embed=embed, view=view)
+
+    async def _send_paginated(
+        self,
+        ctx: Any,
+        items: list[Any],
+        render: Any,
+        *,
+        empty_title: str,
+    ) -> None:
+        page_size = 10
+        pages = max(1, (len(items) + page_size - 1) // page_size)
+        if pages == 1:
+            await self._send_public(ctx, embed=render(0, 1))
+            return
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        style = getattr(self.discord, "ButtonStyle", None)
+        secondary = getattr(style, "secondary", None) if style is not None else None
+        if not callable(view_type) or not callable(button_type) or secondary is None:
+            await self._send_public(ctx, embed=render(0, pages))
+            return
+
+        view = view_type(timeout=300)
+        state = {"page": 0}
+
+        async def move(interaction: Any, offset: int) -> None:
+            if str(getattr(getattr(interaction, "user", None), "id", "")) != str(getattr(getattr(ctx, "author", None), "id", "")):
+                response = getattr(interaction, "response", None)
+                if response is not None:
+                    await response.send_message("Hanya pengguna yang membuka senarai ini boleh menukar halaman.", ephemeral=True)
+                return
+            state["page"] = max(0, min(pages - 1, state["page"] + offset))
+            previous.disabled = state["page"] == 0
+            following.disabled = state["page"] >= pages - 1
+            await interaction.response.edit_message(
+                embed=render(state["page"], pages),
+                view=view,
+            )
+
+        previous = button_type(label="Sebelum", style=secondary, disabled=True)
+        following = button_type(label="Seterusnya", style=secondary, disabled=False)
+        previous.callback = lambda interaction: move(interaction, -1)
+        following.callback = lambda interaction: move(interaction, 1)
+        view.add_item(previous)
+        view.add_item(following)
+        await self._send_public(ctx, embed=render(0, pages), view=view)
+
+    def _media_link(self, media: Mapping[str, Any]) -> str:
+        title = safe(anime_title(media), 130)
+        url = https_url(media.get("siteUrl")) or anime_url(media)
+        return f"[{title}]({url})" if url else title
+
+    def _seasonal_embed(
+        self,
+        items: list[dict[str, Any]],
+        season: str,
+        year: int,
+        page: int,
+        pages: int,
+    ) -> Any:
+        from core.anime_data import format_number
+
+        start = page * 10
+        visible = items[start:start + 10]
+        rows = []
+        for index, media in enumerate(visible, start + 1):
+            score = f"{media.get('averageScore')}%" if media.get("averageScore") else "—"
+            next_episode = media.get("nextAiringEpisode")
+            next_text = ""
+            if isinstance(next_episode, Mapping) and next_episode.get("airingAt"):
+                next_text = f" · Ep {next_episode.get('episode', '?')} <t:{int(next_episode['airingAt'])}:R>"
+            rows.append(
+                f"**{index}.** {self._media_link(media)}\n"
+                f"{format_label(media.get('format'))} · Score {score}{next_text}"
+            )
+        description = "\n\n".join(rows) or "Tiada anime dijumpai untuk season ini."
+        first = visible[0] if visible else (items[0] if items else {})
+        cover = first.get("coverImage") if isinstance(first, Mapping) else {}
+        embed = self.discord.Embed(
+            title=f"🌸 {season.title()} {year} · AniList Seasonal",
+            description=description[:4096],
+            colour=(cover.get("color") if isinstance(cover, Mapping) else None) or 0x4169E1,
+        )
+        if isinstance(cover, Mapping):
+            image = https_url(cover.get("large"))
+            if image:
+                embed.set_thumbnail(url=image)
+        embed.set_footer(text=f"Disusun mengikut populariti · Halaman {page + 1}/{pages} · Data AniList")
+        return embed
+
+    def _schedule_entries(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        scheduled: list[dict[str, Any]] = []
+        unscheduled: list[dict[str, Any]] = []
+        for media in items:
+            next_episode = media.get("nextAiringEpisode")
+            if not isinstance(next_episode, Mapping):
+                schedule = media.get("airingSchedule")
+                nodes = schedule.get("nodes") if isinstance(schedule, Mapping) else None
+                next_episode = nodes[0] if isinstance(nodes, list) and nodes and isinstance(nodes[0], Mapping) else None
+            entry = {"media": media, "schedule": next_episode}
+            timestamp = next_episode.get("airingAt") if isinstance(next_episode, Mapping) else None
+            (scheduled if timestamp else unscheduled).append(entry)
+        scheduled.sort(
+            key=lambda entry: int(entry["schedule"].get("airingAt") or 0)
+        )
+        return scheduled + unscheduled
+
+    def _schedule_embed(
+        self,
+        entries: list[dict[str, Any]],
+        season: str,
+        year: int,
+        page: int,
+        pages: int,
+    ) -> Any:
+        from zoneinfo import ZoneInfo
+
+        start = page * 10
+        rows = []
+        for entry in entries[start:start + 10]:
+            media = entry["media"]
+            schedule = entry.get("schedule")
+            timestamp = schedule.get("airingAt") if isinstance(schedule, Mapping) else None
+            if not timestamp:
+                rows.append(f"• {self._media_link(media)} — jadual belum tersedia")
+                continue
+            local_day = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(
+                ZoneInfo("Asia/Kuala_Lumpur")
+            ).strftime("%A")
+            episode = schedule.get("episode")
+            suffix = f" · Ep {episode}" if episode else ""
+            rows.append(
+                f"**{local_day}** · <t:{int(timestamp)}:t> · {self._media_link(media)}{suffix}"
+            )
+        embed = self.discord.Embed(
+            title=f"📅 Jadual {season.title()} {year}",
+            description=(
+                ("\n\n".join(rows) or "Tiada jadual dijumpai untuk season ini.")
+                + "\n\nWaktu Discord mengikuti timezone pengguna; nama hari menggunakan waktu Malaysia (UTC+8)."
+            )[:4096],
+            colour=0x4169E1,
+        )
+        embed.set_footer(text=f"Halaman {page + 1}/{pages} · Jadual AniList · Data masa hadapan mungkin berubah")
+        return embed
+
+    def _studio_embed(
+        self,
+        studio: Mapping[str, Any],
+        works: list[dict[str, Any]],
+        page: int,
+        pages: int,
+    ) -> Any:
+        site_url = https_url(studio.get("siteUrl"))
+        embed = self.discord.Embed(
+            title=f"🏢 {_short(studio.get('name') or 'Studio', 240)}",
+            description="Animation Studio" if studio.get("isAnimationStudio") else "Production Company",
+            url=site_url,
+            colour=0x4169E1,
+        )
+        embed.add_field(name="AniList Studio ID", value=str(studio.get("id") or "—"), inline=True)
+        embed.add_field(name="Favourites", value=str(studio.get("favourites") or 0), inline=True)
+        rows = [
+            f"• {self._media_link(media)}"
+            + (f" — {media.get('season').title()} {media.get('seasonYear')}"
+               if media.get("season") and media.get("seasonYear") else "")
+            for media in works[page * 10:(page + 1) * 10]
+        ]
+        embed.add_field(name="Anime Popular", value=("\n".join(rows) or "Tiada anime dijumpai.")[:1024], inline=False)
+        embed.set_footer(text=f"Halaman {page + 1}/{pages} · Data AniList")
+        return embed
+
+    def _manga_embed(self, media: Mapping[str, Any]) -> Any:
+        from core.anime_data import format_number
+
+        cover = media.get("coverImage")
+        cover = cover if isinstance(cover, Mapping) else {}
+        colour = cover.get("color") or 0x4169E1
+        start = self._fuzzy_date(media.get("startDate"))
+        end = self._fuzzy_date(media.get("endDate"))
+        embed = self.discord.Embed(
+            title=_short(plain(anime_title(media)), 256),
+            url=https_url(media.get("siteUrl")),
+            description=(safe(plain(media.get("description") or ""), 1200) or "Tiada sinopsis."),
+            colour=colour,
+        )
+        embed.add_field(name="Format", value=format_label(media.get("format")), inline=True)
+        embed.add_field(name="Status", value=status_label(media.get("status")), inline=True)
+        score = f"{media.get('averageScore')}%" if media.get("averageScore") else "—"
+        embed.add_field(name="Score", value=score, inline=True)
+        embed.add_field(name="Chapter", value=format_number(media.get("chapters")), inline=True)
+        embed.add_field(name="Volume", value=format_number(media.get("volumes")), inline=True)
+        embed.add_field(name="Tarikh", value=f"{start} → {end}", inline=False)
+        genres = media.get("genres")
+        if isinstance(genres, list) and genres:
+            embed.add_field(name="Genre", value=safe(" · ".join(str(item) for item in genres[:8]), 900), inline=False)
+        embed.set_footer(text=f"AniList ID {media.get('id')}" + (f" · MAL ID {media.get('idMal')}" if media.get("idMal") else ""))
+        image = https_url(cover.get("large"))
+        if image:
+            embed.set_thumbnail(url=image)
+        return embed
+
+    def _fuzzy_date(self, value: object) -> str:
+        if not isinstance(value, Mapping):
+            return "—"
+        year = _nonnegative_int(value.get("year"), maximum=9999)
+        month = _nonnegative_int(value.get("month"), maximum=12)
+        day = _nonnegative_int(value.get("day"), maximum=31)
+        if not year:
+            return "—"
+        if not month:
+            return str(year)
+        if not day:
+            return f"{year:04d}-{month:02d}"
+        try:
+            return datetime(year, month, day).strftime("%Y-%m-%d")
+        except ValueError:
+            return str(year)
+
+    def _staff_embed(self, staff: Mapping[str, Any]) -> Any:
+        name = staff.get("name") if isinstance(staff.get("name"), Mapping) else {}
+        image = staff.get("image") if isinstance(staff.get("image"), Mapping) else {}
+        embed = self.discord.Embed(
+            title=_short(name.get("full") or f"Staff #{staff.get('id')}", 256),
+            url=https_url(staff.get("siteUrl")),
+            description=safe(plain(staff.get("description") or ""), 1000) or "Tiada biografi ringkas.",
+            colour=0x4169E1,
+        )
+        embed.add_field(name="Nama Native", value=safe(name.get("native") or "—", 200), inline=True)
+        embed.add_field(name="Bahasa", value=safe(staff.get("languageV2") or "—", 100), inline=True)
+        occupations = staff.get("primaryOccupations")
+        embed.add_field(
+            name="Pekerjaan",
+            value=safe(", ".join(str(item) for item in occupations[:5]), 500) if isinstance(occupations, list) and occupations else "—",
+            inline=False,
+        )
+        media_data = staff.get("staffMedia") if isinstance(staff.get("staffMedia"), Mapping) else {}
+        nodes = media_data.get("nodes") if isinstance(media_data.get("nodes"), list) else []
+        rows = [f"• {self._media_link(item)}" for item in nodes if isinstance(item, Mapping) and not item.get("isAdult")][:8]
+        embed.add_field(name="Karya Popular", value=("\n".join(rows) or "Tiada data karya.")[:1024], inline=False)
+        embed.set_footer(text=f"AniList Staff ID {staff.get('id')}")
+        image_url = https_url(image.get("large"))
+        if image_url:
+            embed.set_thumbnail(url=image_url)
+        return embed
+
+    def _trending_embed(
+        self,
+        items: list[dict[str, Any]],
+        media_type: str,
+        page: int,
+        pages: int,
+    ) -> Any:
+        from core.anime_data import format_number
+
+        rows = []
+        for index, media in enumerate(items[page * 10:(page + 1) * 10], page * 10 + 1):
+            count = (
+                f"{format_number(media.get('episodes'))} ep" if media_type == "ANIME" and media.get("episodes")
+                else f"{format_number(media.get('chapters'))} ch" if media_type == "MANGA" and media.get("chapters")
+                else format_label(media.get("format"))
+            )
+            score = f" · {media.get('averageScore')}%" if media.get("averageScore") else ""
+            trending = _nonnegative_int(media.get("trending"), maximum=2_147_483_647)
+            rows.append(f"**{index}.** {self._media_link(media)}\n{count}{score} · Trending {trending}")
+        embed = self.discord.Embed(
+            title=f"🔥 AniList Trending · {'Anime' if media_type == 'ANIME' else 'Manga'}",
+            description=("\n\n".join(rows) or "Tiada data trending.")[:4096],
+            colour=0x4169E1,
+        )
+        embed.set_footer(text=f"Halaman {page + 1}/{pages} · Data AniList")
+        return embed
 
     async def _admin(self, ctx: Any) -> bool:
         if getattr(ctx, "guild", None) is None:

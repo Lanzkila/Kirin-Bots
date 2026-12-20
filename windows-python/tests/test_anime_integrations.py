@@ -269,7 +269,7 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
             calls.append("mal")
         self.runtime._poll_anilist = fail_anilist
         self.runtime._poll_mal_news = poll_mal
-        self.runtime._last_mal_poll = 0
+        self.runtime._last_mal_poll = -1_000_000.0
         await self.runtime.poll_once()
         self.assertEqual(calls, ["mal"])
 
