@@ -175,17 +175,7 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = "Android  v0.3.24   •   Desktop  v0.1.12",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.alpha(subtitleAlpha),
-            )
-
-            Spacer(Modifier.height(5.dp))
-
-            Text(
-                text = "Node.js Bot  v2.2.0   •   Python Port  v0.1.0 (WIP)",
+                text = "Android • Desktop • Node.js • Python",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
                 textAlign = TextAlign.Center,
