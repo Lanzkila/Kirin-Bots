@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:10 MYT_
+_Generated: 20 Dec 2026 • 19:11 MYT_
+
+## 20 Dec 2026 • 19:10 MYT — `f5a0e17`
+
+**Document concise platform-only splash labels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5a0e1777755de7bb8b04640f0240f35fa18315f)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:10 MYT — `8809eaa`
+
+**Simplify splash platform labels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8809eaa46299779859ea312b99c847868aa97163)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 20 Dec 2026 • 19:10 MYT — `01c0ad0`
 
@@ -732,20 +746,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Require verified-install notification before background APK download**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c0ceb1aae6e40eeb2edf45183a8fb73af5c26045)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:34 MYT — `da7c19e`
-
-**Resume verified background APK install when app returns**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da7c19e3eb711f9aa2281eb781bc84233a9f943a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-
-## 17 Dec 2026 • 23:34 MYT — `245b909`
-
-**Prevent DownloadManager from bypassing APK verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/245b90982c635cf5ee071a62529a5107315a4068)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
