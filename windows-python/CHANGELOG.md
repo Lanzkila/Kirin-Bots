@@ -6,6 +6,20 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:36 MYT_
 
+## 20 Dec 2026 • 22:36 MYT — `451bb40`
+
+**docs(python): document Presence slash controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/451bb4060ccc7cf06a066de083e7328c91cb6e34)
+
+- ✏️ Updated: `windows-python/README.md`
+
+## 20 Dec 2026 • 22:36 MYT — `98d5dd1`
+
+**docs(python): add Presence to admin Help category**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98d5dd152022c92c2aba6fc039d70f95f1ebac7c)
+
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+
 ## 20 Dec 2026 • 22:35 MYT — `535660b`
 
 **test(python): cover Presence manager atomic Auto updates**  
@@ -922,23 +936,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/53b42bb399daea2e3f613ce4e3c6f7d4fff707ca)
 
 - ✏️ Updated: `windows-python/src/runtime/commands.py`
-
-## 20 Dec 2026 • 01:44 MYT — `09e54c7`
-
-**test(windows-python): cover bridge option registration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09e54c77a2d8fe68d0740c209d343f10617954f0)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
-
-## 20 Dec 2026 • 01:44 MYT — `77e318d`
-
-**fix(windows-python): use BridgeOption for bridge subcommands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77e318da2bd9a2c34e30fe5724fc6d12221b39d0)
-
-- ✏️ Updated: `windows-python/src/runtime/commands.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
 
 ---
 
