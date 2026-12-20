@@ -4,6 +4,7 @@ import asyncio
 import logging
 import tempfile
 import unittest
+from unittest.mock import AsyncMock
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -46,8 +47,11 @@ class FakeBot:
 
 class FakeBridge:
     @staticmethod
-    def map_to(_name):
-        return lambda callback: callback
+    def map_to(name):
+        def decorate(callback):
+            callback.__kirin_map_to__ = name
+            return callback
+        return decorate
 
     @staticmethod
     def bridge_option(_name, input_type=None, **_kwargs):
@@ -75,6 +79,78 @@ class CommandRegistrationTests(unittest.TestCase):
         }
         self.assertEqual(groups["prefix"], {"set", "reset"})
         self.assertEqual(groups["presence"], {"set", "auto", "reset"})
+        presence_group = next(item for item in bot.bridge_commands if item.name == "presence")
+        self.assertEqual(getattr(presence_group.callback, "__kirin_map_to__", None), "status")
+
+    def test_presence_auto_uses_atomic_manager_update_and_checks_guild_owner(self):
+        async def scenario():
+            bot = FakeBot()
+            with tempfile.TemporaryDirectory() as tmp:
+                manager = SimpleNamespace(
+                    config={"mode": "manual", "manual": {"type": "playing", "text": "/help"},
+                            "auto": {"intervalSeconds": 75}},
+                    set_auto=AsyncMock(return_value=120),
+                    set_interval=AsyncMock(),
+                    set_mode=AsyncMock(),
+                    set_manual=AsyncMock(),
+                    reset=AsyncMock(),
+                    current_activity=lambda: {"type": "playing", "text": "/help", "source": "manual"},
+                    running=True,
+                )
+
+                async def owner_check(_user_id):
+                    return True
+
+                register_core_commands(
+                    bot, FakeBridge, AdvancedStore(Path(tmp) / "advanced.json"),
+                    manager, owner_check, logging.getLogger("test.presence.auto"),
+                )
+                group = next(item for item in bot.bridge_commands if item.name == "presence")
+                command = next(item.callback for item in group.subcommands if item.name == "auto")
+
+                ctx = SimpleNamespace(
+                    guild=SimpleNamespace(id=123),
+                    author=SimpleNamespace(id=456),
+                    is_app=True,
+                    respond=AsyncMock(),
+                )
+                await command(ctx, "on", 120)
+                manager.set_auto.assert_awaited_once_with(True, 120)
+                manager.set_interval.assert_not_awaited()
+                manager.set_mode.assert_not_awaited()
+                self.assertIn("120 saat", ctx.respond.await_args.args[0])
+
+                dm = SimpleNamespace(
+                    guild=None,
+                    author=SimpleNamespace(id=456),
+                    is_app=True,
+                    respond=AsyncMock(),
+                )
+                await command(dm, "on", None)
+                self.assertEqual(manager.set_auto.await_count, 1)
+                self.assertIn("dalam server", dm.respond.await_args.args[0])
+
+                async def not_owner(_user_id):
+                    return False
+
+                other_bot = FakeBot()
+                register_core_commands(
+                    other_bot, FakeBridge, AdvancedStore(Path(tmp) / "other-advanced.json"),
+                    manager, not_owner, logging.getLogger("test.presence.non-owner"),
+                )
+                other_group = next(item for item in other_bot.bridge_commands if item.name == "presence")
+                other_auto = next(item.callback for item in other_group.subcommands if item.name == "auto")
+                non_owner = SimpleNamespace(
+                    guild=SimpleNamespace(id=123),
+                    author=SimpleNamespace(id=999),
+                    is_app=True,
+                    respond=AsyncMock(),
+                )
+                await other_auto(non_owner, "off", None)
+                self.assertEqual(manager.set_auto.await_count, 1)
+                self.assertIn("pemilik bot", non_owner.respond.await_args.args[0])
+
+        asyncio.run(scenario())
 
     def test_manage_guild_permission_check(self):
         allowed = SimpleNamespace(author=SimpleNamespace(guild_permissions=SimpleNamespace(manage_guild=True)))
