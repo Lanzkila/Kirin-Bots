@@ -418,9 +418,8 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         Page.PRESENCE -> IconButton(onClick = ::leavePresence) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                         }
-                        else -> IconButton(modifier = Modifier, onClick = ::openSettings) {
-                            Icon(Icons.Default.Settings, contentDescription = "Open settings")
-                        }
+                        // Settings is placed with the refresh action on the right side of the app bar.
+                        else -> Unit
                     }
                 },
                 title = {
@@ -452,6 +451,9 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         }
                         IconButton(modifier = Modifier, onClick = { manager.refresh() }) {
                             Icon(Icons.Default.Refresh, contentDescription = "Refresh status")
+                        }
+                        IconButton(modifier = Modifier, onClick = ::openSettings) {
+                            Icon(Icons.Default.Settings, contentDescription = "Open settings")
                         }
                     }
                 }
