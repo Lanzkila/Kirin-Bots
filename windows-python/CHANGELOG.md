@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 12:29 MYT_
+_Generated: 20 Dec 2026 • 12:30 MYT_
+
+## 20 Dec 2026 • 12:30 MYT — `8cb077a`
+
+**Update Python dependency contract for Pillow rank cards**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8cb077a623b6b00a5547ba1d2deedce7251b7eef)
+
+- ✏️ Updated: `windows-python/tests/test_dependency_contract.py`
 
 ## 20 Dec 2026 • 12:28 MYT — `cfc3089`
 
@@ -931,17 +938,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/baec2b6f1f95b0af108fd3945b3caec4b1237996)
 
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:08 MYT — `c15f876`
-
-**feat(windows-python): port music color rules**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c15f87616daa9dc78eeddbfd2ff743ebfa4bd30f)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/core/music_colors.py`
-- ➕ Added: `windows-python/tests/test_music_colors.py`
 
 ---
 
