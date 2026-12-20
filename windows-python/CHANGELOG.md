@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:49 MYT_
+_Generated: 20 Dec 2026 • 21:55 MYT_
+
+## 20 Dec 2026 • 21:54 MYT — `89e87f7`
+
+**feat(python): port legacy notify feed manager**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89e87f74fa17cf903fd7788f305205ecc6946a0a)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+- ➕ Added: `windows-python/src/runtime/legacy_notify.py`
+- ➕ Added: `windows-python/src/services/rss_feed.py`
+- ➕ Added: `windows-python/tests/test_legacy_notify.py`
 
 ## 20 Dec 2026 • 21:49 MYT — `8241037`
 
@@ -936,13 +950,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/core/prefix.py`
 - ➕ Added: `windows-python/tests/test_prefix.py`
-
-## 20 Dec 2026 • 01:17 MYT — `c7733c9`
-
-**refactor(windows-python): simplify level tier lookup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c7733c9b2b666c4255986924fb40265cd69a2991)
-
-- ✏️ Updated: `windows-python/src/core/level_rewards.py`
 
 ---
 
