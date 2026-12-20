@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:18 MYT_
+_Generated: 20 Dec 2026 • 23:19 MYT_
+
+## 20 Dec 2026 • 23:19 MYT — `c8b16cc`
+
+**fix(python): serialize runtime lock acquisition across threads**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8b16ccd98e8d305eb760200ee72ddb9458c5adb)
+
+- ✏️ Updated: `windows-python/src/runtime_lock.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 20 Dec 2026 • 23:18 MYT — `eed5ae2`
 
@@ -868,16 +876,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/pyproject.toml`
 - ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
-
-## 20 Dec 2026 • 04:56 MYT — `bff5ce7`
-
-**docs(windows-python): document notification center port**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bff5ce77bea8c66104cc6a0fa39d0036d6b0a5f6)
-
-- ✏️ Updated: `windows-python/.env.example`
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
