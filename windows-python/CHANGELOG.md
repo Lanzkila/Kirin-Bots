@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:33 MYT_
+_Generated: 20 Dec 2026 • 11:34 MYT_
+
+## 20 Dec 2026 • 11:34 MYT — `4088030`
+
+**feat(windows-python): port AniList discovery commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/408803007e3382985fdd04237e9f1451ac2a0b3c)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ## 20 Dec 2026 • 11:33 MYT — `0db5cd5`
 
