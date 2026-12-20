@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:56 MYT_
+_Generated: 20 Dec 2026 • 22:02 MYT_
+
+## 20 Dec 2026 • 22:02 MYT — `fe886cb`
+
+**feat(python): port upcoming anime airing command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe886cb36d027697c550f94bbb00be905bdb7119)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+- ✏️ Updated: `windows-python/src/services/anilist.py`
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_anime_services.py`
 
 ## 20 Dec 2026 • 21:56 MYT — `8b27121`
 
@@ -940,13 +954,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/storage/feature_store.py`
 - ✏️ Updated: `windows-python/tests/test_persistent_stores.py`
-
-## 20 Dec 2026 • 01:20 MYT — `f9e8773`
-
-**test(windows-python): align AniList labels with source casing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9e87737ebd7fa3e10ae3abdd43c47710429d3fd)
-
-- ✏️ Updated: `windows-python/tests/test_anime_data.py`
 
 ---
 
