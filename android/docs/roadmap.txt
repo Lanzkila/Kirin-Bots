@@ -2,7 +2,7 @@ KirinDL-style Android splash refinement — WIP (2026-12-20)
 - [DONE] Inspect the `Lanzkila/KirinDL` fork's Compose `SplashScreen.kt` and use its centered logo, glow/fade, text hierarchy and footer as the visual reference.
 - [DONE] Replace the experimental hand-hug overlay with a simple Kirin Bots splash using the existing mascot artwork.
 - [DONE] Add the “DISCORD BOT MANAGER” label and a short description beneath the logo without duplicating the wordmark embedded in the artwork.
-- [DONE] Display the current Android, Desktop, Node.js bot and Python port project versions on the splash; mark the Python port as WIP.
+- [DONE] Keep splash branding platform-neutral: do not list individual platform names or per-platform versions, so the identity represents the full Kirin Bots ecosystem.
 - [DONE] Show the dashboard only after the startup splash completes; preserve the saved one-time startup state across Activity recreation.
 - [TODO] Pass Android source verification and inspect logo sizing, text spacing, theme contrast and splash-to-dashboard transition on a physical device.
 - Scope: Android splash only; do not change the app version, release trigger, Windows bot or Desktop app.
