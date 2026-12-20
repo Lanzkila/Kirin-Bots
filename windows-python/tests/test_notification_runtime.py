@@ -37,11 +37,25 @@ class FakeAllowedMentions:
         return cls(everyone=False, users=False, roles=False, replied_user=False)
 
 
+class FakeMessageable:
+    async def send(self, *args, **kwargs):
+        captures = dict(kwargs)
+        if args:
+            captures["content"] = args[0]
+        file_values = captures.get("files")
+        if file_values is None and captures.get("file") is not None:
+            file_values = [captures["file"]]
+        captures["file_bytes"] = [file.fp.read() for file in (file_values or [])]
+        self.messages.append((args, captures))
+        return SimpleNamespace(id=f"message-{len(self.messages)}")
+
+
 class FakeDiscord:
     File = FakeFile
     Embed = FakeEmbed
     AllowedMentions = FakeAllowedMentions
     Object = lambda **kwargs: SimpleNamespace(**kwargs)
+    abc = SimpleNamespace(Messageable=FakeMessageable)
 
 
 class FakeChannel:
@@ -61,6 +75,14 @@ class FakeChannel:
         ]
         self.messages.append((args, captures))
         return SimpleNamespace(id=f"message-{len(self.messages)}")
+
+
+class FakeGlobalChannel(FakeMessageable):
+    def __init__(self, channel_id, guild):
+        self.id = channel_id
+        self.guild = guild
+        self.guild_id = guild.id
+        self.messages = []
 
 
 class FakeGuild:
@@ -127,6 +149,36 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
         await _defer(SimpleNamespace())
         self.assertEqual(calls, [{"ephemeral": True}])
+
+    async def test_global_messageable_send_is_automatically_queued_and_restored(self):
+        channel = FakeGlobalChannel("21", self.guild)
+        self.assertTrue(self.runtime.install_channel_send())
+        try:
+            with patch.object(self.store, "is_quiet", return_value=True):
+                queued = await channel.send("automatic quiet message")
+            self.assertTrue(queued["queued"])
+            self.assertEqual(channel.messages, [])
+            item = self.store.pending_items()[0]
+            self.assertEqual(item["payload"]["content"], "automatic quiet message")
+            self.assertTrue(item["source"].startswith("Channel/"))
+
+            with patch.object(self.store, "is_quiet", return_value=False):
+                sent = await channel.send("normal delivery")
+            self.assertEqual(sent.id, "message-1")
+            self.assertEqual(channel.messages[0][1]["content"], "normal delivery")
+        finally:
+            self.runtime._restore_channel_send()
+
+    async def test_explicit_notification_sender_uses_original_send_without_recursion(self):
+        channel = FakeGlobalChannel("22", self.guild)
+        self.runtime.install_channel_send()
+        try:
+            with patch.object(self.store, "is_quiet", return_value=False):
+                result = await self.runtime.send_or_queue(channel, {"content": "explicit"}, "Social")
+            self.assertEqual(result.id, "message-1")
+            self.assertEqual(channel.messages[0][1]["content"], "explicit")
+        finally:
+            self.runtime._restore_channel_send()
 
     async def test_send_or_queue_stores_quiet_notification_without_sending(self):
         with patch.object(self.store, "is_quiet", return_value=True):

@@ -170,6 +170,75 @@ class NotificationRuntime:
         self._started = False
         self._closed = False
         self._started_at = time.monotonic()
+        self._messageable_type: Any = None
+        self._original_messageable_send: Any = None
+        self._installed_messageable_send: Any = None
+
+    def install_channel_send(self) -> bool:
+        """Route every Pycord Messageable.send through the persistent quiet queue."""
+        abc_module = getattr(self.discord, "abc", None)
+        messageable = getattr(abc_module, "Messageable", None)
+        if messageable is None or not callable(getattr(messageable, "send", None)):
+            self.logger.warning("[Notification] Pycord Messageable.send tidak tersedia; global queue interception dimatikan.")
+            return False
+
+        original = getattr(messageable, "_kirin_notification_original_send", None)
+        if not callable(original):
+            original = messageable.send
+            setattr(messageable, "_kirin_notification_original_send", original)
+
+        runtime = self
+
+        async def intercepted_send(channel: Any, *args: Any, **kwargs: Any) -> Any:
+            guild = getattr(channel, "guild", None)
+            guild_id = getattr(channel, "guild_id", None) or getattr(guild, "id", None)
+            channel_id = getattr(channel, "id", None)
+            if guild_id is None or channel_id is None or len(args) > 1:
+                return await original(channel, *args, **kwargs)
+
+            payload: dict[str, Any] = {}
+            if args:
+                payload["content"] = args[0]
+            payload.update(kwargs)
+            return await runtime.send_or_queue(
+                channel,
+                payload,
+                f"Channel/{type(channel).__name__}",
+                _sender=lambda: original(channel, *args, **kwargs),
+            )
+
+        setattr(intercepted_send, "_kirin_notification_wrapper", True)
+        setattr(messageable, "send", intercepted_send)
+        setattr(messageable, "_kirin_notification_owner", self)
+        self._messageable_type = messageable
+        self._original_messageable_send = original
+        self._installed_messageable_send = intercepted_send
+        return True
+
+    def _restore_channel_send(self) -> None:
+        messageable = self._messageable_type
+        if messageable is not None and getattr(messageable, "_kirin_notification_owner", None) is self:
+            if getattr(messageable, "send", None) is self._installed_messageable_send:
+                setattr(messageable, "send", self._original_messageable_send)
+            for name in ("_kirin_notification_owner", "_kirin_notification_original_send"):
+                try:
+                    delattr(messageable, name)
+                except AttributeError:
+                    pass
+        self._messageable_type = None
+        self._original_messageable_send = None
+        self._installed_messageable_send = None
+
+    async def _send_raw(self, channel: Any, payload: Any) -> Any:
+        """Bypass the interceptor for queue restoration and startup/test control messages."""
+        original = self._original_messageable_send
+        if callable(original):
+            if isinstance(payload, str):
+                return await original(channel, payload)
+            return await original(channel, **dict(payload or {}))
+        if isinstance(payload, str):
+            return await channel.send(payload)
+        return await channel.send(**dict(payload or {}))
 
     async def _store_call(self, name: str, *args: Any, **kwargs: Any) -> Any:
         return await asyncio.to_thread(getattr(self.store, name), *args, **kwargs)
@@ -228,7 +297,14 @@ class NotificationRuntime:
             normalized["content"] = ""
         return normalized, attachments
 
-    async def send_or_queue(self, channel: Any, payload: Any, source: str = "Notification") -> Any:
+    async def send_or_queue(
+        self,
+        channel: Any,
+        payload: Any,
+        source: str = "Notification",
+        *,
+        _sender: Any = None,
+    ) -> Any:
         guild = getattr(channel, "guild", None)
         guild_id = getattr(channel, "guild_id", None) or getattr(guild, "id", None)
         channel_id = getattr(channel, "id", None)
@@ -241,11 +317,7 @@ class NotificationRuntime:
                 return {"id": f"quiet-{item['id']}", "queued": True}
 
         try:
-            sent = (
-                await channel.send(payload)
-                if isinstance(payload, str)
-                else await channel.send(**dict(payload or {}))
-            )
+            sent = await (_sender() if callable(_sender) else self._send_raw(channel, payload))
         except Exception as error:
             if guild_id is not None:
                 await self._store_call(
@@ -427,7 +499,7 @@ class NotificationRuntime:
                 opened: list[Any] = []
                 try:
                     kwargs, opened = self._build_send_kwargs(item)
-                    message = await channel.send(**kwargs)
+                    message = await self._send_raw(channel, kwargs)
                 except Exception as error:
                     await self._store_call("update_attempt", item["id"], _short(error, 300))
                     failed += 1
@@ -468,6 +540,7 @@ class NotificationRuntime:
 
     async def on_ready(self, client: Any) -> None:
         self.bot = client
+        self.install_channel_send()
         if not self._started:
             self._started = True
             try:
@@ -486,6 +559,7 @@ class NotificationRuntime:
 
     async def on_resumed(self, client: Any = None) -> None:
         self.bot = client or self.bot
+        self.install_channel_send()
         try:
             await self.poll(self.bot)
         except Exception:
@@ -531,7 +605,7 @@ class NotificationRuntime:
                 )
                 embed.add_field(name="Quiet Hours", value=self.quiet_text(guild.id)[:1024], inline=False)
                 embed.set_footer(text="Queue local notification disimpan sehingga 48 jam.")
-                await channel.send(embed=embed)
+                await self._send_raw(channel, {"embed": embed})
             except Exception:
                 self.logger.debug(
                     "[Notification] Startup summary tidak dapat dihantar untuk guild %s.",
@@ -553,6 +627,7 @@ class NotificationRuntime:
             await self._store_call("shutdown")
         except Exception:
             self.logger.exception("[Notification] Checkpoint shutdown gagal.")
+        self._restore_channel_send()
 
     async def _is_owner(self, ctx: Any) -> bool:
         if callable(self.owner_check):
@@ -599,7 +674,7 @@ class NotificationRuntime:
         sources = ["anilist", "mal", "social", "telegram", "notify"] if source == "all" else [source]
         await _defer(ctx)
         for item in sources:
-            await target.send(embed=self._test_embed(item))
+            await self._send_raw(target, {"embed": self._test_embed(item)})
         await _respond(
             ctx,
             f"{len(sources)} notification test dihantar ke "
