@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 16:26 MYT_
+_Generated: 20 Dec 2026 • 16:43 MYT_
+
+## 20 Dec 2026 • 16:43 MYT — `3f212bc`
+
+**fix(android): make Discord Presence page fully opaque**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f212bcaa47e738554cd70c48cad39ee565fadcf)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 16:26 MYT — `a651a41`
 
@@ -734,13 +742,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f8717b7187f73c8ea86b1f4ca4ed7d83430d220)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-
-## 17 Dec 2026 • 22:36 MYT — `79ae9ea`
-
-**Sync app updater UI after Stable or dev build installation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/79ae9ea5c598f9f940209156a55b4951398f1984)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
