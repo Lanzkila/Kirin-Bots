@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:42 MYT_
+_Generated: 20 Dec 2026 • 21:43 MYT_
+
+## 20 Dec 2026 • 21:43 MYT — `3b78f6f`
+
+**test(python): use configured default prefix in help test**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b78f6f97d8709332fc907e3d42da2be0835768c)
+
+- ✏️ Updated: `windows-python/tests/test_runtime_help.py`
 
 ## 20 Dec 2026 • 21:41 MYT — `4cb949d`
 
@@ -932,13 +939,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(windows-python): configure Windows job object API signatures**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1735e47ae789610c9b6bf73ec7d73a7145ae36d2)
-
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-
-## 20 Dec 2026 • 01:12 MYT — `42330bc`
-
-**fix(windows-python): manage yt-dlp process trees with job objects**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42330bcaa0e55c0edb8feb3b4a5753f6e1b6296d)
 
 - ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 
