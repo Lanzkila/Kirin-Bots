@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 12:33 MYT_
+_Generated: 20 Dec 2026 • 21:42 MYT_
+
+## 20 Dec 2026 • 21:41 MYT — `4cb949d`
+
+**feat(python): port interactive command help center**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4cb949d31f2a178e20f85af812d2eb8dcc5116a8)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ➕ Added: `windows-python/src/runtime/help.py`
+- ➕ Added: `windows-python/tests/test_runtime_help.py`
 
 ## 20 Dec 2026 • 12:33 MYT — `092af3a`
 
@@ -929,17 +941,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42330bcaa0e55c0edb8feb3b4a5753f6e1b6296d)
 
 - ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-
-## 20 Dec 2026 • 01:11 MYT — `8c17a0d`
-
-**feat(windows-python): port pure lyrics matching core**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c17a0d424894fa38e7d70341adc4fa9fe5860a0)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/core/music_lyrics.py`
-- ➕ Added: `windows-python/tests/test_music_lyrics.py`
 
 ---
 
