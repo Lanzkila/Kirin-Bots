@@ -122,7 +122,7 @@ class ErrorLogTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_bridge_error_listener_is_registered(self):
         self.assertIn("on_bridge_command_error", self.bot.listeners)
-        self.assertIs(self.bot.listeners["on_bridge_command_error"], self.runtime.on_bridge_command_error)
+        self.assertEqual(self.bot.listeners["on_bridge_command_error"], self.runtime.on_bridge_command_error)
 
     def test_safe_text_and_error_stack_are_bounded(self):
         self.assertNotIn("@everyone", _safe("@everyone", 30))
