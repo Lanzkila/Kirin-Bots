@@ -212,11 +212,9 @@ class LegacyNotifyRuntime:
             return
         feeds = [copy.deepcopy(dict(item)) for item in raw if isinstance(item, Mapping)]
         dirty = len(feeds) != len(raw)
-        if len(feeds) > MAX_FEEDS:
-            feeds = feeds[:MAX_FEEDS]
-            dirty = True
-
-        for index, feed in enumerate(feeds):
+        # Keep every stored legacy feed; only process the bounded first batch.
+        # Never truncate user data when older Node.js versions created more than the current add limit.
+        for index, feed in enumerate(feeds[:MAX_FEEDS]):
             dirty = migrate_feed_state(state, index, feed) or dirty
             kind = str(feed.get("type") or "").lower()
             source = str(feed.get("source") or "")
