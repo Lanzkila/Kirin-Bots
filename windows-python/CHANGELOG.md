@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:55 MYT_
+_Generated: 20 Dec 2026 • 11:56 MYT_
+
+## 20 Dec 2026 • 11:56 MYT — `37d1570`
+
+**test(windows-python): cover Telegram bridge state and media delivery**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/37d1570baad5312bf872fae23019158de1861b2b)
+
+- ✏️ Updated: `windows-python/src/runtime/health_watch.py`
+- ➕ Added: `windows-python/tests/test_telegram_bridge.py`
 
 ## 20 Dec 2026 • 11:55 MYT — `2582f4b`
 
@@ -914,15 +922,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 **fix(windows-python): import time in process worker tests**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d6e3194049adf2a99232a37c04688139c02000d)
 
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:03 MYT — `ee13502`
-
-**test(windows-python): isolate Windows async subprocess coverage**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ee135025bac1bff67d63cd5647d18e0646a89579)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
