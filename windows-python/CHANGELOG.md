@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:36 MYT_
+_Generated: 20 Dec 2026 • 22:37 MYT_
+
+## 20 Dec 2026 • 22:37 MYT — `573efc2`
+
+**docs(python): track atomic Presence Auto verification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/573efc2c0c38dd4ef6eb068f10d80099d9187271)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 22:36 MYT — `1aa939d`
 
@@ -921,21 +928,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/63a6e2ad40db66077dc040af36e683e001e430bc)
 
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 02:36 MYT — `a5253fc`
-
-**fix(windows-python): align manual presence and owner config**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a5253fc1e2bd01bba74cfda77a422e8522f8d66c)
-
-- ✏️ Updated: `windows-python/.env.example`
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/config.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/presence.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
