@@ -64,7 +64,7 @@ async def handle_prefix_message(message: Any, store: Any) -> bool:
     return True
 
 
-def _presence_owner_guard(ctx: Any, is_owner: OwnerCheck) -> bool:
+async def _presence_owner_guard(ctx: Any, is_owner: OwnerCheck) -> bool:
     if getattr(ctx, "guild", None) is None:
         await _respond(ctx, "❌ Command Presence hanya boleh digunakan dalam server Discord.")
         return False
