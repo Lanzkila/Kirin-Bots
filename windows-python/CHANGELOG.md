@@ -6,6 +6,20 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:35 MYT_
 
+## 20 Dec 2026 • 22:35 MYT — `535660b`
+
+**test(python): cover Presence manager atomic Auto updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/535660bf2941d28b31a608e4f2c0d2d63f08d7cb)
+
+- ➕ Added: `windows-python/tests/test_presence_manager.py`
+
+## 20 Dec 2026 • 22:35 MYT — `d963ee6`
+
+**test(python): cover Presence command ownership and atomic Auto**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d963ee60da3405020b2e09e89c2e6a4ac5735e40)
+
+- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
+
 ## 20 Dec 2026 • 22:35 MYT — `54b8f2f`
 
 **fix(python): use atomic global Presence Auto handler**  
@@ -925,28 +939,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/commands.py`
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
-
-## 20 Dec 2026 • 01:43 MYT — `6efb015`
-
-**fix(windows-python): return initialized Pycord bot from factory**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6efb015e1a86a82df7122aa57f64c245bb684705)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 01:41 MYT — `810a67b`
-
-**feat(windows-python): add shared ping prefix and presence commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/810a67b1c68157a116e6a00b61e3e7a020f90cb7)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/runtime/commands.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/presence.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-- ➕ Added: `windows-python/tests/test_runtime_commands.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
