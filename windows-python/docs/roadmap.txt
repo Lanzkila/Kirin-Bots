@@ -50,7 +50,8 @@ Python runtime (WIP)
 - [WIP] Complete Community/Moderation/Ticket/AutoMod live acceptance. Initial Pycord runtime, event handling, views, command set and Python 3.11–3.13 Windows/Linux CI are implemented.
 - [WIP] Complete Advanced XP/Voice/AI live acceptance and role reward synchronization. Chat/voice XP, reminders, temporary voice, rank/leaderboard and Gemini adapter are implemented and CI-tested.
 - [WIP] Complete Notification Center live acceptance and external source adapters. Quiet Hours, timezone policy, 48-hour queue, attachments, heartbeat, retry/expiry, flush lifecycle and operational commands are implemented and covered by unit tests.
-- [TODO] Port AniList/MAL feed polling, Social, Video and Telegram integrations in grouped feature slices.
+- [WIP] Port AniList/MAL feed and discovery runtime: bounded GraphQL/RSS clients, airing/news polling, initial baseline, subscriptions, personal follow, final-episode cleanup, checkpointed delivery and Discord command/embed surfaces are wired and covered by unit/CI tests; controlled live feed acceptance remains.
+- [TODO] Port Social, Video, Telegram bridge and Health Watch in grouped feature slices.
 - [DONE] Port Music AutoPlay: bounded yt-dlp search when the queue drains, excludes the completed/recent tracks, preserves the original requester, commits atomically only if no manual request arrived, and persists the toggle; queue/player/command race and failure tests cover the flow.
 - [DONE] Complete the interactive Music panel and remaining player controls, including paginated queue/history/favourites, playlist selection/saving, lyrics, session resume and live panel refresh.
 - [WIP] Validate the completed KirinBackup `.kbu` implementation against sanitized Node.js Windows and Android archive fixtures. Python reader/writer, manifest validation, allowlists, staging, rollback and legacy ZIP conversion are implemented and CI-tested.
@@ -66,8 +67,9 @@ Large feature execution order
 3. [WIP] Community: finish AutoMod, moderation, suggestions/voting, tickets, role menus, temporary roles and guild/member lifecycle as one usable subsystem; complete controlled guild acceptance.
 4. [WIP] Advanced: finish XP/levels, voice sessions/temp channels, rank views, reminders and Gemini AI, including reward-role sync, permission handling and live API acceptance.
 5. [WIP] Notification Center: finish quiet hours, persistent offline queue, attachments, retry/expiry, startup/resume recovery and operational commands with controlled Discord acceptance.
-6. [TODO] Large integrations: port AniList/MAL feeds, Social, Video, Telegram bridge and Health Watch as complete vertical feature slices, not scattered helper-only ports.
-7. [TODO] Desktop integration and Python packaging: only after the bot subsystems above are functionally accepted; keep the current Node.js Desktop runtime untouched until explicit parity approval.
+6. [WIP] AniList/MAL feed and discovery runtime: service clients, pollers, persisted checkpoints, subscriptions, command groups and embed views are wired; live Discord/API acceptance remains.
+7. [TODO] Port Social, Video, Telegram bridge and Health Watch as complete vertical feature slices, not scattered helper-only ports.
+8. [TODO] Desktop integration and Python packaging: only after the bot subsystems above are functionally accepted; keep the current Node.js Desktop runtime untouched until explicit parity approval.
 
 Deferred small work
 -------------------

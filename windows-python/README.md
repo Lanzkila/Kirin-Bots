@@ -1,6 +1,6 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — Python ports now include Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup and Notification Center. Automated tests cover core behaviour; live Discord acceptance, real-data compatibility fixtures, remaining integrations and Desktop parity are still in progress.**
+Status: **WIP — Python now includes Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center and the AniList/MAL feed and discovery runtime. Social, Video, Telegram and Health Watch remain to be ported; real Discord acceptance, real-data compatibility fixtures and Desktop parity are still in progress.**
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
@@ -40,7 +40,8 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **Prefix parser:** ports 1–3 symbol validation and escaped custom-prefix command parsing, including JavaScript-compatible UTF-16 length checks.
 - **KirinBackup:** creates and inspects portable `.kbu` archives, validates manifests/checksums and allowlists, applies safe staging, rollback and legacy Windows ZIP import/export. Real Node.js and Android archive fixtures remain necessary for cross-runtime acceptance.
 - **Notification Center:** stores per-guild quiet hours, validates IANA timezones, persists a 48-hour offline queue and bounded attachment files, logs delivery attempts, retries missing/failed channels, expires stale entries, records heartbeat/offline duration and restores up to 30 successful sends per flush. Pycord registers `/quiet`, `/notiftest`, `/sources`, `/backup` and `/owner`; non-portable interactive Views are explicitly rejected instead of silently stripped.
-- **AniList data helpers:** ports the reusable pure text / metadata helpers for HTML cleanup, Discord-safe Markdown escaping, UTF-16 truncation, ID and HTTPS validation, title/label formatting and final-episode detection.
+- **AniList runtime and data helpers:** adds bounded GraphQL access for airing schedules, Seasonal, Schedule, Studio, Manga, Staff and Trending; Discord commands use paginated embeds, safe mentions and validated links. The feed polls Japanese non-adult airing schedules, supports server subscriptions and personal follow/unfollow reminders, removes subscriptions after known final episodes and persists de-duplication checkpoints.
+- **MyAnimeList News:** polls the MAL RSS feed, establishes a no-spam initial baseline, catches up recent articles within 48 hours, parses grouped tags, enriches article tags with a bounded HTML cache and persists a checkpoint after each sent item. Both feed runtimes restart with the Gateway and isolate source failures.
 - **Single-instance lock:** ports the `.kirin-runtime.lock` PID-file contract used by the Node.js runtime. It only coordinates with Node.js when both runtimes are intentionally pointed at the same data directory.
 
 The new stores accept explicit paths and use atomic, process-safe JSON updates. `read()` returns a detached snapshot; pass an edited object to `write(value)` rather than mutating a live cache.
@@ -51,7 +52,7 @@ The Python process currently uses `windows-python/data` by default. It must not 
 
 The planned Discord adapter uses **Pycord 2.8.1**. It supports this project's Python 3.11–3.13 targets, slash commands, prefixed commands and the application-command bridge. Install only the text/Gateway layer with `python -m pip install -e ".[discord]"`; install voice support with `python -m pip install -e ".[voice]"`.
 
-Voice remains optional so storage and core tests do not pull in audio/crypto dependencies. The voice extra pins `davey==0.1.5`: Pycord 2.8.1's published voice range also accepts davey 0.2.0, but that version has a DAVE handshake regression with Pycord 2.8.1 that leaves outgoing audio inaudible. Pycord maintainers marked the issue fixed by pinning davey and planned to update the dependency constraint later. Pycord's voice extra currently requires PyNaCl 1.6.2 or newer in the 1.6 line. FFmpeg remains an external executable used by the future player, not a Python package dependency.
+Voice remains optional so storage and core tests do not pull in audio/crypto dependencies. The voice extra pins `davey==0.1.5`: Pycord 2.8.1's published voice range also accepts davey 0.2.0, but that version has a DAVE handshake regression with Pycord 2.8.1 that leaves outgoing audio inaudible. Pycord maintainers marked the issue fixed by pinning davey and planned to update the dependency constraint later. Pycord's voice extra currently requires PyNaCl 1.6.2 or newer in the 1.6 line. FFmpeg and yt-dlp remain external executables, not Python packages. On Windows the Python config probes D:\\MPCHC (flat and common bin subfolders) before PATH; FFMPEG_PATH and YTDLP_PATH can override the detected paths.
 
 References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.8.1/installing.html), [prefix command API](https://docs.pycord.dev/en/v2.8.1/ext/commands/api.html), [prefix/slash bridge](https://docs.pycord.dev/en/v2.8.1/ext/bridge/index.html), [Pycord DAVE regression #3442](https://github.com/Pycord-Development/pycord/issues/3442).
 
@@ -69,7 +70,7 @@ The current milestone includes Discord login, Gateway intents, Presence, Music c
 
 ## Not ready yet
 
-The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup and Notification Center adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, the full interactive Music player panel, remaining AniList/MAL/Social/Video/Telegram/Health Watch integrations and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
+The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup, Notification Center and AniList/MAL adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, real Discord voice playback, AniList/MAL feed acceptance, Social/Video/Telegram/Health Watch integrations and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 
