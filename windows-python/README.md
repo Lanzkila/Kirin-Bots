@@ -1,6 +1,6 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — Python now includes Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center and the AniList/MAL feed and discovery runtime. Social, Video, Telegram and Health Watch remain to be ported; real Discord acceptance, real-data compatibility fixtures and Desktop parity are still in progress.**
+Status: **WIP — major Python ports are now wired for Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center, AniList/MAL, Social, Video, Telegram Bridge and Health Watch. CI and real-data compatibility fixes remain; live Discord acceptance and Desktop parity are not complete.**
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
@@ -70,7 +70,7 @@ The current milestone includes Discord login, Gateway intents, Presence, Music c
 
 ## Not ready yet
 
-The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup, Notification Center and AniList/MAL adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, real Discord voice playback, AniList/MAL feed acceptance, Social/Video/Telegram/Health Watch integrations and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
+The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup, Notification Center and AniList/MAL adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, real Discord voice playback, external feed/API acceptance, Telegram permissions and attachment delivery, Health Watch Error Log routing, Social/Video source compatibility and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 

@@ -32,7 +32,7 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 | Notification Center (notification-center.js) | Per-guild quiet-hours policy, timezone conversion, offline queue, attachments, retention, delivery log, heartbeat and operational commands | src/core/notification_policy.py, src/storage/notification_store.py and src/runtime/notifications.py implement the persisted queue, attachment staging, retry/expiry and startup recovery. Interactive Views are excluded from queued payloads because callbacks cannot be restored safely |
 | Community and Advanced runtime families | AutoMod/moderation/tickets/suggestions and XP/voice/reminders/AI behaviours | src/runtime/community.py and src/runtime/advanced.py provide Pycord command/event adapters and contract tests; role reward synchronization and external API/live acceptance remain WIP |
 | AniList and MyAnimeList (anilist.js, anilist-feed.js, mal-news.js) | AniList GraphQL queries, Japanese airing filters, 48-hour catch-up, personal/server subscriptions, episode dedupe, MAL RSS parsing, tag groups and article checkpoints | src/services/anilist.py, src/services/mal_news.py and src/runtime/anime_integrations.py provide polling, baseline, Discord embeds, pagination, safe mentions and discovery commands; live acceptance remains WIP |
-| Other external integrations (social.js, video.js, telegram-bridge.js, health-watch.js) | Provider endpoints, request mappings, per-guild settings, delivery and lifecycle | Still unported; implement each as a bounded Python service, persistent store and Discord adapter |
+| Social (`social.js`) | YouTube/Twitch/GitHub source registration, polling, deduplication and notifications | `src/services/social_sources.py`, `src/runtime/social_integrations.py`, `src/storage/notification_feed_store.py` — service, poller, commands and history store are wired; CI and live source acceptance remain WIP |
 
 ## Must be rewritten for Python
 
@@ -42,7 +42,7 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 | `music.js` voice player and `music-panel.js` | `@discordjs/voice`, Discord.js collectors/components and Node child-process streams are runtime-specific | Pycord 2.8.1 voice adapter (optional voice extra with davey 0.1.5), async player, queue/session orchestration, FFmpeg lifecycle, interactive panel, AutoPlay and expanded slash/prefix commands are implemented. Regression CI for the full feature batch and controlled live reconnect/voice acceptance remain WIP |
 | Node file/process utilities outside the ported contracts | `fs`, `path`, `process`, Node streams and timers are runtime-specific | `pathlib`, `json`, `os`, `asyncio`, subprocess and explicit task lifecycle |
 | `rank-card.js`, `anime-cards.js`, `music-colors.js` rendering | `@napi-rs/canvas` APIs cannot be imported into Python | Rebuild with a selected Python image/vector library and visual regression tests |
-| social.js, video.js, telegram-bridge.js, notification-feed.js and health-watch.js | These combine Discord payloads, Node dependencies, mutable state, polling loops and process lifecycle | Split each remaining integration into domain logic, Python API adapter, Discord adapter and persistent store; Notification Center and AniList/MAL feeds now have Python runtime ports |
+| `notification-feed.js` and the remaining portions of external integrations | These combine Discord payloads, Node dependencies, mutable state, polling loops and process lifecycle | Social, Video, Telegram Bridge and Health Watch now have Python runtime adapters; continue compatibility, security and live acceptance rather than starting new ports |
 | Desktop control integration | Current Desktop controller injects hooks into Node `globalThis` | Define a versioned local IPC contract and implement it on both sides only after the Python bot runtime is ready |
 | Packaging and release | Current Desktop packaging downloads Node and copies `windows/src/` plus `node_modules` | Separate Python package/installer/release workflow; keep current Desktop release workflow unchanged until acceptance |
 
@@ -53,7 +53,7 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 3. Finish Community/Moderation/Tickets/AutoMod as a complete guild-tested subsystem.
 4. Finish Advanced XP/Voice/AI/Reminders, including reward-role synchronization and live API acceptance.
 5. Finish Notification Center end-to-end, including Discord delivery, recovery and failure-path acceptance.
-6. Finish AniList/MAL feed live acceptance, then port Social, Video, Telegram and Health Watch as complete large integrations.
+6. Complete CI and live acceptance for AniList/MAL, Social, Video, Telegram and Health Watch; their Python runtime adapters are now wired.
 7. Design Desktop IPC, Python packaging and release only after the large bot subsystems are functionally accepted.
 
 Do not schedule additional isolated helper ports, cosmetic rewrites or non-blocking utility work ahead of these phases. Already completed helpers remain untouched unless a major feature exposes a real correctness dependency.
@@ -64,3 +64,4 @@ Do not schedule additional isolated helper ports, cosmetic rewrites or non-block
 
 | Telegram Bridge (telegram-bridge.js) | Bot API polling, source discovery, queue, media and delivery checkpoints | windows-python/src/services/telegram_api.py, src/storage/telegram_store.py and src/runtime/telegram_bridge.py — ported and covered by regression tests; live bot/channel acceptance remains WIP |
 | Health Watch (health-watch.js) | Dependency probes, consecutive failure alerts and recovery notifications | windows-python/src/runtime/health_watch.py — yt-dlp, FFmpeg, AniList GraphQL and MAL RSS checks; live Error Log routing remains WIP |
+| Video (`video.js`) | yt-dlp metadata lookup, video card, duration/views, thumbnail and information view | `src/services/yt_dlp.py`, `src/runtime/video.py` — metadata-only lookup and Discord card/control are wired; external source compatibility remains WIP |

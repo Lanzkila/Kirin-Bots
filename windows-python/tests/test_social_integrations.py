@@ -3,6 +3,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -167,6 +168,7 @@ class SocialRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 get_channel=lambda _id: channel,
             )
             feed = NotificationFeedStore(Path(directory) / "feed.json")
+            now_ms = int(time.time() * 1000)
             runtime = SocialIntegrationsRuntime(
                 store,
                 feed,
@@ -174,8 +176,8 @@ class SocialRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 logging.getLogger("test.social"),
                 discord_module=FakeDiscord,
                 client_adapter=FakeSources([
-                    {"key": "new", "title": "Newest", "author": "Channel", "link": "https://youtube.com/watch?v=new", "date": 2_000_000_001_000, "description": "Summary"},
-                    {"key": "old", "title": "Older", "author": "Channel", "link": "https://youtube.com/watch?v=old", "date": 2_000_000_000_000, "description": "Summary"},
+                    {"key": "new", "title": "Newest", "author": "Channel", "link": "https://youtube.com/watch?v=new", "date": now_ms + 1_000, "description": "Summary"},
+                    {"key": "old", "title": "Older", "author": "Channel", "link": "https://youtube.com/watch?v=old", "date": now_ms, "description": "Summary"},
                 ]),
             )
             runtime.client = client
@@ -186,7 +188,7 @@ class SocialRuntimeTests(unittest.IsolatedAsyncioTestCase):
                 "channelId": "987654321098765432",
                 "roleId": None,
                 "lastKey": "baseline",
-                "lastSeenAt": 1_999_999_999_000,
+                "lastSeenAt": now_ms - 1_000,
             }
             all_sources = [source]
             await runtime._poll_source("123456789012345678", source, all_sources)

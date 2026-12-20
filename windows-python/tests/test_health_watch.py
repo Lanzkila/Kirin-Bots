@@ -27,7 +27,7 @@ class HealthWatchTests(unittest.IsolatedAsyncioTestCase):
         self.client=SimpleNamespace(get_guild=lambda _id:guild,get_channel=lambda _id:self.channel)
         self.settings=SimpleNamespace(yt_dlp_path="yt-dlp",ffmpeg_path="ffmpeg")
         self.runtime=HealthWatchRuntime(self.store,self.settings,logging.getLogger("test.health"),
-            discord_module=FakeDiscord,anilist_client=object(),mal_client=object())
+            discord_module=FakeDiscord,anilist_client=object())
         self.runtime.client=self.client
     async def test_alert_requires_two_failures_and_recovery_is_emitted_once(self):
         outcomes=[
