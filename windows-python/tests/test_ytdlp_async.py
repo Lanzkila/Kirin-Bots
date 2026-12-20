@@ -58,7 +58,13 @@ class YtDlpAsyncSubprocessTests(unittest.IsolatedAsyncioTestCase):
         deadline = asyncio.get_running_loop().time() + 5.0
         while asyncio.get_running_loop().time() < deadline:
             if path.is_file():
-                return int(path.read_text(encoding="ascii").strip())
+                try:
+                    value = int(path.read_text(encoding="ascii").strip())
+                    if value > 0:
+                        return value
+                except (OSError, UnicodeError, ValueError):
+                    # File creation is visible before the child finishes writing its PID.
+                    pass
             if task is not None and task.done():
                 await task
                 self.fail("yt-dlp worker selesai sebelum PID direkodkan.")

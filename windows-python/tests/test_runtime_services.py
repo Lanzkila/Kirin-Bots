@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import errno
 
 import asyncio
 import multiprocessing
@@ -11,13 +12,20 @@ import time
 import tempfile
 import textwrap
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
 from config import ConfigurationError, Settings
 from runtime.presence import PresenceManager
 from core.presence_policy import default_config
-from runtime_lock import LOCK_FILENAME, acquire_runtime_lock, is_runtime_active
+from runtime_lock import (
+    LOCK_FILENAME,
+    acquire_runtime_lock,
+    is_runtime_active,
+    pid_is_running,
+    read_lock_pid,
+)
 from services.yt_dlp import (
     YtDlpClient,
     YtDlpError,
@@ -157,6 +165,79 @@ class RuntimeServicesTests(unittest.TestCase):
                 acquire_runtime_lock(tmp)
             release()
             release()
+            self.assertFalse(is_runtime_active(tmp))
+
+    def test_runtime_lock_reads_valid_pid_and_rejects_malformed_lock_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / LOCK_FILENAME
+            for raw in ("", "not-a-pid", "0", "-12", "1.5", "999999999999999999999999"):
+                path.write_text(raw, encoding="utf-8")
+                self.assertIsNone(read_lock_pid(path), raw)
+            path.write_text("12345\\n", encoding="utf-8")
+            self.assertEqual(read_lock_pid(path), 12345)
+
+    def test_runtime_lock_stale_cleanup_and_active_pid_behavior(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / LOCK_FILENAME
+            path.write_text("12345\\n", encoding="utf-8")
+            with patch("runtime_lock.pid_is_running", return_value=True):
+                self.assertTrue(is_runtime_active(tmp))
+            self.assertTrue(path.exists())
+
+            with patch("runtime_lock.pid_is_running", return_value=False):
+                self.assertFalse(is_runtime_active(tmp))
+            self.assertFalse(path.exists())
+
+    def test_runtime_lock_pid_probe_handles_process_and_permission_errors(self):
+        self.assertFalse(pid_is_running(True))
+        self.assertFalse(pid_is_running(0))
+        self.assertFalse(pid_is_running(-1))
+        self.assertFalse(pid_is_running(2**53))
+        self.assertFalse(pid_is_running("123"))
+        with patch("runtime_lock.os.kill", side_effect=ProcessLookupError):
+            self.assertFalse(pid_is_running(123))
+        with patch("runtime_lock.os.kill", side_effect=PermissionError):
+            self.assertTrue(pid_is_running(123))
+        with patch("runtime_lock.os.kill", side_effect=OSError(errno.EPERM, "denied")):
+            self.assertTrue(pid_is_running(123))
+        with patch("runtime_lock.os.kill", side_effect=OSError(errno.EINVAL, "invalid")):
+            self.assertFalse(pid_is_running(123))
+
+    def test_runtime_lock_replaces_stale_pid_but_release_never_removes_another_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / LOCK_FILENAME
+            path.write_text("987654321\\n", encoding="utf-8")
+            with patch("runtime_lock.pid_is_running", return_value=False):
+                release = acquire_runtime_lock(tmp)
+            self.assertEqual(read_lock_pid(path), os.getpid())
+
+            other_pid = os.getpid() + 1
+            path.write_text(f"{other_pid}\\n", encoding="utf-8")
+            release()
+            self.assertEqual(read_lock_pid(path), other_pid)
+            path.unlink()
+
+    def test_runtime_lock_concurrent_acquisition_has_exactly_one_owner(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            barrier = threading.Barrier(2)
+
+            def acquire():
+                barrier.wait(timeout=5)
+                try:
+                    release = acquire_runtime_lock(tmp)
+                    return ("owner", release)
+                except RuntimeError as error:
+                    return ("rejected", str(error))
+
+            with ThreadPoolExecutor(max_workers=2) as executor:
+                results = list(executor.map(lambda _index: acquire(), range(2)))
+
+            owners = [value for kind, value in results if kind == "owner"]
+            rejected = [value for kind, value in results if kind == "rejected"]
+            self.assertEqual(len(owners), 1)
+            self.assertEqual(len(rejected), 1)
+            self.assertIn("sudah berjalan", rejected[0])
+            owners[0]()
             self.assertFalse(is_runtime_active(tmp))
 
     def test_presence_manager_reset_restores_default_manual_and_idle_interval(self):
