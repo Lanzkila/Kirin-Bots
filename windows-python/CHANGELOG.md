@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:15 MYT_
+_Generated: 20 Dec 2026 • 23:18 MYT_
+
+## 20 Dec 2026 • 23:18 MYT — `eed5ae2`
+
+**feat(python): port custom prefix message shortcut**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eed5ae2504e4ac8d618a089d75b158dcc9dd1b21)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/src/runtime/commands.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
 
 ## 20 Dec 2026 • 23:15 MYT — `7cf9b37`
 
@@ -866,15 +878,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 04:55 MYT — `5cfd102`
-
-**test(windows-python): cover notification queue and runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cfd10245f036ef19df5e28212514020a56b4edd)
-
-- ➕ Added: `windows-python/tests/test_notification_policy.py`
-- ➕ Added: `windows-python/tests/test_notification_runtime.py`
-- ➕ Added: `windows-python/tests/test_notification_store.py`
 
 ---
 
