@@ -598,10 +598,16 @@ class DiscordMusicPlayer:
         if not text:
             raise ValueError("Masukkan pautan atau nama lagu.")
         if is_playlist_url(text):
-            tracks = await self._ytdlp.fetch_playlist_tracks(text, requester_id)
-            if not tracks:
+            playlist = await self._ytdlp.fetch_playlist(text, requester_id)
+            tracks = playlist.get("tracks") if isinstance(playlist, Mapping) else None
+            if not isinstance(tracks, list) or not tracks:
                 raise ValueError("Playlist ini tiada lagu yang boleh dimainkan.")
-            return {"kind": "playlist", "tracks": tracks}
+            metadata = {
+                "title": str(playlist.get("title") or "YouTube Music Playlist")[:256],
+                "url": str(playlist.get("url") or text)[:2048],
+                "thumbnail": playlist.get("thumbnail"),
+            }
+            return {"kind": "playlist", "tracks": tracks, "playlist": metadata}
         if text.lower().startswith(("http://", "https://")):
             track = await self._ytdlp.fetch_track(text, requester_id)
             return {"kind": "single", "tracks": [track]}
@@ -617,10 +623,14 @@ class DiscordMusicPlayer:
         if resolved["kind"] == "search" and len(tracks) > 1:
             return {"kind": "select", "tracks": tracks}
         queued = await self.enqueue_tracks(context, tracks)
+        playlist = resolved.get("playlist")
+        if resolved["kind"] == "playlist":
+            playlist = dict(playlist) if isinstance(playlist, Mapping) else {}
+            playlist["count"] = len(queued)
         return {
             "kind": "played",
             "track": queued[0],
-            "playlist": {"count": len(queued)} if resolved["kind"] == "playlist" else None,
+            "playlist": playlist if resolved["kind"] == "playlist" else None,
         }
 
     async def start_current(
