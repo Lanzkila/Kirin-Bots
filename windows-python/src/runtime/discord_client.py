@@ -26,6 +26,7 @@ from .community import register_community_commands
 from .music_commands import register_music_commands
 from .anime_integrations import register_anime_commands
 from .social_integrations import register_social_commands
+from .video import register_video_commands
 from storage.notification_feed_store import NotificationFeedStore
 from .presence import PresenceManager
 
@@ -167,6 +168,8 @@ def create_bot(
             self._kirin_notifications = notification_runtime
             self._kirin_anime: Any = None
             self._kirin_social: Any = None
+            self._kirin_video: Any = None
+            self._kirin_ytdlp = ytdlp
             self._kirin_logger = resolved_logger
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
@@ -412,4 +415,12 @@ def create_bot(
         notification_runtime=notifications,
     )
     bot._kirin_social = social_runtime
+    video_runtime = register_video_commands(
+        bot,
+        bridge,
+        ytdlp,
+        resolved_logger,
+        discord_module=discord,
+    )
+    bot._kirin_video = video_runtime
     return bot
