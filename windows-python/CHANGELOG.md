@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:25 MYT_
+_Generated: 20 Dec 2026 • 23:29 MYT_
+
+## 20 Dec 2026 • 23:29 MYT — `2f66747`
+
+**test(python): cover Anime Tools cards and per-user watchlist**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f66747a14120112ad5b2387c5e9e3b0118da3d6)
+
+- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
 
 ## 20 Dec 2026 • 23:25 MYT — `4791973`
 
@@ -866,14 +873,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/storage/notification_store.py`
 - ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 - ✏️ Updated: `windows-python/tests/test_notification_store.py`
-
-## 20 Dec 2026 • 05:00 MYT — `a4e16c5`
-
-**fix(windows-python): defer slow notification commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a4e16c5f513ffe926f4be519695d70f60635439f)
-
-- ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 
 ---
 
