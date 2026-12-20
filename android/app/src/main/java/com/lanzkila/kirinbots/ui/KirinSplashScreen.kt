@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -174,15 +175,29 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
 
             Spacer(Modifier.height(8.dp))
 
-            Text(
-                text = "Android • Desktop • Node.js • Python",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.82f),
-                textAlign = TextAlign.Center,
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.alpha(subtitleAlpha),
-            )
+            ) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(28.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlatformLabel(R.drawable.platform_android, "Android")
+                    PlatformLabel(R.drawable.platform_desktop, "Desktop")
+                }
 
-            Spacer(Modifier.height(8.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(28.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PlatformLabel(R.drawable.platform_nodejs, "Node.js")
+                    PlatformLabel(R.drawable.platform_python, "Python")
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
 
             Text(
                 text = "Manage your bots in one place",
@@ -202,6 +217,25 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
                 Modifier.align(Alignment.BottomCenter)
                     .padding(bottom = 38.dp)
                     .alpha(subtitleAlpha),
+        )
+    }
+}
+
+@Composable
+private fun PlatformLabel(iconRes: Int, name: String) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            modifier = Modifier.size(20.dp),
+        )
+        Text(
+            text = name,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.88f),
         )
     }
 }
