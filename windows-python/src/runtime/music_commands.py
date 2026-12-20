@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from collections.abc import Mapping
 from typing import Any
 
@@ -35,13 +36,25 @@ def _duration(value: object) -> str:
     return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes}:{seconds:02d}"
 
 
-async def _send(ctx: Any, content: str, *, ephemeral: bool = False, view: Any = None) -> None:
+async def _send(
+    ctx: Any,
+    content: str | None = None,
+    *,
+    ephemeral: bool = False,
+    view: Any = None,
+    embed: Any = None,
+) -> None:
     respond = getattr(ctx, "respond", None)
     if callable(respond):
         kwargs: dict[str, Any] = {"ephemeral": bool(ephemeral and getattr(ctx, "is_app", False))}
         if view is not None:
             kwargs["view"] = view
-        await respond(content, **kwargs)
+        if embed is not None:
+            kwargs["embed"] = embed
+        if content is None:
+            await respond(**kwargs)
+        else:
+            await respond(content, **kwargs)
         return
 
     send = getattr(ctx, "send", None)
@@ -50,7 +63,12 @@ async def _send(ctx: Any, content: str, *, ephemeral: bool = False, view: Any = 
     kwargs = {}
     if view is not None:
         kwargs["view"] = view
-    await send(content, **kwargs)
+    if embed is not None:
+        kwargs["embed"] = embed
+    if content is None:
+        await send(**kwargs)
+    else:
+        await send(content, **kwargs)
 
 
 async def _defer(ctx: Any) -> None:
@@ -153,11 +171,87 @@ def register_music_commands(
         if panel_manager is not None:
             await panel_manager.refresh(guild_id)
 
+
+    def _manage_guild(member: Any) -> bool:
+        permissions = getattr(member, "guild_permissions", None)
+        return bool(getattr(permissions, "manage_guild", False))
+
+    async def _settings_control(ctx: Any) -> tuple[Any, Any, Mapping[str, Any]]:
+        guild = _guild(ctx)
+        member = _member(ctx)
+        if guild is None or member is None:
+            raise ValueError("Tetapan muzik hanya boleh digunakan dalam server.")
+        settings = await _guild_settings(store, guild.id)
+        if settings.get("djMode") is True:
+            role_id = str(settings.get("djRoleId") or "").strip()
+            roles = getattr(member, "roles", ()) or ()
+            has_role = bool(role_id and any(_id(role) == role_id for role in roles))
+            permissions = getattr(member, "guild_permissions", None)
+            elevated = any(
+                getattr(permissions, name, False)
+                for name in ("manage_guild", "manage_channels", "manage_messages")
+            )
+            if not has_role and not elevated:
+                raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh ubah tetapan audio.")
+        return guild, member, settings
+
+    async def _save_settings(ctx: Any, patch: Mapping[str, Any]) -> Mapping[str, Any]:
+        guild = _guild(ctx)
+        if guild is None:
+            raise ValueError("Tetapan muzik hanya boleh digunakan dalam server.")
+        update = getattr(store, "update_settings", None)
+        if not callable(update):
+            raise RuntimeError("MusicStore tidak menyokong penyimpanan tetapan.")
+        saved = await asyncio.to_thread(update, guild.id, dict(patch))
+        changed = getattr(player, "on_settings_changed", None)
+        if callable(changed):
+            await changed(guild)
+        await refresh_panel(guild.id)
+        return saved if isinstance(saved, Mapping) else {}
+
+    async def _require_manage_guild(ctx: Any) -> Any:
+        guild = _guild(ctx)
+        member = _member(ctx)
+        if guild is None or member is None:
+            raise ValueError("Command ini hanya boleh digunakan dalam server.")
+        if not _manage_guild(member):
+            raise PermissionError("Command ini memerlukan permission Manage Server.")
+        return guild
+
+    async def _require_audio_control(ctx: Any) -> tuple[Any, Any, Mapping[str, Any]]:
+        return await _settings_control(ctx)
+
+    def _equalizer_preset(name: str) -> dict[str, int]:
+        presets = {
+            "flat": {"bass": 0, "mid": 0, "treble": 0},
+            "bass": {"bass": 6, "mid": 0, "treble": -1},
+            "vocal": {"bass": -2, "mid": 5, "treble": 1},
+            "bright": {"bass": -1, "mid": 1, "treble": 5},
+            "vshape": {"bass": 5, "mid": -2, "treble": 5},
+        }
+        if name not in presets:
+            raise ValueError("Preset equalizer tidak dikenali.")
+        return dict(presets[name])
+
+    def _eq_value(value: object, band: str) -> int:
+        if isinstance(value, bool):
+            raise ValueError(f"Equalizer {band} mesti antara -12 hingga +12 dB.")
+        try:
+            number = float(value)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError(f"Equalizer {band} mesti nombor antara -12 hingga +12 dB.") from error
+        if not math.isfinite(number):
+            raise ValueError(f"Equalizer {band} mesti nombor terhingga.")
+        return max(-12, min(12, round(number)))
+
     @bot.bridge_command(name="join", description="Sambungkan bot ke voice channel kau")
     async def music_join(ctx: Any) -> None:
         try:
             guild, _member, channel, _settings = await _request_context(ctx, store)
             await player.connect(guild, channel)
+            schedule_idle = getattr(player, "on_settings_changed", None)
+            if callable(schedule_idle):
+                await schedule_idle(guild)
             await _refresh_presence(presence)
         except (ValueError, PermissionError, RuntimeError, OSError) as error:
             await report_error(ctx, error)
@@ -336,18 +430,36 @@ def register_music_commands(
             return
         await _send(ctx, "▶️ Sambungan lagu diteruskan.")
 
-    @bot.bridge_command(name="skip", description="Langkau lagu semasa")
+    @bot.bridge_command(name="skip", description="Langkau lagu atau hantar Vote Skip")
     async def music_skip(ctx: Any) -> None:
         try:
-            guild, _member, _settings = await _control_context(ctx, store)
-            changed = await player.skip(guild)
-            if not changed:
-                raise ValueError("Tiada lagu untuk dilangkau.")
+            guild = _guild(ctx)
+            member = _member(ctx)
+            if guild is None or member is None:
+                raise ValueError("Command muzik hanya boleh digunakan dalam server.")
+            settings = await _guild_settings(store, guild.id)
+            if settings.get("voteSkip") is True:
+                vote = await player.vote_skip(guild, member)
+                if not vote.get("enabled"):
+                    raise ValueError("Vote Skip belum diaktifkan oleh admin.")
+                if vote.get("bypassed"):
+                    message = "⏭️ DJ/moderator melangkau lagu."
+                elif vote.get("skipped"):
+                    message = f"✅ Vote cukup ({vote['votes']}/{vote['needed']}). Lagu dilangkau."
+                else:
+                    message = f"🗳️ Vote Skip diterima ({vote['votes']}/{vote['needed']})."
+            else:
+                guild, _member, _settings = await _control_context(ctx, store)
+                changed = await player.skip(guild)
+                if not changed:
+                    raise ValueError("Tiada lagu untuk dilangkau.")
+                message = "⏭️ Lagu dilangkau."
             await _refresh_presence(presence)
+            await refresh_panel(guild.id)
         except Exception as error:
             await report_error(ctx, error)
             return
-        await _send(ctx, "⏭️ Lagu dilangkau.")
+        await _send(ctx, message)
 
     @bot.bridge_command(name="stop", description="Hentikan muzik dan putuskan voice")
     async def music_stop(ctx: Any) -> None:
@@ -361,6 +473,219 @@ def register_music_commands(
             await report_error(ctx, error)
             return
         await _send(ctx, "⏹️ Muzik dihentikan dan bot keluar dari voice channel.")
+
+    @bot.bridge_command(name="history", description="Pilih lagu daripada history server")
+    async def music_history(ctx: Any) -> None:
+        guild = _guild(ctx)
+        if guild is None:
+            await report_error(ctx, ValueError("History hanya tersedia dalam server."))
+            return
+        try:
+            tracks = await asyncio.to_thread(store.history, guild.id)
+            if not tracks:
+                await _send(ctx, "🕘 History muzik masih kosong.")
+                return
+            if panel_manager is not None and discord_module is not None:
+                owner = type("MusicPickerOwner", (), {"user": _member(ctx), "guild": guild})()
+                embed, view = panel_manager._track_picker_payload(owner, tracks, "History", "history", 0)
+                await _send(ctx, "Pilih lagu daripada history:", view=view, embed=embed, ephemeral=True)
+                return
+            lines = ["**🕘 Music History**"]
+            lines.extend(
+                f"{index}. **{_short(track.get('title'), 110)}** · {_short(track.get('author') or 'Unknown', 60)}"
+                for index, track in enumerate(tracks[-15:][::-1], 1)
+            )
+            await _send(ctx, "\n".join(lines))
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="favorites", description="Pilih lagu kegemaran sendiri")
+    async def music_favorites(ctx: Any) -> None:
+        guild = _guild(ctx)
+        member = _member(ctx)
+        if guild is None or member is None:
+            await report_error(ctx, ValueError("Favourite hanya tersedia dalam server."))
+            return
+        try:
+            tracks = await asyncio.to_thread(store.favorites, member.id)
+            if not tracks:
+                await _send(ctx, "❤️ Senarai favourite masih kosong.")
+                return
+            if panel_manager is not None and discord_module is not None:
+                owner = type("MusicPickerOwner", (), {"user": member, "guild": guild})()
+                embed, view = panel_manager._track_picker_payload(owner, tracks, "Favourite saya", "favorites", 0)
+                await _send(ctx, "Pilih lagu kegemaran untuk dimainkan:", view=view, embed=embed, ephemeral=True)
+                return
+            lines = ["**❤️ Favourite saya**"]
+            lines.extend(
+                f"{index}. **{_short(track.get('title'), 110)}** · {_short(track.get('author') or 'Unknown', 60)}"
+                for index, track in enumerate(tracks[:15], 1)
+            )
+            await _send(ctx, "\n".join(lines))
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="playlistlist", description="Lihat playlist muzik tersimpan")
+    async def music_playlist_list(ctx: Any) -> None:
+        guild, member = _guild(ctx), _member(ctx)
+        if guild is None or member is None:
+            await report_error(ctx, ValueError("Playlist hanya tersedia dalam server."))
+            return
+        try:
+            playlists = await asyncio.to_thread(store.list_playlists, guild.id, member.id)
+            if not playlists:
+                await _send(ctx, "💾 Tiada playlist yang disimpan.")
+                return
+            lines = ["**💾 Playlist saya**"]
+            lines.extend(
+                f"{index}. **{_short(item.get('name'), 50)}** · {len(item.get('tracks') or [])} lagu"
+                for index, item in enumerate(playlists[:20], 1)
+            )
+            await _send(ctx, "\n".join(lines))
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="playlistsave", description="Simpan lagu semasa dan queue sebagai playlist")
+    @bridge.bridge_option("name", str, description="Nama playlist", min_length=1, max_length=50)
+    async def music_playlist_save(ctx: Any, name: str) -> None:
+        try:
+            guild, member, _settings = await _control_context(ctx, store)
+            snapshot = await queue.snapshot(guild.id)
+            current = snapshot.get("current")
+            waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
+            tracks = ([current] if isinstance(current, Mapping) else []) + waiting
+            saved = await asyncio.to_thread(store.save_playlist, guild.id, member.id, name, tracks)
+            await _send(ctx, f"💾 Playlist **{_short(saved.get('name'), 50)}** disimpan ({len(saved.get('tracks') or [])} lagu).")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="playlistload", description="Tambah playlist tersimpan ke queue")
+    @bridge.bridge_option("name", str, description="Nama playlist", min_length=1, max_length=50)
+    async def music_playlist_load(ctx: Any, name: str) -> None:
+        try:
+            guild, member, _channel, _settings = await _request_context(ctx, store)
+            playlist = await asyncio.to_thread(store.get_playlist, guild.id, member.id, name)
+            if not isinstance(playlist, Mapping) or not playlist.get("tracks"):
+                raise ValueError("Playlist tidak dijumpai atau tiada lagu.")
+            await _defer(ctx)
+            queued = await player.enqueue_tracks(ctx, playlist["tracks"])
+            if panel_manager is not None:
+                await panel_manager.publish_safely(guild, getattr(ctx, "channel", None))
+            await _refresh_presence(presence, request=f"playlist {name}")
+            await _send(ctx, f"💾 **{len(queued)} lagu** daripada playlist **{_short(playlist.get('name'), 50)}** ditambah.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="playlistdelete", description="Padam playlist tersimpan")
+    @bridge.bridge_option("name", str, description="Nama playlist", min_length=1, max_length=50)
+    async def music_playlist_delete(ctx: Any, name: str) -> None:
+        guild, member = _guild(ctx), _member(ctx)
+        if guild is None or member is None:
+            await report_error(ctx, ValueError("Playlist hanya tersedia dalam server."))
+            return
+        try:
+            removed = await asyncio.to_thread(store.delete_playlist, guild.id, member.id, name)
+            if not removed:
+                raise ValueError("Playlist tidak dijumpai.")
+            await _send(ctx, f"✅ Playlist **{_short(name, 50)}** dipadam.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="mystats", description="Lihat statistik muzik sendiri")
+    async def music_my_stats(ctx: Any) -> None:
+        guild, member = _guild(ctx), _member(ctx)
+        if guild is None or member is None:
+            await report_error(ctx, ValueError("Statistik hanya tersedia dalam server."))
+            return
+        try:
+            stats = await asyncio.to_thread(store.user_stats, guild.id, member.id)
+            seconds = max(0, int(stats.get("seconds", 0)))
+            hours, remainder = divmod(seconds, 3600)
+            minutes, seconds = divmod(remainder, 60)
+            top_track = stats.get("topTrack")
+            top_artist = stats.get("topArtist")
+            lines = [
+                f"**🎵 Music Stats • {_short(getattr(member, 'display_name', getattr(member, 'name', 'User')), 80)}**",
+                f"Requests: **{stats.get('requests', 0)}**",
+                f"Lagu dimainkan: **{stats.get('played', 0)}**",
+                f"Masa mendengar: **{hours}j {minutes}m {seconds}s**",
+                f"Top Track: **{_short(top_track[0], 100)} ×{int(float(top_track[1]))}**" if top_track else "Top Track: —",
+                f"Top Artist: **{_short(top_artist[0], 100)} ×{int(float(top_artist[1]))}**" if top_artist else "Top Artist: —",
+            ]
+            await _send(ctx, "\n".join(lines), ephemeral=True)
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="musicstats", description="Lihat statistik muzik server")
+    async def music_server_stats(ctx: Any) -> None:
+        guild = _guild(ctx)
+        if guild is None:
+            await report_error(ctx, ValueError("Statistik hanya tersedia dalam server."))
+            return
+        try:
+            data = await asyncio.to_thread(store.server_stats, guild.id)
+            root = await asyncio.to_thread(store.read)
+            raw_stats = (((root.get("guilds") or {}).get(str(guild.id)) or {}).get("stats") or {})
+            users = raw_stats.get("users") if isinstance(raw_stats.get("users"), Mapping) else {}
+            total_requests = sum(max(0, int(float((row or {}).get("requests", 0) or 0))) for row in users.values() if isinstance(row, Mapping))
+            total_played = sum(max(0, int(float((row or {}).get("played", 0) or 0))) for row in users.values() if isinstance(row, Mapping))
+            total_seconds = sum(max(0, int(float((row or {}).get("seconds", 0) or 0))) for row in users.values() if isinstance(row, Mapping))
+            hours, remainder = divmod(total_seconds, 3600)
+            minutes, seconds = divmod(remainder, 60)
+            requester = data.get("topRequester")
+            track = data.get("topTrack")
+            artist = data.get("topArtist")
+            lines = [
+                f"**📊 Server Music Stats • {_short(getattr(guild, 'name', 'Server'), 80)}**",
+                f"Total Requests: **{total_requests}**",
+                f"Lagu dimainkan: **{total_played}**",
+                f"Listening Time: **{hours}j {minutes}m {seconds}s**",
+                f"Top Requester: **<@{requester[0]}> · {int(float(requester[1].get('requests', 0)))} request**" if requester else "Top Requester: —",
+                f"Top Track: **{_short(track[0], 100)} ×{int(float(track[1]))}**" if track else "Top Track: —",
+                f"Top Artist: **{_short(artist[0], 100)} ×{int(float(artist[1]))}**" if artist else "Top Artist: —",
+            ]
+            await _send(ctx, "\n".join(lines))
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="lyrics", description="Lihat lirik lagu yang sedang dimainkan")
+    async def music_lyrics(ctx: Any) -> None:
+        guild = _guild(ctx)
+        if guild is None or panel_manager is None:
+            await report_error(ctx, ValueError("Panel lirik tidak tersedia."))
+            return
+        try:
+            snapshot = await queue.snapshot(guild.id)
+            track = snapshot.get("current")
+            if not isinstance(track, Mapping):
+                raise ValueError("Tiada lagu sedang dimainkan.")
+            await _defer(ctx)
+            result = await panel_manager._lyrics.lookup(track)
+            record = result.get("record")
+            if not isinstance(record, Mapping):
+                raise ValueError(result.get("reason") or "Lirik tidak dijumpai.")
+            pages = panel_manager._lyrics.pages(record)
+            if not pages:
+                raise ValueError("Lagu ini ditandakan sebagai instrumental atau tiada teks lirik.")
+            owner = type("MusicLyricsOwner", (), {"user": _member(ctx), "guild": guild})()
+            embed, view = panel_manager._lyrics_payload(owner, record, pages, 0)
+            await _send(ctx, "🎤 Lirik lagu:", embed=embed, view=view, ephemeral=True)
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="back", description="Main semula lagu sebelumnya daripada history")
+    async def music_back(ctx: Any) -> None:
+        try:
+            guild, _member, _settings = await _control_context(ctx, store)
+            changed = await player.previous(guild)
+            if not changed:
+                raise ValueError("Tiada lagu sebelumnya dalam history.")
+            await _refresh_presence(presence)
+            await refresh_panel(guild.id)
+        except Exception as error:
+            await report_error(ctx, error)
+            return
+        await _send(ctx, "⏮️ Lagu sebelumnya dimainkan semula.")
 
     @bot.bridge_command(name="volume", description="Tetapkan volume muzik (10–150%)")
     @bridge.bridge_option("value", int, description="Volume 10–150%", min_value=10, max_value=150)
@@ -450,7 +775,264 @@ def register_music_commands(
             return
         await _send(ctx, f"✅ Dibuang daripada queue: **{_short(removed.get('title'), 150)}**.")
 
+    @bot.bridge_command(name="djstatus", description="Lihat tetapan DJ dan Music")
+    async def music_dj_status(ctx: Any) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            guild = _guild(ctx)
+            settings = await _guild_settings(store, guild.id)
+            equalizer = settings.get("equalizer") if isinstance(settings.get("equalizer"), Mapping) else {}
+            lines = [
+                "**Kirin Music Settings**",
+                f"DJ Mode: **{'ON' if settings.get('djMode') else 'OFF'}**",
+                f"DJ Role: **{settings.get('djRoleId') or 'Belum ditetapkan'}**",
+                f"Idle Disconnect: **{'OFF' if int(settings.get('idleMinutes', 5) or 0) == 0 else str(settings.get('idleMinutes', 5)) + ' minit'}**",
+                f"24/7 Voice: **{'ON' if settings.get('twentyFourSeven') else 'OFF'}**",
+                f"Vote Skip: **{'ON' if settings.get('voteSkip') else 'OFF'}**",
+                f"Request Channel: **{settings.get('requestChannelId') or 'Semua channel'}**",
+                f"Filter: **{str(settings.get('filter') or 'off').upper()}**",
+                f"Equalizer: **Bass {equalizer.get('bass', 0)} dB · Mid {equalizer.get('mid', 0)} dB · Treble {equalizer.get('treble', 0)} dB**",
+                f"Karaoke: **{'ON' if settings.get('karaokeMode') or settings.get('filter') == 'karaoke' else 'OFF'}**",
+                f"Player Skin: **{'RGB' if settings.get('playerColorMode') == 'rgb' else settings.get('playerColor', '#5865F2')}**",
+            ]
+            await _send(ctx, "\n".join(lines))
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="djmode", description="Hidup atau matikan DJ Mode")
+    @bridge.bridge_option("state", str, description="Keadaan DJ Mode", choices=["on", "off"])
+    async def music_dj_mode(ctx: Any, state: str) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            enabled = str(state).lower() == "on"
+            await _save_settings(ctx, {"djMode": enabled})
+            await _send(ctx, f"✅ DJ Mode **{'ON' if enabled else 'OFF'}**.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="djrole", description="Tetapkan ID role DJ")
+    @bridge.bridge_option("role_id", str, description="ID role Discord")
+    async def music_dj_role(ctx: Any, role_id: str) -> None:
+        try:
+            guild = await _require_manage_guild(ctx)
+            value = str(role_id or "").strip()
+            if not value.isdigit():
+                raise ValueError("Masukkan ID role Discord yang sah.")
+            getter = getattr(guild, "get_role", None)
+            role = getter(int(value)) if callable(getter) else None
+            if callable(getter) and role is None:
+                raise ValueError("Role tersebut tidak dijumpai dalam server.")
+            await _save_settings(ctx, {"djRoleId": value})
+            await _send(ctx, f"✅ DJ Role ditetapkan kepada <@&{value}>.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="djremoverole", description="Buang role DJ")
+    async def music_dj_remove_role(ctx: Any) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            await _save_settings(ctx, {"djRoleId": None})
+            await _send(ctx, "✅ DJ Role dibuang.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="djidle", description="Tetapkan idle disconnect (0 hingga 30 minit)")
+    @bridge.bridge_option("minutes", int, description="0 = OFF", min_value=0, max_value=30)
+    async def music_dj_idle(ctx: Any, minutes: int) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            if isinstance(minutes, bool) or not 0 <= int(minutes) <= 30:
+                raise ValueError("Idle Disconnect mesti antara 0 hingga 30 minit.")
+            await _save_settings(ctx, {"idleMinutes": int(minutes)})
+            await _send(ctx, f"✅ Idle Disconnect: **{'OFF' if minutes == 0 else str(minutes) + ' minit'}**.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="musicconfig", description="Lihat konfigurasi Music")
+    async def music_config(ctx: Any) -> None:
+        try:
+            guild = await _require_manage_guild(ctx)
+            settings = await _guild_settings(store, guild.id)
+            equalizer = settings.get("equalizer") if isinstance(settings.get("equalizer"), Mapping) else {}
+            idle = max(0, min(30, int(settings.get("idleMinutes", 5))))
+            lines = [
+                "**Kirin Music Settings**",
+                f"24/7 Voice: **{'ON' if settings.get('twentyFourSeven') else 'OFF'}**",
+                f"Vote Skip: **{'ON' if settings.get('voteSkip') else 'OFF'}**",
+                f"Idle Disconnect: **{'OFF' if idle == 0 else str(idle) + ' minit'}**",
+                f"Request Channel: **{settings.get('requestChannelId') or 'Semua channel'}**",
+                f"Filter: **{str(settings.get('filter') or 'off').upper()}**",
+                f"Equalizer: **Bass {equalizer.get('bass', 0)} · Mid {equalizer.get('mid', 0)} · Treble {equalizer.get('treble', 0)} dB**",
+                f"Karaoke: **{'ON' if settings.get('karaokeMode') else 'OFF'}**",
+            ]
+            await _send(ctx, "\n".join(lines), ephemeral=True)
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="music247", description="Hidup atau matikan 24/7 Voice")
+    @bridge.bridge_option("state", str, description="Keadaan 24/7", choices=["on", "off"])
+    async def music_247(ctx: Any, state: str) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            enabled = str(state).lower() == "on"
+            await _save_settings(ctx, {"twentyFourSeven": enabled})
+            await _send(ctx, f"✅ 24/7 Voice **{'ON' if enabled else 'OFF'}**.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="voteskiptoggle", description="Hidup atau matikan Vote Skip")
+    @bridge.bridge_option("state", str, description="Keadaan Vote Skip", choices=["on", "off"])
+    async def music_vote_skip_toggle(ctx: Any, state: str) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            enabled = str(state).lower() == "on"
+            await _save_settings(ctx, {"voteSkip": enabled})
+            await _send(ctx, f"✅ Vote Skip **{'ON' if enabled else 'OFF'}**.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="voteskip", description="Hantar satu undi untuk langkau lagu semasa")
+    async def music_vote_skip(ctx: Any) -> None:
+        try:
+            guild = _guild(ctx)
+            member = _member(ctx)
+            if guild is None or member is None:
+                raise ValueError("Vote Skip hanya boleh digunakan dalam server.")
+            vote = await player.vote_skip(guild, member)
+            if not vote.get("enabled"):
+                raise ValueError("Vote Skip belum diaktifkan oleh admin.")
+            if vote.get("bypassed"):
+                message = "⏭️ DJ/moderator melangkau lagu."
+            elif vote.get("skipped"):
+                message = f"✅ Vote cukup ({vote['votes']}/{vote['needed']}). Lagu dilangkau."
+            else:
+                message = f"🗳️ Vote Skip diterima ({vote['votes']}/{vote['needed']})."
+            await _refresh_presence(presence)
+            await refresh_panel(guild.id)
+            await _send(ctx, message)
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="musicrequestchannel", description="Tetapkan saluran permintaan muzik")
+    @bridge.bridge_option("channel_id", str, description="ID saluran teks")
+    async def music_request_channel(ctx: Any, channel_id: str) -> None:
+        try:
+            guild = await _require_manage_guild(ctx)
+            value = str(channel_id or "").strip()
+            if not value.isdigit():
+                raise ValueError("Masukkan ID saluran Discord yang sah.")
+            getter = getattr(guild, "get_channel", None)
+            channel = getter(int(value)) if callable(getter) else None
+            if callable(getter) and channel is None:
+                raise ValueError("Saluran tersebut tidak dijumpai dalam server.")
+            await _save_settings(ctx, {"requestChannelId": value})
+            await _send(ctx, f"✅ Music request channel → <#{value}>.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="musicremovechannel", description="Benarkan permintaan muzik di semua saluran")
+    async def music_remove_request_channel(ctx: Any) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            await _save_settings(ctx, {"requestChannelId": None})
+            await _send(ctx, "✅ Permintaan muzik dibenarkan di semua channel.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="musicresume", description="Pulihkan sesi muzik terakhir")
+    async def music_resume_session(ctx: Any) -> None:
+        try:
+            guild = _guild(ctx)
+            member = _member(ctx)
+            if guild is None or member is None:
+                raise ValueError("Sesi muzik hanya boleh dipulihkan dalam server.")
+            settings = await _guild_settings(store, guild.id)
+            request_channel = str(settings.get("requestChannelId") or "").strip()
+            if request_channel and _id(getattr(ctx, "channel", None)) != request_channel:
+                raise PermissionError(f"Pemulihan sesi hanya dibenarkan dalam saluran <#{request_channel}>.")
+            restored = await player.restore_last_session(
+                guild,
+                member=member,
+                text_channel_id=_id(getattr(ctx, "channel", None)) or None,
+            )
+            current = restored.get("current") if isinstance(restored.get("current"), Mapping) else {}
+            await _refresh_presence(presence)
+            await _send(ctx, f"♻️ Sesi dipulihkan: **{_short(current.get('title') or 'Lagu', 140)}**.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="musicfilter", description="Tetapkan audio filter")
+    @bridge.bridge_option("filter", str, description="Preset audio filter", choices=["off", "bass", "nightcore", "vaporwave", "karaoke"])
+    async def music_filter(ctx: Any, filter: str) -> None:
+        try:
+            guild, _member, _settings = await _require_audio_control(ctx)
+            preset = str(filter).lower()
+            if preset not in {"off", "bass", "nightcore", "vaporwave", "karaoke"}:
+                raise ValueError("Audio filter tidak disokong.")
+            await _save_settings(ctx, {"filter": preset})
+            await _send(ctx, f"✅ Audio Filter → **{preset.upper()}**. Digunakan bermula lagu seterusnya.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="equalizer", description="Tetapkan preset atau custom 3-band equalizer")
+    @bridge.bridge_option("preset", str, description="Preset equalizer", choices=["flat", "bass", "vocal", "bright", "vshape", "custom"])
+    @bridge.bridge_option("bass", int, description="Bass -12 hingga +12 dB", required=False, min_value=-12, max_value=12)
+    @bridge.bridge_option("mid", int, description="Mid -12 hingga +12 dB", required=False, min_value=-12, max_value=12)
+    @bridge.bridge_option("treble", int, description="Treble -12 hingga +12 dB", required=False, min_value=-12, max_value=12)
+    async def music_equalizer(ctx: Any, preset: str, bass: int | None = None, mid: int | None = None, treble: int | None = None) -> None:
+        try:
+            guild, _member, settings = await _require_audio_control(ctx)
+            key = str(preset).lower()
+            if key == "custom":
+                current = settings.get("equalizer") if isinstance(settings.get("equalizer"), Mapping) else {}
+                eq = {
+                    "bass": _eq_value(current.get("bass", 0) if bass is None else bass, "bass"),
+                    "mid": _eq_value(current.get("mid", 0) if mid is None else mid, "mid"),
+                    "treble": _eq_value(current.get("treble", 0) if treble is None else treble, "treble"),
+                }
+            else:
+                eq = _equalizer_preset(key)
+            await _save_settings(ctx, {"equalizer": eq})
+            await _send(ctx, f"✅ Equalizer → **Bass {eq['bass']} dB · Mid {eq['mid']} dB · Treble {eq['treble']} dB**. Digunakan bermula lagu seterusnya.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="karaoke", description="Hidup atau matikan Karaoke Mode")
+    @bridge.bridge_option("state", str, description="Keadaan Karaoke", choices=["on", "off"])
+    async def music_karaoke(ctx: Any, state: str) -> None:
+        try:
+            await _require_audio_control(ctx)
+            enabled = str(state).lower() == "on"
+            await _save_settings(ctx, {"karaokeMode": enabled})
+            await _send(ctx, f"✅ Karaoke Mode **{'ON' if enabled else 'OFF'}**. Digunakan bermula lagu seterusnya.")
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.bridge_command(name="skin", description="Lihat atau tetapkan Player Skin")
+    @bridge.bridge_option("value", str, description="rgb / default / HEX 6 digit", required=False)
+    async def music_skin(ctx: Any, value: str | None = None) -> None:
+        try:
+            await _require_manage_guild(ctx)
+            settings = await _guild_settings(store, _guild(ctx).id)
+            if value is None or not str(value).strip():
+                result = "RGB" if settings.get("playerColorMode") == "rgb" else str(settings.get("playerColor") or "#5865F2")
+                await _send(ctx, f"🎨 Player Skin semasa: **{result}**.")
+                return
+            from core.music_colors import normalize_hex_color
+            raw = str(value).strip()
+            if raw.lower() in {"rgb", "default"}:
+                patch = {"playerColor": "#5865F2", "playerColorMode": "rgb"}
+                result = "RGB"
+            else:
+                hex_color = normalize_hex_color(raw)
+                patch = {"playerColor": hex_color, "playerColorMode": "static"}
+                result = hex_color
+            await _save_settings(ctx, patch)
+            await _send(ctx, f"✅ Player Skin → **{result}**.")
+        except Exception as error:
+            await report_error(ctx, error)
+
     logger.info(
         "Registered Python music commands: join, play, queue, nowplaying, pause, resume, "
-        "skip, stop, volume, loop, autoplay, shuffle, clear, remove."
+        "skip, stop, volume, loop, autoplay, shuffle, clear, remove, vote skip, session restore, DJ and audio settings."
     )

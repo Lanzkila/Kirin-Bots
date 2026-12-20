@@ -102,6 +102,10 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.assertTrue({
             "join", "play", "queue", "nowplaying", "pause", "resume", "skip",
             "stop", "volume", "loop", "autoplay", "shuffle", "clear", "remove",
+            "voteskip", "musicconfig", "djmode", "djrole", "djidle", "music247",
+            "musicfilter", "equalizer", "karaoke", "skin", "musicresume",
+            "back", "history", "favorites", "playlistlist", "playlistsave",
+            "playlistload", "playlistdelete", "mystats", "musicstats", "lyrics",
         }.issubset(names))
 
     def test_play_uses_player_and_updates_presence(self):

@@ -186,7 +186,7 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(embed.title, "Track A")
         self.assertEqual(embed.url, self.snapshot["current"]["url"])
         self.assertEqual(embed.thumbnail, self.snapshot["current"]["thumbnail"])
-        self.assertEqual(len(embed.fields), 5)
+        self.assertEqual(len(embed.fields), 7)
         self.assertEqual(len(view.children), 6)
         self.assertEqual(
             [item.custom_id for item in view.children[:5]],
@@ -202,6 +202,28 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("lyrics", [item.value for item in menu_options])
         self.assertIn("autoplay", [item.value for item in menu_options])
         self.assertIn("save_playlist", [item.value for item in menu_options])
+
+    def test_panel_applies_audio_settings_skin_and_vote_skip_label(self):
+        settings = {
+            "filter": "nightcore",
+            "karaokeMode": True,
+            "equalizer": {"bass": 6, "mid": -2, "treble": 5},
+            "playerColor": "#123ABC",
+            "playerColorMode": "static",
+            "voteSkip": True,
+            "twentyFourSeven": True,
+        }
+        embed, view = self.manager._build_panel(self.guild, self.snapshot, None, settings)
+
+        self.assertEqual(embed.colour, 0x123ABC)
+        audio = next(field for field in embed.fields if field["name"] == "Audio")
+        self.assertIn("NIGHTCORE", audio["value"])
+        self.assertIn("Karaoke **ON**", audio["value"])
+        self.assertIn("Bass **6 dB**", audio["value"])
+        voice_mode = next(field for field in embed.fields if field["name"] == "Voice Mode")
+        self.assertEqual(voice_mode["value"], "24/7 Voice")
+        self.assertEqual(view.children[2].label, "Vote Skip")
+        self.assertEqual(view.children[2].emoji, "🗳️")
 
     def test_idle_panel_exposes_resume_only_when_a_saved_session_exists(self):
         snapshot = {**self.snapshot, "state": "idle", "current": None, "queue": []}

@@ -114,7 +114,8 @@ class MusicPanelManager:
             raise ValueError("Saluran teks player tidak dijumpai.")
         snapshot = await self._queue.snapshot(gid)
         saved = await self._queue.last_session(gid)
-        embed, view = self._build_panel(guild, snapshot, saved)
+        settings = await asyncio.to_thread(self._store.settings, gid)
+        embed, view = self._build_panel(guild, snapshot, saved, settings)
         message = await target.send(embed=embed, view=view)
         self.attach(gid, message)
         self._last_render[gid] = self._render_key(snapshot, saved)
@@ -145,10 +146,11 @@ class MusicPanelManager:
                     return
                 snapshot = await self._queue.snapshot(gid)
                 saved = await self._queue.last_session(gid)
-                key = self._render_key(snapshot, saved)
+                settings = await asyncio.to_thread(self._store.settings, gid)
+                key = self._render_key(snapshot, saved, settings)
                 if self._last_render.get(gid) == key:
                     continue
-                embed, view = self._build_panel(guild, snapshot, saved)
+                embed, view = self._build_panel(guild, snapshot, saved, settings)
                 try:
                     await message.edit(embed=embed, view=view)
                     self._last_render[gid] = key
@@ -169,7 +171,9 @@ class MusicPanelManager:
             self._logger.exception("[Music] Presence gagal dikemas kini selepas perubahan player.")
 
     @staticmethod
-    def _render_key(snapshot: Mapping[str, Any], saved: object) -> str:
+    def _render_key(
+        snapshot: Mapping[str, Any], saved: object, settings: Mapping[str, Any] | None = None
+    ) -> str:
         current = snapshot.get("current") if isinstance(snapshot.get("current"), Mapping) else {}
         waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
         saved_current = saved.get("current") if isinstance(saved, Mapping) else None
@@ -180,6 +184,7 @@ class MusicPanelManager:
             snapshot.get("volume"), snapshot.get("loop"), snapshot.get("autoplay"),
             snapshot.get("voiceChannelId"), snapshot.get("position") if snapshot.get("state") == "paused" else None,
             bool(saved_current or saved_queue),
+            tuple(sorted((str(key), repr(value)) for key, value in (settings or {}).items())),
         ))
 
     def _build_panel(
@@ -187,6 +192,7 @@ class MusicPanelManager:
         guild: Any,
         snapshot: Mapping[str, Any],
         saved: object,
+        settings: Mapping[str, Any] | None = None,
     ) -> tuple[Any, Any]:
         current = snapshot.get("current") if isinstance(snapshot.get("current"), Mapping) else None
         waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
@@ -201,7 +207,11 @@ class MusicPanelManager:
             "reconnecting": "Menyambung semula",
             "idle": "Menunggu lagu",
         }
-        colour = 0xE9BE70 if state == "reconnecting" or not connected and current else 0x5865F2
+        from core.music_colors import resolve_player_color
+        config = settings if isinstance(settings, Mapping) else {}
+        track_key = str((current or {}).get("requestId") or (current or {}).get("url") or "")
+        accent_index = sum(ord(character) for character in track_key) % 14 if track_key else 0
+        colour = 0xE9BE70 if state == "reconnecting" or not connected and current else resolve_player_color(config, accent_index)
         embed = self._discord.Embed(
             title="Kirin Music",
             colour=colour,
@@ -240,6 +250,24 @@ class MusicPanelManager:
                 ),
                 inline=False,
             )
+            equalizer = config.get("equalizer") if isinstance(config.get("equalizer"), Mapping) else {}
+            embed.add_field(
+                name="Audio",
+                value=(
+                    f"Filter **{str(config.get('filter') or 'off').upper()}** · "
+                    f"Karaoke **{'ON' if config.get('karaokeMode') or config.get('filter') == 'karaoke' else 'OFF'}**\n"
+                    f"EQ Bass **{equalizer.get('bass', 0)} dB** · "
+                    f"Mid **{equalizer.get('mid', 0)} dB** · "
+                    f"Treble **{equalizer.get('treble', 0)} dB**"
+                ),
+                inline=False,
+            )
+            idle_value = (
+                "24/7 Voice" if config.get("twentyFourSeven") is True else
+                ("Idle Disconnect OFF" if int(config.get("idleMinutes", 5) or 0) == 0
+                 else f"Idle Disconnect {config.get('idleMinutes', 5)} minit")
+            )
+            embed.add_field(name="Voice Mode", value=idle_value, inline=True)
             if waiting:
                 embed.add_field(
                     name="Seterusnya",
@@ -278,7 +306,7 @@ class MusicPanelManager:
                 embed.add_field(name="Voice", value=f"<#{channel_id}> · Terputus", inline=False)
 
         embed.set_footer(text=f"{len(waiting)} lagu menunggu · {len(snapshot.get('history') or [])} dalam history")
-        return embed, self._build_panel_view(guild, snapshot, saved)
+        return embed, self._build_panel_view(guild, snapshot, saved, config)
 
     def _view(self, *, timeout: float | None = VIEW_TIMEOUT) -> Any:
         return self._discord.ui.View(timeout=timeout)
@@ -342,7 +370,10 @@ class MusicPanelManager:
             kwargs["description"] = _short(description, 100)
         return self._discord.SelectOption(**kwargs)
 
-    def _build_panel_view(self, guild: Any, snapshot: Mapping[str, Any], saved: object) -> Any:
+    def _build_panel_view(
+        self, guild: Any, snapshot: Mapping[str, Any], saved: object,
+        settings: Mapping[str, Any] | None = None,
+    ) -> Any:
         view = self._view(timeout=None)
         current = snapshot.get("current")
         if current:
@@ -356,7 +387,11 @@ class MusicPanelManager:
                 style=style.primary,
                 row=0,
             )
-            self._button(view, label="Langkau", emoji="⏭️", action="skip", style=style.secondary, row=0)
+            self._button(
+                view, label="Vote Skip" if (settings or {}).get("voteSkip") is True else "Langkau",
+                emoji="🗳️" if (settings or {}).get("voteSkip") is True else "⏭️",
+                action="skip", style=style.secondary, row=0,
+            )
             self._button(view, label="Queue", emoji="📜", action="queue", style=style.secondary, row=0)
             self._button(view, label="Favourite", emoji="❤️", action="favorite", style=style.secondary, row=0)
             options = [
@@ -531,6 +566,20 @@ class MusicPanelManager:
                 )
                 return
 
+            if action == "skip":
+                settings = await asyncio.to_thread(self._store.settings, gid)
+                if settings.get("voteSkip") is True:
+                    await self._defer(interaction)
+                    vote = await self._player.vote_skip(interaction.guild, interaction.user)
+                    if vote.get("bypassed"):
+                        message = "⏭️ DJ/moderator melangkau lagu."
+                    elif vote.get("skipped"):
+                        message = f"✅ Vote cukup ({vote['votes']}/{vote['needed']}). Lagu dilangkau."
+                    else:
+                        message = f"🗳️ Vote Skip diterima ({vote['votes']}/{vote['needed']})."
+                    await interaction.followup.send(message, ephemeral=True)
+                    await self.refresh(gid)
+                    return
             await self._control_guard(interaction)
             await self._defer(interaction)
             if action == "toggle":
@@ -591,6 +640,25 @@ class MusicPanelManager:
             embed.add_field(name="Tahun", value=_short(track.get("year"), 30), inline=True)
         if track.get("bitrate"):
             embed.add_field(name="Bitrate", value=_short(track.get("bitrate"), 30), inline=True)
+        settings = await asyncio.to_thread(self._store.settings, _id(interaction.guild))
+        equalizer = settings.get("equalizer") if isinstance(settings.get("equalizer"), Mapping) else {}
+        embed.add_field(
+            name="Audio",
+            value=(
+                f"Filter **{str(settings.get('filter') or 'off').upper()}** · "
+                f"Karaoke **{'ON' if settings.get('karaokeMode') or settings.get('filter') == 'karaoke' else 'OFF'}**\n"
+                f"EQ Bass **{equalizer.get('bass', 0)} dB** · "
+                f"Mid **{equalizer.get('mid', 0)} dB** · "
+                f"Treble **{equalizer.get('treble', 0)} dB**"
+            ),
+            inline=False,
+        )
+        voice_mode = (
+            "24/7" if settings.get("twentyFourSeven") is True else
+            ("Idle Disconnect OFF" if int(settings.get("idleMinutes", 5) or 0) == 0
+             else f"Idle Disconnect {settings.get('idleMinutes', 5)} minit")
+        )
+        embed.add_field(name="Voice Mode", value=voice_mode, inline=True)
         await self._respond(interaction, embed=embed)
 
     async def _show_queue(self, interaction: Any, snapshot: Mapping[str, Any], page: int) -> None:

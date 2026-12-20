@@ -29,12 +29,16 @@ class AudioSourceFactoryTests(unittest.TestCase):
             equalizer={"bass": 6, "mid": -2, "treble": 5},
         )
         self.assertTrue(chain.startswith("volume=0.85,bass="))
-        self.assertIn("equalizer=f=60:t=q:w=1:g=6", chain)
-        self.assertIn("equalizer=f=1000:t=q:w=1:g=-2", chain)
-        self.assertIn("equalizer=f=10000:t=q:w=1:g=5", chain)
+        self.assertIn("equalizer=f=100:t=o:w=2:g=6", chain)
+        self.assertIn("equalizer=f=1000:t=o:w=2:g=-2", chain)
+        self.assertIn("equalizer=f=10000:t=o:w=2:g=5", chain)
         self.assertEqual(normalize_equalizer({"bass": 99}), {
             "bass": 12, "mid": 0, "treble": 0
         })
+        karaoke = build_filter_chain(filter_name="off", karaoke_mode=True)
+        self.assertIn("pan=stereo|c0=c0-c1|c1=c1-c0", karaoke)
+        legacy_karaoke = build_filter_chain(filter_name="karaoke")
+        self.assertEqual(legacy_karaoke.count("pan=stereo"), 1)
         with self.assertRaises(ValueError):
             build_filter_chain(filter_name="unknown")
 

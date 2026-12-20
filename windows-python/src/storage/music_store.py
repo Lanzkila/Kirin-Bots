@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import math
+import re
 import time
 from collections.abc import Mapping, Sequence
 from pathlib import Path
@@ -57,7 +58,41 @@ def _guild(root: dict[str, Any], guild_id: str) -> dict[str, Any]:
     if ("playerColorMode" not in old_settings and old_settings.get("playerColor")
             and str(old_settings["playerColor"]).upper() != DEFAULT_SETTINGS["playerColor"]):
         settings["playerColorMode"] = "static"
-    settings["equalizer"] = {"bass": 0, "mid": 0, "treble": 0, **_dict(settings.get("equalizer"))}
+
+    # Normalize untrusted legacy JSON once at the storage boundary so a malformed
+    # setting cannot make FFmpeg preparation or panel rendering fail at runtime.
+    settings["djMode"] = settings.get("djMode") is True
+    settings["twentyFourSeven"] = settings.get("twentyFourSeven") is True
+    settings["voteSkip"] = settings.get("voteSkip") is True
+    settings["karaokeMode"] = settings.get("karaokeMode") is True
+    raw_idle = settings.get("idleMinutes", 5)
+    settings["idleMinutes"] = (
+        max(0, min(30, int(_number(raw_idle))))
+        if raw_idle is not None and not isinstance(raw_idle, bool) else 5
+    )
+    supported_filters = {"off", "bass", "nightcore", "vaporwave", "karaoke"}
+    selected_filter = str(settings.get("filter") or "off").strip().lower()
+    settings["filter"] = selected_filter if selected_filter in supported_filters else "off"
+
+    raw_equalizer = _dict(settings.get("equalizer"))
+    settings["equalizer"] = {
+        band: (
+            max(-12, min(12, int(_number(raw_equalizer.get(band, 0)))))
+            if not isinstance(raw_equalizer.get(band, 0), bool) else 0
+        )
+        for band in ("bass", "mid", "treble")
+    }
+    color = str(settings.get("playerColor") or DEFAULT_SETTINGS["playerColor"]).strip()
+    settings["playerColor"] = color if re.fullmatch(r"#?[0-9a-fA-F]{6}", color) else DEFAULT_SETTINGS["playerColor"]
+    settings["playerColor"] = "#" + settings["playerColor"].lstrip("#").upper()
+    if settings.get("playerColorMode") not in ("rgb", "static"):
+        settings["playerColorMode"] = "rgb"
+    if settings.get("djRoleId") is not None:
+        role_id = str(settings["djRoleId"]).strip()
+        settings["djRoleId"] = role_id if role_id.isdigit() else None
+    if settings.get("requestChannelId") is not None:
+        channel_id = str(settings["requestChannelId"]).strip()
+        settings["requestChannelId"] = channel_id if channel_id.isdigit() else None
     guild.update({
         "settings": settings,
         "history": list(guild.get("history")) if isinstance(guild.get("history"), list) else [],

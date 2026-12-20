@@ -19,7 +19,7 @@ AUDIO_FILTERS: dict[str, str | None] = {
     "vaporwave": "asetrate=48000*0.85,aresample=48000,atempo=1.17647",
     "karaoke": "pan=stereo|c0=c0-c1|c1=c1-c0",
 }
-_EQUALIZER_FREQUENCIES = {"bass": 60, "mid": 1000, "treble": 10000}
+_EQUALIZER_FREQUENCIES = {"bass": 100, "mid": 1000, "treble": 10000}
 
 
 def _finite_number(value: object, label: str) -> float:
@@ -49,7 +49,8 @@ def normalize_equalizer(value: object) -> dict[str, int]:
 
 
 def build_filter_chain(
-    *, volume: object = 70, filter_name: object = "off", equalizer: object = None
+    *, volume: object = 70, filter_name: object = "off", equalizer: object = None,
+    karaoke_mode: object = False,
 ) -> str:
     percent = normalize_volume(volume)
     mode = str(filter_name or "off").strip().lower()
@@ -57,14 +58,16 @@ def build_filter_chain(
         raise ValueError("Audio filter tidak disokong.")
     filters = [f"volume={percent / 100:.2f}"]
     selected = AUDIO_FILTERS[mode]
-    if selected:
+    if selected and mode != "karaoke":
         filters.append(selected)
     levels = normalize_equalizer(equalizer)
     for band, frequency in _EQUALIZER_FREQUENCIES.items():
         gain = levels[band]
         if gain:
-            filters.append(f"equalizer=f={frequency}:t=q:w=1:g={gain}")
-    return ",".join(filters)
+            filters.append(f"equalizer=f={frequency}:t=o:w=2:g={gain}")
+    if bool(karaoke_mode) or mode == "karaoke":
+        filters.append(AUDIO_FILTERS["karaoke"] or "")
+    return ",".join(item for item in filters if item)
 
 
 def _validate_media_url(value: object) -> str:
@@ -103,6 +106,7 @@ def create_ffmpeg_opus_source(
     volume: object = 70,
     filter_name: object = "off",
     equalizer: object = None,
+    karaoke_mode: object = False,
     seek_seconds: object = 0,
     discord_module: Any = None,
 ) -> Any:
@@ -121,7 +125,10 @@ def create_ffmpeg_opus_source(
     source_type = getattr(discord_module, "FFmpegOpusAudio", None)
     if not callable(source_type):
         raise RuntimeError("Pycord tidak menyediakan FFmpegOpusAudio.")
-    filters = build_filter_chain(volume=volume, filter_name=filter_name, equalizer=equalizer)
+    filters = build_filter_chain(
+        volume=volume, filter_name=filter_name, equalizer=equalizer,
+        karaoke_mode=karaoke_mode,
+    )
     return source_type(
         url,
         executable=executable,

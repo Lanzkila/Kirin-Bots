@@ -80,6 +80,7 @@ class FakeVoiceChannel:
         self.guild = guild
         self.id = channel_id
         self.permissions = SimpleNamespace(connect=True, speak=True)
+        self.members = []
 
     def permissions_for(self, _member):
         return self.permissions
@@ -147,6 +148,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.queue = MusicQueueManager(self.store)
         self.ytdlp = FakeYtDlp()
         self.sources = []
+        self.settings = {}
 
         def source_factory(url, **kwargs):
             source = FakeAudioSource(url, **kwargs)
@@ -154,7 +156,10 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
             return source
 
         self.source_factory = source_factory
-        self.player = DiscordMusicPlayer(self.queue, self.ytdlp, source_factory=self.source_factory)
+        self.player = DiscordMusicPlayer(
+            self.queue, self.ytdlp, source_factory=self.source_factory,
+            settings_provider=lambda _guild_id: self.settings,
+        )
         self.guild = FakeGuild()
         self.voice_channel = FakeVoiceChannel(self.guild, "voice-1")
         self.guild.channels = [self.voice_channel]
@@ -465,6 +470,66 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(snapshot["loop"])
         self.assertTrue(self.guild.voice_client.is_paused())
 
+
+    async def test_vote_skip_requires_distinct_human_votes_and_skips_at_half_threshold(self):
+        self.settings["voteSkip"] = True
+        second = SimpleNamespace(
+            id="user-2",
+            user=SimpleNamespace(bot=False),
+            voice=SimpleNamespace(channel=self.voice_channel),
+        )
+        self.voice_channel.members = [
+            self.author, second,
+            SimpleNamespace(id="user-3", user=SimpleNamespace(bot=False)),
+            SimpleNamespace(id="user-4", user=SimpleNamespace(bot=False)),
+        ]
+        await self.player.enqueue_tracks(self.context, make_tracks(2))
+
+        first_vote = await self.player.vote_skip(self.guild, self.author)
+        duplicate_vote = await self.player.vote_skip(self.guild, self.author)
+        self.assertEqual(first_vote["votes"], 1)
+        self.assertEqual(first_vote["needed"], 2)
+        self.assertEqual(duplicate_vote["votes"], 1)
+        self.assertFalse(duplicate_vote["skipped"])
+
+        final_vote = await self.player.vote_skip(self.guild, second)
+        self.assertTrue(final_vote["skipped"])
+        self.assertEqual(final_vote["votes"], 2)
+        await self._wait_until_playing("Track 1")
+
+    async def test_vote_skip_rejects_members_outside_the_bot_voice_channel(self):
+        self.settings["voteSkip"] = True
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+        outsider = SimpleNamespace(
+            id="user-outside",
+            voice=SimpleNamespace(channel=SimpleNamespace(id="voice-elsewhere")),
+        )
+        with self.assertRaisesRegex(ValueError, "voice channel yang sama"):
+            await self.player.vote_skip(self.guild, outsider)
+
+    async def test_idle_disconnect_disconnects_empty_queue_when_not_in_247(self):
+        self.settings.update({"idleMinutes": 5, "twentyFourSeven": False})
+        await self.player.connect(self.guild, self.voice_channel)
+        original_sleep = asyncio.sleep
+
+        async def immediate_sleep(_delay):
+            await original_sleep(0)
+
+        from unittest.mock import patch
+        with patch("runtime.music_player.asyncio.sleep", new=immediate_sleep):
+            self.player._schedule_idle_disconnect(self.guild, reason="queue")
+            task = self.player._idle_tasks["guild-1"]
+            await task
+
+        self.assertFalse(self.guild.voice_client.is_connected())
+        self.assertNotIn("guild-1", self.player._idle_tasks)
+
+    async def test_idle_disconnect_is_disabled_by_247_voice(self):
+        self.settings.update({"idleMinutes": 5, "twentyFourSeven": True})
+        await self.player.connect(self.guild, self.voice_channel)
+        self.player._schedule_idle_disconnect(self.guild, reason="queue")
+        self.assertNotIn("guild-1", self.player._idle_tasks)
+        self.assertTrue(self.guild.voice_client.is_connected())
 
     async def test_recover_voice_reconnects_and_resumes_from_saved_position(self):
         await self.player.enqueue_tracks(self.context, make_tracks(1))

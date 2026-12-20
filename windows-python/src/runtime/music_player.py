@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import math
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -57,12 +58,173 @@ class DiscordMusicPlayer:
         self._guild_refs: dict[str, Any] = {}
         self._background_tasks: set[asyncio.Task[None]] = set()
         self._recovery_tasks: dict[str, asyncio.Task[bool]] = {}
+        self._idle_tasks: dict[str, asyncio.Task[None]] = {}
+        self._idle_reasons: dict[str, str] = {}
+        self._voice_empty: dict[str, bool] = {}
+        self._votes: dict[str, set[str]] = {}
+        self._vote_track_ids: dict[str, str] = {}
+        self._vote_locks: dict[str, asyncio.Lock] = {}
         self._panel_manager: Any = None
         self._checkpoint_task: asyncio.Task[None] | None = None
         self._shutting_down = False
 
     def set_panel_manager(self, manager: Any) -> None:
         self._panel_manager = manager
+
+    def _settings(self, guild_id: object) -> Mapping[str, Any]:
+        try:
+            value = self._settings_provider(str(guild_id))
+        except Exception:
+            self._logger.exception("[Music] Gagal membaca tetapan guild %s.", guild_id)
+            return {}
+        return value if isinstance(value, Mapping) else {}
+
+    def _cancel_idle(self, guild_id: object) -> None:
+        gid = str(guild_id)
+        task = self._idle_tasks.pop(gid, None)
+        self._idle_reasons.pop(gid, None)
+        if task is not None and task is not asyncio.current_task() and not task.done():
+            task.cancel()
+
+    def _schedule_idle_disconnect(self, guild: Any, *, reason: str) -> None:
+        if guild is None or self._shutting_down:
+            return
+        gid = str(guild.id)
+        self._cancel_idle(gid)
+        settings = self._settings(gid)
+        if settings.get("twentyFourSeven") is True:
+            return
+        raw_minutes = settings.get("idleMinutes", 5)
+        if isinstance(raw_minutes, bool):
+            raw_minutes = 5
+        try:
+            minutes = int(raw_minutes)
+        except (TypeError, ValueError, OverflowError):
+            minutes = 5
+        minutes = max(0, min(30, minutes))
+        if minutes == 0:
+            return
+        voice = getattr(guild, "voice_client", None)
+        if not self._connected(voice):
+            return
+        self._guild_refs[gid] = guild
+
+        async def expire() -> None:
+            try:
+                await asyncio.sleep(minutes * 60)
+                latest_settings = self._settings(gid)
+                if latest_settings.get("twentyFourSeven") is True:
+                    return
+                latest = await self._queue.snapshot(gid)
+                latest_voice = getattr(guild, "voice_client", None)
+                if not self._connected(latest_voice):
+                    return
+                if reason == "queue" and (latest.get("current") or latest.get("queue")):
+                    return
+                if reason == "voice":
+                    if not self._voice_empty.get(gid, False):
+                        return
+                    channel = getattr(latest_voice, "channel", None)
+                    members = getattr(channel, "members", None)
+                    if members is not None and any(
+                        not getattr(getattr(member, "user", member), "bot", False)
+                        for member in members
+                    ):
+                        self._voice_empty[gid] = False
+                        return
+                self._logger.info(
+                    "[Music] Idle disconnect guild %s selepas %s minit (%s).",
+                    gid, minutes, reason,
+                )
+                await self.stop(guild, disconnect=True)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                self._logger.exception("[Music] Idle disconnect gagal untuk guild %s.", gid)
+            finally:
+                current = self._idle_tasks.get(gid)
+                if current is asyncio.current_task():
+                    self._idle_tasks.pop(gid, None)
+                    self._idle_reasons.pop(gid, None)
+
+        task = asyncio.create_task(expire(), name=f"kirin-music-idle-{gid}")
+        self._idle_tasks[gid] = task
+        self._idle_reasons[gid] = reason
+
+    async def on_settings_changed(self, guild: Any) -> None:
+        """Apply timer-affecting settings without interrupting the current track."""
+        if guild is None:
+            return
+        gid = str(guild.id)
+        settings = self._settings(gid)
+        snapshot = await self._queue.snapshot(gid)
+        raw_idle = settings.get("idleMinutes", 5)
+        try:
+            idle_minutes = int(raw_idle) if not isinstance(raw_idle, bool) else 5
+        except (TypeError, ValueError, OverflowError):
+            idle_minutes = 5
+        if settings.get("twentyFourSeven") is True or idle_minutes == 0:
+            self._cancel_idle(gid)
+        elif snapshot.get("current") is None and not snapshot.get("queue"):
+            reason = "voice" if self._voice_empty.get(gid, False) else "queue"
+            self._schedule_idle_disconnect(guild, reason=reason)
+        self._schedule_panel_refresh(gid)
+
+    async def vote_skip(self, guild: Any, member: Any) -> dict[str, Any]:
+        """Register a unique vote for the active track; privileged members bypass voting."""
+        if guild is None or member is None:
+            raise ValueError("Server dan ahli Discord diperlukan.")
+        gid = str(guild.id)
+        lock = self._vote_locks.setdefault(gid, asyncio.Lock())
+        async with lock:
+            settings = self._settings(gid)
+            if settings.get("voteSkip") is not True:
+                return {"enabled": False, "skipped": False, "votes": 0, "needed": 0}
+            snapshot = await self._queue.snapshot(gid)
+            current = snapshot.get("current")
+            if not isinstance(current, Mapping):
+                raise ValueError("Tiada lagu sedang dimainkan.")
+            voice = getattr(guild, "voice_client", None)
+            bot_channel = getattr(voice, "channel", None)
+            member_channel = getattr(getattr(member, "voice", None), "channel", None)
+            expected_id = str(snapshot.get("voiceChannelId") or getattr(bot_channel, "id", ""))
+            if not expected_id or str(getattr(member_channel, "id", "")) != expected_id:
+                raise ValueError("Masuk voice channel yang sama dengan bot untuk vote skip.")
+            if not self._connected(voice) or str(getattr(bot_channel, "id", "")) != expected_id:
+                raise ValueError("Bot tidak berada dalam voice channel sesi muzik.")
+
+            if self._privileged_member(member, settings):
+                skipped = await self.skip(guild)
+                return {"enabled": True, "skipped": skipped, "votes": 1, "needed": 1, "bypassed": True}
+
+            track_id = str(current.get("requestId") or current.get("url") or "")
+            if not track_id:
+                raise RuntimeError("ID lagu semasa tidak sah untuk Vote Skip.")
+            if self._vote_track_ids.get(gid) != track_id:
+                self._vote_track_ids[gid] = track_id
+                self._votes[gid] = set()
+
+            members = getattr(bot_channel, "members", None)
+            humans = [
+                item for item in (members or ())
+                if not getattr(getattr(item, "user", item), "bot", False)
+            ]
+            needed = max(1, math.ceil(max(1, len(humans)) * 0.5))
+            user_id = str(getattr(member, "id", "") or "")
+            if not user_id:
+                raise ValueError("ID ahli Discord tidak sah.")
+            votes = self._votes.setdefault(gid, set())
+            votes.add(user_id)
+            count = len(votes)
+            if count >= needed:
+                self._votes.pop(gid, None)
+                self._vote_track_ids.pop(gid, None)
+                skipped = await self.skip(guild)
+                self._schedule_panel_refresh(gid)
+                return {"enabled": True, "skipped": skipped, "votes": count, "needed": needed}
+            self._schedule_panel_refresh(gid)
+            return {"enabled": True, "skipped": False, "votes": count, "needed": needed}
+
 
     def _ensure_checkpoint_task(self) -> None:
         if self._shutting_down:
@@ -186,6 +348,7 @@ class DiscordMusicPlayer:
             if settings.get("djMode") is True and not privileged:
                 raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh pulihkan sesi.")
 
+        self._cancel_idle(gid)
         await self.connect(guild, channel)
         restored = await self._queue.restore_last_session(
             gid,
@@ -306,17 +469,50 @@ class DiscordMusicPlayer:
         bot_member = getattr(guild, "me", None)
         if guild is None or bot_member is None:
             return
+        gid = str(guild.id)
         if str(getattr(member, "id", "")) != str(getattr(bot_member, "id", "")):
+            snapshot = await self._queue.snapshot(gid)
+            expected = str(snapshot.get("voiceChannelId") or "")
+            before_channel = getattr(before, "channel", None)
+            after_channel = getattr(after, "channel", None)
+            if not expected or expected not in {
+                str(getattr(before_channel, "id", "")),
+                str(getattr(after_channel, "id", "")),
+            }:
+                return
+            voice = getattr(guild, "voice_client", None)
+            channel = getattr(voice, "channel", None)
+            if str(getattr(channel, "id", "")) != expected:
+                getter = getattr(guild, "get_channel", None)
+                channel = getter(int(expected)) if callable(getter) and expected.isdigit() else channel
+            members = getattr(channel, "members", None)
+            if members is None:
+                return
+            humans = [
+                item for item in members
+                if not getattr(getattr(item, "user", item), "bot", False)
+            ]
+            if humans:
+                self._voice_empty[gid] = False
+                if self._idle_reasons.get(gid) == "voice":
+                    self._cancel_idle(gid)
+            else:
+                self._voice_empty[gid] = True
+                self._schedule_idle_disconnect(guild, reason="voice")
             return
-        snapshot = await self._queue.snapshot(guild.id)
+
+        snapshot = await self._queue.snapshot(gid)
         if snapshot.get("current") is None:
             return
         expected = str(snapshot.get("voiceChannelId") or "")
         actual_channel = getattr(after, "channel", None)
         actual = str(getattr(actual_channel, "id", "")) if actual_channel is not None else ""
         if actual != expected:
-            await self._queue.mark_reconnecting(guild.id, True)
+            await self._queue.mark_reconnecting(gid, True)
             self._schedule_recovery(guild)
+        elif actual:
+            self._cancel_idle(gid)
+            self._voice_empty[gid] = False
 
     async def on_gateway_resumed(self) -> None:
         for guild in tuple(self._guild_refs.values()):
@@ -330,6 +526,7 @@ class DiscordMusicPlayer:
             raise ValueError("Guild dan voice channel diperlukan.")
         gid = str(guild.id)
         self._guild_refs[gid] = guild
+        self._cancel_idle(gid)
 
         permissions_for = getattr(channel, "permissions_for", None)
         if callable(permissions_for):
@@ -368,6 +565,7 @@ class DiscordMusicPlayer:
         if guild is None or channel is None:
             raise ValueError("Masuk voice channel dahulu.")
 
+        self._cancel_idle(guild.id)
         await self.connect(guild, channel)
         queued = await self._queue.enqueue_tracks(
             guild.id,
@@ -453,6 +651,7 @@ class DiscordMusicPlayer:
                     volume=snapshot["volume"],
                     filter_name=settings.get("filter", "off"),
                     equalizer=settings.get("equalizer"),
+                    karaoke_mode=settings.get("karaokeMode", False),
                     seek_seconds=position,
                 )
             except Exception as error:
@@ -647,7 +846,12 @@ class DiscordMusicPlayer:
         )
         if next_track is None and current is not None and error is None:
             await self._try_autoplay(guild, current)
-        await self.start_current(guild)
+        started = await self.start_current(guild)
+        if not started:
+            latest = await self._queue.snapshot(guild_id)
+            if latest.get("current") is None and not latest.get("queue"):
+                reason = "voice" if self._voice_empty.get(guild_id, False) else "queue"
+                self._schedule_idle_disconnect(guild, reason=reason)
         self._schedule_panel_refresh(guild_id)
 
     async def pause(self, guild: Any) -> bool:
@@ -680,6 +884,9 @@ class DiscordMusicPlayer:
 
     async def skip(self, guild: Any) -> bool:
         gid, slot = self._slot(guild.id)
+        self._votes.pop(gid, None)
+        self._vote_track_ids.pop(gid, None)
+        self._cancel_idle(gid)
         voice = getattr(guild, "voice_client", None)
         async with slot.lock:
             snapshot = await self._queue.snapshot(gid)
@@ -770,6 +977,9 @@ class DiscordMusicPlayer:
 
     async def stop(self, guild: Any, *, disconnect: bool = False) -> bool:
         gid, slot = self._slot(guild.id)
+        self._cancel_idle(gid)
+        self._votes.pop(gid, None)
+        self._vote_track_ids.pop(gid, None)
         voice = getattr(guild, "voice_client", None)
         async with slot.lock:
             snapshot = await self._queue.snapshot(gid)
@@ -807,6 +1017,12 @@ class DiscordMusicPlayer:
             await asyncio.gather(self._checkpoint_task, return_exceptions=True)
             self._checkpoint_task = None
 
+        for task in tuple(self._idle_tasks.values()):
+            task.cancel()
+        if self._idle_tasks:
+            await asyncio.gather(*self._idle_tasks.values(), return_exceptions=True)
+        self._idle_tasks.clear()
+        self._idle_reasons.clear()
         for guild_id, guild in tuple(self._guild_refs.items()):
             slot = self._slots.get(guild_id)
             if slot is None:
