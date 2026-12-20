@@ -155,6 +155,29 @@ class PresenceManager:
         await self._sync_rotation_task()
         await self.refresh(force=True)
 
+    async def set_auto(self, enabled: object, interval_seconds: object = None) -> int:
+        """Persist Auto mode and its optional interval as one rollback-safe update."""
+        if not isinstance(enabled, bool):
+            raise ValueError("Keadaan Auto mesti ON atau OFF.")
+
+        previous = deepcopy(self._config)
+        current_interval = self._config["auto"]["intervalSeconds"]
+        resolved_interval = normalize_interval(interval_seconds, current_interval)
+        self._config["auto"]["intervalSeconds"] = resolved_interval
+        self._config["mode"] = "auto" if enabled else "manual"
+        try:
+            await self._persist()
+        except Exception:
+            self._config = previous
+            raise
+
+        if not enabled:
+            self._chat_activity = None
+            await self._cancel_chat_task()
+        await self._sync_rotation_task(restart=True)
+        await self.refresh(force=True)
+        return resolved_interval
+
     async def set_interval(self, seconds: object) -> int:
         value = normalize_interval(seconds, DEFAULT_INTERVAL_SECONDS)
         previous = self._config["auto"]["intervalSeconds"]
