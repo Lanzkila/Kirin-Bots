@@ -6,6 +6,20 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 21:55 MYT_
 
+## 20 Dec 2026 • 21:55 MYT — `ec7d6da`
+
+**docs(python): mark Error Log port verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec7d6da3794159c713220915546b7327618087ed)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 20 Dec 2026 • 21:55 MYT — `d103982`
+
+**fix(python): preserve legacy notify feeds beyond poll limit**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1039827413702fa1bdd4890eb53ee818eac6dd7)
+
+- ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
+
 ## 20 Dec 2026 • 21:54 MYT — `89e87f7`
 
 **feat(python): port legacy notify feed manager**  
@@ -932,24 +946,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/core/anime_data.py`
 - ➕ Added: `windows-python/tests/test_anime_data.py`
-
-## 20 Dec 2026 • 01:18 MYT — `c4425c2`
-
-**test(windows-python): correct absolute tier xp threshold**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4425c225dad0cca67b263687d2afc2511c55e4f)
-
-- ✏️ Updated: `windows-python/tests/test_level_rewards.py`
-
-## 20 Dec 2026 • 01:18 MYT — `72cce7b`
-
-**feat(windows-python): port custom prefix parser**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72cce7bf77a3aa177362e420f4a65ae372ddc527)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/core/prefix.py`
-- ➕ Added: `windows-python/tests/test_prefix.py`
 
 ---
 
