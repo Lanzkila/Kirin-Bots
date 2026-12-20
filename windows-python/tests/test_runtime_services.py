@@ -173,13 +173,13 @@ class RuntimeServicesTests(unittest.TestCase):
             for raw in ("", "not-a-pid", "0", "-12", "1.5", "999999999999999999999999"):
                 path.write_text(raw, encoding="utf-8")
                 self.assertIsNone(read_lock_pid(path), raw)
-            path.write_text("12345\\n", encoding="utf-8")
+            path.write_text("12345", encoding="utf-8")
             self.assertEqual(read_lock_pid(path), 12345)
 
     def test_runtime_lock_stale_cleanup_and_active_pid_behavior(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / LOCK_FILENAME
-            path.write_text("12345\\n", encoding="utf-8")
+            path.write_text("12345", encoding="utf-8")
             with patch("runtime_lock.pid_is_running", return_value=True):
                 self.assertTrue(is_runtime_active(tmp))
             self.assertTrue(path.exists())
@@ -206,13 +206,13 @@ class RuntimeServicesTests(unittest.TestCase):
     def test_runtime_lock_replaces_stale_pid_but_release_never_removes_another_owner(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / LOCK_FILENAME
-            path.write_text("987654321\\n", encoding="utf-8")
+            path.write_text("987654321", encoding="utf-8")
             with patch("runtime_lock.pid_is_running", return_value=False):
                 release = acquire_runtime_lock(tmp)
             self.assertEqual(read_lock_pid(path), os.getpid())
 
             other_pid = os.getpid() + 1
-            path.write_text(f"{other_pid}\\n", encoding="utf-8")
+            path.write_text(str(other_pid), encoding="utf-8")
             release()
             self.assertEqual(read_lock_pid(path), other_pid)
             path.unlink()
