@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="branding/kirinbots-brand.png" alt="Kirin Bots mascot and wordmark" width="420">
+  <img src="branding/kirinbots-brand.png" alt="Kirin Bots mascot and wordmark" width="256">
 </div>
 
 # Kirin Bots
