@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:34 MYT_
+_Generated: 20 Dec 2026 • 23:36 MYT_
+
+## 20 Dec 2026 • 23:36 MYT — `c00bf2b`
+
+**docs(python): record verified level reward role port**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c00bf2b764020dbd5b301130e0542448c5e35e02)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 23:34 MYT — `6649bf7`
 
@@ -864,15 +873,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/tests/test_music_commands.py`
 - ✏️ Updated: `windows-python/tests/test_music_player.py`
 - ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 05:41 MYT — `3530df3`
-
-**feat(windows-python): add queue autoplay runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3530df3abf17157d48b457ca94f77d0a2183e9e3)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
 
 ---
 
