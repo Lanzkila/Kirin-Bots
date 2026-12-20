@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from runtime.anime_integrations import (
     AnimeIntegrationsRuntime,
+    _embed_colour,
     normalize_anime_state,
     normalize_mal_state,
 )
@@ -80,6 +81,12 @@ class FakeMal:
 
 
 class AnimeStateTests(unittest.TestCase):
+    def test_embed_colour_accepts_anilist_hex_and_rejects_bad_colours(self):
+        self.assertEqual(_embed_colour("#abc"), 0xAABBCC)
+        self.assertEqual(_embed_colour("#12abef"), 0x12ABEF)
+        self.assertEqual(_embed_colour("not-a-colour"), 0x4169E1)
+        self.assertEqual(_embed_colour(True), 0x4169E1)
+
     def test_anime_state_preserves_js_fields_and_deduplicates_ids(self):
         cleaned = normalize_anime_state({
             "channelId": "123456789012345678",

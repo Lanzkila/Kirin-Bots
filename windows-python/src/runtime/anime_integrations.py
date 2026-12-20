@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import logging
+import re
 import time
 from collections.abc import Mapping
 from datetime import datetime, timezone
@@ -43,6 +44,18 @@ def _snowflake(value: object) -> str | None:
 def _short(value: object, maximum: int) -> str:
     text = str(value or "").strip()
     return text if len(text) <= maximum else text[: maximum - 1].rstrip() + "…"
+
+
+def _embed_colour(value: object, fallback: int = 0x4169E1) -> int:
+    if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 0xFFFFFF:
+        return value
+    if isinstance(value, str):
+        raw = value.strip()
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", raw):
+            return int(raw[1:], 16)
+        if re.fullmatch(r"#[0-9a-fA-F]{3}", raw):
+            return int("".join(char * 2 for char in raw[1:]), 16)
+    return fallback
 
 
 def _nonnegative_int(value: object, *, maximum: int = 2_147_483_647) -> int:
@@ -1019,7 +1032,7 @@ class AnimeIntegrationsRuntime:
 
     def _media_link(self, media: Mapping[str, Any]) -> str:
         title = safe(anime_title(media), 130)
-        url = https_url(media.get("siteUrl")) or anime_url(media)
+        url = https_url(media.get("siteUrl"))
         return f"[{title}]({url})" if url else title
 
     def _seasonal_embed(
@@ -1051,7 +1064,7 @@ class AnimeIntegrationsRuntime:
         embed = self.discord.Embed(
             title=f"🌸 {season.title()} {year} · AniList Seasonal",
             description=description[:4096],
-            colour=(cover.get("color") if isinstance(cover, Mapping) else None) or 0x4169E1,
+            colour=_embed_colour(cover.get("color") if isinstance(cover, Mapping) else None),
         )
         if isinstance(cover, Mapping):
             image = https_url(cover.get("large"))
@@ -1096,9 +1109,11 @@ class AnimeIntegrationsRuntime:
             if not timestamp:
                 rows.append(f"• {self._media_link(media)} — jadual belum tersedia")
                 continue
-            local_day = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(
+            local_date = datetime.fromtimestamp(int(timestamp), tz=timezone.utc).astimezone(
                 ZoneInfo("Asia/Kuala_Lumpur")
-            ).strftime("%A")
+            )
+            weekday_names = ("Isnin", "Selasa", "Rabu", "Khamis", "Jumaat", "Sabtu", "Ahad")
+            local_day = weekday_names[local_date.weekday()]
             episode = schedule.get("episode")
             suffix = f" · Ep {episode}" if episode else ""
             rows.append(
@@ -1146,7 +1161,7 @@ class AnimeIntegrationsRuntime:
 
         cover = media.get("coverImage")
         cover = cover if isinstance(cover, Mapping) else {}
-        colour = cover.get("color") or 0x4169E1
+        colour = _embed_colour(cover.get("color"))
         start = self._fuzzy_date(media.get("startDate"))
         end = self._fuzzy_date(media.get("endDate"))
         embed = self.discord.Embed(
