@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:52 MYT_
+_Generated: 20 Dec 2026 • 22:55 MYT_
+
+## 20 Dec 2026 • 22:55 MYT — `a049697`
+
+**test(python): cover runtime lock concurrency and Windows async PID writes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a04969715414afdffe3d09c05ed86f46deb57509)
+
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
+- ✏️ Updated: `windows-python/tests/test_ytdlp_async.py`
 
 ## 20 Dec 2026 • 22:51 MYT — `0d5f8a3`
 
@@ -882,15 +890,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c13db2bf0522b21fc6c2371dd050d0ec7df2b852)
 
 - ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
-
-## 20 Dec 2026 • 04:00 MYT — `9c8a97f`
-
-**feat(windows-python): port Windows KirinBackup store adapter**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c8a97f476cd861a2bb79607059f4fe1b69c6408)
-
-- ✏️ Updated: `windows-python/src/backup/__init__.py`
-- ➕ Added: `windows-python/src/backup/windows_adapter.py`
-- ➕ Added: `windows-python/tests/test_windows_backup_adapter.py`
 
 ---
 
