@@ -4,7 +4,35 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:11 MYT_
+_Generated: 20 Dec 2026 • 19:21 MYT_
+
+## 20 Dec 2026 • 19:20 MYT — `50f37e6`
+
+**Add transparent platform_python platform icon**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50f37e6a40f22959fc8757b02c29611de8bbc226)
+
+- ➕ Added: `android/app/src/main/res/drawable/platform_python.xml`
+
+## 20 Dec 2026 • 19:20 MYT — `d32a8f4`
+
+**Add transparent platform_nodejs platform icon**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d32a8f41af1f1f248601eccedf58c9663330c67a)
+
+- ➕ Added: `android/app/src/main/res/drawable/platform_nodejs.xml`
+
+## 20 Dec 2026 • 19:20 MYT — `1186bfa`
+
+**Add transparent platform_desktop platform icon**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1186bfa111fbc28f0a9159678f449794ae7066a4)
+
+- ➕ Added: `android/app/src/main/res/drawable/platform_desktop.xml`
+
+## 20 Dec 2026 • 19:20 MYT — `443ed85`
+
+**Add transparent platform_android platform icon**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/443ed85b9981b6282b09b47f920032c2f75f9fcf)
+
+- ➕ Added: `android/app/src/main/res/drawable/platform_android.xml`
 
 ## 20 Dec 2026 • 19:10 MYT — `f5a0e17`
 
@@ -718,34 +746,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Allow plain version names for GitHub pre-releases**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/470464593bd1b392901ef951e739f834b1cb3b71)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:36 MYT — `ae6dcc0`
-
-**Document secure background APK notification behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae6dcc0f2fc46c776d24c23656751e01ffc97335)
-
-- ✏️ Updated: `android/release notes/0.3.19-dev-1.md`
-
-## 17 Dec 2026 • 23:35 MYT — `077f1e4`
-
-**Retain pending verified APK when notifications are disabled**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/077f1e423558ead5caa18218c67b6c95aed6b6ae)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:34 MYT — `2a606fc`
-
-**Require app notification permission for background updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a606fc77dd43db8856b4a0564cdde38b33a0a0c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 17 Dec 2026 • 23:34 MYT — `c0ceb1a`
-
-**Require verified-install notification before background APK download**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c0ceb1aae6e40eeb2edf45183a8fb73af5c26045)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
