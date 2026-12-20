@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:42 MYT_
+_Generated: 20 Dec 2026 • 11:44 MYT_
+
+## 20 Dec 2026 • 11:43 MYT — `ed13fc7`
+
+**feat(windows-python): add safe yt-dlp video metadata inspection**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed13fc751e61e2f4c76ed182f1b477f7201c322d)
+
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
+- ✏️ Updated: `windows-python/tests/test_ytdlp_media.py`
 
 ## 20 Dec 2026 • 11:42 MYT — `593e66e`
 
@@ -943,14 +951,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/src/kirin_bot/storage/json_store.py`
 - ➕ Added: `windows-python/src/kirin_bot/storage/music_store.py`
 - ➕ Added: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 00:13 MYT — `0ef11ab`
-
-**ci(windows-python): isolate Python CI and changelog automation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ef11ab6b64bc3494207a15659029883c0f0ddc7)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
