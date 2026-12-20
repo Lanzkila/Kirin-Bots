@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:45 MYT_
+_Generated: 20 Dec 2026 • 22:47 MYT_
+
+## 20 Dec 2026 • 22:47 MYT — `f6b87c0`
+
+**docs(python): document playlist queue metadata behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6b87c0946024e559f786de50f49e833f4a2f9af)
+
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+
+## 20 Dec 2026 • 22:47 MYT — `be972bb`
+
+**docs(python): record playlist queue card parity as verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be972bb2d34c0047c3263a9000af5f02636530a6)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 22:45 MYT — `c2800fd`
 
@@ -890,25 +904,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 03:50 MYT — `ce0d492`
-
-**feat(windows-python): connect music commands to voice runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce0d492e066ca9b756a800aad25227a71e19b1fa)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ➕ Added: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-- ➕ Added: `windows-python/tests/test_music_commands.py`
-
-## 20 Dec 2026 • 03:10 MYT — `cd2d5d6`
-
-**feat(windows-python): add synchronous queue presence snapshot**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd2d5d6e4d825762c1d82e6105c22bd7f01036d7)
-
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ---
 
