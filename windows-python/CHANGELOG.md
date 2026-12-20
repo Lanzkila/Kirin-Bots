@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:11 MYT_
+_Generated: 20 Dec 2026 • 22:17 MYT_
+
+## 20 Dec 2026 • 22:17 MYT — `ae65d4f`
+
+**feat(python): add node-compatible music groups and aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae65d4ff8ba97f932923eb0be93b7b0ff00d5b71)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
 
 ## 20 Dec 2026 • 22:11 MYT — `79f0290`
 
@@ -947,15 +958,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 **test(windows-python): close joined JSON store worker handles**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a61bf9596b88c61424fe7a1e93f4763e31c470f)
 
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:26 MYT — `89b9993`
-
-**test(windows-python): isolate hosted Windows process worker test**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89b9993f8016146435257161035f6a05cede2df2)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
