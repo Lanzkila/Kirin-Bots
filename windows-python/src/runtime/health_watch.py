@@ -33,12 +33,11 @@ def _error_channel_id(guild_data:Mapping[str,Any])->str|None:
 class HealthWatchRuntime:
     """Report dependency state transitions to each configured Error Log channel."""
     def __init__(self,store:Any,settings:Any,logger:logging.Logger,*,discord_module:Any,
-                 anilist_client:AniListClient|None=None,mal_client:MalNewsClient|None=None,
+                 anilist_client:AniListClient|None=None,
                  notifications:Any=None,poll_interval:float=POLL_INTERVAL_SECONDS)->None:
         self.store,self.settings,self.logger=store,settings,logger
         self.discord=discord_module
         self.anilist=anilist_client or AniListClient()
-        self.mal=mal_client or MalNewsClient()
         self.notifications=notifications
         self.poll_interval=max(60.0,min(float(poll_interval),3600.0))
         self.client:Any=None
