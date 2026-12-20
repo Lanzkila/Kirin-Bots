@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:31 MYT_
+_Generated: 20 Dec 2026 • 11:32 MYT_
+
+## 20 Dec 2026 • 11:32 MYT — `082a331`
+
+**fix(windows-python): isolate AniList and MAL feed polling failures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/082a331f3f034534ecefb2abf79ecddf46589c05)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_anime_services.py`
 
 ## 20 Dec 2026 • 11:31 MYT — `ddc7d30`
 
