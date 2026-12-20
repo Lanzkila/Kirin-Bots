@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:47 MYT_
+_Generated: 20 Dec 2026 • 21:49 MYT_
+
+## 20 Dec 2026 • 21:49 MYT — `8241037`
+
+**test(python): compare registered bound error handler correctly**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8241037bb48e17ee49d474d4ea59144a4ec4b6be)
+
+- ✏️ Updated: `windows-python/tests/test_error_log.py`
 
 ## 20 Dec 2026 • 21:47 MYT — `a13862b`
 
@@ -936,17 +943,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c7733c9b2b666c4255986924fb40265cd69a2991)
 
 - ✏️ Updated: `windows-python/src/core/level_rewards.py`
-
-## 20 Dec 2026 • 01:16 MYT — `c31429a`
-
-**feat(windows-python): port pure level reward tier rules**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c31429a1e2ec60a5121ca57b276da03299a9c5de)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/core/level_rewards.py`
-- ➕ Added: `windows-python/tests/test_level_rewards.py`
 
 ---
 
