@@ -25,6 +25,8 @@ from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
 from .anime_integrations import register_anime_commands
+from .social_integrations import register_social_commands
+from storage.notification_feed_store import NotificationFeedStore
 from .presence import PresenceManager
 
 MusicSnapshotProvider = Callable[[], Mapping[str, Any] | None]
@@ -164,6 +166,7 @@ def create_bot(
             self._kirin_music_panel: MusicPanelManager | None = None
             self._kirin_notifications = notification_runtime
             self._kirin_anime: Any = None
+            self._kirin_social: Any = None
             self._kirin_logger = resolved_logger
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
@@ -197,6 +200,12 @@ def create_bot(
                     await anime.on_ready(self)
                 except Exception:
                     self._kirin_logger.exception("[Anime] Runtime feed gagal dimulakan.")
+            social = getattr(self, "_kirin_social", None)
+            if social is not None:
+                try:
+                    await social.on_ready(self)
+                except Exception:
+                    self._kirin_logger.exception("[Social] Runtime feed gagal dimulakan.")
             user = self.user
             self._kirin_logger.info(
                 "Kirin Bots connected as %s",
@@ -223,6 +232,12 @@ def create_bot(
                     await anime.on_resumed()
                 except Exception:
                     self._kirin_logger.exception("[Anime] Poller tidak dapat dipulihkan selepas Gateway resume.")
+            social = getattr(self, "_kirin_social", None)
+            if social is not None:
+                try:
+                    await social.on_resumed()
+                except Exception:
+                    self._kirin_logger.exception("[Social] Poller tidak dapat dipulihkan selepas Gateway resume.")
 
         async def on_typing(self, channel: Any, user: Any, when: Any) -> None:
             if getattr(user, "bot", False):
@@ -286,6 +301,12 @@ def create_bot(
                     await anime.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Anime] Shutdown gagal membersihkan poller.")
+            social = getattr(self, "_kirin_social", None)
+            if social is not None:
+                try:
+                    await social.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Social] Shutdown gagal membersihkan poller.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -380,4 +401,15 @@ def create_bot(
     if notification_runtime is not None:
         notifications.register_commands(bot, bridge)
     bot._kirin_notifications = notifications
+    social_runtime = register_social_commands(
+        bot,
+        bridge,
+        store,
+        NotificationFeedStore(settings.data_dir / "notification-feed.json"),
+        settings,
+        resolved_logger,
+        discord_module=discord,
+        notification_runtime=notifications,
+    )
+    bot._kirin_social = social_runtime
     return bot
