@@ -3,12 +3,47 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
 _ENV_KEY = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 _LOG_LEVELS = frozenset({"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"})
+_MEDIA_TOOL_LAYOUTS = {
+    "ffmpeg": ("ffmpeg.exe", "bin/ffmpeg.exe", "ffmpeg/bin/ffmpeg.exe"),
+    "yt-dlp": ("yt-dlp.exe", "bin/yt-dlp.exe", "yt-dlp/yt-dlp.exe"),
+}
+
+
+class ConfigurationError(ValueError):
+    """Raised when application configuration is invalid."""
+
+
+def resolve_media_executable(
+    name: str,
+    override: object = None,
+    *,
+    windows: bool | None = None,
+) -> str:
+    """Resolve media tools, preferring D:\\MPCHC on Windows, then PATH.
+
+    Explicit FFMPEG_PATH / YTDLP_PATH values always take precedence. The
+    MPCHC lookup supports a flat folder and common bin subfolders.
+    """
+    configured = str(override or "").strip()
+    if configured:
+        return configured
+
+    is_windows = os.name == "nt" if windows is None else windows
+    if is_windows and name in _MEDIA_TOOL_LAYOUTS:
+        root = Path("D:/MPCHC")
+        for relative in _MEDIA_TOOL_LAYOUTS[name]:
+            candidate = root.joinpath(*relative.split("/"))
+            if candidate.is_file():
+                return str(candidate)
+
+    return shutil.which(name) or name
 
 
 class ConfigurationError(ValueError):
@@ -105,8 +140,8 @@ class Settings:
         if data_dir.exists() and not data_dir.is_dir():
             raise ConfigurationError("KIRIN_DATA_DIR mesti menunjuk kepada folder.")
 
-        ffmpeg_path = str(values.get("FFMPEG_PATH", "ffmpeg")).strip() or "ffmpeg"
-        yt_dlp_path = str(values.get("YTDLP_PATH", "yt-dlp")).strip() or "yt-dlp"
+        ffmpeg_path = resolve_media_executable("ffmpeg", values.get("FFMPEG_PATH"))
+        yt_dlp_path = resolve_media_executable("yt-dlp", values.get("YTDLP_PATH"))
         log_level = str(values.get("LOG_LEVEL", "INFO")).strip().upper() or "INFO"
         if log_level not in _LOG_LEVELS:
             raise ConfigurationError("LOG_LEVEL mesti DEBUG, INFO, WARNING, ERROR atau CRITICAL.")

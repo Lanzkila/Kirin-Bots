@@ -87,7 +87,7 @@ python -m unittest discover -s tests -v
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Core tests use the Python standard library. Install `.[discord]` for Gateway and command adapters, or `.[voice]` for voice playback. YouTube playback also requires an installed `yt-dlp` executable and FFmpeg on PATH (or the configured executable paths).
+Core tests use the Python standard library. Install `.[discord]` for Gateway and command adapters, or `.[voice]` for voice playback. YouTube playback requires external `yt-dlp` and FFmpeg executables. On Windows, Python checks `D:\\MPCHC` (including common `bin` subfolders) first, then falls back to PATH. `YTDLP_PATH` and `FFMPEG_PATH` can override the detected executable paths in `.env`.
 
 ## Migration rule
 
