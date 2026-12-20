@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import time
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -33,6 +34,7 @@ from .video import register_video_commands
 from .telegram_bridge import register_telegram_commands
 from .health_watch import register_healthwatch_commands
 from .help import register_help_command
+from .system_commands import register_system_commands
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -182,6 +184,7 @@ def create_bot(
             self._kirin_auto_link: AutoLinkPublisher | None = None
             self._kirin_ytdlp = ytdlp
             self._kirin_logger = resolved_logger
+            self._kirin_started_monotonic = time.monotonic()
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
             activity_type = getattr(discord.ActivityType, activity["type"])
@@ -497,5 +500,6 @@ def create_bot(
         discord_module=discord, notification_runtime=notifications,
     )
     bot._kirin_healthwatch = healthwatch_runtime
+    register_system_commands(bot, bridge, resolved_logger, discord_module=discord)
     register_help_command(bot, store, resolved_logger, discord_module=discord)
     return bot
