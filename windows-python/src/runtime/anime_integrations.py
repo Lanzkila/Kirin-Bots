@@ -45,6 +45,16 @@ def _short(value: object, maximum: int) -> str:
     return text if len(text) <= maximum else text[: maximum - 1].rstrip() + "…"
 
 
+def _nonnegative_int(value: object, *, maximum: int = 2_147_483_647) -> int:
+    if isinstance(value, bool):
+        return 0
+    try:
+        number = int(value)
+    except (TypeError, ValueError, OverflowError):
+        return 0
+    return max(0, min(maximum, number))
+
+
 def _timestamp_map(value: object, *, maximum: int) -> dict[str, int]:
     if not isinstance(value, Mapping):
         return {}
@@ -86,7 +96,7 @@ def normalize_anime_state(value: object) -> dict[str, Any]:
                 "id": media_id,
                 "title": _short(item.get("title") or f"AniList #{media_id}", 160),
                 "addedBy": _snowflake(item.get("addedBy")) or "",
-                "addedAt": max(0, int(item.get("addedAt") or 0)),
+                "addedAt": max(0, _nonnegative_int(item.get("addedAt"), maximum=9_223_372_036_854_775_807)),
             })
             seen_ids.add(media_id)
     state["subscriptions"] = subscriptions
@@ -117,7 +127,7 @@ def normalize_anime_state(value: object) -> dict[str, Any]:
                     "id": media_id,
                     "title": _short(item.get("title") or f"AniList #{media_id}", 160),
                     "channelId": str(item["channelId"]),
-                    "addedAt": max(0, int(item.get("addedAt") or 0)),
+                    "addedAt": max(0, _nonnegative_int(item.get("addedAt"), maximum=9_223_372_036_854_775_807)),
                 })
                 row_ids.add(media_id)
             if rows:

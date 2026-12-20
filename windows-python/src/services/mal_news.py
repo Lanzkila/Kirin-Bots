@@ -8,7 +8,6 @@ import time
 import xml.etree.ElementTree as ET
 from collections import OrderedDict
 from email.utils import parsedate_to_datetime
-from html.parser import HTMLParser
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -197,7 +196,8 @@ def parse_rss(payload: bytes | str) -> list[dict[str, Any]]:
         title = clean_text(node.findtext("title") or "", limit=1000)
         link = str(node.findtext("link") or "").strip()
         guid = str(node.findtext("guid") or "").strip()
-        description = node.findtext("description") or node.findtext("content:encoded") or ""
+        encoded = node.findtext("{http://purl.org/rss/1.0/modules/content/}encoded")
+        description = node.findtext("description") or encoded or ""
         published = node.findtext("pubDate") or node.findtext("date") or ""
         thumbnail_node = node.find(THUMBNAIL_NAMESPACE)
         thumbnail = (

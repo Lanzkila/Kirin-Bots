@@ -104,6 +104,23 @@ class AnimeStateTests(unittest.TestCase):
         self.assertEqual(cleaned["userSent"], {"owner:20": 3000})
         self.assertEqual(cleaned["customLegacyField"], {"keep": True})
 
+    def test_anime_state_ignores_corrupt_optional_timestamps(self):
+        cleaned = normalize_anime_state({
+            "subscriptions": [{"id": 21, "addedAt": "not-a-time"}],
+            "userSubscriptions": {
+                "123456789012345678": [{
+                    "id": 21,
+                    "channelId": "123456789012345678",
+                    "addedAt": "Infinity",
+                }],
+            },
+        })
+        self.assertEqual(cleaned["subscriptions"][0]["addedAt"], 0)
+        self.assertEqual(
+            cleaned["userSubscriptions"]["123456789012345678"][0]["addedAt"],
+            0,
+        )
+
     def test_mal_state_keeps_checkpoint_and_sanitizes_channel(self):
         cleaned = normalize_mal_state({
             "channelId": "123456789012345678",
@@ -140,7 +157,7 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
     async def test_anilist_server_subscription_sends_once_and_checkpoints(self):
         self.store.update_guild_fields(self.guild.id, {
             "anime": {
-                "channelId": str(self.channel and self.guild.get_channel.__self__ is self.guild and 987654321098765432),
+                "channelId": "987654321098765432",
                 "roleId": None,
                 "subscriptions": [{"id": 21, "title": "Example"}],
             },
