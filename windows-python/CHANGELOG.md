@@ -4,7 +4,21 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:43 MYT_
+_Generated: 20 Dec 2026 • 22:44 MYT_
+
+## 20 Dec 2026 • 22:44 MYT — `5e23820`
+
+**test(python): cover playlist metadata and compatibility wrapper**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e2382096700aaf2fab03732e57164ffc916560e)
+
+- ✏️ Updated: `windows-python/tests/test_ytdlp_media.py`
+
+## 20 Dec 2026 • 22:43 MYT — `14601ff`
+
+**feat(python): pass playlist metadata to music request result**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14601ff4091bdc0a1a90dd1935391d0f23274a1d)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
 
 ## 20 Dec 2026 • 22:43 MYT — `5400a34`
 
@@ -900,30 +914,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/runtime/music_player.py`
 - ➕ Added: `windows-python/tests/test_music_player.py`
-
-## 20 Dec 2026 • 02:56 MYT — `d0bebc7`
-
-**feat(windows-python): add Pycord FFmpeg Opus source factory**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0bebc7e2533c4b501886a2a31a925e29bd0e939)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/runtime/audio_source.py`
-- ➕ Added: `windows-python/tests/test_audio_source.py`
-
-## 20 Dec 2026 • 02:53 MYT — `b44681e`
-
-**feat(windows-python): add yt-dlp search and audio URL extraction**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b44681e78d0588550bce73e7310f31bbb19ba366)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/core/music_search.py`
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-- ➕ Added: `windows-python/tests/test_music_search.py`
-- ➕ Added: `windows-python/tests/test_ytdlp_media.py`
 
 ---
 
