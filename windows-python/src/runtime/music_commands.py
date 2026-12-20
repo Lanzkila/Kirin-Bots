@@ -26,6 +26,14 @@ def _short(value: object, limit: int = 100) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "…"
 
 
+def _count(value: object) -> int:
+    try:
+        number = float(value)
+        return max(0, int(number)) if math.isfinite(number) else 0
+    except (TypeError, ValueError, OverflowError):
+        return 0
+
+
 def _duration(value: object) -> str:
     try:
         seconds = max(0, int(float(value or 0)))
@@ -630,24 +638,30 @@ def register_music_commands(
         try:
             data = await asyncio.to_thread(store.server_stats, guild.id)
             root = await asyncio.to_thread(store.read)
-            raw_stats = (((root.get("guilds") or {}).get(str(guild.id)) or {}).get("stats") or {})
+            guilds = root.get("guilds") if isinstance(root.get("guilds"), Mapping) else {}
+            guild_row = guilds.get(str(guild.id))
+            guild_row = guild_row if isinstance(guild_row, Mapping) else {}
+            raw_stats = guild_row.get("stats")
+            raw_stats = raw_stats if isinstance(raw_stats, Mapping) else {}
             users = raw_stats.get("users") if isinstance(raw_stats.get("users"), Mapping) else {}
-            total_requests = sum(max(0, int(float((row or {}).get("requests", 0) or 0))) for row in users.values() if isinstance(row, Mapping))
-            total_played = sum(max(0, int(float((row or {}).get("played", 0) or 0))) for row in users.values() if isinstance(row, Mapping))
-            total_seconds = sum(max(0, int(float((row or {}).get("seconds", 0) or 0))) for row in users.values() if isinstance(row, Mapping))
+            user_rows = [row for row in users.values() if isinstance(row, Mapping)]
+            total_requests = sum(_count(row.get("requests", 0)) for row in user_rows)
+            total_played = sum(_count(row.get("played", 0)) for row in user_rows)
+            total_seconds = sum(_count(row.get("seconds", 0)) for row in user_rows)
             hours, remainder = divmod(total_seconds, 3600)
             minutes, seconds = divmod(remainder, 60)
             requester = data.get("topRequester")
             track = data.get("topTrack")
             artist = data.get("topArtist")
+            requester_row = requester[1] if requester and len(requester) > 1 and isinstance(requester[1], Mapping) else {}
             lines = [
                 f"**📊 Server Music Stats • {_short(getattr(guild, 'name', 'Server'), 80)}**",
                 f"Total Requests: **{total_requests}**",
                 f"Lagu dimainkan: **{total_played}**",
                 f"Listening Time: **{hours}j {minutes}m {seconds}s**",
-                f"Top Requester: **<@{requester[0]}> · {int(float(requester[1].get('requests', 0)))} request**" if requester else "Top Requester: —",
-                f"Top Track: **{_short(track[0], 100)} ×{int(float(track[1]))}**" if track else "Top Track: —",
-                f"Top Artist: **{_short(artist[0], 100)} ×{int(float(artist[1]))}**" if artist else "Top Artist: —",
+                f"Top Requester: **<@{requester[0]}> · {_count(requester_row.get('requests'))} request**" if requester else "Top Requester: —",
+                f"Top Track: **{_short(track[0], 100)} ×{_count(track[1])}**" if track and len(track) > 1 else "Top Track: —",
+                f"Top Artist: **{_short(artist[0], 100)} ×{_count(artist[1])}**" if artist and len(artist) > 1 else "Top Artist: —",
             ]
             await _send(ctx, "\n".join(lines))
         except Exception as error:
@@ -664,6 +678,7 @@ def register_music_commands(
             track = snapshot.get("current")
             if not isinstance(track, Mapping):
                 raise ValueError("Tiada lagu sedang dimainkan.")
+            await _defer(ctx, ephemeral=True)
             result = await panel_manager._lyrics.lookup(track)
             record = result.get("record")
             if not isinstance(record, Mapping):

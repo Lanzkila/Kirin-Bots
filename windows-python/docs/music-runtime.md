@@ -1,0 +1,67 @@
+# Windows Python Music Runtime
+
+## Status
+
+The Python Music feature port is wired in `windows-python/`. Automated regression CI and controlled live Discord/FFmpeg acceptance are tracked separately; do not treat this document as a production-readiness sign-off. The original Node.js `windows/` and Desktop package remain unchanged.
+
+## Playback commands
+
+| Command | Purpose |
+|---|---|
+| `/join` | Join the caller's voice channel and start the idle timer when the player is empty. |
+| `/play <query>` | Search or play a direct URL / playlist. Search selection is requester-bound. |
+| `/queue`, `/nowplaying` | Show the queue or active track; the player panel is published/refreshed when available. |
+| `/pause`, `/resume`, `/skip`, `/back`, `/stop` | Control the active playback session. |
+| `/volume <10..150>`, `/loop <on|off>`, `/shuffle`, `/clear`, `/remove <position>` | Adjust the queue and playback modes. |
+| `/autoplay` | Toggle queue-empty AutoPlay. Manual requests win over an in-flight AutoPlay result. |
+| `/voteskip` | Submit one vote for the active track when Vote Skip is enabled. |
+
+## Library and statistics
+
+| Command | Purpose |
+|---|---|
+| `/history`, `/favorites` | Open a paginated track picker; track selection adds it to the queue. |
+| `/playlistsave <name>` | Save the active track and waiting queue (up to the store cap) as a personal playlist. |
+| `/playlistload <name>`, `/playlistlist`, `/playlistdelete <name>` | Load, list or delete a personal playlist. |
+| `/lyrics` | Fetch and display paginated lyrics for the active track. |
+| `/mystats`, `/musicstats` | Show personal or server-wide music request/playback statistics. |
+
+## DJ and voice settings
+
+| Command | Purpose |
+|---|---|
+| `/djstatus`, `/musicconfig` | Inspect guild Music settings. |
+| `/djmode <on|off>` | Enable or disable DJ-only playback controls. |
+| `/djrole <role_id>`, `/djremoverole` | Configure the DJ role. |
+| `/djidle <0..30>` | Configure Idle Disconnect; `0` disables it. |
+| `/music247 <on|off>` | Keep the bot in voice and enable automatic session restoration after restart. |
+| `/voteskiptoggle <on|off>` | Enable or disable Vote Skip. |
+| `/musicrequestchannel <channel_id>`, `/musicremovechannel` | Restrict music requests to one text channel or allow all channels. |
+| `/musicresume` | Manually restore the last saved music session. |
+
+DJ configuration commands require Manage Server. When DJ Mode is enabled, player settings and playback controls are limited to the configured DJ role or moderators with the supported management permissions.
+
+## Audio and player appearance
+
+| Command | Purpose |
+|---|---|
+| `/musicfilter <off|bass|nightcore|vaporwave|karaoke>` | Select an audio filter preset. |
+| `/equalizer <flat|bass|vocal|bright|vshape|custom> [bass] [mid] [treble]` | Configure three EQ bands, each clamped to -12..+12 dB. |
+| `/karaoke <on|off>` | Toggle separate Karaoke Mode. |
+| `/skin [rgb|default|#RRGGBB]` | Select the RGB palette or a static HEX player skin. |
+
+Filter, equalizer and Karaoke changes are applied to the next track; they do not abruptly restart the track already playing. RGB uses the shared Kirin palette, while HEX is normalized and validated before storage.
+
+## Runtime rules
+
+- Vote Skip counts unique human members in the bot's voice channel; the threshold is half the humans rounded up. DJ/moderators can skip immediately.
+- Idle Disconnect starts when the queue drains or the voice channel becomes empty. A returning human cancels the voice-empty timer. 24/7 mode suppresses both idle timers.
+- In 24/7 mode, `/stop` clears playback but leaves the bot connected. Outside 24/7 mode, it disconnects.
+- Music settings are normalized when read from the legacy `guilds` / `users` JSON store. Invalid filters, colors, IDs, timer values and EQ gains fall back to safe values.
+- Current sessions are checkpointed and restored according to the 24/7 setting. Normal sessions remain available for a manual `/musicresume`.
+
+## Acceptance still required
+
+- Run the complete Python unit-test matrix after the latest Music changes.
+- Test real Discord voice joining, playback, playlist imports, voice member leave/join timers, DJ permissions, Vote Skip, FFmpeg filters, 24/7 restart recovery and Gateway reconnect in a controlled guild.
+- Compare sanitized Windows Node.js `music.json` fixtures against Python read/write behavior and verify rollback before using existing live data.
