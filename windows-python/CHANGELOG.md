@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:47 MYT_
+_Generated: 20 Dec 2026 • 22:48 MYT_
+
+## 20 Dec 2026 • 22:48 MYT — `2f4b8ea`
+
+**test(python): exercise real async yt-dlp subprocess lifecycle**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f4b8ea1110b8147d9822d8574ed8561df802600)
+
+- ➕ Added: `windows-python/tests/test_ytdlp_async.py`
 
 ## 20 Dec 2026 • 22:47 MYT — `f6b87c0`
 
@@ -895,15 +902,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e2d3a69b83d22cd57cb26270d8c3a82b453f2029)
 
 - ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 03:51 MYT — `61f5c11`
-
-**docs(windows-python): prioritize large feature family ports**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61f5c113ad4bef34c2cb6f523bc739f2274f771b)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
