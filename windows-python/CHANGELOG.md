@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:08 MYT_
+_Generated: 20 Dec 2026 • 23:11 MYT_
+
+## 20 Dec 2026 • 23:11 MYT — `b8d3ce3`
+
+**test(python): cover L4D2 and adult manual publisher commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8d3ce3b877a4752cc190c1a90e7b30f7abc7af7)
+
+- ➕ Added: `windows-python/tests/test_publishers.py`
 
 ## 20 Dec 2026 • 23:08 MYT — `92aebef`
 
@@ -871,13 +878,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `windows-python/src/core/notification_policy.py`
 - ➕ Added: `windows-python/src/storage/notification_store.py`
-
-## 20 Dec 2026 • 04:24 MYT — `1cc127f`
-
-**test(windows-python): model hashable Discord member in voice tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1cc127ff1bc832292126335819f3e15c1f7d9a4b)
-
-- ✏️ Updated: `windows-python/tests/test_advanced_runtime.py`
 
 ---
 
