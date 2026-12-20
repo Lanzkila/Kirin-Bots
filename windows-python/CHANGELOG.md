@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:17 MYT_
+_Generated: 20 Dec 2026 • 22:26 MYT_
+
+## 20 Dec 2026 • 22:25 MYT — `11d9de6`
+
+**fix(python): terminate yt-dlp child process tree on Windows**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11d9de6dfb74786a1e066b14d4e8f2a2e12c3974)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
+- ➕ Added: `windows-python/tests/test_ytdlp_windows_cleanup.py`
 
 ## 20 Dec 2026 • 22:17 MYT — `ae65d4f`
 
@@ -952,13 +961,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/pyproject.toml`
 - ➕ Added: `windows-python/tests/test_dependency_contract.py`
-
-## 20 Dec 2026 • 01:28 MYT — `6a61bf9`
-
-**test(windows-python): close joined JSON store worker handles**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a61bf9596b88c61424fe7a1e93f4763e31c470f)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
