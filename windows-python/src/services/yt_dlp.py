@@ -542,15 +542,52 @@ class YtDlpClient:
             )
         return tracks
 
-    async def fetch_playlist_tracks(self, source: str, requester: object) -> list[dict[str, Any]]:
-        """Fetch a finite YouTube playlist, then normalize queue-ready tracks."""
+    async def fetch_playlist(self, source: str, requester: object) -> dict[str, Any]:
+        """Fetch a finite playlist and retain the metadata used by the Node.js queue card."""
         if not is_playlist_url(source):
             raise ValueError("Pautan mesti berupa playlist YouTube atau YouTube Music yang sah.")
+        parsed_source = urlsplit(source.strip())
+        if parsed_source.username or parsed_source.password:
+            raise ValueError("Pautan playlist tidak boleh mengandungi credential.")
         metadata = await self._run_json((
             "--js-runtimes", "node", "--dump-single-json", "--flat-playlist",
-            "--yes-playlist", "--ignore-errors", "--no-warnings", source,
+            "--yes-playlist", "--ignore-errors", "--no-warnings", source.strip(),
         ))
         tracks = playlist_tracks_from_metadata(metadata, requester)
         if not tracks:
             self._logger.info("Playlist YouTube tidak mengandungi trek yang boleh dimasukkan.")
-        return tracks
+
+        title = str(
+            metadata.get("title") or metadata.get("playlist_title") or "YouTube Music Playlist"
+        ).strip()[:256] or "YouTube Music Playlist"
+        candidate_url = metadata.get("webpage_url") or source.strip()
+        playlist_url = str(candidate_url) if is_playlist_url(candidate_url) else source.strip()
+
+        thumbnail = metadata.get("thumbnail")
+        if isinstance(thumbnail, str) and len(thumbnail) <= 2048:
+            try:
+                parsed_thumbnail = urlsplit(thumbnail)
+                if (
+                    parsed_thumbnail.scheme.lower() != "https"
+                    or not parsed_thumbnail.hostname
+                    or parsed_thumbnail.username
+                    or parsed_thumbnail.password
+                ):
+                    thumbnail = None
+            except ValueError:
+                thumbnail = None
+        else:
+            thumbnail = None
+
+        return {
+            "title": title,
+            "url": playlist_url,
+            "thumbnail": thumbnail,
+            "tracks": tracks,
+            "count": len(tracks),
+        }
+
+    async def fetch_playlist_tracks(self, source: str, requester: object) -> list[dict[str, Any]]:
+        """Compatibility wrapper returning queue-ready playlist tracks only."""
+        playlist = await self.fetch_playlist(source, requester)
+        return playlist["tracks"]
