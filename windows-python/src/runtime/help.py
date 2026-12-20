@@ -127,11 +127,14 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
         "description": "Backup, operasi owner dan tetapan pengurusan.",
         "items": [
             (("musicconfig", "settempvoice"), "Tetapan Music dan temporary voice."),
+            (("presence",), "Tetapkan Activity global, Auto rotation, lihat status dan reset Presence."),
             (("backup",), "Sediakan KirinBackup untuk owner."),
             (("owner",), "Dashboard operasi owner bot."),
         ],
         "examples": [
             ("/musicconfig", "Semak tetapan Music server."),
+            ("/presence status", "Lihat Discord Activity global bot."),
+            ("/presence auto state:on interval:60", "Hidupkan Auto Presence dengan sela 60 saat."),
             ("/backup", "Hantar backup kepada owner bot."),
             ("/owner", "Buka dashboard operasi."),
         ],
