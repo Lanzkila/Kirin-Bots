@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import unittest
+from unittest.mock import AsyncMock
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -141,8 +142,8 @@ class PublisherCommandTests(unittest.IsolatedAsyncioTestCase):
                 guild_permissions=SimpleNamespace(manage_guild=manage_guild),
             ),
             is_app=True,
-            respond=__import__("unittest").mock.AsyncMock(),
-            defer=__import__("unittest").mock.AsyncMock(),
+            respond=AsyncMock(),
+            defer=AsyncMock(),
         )
 
     async def test_registers_node_compatible_l4d2_and_adult_subcommands(self):
