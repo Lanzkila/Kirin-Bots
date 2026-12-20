@@ -4,7 +4,19 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 21:55 MYT_
+_Generated: 20 Dec 2026 • 21:56 MYT_
+
+## 20 Dec 2026 • 21:56 MYT — `8b27121`
+
+**fix(python): match legacy notify catch-up and IPv6 feed URLs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b27121f5b0999a2e4727581bd3c081716150d0b)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
+- ✏️ Updated: `windows-python/src/services/rss_feed.py`
+- ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
 
 ## 20 Dec 2026 • 21:55 MYT — `ec7d6da`
 
@@ -935,17 +947,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9e87737ebd7fa3e10ae3abdd43c47710429d3fd)
 
 - ✏️ Updated: `windows-python/tests/test_anime_data.py`
-
-## 20 Dec 2026 • 01:20 MYT — `55d3342`
-
-**feat(windows-python): port pure AniList data helpers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/55d3342442c181623343658b4aeecec563a6b261)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/core/anime_data.py`
-- ➕ Added: `windows-python/tests/test_anime_data.py`
 
 ---
 
