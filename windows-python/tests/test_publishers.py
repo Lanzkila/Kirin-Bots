@@ -115,7 +115,7 @@ class FakeBridge:
 
 
 class FakeAttachment:
-    def __init__(self, url="https://cdn.example.test/image.jpg", content_type="image/jpeg"):
+    def __init__(self, url="https://cdn.discordapp.com/attachments/123/456/image.jpg", content_type="image/jpeg"):
         self.url = url
         self.content_type = content_type
 
@@ -241,7 +241,7 @@ class PublisherCommandTests(unittest.IsolatedAsyncioTestCase):
         preview = {
             "title": "Source title",
             "description": "Safe page description",
-            "image": "https://cdn.example.test/preview.webp",
+            "image": "https://cdn.discordapp.com/attachments/123/456/preview.webp",
         }
         with patch("runtime.publishers.fetch_page_info", return_value=preview) as fetch:
             await self.bot.groups["adult"].subcommands["manga"](
@@ -275,7 +275,7 @@ class PublisherCommandTests(unittest.IsolatedAsyncioTestCase):
                 denied,
                 "Video Title",
                 "Description",
-                "https://example.test/video/1",
+                "https://media.example.com/video/1",
                 creator="Creator",
             )
         fetch.assert_not_called()
