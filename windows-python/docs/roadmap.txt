@@ -90,3 +90,9 @@ Release rule
 - The existing `windows/` Node.js bot remains the working source of truth.
 - `desktop/` continues packaging the Node.js runtime until Python runtime and Desktop parity are fully verified and explicitly approved.
 - Do not mark Python runtime or Desktop migration DONE based only on core unit tests.
+
+[WIP] Telegram Bridge: Telegram Bot API client, token-safe errors, source normalization, baseline polling, durable telegram.json pending queue, 48-hour retention, 20 MiB attachment forwarding, role-safe Discord messages and bridge commands are wired. Real bot token, source channel permissions, quiet-hours attachment delivery and restart acceptance remain.
+[WIP] Health Watch: yt-dlp, FFmpeg, AniList GraphQL and MAL RSS probes run with timeouts; two consecutive failures trigger Error Log alerts and recovery sends one resolved notice. Real Windows executable and Error Log destination acceptance remain.
+[WIP] Social: YouTube Atom, GitHub Releases Atom and Twitch Helix services, poller, source commands, baseline and notification history are ported. Live Twitch credentials and source acceptance remain.
+[WIP] Video: metadata-only yt-dlp lookup, safe video URL validation, cache, video card and information control are wired to the shared media executable. Live source compatibility remains.
+[TODO] Complete final audit of Windows configuration, dependency setup, legacy JSON fixture coverage, all test matrices and packaging before any Desktop parity work.

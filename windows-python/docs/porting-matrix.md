@@ -61,3 +61,6 @@ Do not schedule additional isolated helper ports, cosmetic rewrites or non-block
 ## Safety boundary
 
 `windows/` remains the production Node.js source used by the current Desktop packager. Do not delete it, redirect Desktop to Python, share live data directories, or declare the Python bot production-ready while any runtime adapter above remains incomplete.
+
+| Telegram Bridge (telegram-bridge.js) | Bot API polling, source discovery, queue, media and delivery checkpoints | windows-python/src/services/telegram_api.py, src/storage/telegram_store.py and src/runtime/telegram_bridge.py — ported and covered by regression tests; live bot/channel acceptance remains WIP |
+| Health Watch (health-watch.js) | Dependency probes, consecutive failure alerts and recovery notifications | windows-python/src/runtime/health_watch.py — yt-dlp, FFmpeg, AniList GraphQL and MAL RSS checks; live Error Log routing remains WIP |

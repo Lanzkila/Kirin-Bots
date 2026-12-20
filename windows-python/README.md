@@ -93,3 +93,13 @@ Core tests use the Python standard library. Install `.[discord]` for Gateway and
 ## Migration rule
 
 Keep `windows/` unchanged while this port is developed. Port one bounded feature at a time, preserve data contracts, test concurrency and failure behavior, and only consider runtime parity after Discord, voice, backup and Desktop integration layers have been implemented and verified separately.
+
+## Telegram Bridge and Health Watch
+
+Set TELEGRAM_BOT_TOKEN in the local .env file to enable the Telegram bridge. Never commit .env. The bot must be able to read the source channel/group and the Discord bot must have permission to send messages and attachments in the target channel.
+
+Telegram commands: /telegram, /telegram add, /telegram remove, /telegram discover, /telegram test and /telegram status. The bridge keeps its state in telegram.json, establishes a no-replay baseline, retains pending posts for 48 hours, forwards media up to 20 MiB and checkpoints successful deliveries.
+
+Health Watch checks yt-dlp, FFmpeg, AniList GraphQL and MyAnimeList RSS every 10 minutes. It alerts configured Error Log channels after two consecutive failures, and sends one recovery notification when the check becomes healthy. Use /healthwatch and /healthwatch test to inspect or run checks.
+
+These integrations remain WIP until real Telegram credentials, Discord permissions, media delivery, Error Log routing and Windows executable paths pass local acceptance.
