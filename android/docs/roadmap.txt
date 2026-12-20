@@ -2,7 +2,8 @@ Android 0.3.25 — transparent platform logos on splash (PRE_RELEASE preparation
 - [DONE] Add separate transparent vector marks for Android, Desktop, Node.js and Python with adjacent platform names on the Android splash.
 - [DONE] Keep the existing Kirin mascot artwork, heading, descriptive text, fade/glow treatment and footer.
 - [DONE] Prepare matching release notes at `android/release notes/0.3.25.md`.
-- [WIP] Set Android version metadata to 0.3.25 / version code 52 / PRE_RELEASE and pass the Android source-verification workflow.
+- [DONE] Set Android version metadata to 0.3.25 / version code 52 / PRE_RELEASE and add the matching 0.3.25 release notes.
+- [WIP] Pass the Android source-verification workflow for the splash assets and new version metadata.
 - [TODO] Inspect logo quality, transparent edges, spacing and Light/Dark appearance on a physical Android device.
 - [TODO] Publish v0.3.25 only after CI and device acceptance, with explicit approval to start the Android release workflow.
 - Scope: Android only. Desktop remains on 0.1.12; the separate Desktop 0.1.13 note is prepared only and must not be published from this change.
