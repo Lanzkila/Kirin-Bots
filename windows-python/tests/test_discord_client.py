@@ -107,6 +107,54 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 await bot.close()
 
+    async def test_automod_failure_is_reported_and_message_pipeline_continues(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bot = create_bot(Settings("test-token", Path(tmp)), advanced_store=FakeAdvancedStore())
+            error = RuntimeError("automod fixture failure")
+            bot._kirin_community.on_message = AsyncMock(side_effect=error)
+            bot._kirin_auto_link.on_message = AsyncMock(return_value=False)
+            bot._kirin_advanced.on_message = AsyncMock()
+            bot._kirin_error_log.report = AsyncMock(return_value=True)
+            bot.process_commands = AsyncMock()
+            message = SimpleNamespace(
+                author=SimpleNamespace(bot=False),
+                guild=SimpleNamespace(id=123),
+                content="ordinary message",
+            )
+            try:
+                await bot.on_message(message)
+                bot._kirin_error_log.report.assert_awaited_once_with(123, "AutoMod", error)
+                bot._kirin_auto_link.on_message.assert_awaited_once_with(message)
+                bot._kirin_advanced.on_message.assert_awaited_once_with(message)
+                bot.process_commands.assert_awaited_once_with(message)
+            finally:
+                await bot.close()
+
+    async def test_auto_link_failure_is_reported_with_bounded_message_context(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bot = create_bot(Settings("test-token", Path(tmp)), advanced_store=FakeAdvancedStore())
+            error = RuntimeError("auto-link fixture failure")
+            bot._kirin_community.on_message = AsyncMock(return_value=False)
+            bot._kirin_auto_link.on_message = AsyncMock(side_effect=error)
+            bot._kirin_advanced.on_message = AsyncMock()
+            bot._kirin_error_log.report = AsyncMock(return_value=True)
+            bot.process_commands = AsyncMock()
+            content = "https://example.test/" + ("x" * 600)
+            message = SimpleNamespace(
+                author=SimpleNamespace(bot=False),
+                guild=SimpleNamespace(id=456),
+                content=content,
+            )
+            try:
+                await bot.on_message(message)
+                bot._kirin_error_log.report.assert_awaited_once_with(
+                    456, "Auto link publisher", error, content[:500]
+                )
+                bot._kirin_advanced.on_message.assert_awaited_once_with(message)
+                bot.process_commands.assert_awaited_once_with(message)
+            finally:
+                await bot.close()
+
     async def test_factory_creates_bridge_bot_with_original_gateway_intents(self):
         from discord.ext import bridge
 

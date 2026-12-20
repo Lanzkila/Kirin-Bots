@@ -310,17 +310,39 @@ def create_bot(
                 await self._kirin_presence.notify_chat_activity("message")
             except Exception:
                 self._kirin_logger.exception("[Discord] Presence message gagal.")
+            guild = getattr(message, "guild", None)
             community = getattr(self, "_kirin_community", None)
-            if community is not None and getattr(message, "guild", None) is not None:
-                if await community.on_message(message):
-                    return
+            if community is not None and guild is not None:
+                try:
+                    if await community.on_message(message):
+                        return
+                except Exception as error:
+                    self._kirin_logger.exception("[AutoMod] Pemprosesan mesej gagal.")
+                    error_log = getattr(self, "_kirin_error_log", None)
+                    if error_log is not None:
+                        try:
+                            await error_log.report(getattr(guild, "id", None), "AutoMod", error)
+                        except Exception:
+                            self._kirin_logger.exception("[Error Log] Gagal melaporkan ralat AutoMod.")
+
             auto_link = getattr(self, "_kirin_auto_link", None)
-            if auto_link is not None and getattr(message, "guild", None) is not None:
+            if auto_link is not None and guild is not None:
                 try:
                     if await auto_link.on_message(message):
                         return
-                except Exception:
+                except Exception as error:
                     self._kirin_logger.exception("[Auto Link Publisher] Pemprosesan pautan gagal.")
+                    error_log = getattr(self, "_kirin_error_log", None)
+                    if error_log is not None:
+                        try:
+                            await error_log.report(
+                                getattr(guild, "id", None),
+                                "Auto link publisher",
+                                error,
+                                str(getattr(message, "content", ""))[:500],
+                            )
+                        except Exception:
+                            self._kirin_logger.exception("[Error Log] Gagal melaporkan ralat Auto-Link.")
             advanced = getattr(self, "_kirin_advanced", None)
             if advanced is not None and getattr(message, "guild", None) is not None:
                 prefix = await resolve_prefix(message, store)
