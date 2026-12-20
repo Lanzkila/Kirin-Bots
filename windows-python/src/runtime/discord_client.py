@@ -28,6 +28,7 @@ from .anime_integrations import register_anime_commands
 from .social_integrations import register_social_commands
 from .video import register_video_commands
 from .telegram_bridge import register_telegram_commands
+from .health_watch import register_healthwatch_commands
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -173,6 +174,7 @@ def create_bot(
             self._kirin_social: Any = None
             self._kirin_video: Any = None
             self._kirin_telegram: Any = None
+            self._kirin_healthwatch: Any = None
             self._kirin_ytdlp = ytdlp
             self._kirin_logger = resolved_logger
 
@@ -219,6 +221,12 @@ def create_bot(
                     await telegram.on_ready(self)
                 except Exception:
                     self._kirin_logger.exception("[Telegram] Bridge gagal dimulakan.")
+            healthwatch = getattr(self, "_kirin_healthwatch", None)
+            if healthwatch is not None:
+                try:
+                    await healthwatch.on_ready(self)
+                except Exception:
+                    self._kirin_logger.exception("[Health Watch] Runtime gagal dimulakan.")
             user = self.user
             self._kirin_logger.info(
                 "Kirin Bots connected as %s",
@@ -257,6 +265,12 @@ def create_bot(
                     await telegram.on_resumed()
                 except Exception:
                     self._kirin_logger.exception("[Telegram] Poller gagal disambung semula.")
+            healthwatch = getattr(self, "_kirin_healthwatch", None)
+            if healthwatch is not None:
+                try:
+                    await healthwatch.on_resumed()
+                except Exception:
+                    self._kirin_logger.exception("[Health Watch] Poller gagal disambung semula.")
 
         async def on_typing(self, channel: Any, user: Any, when: Any) -> None:
             if getattr(user, "bot", False):
@@ -332,6 +346,12 @@ def create_bot(
                     await telegram.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Telegram] Shutdown gagal membersihkan poller.")
+            healthwatch = getattr(self, "_kirin_healthwatch", None)
+            if healthwatch is not None:
+                try:
+                    await healthwatch.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Health Watch] Shutdown gagal membersihkan poller.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -452,4 +472,9 @@ def create_bot(
         resolved_logger, discord_module=discord, notification_runtime=notifications,
     )
     bot._kirin_telegram = telegram_runtime
+    healthwatch_runtime = register_healthwatch_commands(
+        bot, bridge, store, settings, resolved_logger,
+        discord_module=discord, notification_runtime=notifications,
+    )
+    bot._kirin_healthwatch = healthwatch_runtime
     return bot
