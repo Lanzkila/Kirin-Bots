@@ -4,7 +4,25 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 06:10 MYT_
+_Generated: 20 Dec 2026 • 11:08 MYT_
+
+## 20 Dec 2026 • 11:08 MYT — `a384fb0`
+
+**feat(windows-python): complete major Music feature port**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a384fb0018d7b96784b465605b7b9dc21b85a85f)
+
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/audio_source.py`
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/storage/music_store.py`
+- ✏️ Updated: `windows-python/tests/test_audio_source.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
+- ➕ Added: `windows-python/tests/test_music_store.py`
 
 ## 20 Dec 2026 • 06:10 MYT — `f00dadb`
 
