@@ -25,6 +25,9 @@ from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
 from .anime_integrations import register_anime_commands
+from .anime_tools import register_anime_tools_commands
+from .publishers import register_publisher_commands
+from .auto_link_publisher import AutoLinkPublisher
 from .social_integrations import register_social_commands
 from .video import register_video_commands
 from .telegram_bridge import register_telegram_commands
@@ -175,6 +178,7 @@ def create_bot(
             self._kirin_video: Any = None
             self._kirin_telegram: Any = None
             self._kirin_healthwatch: Any = None
+            self._kirin_auto_link: AutoLinkPublisher | None = None
             self._kirin_ytdlp = ytdlp
             self._kirin_logger = resolved_logger
 
@@ -291,6 +295,13 @@ def create_bot(
             if community is not None and getattr(message, "guild", None) is not None:
                 if await community.on_message(message):
                     return
+            auto_link = getattr(self, "_kirin_auto_link", None)
+            if auto_link is not None and getattr(message, "guild", None) is not None:
+                try:
+                    if await auto_link.on_message(message):
+                        return
+                except Exception:
+                    self._kirin_logger.exception("[Auto Link Publisher] Pemprosesan pautan gagal.")
             advanced = getattr(self, "_kirin_advanced", None)
             if advanced is not None and getattr(message, "guild", None) is not None:
                 prefix = await resolve_prefix(message, store)
@@ -420,10 +431,18 @@ def create_bot(
         discord_module=discord,
     )
     bot._kirin_anime = anime_integrations
+    feature_store = FeatureStore(settings.data_dir / "features.json")
+    register_anime_tools_commands(
+        bot, bridge, feature_store, resolved_logger, discord_module=discord,
+    )
+    register_publisher_commands(
+        bot, bridge, resolved_logger, discord_module=discord,
+    )
+    bot._kirin_auto_link = AutoLinkPublisher(resolved_logger, discord_module=discord)
     community = register_community_commands(
         bot,
         bridge,
-        FeatureStore(settings.data_dir / "features.json"),
+        feature_store,
         settings_warning_store,
         resolved_logger,
         discord_module=discord,

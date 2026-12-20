@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import json
 import logging
 import random
@@ -15,6 +16,7 @@ from typing import Any
 from config import Settings
 from core.level_rewards import level_from_xp, tier_for_xp, xp_required_for_level
 from storage.advanced_store import AdvancedStore
+from .rank_cards import load_discord_image, render_leaderboard_card, render_rank_card
 
 
 _SNOWFLAKE = re.compile(r"^\d{17,20}$")
@@ -42,7 +44,7 @@ def _has(member: Any, permission: str) -> bool:
     return bool(getattr(getattr(member, "guild_permissions", None), permission, False))
 
 
-async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any = None, view: Any = None) -> None:
+async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any = None, view: Any = None, file: Any = None) -> None:
     callback = getattr(ctx, "respond", None)
     if callable(callback):
         kwargs: dict[str, Any] = {"ephemeral": bool(ephemeral and getattr(ctx, "is_app", False))}
@@ -50,6 +52,8 @@ async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any
             kwargs["embed"] = embed
         if view is not None:
             kwargs["view"] = view
+        if file is not None:
+            kwargs["file"] = file
         await callback(content, **kwargs)
         return
     callback = getattr(ctx, "send", None)
@@ -60,6 +64,8 @@ async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any
         kwargs["embed"] = embed
     if view is not None:
         kwargs["view"] = view
+    if file is not None:
+        kwargs["file"] = file
     await callback(content, **kwargs)
 
 
@@ -450,6 +456,62 @@ class AdvancedRuntime:
         embed.set_footer(text=f"Kirin Leveling • {guild.name}")
         return embed
 
+    async def _rank_card(self, guild: Any, user: Any, member: Any, data: dict[str, Any], rank: int | None) -> tuple[Any, Any]:
+        xp = int(_number(data.get("xp")))
+        level = level_from_xp(xp)
+        start_xp = xp_required_for_level(level)
+        next_xp = xp_required_for_level(level + 1)
+        needed = max(1, next_xp - start_xp)
+        current = max(0, xp - start_xp)
+        percent = max(0, min(100, int(current / needed * 100)))
+        tier = tier_for_xp(xp)
+        reward_name = tier.name if tier else None
+        display_name = getattr(member, "display_name", None) or getattr(user, "global_name", None) or getattr(user, "name", "User")
+        avatar_url = getattr(getattr(user, "display_avatar", None), "url", None)
+        avatar_bytes = await asyncio.to_thread(load_discord_image, avatar_url)
+        card_data = {
+            "guild_name": getattr(guild, "name", "Discord Server"),
+            "display_name": display_name,
+            "username": getattr(user, "name", "user"),
+            "xp": xp,
+            "chat_xp": data.get("chatXp", 0),
+            "voice_xp": data.get("voiceXp", 0),
+            "level": level,
+            "rank": rank,
+            "current": current,
+            "needed": needed,
+            "percent": percent,
+            "next_level_xp": next_xp,
+            "reward_name": reward_name,
+            "avatar_bytes": avatar_bytes,
+        }
+        png = await asyncio.to_thread(render_rank_card, card_data)
+        embed = self._rank_embed(guild, user, member, data, rank)
+        embed.set_image(url="attachment://kirin-rank.png")
+        return embed, self.discord.File(io.BytesIO(png), filename="kirin-rank.png")
+
+    async def _leaderboard_card(self, guild: Any, entries: list[tuple[str, dict[str, Any]]], page: int, requester_id: object = "") -> tuple[Any, Any]:
+        member_names: dict[str, str] = {}
+        for user_id, _data in entries[max(0, page) * 10 : max(0, page) * 10 + 10]:
+            try:
+                member = guild.get_member(int(user_id))
+            except (TypeError, ValueError, OverflowError):
+                member = None
+            if member is not None:
+                member_names[str(user_id)] = getattr(member, "display_name", getattr(member, "name", str(user_id)))
+        png = await asyncio.to_thread(
+            render_leaderboard_card, getattr(guild, "name", "Discord Server"), entries,
+            page=page, page_size=10, requester_id=requester_id, member_names=member_names,
+        )
+        total_pages = max(1, (len(entries) + 9) // 10)
+        embed = self.discord.Embed(
+            title=f"{getattr(guild, 'name', 'Server')} • Level Leaderboard",
+            description=f"Halaman {page + 1}/{total_pages} · {len(entries)} pemain",
+            color=0x7657E8,
+        )
+        embed.set_image(url="attachment://kirin-leaderboard.png")
+        return embed, self.discord.File(io.BytesIO(png), filename="kirin-leaderboard.png")
+
     def _leaderboard_embed(self, guild: Any, entries: list[tuple[str, dict[str, Any]]], page: int, page_size: int = 10) -> Any:
         total_pages = max(1, (len(entries) + page_size - 1) // page_size)
         start = page * page_size
@@ -490,10 +552,21 @@ class AdvancedRuntime:
                 )
                 return
             holder["page"] = max(0, min(total_pages - 1, holder["page"] + delta))
-            await interaction.response.edit_message(
-                embed=self._leaderboard_embed(ctx.guild, entries, holder["page"], page_size),
-                view=self._leaderboard_view(ctx, entries, holder["page"], page_size),
-            )
+            try:
+                embed, image_file = await self._leaderboard_card(ctx.guild, entries, holder["page"], ctx.author.id)
+                await interaction.response.edit_message(
+                    embed=embed,
+                    file=image_file,
+                    attachments=[],
+                    view=self._leaderboard_view(ctx, entries, holder["page"], page_size),
+                )
+            except Exception:
+                self.logger.exception("[Advanced] Leaderboard image render gagal; paparan teks digunakan.")
+                await interaction.response.edit_message(
+                    embed=self._leaderboard_embed(ctx.guild, entries, holder["page"], page_size),
+                    attachments=[],
+                    view=self._leaderboard_view(ctx, entries, holder["page"], page_size),
+                )
 
         previous.callback = lambda interaction: move(interaction, -1)
         following.callback = lambda interaction: move(interaction, 1)
@@ -530,7 +603,13 @@ class AdvancedRuntime:
             data = await self._store("user", ctx.guild.id, target.id)
             guild_data = await self._store("guild", ctx.guild.id)
             selected, rank_position, _entries = self._rank_data(guild_data, target.id)
-            await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, selected or data, rank_position))
+            profile = selected or data
+            try:
+                embed, image_file = await self._rank_card(ctx.guild, target, member, profile, rank_position)
+                await _respond(ctx, "", ephemeral=False, embed=embed, file=image_file)
+            except Exception:
+                self.logger.exception("[Advanced] Rank card image render gagal; paparan embed digunakan.")
+                await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position))
 
         @bot.bridge_command(name="leaderboard", description="Top level server")
         async def leaderboard(ctx: Any) -> None:
@@ -540,13 +619,13 @@ class AdvancedRuntime:
             guild_data = await self._store("guild", ctx.guild.id)
             _selected, _rank, entries = self._rank_data(guild_data, "")
             total_pages = max(1, (len(entries) + 9) // 10)
-            await _respond(
-                ctx,
-                "",
-                ephemeral=False,
-                embed=self._leaderboard_embed(ctx.guild, entries, 0),
-                view=self._leaderboard_view(ctx, entries, 0) if total_pages > 1 else None,
-            )
+            view = self._leaderboard_view(ctx, entries, 0) if total_pages > 1 else None
+            try:
+                embed, image_file = await self._leaderboard_card(ctx.guild, entries, 0, ctx.author.id)
+                await _respond(ctx, "", ephemeral=False, embed=embed, view=view, file=image_file)
+            except Exception:
+                self.logger.exception("[Advanced] Leaderboard image render gagal; paparan teks digunakan.")
+                await _respond(ctx, "", ephemeral=False, embed=self._leaderboard_embed(ctx.guild, entries, 0), view=view)
 
         @bot.bridge_command(name="reminder", description="Buat reminder")
         @bridge.bridge_option("minutes", int, description="Minit dari sekarang", min_value=1, max_value=525600)

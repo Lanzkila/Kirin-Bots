@@ -1,6 +1,6 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — major Python ports are now wired for Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center, AniList/MAL, Social, Video, Telegram Bridge and Health Watch. CI and real-data compatibility fixes remain; live Discord acceptance and Desktop parity are not complete.**
+Status: **WIP — major Python ports are now wired for Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center, AniList/MAL, Social, Video, Telegram Bridge, Health Watch, L4D2/Adult publishers, Auto-Link, Anime Tools/Compare and Rank Cards. Automated CI and live Discord/API acceptance remain; Desktop parity is deferred.**
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
@@ -43,6 +43,11 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **AniList runtime and data helpers:** adds bounded GraphQL access for airing schedules, Seasonal, Schedule, Studio, Manga, Staff and Trending; Discord commands use paginated embeds, safe mentions and validated links. The feed polls Japanese non-adult airing schedules, supports server subscriptions and personal follow/unfollow reminders, removes subscriptions after known final episodes and persists de-duplication checkpoints.
 - **MyAnimeList News:** polls the MAL RSS feed, establishes a no-spam initial baseline, catches up recent articles within 48 hours, parses grouped tags, enriches article tags with a bounded HTML cache and persists a checkpoint after each sent item. Both feed runtimes restart with the Gateway and isolate source failures.
 - **Single-instance lock:** ports the `.kirin-runtime.lock` PID-file contract used by the Node.js runtime. It only coordinates with Node.js when both runtimes are intentionally pointed at the same data directory.
+- **L4D2 Publisher:** `/l4d2 map` and `/l4d2 addon` create manual community cards with metadata, optional image, safe external source links, target-channel permission checks and Manage Server authorization.
+- **Adult Publisher:** `/adult cosplay`, `/adult manga` and `/adult video` create 18+ cards only in NSFW channels. Open Graph preview uses a fixed source allowlist, same-host redirect checks, DNS/IP validation, response-size caps and timeouts; manual image upload takes precedence.
+- **Auto-Link Publisher:** Gateway messages are scanned for at most five unique URLs. Adult cards are emitted only in NSFW channels; L4D2 Workshop/GameMaps cards are limited to channels named for L4D2. Unknown hosts are never fetched and automated posts suppress mentions.
+- **Anime Tools and Compare:** `/character`, `/seiyuu`, `/animerandom`, `/countdown`, `/animecompare` and `/watchlist` use AniList GraphQL and the rate-limited Jikan v4 API. Comparisons use AniList's linked MAL ID before any title fallback; per-user watchlists reuse the existing `features.json` store contract.
+- **Rank Cards:** `/rank` and `/leaderboard` now render PNG cards with Pillow, including level progress, tier, XP totals and paginated rankings. A text/embed fallback is retained if image rendering fails.
 
 The new stores accept explicit paths and use atomic, process-safe JSON updates. `read()` returns a detached snapshot; pass an edited object to `write(value)` rather than mutating a live cache.
 
@@ -70,7 +75,7 @@ The current milestone includes Discord login, Gateway intents, Presence, Music c
 
 ## Not ready yet
 
-The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup, Notification Center and AniList/MAL adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, real Discord voice playback, external feed/API acceptance, Telegram permissions and attachment delivery, Health Watch Error Log routing, Social/Video source compatibility and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
+The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup, Notification Center and AniList/MAL adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, real Discord voice playback, external feed/API acceptance, publisher permissions and preview behavior, real Jikan/AniList discovery, rank-card image delivery, Telegram permissions and attachment delivery, Health Watch Error Log routing, Social/Video source compatibility and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 
@@ -88,7 +93,7 @@ python -m unittest discover -s tests -v
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-Core tests use the Python standard library. Install `.[discord]` for Gateway and command adapters, or `.[voice]` for voice playback. YouTube playback requires external `yt-dlp` and FFmpeg executables. On Windows, Python checks `D:\\MPCHC` (including common `bin` subfolders) first, then falls back to PATH. `YTDLP_PATH` and `FFMPEG_PATH` can override the detected executable paths in `.env`.
+Core tests use the Python standard library. Install `.[discord]` for Gateway, command adapters and Pillow rank cards, or `.[voice]` for voice playback and Pillow rendering. YouTube playback requires external `yt-dlp` and FFmpeg executables. On Windows, Python checks `D:\\MPCHC` (including common `bin` subfolders) first, then falls back to PATH. `YTDLP_PATH` and `FFMPEG_PATH` can override the detected executable paths in `.env`.
 
 ## Migration rule
 
