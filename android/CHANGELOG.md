@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 17:01 MYT_
+_Generated: 20 Dec 2026 • 17:10 MYT_
+
+## 20 Dec 2026 • 17:10 MYT — `7c7012e`
+
+**fix(android): correct Compose imports for animated splash**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c7012ece43b4caab1ce02652f028ea68fc7e79f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
 
 ## 20 Dec 2026 • 17:01 MYT — `c342992`
 
@@ -737,13 +745,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58c2cd92c6d137cd2053837c1d56cb76254eada3)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateDownloadReceiver.kt`
-
-## 17 Dec 2026 • 23:23 MYT — `c2947bd`
-
-**Add verified Android DownloadManager app update flow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2947bd8e5b8b5a5363580b989aec8fd7b49d138)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
