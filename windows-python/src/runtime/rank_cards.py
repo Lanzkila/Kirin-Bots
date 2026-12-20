@@ -233,9 +233,12 @@ def render_leaderboard_card(
     page_size: int = 10,
     requester_id: object = "",
     member_names: Mapping[str, str] | None = None,
+    member_levels: Mapping[str, int] | None = None,
+    avatar_bytes_by_user: Mapping[str, bytes] | None = None,
+    guild_icon_bytes: bytes | None = None,
 ) -> bytes:
-    """Render one bounded leaderboard page without making remote requests."""
-    Image, ImageDraw, ImageFont, _ImageOps = _pillow()
+    """Render a bounded leaderboard page with optional Discord profile and guild images."""
+    Image, ImageDraw, ImageFont, ImageOps = _pillow()
     safe_page_size = max(1, min(10, int(page_size)))
     total_pages = max(1, (len(entries) + safe_page_size - 1) // safe_page_size)
     selected_page = max(0, min(total_pages - 1, int(page)))
@@ -248,13 +251,16 @@ def render_leaderboard_card(
     draw.text((36, 22), _text(guild_name, "Discord Server")[:55], fill=(244, 244, 246, 255), font=_font(ImageFont, 34, True))
     draw.text((36, 68), "Server Score  |  All-time Rankings", fill=(185, 187, 195, 255), font=_font(ImageFont, 18, True))
     draw.rounded_rectangle((702, 26, 786, 110), radius=12, fill=(43, 45, 51, 255))
-    initials = "".join(part[:1] for part in _text(guild_name, "G").split()[:2]).upper() or "G"
-    draw.text((744, 68), initials, fill=(220, 220, 228, 255), font=_font(ImageFont, 25, True), anchor="mm")
+    if guild_icon_bytes:
+        _paste_cover(Image, ImageOps, image, guild_icon_bytes, (702, 26, 84, 84), 12)
+    else:
+        initials = "".join(part[:1] for part in _text(guild_name, "G").split()[:2]).upper() or "G"
+        draw.text((744, 68), initials, fill=(220, 220, 228, 255), font=_font(ImageFont, 25, True), anchor="mm")
 
     own_index = next((index for index, (user_id, _data) in enumerate(entries) if str(user_id) == str(requester_id)), None)
+    own_data = entries[own_index][1] if own_index is not None else None
     draw.text((36, 123), "YOUR RANK", fill=(255, 255, 255, 255), font=_font(ImageFont, 21, True))
-    if own_index is not None:
-        own_data = entries[own_index][1]
+    if own_data is not None:
         status_line = f"You are rank #{own_index + 1} on this server"
         score_line = f"with a total of {_number(own_data.get('xp')):,} Server Score"
     else:
@@ -263,26 +269,47 @@ def render_leaderboard_card(
     draw.text((36, 151), status_line, fill=(215, 216, 222, 255), font=_font(ImageFont, 18, False))
     draw.text((36, 178), score_line, fill=(231, 232, 236, 255), font=_font(ImageFont, 17, False))
     draw.rounded_rectangle((30, 201, 790, 230), radius=7, fill=(37, 39, 45, 255))
+    draw.text((44, 207), "SERVER RANKINGS", fill=(155, 158, 168, 255), font=_font(ImageFont, 13, True))
+    draw.text((776, 207), f"PAGE {selected_page + 1}/{total_pages}", fill=(155, 158, 168, 255), font=_font(ImageFont, 13, True), anchor="ra")
 
     names = member_names or {}
+    levels = member_levels or {}
+    avatars = avatar_bytes_by_user or {}
+    rank_colors = ((244, 214, 78, 255), (213, 217, 224, 255), (216, 148, 97, 255))
     for offset, (user_id, data) in enumerate(visible):
         absolute = start + offset
         y = 244 + offset * 76
-        draw.rounded_rectangle((30, y, 790, y + 64), radius=12, fill=(34, 36, 43, 255))
-        badge = ("🥇", "🥈", "🥉")[absolute] if absolute < 3 else f"#{absolute + 1}"
-        draw.text((48, y + 17), badge, fill=(242, 219, 147, 255), font=_font(ImageFont, 20, True))
-        display = _text(names.get(str(user_id)) if isinstance(names, Mapping) else None, f"User {str(user_id)[-5:]}")
-        display, display_font = _fit(draw, display, ImageFont, 20, 375, bold=True)
-        draw.text((115, y + 10), display, fill=(245, 246, 249, 255), font=display_font)
+        is_self = str(user_id) == str(requester_id)
+        background = (76, 79, 91, 255) if is_self else (74, 77, 85, 255)
+        draw.rounded_rectangle((30, y, 790, y + 65), radius=9, fill=background)
+        if is_self:
+            draw.rounded_rectangle((30, y, 790, y + 65), radius=9, outline=(118, 87, 232, 255), width=2)
+
+        draw.rounded_rectangle((37, y + 7, 88, y + 58), radius=8, fill=(52, 54, 60, 255))
+        avatar = avatars.get(str(user_id))
+        if avatar:
+            _paste_cover(Image, ImageOps, image, avatar, (37, y + 7, 51, 51), 8)
+
+        rank_color = rank_colors[absolute] if absolute < 3 else (240, 241, 243, 255)
+        draw.text((103, y + 19), f"#{absolute + 1}", fill=rank_color, font=_font(ImageFont, 22, True))
+        display = _text(names.get(str(user_id)) if isinstance(names, Mapping) else None, f"User {str(user_id)[-4:]}")
+        display, display_font = _fit(draw, display, ImageFont, 22, 350, bold=True)
+        draw.text((164, y + 17), display, fill=(245, 246, 249, 255), font=display_font)
+
         xp = _number(data.get("xp"))
+        level = levels.get(str(user_id), data.get("level", 0))
         chat_xp = _number(data.get("chatXp"))
         voice_xp = _number(data.get("voiceXp"))
-        level = math.floor(math.sqrt(xp / 100)) if xp else 0
-        draw.text((115, y + 38), f"Lv.{level}  •  {xp:,} XP  •  Chat {chat_xp:,}  •  Voice {voice_xp:,}", fill=(173, 178, 191, 255), font=_font(ImageFont, 14, False))
+        draw.text(
+            (164, y + 45),
+            f"Lv.{_number(level)}  •  {xp:,} XP  •  Chat {chat_xp:,}  •  Voice {voice_xp:,}",
+            fill=(213, 216, 224, 255),
+            font=_font(ImageFont, 13, False),
+        )
 
     footer_y = 244 + max(1, len(visible)) * 76 + 22
     draw.text((32, footer_y), "KIRIN SERVER SCORE", fill=(142, 145, 155, 255), font=_font(ImageFont, 12, True))
-    draw.text((790, footer_y), f"{len(entries)} ranked members · {selected_page + 1}/{total_pages}", fill=(185, 187, 195, 255), font=_font(ImageFont, 12, True), anchor="ra")
+    draw.text((790, footer_y), f"{len(entries)} ranked members", fill=(185, 187, 195, 255), font=_font(ImageFont, 12, True), anchor="ra")
     output = io.BytesIO()
     image.convert("RGB").save(output, format="PNG", optimize=True)
     return output.getvalue()

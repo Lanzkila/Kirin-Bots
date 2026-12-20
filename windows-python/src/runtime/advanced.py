@@ -491,17 +491,61 @@ class AdvancedRuntime:
         return embed, self.discord.File(io.BytesIO(png), filename="kirin-rank.png")
 
     async def _leaderboard_card(self, guild: Any, entries: list[tuple[str, dict[str, Any]]], page: int, requester_id: object = "") -> tuple[Any, Any]:
-        member_names: dict[str, str] = {}
-        for user_id, _data in entries[max(0, page) * 10 : max(0, page) * 10 + 10]:
+        start = max(0, page) * 10
+        visible = entries[start : start + 10]
+
+        async def resolve_member(user_id: str) -> tuple[str, str | None, int]:
+            member = None
             try:
                 member = guild.get_member(int(user_id))
             except (TypeError, ValueError, OverflowError):
                 member = None
-            if member is not None:
-                member_names[str(user_id)] = getattr(member, "display_name", getattr(member, "name", str(user_id)))
+            if member is None:
+                try:
+                    member = await guild.fetch_member(int(user_id))
+                except Exception:
+                    member = None
+            name = (
+                getattr(member, "display_name", None)
+                or getattr(getattr(member, "user", None), "global_name", None)
+                or getattr(getattr(member, "user", None), "name", None)
+                or f"User {str(user_id)[-4:]}"
+            )
+            avatar_url = getattr(getattr(member, "display_avatar", None), "url", None)
+            if not avatar_url:
+                avatar_url = getattr(getattr(getattr(member, "user", None), "display_avatar", None), "url", None)
+            data = next((item for key, item in visible if str(key) == str(user_id)), {})
+            return str(name), avatar_url, level_from_xp(data.get("xp"))
+
+        profiles = await asyncio.gather(*(resolve_member(str(user_id)) for user_id, _data in visible))
+        member_names = {str(user_id): profile[0] for (user_id, _data), profile in zip(visible, profiles)}
+        member_levels = {str(user_id): profile[2] for (user_id, _data), profile in zip(visible, profiles)}
+
+        async def fetch_image(url: str | None) -> bytes | None:
+            if not url:
+                return None
+            return await asyncio.to_thread(load_discord_image, url)
+
+        avatar_payloads = await asyncio.gather(*(fetch_image(profile[1]) for profile in profiles))
+        avatar_bytes_by_user = {
+            str(user_id): payload
+            for (user_id, _data), payload in zip(visible, avatar_payloads)
+            if payload
+        }
+        guild_icon_url = getattr(getattr(guild, "icon", None), "url", None)
+        guild_icon_bytes = await fetch_image(guild_icon_url)
+
         png = await asyncio.to_thread(
-            render_leaderboard_card, getattr(guild, "name", "Discord Server"), entries,
-            page=page, page_size=10, requester_id=requester_id, member_names=member_names,
+            render_leaderboard_card,
+            getattr(guild, "name", "Discord Server"),
+            entries,
+            page=page,
+            page_size=10,
+            requester_id=requester_id,
+            member_names=member_names,
+            member_levels=member_levels,
+            avatar_bytes_by_user=avatar_bytes_by_user,
+            guild_icon_bytes=guild_icon_bytes,
         )
         total_pages = max(1, (len(entries) + 9) // 10)
         embed = self.discord.Embed(
