@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import math
 import logging
 import os
 import signal
@@ -388,6 +389,82 @@ class YtDlpClient:
             return stdout.decode("utf-8-sig").strip()
         except UnicodeDecodeError as error:
             raise YtDlpError("yt-dlp memulangkan teks URL yang tidak sah.") from error
+
+
+    async def fetch_video_info(self, source: str) -> dict[str, Any]:
+        """Inspect one video URL without downloading media or accepting a playlist."""
+        source = _http_source(source)
+        metadata = await self._run_json((
+            "--js-runtimes", "node", "--dump-single-json", "--skip-download",
+            "--no-playlist", "--no-warnings", source,
+        ))
+        item: Mapping[str, Any] = metadata
+        entries = metadata.get("entries")
+        if isinstance(entries, list):
+            item = next((entry for entry in entries if isinstance(entry, Mapping)), {})
+        title = str(item.get("title") or "").strip()
+        if not title:
+            raise YtDlpError("Maklumat video tidak mengandungi tajuk.")
+        page_url = item.get("webpage_url") or item.get("original_url") or source
+        try:
+            parsed_page = urlsplit(str(page_url))
+            if parsed_page.scheme.lower() not in {"http", "https"} or not parsed_page.hostname:
+                raise ValueError
+            if parsed_page.username or parsed_page.password:
+                raise ValueError
+            _ = parsed_page.port
+        except ValueError as error:
+            raise YtDlpError("Pautan video yang dipulangkan yt-dlp tidak sah.") from error
+        try:
+            duration_value = float(item.get("duration") or 0)
+            duration = duration_value if math.isfinite(duration_value) and duration_value > 0 else None
+        except (TypeError, ValueError, OverflowError):
+            duration = None
+        try:
+            views_value = int(item.get("view_count"))
+            views = views_value if views_value >= 0 else None
+        except (TypeError, ValueError, OverflowError):
+            views = None
+        thumbnail = item.get("thumbnail")
+        if not isinstance(thumbnail, str) or len(thumbnail) > 2048:
+            thumbnails = item.get("thumbnails")
+            thumbnail = next(
+                (
+                    value.get("url") for value in reversed(thumbnails)
+                    if isinstance(value, Mapping) and isinstance(value.get("url"), str)
+                ),
+                None,
+            ) if isinstance(thumbnails, list) else None
+        if isinstance(thumbnail, str):
+            try:
+                parsed_thumbnail = urlsplit(thumbnail)
+                if parsed_thumbnail.scheme.lower() not in {"http", "https"} or not parsed_thumbnail.hostname:
+                    thumbnail = None
+                elif parsed_thumbnail.username or parsed_thumbnail.password:
+                    thumbnail = None
+            except ValueError:
+                thumbnail = None
+        extractor = str(item.get("extractor_key") or item.get("extractor") or "").strip()
+        extractor = extractor.removesuffix("Tab").removesuffix("IE").replace("_", " ").strip()
+        if not extractor:
+            extractor = urlsplit(str(page_url)).hostname or "Video"
+        if extractor.casefold() == "youtube":
+            extractor = "YouTube"
+        live_status = str(item.get("live_status") or "").lower()
+        return {
+            "title": title[:1000],
+            "url": str(page_url)[:2048],
+            "source": extractor[:100],
+            "uploader": str(
+                item.get("uploader") or item.get("channel") or item.get("creator")
+                or item.get("artist") or "Tidak diketahui"
+            )[:200],
+            "duration": duration,
+            "thumbnail": thumbnail,
+            "views": views,
+            "live": bool(item.get("is_live") or live_status == "is_live"),
+            "description": str(item.get("description") or "")[:12_000],
+        }
 
     async def fetch_audio_url(self, source: str) -> str:
         """Resolve a single best-audio media URL for the Pycord FFmpeg source."""

@@ -119,5 +119,47 @@ class YtDlpMediaTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(client.commands, [])
 
 
+
+    async def test_fetch_video_info_maps_ytdlp_metadata_without_download(self):
+        class Client(YtDlpClient):
+            async def _run_json(self, args):
+                self.args = tuple(args)
+                return {
+                    "title": "Video title",
+                    "webpage_url": "https://www.youtube.com/watch?v=abc12345678",
+                    "extractor_key": "Youtube",
+                    "uploader": "Kirin",
+                    "duration": 120.5,
+                    "view_count": 1500,
+                    "thumbnail": "https://i.ytimg.com/vi/abc12345678/hqdefault.jpg",
+                    "is_live": False,
+                    "description": "Full description",
+                }
+
+        client = Client("yt-dlp")
+        info = await client.fetch_video_info("https://youtu.be/abc12345678")
+        self.assertEqual(info["title"], "Video title")
+        self.assertEqual(info["source"], "YouTube")
+        self.assertEqual(info["duration"], 120.5)
+        self.assertEqual(info["views"], 1500)
+        self.assertIn("--skip-download", client.args)
+        self.assertIn("--no-playlist", client.args)
+
+    async def test_fetch_video_info_rejects_missing_title_and_bad_return_url(self):
+        class Client(YtDlpClient):
+            def __init__(self, metadata):
+                super().__init__("yt-dlp")
+                self.metadata = metadata
+            async def _run_json(self, args):
+                return self.metadata
+
+        with self.assertRaises(YtDlpError):
+            await Client({"webpage_url": "https://youtube.com"}).fetch_video_info("https://youtube.com/watch?v=abc")
+        with self.assertRaises(YtDlpError):
+            await Client({
+                "title": "Bad URL",
+                "webpage_url": "javascript:alert(1)",
+            }).fetch_video_info("https://youtube.com/watch?v=abc")
+
 if __name__ == "__main__":
     unittest.main()
