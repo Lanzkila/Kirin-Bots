@@ -42,15 +42,17 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
     },
     "anime": {
         "label": "Anime", "emoji": "🌸",
-        "description": "Feed AniList, carian anime, watak, seiyuu dan watchlist.",
+        "description": "Jadual airing, feed AniList, carian anime, watak, seiyuu dan watchlist.",
         "items": [
+            (("animeairing",), "Lihat anime Jepun bukan dewasa yang akan airing dalam tempoh 1–168 jam."),
             (("anilist",), "Jadual, seasonal, studio, manga, staff dan reminder airing."),
             (("character", "seiyuu"), "Cari watak dan pelakon suara."),
             (("animerandom", "countdown", "animecompare"), "Anime rawak, countdown episod dan perbandingan MAL."),
             (("watchlist",), "Urus Plan to Watch, Watching, Completed dan status lain."),
         ],
         "examples": [
-            ("/character name:Frieren", "Cari maklumat watak."),
+            ("/animeairing hours:24", "Lihat anime yang akan airing dalam 24 jam."),
+            ("/character name:Frieren", "Cari maklumat watak.")
             ("/anilist seasonal", "Lihat anime mengikut musim."),
             ("/watchlist list", "Lihat watchlist peribadi."),
         ],

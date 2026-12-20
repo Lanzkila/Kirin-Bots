@@ -54,6 +54,38 @@ class AniListClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([item["id"] for item in result], [1, 2])
         self.assertEqual([item["media"]["id"] for item in result], [22, 21])
 
+    async def test_upcoming_schedules_uses_requested_hours_and_filters_results(self):
+        now = 1_800_000_000
+
+        class Client(AniListClient):
+            def __init__(self):
+                self.variables = []
+
+            async def request(self, query, variables=None):
+                self.variables.append(dict(variables or {}))
+                rows = [
+                    {"id": 2, "airingAt": now + 3600, "episode": 2, "media": {"id": 21, "isAdult": False, "countryOfOrigin": "JP"}},
+                    {"id": 1, "airingAt": now + 1800, "episode": 1, "media": {"id": 22, "isAdult": False, "countryOfOrigin": "JP"}},
+                    {"id": 3, "airingAt": now + 3600, "episode": 3, "media": {"id": 23, "isAdult": True, "countryOfOrigin": "JP"}},
+                    {"id": 4, "airingAt": now + 3600, "episode": 4, "media": {"id": 24, "isAdult": False, "countryOfOrigin": "US"}},
+                    {"id": 5, "airingAt": now + 7 * 3600, "episode": 5, "media": {"id": 25, "isAdult": False, "countryOfOrigin": "JP"}},
+                    {"id": 6, "airingAt": now - 1, "episode": 6, "media": {"id": 26, "isAdult": False, "countryOfOrigin": "JP"}},
+                    {"id": 2, "airingAt": now + 3600, "episode": 2, "media": {"id": 21, "isAdult": False, "countryOfOrigin": "JP"}},
+                ]
+                return {"Page": {"airingSchedules": rows, "pageInfo": {"hasNextPage": False}}}
+
+        client = Client()
+        result = await client.upcoming_schedules(6, now_seconds=now)
+        self.assertEqual(client.variables, [{"page": 1, "from": now, "to": now + 6 * 3600}])
+        self.assertEqual([item["id"] for item in result], [1, 2])
+        self.assertEqual([item["media"]["id"] for item in result], [22, 21])
+
+    async def test_upcoming_schedules_rejects_invalid_hour_windows(self):
+        client = AniListClient()
+        for value in (0, 169, True, "24.5", "invalid"):
+            with self.subTest(hours=value), self.assertRaises(ValueError):
+                await client.upcoming_schedules(value, now_seconds=1_800_000_000)
+
     async def test_find_anime_validates_id_and_normalizes_result(self):
         class Client(AniListClient):
             async def request(self, query, variables=None):

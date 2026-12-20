@@ -601,6 +601,18 @@ class AnimeIntegrationsRuntime:
         self.bot = bot
         discord = self.discord
 
+        @bot.bridge_command(name="animeairing", description="Anime yang akan airing dalam tempoh pilihan")
+        @bridge.bridge_option("hours", int, description="Dalam berapa jam (1–168)", min_value=1, max_value=168, required=False)
+        async def anime_airing(ctx: Any, hours: int = 24) -> None:
+            try:
+                selected_hours = 24 if hours is None else int(hours)
+                await self._defer_public(ctx)
+                schedules = await self.anilist.upcoming_schedules(selected_hours)
+                await self._send_public(ctx, embed=self._airing_embed(schedules, selected_hours))
+            except Exception as error:
+                self.logger.exception("[AniList] Upcoming airing lookup gagal.")
+                await _respond(ctx, f"❌ {_short(error, 200)}")
+
         @bot.bridge_group(name="anilist", description="Kelola feed dan reminder AniList", invoke_without_command=True)
         @bridge.map_to("list")
         async def anilist_list(ctx: Any) -> None:
@@ -1071,6 +1083,33 @@ class AnimeIntegrationsRuntime:
             if image:
                 embed.set_thumbnail(url=image)
         embed.set_footer(text=f"Disusun mengikut populariti · Halaman {page + 1}/{pages} · Data AniList")
+        return embed
+
+    def _airing_embed(self, schedules: list[dict[str, Any]], hours: int) -> Any:
+        rows = []
+        for item in schedules[:20]:
+            media = item.get("media")
+            if not isinstance(media, Mapping):
+                continue
+            airing_at = _nonnegative_int(item.get("airingAt"))
+            episode = _nonnegative_int(item.get("episode"))
+            if airing_at <= 0:
+                continue
+            rows.append(
+                f"<t:{airing_at}:R> • Ep {episode or '?'} — {self._media_link(media)}"
+            )
+        description = (
+            "\n".join(rows)
+            if rows else f"Tiada anime dijadualkan untuk {hours} jam akan datang."
+        )
+        embed = self.discord.Embed(
+            title="📅 Anime Akan Airing",
+            description=description[:4096],
+            colour=0x4169E1,
+        )
+        embed.set_footer(
+            text=f"Dalam {hours} jam · Menunjukkan {len(rows)}/{len(schedules)} anime · AniList"
+        )
         return embed
 
     def _schedule_entries(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:

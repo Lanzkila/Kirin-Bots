@@ -161,6 +161,21 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
         )
         self.runtime.client = self.client
 
+    async def test_animeairing_embed_shows_relative_episode_and_window(self):
+        embed = self.runtime._airing_embed([{
+            "airingAt": 1_800_000_100,
+            "episode": 7,
+            "media": {
+                "title": {"english": "Example Anime"},
+                "siteUrl": "https://anilist.co/anime/21",
+            },
+        }], 24)
+        self.assertEqual(embed.kwargs["title"], "📅 Anime Akan Airing")
+        self.assertIn("<t:1800000100:R>", embed.kwargs["description"])
+        self.assertIn("Ep 7", embed.kwargs["description"])
+        self.assertIn("Example Anime", embed.kwargs["description"])
+        self.assertIn("Dalam 24 jam", embed.footer["text"])
+
     async def test_anilist_server_subscription_sends_once_and_checkpoints(self):
         self.store.update_guild_fields(self.guild.id, {
             "anime": {

@@ -285,15 +285,16 @@ class AniListClient:
         media = page.get("media") if isinstance(page, Mapping) else []
         return [dict(item) for item in media if isinstance(item, Mapping)] if isinstance(media, list) else []
 
-    async def recent_schedules(self, *, now_seconds: int | None = None) -> list[dict[str, Any]]:
-        import time
-
-        now = int(time.time()) if now_seconds is None else int(now_seconds)
-        start = now - CATCHUP_WINDOW_SECONDS
-        end = now + 60
+    async def _schedules_between(
+        self,
+        *,
+        start: int,
+        end: int,
+        minimum_airing_at: int,
+        maximum_airing_at: int,
+    ) -> list[dict[str, Any]]:
         schedules: list[dict[str, Any]] = []
         seen: set[str] = set()
-
         for page in range(1, MAX_SCHEDULE_PAGES + 1):
             data = await self.request(
                 RECENT_SCHEDULE_QUERY,
@@ -316,7 +317,7 @@ class AniListClient:
                     media_id = _safe_positive_int(media.get("id"))
                     if media_id is None or media.get("isAdult") is True or media.get("countryOfOrigin") != "JP":
                         continue
-                    if airing_at > now + 30 or airing_at < start:
+                    if airing_at < minimum_airing_at or airing_at > maximum_airing_at:
                         continue
                     key = str(schedule_id)
                     if key in seen:
@@ -333,6 +334,44 @@ class AniListClient:
             page_info = page_data.get("pageInfo")
             if not isinstance(page_info, Mapping) or page_info.get("hasNextPage") is not True:
                 break
-
         schedules.sort(key=lambda item: (item["airingAt"], item["id"]))
         return schedules
+
+    async def recent_schedules(self, *, now_seconds: int | None = None) -> list[dict[str, Any]]:
+        import time
+
+        now = int(time.time()) if now_seconds is None else int(now_seconds)
+        start = now - CATCHUP_WINDOW_SECONDS
+        return await self._schedules_between(
+            start=start,
+            end=now + 60,
+            minimum_airing_at=start,
+            maximum_airing_at=now + 30,
+        )
+
+    async def upcoming_schedules(
+        self,
+        hours: object = 24,
+        *,
+        now_seconds: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return Japanese non-adult airing schedules in the next 1–168 hours."""
+        if isinstance(hours, bool):
+            raise ValueError("Tempoh mesti antara 1 hingga 168 jam.")
+        try:
+            window_hours = int(hours)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError("Tempoh mesti antara 1 hingga 168 jam.") from error
+        if window_hours < 1 or window_hours > 168 or str(window_hours) != str(hours).strip():
+            raise ValueError("Tempoh mesti antara 1 hingga 168 jam.")
+
+        import time
+
+        now = int(time.time()) if now_seconds is None else int(now_seconds)
+        end = now + window_hours * 3600
+        return await self._schedules_between(
+            start=now,
+            end=end,
+            minimum_airing_at=now,
+            maximum_airing_at=end,
+        )
