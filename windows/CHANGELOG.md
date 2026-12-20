@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 16:27 MYT_
+_Generated: 20 Dec 2026 • 17:25 MYT_
+
+## 20 Dec 2026 • 17:25 MYT — `2415d44`
+
+**docs(android): prepare v0.3.24 and desktop v0.1.13 notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2415d4476b6691795a67d5e287aa17264730bd5e)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ➕ Added: `desktop/release notes/0.1.13.md`
 
 ## 20 Dec 2026 • 16:26 MYT — `a651a41`
 
@@ -750,19 +758,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/README.md`
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ✏️ Updated: `desktop/release notes/0.1.9.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 20:36 MYT — `920ecb9`
-
-**feat(desktop): support in-place app updates for published releases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/920ecb987c554afb29918ded83c7a541bf61f8ae)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ➕ Added: `desktop/release notes/0.1.9.md`
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
 - ✏️ Updated: `desktop/ui/index.html`
