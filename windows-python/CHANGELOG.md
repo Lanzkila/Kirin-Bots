@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:37 MYT_
+_Generated: 20 Dec 2026 • 22:39 MYT_
+
+## 20 Dec 2026 • 22:38 MYT — `3864f79`
+
+**docs(python): mark atomic Presence Auto port verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3864f7953fe509937d35d6594334afe0b4e3a16f)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 22:37 MYT — `573efc2`
 
@@ -921,13 +928,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/runtime/music_queue.py`
 - ➕ Added: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 02:38 MYT — `63a6e2a`
-
-**test(windows-python): import Presence manager in Gateway test**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/63a6e2ad40db66077dc040af36e683e001e430bc)
-
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ---
 
