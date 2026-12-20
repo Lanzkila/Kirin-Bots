@@ -1,3 +1,11 @@
+Unified Kirin Bots mascot branding — WIP (2026-12-20)
+- [DONE] Add one transparent mascot + wordmark PNG master and share the exact artwork across the Desktop UI and Android resources.
+- [DONE] Replace the old Desktop sidebar/overview SVG references with transparent PNG assets and add the PNG favicon.
+- [DONE] Switch Windows Desktop CI and release icon generation to the shared transparent PNG source.
+- [DONE] Wire Android launcher, round launcher, monochrome, notification, splash and in-app header resources to the new mascot artwork.
+- [WIP] Run Desktop UI/static checks, Android unit tests and Android/Windows build verification for the new assets.
+- [TODO] Inspect the installed Windows icon/shortcut and Android launcher/splash on real devices before marking branding acceptance complete.
+
 Desktop 0.1.12 — Settings layout and KirinBackup status badge (PRE_RELEASE preparation 2026-12-20)
 - [DONE] Set the next Windows Desktop version after published desktop-v0.1.11: synchronize package.json, Tauri and Cargo to 0.1.12.
 - [DONE] Stretch the Desktop data / Local Storage card to match the Bot token card height in the two-column Settings layout; preserve the responsive stacked layout.

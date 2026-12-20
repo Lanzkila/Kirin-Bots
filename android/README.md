@@ -3,10 +3,10 @@
 Native Android implementation of Kirin Bots, adapted from the Kotlin runtime and UI in BotsApp.
 
 <p align="center">
-  <img src="branding/kirin-bots-wordmark.svg" alt="Kirin Bots logo" width="720">
+  <img src="../branding/kirinbots-brand.png" alt="Kirin Bots mascot logo" width="256">
 </p>
 
-The app uses the standalone Kirin Bots cyber-kirin identity. Source SVGs, palette and usage notes are in [branding](branding/README.md).
+The app uses the shared transparent Kirin Bots mascot logo shown above. The canonical PNG master and cross-platform asset notes are in the repository-level [branding](../branding/README.md); Android launcher-safe and monochrome variants are stored in `app/src/main/res/drawable-nodpi/`.
 
 ## Architecture
 

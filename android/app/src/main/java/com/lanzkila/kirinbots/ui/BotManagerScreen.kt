@@ -427,13 +427,21 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                     if (page == Page.SETTINGS || page == Page.PRESENCE) {
                         Text(topBarTitle, fontWeight = FontWeight.SemiBold)
                     } else {
-                        Column {
-                            Text("KirinBots", fontWeight = FontWeight.Bold)
-                            Text(
-                                "ONE LOCAL DISCORD BOT",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Image(
+                                painter = painterResource(id = R.drawable.kirinbots_brand),
+                                contentDescription = "Kirin Bots mascot",
+                                modifier = Modifier.size(48.dp)
                             )
+                            Spacer(Modifier.width(8.dp))
+                            Column {
+                                Text("KirinBots", fontWeight = FontWeight.Bold)
+                                Text(
+                                    "ONE LOCAL DISCORD BOT",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 },

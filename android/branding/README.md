@@ -1,25 +1,16 @@
-# Kirin Bots visual identity
+# Kirin Bots mascot identity
 
-Kirin Bots uses a dedicated cyber-kirin identity created for this repository. It does not reuse the BotsApp logo or its speech-bubble motif.
+Kirin Bots uses the chibi kirin-dragon mascot and full “Kirin Bots” wordmark shown in the shared transparent PNG master.
 
-## Concept
+## Canonical artwork
 
-The mark combines a front-facing mechanical kirin head with a single gold horn, cyan antler-like signal branches, illuminated eyes and an indigo armored mane. The kirin references the repository name; the mechanical styling represents the bot and automation side of the project.
+- [`../../branding/kirinbots-brand.png`](../../branding/kirinbots-brand.png) — full mascot + wordmark master; shared byte-for-byte with Desktop.
+- [`../app/src/main/res/drawable-nodpi/kirinbots_brand.png`](../app/src/main/res/drawable-nodpi/kirinbots_brand.png) — Android copy of the canonical full artwork.
+- [`../app/src/main/res/drawable-nodpi/kirinbots_launcher.png`](../app/src/main/res/drawable-nodpi/kirinbots_launcher.png) — reduced safe-area foreground for Android adaptive launcher icons.
+- [`../app/src/main/res/drawable-nodpi/kirinbots_monochrome.png`](../app/src/main/res/drawable-nodpi/kirinbots_monochrome.png) — white transparency-preserving adaptive-icon/system variant.
 
-## Source assets
+## Usage
 
-- [`kirin-bots-mark.svg`](kirin-bots-mark.svg) — standalone emblem for icons and compact placements.
-- [`kirin-bots-wordmark.svg`](kirin-bots-wordmark.svg) — repository wordmark with the emblem and “KIRIN BOTS” name.
-- Android launcher, monochrome, splash and notification versions are wired under `app/src/main/res/`.
+Use the full PNG for the in-app brand, splash screen, documentation and larger artwork. Android's adaptive foreground is scaled inside the launcher safe area so the mascot and wordmark remain within the mask. The monochrome resource is intentionally white for launcher theming and notification surfaces.
 
-## Palette
-
-| Role | Color |
-|---|---|
-| Midnight background | `#0B1028` |
-| Deep indigo armor | `#242B63` |
-| Ice armor | `#EAF2FF` |
-| Electric cyan | `#10DDF2` |
-| Horn gold | `#F5C46A` |
-
-Use the standalone mark on plain backgrounds. Use the wordmark on a dark background so the white and cyan lettering stays legible. Do not stretch, recolor individual details or combine the artwork with BotsApp branding.
+Do not substitute the retired vector mark/wordmark or recreate the mascot with a different illustration. Desktop and Android must retain the same generated mascot artwork.

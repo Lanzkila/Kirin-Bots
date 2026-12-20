@@ -1,5 +1,12 @@
 NEXT DEVELOPMENT PLAN
 ---------------------
+Unified Kirin Bots mascot branding — WIP (2026-12-20)
+- [DONE] Add the shared transparent full mascot + wordmark PNG to Android drawable-nodpi resources.
+- [DONE] Use an adaptive-safe version for launcher/round launcher icons and a white monochrome variant for themed launcher and notification surfaces.
+- [DONE] Route Android splash resources and the main app header through the new shared mascot artwork.
+- [WIP] Run Android source verification, resource compilation, unit tests and debug APK builds with the new PNG resources.
+- [TODO] Inspect launcher masking, notification silhouette and splash/header rendering on a physical Android device.
+
 Android 0.3.23 — playlist queue and chat-aware Presence (PRE_RELEASE preparation 2026-12-20)
 - [DONE] Set the next Android version after published v0.3.22: VERSION_NAME 0.3.23, VERSION_CODE 38, channel PRE_RELEASE.
 - [DONE] Add YouTube / YouTube Music playlist URL expansion through the existing yt-dlp Python bridge; preserve order and duplicates, skip unavailable items, and enqueue up to 100 playable tracks as one bounded batch.

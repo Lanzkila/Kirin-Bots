@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, iconSvg, windowsWorkflow, releaseWorkflow] = await Promise.all([
+const [html, js, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, releaseWorkflow] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
@@ -20,7 +20,17 @@ const [html, js, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistT
   readFile(resolve(root, 'package.json'), 'utf8'),
   readFile(resolve(root, 'src-tauri/Cargo.toml'), 'utf8'),
   readFile(resolve(root, 'ui/style.css'), 'utf8'),
-  readFile(resolve(root, 'ui/assets/kirinbots-icon.svg'), 'utf8'),
+  readFile(resolve(root, 'ui/assets/kirinbots-icon.png')),
+  readFile(resolve(root, 'ui/assets/kirinbots-brand.png')),
+  readFile(resolve(root, '../branding/kirinbots-brand.png')),
+  readFile(resolve(root, '../android/app/src/main/res/drawable-nodpi/kirinbots_brand.png')),
+  readFile(resolve(root, '../android/app/src/main/res/drawable-nodpi/kirinbots_launcher.png')),
+  readFile(resolve(root, '../android/app/src/main/res/drawable-nodpi/kirinbots_monochrome.png')),
+  readFile(resolve(root, '../android/app/src/main/res/drawable/kirinbots_logo.xml'), 'utf8'),
+  readFile(resolve(root, '../android/app/src/main/res/drawable/kirinbots_logo_foreground.xml'), 'utf8'),
+  readFile(resolve(root, '../android/app/src/main/res/drawable/kirinbots_monochrome.xml'), 'utf8'),
+  readFile(resolve(root, '../android/app/src/main/res/drawable/kirinbots_notification.xml'), 'utf8'),
+  readFile(resolve(root, '../android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt'), 'utf8'),
   readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8'),
   readFile(resolve(root, '../.github/workflows/release.yml'), 'utf8')
 ]);
@@ -33,17 +43,35 @@ const desktopVersionsSynced = versionPattern.test(desktopPackage.version)
   && tauriConfig.version === cargoVersion;
 const windowsIconConfigured = Array.isArray(tauriConfig.bundle?.icon)
   && tauriConfig.bundle.icon.includes('icons/icon.ico');
-const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-icon.svg --output src-tauri/icons';
+const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-icon.png --output src-tauri/icons';
 const iconGenerationWired = windowsWorkflow.includes(iconGenerationCommand)
   && releaseWorkflow.includes(iconGenerationCommand);
-const sharedAndroidLogo = html.includes('<img src="assets/kirinbots-icon.svg" alt="">')
-  && html.includes('<img class="hero-mark" src="assets/kirinbots-icon.svg" alt="" aria-hidden="true">')
-  && iconSvg.includes('viewBox="0 0 108 108"')
-  && iconSvg.includes('M54,14')
-  && iconSvg.includes('M45,37')
-  && iconSvg.includes('fill="#0B1028"')
+const isTransparentSquarePng = (buffer) => Buffer.isBuffer(buffer)
+  && buffer.length > 64
+  && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+  && buffer.readUInt32BE(16) === 256
+  && buffer.readUInt32BE(20) === 256
+  && (buffer.includes(Buffer.from('tRNS')) || buffer[25] === 4 || buffer[25] === 6);
+const sharedMascotBranding = isTransparentSquarePng(desktopIconPng)
+  && isTransparentSquarePng(desktopBrandPng)
+  && isTransparentSquarePng(canonicalBrandPng)
+  && isTransparentSquarePng(androidBrandPng)
+  && isTransparentSquarePng(androidLauncherPng)
+  && isTransparentSquarePng(androidMonochromePng)
+  && desktopIconPng.equals(canonicalBrandPng)
+  && desktopBrandPng.equals(canonicalBrandPng)
+  && androidBrandPng.equals(canonicalBrandPng)
+  && html.includes('<link rel="icon" type="image/png" href="assets/kirinbots-icon.png">')
+  && html.includes('<img src="assets/kirinbots-icon.png" alt="">')
+  && html.includes('<img class="hero-mark" src="assets/kirinbots-brand.png" alt="" aria-hidden="true">')
   && style.includes('.brand-mark img')
-  && style.includes('.hero-mark');
+  && style.includes('object-fit: contain;')
+  && style.includes('.hero-mark')
+  && androidLogoXml.includes('@drawable/kirinbots_brand')
+  && androidForegroundXml.includes('@drawable/kirinbots_launcher')
+  && androidMonochromeXml.includes('@drawable/kirinbots_monochrome')
+  && androidNotificationXml.includes('@drawable/kirinbots_monochrome')
+  && androidScreen.includes('R.drawable.kirinbots_brand');
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const seen = new Set();
@@ -254,7 +282,7 @@ if (!updaterWired) failures.push('Windows app updater must detect published rele
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
 if (!windowsIconConfigured) failures.push('Tauri must bundle icons/icon.ico for Windows executables and shortcuts.');
 if (!iconGenerationWired) failures.push('Windows CI and release workflow must generate icons from the shared Android logo before building.');
-if (!sharedAndroidLogo) failures.push('Sidebar, overview and Windows app icon must share the Android-derived Kirin Bots logo.');
+if (!sharedMascotBranding) failures.push('Desktop and Android must use the same transparent Kirin Bots mascot PNG, with valid Android launcher and monochrome variants.');
 
 if (failures.length) {
   for (const failure of failures) console.error(failure);
@@ -262,6 +290,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, Android branding, year-aware copyright footer and Windows self-update wiring).' 
+    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, shared transparent mascot branding, year-aware copyright footer and Windows self-update wiring).' 
   );
 }

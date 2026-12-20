@@ -66,7 +66,7 @@ Not included in this desktop update:
 
 ## Android-matched desktop icon and version source
 
-The Desktop UI, application executable and Windows installer shortcut use the same Kirin Bots emblem as the Android launcher. The frontend renders the vector artwork from `ui/assets/kirinbots-icon.svg`; the Windows installer uses a multi-resolution ICO derived from that same Android launcher artwork, with dedicated 16, 32, 48, 64, 128 and 256 px frames. The icon is not enlarged from a small bitmap.
+The Desktop UI, application executable, Windows installer shortcut and Android app use the same transparent Kirin Bots mascot artwork. The frontend uses `ui/assets/kirinbots-icon.png` for compact placements and `ui/assets/kirinbots-brand.png` for the full mascot lockup. Both files share the canonical master at `branding/kirinbots-brand.png`. The Windows workflows generate the multi-resolution ICO directly from that transparent PNG, including the 16, 24, 32, 48, 64, 128 and 256 px frames. Android uses the same full artwork for its splash/header, plus safe-area and monochrome PNG variants for adaptive launcher icons and system surfaces.
 
 The source version baseline is synchronized at **0.1.8** in `desktop/package.json`, `desktop/src-tauri/tauri.conf.json` and `desktop/src-tauri/Cargo.toml`. The release workflow stages the next version into all three files before building (the next Windows release resolves to 0.1.9). Sidebar and header labels read the version embedded in the running executable; they do not maintain a separate HTML version string.
 
