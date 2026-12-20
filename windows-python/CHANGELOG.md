@@ -6,6 +6,13 @@ _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
 _Generated: 20 Dec 2026 • 22:35 MYT_
 
+## 20 Dec 2026 • 22:35 MYT — `54b8f2f`
+
+**fix(python): use atomic global Presence Auto handler**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54b8f2f898dcaf6e41c68c5bcfbc22de5749d177)
+
+- ✏️ Updated: `windows-python/src/runtime/commands.py`
+
 ## 20 Dec 2026 • 22:35 MYT — `9bc4253`
 
 **fix(python): add atomic Auto Presence update**  
@@ -940,22 +947,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
 - ➕ Added: `windows-python/tests/test_runtime_commands.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:35 MYT — `1d5c6c6`
-
-**feat(windows-python): add initial Pycord Gateway adapter**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d5c6c62e8c9e4580e95159cc31ac3ef99afd877)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/pyproject.toml`
-- ✏️ Updated: `windows-python/src/runtime/__init__.py`
-- ➕ Added: `windows-python/src/runtime/__main__.py`
-- ➕ Added: `windows-python/src/runtime/cli.py`
-- ➕ Added: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/storage/advanced_store.py`
-- ➕ Added: `windows-python/tests/test_advanced_store.py`
-- ➕ Added: `windows-python/tests/test_discord_client.py`
 
 ---
 
