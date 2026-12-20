@@ -4,7 +4,30 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 12:08 MYT_
+_Generated: 20 Dec 2026 • 12:29 MYT_
+
+## 20 Dec 2026 • 12:28 MYT — `cfc3089`
+
+**Port remaining Windows publisher, anime and rank modules to Python**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cfc308978d510fc177909c23511a6aa4a0713d18)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/pyproject.toml`
+- ➕ Added: `windows-python/src/core/publisher_policy.py`
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+- ➕ Added: `windows-python/src/runtime/anime_tools.py`
+- ➕ Added: `windows-python/src/runtime/auto_link_publisher.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ➕ Added: `windows-python/src/runtime/publishers.py`
+- ➕ Added: `windows-python/src/runtime/rank_cards.py`
+- ➕ Added: `windows-python/src/services/anime_discovery.py`
+- ➕ Added: `windows-python/tests/test_anime_discovery.py`
+- ➕ Added: `windows-python/tests/test_anime_tools.py`
+- ➕ Added: `windows-python/tests/test_auto_link_publisher.py`
+- ➕ Added: `windows-python/tests/test_publisher_policy.py`
+- ➕ Added: `windows-python/tests/test_rank_cards.py`
 
 ## 20 Dec 2026 • 12:07 MYT — `db74da3`
 
@@ -919,13 +942,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/core/music_colors.py`
 - ➕ Added: `windows-python/tests/test_music_colors.py`
-
-## 20 Dec 2026 • 01:07 MYT — `68bfac5`
-
-**fix(windows-python): complete store tests and wheel checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68bfac55dd3bff440dc302fd641ba6bdca1de158)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
