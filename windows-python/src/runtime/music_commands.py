@@ -44,6 +44,32 @@ def _duration(value: object) -> str:
     return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes}:{seconds:02d}"
 
 
+def _playlist_queue_embed(discord: Any, playlist: Mapping[str, Any], track: Mapping[str, Any]) -> Any:
+    """Render the Node.js 'Playlist Added to Queue' card from validated metadata."""
+    if discord is None or not callable(getattr(discord, "Embed", None)):
+        raise RuntimeError("Kad playlist Discord tidak tersedia.")
+    count = _count(playlist.get("count"))
+    playlist_title = _short(playlist.get("title") or "YouTube Music Playlist", 256)
+    playlist_url = str(playlist.get("url") or track.get("url") or "")
+    track_title = _short(track.get("title") or "Lagu", 90)
+    track_url = str(track.get("url") or "")
+    embed = discord.Embed(
+        title=playlist_title,
+        url=playlist_url or None,
+        description=(
+            f"**{count} lagu** dimasukkan mengikut susunan asal playlist.\n\n"
+            f"▶️ Bermula dengan: [{track_title}]({track_url})"
+        ),
+        color=0x5865F2,
+    )
+    embed.set_author(name="📃 Playlist Added to Queue")
+    thumbnail = playlist.get("thumbnail")
+    if isinstance(thumbnail, str) and thumbnail.startswith("https://"):
+        embed.set_thumbnail(url=thumbnail)
+    embed.set_footer(text="Semua lagu ditambah dalam susunan playlist asal.")
+    return embed
+
+
 async def _send(
     ctx: Any,
     content: str | None = None,
@@ -412,20 +438,21 @@ def register_music_commands(
             track = result.get("track") or {}
             playlist = result.get("playlist")
             title = _short(track.get("title") or "Lagu", 150)
-            if isinstance(playlist, Mapping):
-                count = int(playlist.get("count") or 0)
-                message = f"✅ **{count} lagu** daripada playlist ditambah. Bermula dengan **{title}**."
-            else:
-                message = f"✅ Ditambah ke queue: **{title}**."
+            embed = (
+                _playlist_queue_embed(discord_module, playlist, track)
+                if isinstance(playlist, Mapping) and isinstance(track, Mapping)
+                else None
+            )
+            message = None if embed is not None else f"✅ Ditambah ke queue: **{title}**."
             if panel_manager is not None:
                 await panel_manager.publish_safely(_guild(ctx), getattr(ctx, "channel", None))
             await _refresh_presence(presence, request=query)
             controls = (
                 _request_controls_view(_guild(ctx).id, track)
-                if not isinstance(playlist, Mapping) and isinstance(track, Mapping)
+                if embed is None and isinstance(track, Mapping)
                 else None
             )
-            await _send(ctx, message, view=controls)
+            await _send(ctx, message, view=controls, embed=embed)
         except Exception as error:
             await report_error(ctx, error)
 
