@@ -4,7 +4,16 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 12:30 MYT_
+_Generated: 20 Dec 2026 • 12:33 MYT_
+
+## 20 Dec 2026 • 12:33 MYT — `092af3a`
+
+**Match leaderboard rank cards with Discord member and guild images**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/092af3adab445edc3962a9e0697148016c9096b9)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+- ✏️ Updated: `windows-python/src/runtime/rank_cards.py`
+- ✏️ Updated: `windows-python/tests/test_rank_cards.py`
 
 ## 20 Dec 2026 • 12:30 MYT — `8cb077a`
 
@@ -931,13 +940,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/src/core/music_lyrics.py`
 - ➕ Added: `windows-python/tests/test_music_lyrics.py`
-
-## 20 Dec 2026 • 01:08 MYT — `baec2b6`
-
-**fix(windows-python): keep future imports first in tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/baec2b6f1f95b0af108fd3945b3caec4b1237996)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
