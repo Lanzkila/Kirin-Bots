@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:11 MYT_
+_Generated: 20 Dec 2026 • 23:12 MYT_
+
+## 20 Dec 2026 • 23:12 MYT — `57b56f3`
+
+**test(python): stabilize publisher interaction fixtures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57b56f3db8cc2f822fca5f4b0858f578b49c4b73)
+
+- ✏️ Updated: `windows-python/tests/test_publishers.py`
 
 ## 20 Dec 2026 • 23:11 MYT — `b8d3ce3`
 
@@ -870,14 +877,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccb4489a13cdcdd8c88ab604029b3708ff4c1c68)
 
 - ➕ Added: `windows-python/src/runtime/notifications.py`
-
-## 20 Dec 2026 • 04:52 MYT — `02c1e4b`
-
-**feat(windows-python): add notification policy and persistent queue**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02c1e4b956e0a6604c6b66b11f351ae85215e1fc)
-
-- ➕ Added: `windows-python/src/core/notification_policy.py`
-- ➕ Added: `windows-python/src/storage/notification_store.py`
 
 ---
 
