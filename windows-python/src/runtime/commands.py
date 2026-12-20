@@ -22,8 +22,16 @@ async def _respond(ctx: Any, content: str) -> None:
 
 
 async def _presence_owner_guard(ctx: Any, is_owner: OwnerCheck) -> bool:
-    if await is_owner(int(ctx.author.id)):
-        return True
+    if getattr(ctx, "guild", None) is None:
+        await _respond(ctx, "❌ Command Presence hanya boleh digunakan dalam server Discord.")
+        return False
+    author_id = getattr(getattr(ctx, "author", None), "id", None)
+    if author_id is not None:
+        try:
+            if await is_owner(int(author_id)):
+                return True
+        except (TypeError, ValueError):
+            pass
     await _respond(ctx, "❌ Command Presence hanya boleh digunakan oleh pemilik bot.")
     return False
 
@@ -183,11 +191,13 @@ def register_core_commands(
     async def presence_auto(ctx: Any, state: str, interval: int | None = None) -> None:
         if not await _presence_owner_guard(ctx, is_owner):
             return
-        enabled = state == "on"
+        selected_state = str(state or "").strip().lower()
+        if selected_state not in {"on", "off"}:
+            await _respond(ctx, "❌ Keadaan Auto mesti ON atau OFF.")
+            return
+        enabled = selected_state == "on"
         try:
-            if interval is not None:
-                await presence.set_interval(interval)
-            await presence.set_mode("auto" if enabled else "manual")
+            interval_seconds = await presence.set_auto(enabled, interval)
         except (TypeError, ValueError) as error:
             await _respond(ctx, f"❌ {error}")
             return
@@ -195,7 +205,7 @@ def register_core_commands(
             await _respond(
                 ctx,
                 "✅ Auto Presence **ON**. Activity idle bertukar setiap "
-                f"**{presence.config['auto']['intervalSeconds']} saat**. Semasa muzik, Voice reconnect "
+                f"**{interval_seconds} saat**. Semasa muzik, Voice reconnect "
                 "atau aktiviti chat, Activity mengikut keadaan sebenar. Tetapan ini global.",
             )
         else:
