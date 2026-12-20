@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:36 MYT_
+_Generated: 20 Dec 2026 • 23:40 MYT_
+
+## 20 Dec 2026 • 23:40 MYT — `c10c20d`
+
+**feat(python): intercept all guild channel sends for quiet hours**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c10c20dcff4b2e0d1675f56d5802f71f2e5c2efa)
+
+- ✏️ Updated: `windows-python/src/runtime/notifications.py`
+- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
 
 ## 20 Dec 2026 • 23:36 MYT — `c00bf2b`
 
@@ -864,15 +872,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 05:42 MYT — `42ac5a0`
-
-**test(windows-python): cover autoplay flow and races**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42ac5a087bbfb8538f4ef3af0f16bdce9db78ecc)
-
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ---
 
