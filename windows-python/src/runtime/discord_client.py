@@ -35,6 +35,7 @@ from .telegram_bridge import register_telegram_commands
 from .health_watch import register_healthwatch_commands
 from .help import register_help_command
 from .system_commands import register_system_commands
+from .error_log import ErrorLogRuntime
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -500,6 +501,9 @@ def create_bot(
         discord_module=discord, notification_runtime=notifications,
     )
     bot._kirin_healthwatch = healthwatch_runtime
+    error_log = ErrorLogRuntime(store, resolved_logger, discord_module=discord)
+    error_log.register(bot)
+    bot._kirin_error_log = error_log
     register_system_commands(bot, bridge, resolved_logger, discord_module=discord)
     register_help_command(bot, store, resolved_logger, discord_module=discord)
     return bot
