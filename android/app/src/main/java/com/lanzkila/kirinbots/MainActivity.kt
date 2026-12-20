@@ -3,17 +3,10 @@ package com.lanzkila.kirinbots
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 // import androidx.compose.runtime.LaunchedEffect // Paused while the v0.3.16 Python music resolver is active.
 import kotlinx.coroutines.Dispatchers
 // import kotlinx.coroutines.withContext // Paused while the v0.3.16 Python music resolver is active.
@@ -27,7 +20,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.lanzkila.kirinbots.ui.BotManagerScreen
 import com.lanzkila.kirinbots.ui.BotManagerViewModel
-import com.lanzkila.kirinbots.ui.KirinIntroSplash
+import com.lanzkila.kirinbots.ui.KirinSplashScreen
 import com.lanzkila.kirinbots.ui.theme.KirinBotsTheme
 
 class MainActivity : ComponentActivity() {
@@ -47,19 +40,12 @@ class MainActivity : ComponentActivity() {
 //                     }
 //                 }
 //             }
-            var introFinished by rememberSaveable { mutableStateOf(false) }
+            var showSplash by rememberSaveable { mutableStateOf(true) }
             KirinBotsTheme(themeMode = manager.themeMode) {
-                Box(modifier = Modifier.fillMaxSize()) {
+                if (showSplash) {
+                    KirinSplashScreen(onFinished = { showSplash = false })
+                } else {
                     BotManagerScreen(manager)
-                    AnimatedVisibility(
-                        visible = !introFinished,
-                        modifier = Modifier.fillMaxSize(),
-                        enter = EnterTransition.None,
-                        exit = fadeOut(animationSpec = tween(durationMillis = 260)),
-                        label = "kirinbots-intro-splash"
-                    ) {
-                        KirinIntroSplash(onFinished = { introFinished = true })
-                    }
                 }
             }
         }
