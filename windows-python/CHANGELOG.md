@@ -4,7 +4,14 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 22:59 MYT_
+_Generated: 20 Dec 2026 • 23:01 MYT_
+
+## 20 Dec 2026 • 23:00 MYT — `636d3f6`
+
+**docs(python): mark synthetic runtime and store tests verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/636d3f691286edf654fafb515ac6edc1127b9f8f)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 20 Dec 2026 • 22:58 MYT — `70be530`
 
@@ -883,13 +890,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/tests/test_community.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_persistent_stores.py`
-
-## 20 Dec 2026 • 04:03 MYT — `83e25e9`
-
-**test(windows-python): make restore rollback failure injection cross-platform**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83e25e98b1ed74bc33b8b15a52906a4852c050a2)
-
-- ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
 
 ---
 
