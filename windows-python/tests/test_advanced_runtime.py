@@ -167,6 +167,34 @@ class AdvancedRuntimeTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    def test_chat_xp_award_triggers_level_reward_sync_when_awarded(self):
+        async def scenario():
+            member = SimpleNamespace(id="u", bot=False, guild=SimpleNamespace(id="g"), display_name="Member")
+            message = SimpleNamespace(
+                guild=SimpleNamespace(id="g"), author=member, mentions=[],
+                channel=SimpleNamespace(id="c"), content="ordinary message",
+            )
+            self.runtime.bot = SimpleNamespace(user=SimpleNamespace(id="bot"))
+            self.runtime.level_rewards.sync = AsyncMock(return_value={"ok": True})
+            self.store.update_user_fields("g", "u", {"lastChat": 0})
+            await self.runtime.on_message(message)
+            self.runtime.level_rewards.sync.assert_awaited_once_with(member, notify=True)
+
+        asyncio.run(scenario())
+
+    def test_voice_state_update_triggers_level_reward_sync(self):
+        async def scenario():
+            member = HashableNamespace(id=456, bot=False, guild=SimpleNamespace(id=123), voice=SimpleNamespace(channel=None))
+            self.runtime.level_rewards.sync = AsyncMock(return_value={"ok": True})
+            self.runtime._sync_temporary_voice = AsyncMock()
+            await self.runtime.on_voice_state_update(
+                member, SimpleNamespace(channel=None), SimpleNamespace(channel=SimpleNamespace(id=789))
+            )
+            self.runtime.level_rewards.sync.assert_awaited_once_with(member, notify=True)
+            self.runtime._sync_temporary_voice.assert_awaited_once()
+
+        asyncio.run(scenario())
+
     def test_ai_requires_configured_api_key_without_exposing_it(self):
         async def scenario():
             with self.assertRaisesRegex(RuntimeError, "GEMINI_API_KEY"):

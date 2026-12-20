@@ -444,3 +444,52 @@ class AdvancedStore:
     @staticmethod
     def level(xp: object) -> int:
         return math.floor(math.sqrt(max(0.0, _number(xp)) / 100))
+
+    def update_user_fields(
+        self,
+        guild_id: object,
+        user_id: object,
+        patch: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Atomically update user metadata without replacing XP or counters."""
+        if not isinstance(patch, Mapping):
+            raise TypeError("patch user mesti berupa objek mapping.")
+        gid, uid = str(guild_id), str(user_id)
+        result: dict[str, Any] = {}
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            guild = _ensure_guild(root, gid)
+            user = _ensure_user(guild, uid)
+            user.update(copy.deepcopy(dict(patch)))
+            result.update(copy.deepcopy(user))
+            return root
+
+        self._store.update(mutate)
+        return result
+
+    def prime_level_reward_states(self, guild_id: object) -> int:
+        """Mark existing XP tiers as already notified before enabling rewards."""
+        from core.level_rewards import tier_for_xp
+
+        gid = str(guild_id)
+        updated = 0
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            nonlocal updated
+            guild = _ensure_guild(root, gid)
+            for user_id, raw in list(guild["users"].items()):
+                user = _mapping(raw)
+                state = _mapping(user.get("levelReward"))
+                tier = tier_for_xp(user.get("xp"))
+                if tier is not None:
+                    state["notifiedLevel"] = max(int(_number(state.get("notifiedLevel"))), tier.level)
+                state["checkedAt"] = 0
+                state.pop("retryAt", None)
+                state.pop("error", None)
+                user["levelReward"] = state
+                guild["users"][str(user_id)] = user
+                updated += 1
+            return root
+
+        self._store.update(mutate)
+        return updated

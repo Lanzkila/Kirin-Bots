@@ -15,6 +15,7 @@ from typing import Any
 
 from config import Settings
 from core.level_rewards import level_from_xp, tier_for_xp, xp_required_for_level
+from .level_rewards import LevelRewardRuntime
 from storage.advanced_store import AdvancedStore
 from .rank_cards import load_discord_image, render_leaderboard_card, render_rank_card
 
@@ -90,6 +91,7 @@ class AdvancedRuntime:
         self._ai_semaphore = asyncio.Semaphore(2)
         self._ai_cooldowns: dict[str, float] = {}
         self._voice_locks: dict[str, asyncio.Lock] = {}
+        self.level_rewards = LevelRewardRuntime(store, logger, discord_module=discord_module)
 
     async def _store(self, method: str, *args: Any, **kwargs: Any) -> Any:
         return await asyncio.to_thread(getattr(self.store, method), *args, **kwargs)
@@ -104,7 +106,9 @@ class AdvancedRuntime:
             now_ms = int(time.time() * 1000)
             if now_ms - int(_number(existing.get("lastChat"))) > 60_000:
                 amount = random.randint(15, 25)
-                await self._store("award_chat_xp", guild.id, author.id, amount, now=now_ms)
+                award = await self._store("award_chat_xp", guild.id, author.id, amount, now=now_ms)
+                if award.get("awarded"):
+                    await self.level_rewards.sync(author, notify=True)
         except Exception:
             self.logger.exception("[Advanced] Chat XP gagal disimpan.")
 
@@ -224,6 +228,11 @@ class AdvancedRuntime:
             self.logger.exception("[Advanced] Voice XP session update gagal.")
 
         try:
+            await self.level_rewards.sync(member, notify=True)
+        except Exception:
+            self.logger.exception("[Advanced] Level reward role sync gagal.")
+
+        try:
             await self._sync_temporary_voice(member, before_channel, after_channel)
         except Exception:
             self.logger.exception("[Advanced] Temporary voice channel update gagal.")
@@ -292,6 +301,11 @@ class AdvancedRuntime:
                     "channelId": str(channel.id),
                 })
         await self._store("sync_voice_sessions", active, now)
+        for guild in list(getattr(self.bot, "guilds", []) or []):
+            for member in list(getattr(guild, "members", []) or []):
+                if not _is_bot(member) and getattr(getattr(member, "voice", None), "channel", None) is not None:
+                    await self.level_rewards.sync(member, notify=True)
+        await self.level_rewards.sweep(self.bot, notify=True)
 
     async def restore(self) -> None:
         if self.bot is None:
@@ -334,6 +348,7 @@ class AdvancedRuntime:
 
         # Reset checkpoints at startup: time spent offline must never generate XP.
         await self._store("sync_voice_sessions", active, int(time.time() * 1000), reset=True)
+        await self.level_rewards.sweep(self.bot, notify=False)
 
     async def poll_reminders(self) -> None:
         due = await self._store(
@@ -629,6 +644,7 @@ class AdvancedRuntime:
 
     def register_commands(self, bot: Any, bridge: Any) -> None:
         self.bot = bot
+        self.level_rewards.bot = bot
         discord = self.discord
 
         @bot.bridge_command(name="rank", description="Lihat level dan XP")
@@ -644,6 +660,8 @@ class AdvancedRuntime:
                     member = await ctx.guild.fetch_member(target.id)
                 except Exception:
                     member = None
+            if member is not None:
+                await self.level_rewards.sync(member, notify=True)
             data = await self._store("user", ctx.guild.id, target.id)
             guild_data = await self._store("guild", ctx.guild.id)
             selected, rank_position, _entries = self._rank_data(guild_data, target.id)
@@ -670,6 +688,55 @@ class AdvancedRuntime:
             except Exception:
                 self.logger.exception("[Advanced] Leaderboard image render gagal; paparan teks digunakan.")
                 await _respond(ctx, "", ephemeral=False, embed=self._leaderboard_embed(ctx.guild, entries, 0), view=view)
+
+        @bot.bridge_command(name="levelrewards", description="Lihat dan urus role ganjaran level")
+        @bridge.bridge_option("action", str, description="Tindakan ganjaran", choices=["status", "view", "setup", "channel", "silent", "pause"], required=False)
+        @bridge.bridge_option("user", discord.User, description="Pengguna untuk paparan tier", required=False)
+        @bridge.bridge_option("channel", discord.TextChannel, description="Channel notis", required=False)
+        @bridge.bridge_option("page", int, description="Halaman tier 0–3", min_value=0, max_value=3, required=False)
+        async def levelrewards(ctx: Any, action: str = "status", user: Any = None, channel: Any = None, page: int = 0) -> None:
+            guild = getattr(ctx, "guild", None)
+            if guild is None:
+                await _respond(ctx, "❌ Command ini hanya boleh digunakan dalam server.")
+                return
+            selected = str(action or "status").strip().lower()
+            if selected == "view":
+                target = user or ctx.author
+                member = guild.get_member(target.id)
+                if member is None:
+                    try:
+                        member = await guild.fetch_member(target.id)
+                    except Exception:
+                        member = None
+                await _respond(ctx, "", ephemeral=True, embed=await self.level_rewards.user_embed(guild, target, member, page))
+                return
+            if selected == "status":
+                await _respond(ctx, "", ephemeral=True, embed=await self.level_rewards.status_embed(guild))
+                return
+            if not (_has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles")):
+                await _respond(ctx, "❌ Tetapan ganjaran memerlukan Manage Server dan Manage Roles.")
+                return
+            try:
+                if selected == "setup":
+                    await self.level_rewards.setup(guild, channel or getattr(ctx, "channel", None))
+                    await _respond(ctx, "✅ Setup 20 role ganjaran selesai. Role ahli akan diselaraskan berperingkat.")
+                elif selected == "channel":
+                    target_channel = channel or getattr(ctx, "channel", None)
+                    if target_channel is None:
+                        raise ValueError("Pilih channel notis.")
+                    await self.level_rewards.set_channel(guild, target_channel)
+                    await _respond(ctx, "✅ Channel notis ganjaran dikemas kini.")
+                elif selected == "silent":
+                    await self.level_rewards.silence(guild.id)
+                    await _respond(ctx, "✅ Notis disenyapkan. Role ganjaran masih berjalan.")
+                elif selected == "pause":
+                    await self.level_rewards.pause(guild.id)
+                    await _respond(ctx, "⏸️ Ganjaran dijeda. XP dan role sedia ada dikekalkan.")
+                else:
+                    await _respond(ctx, "❌ Pilih tindakan ganjaran yang sah.")
+            except Exception as error:
+                self.logger.exception("[Advanced] Level reward setup/action gagal.")
+                await _respond(ctx, f"❌ {_short(error, 220)}")
 
         @bot.bridge_command(name="reminder", description="Buat reminder")
         @bridge.bridge_option("minutes", int, description="Minit dari sekarang", min_value=1, max_value=525600)
