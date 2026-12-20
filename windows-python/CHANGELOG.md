@@ -4,7 +4,23 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:40 MYT_
+_Generated: 20 Dec 2026 • 11:42 MYT_
+
+## 20 Dec 2026 • 11:42 MYT — `d2ff82a`
+
+**feat(windows-python): register Social runtime with Gateway**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2ff82a74308c6b2399974e464a22ea067a672b2)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+
+## 20 Dec 2026 • 11:41 MYT — `ab6b70e`
+
+**feat(windows-python): implement Social feed polling and commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab6b70e6941b56a7f2eaa341024e44a8b13aea73)
+
+- ➕ Added: `windows-python/src/runtime/social_integrations.py`
+- ➕ Added: `windows-python/tests/test_social_integrations.py`
 
 ## 20 Dec 2026 • 11:40 MYT — `4e284c1`
 
