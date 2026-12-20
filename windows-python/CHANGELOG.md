@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:29 MYT_
+_Generated: 20 Dec 2026 • 23:34 MYT_
+
+## 20 Dec 2026 • 23:34 MYT — `6649bf7`
+
+**feat(python): port Discord level reward role runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6649bf7d415c90007081785299c82ff38e45e0b2)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+- ➕ Added: `windows-python/src/runtime/level_rewards.py`
+- ✏️ Updated: `windows-python/src/storage/advanced_store.py`
+- ✏️ Updated: `windows-python/tests/test_advanced_runtime.py`
+- ➕ Added: `windows-python/tests/test_level_rewards_runtime.py`
 
 ## 20 Dec 2026 • 23:29 MYT — `2f66747`
 
@@ -862,17 +873,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 - ✏️ Updated: `windows-python/src/runtime/music_player.py`
 - ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-
-## 20 Dec 2026 • 05:02 MYT — `381b4f5`
-
-**fix(windows-python): harden notification queue cleanup and fairness**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/381b4f516b67e7895b76a1202e01bbf0f6c88366)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/src/storage/notification_store.py`
-- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
-- ✏️ Updated: `windows-python/tests/test_notification_store.py`
 
 ---
 
