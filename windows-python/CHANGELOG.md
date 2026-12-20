@@ -4,7 +4,18 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 11:58 MYT_
+_Generated: 20 Dec 2026 • 12:08 MYT_
+
+## 20 Dec 2026 • 12:07 MYT — `db74da3`
+
+**fix(windows-python): align Health Watch and Social regression tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db74da32d98eaa3a1e1852bd0104a172dcbf7977)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/tests/test_health_watch.py`
+- ✏️ Updated: `windows-python/tests/test_social_integrations.py`
 
 ## 20 Dec 2026 • 11:58 MYT — `15905f7`
 
@@ -915,18 +926,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68bfac55dd3bff440dc302fd641ba6bdca1de158)
 
 - ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 01:06 MYT — `69517f4`
-
-**feat(windows-python): port guild settings and warning store**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69517f4f264615b21efd60aec82078509efa2926)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/storage/__init__.py`
-- ➕ Added: `windows-python/src/storage/settings_warning_store.py`
-- ✏️ Updated: `windows-python/tests/test_persistent_stores.py`
 
 ---
 
