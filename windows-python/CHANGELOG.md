@@ -4,7 +4,15 @@
 
 _Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:14 MYT_
+_Generated: 20 Dec 2026 • 23:15 MYT_
+
+## 20 Dec 2026 • 23:15 MYT — `7cf9b37`
+
+**fix(python): report AutoMod and auto-link pipeline errors**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7cf9b377de8fc61df6111ccc982408bc465b274e)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ## 20 Dec 2026 • 23:14 MYT — `4c09c33`
 
@@ -867,16 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/tests/test_notification_policy.py`
 - ➕ Added: `windows-python/tests/test_notification_runtime.py`
 - ➕ Added: `windows-python/tests/test_notification_store.py`
-
-## 20 Dec 2026 • 04:54 MYT — `5830a7b`
-
-**feat(windows-python): wire notification lifecycle and commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5830a7bd00d89d5f32175b419acea4ff12aeea52)
-
-- ✏️ Updated: `windows-python/src/config.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ---
 
