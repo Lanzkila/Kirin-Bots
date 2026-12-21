@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 15:04 MYT_
+_Generated: 21 Dec 2026 • 15:08 MYT_
+
+## 21 Dec 2026 • 15:08 MYT — `0505b6e`
+
+**test(python): add manual real Discord Music voice acceptance workflow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0505b6e8f46555bd7ab15e8385b482617304668e)
+
+- ➕ Added: `windows-python/tests/live_music_voice_smoke.py`
 
 ## 21 Dec 2026 • 15:04 MYT — `fc9c2fa`
 
@@ -796,13 +803,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec7d6da3794159c713220915546b7327618087ed)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 21:55 MYT — `d103982`
-
-**fix(python): preserve legacy notify feeds beyond poll limit**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1039827413702fa1bdd4890eb53ee818eac6dd7)
-
-- ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
 
 ---
 
