@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:32 MYT_
+_Generated: 21 Dec 2026 • 13:33 MYT_
+
+## 21 Dec 2026 • 13:33 MYT — `341d623`
+
+**test(python): exercise Android backup restore interoperability**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/341d623a4de971090e595db94215de5af5707675)
+
+- ✏️ Updated: `windows-python/tests/test_backup_cross_runtime.py`
 
 ## 21 Dec 2026 • 13:32 MYT — `33fcfa8`
 
@@ -845,16 +852,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/config.py`
 - ✏️ Updated: `windows-python/tests/test_config.py`
-
-## 20 Dec 2026 • 11:25 MYT — `94cfbdf`
-
-**fix(windows-python): resolve yt-dlp and FFmpeg from D MPCHC**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/94cfbdf11ac0392c2848f6edea07592c22bdc2c6)
-
-- ✏️ Updated: `windows-python/.env.example`
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/src/config.py`
-- ➕ Added: `windows-python/tests/test_config.py`
 
 ---
 
