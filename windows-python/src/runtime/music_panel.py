@@ -324,9 +324,9 @@ class MusicPanelManager:
 
             source = self._markdown(current.get("source") or "Music", 40)
             container.add_text(
-                f"-# [🕒](https://discord.com/assets/741452e67010d534.svg) Tempoh lagu: **{_duration(current.get('duration'))}**{gap}"
-                f"[🔊](https://discord.com/assets/6446faea65f88f9b.svg) {snapshot.get('volume', 70)}%{gap}"
-                f"[📜](https://discord.com/assets/9b50a2e1be3cd515.svg) {len(waiting)} lagu{gap}{source}"
+                f"-# [🕒](https://discord.com/assets/741452e67010d534.svg) Tempoh lagu: **{_duration(current.get('duration'))}** • "
+                f"[🔊](https://discord.com/assets/6446faea65f88f9b.svg) {snapshot.get('volume', 70)}% • "
+                f"[📜](https://discord.com/assets/9b50a2e1be3cd515.svg) {len(waiting)} lagu • {source}"
             )
             show_loop = snapshot.get("loop") is True
             show_autoplay = snapshot.get("autoplay") is True
@@ -345,7 +345,7 @@ class MusicPanelManager:
         else:
             voice_status = "Terputus"
         container.add_text(
-            f"[🔈](https://discord.com/assets/3da910354aae5c93.svg) **{self._voice_mention(voice_channel_id)}**{gap}{voice_status}"
+            f"[🔈](https://discord.com/assets/3da910354aae5c93.svg) **{self._voice_mention(voice_channel_id)}** • {voice_status}"
         )
 
         if phase == "empty":
