@@ -4,7 +4,28 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 00:54 MYT_
+_Generated: 22 Dec 2026 • 01:03 MYT_
+
+## 22 Dec 2026 • 01:03 MYT — `27b830f`
+
+**fix(android): add transparent native splash icon**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/27b830f2612c08c95708b62f822e40347c47b583)
+
+- ➕ Added: `android/app/src/main/res/drawable/kirinbots_splash_empty.xml`
+
+## 22 Dec 2026 • 01:03 MYT — `6447e9d`
+
+**fix(android): remove logo from legacy splash background**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6447e9dcd9639d7e2f5d35fdd5e4421e8f9a8715)
+
+- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_splash_background.xml`
+
+## 22 Dec 2026 • 01:03 MYT — `3eb1826`
+
+**fix(android): hide redundant native splash logo**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3eb1826751f3997534376dcb05d0b70578ac98af)
+
+- ✏️ Updated: `android/app/src/main/res/values-v31/styles.xml`
 
 ## 22 Dec 2026 • 00:54 MYT — `dbd228c`
 
@@ -738,27 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c6bed1466b75da9c8dd28026bad1fb7f1c9b2636)
 
 - ➕ Added: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 18:58 MYT — `59c228c`
-
-**docs(android): summarize v0.3.20 engine manager roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59c228c481fe424910ff68878f0c22951031a512)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 18 Dec 2026 • 18:58 MYT — `da46d61`
-
-**docs(android): record v0.3.20 engine manager plan**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da46d6167723143bca71bc5001b3a421d9cda454)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 18 Dec 2026 • 18:58 MYT — `71cac32`
-
-**docs(android): add v0.3.20 prerelease notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71cac32995fbd0de1da2ccb01f3ab91cf10a36f0)
-
-- ➕ Added: `android/release notes/0.3.20.md`
 
 ---
 
