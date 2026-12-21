@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:34 MYT_
+_Generated: 22 Dec 2026 • 01:37 MYT_
+
+## 22 Dec 2026 • 01:37 MYT — `c1d7e23`
+
+**fix(music): harden queue title action identity**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1d7e23f3bff5b1b13defc35c7e881df3bce8df0)
+
+- ✏️ Updated: `window-nodejs/src/music-panel.js`
 
 ## 22 Dec 2026 • 01:34 MYT — `381fe72`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df00afef3cc55268a71080da0d9e70386fe4e63b)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 15:45 MYT — `637a427`
-
-**feat(desktop): populate Presence rotation from live bot status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/637a42787172d9c7673813798c497cdb8f12330f)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
