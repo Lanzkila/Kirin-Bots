@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 18:56 MYT_
+_Generated: 21 Dec 2026 • 19:04 MYT_
+
+## 21 Dec 2026 • 19:04 MYT — `ed3b380`
+
+**feat(python): add grouped bridge command prefix aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed3b380211f756c4ac4d461267b82dc2a43c7842)
+
+- ➕ Added: `windows-python/src/runtime/bridge_helpers.py`
 
 ## 21 Dec 2026 • 18:55 MYT — `07fbfcc`
 
@@ -790,13 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f50b0675d7f7e7cc1fa9e97b6d66fa824854f68)
 
 - ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 20 Dec 2026 • 22:44 MYT — `33deca4`
-
-**test(python): verify playlist request metadata and queue ordering**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/33deca4630393d0ebb958e44491678573e0f5c35)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ---
 
