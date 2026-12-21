@@ -46,6 +46,11 @@ Discord Presence / Activity
 - [TODO] Deploy the updated `/presence` command with `npm run deploy` to the intended Discord application/server and verify live global activity changes on a controlled server.
 - [TODO] Verify real Discord typing, message and `/p` / `/play` activity transitions in a controlled server; automated tests use a mock Gateway client.
 
+Queue title overflow
+- [WIP] Keep long queued video titles within a compact 56-character preview ending in an ellipsis, with a small private full-title action; preserve the existing queue panel layout and reject stale reveal actions. Regression tests cover long unbroken titles and short-title no-op behavior.
+- [TODO] Verify the ellipsis accessory and private full-title response in a live Discord client on desktop and mobile.
+- Scope: `window-nodejs/` only. Desktop inherits this queue implementation; Python will receive a separate matching port.
+
 YouTube / YouTube Music playlist queue
 - [DONE] Detect finite YouTube and YouTube Music playlist URLs separately from existing single-video URLs; generated Mix/radio lists stay outside playlist expansion.
 - [DONE] Resolve playlist metadata with yt-dlp flat-playlist mode, normalize entries into individual playable video URLs, preserve the original order and intentional duplicates, and skip deleted/private/unresolvable entries without reordering the remaining tracks.
