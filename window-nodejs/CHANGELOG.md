@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:33 MYT_
+_Generated: 22 Dec 2026 • 01:34 MYT_
+
+## 22 Dec 2026 • 01:33 MYT — `22a7d6e`
+
+**docs(music): track Node.js queue title overflow verification**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/22a7d6efe34aa3877e33fa75701bcfcf5a633f71)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 22 Dec 2026 • 01:33 MYT — `5d4e7a9`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68f1adc7446f7982b7b3372118f907f354fdc650)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 15:44 MYT — `07df83e`
-
-**test(desktop): clean up bridge shutdown test timeout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07df83e04a16639db1a9b4227f5ba91835ca6fd9)
-
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
 
 ---
 
