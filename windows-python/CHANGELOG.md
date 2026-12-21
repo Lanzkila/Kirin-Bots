@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:40 MYT_
+_Generated: 21 Dec 2026 • 14:41 MYT_
+
+## 21 Dec 2026 • 14:41 MYT — `f199e06`
+
+**test(python): fix sanitized MusicStore fixture round-trip setup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f199e06c70d072d0cb2fd63b1270fa8690f93a11)
+
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 14:40 MYT — `809efbd`
 
@@ -832,17 +839,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/tests/test_auto_link_publisher.py`
 - ➕ Added: `windows-python/tests/test_publisher_policy.py`
 - ➕ Added: `windows-python/tests/test_rank_cards.py`
-
-## 20 Dec 2026 • 12:07 MYT — `db74da3`
-
-**fix(windows-python): align Health Watch and Social regression tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db74da32d98eaa3a1e1852bd0104a172dcbf7977)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/tests/test_health_watch.py`
-- ✏️ Updated: `windows-python/tests/test_social_integrations.py`
 
 ---
 
