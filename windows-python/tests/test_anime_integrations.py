@@ -304,7 +304,7 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.channel.sent[0]["embed"].kwargs["url"], "https://myanimelist.net/news/124")
         self.assertEqual(
             [button.label for button in self.channel.sent[0]["view"].children],
-            ["Baca di MAL", "More Info"],
+            ["Baca di MAL", None],
         )
         self.assertEqual(
             self.channel.sent[0]["view"].children[0].url,
