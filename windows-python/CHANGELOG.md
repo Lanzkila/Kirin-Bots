@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:07 MYT_
+_Generated: 22 Dec 2026 • 02:09 MYT_
+
+## 22 Dec 2026 • 02:09 MYT — `18720ab`
+
+**Align Python queue test buttons with Pycord defaults**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/18720ab930f7e3902611c27511a3bfcff5ffb98e)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
+## 22 Dec 2026 • 02:08 MYT — `336408c`
+
+**Align Python music receipt test doubles with Pycord defaults**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/336408c3e0faa69659dc415fad97227449dde74d)
+
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
 
 ## 22 Dec 2026 • 02:07 MYT — `2ec32a3`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bd8cc4c516536fa9369cce020033aff88aa5ff7)
 
 - ✏️ Updated: `windows-python/src/runtime/community.py`
-
-## 21 Dec 2026 • 19:06 MYT — `28a0ea5`
-
-**fix(python): keep grouped command help context-safe**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28a0ea54f4f6f1809160e670aa4a12b3b4404165)
-
-- ✏️ Updated: `windows-python/src/runtime/help.py`
-
-## 21 Dec 2026 • 19:06 MYT — `9d81059`
-
-**fix(python): keep grouped command help context-safe**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d81059956a636192de9e6988507fa7b4ad39168)
-
-- ✏️ Updated: `windows-python/src/runtime/system.py`
 
 ---
 
