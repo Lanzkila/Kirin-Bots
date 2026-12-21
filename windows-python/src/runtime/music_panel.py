@@ -526,6 +526,12 @@ class MusicPanelManager:
     def _view(self, *, timeout: float | None = VIEW_TIMEOUT) -> Any:
         return self._discord.ui.View(timeout=timeout)
 
+    def _option(self, label: str, value: str, emoji: str, description: str = "") -> Any:
+        kwargs = {"label": _short(label, 100), "value": value, "emoji": emoji}
+        if description:
+            kwargs["description"] = _short(description, 100)
+        return self._discord.SelectOption(**kwargs)
+
     async def _respond(
         self,
         interaction: Any,
