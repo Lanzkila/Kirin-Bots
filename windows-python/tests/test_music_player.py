@@ -772,10 +772,15 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(active["loop"])
         self.assertFalse(active["autoplay"])
         self.assertIsNotNone(saved)
-        self.assertEqual(saved["current"]["requestId"], queued[0]["requestId"])
+        self.assertEqual(saved["current"]["title"], before["current"]["title"])
+        self.assertEqual(saved["current"]["url"], before["current"]["url"])
         self.assertEqual(
-            [item["requestId"] for item in saved["queue"]],
-            [queued[1]["requestId"]],
+            [item["title"] for item in saved["queue"]],
+            [item["title"] for item in before["queue"]],
+        )
+        self.assertEqual(
+            [item["url"] for item in saved["queue"]],
+            [item["url"] for item in before["queue"]],
         )
         self.assertTrue(saved["loop"])
         self.assertTrue(saved["autoplay"])
