@@ -400,6 +400,14 @@ class LevelRewardRuntime:
         config["enabled"] = False
         await self._save_config(guild_id, config)
 
+
+    @staticmethod
+    def _is_components_v2(view: Any) -> bool:
+        checker = getattr(view, "is_components_v2", None)
+        if callable(checker):
+            return bool(checker())
+        return bool(getattr(view, "components_v2", False))
+
     @staticmethod
     def _can_manage(member: Any) -> bool:
         permissions = getattr(member, "guild_permissions", None)
@@ -472,7 +480,7 @@ class LevelRewardRuntime:
                 return
             next_page = min(PAGE_COUNT - 1, max(0, index + delta))
             embed, panel = await self.user_panel(guild, user, member, owner_id, next_page)
-            if getattr(panel, "components_v2", False):
+            if self._is_components_v2(panel):
                 await interaction.response.edit_message(view=panel)
             else:
                 await interaction.response.edit_message(embed=embed, view=panel)
@@ -532,7 +540,7 @@ class LevelRewardRuntime:
                     self.logger.exception("[Level Rewards] Panel admin action %s gagal.", selected)
                     result = "❌ " + _safe(error, 220)
                 embed, panel = await self.admin_panel(guild, owner_id, note=result)
-                if getattr(panel, "components_v2", False):
+                if self._is_components_v2(panel):
                     await interaction.edit_original_response(view=panel)
                 else:
                     await interaction.edit_original_response(content=result, embed=embed, view=panel)
