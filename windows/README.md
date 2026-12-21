@@ -2,7 +2,13 @@
 
 Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderation. Windows desktop shell berasaskan Tauri turut tersedia di [../desktop/](../desktop/README.md) dan menggunakan bot yang sama.
 
-## Fungsi
+<p align="center">
+  <img src="https://img.shields.io/badge/Node.js-min%2022.12.0-339933?logo=nodedotjs&logoColor=white" alt="Minimum supported Node.js 22.12.0">
+  <img src="https://img.shields.io/badge/CI%20runtime-24.17.0-339933?logo=nodedotjs&logoColor=white" alt="Node.js 24.17.0 used by CI">
+</p>
+
+<details>
+<summary>Fungsi</summary>
 
 - Welcome dan leave dalam embed
 - Auto-role untuk ahli baru
@@ -22,7 +28,10 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - Notifikasi YouTube, Twitch live, GitHub releases dan RSS (termasuk feed MAL/Telegram/TikTok yang tersedia)
 - Discord Presence global melalui `/presence set`, `auto`, `status` dan `reset`; Manual/Auto, Playing/Listening/Watching/Competing serta override sebenar daripada Music/Voice. Hanya pemilik bot atau pemilik aplikasi/team boleh mengubah tetapan.
 
-## 1. Persediaan Discord Developer Portal
+</details>
+
+<details>
+<summary>1. Persediaan Discord Developer Portal</summary>
 
 1. Buka aplikasi bot kau dan pergi ke **Bot**.
 2. Hidupkan **Server Members Intent** dan **Message Content Intent**.
@@ -32,7 +41,10 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 6. Pilih permission: View Channels, Send Messages, Embed Links, Read Message History, Manage Roles, Moderate Members, Kick Members, Ban Members, Manage Messages dan Manage Channels.
 7. Buka URL yang dijana lalu masukkan bot ke server.
 
-## 2. Jalankan bot
+</details>
+
+<details>
+<summary>2. Jalankan bot</summary>
 
 Pasang Node.js 22.12 atau lebih baru (selaras dengan `engines` dalam `package.json`), kemudian buka terminal dalam folder projek:
 
@@ -64,7 +76,10 @@ npm start
 
 Selepas bot online, jalankan `/setup` di Discord. Pilih channel welcome, leave, log dan auto-role. Pilihan yang tidak diisi tidak akan mengubah tetapan lama.
 
-## FFmpeg dan yt-dlp dalam folder MPC-HC
+</details>
+
+<details>
+<summary>FFmpeg dan yt-dlp dalam folder MPC-HC</summary>
 
 Bot tidak mengubah fail MPC-HC. Isi lokasi penuh kedua fail dalam `.env`, contohnya:
 
@@ -75,7 +90,10 @@ YTDLP_PATH=C:\Program Files\MPC-HC\yt-dlp.exe
 
 Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam `.env`. Jika nama folder atau fail berbeza, sesuaikan nilainya.
 
-## Tetapan fitur baru
+</details>
+
+<details>
+<summary>Tetapan fitur baru</summary>
 
 ```text
 /setaichannel       Channel yang semua mesejnya dibalas AI
@@ -97,7 +115,10 @@ Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam 
 
 YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. Sumber MAL, Telegram atau TikTok perlu URL RSS/feed yang boleh diakses; bot tidak memintas akaun private.
 
-## Music Player Colors
+</details>
+
+<details>
+<summary>Music Player Colors</summary>
 
 Gunakan command prefix server untuk menukar skin player:
 
@@ -108,19 +129,26 @@ Gunakan command prefix server untuk menukar skin player:
 
 Mod RGB berputar melalui 14 warna setiap kali keadaan panel berubah. Music Queue dan kad lagu yang baru dimasukkan menggunakan aksen aktif yang sama. HEX tersuai turut dikongsi oleh player dan queue; kad request yang dibatalkan kekal merah.
 
-## Penting tentang role
+</details>
+
+<details>
+<summary>Penting tentang role</summary>
 
 Letakkan role bot **di atas** role ahli/moderator yang mahu diurus. Auto-role juga mesti berada di bawah role bot. Kalau tidak, Discord akan menolak tindakan tersebut.
 
 Untuk hosting 24/7, folder ini boleh dijalankan pada VPS atau platform Node.js. Jangan upload fail `.env` ke GitHub.
 
+</details>
 
-
-## L4D2 Manual Publisher
+<details>
+<summary>L4D2 Manual Publisher</summary>
 
 Use the /l4d2 map or /l4d2 addon command to publish your own L4D2 map and add-on posts in Discord using Kirin's custom embed cards. Posts are created manually from the information, preview image and link you submit. No automatic Steam scan or local game log monitoring is used. See [L4D2.md](L4D2.md) for the command guide.
 
-## KirinBackup Universal (.kbu)
+</details>
+
+<details>
+<summary>KirinBackup Universal (.kbu)</summary>
 
 Windows CMD/NodeJS, Android and Windows Desktop use the `KirinBots.KirinBackup v1` archive contract. Desktop calls this same Windows NodeJS adapter through its existing bundled runtime; it does not start a second bot or backup engine.
 
@@ -174,6 +202,12 @@ npm run backup:inspect -- "D:\Backups\KirinBots-imported.kbu"
 The converter requires the bot to be stopped, accepts only the known Windows ZIP manifest, imports only explicitly allowlisted JSON stores and ignores attachments, logs, temporary files and other payloads. It never overwrites an existing destination. Review the converted `.kbu` with `inspect` before running a separate `restore` command.
 
 Legacy ZIP is now a read-only migration input. Legacy Android ZIP import and server-scoped archive import remain separate work. `notification-feed.json` is local event history and is intentionally excluded from portable backup.
-## Changelog
+
+</details>
+
+<details>
+<summary>Changelog</summary>
 
 See [Windows Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
+
+</details>
