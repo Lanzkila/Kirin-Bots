@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.lanzkila.kirinbots.R
 import kotlinx.coroutines.delay
+import kotlin.random.Random
 
 /**
  * Branded startup screen following the Compose splash layout used by KirinDL.
@@ -121,6 +122,7 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
             )
         )
     val accent = MaterialTheme.colorScheme.primary
+    val glowColor = remember { randomSplashGlowColor() }
 
     Box(
         modifier = Modifier.fillMaxSize().background(backgroundBrush),
@@ -143,7 +145,7 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
                             .background(
                                 Brush.radialGradient(
                                     listOf(
-                                        accent.copy(alpha = 0.52f),
+                                        glowColor.copy(alpha = 0.52f),
                                         Color.Transparent,
                                     )
                                 )
@@ -239,4 +241,23 @@ private fun PlatformLabel(iconRes: Int, name: String) {
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.88f),
         )
     }
+}
+
+
+/**
+ * Picks one vivid RGB color for this splash composition.
+ * The selected color stays stable during recomposition and the glow pulse.
+ */
+private fun randomSplashGlowColor(): Color {
+    val channels = FloatArray(3) {
+        Random.nextFloat() * 0.45f + 0.12f
+    }
+    val dominantChannel = Random.nextInt(channels.size)
+    channels[dominantChannel] = Random.nextFloat() * 0.20f + 0.80f
+
+    return Color(
+        red = channels[0],
+        green = channels[1],
+        blue = channels[2],
+    )
 }
