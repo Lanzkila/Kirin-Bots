@@ -24,7 +24,7 @@ const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
-const { panelPayload, panelKey, idleMenuPayload } = require('./music-panel');
+const { panelPayload, panelKey, idleMenuPayload, queuePayload } = require('./music-panel');
 const { lookupLyrics, lyricsPages } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
@@ -771,54 +771,16 @@ const QUEUE_PAGE_SIZE = 10;
 
 function queueView(gid, requestedPage = 0) {
   const s = state(gid);
-  const total = s.queue.length;
-  const totalPages = Math.max(1, Math.ceil(total / QUEUE_PAGE_SIZE));
-  const requested = Number.isFinite(Number(requestedPage)) ? Math.floor(Number(requestedPage)) : 0;
-  const page = Math.max(0, Math.min(totalPages - 1, requested));
-  const start = page * QUEUE_PAGE_SIZE;
-  const pageTracks = s.queue.slice(start, start + QUEUE_PAGE_SIZE);
-  const rows = [];
-
-  if (page === 0 && s.current) {
-    rows.push('▶️ **Now:** [' + short(s.current.title, 76) + '](' + s.current.url + ') • ' + time(s.current.duration));
-  }
-
-  pageTracks.forEach((track, index) => {
-    rows.push('**' + (start + index + 1) + '.** [' + short(track.title, 70) + '](' + track.url + ') • ' + time(track.duration));
+  return queuePayload(s, {
+    page: requestedPage,
+    pageSize: QUEUE_PAGE_SIZE,
+    color: activePlayerColor(gid),
+    historyCount: s.history.length
   });
-
-  if (!rows.length) rows.push('Queue kosong.');
-
-  const range = total ? (start + 1) + '–' + Math.min(start + QUEUE_PAGE_SIZE, total) : '0';
-  const components = totalPages > 1 ? [
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId('music_queue_page:' + (page - 1))
-        .setLabel('Sebelumnya')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(page === 0),
-      new ButtonBuilder()
-        .setCustomId('music_queue_page:' + (page + 1))
-        .setLabel('Seterusnya')
-        .setStyle(ButtonStyle.Secondary)
-        .setDisabled(page >= totalPages - 1)
-    )
-  ] : [];
-
-  return {
-    embeds: [
-      new EmbedBuilder()
-        .setColor(activePlayerColor(gid))
-        .setTitle('📜 Music Queue')
-        .setDescription(rows.join('\n'))
-        .setFooter({ text: range + ' / ' + total + ' lagu menunggu • Halaman ' + (page + 1) + '/' + totalPages + ' • ' + s.history.length + ' dalam history' })
-    ],
-    components
-  };
 }
 
 async function queuePageButton(i) {
-  const match = /^music_queue_page:(\d+)$/.exec(i.customId);
+  const match = /^music_queue_(?:page|refresh):(\\d+)$/.exec(i.customId);
   if (!match) return false;
 
   if (i.message?.author?.id !== i.client.user.id) {
@@ -829,7 +791,6 @@ async function queuePageButton(i) {
   await i.update(queueView(i.guildId, Number(match[1])));
   return true;
 }
-
 
 function short(value, max) {
   const text = String(value || 'Unknown').replace(/\s+/g, ' ').trim();
@@ -2044,7 +2005,7 @@ async function lyricsPageButton(i) {
 
 async function playerAction(i, action, originPanelId = null) {
   const s = state(i.guildId);
-  const reply = payload => i.reply({ ...payload, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
+  const reply = payload => i.reply({ ...payload, flags: (payload.flags || 0) | MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
   if (!s.message || s.message.id !== (originPanelId || i.message?.id)) {
     await reply({ content: 'Player ini sudah lama. Gunakan `/nowplaying` untuk buka player semasa.' });
     return true;

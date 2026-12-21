@@ -77,6 +77,112 @@ function idleMenuPayload(s, userId, { twentyFourSeven = false, resumeSession = n
   };
 }
 
+
+function queueRequester(id) {
+  const value = String(id || '');
+  return /^[0-9]{17,20}$/.test(value) ? '<@' + value + '>' : 'Tidak diketahui';
+}
+
+function queuePayload(s, { page = 0, pageSize = 10, color = 0x5865F2, historyCount = 0 } = {}) {
+  const queue = Array.isArray(s?.queue) ? s.queue.filter(Boolean) : [];
+  const requestedSize = Number(pageSize);
+  const limit = Math.max(1, Math.min(10, Number.isFinite(requestedSize) ? Math.floor(requestedSize) : 10));
+  const requestedPage = Number(page);
+  const totalPages = Math.max(1, Math.ceil(queue.length / limit));
+  const selectedPage = Math.max(0, Math.min(totalPages - 1,
+    Number.isFinite(requestedPage) ? Math.floor(requestedPage) : 0));
+  const start = selectedPage * limit;
+  const tracks = queue.slice(start, start + limit);
+  const knownDurations = queue.map(track => Number(track.duration))
+    .filter(value => Number.isFinite(value) && value > 0);
+  const unknownDurations = queue.length - knownDurations.length;
+  const knownTotal = knownDurations.reduce((total, value) => total + Math.floor(value), 0);
+  const waitTime = knownDurations.length
+    ? duration(knownTotal) + (unknownDurations ? ' + ' + unknownDurations + ' tidak diketahui' : '')
+    : queue.length ? 'Tidak diketahui' : '0:00';
+  const accentColor = Number.isFinite(Number(color))
+    ? Math.max(0, Math.min(0xFFFFFF, Math.round(Number(color))))
+    : 0x5865F2;
+  const historyTotal = Math.max(0, Math.floor(Number(historyCount) || 0));
+  const container = new ContainerBuilder().setAccentColor(accentColor);
+  const addText = content => container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
+
+  addText('-# 🎵 KIRIN MUSIC • PLAYBACK QUEUE\n## Music Queue\n**' + queue.length
+    + '** lagu menunggu • Anggaran masa: **' + waitTime + '**');
+  container.addSeparatorComponents(new SeparatorBuilder());
+
+  const current = s?.current || null;
+  if (current) {
+    const currentTitle = text(current.title || 'Tidak diketahui', 100);
+    const currentUrl = webUrl(current.url);
+    const linkedTitle = currentUrl ? '[' + currentTitle + '](' + currentUrl + ')' : '**' + currentTitle + '**';
+    const currentContent = '-# SEDANG DIMAINKAN\n### ' + linkedTitle + '\n'
+      + text(current.author || 'Tidak diketahui', 100) + '\n-# '
+      + duration(current.duration) + ' • Diminta oleh ' + queueRequester(current.requester);
+    const currentDisplay = new TextDisplayBuilder().setContent(currentContent);
+    const thumbnail = webUrl(current.thumbnail);
+    if (thumbnail) {
+      container.addSectionComponents(new SectionBuilder()
+        .addTextDisplayComponents(currentDisplay)
+        .setThumbnailAccessory(new ThumbnailBuilder()
+          .setURL(thumbnail)
+          .setDescription('Cover ' + String(current.title || 'lagu').slice(0, 100))));
+    } else {
+      container.addTextDisplayComponents(currentDisplay);
+    }
+    container.addSeparatorComponents(new SeparatorBuilder());
+  }
+
+  if (tracks.length) {
+    addText('### Seterusnya');
+    const rows = tracks.map((track, index) => {
+      const trackTitle = text(track.title || 'Tidak diketahui', 100);
+      const trackUrl = webUrl(track.url);
+      const linkedTitle = trackUrl ? '[' + trackTitle + '](' + trackUrl + ')' : '**' + trackTitle + '**';
+      const number = String(start + index + 1).padStart(2, '0');
+      return '**' + number + ' · ' + linkedTitle + '**\n-# '
+        + text(track.author || 'Tidak diketahui', 70) + ' • ' + duration(track.duration)
+        + ' • Diminta oleh ' + queueRequester(track.requester);
+    });
+    addText(rows.join('\n\n'));
+  } else if (current) {
+    addText('### Queue kosong\nTiada lagu seterusnya. Tambahkan lagu untuk sambung selepas lagu semasa.');
+  } else {
+    addText('### Queue kosong\nGunakan /play untuk masukkan lagu ke dalam queue.');
+  }
+
+  container.addSeparatorComponents(new SeparatorBuilder());
+  const range = queue.length ? (start + 1) + '–' + Math.min(start + limit, queue.length) : '0';
+  addText('-# Menunjukkan ' + range + ' daripada ' + queue.length + ' lagu • Halaman '
+    + (selectedPage + 1) + '/' + totalPages + ' • ' + historyTotal + ' dalam history');
+
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId('music_queue_page:' + (selectedPage - 1))
+      .setLabel('Sebelum')
+      .setEmoji('◀️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(selectedPage <= 0),
+    new ButtonBuilder()
+      .setCustomId('music_queue_refresh:' + selectedPage)
+      .setLabel('Muat semula')
+      .setEmoji('🔄')
+      .setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId('music_queue_page:' + (selectedPage + 1))
+      .setLabel('Seterusnya')
+      .setEmoji('▶️')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(selectedPage >= totalPages - 1)
+  ));
+
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container.toJSON()],
+    allowedMentions: { parse: [] }
+  };
+}
+
 function playerMenuRow() {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('music_idle_menu').setLabel('Menu').setEmoji('📖').setStyle(ButtonStyle.Secondary),
@@ -171,4 +277,4 @@ function panelKey(components) {
   return JSON.stringify(normalize(components));
 }
 
-module.exports = { panelPayload, panelKey, idleMenuPayload };
+module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload };
