@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:38 MYT_
+_Generated: 22 Dec 2026 • 01:39 MYT_
+
+## 22 Dec 2026 • 01:39 MYT — `8d25fb1`
+
+**docs(music): keep Python queue notes in Python changelog**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d25fb122c455f7bfad721c03fa259d102a99957)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ## 22 Dec 2026 • 01:37 MYT — `e826cbb`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6c44d77b3c80834073d1c43f885bbb3e3f7e6ca)
 
 - ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 16 Dec 2026 • 15:45 MYT — `5f03aff`
-
-**fix(desktop): harden Presence bridge process checks [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f03affa83a629fea3695ee0e56eb2be5c4673e1)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
