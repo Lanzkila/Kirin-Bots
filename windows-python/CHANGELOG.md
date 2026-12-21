@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:32 MYT_
+_Generated: 21 Dec 2026 • 14:34 MYT_
+
+## 21 Dec 2026 • 14:33 MYT — `513193c`
+
+**fix(python): align DJ settings privilege with Node permissions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/513193c75cf9a2b36fb4595aa2b869e75736bf99)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
 
 ## 21 Dec 2026 • 14:32 MYT — `b6da972`
 
@@ -837,15 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/health_watch.py`
 - ➕ Added: `windows-python/tests/test_telegram_bridge.py`
-
-## 20 Dec 2026 • 11:55 MYT — `2582f4b`
-
-**fix(windows-python): harden Telegram offsets and Health Watch probes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2582f4bbbd35988375b78724ebeedc483c349d6b)
-
-- ✏️ Updated: `windows-python/src/runtime/health_watch.py`
-- ✏️ Updated: `windows-python/src/storage/telegram_store.py`
-- ✏️ Updated: `windows-python/tests/test_config.py`
 
 ---
 
