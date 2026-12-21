@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:14 MYT_
+_Generated: 21 Dec 2026 • 14:15 MYT_
+
+## 21 Dec 2026 • 14:15 MYT — `5cc5593`
+
+**fix(python): keep looped tracks out of music history**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cc559360169b4f3cefb6f3733023f5fb58c6fcb)
+
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ## 21 Dec 2026 • 14:13 MYT — `4c3363f`
 
@@ -842,15 +850,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 - ✏️ Updated: `windows-python/tests/test_ytdlp_media.py`
-
-## 20 Dec 2026 • 11:42 MYT — `593e66e`
-
-**test(windows-python): correct social feed date and config checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/593e66ea3dc90b3b0705d46e753fb6dc2464036b)
-
-- ✏️ Updated: `windows-python/.env.example`
-- ✏️ Updated: `windows-python/tests/test_config.py`
-- ✏️ Updated: `windows-python/tests/test_social_services.py`
 
 ---
 
