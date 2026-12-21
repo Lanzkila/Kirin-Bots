@@ -160,6 +160,7 @@ class MusicQueueManager:
 
     def _session_payload(self, state: _GuildQueue) -> dict[str, Any]:
         return {
+            "version": 2,
             "voiceChannelId": state.voice_channel_id,
             "textChannelId": state.text_channel_id,
             "current": MusicStore.clean_track(state.current),

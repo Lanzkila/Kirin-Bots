@@ -56,6 +56,7 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len({item["requestId"] for item in queued}), 3)
         self.assertEqual([item["queueNumber"] for item in queued], [1, 2, 3])
         self.assertEqual(snapshot["state"], "buffering")
+        self.assertEqual(saved["version"], 2)
         self.assertEqual(saved["voiceChannelId"], "voice-1")
         self.assertEqual(saved["textChannelId"], "text-1")
         self.assertEqual(saved["current"]["title"], "song track 0")
