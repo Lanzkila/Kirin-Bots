@@ -724,19 +724,23 @@ class AnimeIntegrationsRuntime:
         view = self._airing_view(schedule, personal_user_id=user_id, role_id=role_id, test=test)
         content = f"<@{user_id}>" if user_id else f"<@&{role_id}>" if role_id else None
         allowed = _allowed_mentions(self.discord, user=bool(user_id), role=bool(role_id))
-        kwargs: dict[str, Any] = {"embed": embed, "allowed_mentions": allowed}
-        if content:
-            kwargs["content"] = content
-        if view is not None:
-            kwargs["view"] = view
+        fallback: dict[str, Any] = {"embed": embed, "allowed_mentions": allowed}
+        if content: fallback["content"] = content
+        if view is not None and getattr(view, "components_v2", False):
+            try:
+                await channel.send(view=view, allowed_mentions=allowed)
+            except ValueError as error:
+                if "interaktif" not in str(error).lower(): raise
+                # Quiet Hours queues the metadata-only embed because live DesignerView callbacks cannot be restored.
+                await channel.send(**fallback)
+            return
+        if view is not None: fallback["view"] = view
         try:
-            await channel.send(**kwargs)
+            await channel.send(**fallback)
         except ValueError as error:
-            if view is None or "interaktif" not in str(error).lower():
-                raise
-            # During Quiet Hours the persistent notification queue stores the card without View callbacks.
-            kwargs.pop("view", None)
-            await channel.send(**kwargs)
+            if view is None or "interaktif" not in str(error).lower(): raise
+            fallback.pop("view", None)
+            await channel.send(**fallback)
 
     async def _poll_mal_news(self) -> None:
         guild_ids = await self._guild_ids("malNews")
