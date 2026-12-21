@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:18 MYT_
+_Generated: 21 Dec 2026 • 14:20 MYT_
+
+## 21 Dec 2026 • 14:20 MYT — `183f1d4`
+
+**fix(python): preserve full music resume snapshot on stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/183f1d4e1af7fc40d71024eb7e4fe0c1a1f97011)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:17 MYT — `43c27b1`
 
@@ -841,15 +850,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/src/runtime/telegram_bridge.py`
 - ➕ Added: `windows-python/src/services/telegram_api.py`
 - ➕ Added: `windows-python/src/storage/telegram_store.py`
-
-## 20 Dec 2026 • 11:44 MYT — `5d70bf9`
-
-**feat(windows-python): wire interactive video metadata command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d70bf9f64c29606d0058b8e4aaaf1937f007fd7)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ➕ Added: `windows-python/src/runtime/video.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ---
 
