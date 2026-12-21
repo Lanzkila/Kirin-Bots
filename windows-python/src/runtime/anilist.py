@@ -688,6 +688,47 @@ class AnimeIntegrationsRuntime:
             state["lastSeenAt"] = newest_time
             await self._save_state(guild_id, "malNews", state)
 
+    def _mal_news_view(self, item: Mapping[str, Any], url: str, tags: list[dict[str, Any]]) -> Any:
+        """Build MAL News source and More Info actions matching the Node.js feed card."""
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            return None
+        view = view_type(timeout=1800)
+        view.add_item(button_type(style=styles.link, label="Baca di MAL", url=url))
+        info = button_type(style=styles.secondary, label="More Info", emoji="ℹ️")
+
+        async def show_info(interaction: Any) -> None:
+            title = _short(plain(item.get("title") or "Berita anime terbaru"), 240)
+            description = safe(item.get("description") or "Buka artikel untuk membaca berita penuh.", 3500)
+            labels = tag_text(tags) if tags else ""
+            published = item.get("publishedAt")
+            embed = self.discord.Embed(
+                title=title, url=url, description=description, colour=0x2E51A2
+            )
+            embed.set_author(name="MyAnimeList News · More Info")
+            if labels:
+                embed.add_field(name="Tags", value=_short(labels, 1000), inline=False)
+            if published:
+                embed.add_field(
+                    name="Diterbitkan",
+                    value=f"<t:{int(published) // 1000}:F>",
+                    inline=False,
+                )
+            embed.add_field(
+                name="Sumber", value="MyAnimeList News RSS", inline=False
+            )
+            embed.set_footer(text="Baca artikel penuh melalui butang Baca di MAL.")
+            await interaction.response.send_message(
+                embed=embed, ephemeral=True,
+                allowed_mentions=_allowed_mentions(self.discord),
+            )
+
+        info.callback = show_info
+        view.add_item(info)
+        return view
     async def _send_mal_card(
         self,
         channel: Any,
@@ -717,7 +758,7 @@ class AnimeIntegrationsRuntime:
         if isinstance(thumbnail, str) and thumbnail.startswith("https://") and len(thumbnail) <= 2048:
             embed.set_thumbnail(url=thumbnail)
         embed.set_footer(text=f"MyAnimeList · {group['name'] if group else 'RSS News'}")
-        view = _link_view(self.discord, [("Baca di MAL", url)])
+        view = self._mal_news_view(item, url, tags)
         kwargs: dict[str, Any] = {
             "embed": embed,
             "allowed_mentions": _allowed_mentions(self.discord, role=bool(role_id)),
@@ -726,7 +767,14 @@ class AnimeIntegrationsRuntime:
             kwargs["content"] = f"<@&{role_id}>"
         if view is not None:
             kwargs["view"] = view
-        await channel.send(**kwargs)
+        try:
+            await channel.send(**kwargs)
+        except ValueError as error:
+            if view is None or "interaktif" not in str(error).lower():
+                raise
+            # Quiet Hours can queue the embed after dropping non-restorable View callbacks.
+            kwargs.pop("view", None)
+            await channel.send(**kwargs)
 
     def register_commands(self, bot: Any, bridge: Any) -> None:
         self.bot = bot
