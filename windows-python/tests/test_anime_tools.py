@@ -349,8 +349,8 @@ class AnimeToolsRuntimeTests(unittest.IsolatedAsyncioTestCase):
         fields = {field["name"]: field["value"] for field in embed.fields}
         self.assertIn("91", fields["AniList"])
         self.assertIn("8.75", fields["MyAnimeList"])
-        self.assertIn("AniList", [button.label for button in view.children])
-        self.assertIn("MyAnimeList", [button.label for button in view.children])
+        self.assertIn("AniList", [getattr(button, "label", None) for button in view.children])
+        self.assertIn("MyAnimeList", [getattr(button, "label", None) for button in view.children])
 
     async def test_compare_falls_back_to_mal_mapping_when_anilist_is_unavailable(self):
         self.runtime.comparison.compare = AsyncMock(return_value={
