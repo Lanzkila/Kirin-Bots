@@ -742,6 +742,32 @@ def _read_json(data_dir: Path, name: str) -> dict[str, Any]:
     return _object(value)
 
 
+
+def data_size(data_dir: Path | str) -> int:
+    """Match Node.js full-backup.js safeDataFiles() size accounting."""
+    root = Path(data_dir).expanduser()
+    try:
+        if not root.is_dir():
+            return 0
+        total = 0
+        for file_path in root.rglob("*"):
+            try:
+                if file_path.is_symlink() or not file_path.is_file():
+                    continue
+                relative = file_path.relative_to(root).as_posix().lower()
+                if relative.endswith((".tmp", ".lock")):
+                    continue
+                if re.search(r"(^|/)(\.env|credentials?|secrets?|tokens?|passwords?)(\.|$)", relative):
+                    continue
+                total += file_path.stat().st_size
+            except OSError:
+                continue
+        return total
+    except OSError:
+        return 0
+
+
+
 def collect_stores(data_dir: Path | str) -> list[dict[str, Any]]:
     root = Path(data_dir).resolve()
     snapshots = {

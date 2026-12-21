@@ -204,6 +204,30 @@ class WindowsBackupAdapterTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 restore_backup(archive, temporary, runtime_active_checker=lambda _path: True)
 
+    def test_data_size_matches_node_safe_persistent_file_rules(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "settings.json").write_bytes(b"a" * 10)
+            (root / "notification-center.json").write_bytes(b"b" * 5)
+            (root / "sub").mkdir()
+            (root / "sub" / "music.json").write_bytes(b"c" * 7)
+            (root / "cache.tmp").write_bytes(b"x" * 100)
+            (root / ".kirin-runtime.lock").write_bytes(b"123\\n")
+            (root / ".env").write_bytes(b"DISCORD_TOKEN=secret")
+            (root / ".env.local").write_bytes(b"secret")
+            (root / "credentials.json").write_bytes(b"secret")
+            (root / "credential.txt").write_bytes(b"secret")
+            (root / "secrets.json").write_bytes(b"secret")
+            (root / "token.json").write_bytes(b"secret")
+            (root / "passwords.txt").write_bytes(b"secret")
+            (root / "normal.txt").write_bytes(b"1234")
+
+            self.assertEqual(windows_adapter.data_size(root), 26)
+
+    def test_data_size_returns_zero_for_missing_directory(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            self.assertEqual(windows_adapter.data_size(Path(temporary) / "missing"), 0)
+
     def test_write_backup_requires_absolute_external_kbu_path(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

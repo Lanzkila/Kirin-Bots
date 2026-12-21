@@ -11,7 +11,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from backup.windows_adapter import create_backup
+from backup.windows_adapter import create_backup, data_size
 from core.notification_policy import human_duration, validate_time, validate_timezone
 from storage.notification_store import (
     MAX_ATTACHMENT_BYTES,
@@ -831,16 +831,11 @@ class NotificationRuntime:
         client = getattr(ctx, "bot", None) or self.bot
         guilds = list(getattr(client, "guilds", []) or [])
         members = sum(int(getattr(guild, "member_count", 0) or 0) for guild in guilds)
-        data_bytes = 0
         try:
-            for path in self.store.data_dir.rglob("*"):
-                if path.is_file() and not path.is_symlink():
-                    try:
-                        data_bytes += path.stat().st_size
-                    except OSError:
-                        continue
-        except OSError:
-            pass
+            data_bytes = await asyncio.to_thread(data_size, self.store.data_dir)
+        except Exception:
+            self.logger.exception("[Notification] Saiz data persistent gagal dibaca.")
+            data_bytes = 0
         memory = "N/A"
         try:
             import psutil
