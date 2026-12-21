@@ -4,7 +4,28 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 16:16 MYT_
+_Generated: 21 Dec 2026 • 16:42 MYT_
+
+## 21 Dec 2026 • 16:42 MYT — `ebc7af3`
+
+**docs(python): track Python 3.15 compatibility work**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ebc7af35777694dd985964d8fd76a6e83006ffaf)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 16:42 MYT — `61d314d`
+
+**docs(python): document Python 3.15 support and voice limits**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61d314d158b30029d208a7a5e004ca0649625f73)
+
+- ✏️ Updated: `windows-python/README.md`
+
+## 21 Dec 2026 • 16:41 MYT — `e9c02ec`
+
+**build(python): declare support through Python 3.15**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9c02ec66aa006de23e1afdd1534d740e03bbdaa)
+
+- ✏️ Updated: `windows-python/pyproject.toml`
 
 ## 21 Dec 2026 • 16:15 MYT — `114dca0`
 
@@ -776,27 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/573efc2c0c38dd4ef6eb068f10d80099d9187271)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 22:36 MYT — `1aa939d`
-
-**docs(python): record Presence command parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1aa939db67b4d48564602410fda7b6eb787c509b)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-
-## 20 Dec 2026 • 22:36 MYT — `451bb40`
-
-**docs(python): document Presence slash controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/451bb4060ccc7cf06a066de083e7328c91cb6e34)
-
-- ✏️ Updated: `windows-python/README.md`
-
-## 20 Dec 2026 • 22:36 MYT — `98d5dd1`
-
-**docs(python): add Presence to admin Help category**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98d5dd152022c92c2aba6fc039d70f95f1ebac7c)
-
-- ✏️ Updated: `windows-python/src/runtime/help.py`
 
 ---
 
