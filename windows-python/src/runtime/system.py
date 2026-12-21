@@ -215,6 +215,7 @@ def register_system_commands(
 
     def system_command(name: str, description: str):
         return grouped_bridge_command(bot, system, name=name, description=description)
+
     @system_command(name="status", description="Semak status dan dependency utama bot")
     async def status(ctx: Any) -> None:
         if getattr(ctx, "guild", None) is None:
@@ -271,4 +272,4 @@ def register_system_commands(
         embed.set_footer(text=f"User ID: {_safe(getattr(target, 'id', 'Unknown'), 32)}")
         await _send(ctx, discord, embed=embed, ephemeral=False)
 
-    logger.info("Registered system commands: status, userinfo, serverinfo, avatar.")
+    logger.info("Registered /system group (status, userinfo, serverinfo, avatar); legacy prefix aliases retained.")
