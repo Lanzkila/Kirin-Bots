@@ -115,8 +115,12 @@ class MusicPanelManager:
         snapshot = await self._queue.snapshot(gid)
         saved = await self._queue.last_session(gid)
         settings = await asyncio.to_thread(self._store.settings, gid)
-        embed, view = self._build_panel(guild, snapshot, saved, settings)
-        message = await target.send(embed=embed, view=view)
+        view = self._build_panel(guild, snapshot, saved, settings)
+        kwargs: dict[str, Any] = {"view": view}
+        allowed_mentions = self._no_mentions()
+        if allowed_mentions is not None:
+            kwargs["allowed_mentions"] = allowed_mentions
+        message = await target.send(**kwargs)
         self.attach(gid, message)
         self._last_render[gid] = self._render_key(snapshot, saved, settings)
         return message
@@ -150,9 +154,13 @@ class MusicPanelManager:
                 key = self._render_key(snapshot, saved, settings)
                 if self._last_render.get(gid) == key:
                     continue
-                embed, view = self._build_panel(guild, snapshot, saved, settings)
+                view = self._build_panel(guild, snapshot, saved, settings)
+                edit_kwargs: dict[str, Any] = {"view": view}
+                allowed_mentions = self._no_mentions()
+                if allowed_mentions is not None:
+                    edit_kwargs["allowed_mentions"] = allowed_mentions
                 try:
-                    await message.edit(embed=embed, view=view)
+                    await message.edit(**edit_kwargs)
                     self._last_render[gid] = key
                 except Exception as error:
                     if getattr(error, "status", None) == 404 or getattr(error, "code", None) == 10008:
@@ -187,249 +195,336 @@ class MusicPanelManager:
             tuple(sorted((str(key), repr(value)) for key, value in (settings or {}).items())),
         ))
 
-    def _build_panel(
+    def _markdown(self, value: object, limit: int = 180) -> str:
+        text = _short(value, limit)
+        utils = getattr(self._discord, "utils", None)
+        escape = getattr(utils, "escape_markdown", None)
+        if callable(escape):
+            try:
+                return escape(text, as_needed=False, ignore_links=True)
+            except TypeError:
+                return escape(text)
+        for character in ("\\", "*", "_", "~", "|", ">"):
+            text = text.replace(character, "\\" + character)
+        return text
+
+    @staticmethod
+    def _voice_mention(channel_id: object) -> str:
+        value = str(channel_id or "").strip()
+        return f"<#{value}>" if value.isdigit() else "Voice channel"
+
+    def _no_mentions(self) -> Any:
+        allowed_type = getattr(self._discord, "AllowedMentions", None)
+        factory = getattr(allowed_type, "none", None)
+        return factory() if callable(factory) else None
+
+    def _panel_button(
         self,
-        guild: Any,
-        snapshot: Mapping[str, Any],
-        saved: object,
-        settings: Mapping[str, Any] | None = None,
-    ) -> tuple[Any, Any]:
-        current = snapshot.get("current") if isinstance(snapshot.get("current"), Mapping) else None
-        waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
-        state = str(snapshot.get("state") or "idle").lower()
-        voice = getattr(guild, "voice_client", None)
-        connected_method = getattr(voice, "is_connected", None)
-        connected = bool(connected_method()) if callable(connected_method) else voice is not None
-        labels = {
-            "playing": "Sedang dimainkan",
-            "paused": "Dijeda",
-            "buffering": "Memuatkan audio",
-            "reconnecting": "Menyambung semula",
-            "idle": "Menunggu lagu",
-        }
-        from core.music_colors import resolve_player_color
-        config = settings if isinstance(settings, Mapping) else {}
-        track_key = str((current or {}).get("requestId") or (current or {}).get("url") or "")
-        accent_index = sum(ord(character) for character in track_key) % 14 if track_key else 0
-        colour = 0xE9BE70 if state == "reconnecting" or not connected and current else resolve_player_color(config, accent_index)
-        embed = self._discord.Embed(
-            title="Kirin Music",
-            colour=colour,
-            description=f"**{labels.get(state, 'Menunggu lagu')}**",
-        )
-        if current:
-            title = _short(current.get("title") or "Tidak diketahui", 180)
-            url = _safe_url(current.get("url"))
-            if url:
-                embed.title = title
-                embed.url = url
-            else:
-                embed.add_field(name="Lagu", value=title, inline=False)
-            embed.add_field(
-                name="Artis",
-                value=_short(current.get("author") or "Tidak diketahui", 100),
-                inline=True,
-            )
-            embed.add_field(
-                name="Diminta oleh",
-                value=f"<@{current['requester']}>" if str(current.get("requester") or "").isdigit() else "Tidak diketahui",
-                inline=True,
-            )
-            embed.add_field(
-                name="Masa",
-                value=_progress(snapshot.get("position"), current.get("duration")),
-                inline=True,
-            )
-            embed.add_field(
-                name="Player",
-                value=(
-                    f"Volume **{snapshot.get('volume', 70)}%** · "
-                    f"Queue **{len(waiting)}** · "
-                    f"Loop **{'ON' if snapshot.get('loop') else 'OFF'}** · "
-                    f"AutoPlay **{'ON' if snapshot.get('autoplay') else 'OFF'}**"
-                ),
-                inline=False,
-            )
-            equalizer = config.get("equalizer") if isinstance(config.get("equalizer"), Mapping) else {}
-            embed.add_field(
-                name="Audio",
-                value=(
-                    f"Filter **{str(config.get('filter') or 'off').upper()}** · "
-                    f"Karaoke **{'ON' if config.get('karaokeMode') or config.get('filter') == 'karaoke' else 'OFF'}**\n"
-                    f"EQ Bass **{equalizer.get('bass', 0)} dB** · "
-                    f"Mid **{equalizer.get('mid', 0)} dB** · "
-                    f"Treble **{equalizer.get('treble', 0)} dB**"
-                ),
-                inline=False,
-            )
-            idle_value = (
-                "24/7 Voice" if config.get("twentyFourSeven") is True else
-                ("Idle Disconnect OFF" if int(config.get("idleMinutes", 5) or 0) == 0
-                 else f"Idle Disconnect {config.get('idleMinutes', 5)} minit")
-            )
-            embed.add_field(name="Voice Mode", value=idle_value, inline=True)
-            if waiting:
-                embed.add_field(
-                    name="Seterusnya",
-                    value=_short(waiting[0].get("title") or "Tidak diketahui", 180),
-                    inline=False,
-                )
-            thumbnail = _safe_url(current.get("thumbnail"))
-            if thumbnail:
-                embed.set_thumbnail(url=thumbnail)
-            if not connected:
-                embed.add_field(
-                    name="Sambungan",
-                    value="Terputus. Masuk voice channel asal dan gunakan /join untuk sambung semula.",
-                    inline=False,
-                )
-            elif state == "reconnecting":
-                embed.add_field(name="Sambungan", value="Menyambung semula voice channel…", inline=False)
-        else:
-            embed.description = (
-                "Queue kosong. Buka menu di bawah untuk tambah lagu, pilih favourite atau pulihkan sesi."
-            )
-            if isinstance(saved, Mapping) and (
-                saved.get("current") or saved.get("queue")
-            ):
-                last = saved.get("current") or (saved.get("queue") or [None])[0]
-                if isinstance(last, Mapping):
-                    embed.add_field(
-                        name="Sesi terakhir tersedia",
-                        value=f"{_short(last.get('title'), 100)} · {_duration(saved.get('position'))}",
-                        inline=False,
-                    )
-            channel_id = snapshot.get("voiceChannelId")
-            if connected and channel_id:
-                embed.add_field(name="Voice", value=f"<#{channel_id}> · Bersambung", inline=False)
-            elif channel_id:
-                embed.add_field(name="Voice", value=f"<#{channel_id}> · Terputus", inline=False)
-
-        embed.set_footer(text=f"{len(waiting)} lagu menunggu · {len(snapshot.get('history') or [])} dalam history")
-        return embed, self._build_panel_view(guild, snapshot, saved, config)
-
-    def _view(self, *, timeout: float | None = VIEW_TIMEOUT) -> Any:
-        return self._discord.ui.View(timeout=timeout)
-
-    def _button(
-        self,
-        view: Any,
-        *,
-        label: str,
-        emoji: str,
         action: str,
+        *,
+        label: str | None = None,
+        emoji: str | None = None,
         style: Any = None,
-        row: int | None = None,
-    ) -> None:
+        disabled: bool = False,
+    ) -> Any:
         kwargs: dict[str, Any] = {
-            "label": label,
-            "emoji": emoji,
             "custom_id": f"kirin_music:{action}",
+            "disabled": bool(disabled),
         }
+        if label:
+            kwargs["label"] = label
+        if emoji:
+            kwargs["emoji"] = emoji
         if style is not None:
             kwargs["style"] = style
-        if row is not None:
-            kwargs["row"] = row
         button = self._discord.ui.Button(**kwargs)
 
         async def callback(interaction: Any) -> None:
             await self._dispatch_panel_action(interaction, action)
 
         button.callback = callback
-        view.add_item(button)
+        return button
 
-    def _select(
+    def _build_panel(
         self,
-        view: Any,
-        *,
-        options: list[Any],
-        placeholder: str,
-        callback: Any,
-        row: int | None = None,
-    ) -> None:
-        kwargs = {
-            "placeholder": placeholder,
-            "min_values": 1,
-            "max_values": 1,
-            "options": options[:25],
-        }
-        if row is not None:
-            kwargs["row"] = row
-        kwargs["custom_id"] = "kirin_music:panel_menu"
-        select = self._discord.ui.Select(**kwargs)
-
-        async def dispatch(interaction: Any) -> None:
-            await callback(interaction, select)
-
-        select.callback = dispatch
-        view.add_item(select)
-
-    def _option(self, label: str, value: str, emoji: str, description: str = "") -> Any:
-        kwargs = {"label": _short(label, 100), "value": value, "emoji": emoji}
-        if description:
-            kwargs["description"] = _short(description, 100)
-        return self._discord.SelectOption(**kwargs)
-
-    def _build_panel_view(
-        self, guild: Any, snapshot: Mapping[str, Any], saved: object,
+        guild: Any,
+        snapshot: Mapping[str, Any],
+        saved: object,
         settings: Mapping[str, Any] | None = None,
     ) -> Any:
-        view = self._view(timeout=None)
-        current = snapshot.get("current")
+        """Build the Components V2 player layout used by the Node.js runtime."""
+        ui = self._discord.ui
+        current = snapshot.get("current") if isinstance(snapshot.get("current"), Mapping) else None
+        waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
+        state = str(snapshot.get("state") or "idle").lower()
+        voice = getattr(guild, "voice_client", None)
+        connected_method = getattr(voice, "is_connected", None)
+        connected = bool(connected_method()) if callable(connected_method) else voice is not None
+        config = settings if isinstance(settings, Mapping) else {}
+
+        if not current:
+            phase = "empty"
+        elif state == "reconnecting":
+            phase = "reconnecting"
+        elif not connected:
+            phase = "disconnected"
+        elif state == "buffering":
+            phase = "loading"
+        elif state == "paused" or snapshot.get("paused") is True:
+            phase = "paused"
+        else:
+            phase = "playing"
+
+        from core.music_colors import resolve_player_color
+
+        track_key = str((current or {}).get("requestId") or (current or {}).get("url") or "")
+        accent_index = sum(ord(character) for character in track_key) % 14 if track_key else 0
+        colour = (
+            0xE9BE70
+            if phase in {"reconnecting", "disconnected"}
+            else resolve_player_color(config, accent_index)
+        )
+        labels = {
+            "playing": "Sedang dimainkan",
+            "paused": "Dijeda",
+            "loading": "Loading",
+            "reconnecting": "Reconnecting",
+            "disconnected": "Sambungan terputus",
+            "empty": "Menunggu lagu",
+        }
+
+        view = ui.DesignerView(timeout=None)
+        container = ui.Container(colour=colour)
+        container.add_text(f"-# 🎵 Kirin Music • {labels[phase]}")
+
+        if current:
+            title = self._markdown(current.get("title") or "Tidak diketahui", 180)
+            url = _safe_url(current.get("url"))
+            if url:
+                url = url.replace("(", "%28").replace(")", "%29")
+                title_line = f"### [{title}]({url})"
+            else:
+                title_line = f"### {title}"
+            author = self._markdown(current.get("author") or "Tidak diketahui", 100)
+            requester_id = str(current.get("requester") or "").strip()
+            requester = f"<@{requester_id}>" if requester_id.isdigit() else "Tidak diketahui"
+            track_text = f"{title_line}\n{author}\n-# Diminta oleh {requester}"
+            thumbnail = _safe_url(current.get("thumbnail"))
+            if thumbnail:
+                section = ui.Section(
+                    ui.TextDisplay(track_text),
+                    accessory=ui.Thumbnail(
+                        thumbnail,
+                        description=f"Cover {str(current.get('title') or 'lagu')[:100]}",
+                    ),
+                )
+                container.add_item(section)
+            else:
+                container.add_item(ui.TextDisplay(track_text))
+
+            source = self._markdown(current.get("source") or "Music", 40)
+            container.add_text(
+                f"-# 🕒 Tempoh lagu: **{_duration(current.get('duration'))}**\n"
+                f"-# 🔊 {snapshot.get('volume', 70)}% • 📜 {len(waiting)} lagu • {source}"
+            )
+            show_loop = snapshot.get("loop") is True
+            show_autoplay = snapshot.get("autoplay") is True
+            if show_loop and show_autoplay:
+                container.add_text("-# 🔁 Loop lagu • ♾️ Autoplay")
+            elif show_loop:
+                container.add_text("-# 🔁 Loop lagu")
+            elif show_autoplay:
+                container.add_text("-# ♾️ Autoplay")
+
+        voice_channel_id = snapshot.get("voiceChannelId")
+        if phase == "reconnecting":
+            voice_status = "Menyambung semula"
+        elif connected:
+            voice_status = "Bersambung"
+        else:
+            voice_status = "Terputus"
+        container.add_text(f"🔈 {self._voice_mention(voice_channel_id)} • {voice_status}")
+
+        if phase == "empty":
+            container.add_text(
+                "### Queue kosong\n"
+                "Buka **Menu** untuk tambah lagu atau pilih lagu tersimpan."
+            )
+            saved_current = saved.get("current") if isinstance(saved, Mapping) else None
+            saved_queue = saved.get("queue") if isinstance(saved, Mapping) else []
+            if saved_current or saved_queue:
+                container.add_text("-# ♻️ Sesi terakhir tersedia dalam **Menu → Resume sesi terakhir**.")
+        elif phase == "loading":
+            container.add_text("⌛ **Memuatkan audio…**\n-# Lagu akan dimainkan apabila audio tersedia.")
+        elif phase == "reconnecting":
+            container.add_text("📡 **Menyambung semula…**\n-# Lagu dan queue dikekalkan.")
+        elif phase == "disconnected":
+            container.add_text(
+                "⚠️ **Sambungan terputus**\n"
+                "-# Lagu dan queue dikekalkan. Masuk voice channel dan gunakan /join untuk sambung semula."
+            )
+
+        container.add_separator()
         if current:
             style = self._discord.ButtonStyle
-            self._button(view, label="Sebelumnya", emoji="⏮️", action="previous", style=style.secondary, row=0)
-            self._button(
-                view,
-                label="Resume" if snapshot.get("paused") else "Pause",
-                emoji="▶️" if snapshot.get("paused") else "⏸️",
-                action="toggle",
-                style=style.primary,
-                row=0,
+            busy = phase in {"loading", "reconnecting", "disconnected"}
+            row = ui.ActionRow(
+                self._panel_button(
+                    "previous",
+                    emoji="⏮️",
+                    style=style.secondary,
+                    disabled=busy or not bool(snapshot.get("history")),
+                ),
+                self._panel_button(
+                    "toggle",
+                    label="Resume" if phase == "paused" else "Pause",
+                    emoji="▶️" if phase == "paused" else "⏸️",
+                    style=style.primary,
+                    disabled=busy,
+                ),
+                self._panel_button(
+                    "skip",
+                    emoji="🗳️" if config.get("voteSkip") is True else "⏭️",
+                    style=style.secondary,
+                    disabled=busy,
+                ),
+                self._panel_button("queue", label="Queue", emoji="📜", style=style.secondary),
+                self._panel_button("favorite", emoji="❤️", style=style.secondary),
             )
-            self._button(
-                view, label="Vote Skip" if (settings or {}).get("voteSkip") is True else "Langkau",
-                emoji="🗳️" if (settings or {}).get("voteSkip") is True else "⏭️",
-                action="skip", style=style.secondary, row=0,
-            )
-            self._button(view, label="Queue", emoji="📜", action="queue", style=style.secondary, row=0)
-            self._button(view, label="Favourite", emoji="❤️", action="favorite", style=style.secondary, row=0)
+            container.add_item(row)
+
             options = [
-                self._option("Semak masa semasa", "position", "🕒"),
+                self._option("Semak masa semasa", "position", "🕒", "Semak masa lagu secara peribadi"),
                 self._option("Volume −10%", "down", "🔉"),
                 self._option("Volume +10%", "up", "🔊"),
-                self._option("Shuffle queue", "shuffle", "🔀"),
-                self._option(f"Loop: {'ON' if snapshot.get('loop') else 'OFF'}", "loop", "🔁"),
-                self._option(f"AutoPlay: {'ON' if snapshot.get('autoplay') else 'OFF'}", "autoplay", "♾️"),
-                self._option("History", "history", "🕘"),
-                self._option("Lirik lagu", "lyrics", "🎤"),
-                self._option("Maklumat lagu", "details", "ℹ️"),
-                self._option("Simpan queue sebagai playlist", "save_playlist", "💾"),
-                self._option("Stop muzik", "stop", "⏹️"),
             ]
-            async def select_action(interaction: Any, component: Any) -> None:
-                values = list(getattr(component, "values", []) or [])
-                action = values[0] if values else ""
-                await self._dispatch_panel_action(interaction, action)
-            self._select(view, options=options, placeholder="Kawalan lain…", callback=select_action, row=1)
-        else:
-            self._button(view, label="Menu", emoji="📖", action="idle_menu", style=self._discord.ButtonStyle.secondary, row=0)
-            options = [self._option("Tambah lagu", "add", "➕")]
-            has_saved = isinstance(saved, Mapping) and bool(saved.get("current") or saved.get("queue"))
-            if has_saved:
-                options.append(self._option("Resume sesi terakhir", "resume", "♻️"))
-                options.append(self._option("Main semula lagu terakhir", "replay", "▶️"))
+            if len(waiting) > 1:
+                options.append(self._option("Shuffle queue", "shuffle", "🔀"))
             options.extend([
+                self._option(f"Loop: {'On' if snapshot.get('loop') else 'Off'}", "loop", "🔁"),
+                self._option(f"Autoplay: {'On' if snapshot.get('autoplay') else 'Off'}", "autoplay", "♾️"),
                 self._option("History", "history", "🕘"),
-                self._option("Favourite saya", "favorites", "❤️"),
-                self._option("Playlist saya", "playlists", "💾"),
-                self._option("Tamatkan sesi", "stop", "⏹️"),
+                self._option("Lirik lagu", "lyrics", "🎤", "Buka panel lirik semasa"),
+                self._option("Maklumat lagu & audio", "details", "ℹ️"),
+                self._option("Stop muzik", "stop", "⏹️"),
             ])
-            async def idle_action(interaction: Any, component: Any) -> None:
-                values = list(getattr(component, "values", []) or [])
+            select = ui.Select(
+                custom_id="kirin_music:panel_menu",
+                placeholder="Kawalan lain…",
+                min_values=1,
+                max_values=1,
+                options=options,
+            )
+
+            async def select_action(interaction: Any) -> None:
+                values = list(getattr(select, "values", []) or [])
+                if not values:
+                    values = list(getattr(interaction, "data", {}).get("values", []) or [])
                 await self._dispatch_panel_action(interaction, values[0] if values else "")
-            self._select(view, options=options, placeholder="Pilih tindakan…", callback=idle_action, row=1)
+
+            select.callback = select_action
+            container.add_item(ui.ActionRow(select))
+            if waiting:
+                next_track = self._markdown(waiting[0].get("title") or "Tidak diketahui", 90)
+                container.add_text(
+                    f"-# Seterusnya: **{next_track}** • {_duration(waiting[0].get('duration'))}"
+                )
+            else:
+                container.add_text("-# Seterusnya: Queue kosong")
+        else:
+            style = self._discord.ButtonStyle
+            container.add_item(ui.ActionRow(
+                self._panel_button("idle_menu", label="Menu", emoji="📖", style=style.secondary),
+                self._panel_button("idle_info", label="More Info", emoji="ℹ️", style=style.secondary),
+            ))
+
+        view.add_item(container)
         return view
+
+    def _build_idle_menu_view(
+        self,
+        snapshot: Mapping[str, Any],
+        saved: object,
+        settings: Mapping[str, Any] | None,
+        *,
+        owner_id: object,
+        panel_id: object,
+    ) -> Any:
+        """Create the owner-bound idle menu as a separate ephemeral Components V2 view."""
+        ui = self._discord.ui
+        config = settings if isinstance(settings, Mapping) else {}
+        owner = _id(owner_id)
+        origin_id = _id(panel_id)
+        view = ui.DesignerView(timeout=VIEW_TIMEOUT)
+        container = ui.Container(colour=0x5865F2)
+        container.add_text(
+            "**Menu muzik • Queue kosong**\n"
+            "Pilih tindakan untuk sambung mendengar atau tamatkan sesi."
+        )
+
+        saved_current = saved.get("current") if isinstance(saved, Mapping) else None
+        saved_queue = saved.get("queue") if isinstance(saved, Mapping) else []
+        last_track = saved_current or (saved_queue[0] if saved_queue else None)
+        if isinstance(last_track, Mapping):
+            saved_position = saved.get("position", 0) if isinstance(saved, Mapping) else 0
+            queue_count = len(saved_queue) if isinstance(saved_queue, list) else 0
+            container.add_text(
+                f"\n\n♻️ **{self._markdown(last_track.get('title') or 'Tidak diketahui', 100)}**\n"
+                f"{_duration(saved_position)} / {_duration(last_track.get('duration'))} "
+                f"• {queue_count} lagu dalam queue"
+            )
+
+        history = snapshot.get("history") if isinstance(snapshot.get("history"), list) else []
+        options = [
+            self._option("Tambah lagu", "add", "➕", "Cari lagu atau masukkan pautan audio"),
+        ]
+        if saved_current or saved_queue:
+            options.append(
+                self._option("Resume sesi terakhir", "resume", "♻️", "Sambung lagu, posisi dan queue yang disimpan")
+            )
+        if history or saved_current or saved_queue:
+            options.append(
+                self._option("Main semula lagu terakhir", "replay", "▶️", "Mainkan semula lagu terakhir")
+            )
+        options.extend([
+            self._option("History", "history", "🕘", "Pilih lagu daripada sejarah server"),
+            self._option("Favourite saya", "favorites", "❤️", "Lihat dan mainkan lagu kegemaran sendiri"),
+            self._option("Playlist saya", "playlists", "💾", "Lihat playlist yang kau sudah simpan"),
+            self._option(
+                "Tamatkan sesi",
+                "stop",
+                "⏹️",
+                "Tutup sesi; bot kekal dalam voice mengikut mod 24/7"
+                if config.get("twentyFourSeven") is True
+                else "Tutup sesi dan putuskan sambungan voice",
+            ),
+        ])
+        select = ui.Select(
+            custom_id=f"kirin_music:idle_controls:{origin_id}:{owner}",
+            placeholder="Pilih tindakan…",
+            min_values=1,
+            max_values=1,
+            options=options,
+        )
+
+        async def idle_action(interaction: Any) -> None:
+            values = list(getattr(select, "values", []) or [])
+            if not values:
+                values = list(getattr(interaction, "data", {}).get("values", []) or [])
+            await self._dispatch_panel_action(
+                interaction,
+                values[0] if values else "",
+                origin_panel_id=origin_id,
+                owner_id=owner,
+            )
+
+        select.callback = idle_action
+        container.add_item(ui.ActionRow(select))
+        view.add_item(container)
+        return view
+
+    def _view(self, *, timeout: float | None = VIEW_TIMEOUT) -> Any:
+        return self._discord.ui.View(timeout=timeout)
 
     async def _respond(
         self,
@@ -443,10 +538,18 @@ class MusicPanelManager:
         response = interaction.response
         is_done = getattr(response, "is_done", None)
         done = bool(is_done()) if callable(is_done) else False
+        kwargs: dict[str, Any] = {
+            "embed": embed,
+            "view": view,
+            "ephemeral": ephemeral,
+        }
+        allowed_mentions = self._no_mentions()
+        if allowed_mentions is not None:
+            kwargs["allowed_mentions"] = allowed_mentions
         if done:
-            await interaction.followup.send(content, embed=embed, view=view, ephemeral=ephemeral)
+            await interaction.followup.send(content, **kwargs)
         else:
-            await response.send_message(content, embed=embed, view=view, ephemeral=ephemeral)
+            await response.send_message(content, **kwargs)
 
     async def _defer(self, interaction: Any) -> None:
         response = interaction.response
@@ -455,11 +558,21 @@ class MusicPanelManager:
         if not done:
             await response.defer(ephemeral=True)
 
-    async def _guard_current_panel(self, interaction: Any) -> bool:
+    async def _guard_current_panel(
+        self,
+        interaction: Any,
+        *,
+        origin_panel_id: object = None,
+        owner_id: object = None,
+    ) -> bool:
+        if owner_id is not None and _id(getattr(interaction, "user", None)) != _id(owner_id):
+            await self._respond(interaction, "Menu ini dibuka oleh pengguna lain.")
+            return False
         gid = _id(getattr(interaction, "guild", None) or getattr(interaction, "guild_id", None))
         message = getattr(interaction, "message", None)
+        expected_id = _id(origin_panel_id) if origin_panel_id is not None else _id(message)
         current = self._panels.get(gid)
-        if current is None or message is None or _id(current) != _id(message):
+        if current is None or not expected_id or _id(current) != expected_id:
             await self._respond(
                 interaction,
                 "Player ini sudah lama. Gunakan /nowplaying untuk membuka player semasa.",
@@ -475,19 +588,46 @@ class MusicPanelManager:
         from runtime.music_commands import _request_context
         await _request_context(interaction, self._store)
 
-    async def _dispatch_panel_action(self, interaction: Any, action: str) -> None:
-        if not await self._guard_current_panel(interaction):
+    async def _show_idle_menu(
+        self, interaction: Any, snapshot: Mapping[str, Any]
+    ) -> None:
+        gid = _id(interaction.guild)
+        saved = await self._queue.last_session(gid)
+        settings = await asyncio.to_thread(self._store.settings, gid)
+        panel = self._panels.get(gid)
+        if panel is None:
+            await self._respond(interaction, "Player ini sudah tidak tersedia.")
             return
-        if action == "idle_menu":
-            await self._respond(
-                interaction,
-                "Gunakan menu pilihan pada panel utama untuk tambah lagu atau pulihkan sesi.",
-            )
+        view = self._build_idle_menu_view(
+            snapshot,
+            saved,
+            settings,
+            owner_id=getattr(interaction, "user", None),
+            panel_id=panel,
+        )
+        await self._respond(interaction, view=view)
+
+    async def _dispatch_panel_action(
+        self,
+        interaction: Any,
+        action: str,
+        *,
+        origin_panel_id: object = None,
+        owner_id: object = None,
+    ) -> None:
+        if not await self._guard_current_panel(
+            interaction,
+            origin_panel_id=origin_panel_id,
+            owner_id=owner_id,
+        ):
             return
 
         gid = _id(interaction.guild)
         snapshot = await self._queue.snapshot(gid)
         current = snapshot.get("current")
+        if action == "idle_menu":
+            await self._show_idle_menu(interaction, snapshot)
+            return
         try:
             if action in {"queue", "position", "details", "history", "favorites", "playlists", "lyrics", "favorite"}:
                 if action == "queue":
@@ -504,7 +644,7 @@ class MusicPanelManager:
                     )
                     return
                 if action == "details":
-                    await self._show_details(interaction, current)
+                    await self._show_details(interaction, current, snapshot=snapshot)
                     return
                 if action == "history":
                     await self._defer(interaction)
@@ -620,9 +760,82 @@ class MusicPanelManager:
         except Exception as error:
             await self._respond(interaction, f"❌ {error}")
 
-    async def _show_details(self, interaction: Any, track: object) -> None:
+    async def _show_details(
+        self,
+        interaction: Any,
+        track: object,
+        *,
+        snapshot: Mapping[str, Any] | None = None,
+    ) -> None:
         if not isinstance(track, Mapping):
-            await self._respond(interaction, "Tiada lagu sedang dimainkan.")
+            gid = _id(interaction.guild)
+            current_snapshot = snapshot or await self._queue.snapshot(gid)
+            settings = await asyncio.to_thread(self._store.settings, gid)
+            saved = await self._queue.last_session(gid)
+            embed = self._discord.Embed(
+                title="ℹ️ Sesi Muzik",
+                colour=0x5865F2,
+                description="Queue kosong • Menunggu lagu",
+            )
+            channel_id = current_snapshot.get("voiceChannelId")
+            voice = getattr(interaction.guild, "voice_client", None)
+            connected_method = getattr(voice, "is_connected", None)
+            connected = bool(connected_method()) if callable(connected_method) else voice is not None
+            state = str(current_snapshot.get("state") or "idle").lower()
+            connection_text = (
+                "Menyambung semula" if state == "reconnecting"
+                else "Bersambung" if connected
+                else "Terputus"
+            )
+            idle_minutes = int(settings.get("idleMinutes", 5) or 0)
+            embed.add_field(
+                name="Voice channel",
+                value=self._voice_mention(channel_id) if channel_id else "Belum ditetapkan",
+                inline=True,
+            )
+            embed.add_field(name="Sambungan", value=connection_text, inline=True)
+            embed.add_field(name="Volume", value=f"{current_snapshot.get('volume', 70)}%", inline=True)
+            embed.add_field(
+                name="Mod 24/7",
+                value="ON" if settings.get("twentyFourSeven") is True else "OFF",
+                inline=True,
+            )
+            embed.add_field(
+                name="Idle disconnect",
+                value=(
+                    "Tidak digunakan semasa 24/7 ON"
+                    if settings.get("twentyFourSeven") is True
+                    else f"{idle_minutes} minit selepas idle" if idle_minutes else "OFF"
+                ),
+                inline=True,
+            )
+            embed.add_field(
+                name="Autoplay",
+                value="ON" if current_snapshot.get("autoplay") is True else "OFF",
+                inline=True,
+            )
+            history = current_snapshot.get("history") if isinstance(current_snapshot.get("history"), list) else []
+            saved_current = saved.get("current") if isinstance(saved, Mapping) else None
+            saved_queue = saved.get("queue") if isinstance(saved, Mapping) else []
+            last_track = history[-1] if history else saved_current or (saved_queue[0] if saved_queue else None)
+            if isinstance(last_track, Mapping):
+                embed.add_field(
+                    name="Lagu terakhir",
+                    value=_short(last_track.get("title") or "Tidak diketahui", 250),
+                    inline=False,
+                )
+            if saved_current or saved_queue:
+                embed.add_field(
+                    name="Resume sesi terakhir",
+                    value=(
+                        f"{_duration(saved.get('position', 0))} • "
+                        f"{len(saved_queue) if isinstance(saved_queue, list) else 0} lagu dalam queue
+"
+                        "Buka Menu → Resume sesi terakhir."
+                    ),
+                    inline=False,
+                )
+            await self._respond(interaction, embed=embed)
             return
         embed = self._discord.Embed(
             title=_short(track.get("title") or "Maklumat lagu", 256),
