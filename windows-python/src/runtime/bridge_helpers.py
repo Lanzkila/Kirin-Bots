@@ -18,6 +18,7 @@ def grouped_bridge_command(
     A detached copy keeps the historical prefix (for example, !warn) available
     while the slash command is organized as /moderation warn.
     """
+
     def decorate(callback: Callable[..., Any]) -> Any:
         command = group.command(name=name, description=description)(callback)
         ext_variant = getattr(command, "ext_variant", None)
