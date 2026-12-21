@@ -6,6 +6,13 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 21:06 MYT_
 
+## 21 Dec 2026 • 21:06 MYT — `b9a8d12`
+
+**test(music): fix metadata spacing assertion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b9a8d12e1c67b2e45a586b93ed4338903da37e75)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
 ## 21 Dec 2026 • 21:05 MYT — `3bca247`
 
 **test(music): assert spaced linked player metadata**  
@@ -716,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b81ffd7e8832754dd15b5c00d643c4991f288ac0)
 
 - ✏️ Updated: `windows-python/tests/test_community.py`
-
-## 21 Dec 2026 • 16:00 MYT — `8b56009`
-
-**fix(python): retain Community records while guild is unavailable**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b5600999e898f26c4d3f378e80c317ad0801c46)
-
-- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ---
 
