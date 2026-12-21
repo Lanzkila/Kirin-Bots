@@ -9,8 +9,8 @@ import random
 import re
 import time
 import urllib.error
-from types import SimpleNamespace
 import urllib.request
+from types import SimpleNamespace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -563,13 +563,13 @@ class AdvancedRuntime:
             if not await permitted(interaction):
                 return
             options = [
-                ui.SelectOption(label="Leaderboard server", value="leaderboard", emoji="🏆"),
-                ui.SelectOption(label="Rank saya", value="self", emoji="👤"),
-                ui.SelectOption(label="Ganjaran Level", value="rewards", emoji="🎖️"),
-                ui.SelectOption(label="Muat semula kad", value="refresh", emoji="🔄"),
+                self.discord.SelectOption(label="Leaderboard server", value="leaderboard", emoji="🏆"),
+                self.discord.SelectOption(label="Rank saya", value="self", emoji="👤"),
+                self.discord.SelectOption(label="Ganjaran Level", value="rewards", emoji="🎖️"),
+                self.discord.SelectOption(label="Muat semula kad", value="refresh", emoji="🔄"),
             ]
             if _has(getattr(ctx, "author", None), "manage_guild") and _has(getattr(ctx, "author", None), "manage_roles"):
-                options.append(ui.SelectOption(label="Tetapan ganjaran", value="reward_admin", emoji="⚙️"))
+                options.append(self.discord.SelectOption(label="Tetapan ganjaran", value="reward_admin", emoji="⚙️"))
             selector = ui.Select(placeholder="Pilih tindakan Rank", min_values=1, max_values=1, options=options)
             menu_view = view_type(timeout=120)
 
