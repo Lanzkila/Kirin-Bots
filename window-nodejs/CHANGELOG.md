@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:37 MYT_
+_Generated: 22 Dec 2026 • 01:38 MYT_
+
+## 22 Dec 2026 • 01:37 MYT — `e826cbb`
+
+**docs(music): record Python queue title overflow fix**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e826cbbf40911e2717a6bc9e74014f08ab660ad5)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ## 22 Dec 2026 • 01:37 MYT — `7241db0`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f03affa83a629fea3695ee0e56eb2be5c4673e1)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 15:45 MYT — `2612635`
-
-**style(desktop): add Presence rotation empty state [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2612635dd783560bafa8bc7825deb4ef5a416b33)
-
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
