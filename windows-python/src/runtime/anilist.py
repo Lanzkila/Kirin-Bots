@@ -830,33 +830,41 @@ class AnimeIntegrationsRuntime:
             return None
         view = view_type(timeout=1800)
         view.add_item(button_type(style=styles.link, label="Baca di MAL", url=url))
-        info = button_type(style=styles.secondary, label="More Info", emoji="ℹ️")
+        info = button_type(style=styles.secondary, emoji="ℹ️", custom_id="mal_news:info")
 
         async def show_info(interaction: Any) -> None:
             title = _short(plain(item.get("title") or "Berita anime terbaru"), 240)
-            description = safe(item.get("description") or "Buka artikel untuk membaca berita penuh.", 3500)
+            description = safe(item.get("description") or "Buka artikel untuk membaca berita penuh.", 2100)
             labels = tag_text(tags) if tags else ""
             published = item.get("publishedAt")
-            embed = self.discord.Embed(
-                title=title, url=url, description=description, colour=0x2E51A2
-            )
+            published_text = f"<t:{int(published) // 1000}:F>" if published else "Tidak diketahui"
+            ui = getattr(self.discord, "ui", None)
+            modal_type = getattr(ui, "DesignerModal", None)
+            text_type = getattr(ui, "TextDisplay", None)
+            if callable(modal_type) and callable(text_type):
+                blocks = [
+                    f"### {title}\n**Sumber** · MyAnimeList News RSS\n**Diterbitkan** · {published_text}",
+                    f"**Tags**\n{safe(labels or 'Tiada tag.', 700)}\n\n**Penerangan**\n{description}",
+                    f"**Pautan sumber**\n<{url}>",
+                ]
+                parts = tuple(text_type(block[:3900]) for block in blocks)
+                owner_id = str(getattr(getattr(interaction, "user", None), "id", ""))
+                class MalNewsInfoModal(modal_type):
+                    async def on_submit(self, modal_interaction: Any) -> None:
+                        if str(getattr(getattr(modal_interaction, "user", None), "id", "")) != owner_id:
+                            await modal_interaction.response.send_message("❌ Popup ini bukan untuk pengguna ini.", ephemeral=True)
+                        else:
+                            await modal_interaction.response.defer()
+                await interaction.response.send_modal(MalNewsInfoModal(
+                    *parts, title="Maklumat MAL News", custom_id=f"mal_news:modal:{owner_id}", timeout=120
+                ))
+                return
+            embed = self.discord.Embed(title=title, url=url, description=description, colour=0x2E51A2)
             embed.set_author(name="MyAnimeList News · More Info")
-            if labels:
-                embed.add_field(name="Tags", value=_short(labels, 1000), inline=False)
-            if published:
-                embed.add_field(
-                    name="Diterbitkan",
-                    value=f"<t:{int(published) // 1000}:F>",
-                    inline=False,
-                )
-            embed.add_field(
-                name="Sumber", value="MyAnimeList News RSS", inline=False
-            )
-            embed.set_footer(text="Baca artikel penuh melalui butang Baca di MAL.")
-            await interaction.response.send_message(
-                embed=embed, ephemeral=True,
-                allowed_mentions=_allowed_mentions(self.discord),
-            )
+            if labels: embed.add_field(name="Tags", value=_short(labels, 1000), inline=False)
+            embed.add_field(name="Diterbitkan", value=published_text, inline=False)
+            embed.add_field(name="Sumber", value="MyAnimeList News RSS", inline=False)
+            await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=_allowed_mentions(self.discord))
 
         info.callback = show_info
         view.add_item(info)
