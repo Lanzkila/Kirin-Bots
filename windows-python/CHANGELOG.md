@@ -6,6 +6,13 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 13:29 MYT_
 
+## 21 Dec 2026 • 13:29 MYT — `7a22670`
+
+**fix(python): correct cross-runtime backup test fixtures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7a226705bd1b08d3c513157526caa6163df7a15e)
+
+- ✏️ Updated: `windows-python/tests/test_backup_cross_runtime.py`
+
 ## 21 Dec 2026 • 13:26 MYT — `196996b`
 
 **refactor(python): isolate direct music alias behavior**  
@@ -853,16 +860,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 - ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 20 Dec 2026 • 11:11 MYT — `44a4dd7`
-
-**docs(windows-python): document Music command surface**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/44a4dd7b46a2006a9835aad18f836447323460f9)
-
-- ➕ Added: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ---
 
