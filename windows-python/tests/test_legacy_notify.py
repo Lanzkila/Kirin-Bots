@@ -72,7 +72,7 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
         for url in ("http://example.com/feed", "https://localhost/feed", "https://127.0.0.1/feed"):
             with self.assertRaises(ValueError):
                 normalize_public_feed_url(url)
-        with patch("services.rss_feed.socket.getaddrinfo", return_value=[
+        with patch("services.notification_feed.socket.getaddrinfo", return_value=[
             (2, 1, 6, "", ("10.0.0.5", 443))
         ]):
             with self.assertRaises(ValueError):
