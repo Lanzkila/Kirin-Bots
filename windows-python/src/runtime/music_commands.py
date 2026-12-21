@@ -359,6 +359,8 @@ def register_music_commands(
     async def music_join(ctx: Any) -> None:
         try:
             guild, _member, channel = _voice_context(ctx)
+            # Voice gateway handshakes can exceed Discord's initial interaction deadline.
+            await _defer(ctx)
             await player.connect(guild, channel, text_channel_id=getattr(getattr(ctx, "channel", None), "id", None))
             schedule_idle = getattr(player, "on_settings_changed", None)
             if callable(schedule_idle):
