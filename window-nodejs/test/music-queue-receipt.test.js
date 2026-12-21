@@ -30,12 +30,13 @@ function collectButtons(payload) {
     .filter(node => node.type === 2 && typeof node.custom_id === 'string');
 }
 
-function requestControls() {
+function requestControls(cancelled = false) {
   return [new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('music_req_cancel_request123_12345678901234567')
       .setLabel('Batal')
-      .setStyle(ButtonStyle.Secondary),
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(cancelled),
     new ButtonBuilder()
       .setCustomId('music_req_delete_request123_12345678901234567')
       .setLabel('Padam')
@@ -83,7 +84,7 @@ test('playing and cancelled states replace queue position without changing reque
 
   const cancelledPayload = queueReceiptPayload(baseTrack, {
     status: 'cancelled',
-    controls: requestControls(),
+    controls: requestControls(true),
     color: 0xED4245
   });
   const cancelled = collectText(cancelledPayload);
@@ -91,7 +92,7 @@ test('playing and cancelled states replace queue position without changing reque
   assert.match(cancelled, /Request Dibatalkan/);
   assert.ok(cancelled.includes('Dibatalkan'));
   assert.equal(buttons.length, 2);
-  assert.equal(Boolean(buttons[0].disabled), false);
+  assert.equal(Boolean(buttons[0].disabled), true);
 });
 
 test('playlist receipt shows the playlist count and first track without request controls', () => {

@@ -1478,7 +1478,7 @@ async function select(i) {
   pending.delete(match[1]);
   try {
     const queued = await enqueueTrack(i, track);
-    await i.update(queueCard(queued, i.guildId, { requestControls: Boolean(item.requestControls) }));
+    await i.update({ content: null, embeds: [], ...queueCard(queued, i.guildId, { requestControls: Boolean(item.requestControls) }) });
     if (item.reusePanel && state(i.guildId).message) {
       await refresh(i.guildId);
       return true;
