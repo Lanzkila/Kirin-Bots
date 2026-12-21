@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 22:52 MYT_
+_Generated: 21 Dec 2026 • 23:12 MYT_
+
+## 21 Dec 2026 • 23:12 MYT — `7b5beb4`
+
+**feat(music): redesign Now Playing receipt card**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b5beb40d5847b6126b73dca269ef83921671d03)
+
+- ✏️ Updated: `window-nodejs/src/music-panel.js`
+- ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
 
 ## 21 Dec 2026 • 22:52 MYT — `bf11473`
 
@@ -777,13 +785,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea72f77c323b4204f4d90ca79816162f482ebd5d)
 
 - ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 16 Dec 2026 • 15:23 MYT — `2bcdfc9`
-
-**[skip ci] docs: split Presence roadmap across three platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
-
-- ➕ Added: `desktop/docs/roadmap.txt`
 
 ---
 
