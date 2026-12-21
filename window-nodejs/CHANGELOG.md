@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 23:30 MYT_
+_Generated: 21 Dec 2026 • 23:31 MYT_
+
+## 21 Dec 2026 • 23:31 MYT — `0c31207`
+
+**fix(music): preserve playlist library navigation context**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c31207b948aa79dbc38cafc410513d7407abd66)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
 
 ## 21 Dec 2026 • 23:30 MYT — `314cc67`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ed11082ab730be85089d0aa8fb8755ee06bcb3)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:40 MYT — `9da1c79`
-
-**feat(desktop): add dedicated Presence page and navigation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9da1c7940e5e32b9b021e3afe1fec5bd58e6da02)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
