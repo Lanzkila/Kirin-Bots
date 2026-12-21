@@ -1095,6 +1095,51 @@ def _atomic_write(file_path: Path, payload: bytes) -> None:
         raise
 
 
+def _atomic_write_new(file_path: Path, payload: bytes) -> None:
+    """Durably create a file without replacing a destination created by a race."""
+    file_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = file_path.with_name(
+        f".{file_path.name}.tmp-{os.getpid()}-{secrets.token_hex(6)}"
+    )
+    descriptor = None
+    linked = False
+    try:
+        descriptor = os.open(
+            temporary,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL,
+            0o600,
+        )
+        with os.fdopen(descriptor, "wb", closefd=True) as stream:
+            descriptor = None
+            stream.write(payload)
+            stream.flush()
+            os.fsync(stream.fileno())
+
+        # A same-directory hard link is atomic and fails when the destination
+        # already exists. Unlike os.replace(), it can never overwrite a racer.
+        os.link(temporary, file_path)
+        linked = True
+    except Exception:
+        if descriptor is not None:
+            os.close(descriptor)
+        raise
+    finally:
+        try:
+            temporary.unlink(missing_ok=True)
+        except OSError:
+            if not linked:
+                raise
+
+    try:
+        directory_fd = os.open(file_path.parent, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
+    except OSError:
+        pass
+
+
 def restore_backup(
     value: bytes | bytearray | memoryview,
     data_dir: Path | str,
@@ -1359,5 +1404,5 @@ def write_imported_backup(
         raise ValueError("Arkib hasil import kosong atau tidak sah.")
     if target.exists():
         raise FileExistsError("Fail destinasi sudah wujud. Pilih nama fail lain untuk mengelakkan overwrite.")
-    _atomic_write(target, buffer)
+    _atomic_write_new(target, buffer)
     return {"name": target.name, "path": str(target), "bytes": len(buffer)}

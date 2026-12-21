@@ -18,6 +18,7 @@ from backup import (
     read_kirin_backup,
     restore_backup,
     write_backup,
+    write_imported_backup,
 )
 
 
@@ -215,6 +216,33 @@ class WindowsBackupAdapterTests(unittest.TestCase):
             )
             self.assertTrue((root / "portable.kbu").is_file())
             self.assertGreater(result["bytes"], 0)
+
+    def test_imported_backup_does_not_overwrite_destination_created_during_write(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            data_dir = root / "data"
+            data_dir.mkdir()
+            target = root / "raced.kbu"
+            original_link = windows_adapter.os.link
+
+            def create_racing_destination(source, destination, *args, **kwargs):
+                Path(destination).write_bytes(b"racer-owned")
+                return original_link(source, destination, *args, **kwargs)
+
+            with patch(
+                "backup.windows_adapter.os.link",
+                side_effect=create_racing_destination,
+            ):
+                with self.assertRaises(FileExistsError):
+                    write_imported_backup(
+                        target,
+                        b"imported-backup",
+                        data_dir,
+                        runtime_active_checker=lambda _path: False,
+                    )
+
+            self.assertEqual(target.read_bytes(), b"racer-owned")
+            self.assertEqual(list(root.glob(".raced.kbu.tmp-*")), [])
 
     def test_imports_legacy_windows_zip_into_portable_kbu(self):
         payload = {
