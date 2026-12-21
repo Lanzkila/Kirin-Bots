@@ -425,10 +425,15 @@ class AnimeToolsCommandTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(
             set(self.bot.groups["watchlist"].subcommands),
-            {"add", "remove", "status", "list"},
+            {"add", "remove", "status"},
         )
         watchlist = next(item for item in self.bot.groups.values() if item.name == "watchlist")
         self.assertEqual(getattr(watchlist.callback, "__kirin_map_to__", None), "list")
+
+        context = FakeContext()
+        await watchlist.callback(context)
+        self.assertEqual(context.responses[-1]["embed"].title, "Anime Watchlist")
+        self.assertTrue(context.responses[-1]["ephemeral"])
 
     async def test_registers_node_prefix_only_anime_aliases(self):
         self.assertEqual(set(self.bot.prefix_commands), {"char", "randomanime", "compare"})
