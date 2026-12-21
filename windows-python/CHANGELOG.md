@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:39 MYT_
+_Generated: 21 Dec 2026 • 14:40 MYT_
+
+## 21 Dec 2026 • 14:40 MYT — `809efbd`
+
+**fix(python): refresh Discord Presence on automatic Music changes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/809efbd1ae81f744ca2ce1a127f1bf8d8ce9f474)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:39 MYT — `4b55206`
 
@@ -834,16 +843,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/tests/test_health_watch.py`
 - ✏️ Updated: `windows-python/tests/test_social_integrations.py`
-
-## 20 Dec 2026 • 11:58 MYT — `15905f7`
-
-**docs(windows-python): update roadmap for major integrations**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15905f7a0132026f500015740a9c29a33615b420)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/docs/telegram-health-watch.md`
 
 ---
 
