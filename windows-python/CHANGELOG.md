@@ -4,7 +4,28 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:10 MYT_
+_Generated: 21 Dec 2026 • 19:25 MYT_
+
+## 21 Dec 2026 • 19:25 MYT — `dd8e9e3`
+
+**docs(python): record music join interaction fix**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd8e9e30f45abf1c6faa1bf7dec0b631f1604e1e)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 19:25 MYT — `3f57ef7`
+
+**test(python): cover deferred music join interaction**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f57ef7dde520d427015b8ca767de9ff48068208)
+
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+
+## 21 Dec 2026 • 19:24 MYT — `73c64ee`
+
+**fix(python): defer music join before voice handshake**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73c64eeb7ed836517226d0c255fa36acac30ef3f)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 21 Dec 2026 • 19:09 MYT — `c4d12c4`
 
@@ -772,28 +793,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
-
-## 20 Dec 2026 • 23:15 MYT — `7cf9b37`
-
-**fix(python): report AutoMod and auto-link pipeline errors**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7cf9b377de8fc61df6111ccc982408bc465b274e)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 23:14 MYT — `4c09c33`
-
-**test(python): use valid public URLs in publisher fixtures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c09c333b4f4e5206205612038e914d303e8df8d)
-
-- ✏️ Updated: `windows-python/tests/test_publishers.py`
-
-## 20 Dec 2026 • 23:12 MYT — `57b56f3`
-
-**test(python): stabilize publisher interaction fixtures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57b56f3db8cc2f822fca5f4b0858f578b49c4b73)
-
-- ✏️ Updated: `windows-python/tests/test_publishers.py`
 
 ---
 
