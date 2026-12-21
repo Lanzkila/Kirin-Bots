@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:41 MYT_
+_Generated: 21 Dec 2026 • 19:42 MYT_
+
+## 21 Dec 2026 • 19:42 MYT — `9f85bb6`
+
+**fix(python): retain select option helper for music pickers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f85bb6a354a77a27c8240a6765a162d40f42c21)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 21 Dec 2026 • 19:41 MYT — `a7593c2`
 
@@ -779,13 +786,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/storage/advanced_store.py`
 - ✏️ Updated: `windows-python/tests/test_advanced_runtime.py`
 - ➕ Added: `windows-python/tests/test_level_rewards_runtime.py`
-
-## 20 Dec 2026 • 23:29 MYT — `2f66747`
-
-**test(python): cover Anime Tools cards and per-user watchlist**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f66747a14120112ad5b2387c5e9e3b0118da3d6)
-
-- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
 
 ---
 
