@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:03 MYT_
+_Generated: 22 Dec 2026 • 02:04 MYT_
+
+## 22 Dec 2026 • 02:04 MYT — `a5ca04e`
+
+**Assert Python playback requests use Components V2 receipts**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a5ca04ef605178e8531fe0a4113865f4dc36f793)
+
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+
+## 22 Dec 2026 • 02:04 MYT — `9ada0e4`
+
+**Avoid conflicting embed arguments when updating Python music receipts**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9ada0e46c4fa863301dd301e5717739d282ece26)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 22 Dec 2026 • 02:03 MYT — `b3383d2`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f04631075434af1f48f640baf890b1bfb6c3c24)
 
 - ✏️ Updated: `windows-python/src/runtime/bridge_helpers.py`
-
-## 21 Dec 2026 • 19:05 MYT — `f86ec0c`
-
-**docs(python): track Discord slash command limit refactor**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f86ec0c2bbe1eb6ad1e811db291ee7c90165eabb)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 19:05 MYT — `1e15ebd`
-
-**docs(python): describe grouped system and moderation commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e15ebd9c827f40ce47f519016137e2b70e5666a)
-
-- ✏️ Updated: `windows-python/README.md`
 
 ---
 
