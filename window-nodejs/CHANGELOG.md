@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 22:51 MYT_
+_Generated: 21 Dec 2026 • 22:52 MYT_
+
+## 21 Dec 2026 • 22:52 MYT — `bf11473`
+
+**fix(music): upgrade search receipts to components v2**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf11473c1933ae59b504e5ba095b5cfba990cdf3)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+- ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
 
 ## 21 Dec 2026 • 22:51 MYT — `9364968`
 
@@ -776,32 +784,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
 
 - ➕ Added: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:20 MYT — `ec228c2`
-
-**[skip ci] chore: move Windows desktop app to repository root**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec228c22e4a177c2607db4f089c686bd2790edb7)
-
-- ➕ Added: `desktop/.gitignore`
-- ➕ Added: `desktop/README.md`
-- ➕ Added: `desktop/package.json`
-- ➕ Added: `desktop/release notes/0.1.0.md`
-- ➕ Added: `desktop/release notes/0.1.1.md`
-- ➕ Added: `desktop/release notes/0.1.2.md`
-- ➕ Added: `desktop/release notes/0.1.3.md`
-- ➕ Added: `desktop/release notes/0.1.4.md`
-- ➕ Added: `desktop/release notes/0.1.5.md`
-- ➕ Added: `desktop/release notes/0.1.6.md`
-- ➕ Added: `desktop/runtime-template/desktop-control.cjs`
-- ➕ Added: `desktop/scripts/check-ui.mjs`
-- ➕ Added: `desktop/scripts/prepare-runtime.mjs`
-- ➕ Added: `desktop/src-tauri/Cargo.toml`
-- ➕ Added: `desktop/src-tauri/build.rs`
-- ➕ Added: `desktop/src-tauri/capabilities/default.json`
-- ➕ Added: `desktop/src-tauri/icons/icon.ico`
-- ➕ Added: `desktop/src-tauri/src/main.rs`
-- ➕ Added: `desktop/src-tauri/tauri.conf.json`
-- ➕ Added: `desktop/ui/index.html`
 
 ---
 
