@@ -1824,10 +1824,12 @@ class MusicCommandPort(context: Context) {
                 }
 
                 textDisplay(
-                    "-# 🕒 Tempoh lagu: **" +
-                        (if (track.durationSeconds > 0) time(track.durationSeconds.toLong()) else "LIVE") +
-                        "**\n-# 🔊 " + settings.volume + "% • 📜 " + player.queue.size +
-                        " lagu • " + safe(track.source).take(40)
+                    MusicPanelFormatter.trackMetadata(
+                        duration = if (track.durationSeconds > 0) time(track.durationSeconds.toLong()) else "LIVE",
+                        volumePercent = settings.volume,
+                        queueCount = player.queue.size,
+                        source = safe(track.source).take(40)
+                    )
                 )
 
                 val modes = buildList {
@@ -1843,7 +1845,7 @@ class MusicCommandPort(context: Context) {
                 else -> "Terputus"
             }
             val voiceText = (player.voiceId ?: player.lastVoiceId)?.let { "<#$it>" } ?: "Voice channel"
-            textDisplay("🔈 " + voiceText + " • " + voiceState)
+            textDisplay(MusicPanelFormatter.voiceStatus(voiceText, voiceState))
 
             if (track == null && !player.stopped) {
                 val saved = store.lastSession(player.guildId)

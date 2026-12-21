@@ -331,6 +331,7 @@ Current status — 2026-11-25
 - [x] Add a one-tap replay track cache so Stop does not lose a song that has not yet entered history.
 - [x] Preserve the last voice-channel ID across Stop, idle disconnect and voice reconnect for same-channel checks and replay.
 - [x] Match the Windows Components V2 player card, status states, queue preview, idle menu, session summary and saved-session replay/resume actions.
+- [WIP] Match Android Music Panel metadata and voice-status icon links/spacing with Node.js and Python; add exact-output formatter regression tests.
 - [x] Serialize player-panel edits, skip unchanged Discord payloads and refresh visible playback position once per second.
 - [x] Validate modal song search against its originating player, requester, voice channel and configured request channel.
 - [ ] Verify request-card interactions, Components V2 panel, RGB skin, idle modal, EQ, direct LIVE stream and progress updates on a controlled Discord server and physical Android device.
