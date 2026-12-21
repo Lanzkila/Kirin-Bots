@@ -405,6 +405,56 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("\n**1.**", embed.description)
         self.assertNotIn("\\n", embed.description)
 
+    async def test_on_ready_publishes_manual_resume_panel_without_autoplay(self):
+        voice_id = "345678901234567890"
+        text_id = "234567890123456789"
+        channel = FakeTextChannel(self.guild)
+        channel.id = text_id
+        self.guild.id = "123456789012345678"
+        self.guild.get_channel = lambda _channel_id: channel
+        saved = {
+            "voiceChannelId": voice_id,
+            "textChannelId": text_id,
+            "current": {"url": "https://youtube.com/watch?v=resume000001", "title": "Saved"},
+            "queue": [],
+        }
+        self.store.sessions = lambda: [(str(self.guild.id), saved)]
+        self.store.settings = lambda _guild_id: {"twentyFourSeven": False}
+        self.player.restore_last_session = AsyncMock()
+        self.manager.publish = AsyncMock(return_value=channel.message)
+
+        await self.manager.on_ready()
+
+        self.player.restore_last_session.assert_not_awaited()
+        self.manager.publish.assert_awaited_once_with(self.guild, channel)
+
+    async def test_on_ready_auto_restores_only_when_247_is_enabled(self):
+        voice_id = "345678901234567890"
+        text_id = "234567890123456789"
+        channel = FakeTextChannel(self.guild)
+        channel.id = text_id
+        self.guild.id = "123456789012345678"
+        self.guild.get_channel = lambda _channel_id: channel
+        saved = {
+            "voiceChannelId": voice_id,
+            "textChannelId": text_id,
+            "current": {"url": "https://youtube.com/watch?v=resume000001", "title": "Saved"},
+            "queue": [],
+        }
+        self.store.sessions = lambda: [(str(self.guild.id), saved)]
+        self.store.settings = lambda _guild_id: {"twentyFourSeven": True}
+        self.player.restore_last_session = AsyncMock(return_value={"current": saved["current"]})
+        self.manager.publish = AsyncMock(return_value=channel.message)
+
+        await self.manager.on_ready()
+
+        self.player.restore_last_session.assert_awaited_once_with(
+            self.guild,
+            text_channel_id=text_id,
+            automatic=True,
+        )
+        self.manager.publish.assert_awaited_once_with(self.guild, channel)
+
     async def test_send_queue_uses_real_line_breaks(self):
         context = SimpleNamespace(
             guild=self.guild,
