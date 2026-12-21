@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 23:31 MYT_
+_Generated: 21 Dec 2026 • 23:33 MYT_
+
+## 21 Dec 2026 • 23:33 MYT — `5c2994b`
+
+**docs: record playlist library verification in 2.2.2 notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c2994bee0f339a4bc1e3da2921bb0ac14ba95df)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ## 21 Dec 2026 • 23:31 MYT — `41215c2`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa037bdb50eb7e4537b7471cdfebf24fcc65109c)
 
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 15:41 MYT — `20cf725`
-
-**fix(desktop): bind Presence manual form submit handler**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20cf7257ef49d4527a6a3d4a15cca41a3f2c2a86)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
