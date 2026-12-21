@@ -1918,6 +1918,9 @@ class MusicCommandPort(context: Context) {
                             description = "Buka panel lirik lagu semasa"
                         }
                         option("History", "history")
+                        option("Playlist saya", "playlists") {
+                            description = "Buka Playlist Library interaktif"
+                        }
                         option("Maklumat lagu & audio", "details")
                         option("Stop muzik", "stop")
                     }
@@ -2527,7 +2530,8 @@ class MusicCommandPort(context: Context) {
                 return true
             }
             "playlists" -> {
-                interaction.respondEphemeral { content = playlistText(player.guildId, interaction.user.id.toString()) }
+                val panel = createPlaylistPanelSession(player.guildId, interaction.user.id.toString())
+                interaction.respondEphemeral { buildPlaylistPanel(panel) }
                 return true
             }
         }
