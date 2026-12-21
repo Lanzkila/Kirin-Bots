@@ -11,7 +11,7 @@ from backup.windows_adapter import STORE_IDS
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 
-_NODE_ANDROID_FIXTURE = String.raw"""
+_NODE_ANDROID_FIXTURE = r"""
 const { createKirinBackup } = require('./backup/src');
 const guildId = '123456789012345678';
 const userId = '234567890123456789';
@@ -48,7 +48,7 @@ const archive = createKirinBackup({
 process.stdout.write(archive.toString('base64'));
 """
 
-_NODE_READ_STDIN = String.raw"""
+_NODE_READ_STDIN = r"""
 const { readKirinBackup } = require('./backup/src');
 const chunks = [];
 process.stdin.on('data', chunk => chunks.push(chunk));
