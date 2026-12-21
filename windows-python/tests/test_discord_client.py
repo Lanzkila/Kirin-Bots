@@ -202,7 +202,8 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
                 registered = {command.name for command in bot.bridge_commands}
-                self.assertTrue({"ping", "prefix", "presence", "anilist", "malnews", "social", "video", "telegram", "healthwatch", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "case", "cases", "caseadmin", "automod", "temprole", "rolemenu", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "social", "video", "telegram", "healthwatch", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
+                self.assertLessEqual(len(bot.bridge_commands), 100)
                 prefix_group = next(command for command in bot.bridge_commands if command.name == "prefix")
                 presence_group = next(command for command in bot.bridge_commands if command.name == "presence")
                 suggestion_group = next(command for command in bot.bridge_commands if command.name == "suggestconfig")
@@ -211,6 +212,8 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 role_menu_group = next(command for command in bot.bridge_commands if command.name == "rolemenu")
                 case_admin_group = next(command for command in bot.bridge_commands if command.name == "caseadmin")
                 quiet_group = next(command for command in bot.bridge_commands if command.name == "quiet")
+                moderation_group = next(command for command in bot.bridge_commands if command.name == "moderation")
+                system_group = next(command for command in bot.bridge_commands if command.name == "system")
                 anilist_group = next(command for command in bot.bridge_commands if command.name == "anilist")
                 malnews_group = next(command for command in bot.bridge_commands if command.name == "malnews")
                 social_group = next(command for command in bot.bridge_commands if command.name == "social")
@@ -224,6 +227,16 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual({command.name for command in role_menu_group.subcommands}, {"create"})
                 self.assertEqual({command.name for command in case_admin_group.subcommands}, {"delete"})
                 self.assertEqual({command.name for command in quiet_group.subcommands}, {"status", "set", "off", "flush"})
+                self.assertEqual(
+                    {command.name for command in moderation_group.subcommands},
+                    {"case", "cases", "temprole", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode"},
+                )
+                self.assertEqual(
+                    {command.name for command in system_group.subcommands},
+                    {"status", "userinfo", "serverinfo", "avatar"},
+                )
+                for prefix_name in {"case", "cases", "temprole", "warn", "warnings", "clearwarnings", "timeout", "kick", "ban", "unban", "purge", "lock", "unlock", "slowmode", "status", "userinfo", "serverinfo", "avatar"}:
+                    self.assertIsNotNone(bot.get_command(prefix_name), f"Missing legacy prefix command: {prefix_name}")
                 self.assertEqual(
                     {command.name for command in anilist_group.subcommands},
                     {"setchannel", "removechannel", "setrole", "removerole", "add", "remove", "clear", "test", "follow", "unfollow", "mylist", "seasonal", "schedule", "studio", "manga", "staff", "trending"},
