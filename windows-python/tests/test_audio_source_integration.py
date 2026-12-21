@@ -89,8 +89,15 @@ class RealFFmpegOpusIntegrationTests(unittest.TestCase):
             self.assertTrue(first_frame, "FFmpeg mesti menghasilkan sekurang-kurangnya satu frame Opus.")
             self.assertGreater(len(first_frame), 1)
         finally:
+            process = getattr(source, "_process", None) if source is not None else None
             if source is not None:
                 source.cleanup()
+                source = None
+            if process is not None:
+                self.assertIsNotNone(
+                    process.poll(),
+                    "Proses FFmpeg mesti tamat selepas AudioSource.cleanup().",
+                )
             server.shutdown()
             server.server_close()
             thread.join(timeout=2.0)

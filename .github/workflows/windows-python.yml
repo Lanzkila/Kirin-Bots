@@ -46,7 +46,7 @@ jobs:
         run: python -m pip install --no-cache-dir ".[voice]"
 
       - name: Install bundled FFmpeg for real Opus smoke test
-        run: python -m pip install --no-cache-dir "imageio-ffmpeg>=0.5.1"
+        run: python -m pip install --no-cache-dir "imageio-ffmpeg==0.8.2"
 
       - name: Run real FFmpeg-to-Opus source smoke test
         working-directory: windows-python
