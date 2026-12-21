@@ -506,11 +506,16 @@ class AdvancedRuntime:
         embed.set_image(url="attachment://kirin-rank.png")
         return embed, self.discord.File(io.BytesIO(png), filename="kirin-rank.png")
 
-    def _rank_controls(self, ctx: Any, user: Any, member: Any, data: dict[str, Any], rank: int | None) -> Any:
+    def _rank_controls(self, ctx: Any, user: Any, member: Any, data: dict[str, Any], rank: int | None, *, include_image: bool = False) -> Any:
         """Build owner-scoped Menu and More Info controls for the rank card."""
         ui = getattr(self.discord, "ui", None)
         view_type = getattr(ui, "View", None)
         button_type = getattr(ui, "Button", None)
+        designer_type = getattr(ui, "DesignerView", None)
+        container_type = getattr(ui, "Container", None)
+        text_type = getattr(ui, "TextDisplay", None)
+        row_type = getattr(ui, "ActionRow", None)
+        modal_type = getattr(ui, "DesignerModal", None)
         styles = getattr(self.discord, "ButtonStyle", None)
         if not callable(view_type) or not callable(button_type) or styles is None:
             return None
@@ -555,9 +560,28 @@ class AdvancedRuntime:
             details.add_field(name="🔊 Voice XP", value=f"{int(_number(data.get('voiceXp'))):,}", inline=True)
             details.add_field(name="⭐ Jumlah XP", value=f"{xp:,}", inline=True)
             details.add_field(name="🎖️ Tier", value=_short(tier.name if tier else "Belum ada", 100), inline=True)
-            await interaction.response.send_message(
-                embed=details, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none()
-            )
+            if callable(modal_type) and callable(text_type):
+                display_name = _short(display_name, 100)
+                modal = modal_type(
+                    text_type(f"### {display_name}\nLevel **{level:,}** · Rank **{('#' + str(rank)) if rank else '—'}** · Tier **{_short(tier.name if tier else 'Belum ada', 80)}**"),
+                    text_type(f"**Chat XP** · {int(_number(data.get('chatXp'))):,}\n**Voice XP** · {int(_number(data.get('voiceXp'))):,}\n**Jumlah XP** · {xp:,}"),
+                    text_type(f"**Menuju Level {level + 1}** · {percent}%\n{current:,} / {needed:,} XP\n**Baki** · {max(0, next_xp - xp):,} XP"),
+                    title="Maklumat Rank", custom_id=f"rank_panel:close:{owner_id}", timeout=120,
+                )
+                class RankInfoModal(modal_type):
+                    async def on_submit(self, modal_interaction: Any) -> None:
+                        if str(getattr(modal_interaction.user, "id", "")) != owner_id:
+                            await modal_interaction.response.send_message("❌ Paparan ini bukan untuk kamu.", ephemeral=True)
+                        else:
+                            await modal_interaction.response.defer()
+                await interaction.response.send_modal(RankInfoModal(
+                    text_type(f"### {display_name}\nLevel **{level:,}** · Rank **{('#' + str(rank)) if rank else '—'}** · Tier **{_short(tier.name if tier else 'Belum ada', 80)}**"),
+                    text_type(f"**Chat XP** · {int(_number(data.get('chatXp'))):,}\n**Voice XP** · {int(_number(data.get('voiceXp'))):,}\n**Jumlah XP** · {xp:,}"),
+                    text_type(f"**Menuju Level {level + 1}** · {percent}%\n{current:,} / {needed:,} XP\n**Baki** · {max(0, next_xp - xp):,} XP"),
+                    title="Maklumat Rank", custom_id=f"rank_panel:close:{owner_id}", timeout=120,
+                ))
+                return
+            await interaction.response.send_message(embed=details, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none())
 
         async def show_menu(interaction: Any) -> None:
             if not await permitted(interaction):
@@ -636,14 +660,39 @@ class AdvancedRuntime:
                     ephemeral=True
                 )
 
-            selector.callback = choose
-            menu_view.add_item(selector)
-            await interaction.response.send_message(
-                "**Menu Rank** · Pilih tindakan yang mahu dibuka.", view=menu_view, ephemeral=True
-            )
+            if callable(modal_type) and callable(getattr(ui, "Label", None)):
+                class RankMenuModal(modal_type):
+                    async def on_submit(self, modal_interaction: Any) -> None:
+                        await choose(modal_interaction)
+                await interaction.response.send_modal(RankMenuModal(
+                    ui.Label(label="Pilih tindakan", item=selector),
+                    title="Menu Rank", custom_id=f"rank_panel:choose:{owner_id}:{target_id}", timeout=120,
+                ))
+            else:
+                selector.callback = choose
+                menu_view.add_item(selector)
+                await interaction.response.send_message("**Menu Rank** · Pilih tindakan yang mahu dibuka.", view=menu_view, ephemeral=True)
 
         menu.callback = show_menu
         more.callback = show_more
+        if callable(designer_type) and callable(container_type) and callable(text_type) and callable(row_type):
+            xp = int(_number(data.get("xp")))
+            level = level_from_xp(xp)
+            next_xp = xp_required_for_level(level + 1)
+            percent = max(0, min(100, int((xp - xp_required_for_level(level)) / max(1, next_xp - xp_required_for_level(level)) * 100)))
+            display_name = getattr(member, "display_name", None) or getattr(user, "global_name", None) or getattr(user, "name", "User")
+            designer_view = designer_type(timeout=180)
+            container = container_type(color=0x9980E3)
+            if include_image and callable(getattr(ui, "MediaGallery", None)):
+                gallery = ui.MediaGallery()
+                gallery.add_item("attachment://kirin-rank.png")
+                container.add_item(gallery)
+            else:
+                container.add_text(f"### {_short(display_name, 100)}\n**Level {level:,} · Rank {('#' + str(rank)) if rank else '—'}**\n**{xp:,} XP**\n**Menuju Level {level + 1} · {percent}%**")
+            container.add_item(row_type(menu, more))
+            designer_view.add_item(container)
+            designer_view.components_v2 = True
+            return designer_view
         view.add_item(menu)
         view.add_item(more)
         return view
@@ -814,12 +863,16 @@ class AdvancedRuntime:
             guild_data = await self._store("guild", ctx.guild.id)
             selected, rank_position, _entries = self._rank_data(guild_data, target.id)
             profile = selected or data
-            controls = self._rank_controls(ctx, target, member, profile, rank_position)
             try:
                 embed, image_file = await self._rank_card(ctx.guild, target, member, profile, rank_position)
-                await _respond(ctx, "", ephemeral=False, embed=embed, view=controls, file=image_file)
+                controls = self._rank_controls(ctx, target, member, profile, rank_position, include_image=True)
+                if getattr(controls, "components_v2", False):
+                    await _respond(ctx, "", ephemeral=False, view=controls, file=image_file)
+                else:
+                    await _respond(ctx, "", ephemeral=False, embed=embed, view=controls, file=image_file)
             except Exception:
-                self.logger.exception("[Advanced] Rank card image render gagal; paparan embed digunakan.")
+                self.logger.exception("[Advanced] Rank card image render gagal; paparan teks digunakan.")
+                controls = self._rank_controls(ctx, target, member, profile, rank_position, include_image=False)
                 await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position), view=controls)
 
         @bot.bridge_command(name="leaderboard", description="Top level server")
