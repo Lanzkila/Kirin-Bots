@@ -4,7 +4,18 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:17 MYT_
+_Generated: 22 Dec 2026 • 01:48 MYT_
+
+## 22 Dec 2026 • 01:47 MYT — `bad0671`
+
+**Fix long queue titles in Android music runtime**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bad06719fad45131ef6bc5c5e4a66c0533dcc0b2)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicQueueTitlePolicy.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicQueueTitlePolicyTest.kt`
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ➕ Added: `android/release notes/0.3.27.md`
 
 ## 22 Dec 2026 • 01:16 MYT — `bb00225`
 
@@ -750,13 +761,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Correct FFmpeg TLS flag token matching**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b5de3b68cc85c7ca2631396aa976879dd227a30a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
-
-## 18 Dec 2026 • 19:49 MYT — `3ce7570`
-
-**Expose FFmpeg TLS backend build diagnostics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ce757028d03097d0d4e34c94d683d25573c797f)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
 
