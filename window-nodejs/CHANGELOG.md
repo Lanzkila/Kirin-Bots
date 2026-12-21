@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
+_Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 23:33 MYT_
+_Generated: 22 Dec 2026 • 01:33 MYT_
+
+## 22 Dec 2026 • 01:32 MYT — `f3040b4`
+
+**fix(music): clamp long queue titles and add reveal actions**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3040b44e01e6fe093a24e8584b7a81a347da831)
+
+- ✏️ Updated: `window-nodejs/src/music-panel.js`
 
 ## 21 Dec 2026 • 23:33 MYT — `5c2994b`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e503abe0608ea2e445e979873c63b8b2fe07089)
 
 - ➕ Added: `desktop/test/desktop-control.test.cjs`
-
-## 16 Dec 2026 • 15:41 MYT — `fa037bd`
-
-**style(desktop): add Presence page panels and slide navigation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa037bdb50eb7e4537b7471cdfebf24fcc65109c)
-
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
