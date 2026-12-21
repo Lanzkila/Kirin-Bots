@@ -315,7 +315,7 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
             if isinstance(item, FakeTextDisplay) and "Tempoh lagu" in item.content
         )
         self.assertIn("[🕒](https://discord.com/assets/741452e67010d534.svg)", metadata)
-        self.assertRegex(metadata, r"\\*\\*[^*]+\\*\\* • \\[🔊\\]")
+        self.assertRegex(metadata, r"\*\*[^*]+\*\* • \[🔊\]")
         self.assertIn(" • [📜]", metadata)
         self.assertIn(" • ", metadata)
 
