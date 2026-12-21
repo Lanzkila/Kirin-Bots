@@ -491,7 +491,6 @@ def register_music_commands(
                     )
                     edit_kwargs: dict[str, Any] = {
                         "content": None,
-                        "embed": None,
                         "embeds": [],
                         "view": updated_view,
                     }
