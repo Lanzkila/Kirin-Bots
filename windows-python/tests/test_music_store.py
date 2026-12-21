@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from storage.json_store import StoreError
 from storage.music_store import MusicStore
 
 
@@ -60,6 +61,24 @@ class MusicStoreSettingsTests(unittest.TestCase):
         self.assertIsNone(guild_after["session"])
         self.assertIsNone(guild_after["lastSession"])
         self.assertEqual(set(after["users"]), set(fixture["users"]))
+
+        durable_bytes = self.path.read_bytes()
+        with patch.object(
+            self.store._store,
+            "_write_unlocked",
+            side_effect=StoreError("simulated MusicStore write failure"),
+        ):
+            with self.assertRaises(StoreError):
+                self.store.update_settings(guild_id, {"filter": "bass"})
+
+        self.assertEqual(self.path.read_bytes(), durable_bytes)
+        after_failure = self.store.read()
+        self.assertEqual(
+            after_failure["guilds"][guild_id]["settings"]["filter"],
+            "nightcore",
+        )
+        self.assertEqual(after_failure["guilds"][guild_id]["history"], history_before)
+        self.assertEqual(after_failure["guilds"][guild_id]["stats"], stats_before)
 
     def test_defaults_preserve_node_settings_contract(self):
         settings = self.store.settings("guild-1")
