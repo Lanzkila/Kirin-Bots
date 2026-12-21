@@ -4,7 +4,7 @@ import logging
 import unittest
 from types import SimpleNamespace
 
-from runtime.advanced import AdvancedRuntime
+from runtime.advanced import AdvancedRuntime, _respond
 from runtime.help import _create_help_view
 from runtime.level_rewards import LevelRewardRuntime
 from runtime.anilist import AnimeIntegrationsRuntime
@@ -120,6 +120,21 @@ class FakeV2Discord(FakeDiscord):
     AllowedMentions = FakeAllowedMentions
 
 class NonMusicPanelParityTests(unittest.IsolatedAsyncioTestCase):
+    async def test_respond_omits_empty_content_for_components_v2(self):
+        class Context:
+            is_app = True
+            def __init__(self): self.calls = []
+            async def respond(self, content=None, **kwargs):
+                self.calls.append((content, kwargs))
+        context = Context()
+        v2 = FakeView(timeout=180)
+        v2.components_v2 = True
+        await _respond(context, "", view=v2, ephemeral=True)
+        self.assertIsNone(context.calls[0][0])
+        self.assertIs(context.calls[0][1]["view"], v2)
+        legacy = FakeView(timeout=180)
+        await _respond(context, "fallback", view=legacy, ephemeral=True)
+        self.assertEqual(context.calls[1][0], "fallback")
     def test_help_panel_uses_node_compatible_menu_and_more_info_actions(self):
         view = _create_help_view(
             FakeDiscord, owner_id="123456789012345678", guild_id="123456789012345678",
