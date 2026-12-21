@@ -276,7 +276,8 @@ def register_music_commands(
             raise ValueError(f"Equalizer {band} mesti nombor antara -12 hingga +12 dB.") from error
         if not math.isfinite(number):
             raise ValueError(f"Equalizer {band} mesti nombor terhingga.")
-        return max(-12, min(12, round(number)))
+        # Match JavaScript Math.round(), including negative half values.
+        return max(-12, min(12, math.floor(number + 0.5)))
 
     def _request_controls_view(guild_id: object, track: Mapping[str, Any]) -> Any:
         if discord_module is None:

@@ -76,9 +76,9 @@ def _guild(root: dict[str, Any], guild_id: str) -> dict[str, Any]:
 
     raw_equalizer = _dict(settings.get("equalizer"))
     settings["equalizer"] = {
-        band: (
-            max(-12, min(12, int(_number(raw_equalizer.get(band, 0)))))
-            if not isinstance(raw_equalizer.get(band, 0), bool) else 0
+        band: max(
+            -12,
+            min(12, math.floor(_number(raw_equalizer.get(band, 0)) + 0.5)),
         )
         for band in ("bass", "mid", "treble")
     }

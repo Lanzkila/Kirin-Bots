@@ -74,6 +74,29 @@ class MusicStoreSettingsTests(unittest.TestCase):
         self.assertIsNone(settings["djRoleId"])
         self.assertIsNone(settings["requestChannelId"])
 
+    def test_legacy_equalizer_rounding_matches_javascript_math_round(self):
+        self.store.write({
+            "guilds": {
+                "guild-1": {
+                    "settings": {
+                        "equalizer": {
+                            "bass": 2.5,
+                            "mid": -2.5,
+                            "treble": True,
+                        }
+                    }
+                }
+            },
+            "users": {},
+        })
+
+        settings = self.store.settings("guild-1")
+
+        self.assertEqual(
+            settings["equalizer"],
+            {"bass": 3, "mid": -2, "treble": 1},
+        )
+
     def test_setting_updates_merge_equalizer_bands_without_losing_other_bands(self):
         self.store.update_settings("guild-1", {"equalizer": {"bass": 6, "mid": -2}})
         settings = self.store.update_settings("guild-1", {"equalizer": {"treble": 5}})
