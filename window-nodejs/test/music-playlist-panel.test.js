@@ -74,6 +74,25 @@ test('playlist library renders cards, metadata, artwork and owner actions', () =
   assert.ok(buttons.some(button => button.custom_id === 'music_playlist:create:cccccccccccccccc'));
 });
 
+test('playlist library stays within Discord container and action-row limits at four entries', () => {
+  const entries = Array.from({ length: 4 }, (_, index) => ({
+    name: 'Playlist ' + index,
+    tracks: playlist('Playlist ' + index, 2).tracks,
+    openId: 'music_playlist:open:' + String(index).padStart(16, 'a'),
+    loadId: 'music_playlist:load:' + String(index).padStart(16, 'b')
+  }));
+  const payload = playlistLibraryPayload(entries, {
+    totalPlaylists: 4,
+    totalTracks: 8,
+    previousId: 'music_playlist:page:cccccccccccccccc:0',
+    nextId: 'music_playlist:page:cccccccccccccccc:0',
+    createId: 'music_playlist:create:cccccccccccccccc'
+  });
+  const container = payload.components[0].toJSON();
+  const rows = collectNodes(container.components).filter(node => node.type === 1);
+  assert.ok(container.components.length <= 10);
+  assert.equal(rows.length, 5);
+});
 test('playlist library shows an empty state and disables unavailable navigation', () => {
   const payload = playlistLibraryPayload([], {
     page: 9,

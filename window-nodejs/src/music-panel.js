@@ -323,12 +323,11 @@ function playlistLibraryPayload(playlists, {
     : 0x5865F2;
   const container = new ContainerBuilder().setAccentColor(accent);
   const addText = content => container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
-
-  addText('-# 🎵 KIRIN MUSIC • YOUR COLLECTION\n## 💾 Playlist Library');
-  if (notice) addText('-# ✅ ' + text(notice, 180));
-  addText('**' + total + ' Playlist' + (total === 1 ? '' : 's') + '** • **'
-    + Math.max(0, Math.floor(Number(totalTracks) || 0)) + ' lagu tersimpan**');
-  container.addSeparatorComponents(new SeparatorBuilder());
+  const pageInfo = 'Page ' + (selected + 1) + '/' + pages;
+  addText('-# 🎵 KIRIN MUSIC • YOUR COLLECTION\n## 💾 Playlist Library\n**'
+    + total + ' Playlist' + (total === 1 ? '' : 's') + '** • **'
+    + Math.max(0, Math.floor(Number(totalTracks) || 0)) + ' lagu tersimpan** • ' + pageInfo
+    + (notice ? '\n-# ✅ ' + text(notice, 140) : ''));
 
   if (!entries.length) {
     addText('### Koleksi masih kosong\nBelum ada playlist tersimpan. Simpan lagu semasa bersama queue untuk membina playlist pertama.');
@@ -360,13 +359,9 @@ function playlistLibraryPayload(playlists, {
         new ButtonBuilder().setCustomId(playlist.loadId).setLabel('Load Queue')
           .setEmoji('➕').setStyle(ButtonStyle.Success)
       ));
-      container.addSeparatorComponents(new SeparatorBuilder());
     }
   }
 
-  const shown = total ? String(start + 1) + '–' + String(Math.min(start + entries.length, total)) : '0';
-  addText('-# Showing ' + shown + ' of ' + total + ' playlists • Page '
-    + (selected + 1) + '/' + pages);
   container.addActionRowComponents(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId(previousId).setLabel('Previous')
       .setEmoji('◀️').setStyle(ButtonStyle.Secondary).setDisabled(selected <= 0),
@@ -382,7 +377,6 @@ function playlistLibraryPayload(playlists, {
     allowedMentions: { parse: [] }
   };
 }
-
 function playlistDetailsPayload(playlist, {
   page = 0,
   pageSize = 5,

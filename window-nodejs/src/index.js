@@ -706,7 +706,8 @@ client.on(Events.InteractionCreate, async interaction => {
     if (name === 'playlist') {
       const sub = interaction.options.getSubcommand();
       if (sub === 'list') {
-        await interaction.reply({ ...music.playlistListView(interaction.guildId, interaction.user.id), flags: MessageFlags.Ephemeral });
+        const payload = music.playlistListView(interaction.guildId, interaction.user.id);
+        await interaction.reply({ ...payload, flags: (payload.flags || 0) | MessageFlags.Ephemeral });
         return;
       }
       const playlistName = interaction.options.getString('name', true);

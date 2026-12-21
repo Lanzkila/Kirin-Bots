@@ -1512,13 +1512,14 @@ async function loadPlaylist(context, name) {
   const s = state(gid);
   join(context);
   cancelIdle(s);
-  for (const item of saved.tracks) {
-    const track = { ...item, requester: userId };
-    track.queueNumber = ++s.requestCount;
-    track.requestId = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-    s.queue.push(track);
-    musicStore.recordRequest(gid, userId, track);
-  }
+  const queued = saved.tracks.filter(item => item?.url).map(item => ({
+    ...item,
+    requester: userId,
+    queueNumber: ++s.requestCount,
+    requestId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+  }));
+  s.queue.push(...queued);
+  musicStore.recordRequests(gid, userId, queued);
   s.textChannelId = context.channelId || context.channel?.id || s.textChannelId;
   persistSession(gid);
 
@@ -1601,7 +1602,7 @@ function createPlaylistPanelSession(data) {
   return token;
 }
 
-function getPlaylistPanelSession(i, token) {
+function getPlaylistPanelSession(i, token, requireSourceMessage = true) {
   const entry = playlistPanelSessions.get(token);
   if (!entry || entry.expiresAt <= Date.now()) {
     if (entry?.timer) clearTimeout(entry.timer);
@@ -1609,7 +1610,7 @@ function getPlaylistPanelSession(i, token) {
     return null;
   }
   if (entry.guildId !== i.guildId || entry.userId !== i.user?.id
-      || i.message?.author?.id !== i.client?.user?.id) return null;
+      || (requireSourceMessage && i.message?.author?.id !== i.client?.user?.id)) return null;
   return entry;
 }
 
@@ -2276,7 +2277,7 @@ async function modal(i) {
 }
 
 async function playlistButton(i) {
-  const match = /^music_playlist:(open|load|page|create|play|queue|rename|delete|confirm-delete|cancel-delete|back):([a-f0-9]{16})(?::(-?\\d+))?$/.exec(i.customId);
+  const match = /^music_playlist:(open|load|page|create|play|queue|rename|delete|confirm-delete|cancel-delete|back):([a-f0-9]{16})(?::(-?\d+))?$/.exec(i.customId);
   if (!match) return false;
 
   const [, action, token, pageValue] = match;
@@ -2324,8 +2325,13 @@ async function playlistButton(i) {
     return true;
   }
 
-  if (action === 'back' || action === 'cancel-delete') {
+  if (action === 'back') {
     await i.update(playlistListView(guildId, userId, page));
+    return true;
+  }
+
+  if (action === 'cancel-delete') {
+    await i.update(playlistDetailsView(guildId, userId, playlistName, page));
     return true;
   }
 
@@ -2393,7 +2399,7 @@ async function playlistModal(i) {
   const match = /^music_playlist_(create|rename):([a-f0-9]{16})$/.exec(i.customId);
   if (!match) return false;
   const [, action, token] = match;
-  const session = getPlaylistPanelSession(i, token);
+  const session = getPlaylistPanelSession(i, token, false);
   if (!session) {
     await i.reply({
       content: '❌ Borang playlist ini sudah tamat atau bukan milik pengguna ini. Buka semula /playlist list.',
@@ -2417,6 +2423,7 @@ async function playlistModal(i) {
   try {
     let payload;
     if (action === 'create') {
+      if (musicStore.getPlaylist(session.guildId, session.userId, name)) throw new Error('Nama playlist itu sudah digunakan. Gunakan Rename atau pilih nama lain.');
       const saved = savePlaylist(session.guildId, session.userId, name);
       payload = playlistListView(session.guildId, session.userId, session.page || 0,
         'Playlist ' + saved.name + ' berjaya dibuat.');
@@ -2424,7 +2431,7 @@ async function playlistModal(i) {
       const renamed = renamePlaylist(session.guildId, session.userId, session.playlistName, name);
       payload = playlistDetailsView(session.guildId, session.userId, renamed.name);
     }
-    await i.reply({ ...payload, flags: MessageFlags.Ephemeral });
+    await i.reply({ ...payload, flags: (payload.flags || 0) | MessageFlags.Ephemeral });
   } catch (error) {
     await i.reply({
       content: '❌ ' + error.message,
