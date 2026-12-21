@@ -69,7 +69,7 @@ class FakeDiscord:
                 self.children.append(item)
 
         class Button:
-            def __init__(self, *, style, label, url=None, emoji=None, custom_id=None):
+            def __init__(self, *, style, label=None, url=None, emoji=None, custom_id=None):
                 self.style = style
                 self.label = label
                 self.url = url
