@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:42 MYT_
+_Generated: 21 Dec 2026 • 13:54 MYT_
+
+## 21 Dec 2026 • 13:54 MYT — `fdd430e`
+
+**fix(python): render music queue entries on separate lines**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fdd430e4ef40949c018c131b89ea283254cb6efc)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
 
 ## 21 Dec 2026 • 13:42 MYT — `180f144`
 
@@ -837,15 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0db5cd5055c0de11243388ea584f4f10f251d230)
 
 - ✏️ Updated: `windows-python/src/services/anilist.py`
-- ✏️ Updated: `windows-python/tests/test_anime_services.py`
-
-## 20 Dec 2026 • 11:32 MYT — `082a331`
-
-**fix(windows-python): isolate AniList and MAL feed polling failures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/082a331f3f034534ecefb2abf79ecddf46589c05)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 - ✏️ Updated: `windows-python/tests/test_anime_services.py`
 
 ---
