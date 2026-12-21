@@ -4,7 +4,49 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:35 MYT_
+_Generated: 21 Dec 2026 • 21:51 MYT_
+
+## 21 Dec 2026 • 21:51 MYT — `9d281fc`
+
+**docs(readme): convert Android guide to dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d281fcdf02d44784e5088e39495915c09300f1f)
+
+- ✏️ Updated: `android/signing/README.md`
+
+## 21 Dec 2026 • 21:51 MYT — `617dc85`
+
+**docs(readme): convert Android guide to dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/617dc859e449f8fe7543be99177d3a4d4b790467)
+
+- ✏️ Updated: `android/release notes/BotsApp/README.md`
+
+## 21 Dec 2026 • 21:51 MYT — `be26689`
+
+**docs(readme): convert Android guide to dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be26689b6f029bb0c7cedc23e5195272a77a0190)
+
+- ✏️ Updated: `android/legacy-server/README.md`
+
+## 21 Dec 2026 • 21:51 MYT — `ae26947`
+
+**docs(readme): convert Android guide to dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae26947c7b3d08c02f25ca25a24f143035888e27)
+
+- ✏️ Updated: `android/fastlane/README.md`
+
+## 21 Dec 2026 • 21:50 MYT — `b72a27a`
+
+**docs(readme): convert repository guide to dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b72a27a2c041e04f69449a8436b2eb82b56dc489)
+
+- ✏️ Updated: `android/branding/README.md`
+
+## 21 Dec 2026 • 21:50 MYT — `b1a34a7`
+
+**docs(readme): convert repository guide to dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1a34a7442d923b00a46cb8139c9014898e10be2)
+
+- ✏️ Updated: `android/README.md`
 
 ## 21 Dec 2026 • 21:35 MYT — `1370593`
 
@@ -711,48 +753,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08b77c5565f3bc94d91640def36e8dc851924591)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 18 Dec 2026 • 18:40 MYT — `0ce1f95`
-
-**test(android): cover server music playback capability parsing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0ce1f9539eb7009802c3d6584f780def8b720f6b)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
-
-## 18 Dec 2026 • 18:40 MYT — `8eae432`
-
-**feat(android): add server music playback capability checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eae4327e2b556ed2302137dff610ad84abf3d09)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
-
-## 18 Dec 2026 • 17:06 MYT — `38f5ad8`
-
-**chore(android): set 0.3.19 default channel to prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38f5ad83fd68270e02275329ea8d36e5fda4bb27)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 17 Dec 2026 • 23:49 MYT — `12394dc`
-
-**Track plain-version Android build channel metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12394dca2868630afdd134250ba1bdc8fe76dfb9)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 17 Dec 2026 • 23:49 MYT — `34db870`
-
-**Document plain-version pre-release channel behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34db8703406e2ee9bb9588858b1163541501df3e)
-
-- ✏️ Updated: `android/release notes/0.3.19.md`
-
-## 17 Dec 2026 • 23:49 MYT — `19973f3`
-
-**Preserve first same-base prerelease updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/19973f3041d2f6c7fecf726ad0244804b07cc67d)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
 
 ---
 
