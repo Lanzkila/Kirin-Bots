@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 16:13 MYT_
+_Generated: 21 Dec 2026 • 16:15 MYT_
+
+## 21 Dec 2026 • 16:15 MYT — `1781b92`
+
+**test(python): fix renamed imports and Community retry fixtures**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1781b92e985dd6fcdd162c6468ce38c732a0dffe)
+
+- ✏️ Updated: `windows-python/tests/test_community.py`
+- ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
 
 ## 21 Dec 2026 • 16:13 MYT — `36b8833`
 
@@ -789,13 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/535660bf2941d28b31a608e4f2c0d2d63f08d7cb)
 
 - ➕ Added: `windows-python/tests/test_presence_manager.py`
-
-## 20 Dec 2026 • 22:35 MYT — `d963ee6`
-
-**test(python): cover Presence command ownership and atomic Auto**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d963ee60da3405020b2e09e89c2e6a4ac5735e40)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
 
 ---
 
