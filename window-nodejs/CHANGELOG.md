@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 01:34 MYT_
 
+## 22 Dec 2026 • 01:34 MYT — `381fe72`
+
+**fix(music): normalize queue title preview rows**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/381fe72ebecca822c44b115cef6770c8d43176aa)
+
+- ✏️ Updated: `window-nodejs/src/music-panel.js`
+
 ## 22 Dec 2026 • 01:33 MYT — `22a7d6e`
 
 **docs(music): track Node.js queue title overflow verification**  
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/637a42787172d9c7673813798c497cdb8f12330f)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:44 MYT — `68f1adc`
-
-**fix(desktop): render live Presence rotation instead of static entries**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68f1adc7446f7982b7b3372118f907f354fdc650)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
