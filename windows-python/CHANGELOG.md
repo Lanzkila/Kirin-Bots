@@ -6,6 +6,34 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 19:06 MYT_
 
+## 21 Dec 2026 • 19:06 MYT — `65b1f9c`
+
+**style(python): polish grouped command refactor**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/65b1f9c99f0285a3a10fff8aa529ee6c319632fe)
+
+- ✏️ Updated: `windows-python/tests/test_system_commands.py`
+
+## 21 Dec 2026 • 19:06 MYT — `29b7fb6`
+
+**style(python): polish grouped command refactor**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/29b7fb69897aecd77a763f2182f243887ddbe66a)
+
+- ✏️ Updated: `windows-python/src/runtime/system.py`
+
+## 21 Dec 2026 • 19:06 MYT — `1fd9da5`
+
+**style(python): polish grouped command refactor**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1fd9da5e156c8bdb752ae4393329dfc52e7d0162)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
+
+## 21 Dec 2026 • 19:06 MYT — `0f04631`
+
+**style(python): polish grouped command refactor**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f04631075434af1f48f640baf890b1bfb6c3c24)
+
+- ✏️ Updated: `windows-python/src/runtime/bridge_helpers.py`
+
 ## 21 Dec 2026 • 19:05 MYT — `f86ec0c`
 
 **docs(python): track Discord slash command limit refactor**  
@@ -768,35 +796,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/636d3f691286edf654fafb515ac6edc1127b9f8f)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 22:58 MYT — `70be530`
-
-**fix(python): enforce Node-compatible safe PID range**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70be53049ddac038acdcf963267db00258e9ceb9)
-
-- ✏️ Updated: `windows-python/src/runtime_lock.py`
-
-## 20 Dec 2026 • 22:57 MYT — `89d66b3`
-
-**test(python): fix runtime lock PID fixtures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89d66b311ddd9b6083b9b44140ef1b62a5dce96b)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 22:55 MYT — `a049697`
-
-**test(python): cover runtime lock concurrency and Windows async PID writes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a04969715414afdffe3d09c05ed86f46deb57509)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-- ✏️ Updated: `windows-python/tests/test_ytdlp_async.py`
-
-## 20 Dec 2026 • 22:51 MYT — `0d5f8a3`
-
-**docs(python): update async yt-dlp Windows test coverage**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d5f8a3a505edb48e104e62952f60bdd437a9d4b)
-
-- ✏️ Updated: `windows-python/README.md`
 
 ---
 
