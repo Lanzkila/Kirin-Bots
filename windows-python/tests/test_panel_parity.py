@@ -227,9 +227,9 @@ class NonMusicPanelParityTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(view.components_v2)
         container = view.children[-1]
         self.assertIsInstance(container, FakeContainer)
-        self.assertIsInstance(container.items[-1], FakeActionRow)
-        self.assertEqual([item.label for item in container.items[-1].children], ["AniList", "MAL", "Ikuti", "More Info"])
-        self.assertTrue(callable(container.items[-1].children[-1].callback))
+        self.assertIsInstance(container.items[-2], FakeActionRow)
+        self.assertEqual([item.label for item in container.items[-2].children], ["AniList", "MAL", "Ikuti", "More Info"])
+        self.assertTrue(callable(container.items[-2].children[-1].callback))
     def test_level_rewards_designer_panel_wraps_actions_in_v2_container(self):
         runtime = LevelRewardRuntime.__new__(LevelRewardRuntime)
         runtime.discord = FakeV2Discord
