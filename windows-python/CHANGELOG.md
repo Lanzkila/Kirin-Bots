@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:59 MYT_
+_Generated: 22 Dec 2026 • 02:00 MYT_
+
+## 22 Dec 2026 • 01:59 MYT — `7eb4f38`
+
+**Port Node.js Components V2 music request and Now Playing receipts to Python**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7eb4f38061f288f331de608d4a44a36a0dd6c463)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 22 Dec 2026 • 01:59 MYT — `10d0f33`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c120429dd2eba7af0eab68ac0854cfe03ffd2d2)
 
 - ✏️ Updated: `windows-python/src/runtime/community.py`
-
-## 21 Dec 2026 • 19:04 MYT — `ed3b380`
-
-**feat(python): add grouped bridge command prefix aliases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed3b380211f756c4ac4d461267b82dc2a43c7842)
-
-- ➕ Added: `windows-python/src/runtime/bridge_helpers.py`
 
 ---
 
