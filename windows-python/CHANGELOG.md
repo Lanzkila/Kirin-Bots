@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:08 MYT_
+_Generated: 21 Dec 2026 • 14:11 MYT_
+
+## 21 Dec 2026 • 14:11 MYT — `78f6f72`
+
+**fix(python): reset Music state on stop like Node.js**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/78f6f721924c6ecf4880c0c0b6b5fd5367f2c049)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ## 21 Dec 2026 • 14:07 MYT — `4515a98`
 
@@ -840,14 +849,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 11:41 MYT — `ab6b70e`
-
-**feat(windows-python): implement Social feed polling and commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab6b70e6941b56a7f2eaa341024e44a8b13aea73)
-
-- ➕ Added: `windows-python/src/runtime/social_integrations.py`
-- ➕ Added: `windows-python/tests/test_social_integrations.py`
 
 ---
 
