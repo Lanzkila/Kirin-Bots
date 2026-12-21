@@ -88,6 +88,7 @@ class CommunityRuntime:
         self.bot: Any = None
         self._poll_task: asyncio.Task[None] | None = None
         self._notice_tasks: set[asyncio.Task[Any]] = set()
+        self._pending_delete_tasks: dict[tuple[str, str], asyncio.Task[None]] = {}
         self._views_registered = False
         self._automod_activity: dict[str, dict[str, Any]] = {}
         self._last_cleanup = 0.0
@@ -229,44 +230,207 @@ class CommunityRuntime:
                     guild = self.bot.get_guild(int(guild_id)) if self.bot and str(guild_id).isdigit() else None
                     if guild is None:
                         continue
-                    channel = guild.get_channel(int(channel_id)) if str(channel_id).isdigit() else None
-                    if channel is None and str(channel_id).isdigit():
+                    channel_key = str(channel_id)
+                    channel = guild.get_channel(int(channel_key)) if channel_key.isdigit() else None
+                    if channel is None and channel_key.isdigit():
+                        fetch_channel = getattr(guild, "fetch_channel", None)
+                        if not callable(fetch_channel):
+                            self.logger.warning(
+                                "[Community] Ticket channel lookup is unavailable; retaining ticket %s.",
+                                channel_key,
+                            )
+                            continue
                         try:
-                            channel = await guild.fetch_channel(int(channel_id))
-                        except Exception:
-                            channel = None
+                            channel = await fetch_channel(int(channel_key))
+                        except Exception as error:
+                            if self._is_not_found(error):
+                                channel = None
+                            else:
+                                self.logger.warning(
+                                    "[Community] Ticket channel lookup failed; retaining ticket %s for retry.",
+                                    channel_key,
+                                    exc_info=True,
+                                )
+                                continue
                     if channel is None:
                         await self._store("close_ticket", guild_id, channel_id)
+
+            for item in root.get("pendingDeletes", []):
+                if isinstance(item, dict):
+                    self._schedule_pending_delete(item)
+
             await self.poll()
         except Exception:
             self.logger.exception("[Community] Restore community metadata gagal.")
 
     async def _poll_loop(self) -> None:
-        try:
-            while True:
-                await asyncio.sleep(30)
+        while True:
+            await asyncio.sleep(30)
+            try:
                 await self.poll()
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            self.logger.exception("[Community] Poller berhenti selepas ralat.")
-            self._poll_task = None
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                self.logger.exception("[Community] Poll cycle failed; retry akan diteruskan.")
 
     async def shutdown(self) -> None:
         task = self._poll_task
         self._poll_task = None
         if task is not None and not task.done():
             task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
+            await asyncio.gather(task, return_exceptions=True)
+
+        delete_tasks = list(self._pending_delete_tasks.values())
+        for delete_task in delete_tasks:
+            delete_task.cancel()
+        if delete_tasks:
+            await asyncio.gather(*delete_tasks, return_exceptions=True)
+        self._pending_delete_tasks.clear()
+
         pending = list(self._notice_tasks)
         for notice_task in pending:
             notice_task.cancel()
         if pending:
             await asyncio.gather(*pending, return_exceptions=True)
         self._notice_tasks.clear()
+
+    @staticmethod
+    def _is_not_found(error: Exception) -> bool:
+        status = getattr(error, "status", None)
+        response = getattr(error, "response", None)
+        response_status = getattr(response, "status", None)
+        return (
+            type(error).__name__ == "NotFound"
+            or str(status) == "404"
+            or str(response_status) == "404"
+        )
+
+    async def _expire_temp_role(self, item: dict[str, Any]) -> bool:
+        guild_id = str(item.get("guildId") or "")
+        user_id = str(item.get("userId") or "")
+        role_id = str(item.get("roleId") or "")
+        if not all(value.isdigit() for value in (guild_id, user_id, role_id)):
+            return True
+
+        guild = self.bot.get_guild(int(guild_id)) if self.bot is not None else None
+        if guild is None:
+            return True
+
+        member = guild.get_member(int(user_id))
+        if member is None:
+            try:
+                member = await guild.fetch_member(int(user_id))
+            except Exception as error:
+                if self._is_not_found(error):
+                    return True
+                self.logger.exception("[Community] Temporary role member lookup failed.")
+                return False
+
+        role = guild.get_role(int(role_id))
+        if role is None or role not in getattr(member, "roles", []):
+            return True
+
+        remove_roles = getattr(member, "remove_roles", None)
+        if not callable(remove_roles):
+            self.logger.error("[Community] Temporary role member adapter has no remove_roles().")
+            return False
+        try:
+            await remove_roles(role, reason="Temporary role expired")
+            return True
+        except Exception as error:
+            if self._is_not_found(error):
+                return True
+            self.logger.exception("[Community] Temporary role expiry failed.")
+            return False
+
+    async def _delete_pending_channel(self, item: dict[str, Any]) -> bool:
+        guild_id = str(item.get("guildId") or "")
+        channel_id = str(item.get("channelId") or "")
+        if not guild_id.isdigit() or not channel_id.isdigit():
+            return True
+
+        guild = self.bot.get_guild(int(guild_id)) if self.bot is not None else None
+        if guild is None:
+            return True
+
+        channel = guild.get_channel(int(channel_id))
+        if channel is None:
+            fetch_channel = getattr(guild, "fetch_channel", None)
+            if not callable(fetch_channel):
+                return False
+            try:
+                channel = await fetch_channel(int(channel_id))
+            except Exception as error:
+                if self._is_not_found(error):
+                    return True
+                self.logger.exception("[Community] Pending channel lookup failed.")
+                return False
+        if channel is None:
+            return True
+
+        delete = getattr(channel, "delete", None)
+        if not callable(delete):
+            self.logger.error("[Community] Pending channel adapter has no delete().")
+            return False
+        try:
+            await delete(reason=str(item.get("reason") or "Kirin ticket closed"))
+            return True
+        except Exception as error:
+            if self._is_not_found(error):
+                return True
+            self.logger.exception("[Community] Pending channel deletion failed.")
+            return False
+
+    async def _remove_pending_delete(self, item: dict[str, Any]) -> None:
+        try:
+            await self._store("remove_pending_delete", item)
+        except Exception:
+            self.logger.exception("[Community] Gagal membersihkan pending channel delete.")
+
+    def _schedule_pending_delete(self, item: dict[str, Any]) -> None:
+        guild_id = str(item.get("guildId") or "")
+        channel_id = str(item.get("channelId") or "")
+        if not guild_id.isdigit() or not channel_id.isdigit():
+            return
+
+        key = (guild_id, channel_id)
+        existing = self._pending_delete_tasks.get(key)
+        if existing is not None and not existing.done():
+            return
+
+        try:
+            due_at = int(item.get("at", 0))
+        except (TypeError, ValueError, OverflowError):
+            due_at = 0
+        delay = max(0.0, (due_at - int(time.time() * 1000)) / 1000.0)
+        # Avoid keeping a task asleep for an unbounded malformed/future timestamp.
+        # The durable poller still handles records whose deadline is more than a minute away.
+        if delay > 60.0:
+            return
+
+        async def run_delete() -> None:
+            try:
+                if delay > 0:
+                    await asyncio.sleep(delay)
+                if await self._delete_pending_channel(item):
+                    await self._remove_pending_delete(item)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                self.logger.exception("[Community] Scheduled ticket deletion failed.")
+            finally:
+                current = asyncio.current_task()
+                if self._pending_delete_tasks.get(key) is current:
+                    self._pending_delete_tasks.pop(key, None)
+
+        try:
+            task = asyncio.create_task(
+                run_delete(),
+                name=f"kirin-ticket-delete-{guild_id}-{channel_id}",
+            )
+        except RuntimeError:
+            return
+        self._pending_delete_tasks[key] = task
 
     async def poll(self) -> None:
         now_ms = int(time.time() * 1000)
@@ -276,24 +440,12 @@ class CommunityRuntime:
             self.logger.exception("[Community] Gagal membaca temporary roles.")
             temp_roles = []
         for item in temp_roles:
+            if not await self._expire_temp_role(item):
+                continue
             try:
-                guild_id, user_id, role_id = (str(item.get(key) or "") for key in ("guildId", "userId", "roleId"))
-                guild = self.bot.get_guild(int(guild_id)) if self.bot and guild_id.isdigit() else None
-                member = None
-                if guild is not None and user_id.isdigit():
-                    member = guild.get_member(int(user_id))
-                    if member is None:
-                        member = await guild.fetch_member(int(user_id))
-                role = guild.get_role(int(role_id)) if guild is not None and role_id.isdigit() else None
-                if member is not None and role is not None and role in getattr(member, "roles", []):
-                    await member.remove_roles(role, reason="Temporary role expired")
+                await self._store("remove_temp_role", item)
             except Exception:
-                self.logger.exception("[Community] Temporary role expiry failed.")
-            finally:
-                try:
-                    await self._store("remove_temp_role", item)
-                except Exception:
-                    self.logger.exception("[Community] Gagal membersihkan temporary role tamat.")
+                self.logger.exception("[Community] Gagal membersihkan temporary role tamat.")
 
         try:
             pending_deletes = await self._store("due_pending_deletes", now_ms)
@@ -301,25 +453,9 @@ class CommunityRuntime:
             self.logger.exception("[Community] Gagal membaca pending channel deletes.")
             pending_deletes = []
         for item in pending_deletes:
-            try:
-                guild_id = str(item.get("guildId") or "")
-                channel_id = str(item.get("channelId") or "")
-                guild = self.bot.get_guild(int(guild_id)) if self.bot and guild_id.isdigit() else None
-                channel = guild.get_channel(int(channel_id)) if guild and channel_id.isdigit() else None
-                if guild is not None and channel is None and channel_id.isdigit():
-                    try:
-                        channel = await guild.fetch_channel(int(channel_id))
-                    except Exception:
-                        channel = None
-                if channel is not None:
-                    await channel.delete(reason=str(item.get("reason") or "Kirin ticket closed"))
-            except Exception:
-                self.logger.exception("[Community] Pending channel deletion failed.")
-            finally:
-                try:
-                    await self._store("remove_pending_delete", item)
-                except Exception:
-                    self.logger.exception("[Community] Gagal membersihkan pending channel delete.")
+            if not await self._delete_pending_channel(item):
+                continue
+            await self._remove_pending_delete(item)
 
         if time.monotonic() - self._last_cleanup >= 86_400:
             try:
@@ -593,13 +729,26 @@ class CommunityRuntime:
             else:
                 await _respond(ctx, message)
             return
-        await self._store("close_ticket", guild.id, channel.id)
         pending = {
             "guildId": str(guild.id), "channelId": str(channel.id),
             "at": int(time.time() * 1000) + 3000,
             "reason": f"Ticket closed by {_text(member, 80)}",
         }
-        await self._store("add_pending_delete", pending)
+        closed = await self._store(
+            "close_ticket_and_schedule_delete",
+            guild.id,
+            channel.id,
+            pending,
+        )
+        if closed is None:
+            message = "❌ Ticket ini sudah tidak aktif."
+            if from_interaction is not None:
+                await _component_reply(from_interaction, message)
+            else:
+                await _respond(ctx, message)
+            return
+
+        self._schedule_pending_delete(pending)
         message = "🔒 Ticket akan ditutup dalam 3 saat."
         if from_interaction is not None:
             await _component_reply(from_interaction, message)
