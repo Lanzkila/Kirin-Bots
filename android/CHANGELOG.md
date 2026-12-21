@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:05 MYT_
+_Generated: 22 Dec 2026 • 01:08 MYT_
+
+## 22 Dec 2026 • 01:08 MYT — `0a5ad9a`
+
+**docs(android): note per-launch RGB splash glow**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a5ad9a814ee1ea087ef104faac8379e7599c304)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 01:08 MYT — `a660a41`
+
+**ui(android): randomize splash glow RGB color per launch**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a660a4128ba1892853de49b3d2f7b48c4cd8416e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 22 Dec 2026 • 01:05 MYT — `ad8b6be`
 
@@ -745,20 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf355218802a0d3d89f2aa4f5414e31ad90344d6)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 18 Dec 2026 • 19:42 MYT — `370e2ea`
-
-**Add FFmpeg stream timing callbacks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/370e2ead21fd79177263f15a7dee6c8864024695)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 19:42 MYT — `62d6c26`
-
-**Add bounded Android music playback timing trace**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/62d6c26522835ac13f552fb85231a966f4638a90)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicPlaybackTrace.kt`
 
 ---
 
