@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:06 MYT_
+_Generated: 21 Dec 2026 • 14:08 MYT_
+
+## 21 Dec 2026 • 14:07 MYT — `4515a98`
+
+**fix(python): match Node voice join and request channel policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4515a98eaa0eb423add893a571e5eebb5d21e655)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
 
 ## 21 Dec 2026 • 14:06 MYT — `66520c1`
 
@@ -840,13 +848,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `windows-python/src/runtime/social_integrations.py`
 - ➕ Added: `windows-python/tests/test_social_integrations.py`
-
-## 20 Dec 2026 • 11:40 MYT — `4e284c1`
-
-**feat(windows-python): add secret-safe Twitch credentials**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e284c15587993ea7107ea09a94157df1774e75c)
-
-- ✏️ Updated: `windows-python/src/config.py`
 
 ---
 
