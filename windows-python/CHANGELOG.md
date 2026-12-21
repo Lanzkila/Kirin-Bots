@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:05 MYT_
+_Generated: 22 Dec 2026 • 02:07 MYT_
+
+## 22 Dec 2026 • 02:07 MYT — `2ec32a3`
+
+**Correct Python V2 queue regression expectations**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2ec32a358597e34369e80dd61681fd698124ac17)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
+## 22 Dec 2026 • 02:07 MYT — `970df72`
+
+**Restore Python slash play command registration**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/970df72ba4f05fa0e66acad53752695c155bf6c4)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 22 Dec 2026 • 02:05 MYT — `b18dfb0`
 
@@ -696,20 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(python): keep grouped command help context-safe**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d81059956a636192de9e6988507fa7b4ad39168)
-
-- ✏️ Updated: `windows-python/src/runtime/system.py`
-
-## 21 Dec 2026 • 19:06 MYT — `65b1f9c`
-
-**style(python): polish grouped command refactor**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/65b1f9c99f0285a3a10fff8aa529ee6c319632fe)
-
-- ✏️ Updated: `windows-python/tests/test_system_commands.py`
-
-## 21 Dec 2026 • 19:06 MYT — `29b7fb6`
-
-**style(python): polish grouped command refactor**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/29b7fb69897aecd77a763f2182f243887ddbe66a)
 
 - ✏️ Updated: `windows-python/src/runtime/system.py`
 
