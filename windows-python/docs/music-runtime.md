@@ -59,11 +59,12 @@ Filter, equalizer and Karaoke changes are applied to the next track; they do not
 - Idle Disconnect starts when the queue drains or the voice channel becomes empty. A returning human cancels the voice-empty timer. 24/7 mode suppresses both idle timers.
 - In 24/7 mode, `/stop` clears playback but leaves the bot connected. Outside 24/7 mode, it disconnects.
 - Music settings are normalized when read from the legacy `guilds` / `users` JSON store. Invalid filters, colors, IDs, timer values and EQ gains fall back to safe values.
+- MusicStore preserves unknown root, guild, settings and `stats` extension fields during normalization; synthetic tests cover history/favourites limits, playlist ordering, statistics, session snapshots and legacy-field retention. A sanitized real Windows `music.json` fixture is still required for production migration acceptance.
 - YouTube and YouTube Music playlist requests use bounded yt-dlp flat-playlist metadata; private, deleted and malformed entries are skipped, valid tracks keep their original order, and the queue confirmation card shows the playlist title, canonical URL, thumbnail and accepted track count.
 - Current sessions are checkpointed and restored according to the 24/7 setting. Normal sessions remain available for a manual `/musicresume`.
 
 ## Acceptance still required
 
-- Run the complete Python unit-test matrix after the latest Music changes.
+- Python CI #50736701150 (#189) passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs after the latest MusicStore compatibility tests; rerun the matrix after subsequent Music changes.
 - Test real Discord voice joining, playback, playlist imports, voice member leave/join timers, DJ permissions, Vote Skip, FFmpeg filters, 24/7 restart recovery and Gateway reconnect in a controlled guild.
 - Compare sanitized Windows Node.js `music.json` fixtures against Python read/write behavior and verify rollback before using existing live data.
