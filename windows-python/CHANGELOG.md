@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:07 MYT_
+_Generated: 21 Dec 2026 • 19:08 MYT_
+
+## 21 Dec 2026 • 19:08 MYT — `7bd8cc4`
+
+**fix(python): pass moderation group decorator to command registrar**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bd8cc4c516536fa9369cce020033aff88aa5ff7)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ## 21 Dec 2026 • 19:06 MYT — `28a0ea5`
 
@@ -787,14 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8d3ce3b877a4752cc190c1a90e7b30f7abc7af7)
 
 - ➕ Added: `windows-python/tests/test_publishers.py`
-
-## 20 Dec 2026 • 23:08 MYT — `92aebef`
-
-**docs(python): mark audio commands and player panel CI verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92aebef1d06e4ae024cb1c4c1e2fa6f5160f471d)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
