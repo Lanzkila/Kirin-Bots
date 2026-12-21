@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:38 MYT_
+_Generated: 21 Dec 2026 • 13:39 MYT_
+
+## 21 Dec 2026 • 13:39 MYT — `a204371`
+
+**docs(python): record Music runtime CI and acceptance status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a2043713e7fd6f9d85ec5533ddc11fed1b8616d4)
+
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 13:37 MYT — `fd8ba00`
 
@@ -843,14 +851,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 11:30 MYT — `3f13fdf`
-
-**feat(windows-python): implement AniList and MAL feed runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f13fdff5dbd8761c2f11bfaacf886ff6ecbfb31)
-
-- ➕ Added: `windows-python/src/runtime/anime_integrations.py`
-- ➕ Added: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
