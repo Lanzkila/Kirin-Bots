@@ -91,7 +91,7 @@ function queueTrackToken(track, index) {
     String(track?.requestId || ''),
     String(track?.url || ''),
     String(track?.title || '')
-  ].join('\\u0000');
+  ].join('|');
   let hash = 2166136261;
   for (let offset = 0; offset < source.length; offset++) {
     hash ^= source.charCodeAt(offset);
@@ -153,12 +153,12 @@ function queuePayload(s, { page = 0, pageSize = 10, color = 0x5865F2, historyCou
   if (tracks.length) {
     addText('### Seterusnya');
     tracks.forEach((track, index) => {
-      const rawTitle = String(track?.title || 'Tidak diketahui').replace(/\\s+/g, ' ').trim();
+      const rawTitle = String(track?.title || 'Tidak diketahui').replace(/\s+/g, ' ').trim();
       const trackTitle = text(rawTitle, QUEUE_TITLE_PREVIEW_LIMIT);
       const trackUrl = webUrl(track?.url);
       const linkedTitle = trackUrl ? '[' + trackTitle + '](' + trackUrl + ')' : '**' + trackTitle + '**';
       const number = String(start + index + 1).padStart(2, '0');
-      const rowContent = '**' + number + ' · ' + linkedTitle + '**\\n-# '
+      const rowContent = '**' + number + ' · ' + linkedTitle + '**\n-# '
         + text(track?.author || 'Tidak diketahui', 70) + ' • ' + duration(track?.duration)
         + ' • Diminta oleh ' + queueRequester(track?.requester);
 
