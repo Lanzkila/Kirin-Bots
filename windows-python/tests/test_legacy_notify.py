@@ -8,7 +8,7 @@ from unittest.mock import patch
 from runtime.legacy_notify import (
     LegacyNotifyRuntime, migrate_feed_state, normalize_notify_source, unseen_feed_items,
 )
-from services.rss_feed import normalize_public_feed_url
+from services.notification_feed import normalize_public_feed_url
 from services.social_sources import _feed_items
 
 

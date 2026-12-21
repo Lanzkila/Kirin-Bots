@@ -222,6 +222,8 @@ class CommunityLifecycleTests(unittest.TestCase):
     CHANNEL_ID = 456789012345678901
 
     def _attach_guild(self, *, channel=None, member=None, role=None):
+        if channel is not None:
+            channel.id = self.CHANNEL_ID
         guild = FakeLifecycleGuild(
             self.GUILD_ID,
             channel=channel,
@@ -382,6 +384,12 @@ class CommunityLifecycleTests(unittest.TestCase):
             self.assertIsNotNone(task)
             await asyncio.wait_for(task, timeout=2.0)
 
+            self.assertEqual(channel.delete_attempts, 1)
+            self.assertEqual(len(self.features.read()["pendingDeletes"]), 1)
+
+            await self.runtime.poll()
+
+            self.assertEqual(channel.delete_attempts, 2)
             self.assertTrue(channel.deleted)
             self.assertEqual(self.features.read()["pendingDeletes"], [])
 
