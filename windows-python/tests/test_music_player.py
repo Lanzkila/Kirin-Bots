@@ -209,6 +209,7 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
                 if (
                     snapshot["current"] is not None
                     and snapshot["current"]["title"] == title
+                    and snapshot["state"] == "playing"
                     and voice is not None
                     and voice.is_playing()
                     and enough_sources
@@ -350,15 +351,21 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
 
         await self.player.enqueue_tracks(self.context, make_tracks(2))
         await self._wait_until_playing("Track 0")
+        # Drain the initial join/start notifications before measuring automatic advance.
+        await asyncio.sleep(0.05)
         presence_refresh.reset_mock()
 
         await self._finish_current()
-        for _ in range(10):
-            if presence_refresh.await_count:
-                break
-            await asyncio.sleep(0)
 
-        self.assertGreaterEqual(presence_refresh.await_count, 1)
+        async def wait_for_presence_refresh():
+            deadline = asyncio.get_running_loop().time() + 3.0
+            while asyncio.get_running_loop().time() < deadline:
+                if presence_refresh.await_count >= 1:
+                    return
+                await asyncio.sleep(0.01)
+            raise AssertionError("Automatic Music advance mesti refresh Discord Presence.")
+
+        await asyncio.wait_for(wait_for_presence_refresh(), timeout=3.2)
         snapshot = self.queue.presence_snapshot_cached()
         self.assertEqual(snapshot["state"], "playing")
         self.assertEqual(snapshot["title"], "Track 1")
