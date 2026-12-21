@@ -4,7 +4,17 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:52 MYT_
+_Generated: 21 Dec 2026 • 22:02 MYT_
+
+## 21 Dec 2026 • 22:02 MYT — `24cc63a`
+
+**refactor: rename Windows bot folder to window-nodejs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24cc63a1028fd26e2da42883d2a2d693da9a6715)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 21:52 MYT — `72a1b7b`
 
@@ -698,13 +708,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61d314d158b30029d208a7a5e004ca0649625f73)
 
 - ✏️ Updated: `windows-python/README.md`
-
-## 21 Dec 2026 • 16:41 MYT — `e9c02ec`
-
-**build(python): declare support through Python 3.15**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9c02ec66aa006de23e1afdd1534d740e03bbdaa)
-
-- ✏️ Updated: `windows-python/pyproject.toml`
 
 ---
 
