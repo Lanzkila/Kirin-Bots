@@ -534,7 +534,10 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.presence.notify_chat_activity.assert_awaited_once_with("music_request", "Track A")
         self.presence.refresh.assert_awaited_once()
         ctx.respond.assert_awaited_once()
-        self.assertIn("Track A", ctx.respond.await_args.args[0])
+        view = ctx.respond.await_args.kwargs["view"]
+        self.assertIsInstance(view, FakeDesignerView)
+        self.assertIn("Track A", receipt_text(view))
+        self.assertIn("Added to Queue", receipt_text(view))
 
     def test_playlist_play_response_uses_node_compatible_components_v2_receipt(self):
         bot = FakeBot()
@@ -808,6 +811,7 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         interaction.message.edit.assert_awaited_once()
         edit_payload = interaction.message.edit.await_args.kwargs
         self.assertIsNone(edit_payload["content"])
+        self.assertNotIn("embed", edit_payload)
         self.assertEqual(edit_payload["embeds"], [])
         self.assertIn("Added to Queue", receipt_text(edit_payload["view"]))
         self.assertTrue(search_view.stopped)
