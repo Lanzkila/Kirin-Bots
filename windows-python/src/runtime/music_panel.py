@@ -950,7 +950,7 @@ class MusicPanelManager:
                 await self._respond(interaction, "Lagu dalam queue sudah berubah. Buka semula queue dan cuba lagi.")
                 return
 
-            full_title = self._markdown(selected.get("title") or "Tidak diketahui", 4000)
+            full_title = self._markdown(selected.get("title") or "Tidak diketahui", 1800)
             embed = self._discord.Embed(
                 title="Tajuk penuh",
                 description=full_title,
