@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 15:08 MYT_
+_Generated: 21 Dec 2026 • 15:10 MYT_
+
+## 21 Dec 2026 • 15:10 MYT — `9f5b0c0`
+
+**docs(python): document manual live Music voice acceptance**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f5b0c0015559b158290a2d6a49278e5b896962f)
+
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 15:08 MYT — `0505b6e`
 
@@ -796,13 +804,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
 - ✏️ Updated: `windows-python/src/services/rss_feed.py`
 - ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
-
-## 20 Dec 2026 • 21:55 MYT — `ec7d6da`
-
-**docs(python): mark Error Log port verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec7d6da3794159c713220915546b7327618087ed)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
