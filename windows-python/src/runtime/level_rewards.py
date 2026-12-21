@@ -400,6 +400,104 @@ class LevelRewardRuntime:
         config["enabled"] = False
         await self._save_config(guild_id, config)
 
+    @staticmethod
+    def _can_manage(member: Any) -> bool:
+        permissions = getattr(member, "guild_permissions", None)
+        return bool(getattr(permissions, "manage_guild", False) and getattr(permissions, "manage_roles", False))
+
+    def user_view(self, guild: Any, user: Any, member: Any, owner_id: object, page: object = 0) -> Any:
+        """Requester-scoped tier pagination matching the Node.js rewards panel."""
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            return None
+        index = min(max(0, int(page)), PAGE_COUNT - 1)
+        view = view_type(timeout=300)
+        previous = button_type(
+            label="Sebelum", emoji="◀️", style=styles.secondary,
+            custom_id=f"rank_panel:rewards:{owner_id}:{user.id}:{max(0, index - 1)}",
+            disabled=index == 0,
+        )
+        following = button_type(
+            label="Seterusnya", emoji="▶️", style=styles.secondary,
+            custom_id=f"rank_panel:rewards:{owner_id}:{user.id}:{min(PAGE_COUNT - 1, index + 1)}",
+            disabled=index >= PAGE_COUNT - 1,
+        )
+
+        async def move(interaction: Any, delta: int) -> None:
+            if str(getattr(getattr(interaction, "user", None), "id", "")) != str(owner_id):
+                await interaction.response.send_message("❌ Panel Ganjaran Level ini milik pengguna yang membukanya.", ephemeral=True)
+                return
+            next_page = min(PAGE_COUNT - 1, max(0, index + delta))
+            await interaction.response.edit_message(
+                embed=await self.user_embed(guild, user, member, next_page),
+                view=self.user_view(guild, user, member, owner_id, next_page),
+            )
+
+        previous.callback = lambda interaction: move(interaction, -1)
+        following.callback = lambda interaction: move(interaction, 1)
+        view.add_item(previous)
+        view.add_item(following)
+        return view
+
+    def admin_view(self, guild: Any, owner_id: object) -> Any:
+        """Admin action row for setup, notice routing, silence and pause."""
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            return None
+        view = view_type(timeout=300)
+        actions = (
+            ("setup", "Sediakan & aktifkan", getattr(styles, "success", styles.primary)),
+            ("channel", "Notis di sini", styles.secondary),
+            ("silent", "Senyapkan notis", styles.secondary),
+            ("pause", "Jeda ganjaran", getattr(styles, "danger", styles.secondary)),
+        )
+        for action, label, style in actions:
+            button = button_type(
+                label=label, style=style,
+                custom_id=f"rank_panel:reward_admin:{owner_id}:{action}",
+            )
+
+            async def apply(interaction: Any, selected: str = action) -> None:
+                if str(getattr(getattr(interaction, "user", None), "id", "")) != str(owner_id):
+                    await interaction.response.send_message("❌ Menu tetapan ini milik pengguna yang membukanya.", ephemeral=True)
+                    return
+                if not self._can_manage(getattr(interaction, "user", None)):
+                    await interaction.response.send_message("❌ Perlukan Manage Server dan Manage Roles.", ephemeral=True)
+                    return
+                await interaction.response.defer()
+                try:
+                    if selected == "setup":
+                        await self.setup(guild, getattr(interaction, "channel", None))
+                        result = "✅ Ganjaran aktif. Penyelarasan ahli akan berjalan berperingkat."
+                    elif selected == "channel":
+                        channel = getattr(interaction, "channel", None)
+                        if channel is None:
+                            raise ValueError("Channel semasa tidak tersedia.")
+                        await self.set_channel(guild, channel)
+                        result = "✅ Channel notis ganjaran dikemas kini."
+                    elif selected == "silent":
+                        await self.silence(guild.id)
+                        result = "✅ Notis disenyapkan. Role ganjaran masih berjalan."
+                    else:
+                        await self.pause(guild.id)
+                        result = "⏸️ Ganjaran dijeda. XP dan role sedia ada dikekalkan."
+                except Exception as error:
+                    self.logger.exception("[Level Rewards] Panel admin action %s gagal.", selected)
+                    result = "❌ " + _safe(error, 220)
+                await interaction.edit_original_response(
+                    content=result, embed=await self.status_embed(guild),
+                    view=self.admin_view(guild, owner_id),
+                )
+
+            button.callback = apply
+            view.add_item(button)
+        return view
     async def status_embed(self, guild: Any) -> Any:
         config = await self._config(guild.id)
         roles = config.get("roles") if isinstance(config.get("roles"), Mapping) else {}
