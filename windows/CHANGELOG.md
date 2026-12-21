@@ -4,7 +4,21 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:31 MYT_
+_Generated: 21 Dec 2026 • 21:32 MYT_
+
+## 21 Dec 2026 • 21:31 MYT — `6c41012`
+
+**docs(windows): remove incorrectly date-named release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c41012047f822bc583a44125ce42f69a88cba9a)
+
+- ➖ Deleted: `windows/release notes/2026-12-21.md`
+
+## 21 Dec 2026 • 21:31 MYT — `5816f74`
+
+**docs(windows): add version 2.2.2 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5816f741b720ffc0037800949eda37dd5f0f6260)
+
+- ➕ Added: `windows/release notes/2.2.2.md`
 
 ## 21 Dec 2026 • 21:31 MYT — `682c51e`
 
@@ -733,20 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6735b23f4850aa420f78c62249432cbc30a3cde0)
 
 - ✏️ Updated: `windows/src/kirin-backup-cli.js`
-
-## 17 Dec 2026 • 19:49 MYT — `b1c908d`
-
-**fix(backup): preserve safe fields and restore watchlists**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1c908d0c695c0a6cb28df33f02f870be65e71cc)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 17 Dec 2026 • 19:48 MYT — `7e946c8`
-
-**feat(backup): add inspect and restore CLI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e946c8a09778f821ea5f39cef7f25b36ab363b4)
-
-- ➕ Added: `windows/src/kirin-backup-cli.js`
 
 ---
 
