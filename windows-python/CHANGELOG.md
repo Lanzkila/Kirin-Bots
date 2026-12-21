@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:33 MYT_
+_Generated: 21 Dec 2026 • 13:37 MYT_
+
+## 21 Dec 2026 • 13:36 MYT — `097dd53`
+
+**fix(python): preserve MusicStore extension fields and test parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/097dd530f7dc653bbd6510d7c5aa13bb7ce3dbfa)
+
+- ✏️ Updated: `windows-python/src/storage/music_store.py`
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 13:33 MYT — `341d623`
 
@@ -844,14 +852,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `windows-python/src/services/anilist.py`
 - ➕ Added: `windows-python/src/services/mal_news.py`
-
-## 20 Dec 2026 • 11:25 MYT — `b336d8c`
-
-**fix(windows-python): make MPCHC path resolution testable**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b336d8c530e760d3eb6823dfe2368277b650e784)
-
-- ✏️ Updated: `windows-python/src/config.py`
-- ✏️ Updated: `windows-python/tests/test_config.py`
 
 ---
 
