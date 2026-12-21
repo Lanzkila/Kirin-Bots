@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:48 MYT_
+_Generated: 22 Dec 2026 • 01:51 MYT_
+
+## 22 Dec 2026 • 01:50 MYT — `d9ef914`
+
+**Remove unrequested Android 0.3.27 release notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9ef9146c499dc5a928c1823cbf5f1daed021a4e)
+
+- ➖ Deleted: `android/release notes/0.3.27.md`
+
+## 22 Dec 2026 • 01:50 MYT — `4839842`
+
+**Revert unrequested Android version bump**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/483984235f03b0acd1fc5a2f99d15b66d690bbeb)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
 
 ## 22 Dec 2026 • 01:47 MYT — `bad0671`
 
@@ -749,20 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2efb016bab4db21aef5754047b6f5f6d5aaae1fb)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 18 Dec 2026 • 19:49 MYT — `60c5078`
-
-**Test FFmpeg TLS backend detection**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/60c5078481a9dc89022fc44a69ee01c10cad429c)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
-
-## 18 Dec 2026 • 19:49 MYT — `b5de3b6`
-
-**Correct FFmpeg TLS flag token matching**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b5de3b68cc85c7ca2631396aa976879dd227a30a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
 
 ---
 
