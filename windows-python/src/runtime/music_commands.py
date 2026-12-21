@@ -1271,6 +1271,10 @@ def register_music_commands(
     async def music_prefix_favorites(ctx: Any) -> None:
         await _call_bridge(music_favorites, ctx)
 
+    @bot.command(name="favorite")
+    async def music_prefix_favorite(ctx: Any) -> None:
+        await _call_bridge(music_favorites, ctx)
+
     @bot.command(name="mstats")
     async def music_prefix_stats(ctx: Any) -> None:
         await _call_bridge(music_server_stats, ctx)

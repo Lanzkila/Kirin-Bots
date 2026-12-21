@@ -171,7 +171,7 @@ class MusicCommandRegistrationTests(unittest.TestCase):
     def test_registers_node_prefix_only_music_aliases_without_slash_duplicates(self):
         self.assertEqual(
             set(self.bot.prefix_commands),
-            {"ps", "hist", "fav", "mstats", "b", "v", "pl", "eq", "playercolor", "color", "lyric", "lirik"},
+            {"ps", "hist", "fav", "favorite", "mstats", "b", "v", "pl", "eq", "playercolor", "color", "lyric", "lirik"},
         )
         bridge_names = {command.name for command in self.bot.bridge_commands}
         self.assertNotIn("hist", bridge_names)
