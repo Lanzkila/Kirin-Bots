@@ -302,6 +302,15 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
         saved = self.store.guild(self.guild.id)["malNews"]
         self.assertEqual(saved["lastGuid"], "new-guid")
         self.assertEqual(self.channel.sent[0]["embed"].kwargs["url"], "https://myanimelist.net/news/124")
+        self.assertEqual(
+            [button.label for button in self.channel.sent[0]["view"].children],
+            ["Baca di MAL", "More Info"],
+        )
+        self.assertEqual(
+            self.channel.sent[0]["view"].children[0].url,
+            "https://myanimelist.net/news/124",
+        )
+        self.assertTrue(callable(self.channel.sent[0]["view"].children[1].callback))
 
     async def test_shutdown_cancels_background_poll_task(self):
         await self.runtime.on_ready(self.client)
