@@ -7,6 +7,7 @@ const {
   ButtonStyle,
   MessageFlags,
   PermissionFlagsBits,
+  escapeMarkdown,
   StringSelectMenuBuilder,
   ModalBuilder, LabelBuilder, TextInputBuilder, TextInputStyle
 } = require('discord.js');
@@ -24,7 +25,7 @@ const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
-const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
+const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueTrackToken, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
 const { lookupLyrics, lyricsPages } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
@@ -776,6 +777,35 @@ async function queuePageButton(i) {
   }
 
   await i.update({ content: null, embeds: [], ...queueView(i.guildId, Number(match[1])) });
+  return true;
+}
+
+async function queueTitleButton(i) {
+  const match = /^music_queue_title:(\d+):([a-z0-9]+)$/.exec(i.customId);
+  if (!match) return false;
+
+  if (i.message?.author?.id !== i.client.user.id) {
+    await i.reply({ content: 'Panel queue ini bukan milik bot.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  const index = Number(match[1]);
+  const s = state(i.guildId);
+  const track = Number.isSafeInteger(index) && index >= 0 ? s.queue[index] : null;
+  if (!track || queueTrackToken(track, index) !== index + ':' + match[2]) {
+    await i.reply({
+      content: 'Lagu dalam queue sudah berubah. Muat semula panel queue dan cuba lagi.',
+      flags: MessageFlags.Ephemeral
+    });
+    return true;
+  }
+
+  const fullTitle = String(track.title || 'Tidak diketahui').replace(/\s+/g, ' ').trim();
+  await i.reply({
+    content: '📄 **Tajuk penuh**\n' + escapeMarkdown(fullTitle.slice(0, 1800)),
+    flags: MessageFlags.Ephemeral,
+    allowedMentions: { parse: [] }
+  });
   return true;
 }
 
@@ -2444,6 +2474,7 @@ async function playlistModal(i) {
 
 async function button(i) {
   if (i.customId.startsWith('music_playlist:')) return playlistButton(i);
+  if (i.customId.startsWith('music_queue_title:')) return queueTitleButton(i);
   if (i.customId.startsWith('music_queue_page:') || i.customId.startsWith('music_queue_refresh:')) return queuePageButton(i);
   if (i.customId.startsWith('music_lyrics_')) return lyricsPageButton(i);
   if (i.customId.startsWith('music_req_')) return requestButton(i);
