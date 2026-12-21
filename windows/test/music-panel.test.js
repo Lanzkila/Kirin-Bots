@@ -10,7 +10,7 @@ const ICONS = {
   queue: 'https://discord.com/assets/9b50a2e1be3cd515.svg',
   voice: 'https://discord.com/assets/3da910354aae5c93.svg'
 };
-const GAP = '\u2002•\u2002';
+const GAP = ' • ';
 
 function collectText(value, output = []) {
   if (Array.isArray(value)) {
