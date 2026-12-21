@@ -6,6 +6,13 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 21:06 MYT_
 
+## 21 Dec 2026 • 21:06 MYT — `3c24c90`
+
+**test(music): assert literal player spacing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c24c9063b18be70bcd60cb523b23f27fa108d13)
+
+- ✏️ Updated: `windows/test/music-panel.test.js`
+
 ## 21 Dec 2026 • 21:06 MYT — `7b9a384`
 
 **test(music): cover player metadata spacing**  
@@ -740,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5fde28cdd8292536d0d6c1f4151d1d8f3591b270)
 
 - ➕ Added: `windows/src/kirin-backup.js`
-
-## 16 Dec 2026 • 21:21 MYT — `14d1bb8`
-
-**fix(desktop): correct version validation regex**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14d1bb88c03af989a20bd120b68c7823e2ebd21c)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
