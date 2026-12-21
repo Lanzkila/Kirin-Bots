@@ -1240,7 +1240,98 @@ def register_music_commands(
     async def music_alias_nowplaying(ctx: Any) -> None:
         await music_nowplaying(ctx)
 
+    # Node.js MessageCreate shortcuts are prefix-only; do not create additional slash commands.
+    async def _call_bridge(handler: Any, ctx: Any, *args: Any) -> None:
+        callback = getattr(handler, "callback", handler)
+        await callback(ctx, *args)
+
+    @bot.command(name="ps")
+    async def music_prefix_playselect(ctx: Any, *, query: str) -> None:
+        await _handle_play_request(ctx, query)
+
+    @bot.command(name="hist")
+    async def music_prefix_history(ctx: Any) -> None:
+        await _call_bridge(music_history, ctx)
+
+    @bot.command(name="fav")
+    async def music_prefix_favorites(ctx: Any) -> None:
+        await _call_bridge(music_favorites, ctx)
+
+    @bot.command(name="mstats")
+    async def music_prefix_stats(ctx: Any) -> None:
+        await _call_bridge(music_server_stats, ctx)
+
+    @bot.command(name="b")
+    async def music_prefix_back(ctx: Any) -> None:
+        await _call_bridge(music_back, ctx)
+
+    @bot.command(name="v")
+    async def music_prefix_volume(ctx: Any, value: int) -> None:
+        await _call_bridge(music_volume, ctx, value)
+
+    @bot.command(name="pl")
+    async def music_prefix_playlist(
+        ctx: Any,
+        action: str = "list",
+        *,
+        name: str | None = None,
+    ) -> None:
+        selected = str(action or "list").strip().lower()
+        if selected in {"list", "ls"}:
+            await _call_bridge(music_playlist_list, ctx)
+        elif selected == "save" and name:
+            await _call_bridge(music_playlist_save, ctx, name)
+        elif selected == "load" and name:
+            await _call_bridge(music_playlist_load, ctx, name)
+        elif selected in {"delete", "remove"} and name:
+            await _call_bridge(music_playlist_delete, ctx, name)
+        else:
+            await _send(ctx, "Gunakan pl list, pl save nama, pl load nama atau pl delete nama.")
+
+    @bot.command(name="eq")
+    async def music_prefix_equalizer(
+        ctx: Any,
+        preset: str | None = None,
+        bass: int | None = None,
+        mid: int | None = None,
+        treble: int | None = None,
+    ) -> None:
+        if not preset:
+            try:
+                guild = _guild(ctx)
+                if guild is None:
+                    raise ValueError("Equalizer hanya tersedia dalam server.")
+                settings = await _guild_settings(store, guild.id)
+                values = settings.get("equalizer") if isinstance(settings.get("equalizer"), Mapping) else {}
+                await _send(
+                    ctx,
+                    "Equalizer semasa: "
+                    f"**Bass {_eq_value(values.get('bass', 0), 'bass')} dB · "
+                    f"Mid {_eq_value(values.get('mid', 0), 'mid')} dB · "
+                    f"Treble {_eq_value(values.get('treble', 0), 'treble')} dB**.",
+                )
+            except Exception as error:
+                await report_error(ctx, error)
+            return
+        await _call_bridge(music_equalizer, ctx, preset, bass, mid, treble)
+
+    @bot.command(name="playercolor")
+    async def music_prefix_playercolor(ctx: Any, value: str | None = None) -> None:
+        await _call_bridge(music_skin, ctx, value)
+
+    @bot.command(name="color")
+    async def music_prefix_color(ctx: Any, value: str | None = None) -> None:
+        await _call_bridge(music_skin, ctx, value)
+
+    @bot.command(name="lyric")
+    async def music_prefix_lyric(ctx: Any) -> None:
+        await _call_bridge(music_lyrics, ctx)
+
+    @bot.command(name="lirik")
+    async def music_prefix_lirik(ctx: Any) -> None:
+        await _call_bridge(music_lyrics, ctx)
+
     logger.info(
-        "Registered Python music commands and Node-compatible playlist/DJ groups and aliases: join, play, queue, nowplaying, pause, resume, "
+        "Registered Python music Bridge commands, Node-compatible prefix-only aliases and playlist/DJ groups: join, play, queue, nowplaying, pause, resume, "
         "skip, stop, volume, loop, autoplay, shuffle, clear, remove, vote skip, session restore, DJ and audio settings."
     )

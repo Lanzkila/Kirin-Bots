@@ -44,6 +44,13 @@ class FakeBot:
     def __init__(self):
         self.bridge_commands = []
         self.bridge_groups = []
+        self.prefix_commands = {}
+
+    def command(self, *, name):
+        def decorate(callback):
+            self.prefix_commands[name] = callback
+            return callback
+        return decorate
 
     def bridge_command(self, name=None, description=None):
         def decorate(callback):
@@ -160,6 +167,40 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.assertIn("dj", groups)
         self.assertEqual(set(groups["playlist"].subcommands), {"list", "save", "load", "delete"})
         self.assertEqual(set(groups["dj"].subcommands), {"status", "mode", "role", "removerole", "idle"})
+
+    def test_registers_node_prefix_only_music_aliases_without_slash_duplicates(self):
+        self.assertEqual(
+            set(self.bot.prefix_commands),
+            {"ps", "hist", "fav", "mstats", "b", "v", "pl", "eq", "playercolor", "color", "lyric", "lirik"},
+        )
+        bridge_names = {command.name for command in self.bot.bridge_commands}
+        self.assertNotIn("hist", bridge_names)
+        self.assertNotIn("fav", bridge_names)
+        self.assertNotIn("ps", bridge_names)
+
+    def test_short_p_alias_rejects_ambiguous_prefix_search(self):
+        command = next(item for item in self.bot.bridge_commands if item.name == "p")
+        context = SimpleNamespace(
+            is_app=False,
+            guild=SimpleNamespace(id="guild-1", voice_client=None),
+            author=SimpleNamespace(
+                id="user-1",
+                voice=SimpleNamespace(channel=SimpleNamespace(id="voice-1")),
+            ),
+            channel=SimpleNamespace(id="text-1"),
+            respond=AsyncMock(),
+        )
+        self.player.request = AsyncMock(return_value={
+            "kind": "select",
+            "tracks": [{"title": "Track A"}, {"title": "Track B"}],
+        })
+
+        asyncio.run(command.callback(context, "ambiguous song"))
+
+        self.assertEqual(self.player.request.await_count, 1)
+        context.respond.assert_awaited_once()
+        self.assertIn("beberapa pilihan", context.respond.await_args.args[0].lower())
+        self.assertNotIn("Pilih satu hasil carian", context.respond.await_args.args[0])
 
     def test_play_uses_player_and_updates_presence(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")
