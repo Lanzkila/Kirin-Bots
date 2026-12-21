@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:54 MYT_
+_Generated: 21 Dec 2026 • 13:57 MYT_
+
+## 21 Dec 2026 • 13:57 MYT — `5c3c2a6`
+
+**fix(python): match Node resume offsets for live and completed tracks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c3c2a6582ab818b312f417b68c722b949a1f187)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 13:54 MYT — `fdd430e`
 
@@ -838,14 +847,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 11:33 MYT — `0db5cd5`
-
-**feat(windows-python): add AniList discovery API methods**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0db5cd5055c0de11243388ea584f4f10f251d230)
-
-- ✏️ Updated: `windows-python/src/services/anilist.py`
-- ✏️ Updated: `windows-python/tests/test_anime_services.py`
 
 ---
 
