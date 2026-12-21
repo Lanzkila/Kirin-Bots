@@ -2,9 +2,26 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
+_Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 19:52 MYT_
+_Generated: 21 Dec 2026 • 21:21 MYT_
+
+## 21 Dec 2026 • 21:21 MYT — `532f0d9`
+
+**fix(android): align music panel metadata and voice spacing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/532f0d9835614b9940af3a091fc4f8031970908e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPanelFormatter.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPanelFormatterTest.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 20 Dec 2026 • 19:54 MYT — `63ceb7e`
+
+**docs(android): record dashboard settings icon layout in 0.3.25 notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/63ceb7e8017a6ff092e33672334fe7f87906ad56)
+
+- ✏️ Updated: `android/release notes/0.3.25.md`
 
 ## 20 Dec 2026 • 19:51 MYT — `d9ff75a`
 
@@ -734,20 +751,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d21d059efc7c4bcac98ee8b0600e6067c318dc40)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
-
-## 17 Dec 2026 • 23:47 MYT — `3b16061`
-
-**Track the installed APK release channel separately from its version name**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b16061789c84a08bdd631c58e6e7b4d00a59bf8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:46 MYT — `5cc78eb`
-
-**Expose release channel in Android BuildConfig**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cc78eb39955fdcf4686690316c6ce767bf1288c)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
 
 ---
 
