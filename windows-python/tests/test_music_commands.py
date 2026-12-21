@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from runtime.music_commands import register_music_commands
+from runtime.music_commands import _control_context, register_music_commands
 
 class FakeEmbed:
     def __init__(self, **kwargs):
@@ -267,6 +267,55 @@ class MusicCommandRegistrationTests(unittest.TestCase):
 
         player.request.assert_awaited_once_with(ctx, "Track A")
         ctx.respond.assert_awaited_once()
+
+    def test_manage_channels_alone_does_not_bypass_dj_mode(self):
+        guild = SimpleNamespace(
+            id="guild-1",
+            voice_client=SimpleNamespace(
+                channel=SimpleNamespace(id="voice-1"),
+                is_connected=lambda: True,
+            ),
+        )
+        member = SimpleNamespace(
+            id="user-1",
+            voice=SimpleNamespace(channel=SimpleNamespace(id="voice-1")),
+            roles=[],
+            guild_permissions=SimpleNamespace(
+                manage_guild=False,
+                manage_channels=True,
+                manage_messages=False,
+            ),
+        )
+        context = SimpleNamespace(guild=guild, author=member)
+        store = StubStore({"djMode": True, "djRoleId": "dj-role"})
+
+        with self.assertRaises(PermissionError):
+            asyncio.run(_control_context(context, store))
+
+    def test_manage_messages_still_bypasses_dj_mode(self):
+        guild = SimpleNamespace(
+            id="guild-1",
+            voice_client=SimpleNamespace(
+                channel=SimpleNamespace(id="voice-1"),
+                is_connected=lambda: True,
+            ),
+        )
+        member = SimpleNamespace(
+            id="user-1",
+            voice=SimpleNamespace(channel=SimpleNamespace(id="voice-1")),
+            roles=[],
+            guild_permissions=SimpleNamespace(
+                manage_guild=False,
+                manage_channels=False,
+                manage_messages=True,
+            ),
+        )
+        context = SimpleNamespace(guild=guild, author=member)
+        store = StubStore({"djMode": True, "djRoleId": "dj-role"})
+
+        _guild, resolved_member, settings = asyncio.run(_control_context(context, store))
+        self.assertIs(resolved_member, member)
+        self.assertTrue(settings["djMode"])
 
     def test_play_uses_player_and_updates_presence(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")

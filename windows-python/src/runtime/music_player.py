@@ -324,7 +324,7 @@ class DiscordMusicPlayer:
     @staticmethod
     def _privileged_member(member: Any, settings: Mapping[str, Any]) -> bool:
         permissions = getattr(member, "guild_permissions", None)
-        if any(getattr(permissions, name, False) for name in ("manage_guild", "manage_channels", "manage_messages")):
+        if any(getattr(permissions, name, False) for name in ("manage_guild", "manage_messages")):
             return True
         role_id = str(settings.get("djRoleId") or "").strip()
         roles = getattr(member, "roles", ()) or ()

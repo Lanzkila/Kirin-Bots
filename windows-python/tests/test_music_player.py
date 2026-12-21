@@ -550,6 +550,24 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot["current"]["title"], "Track 0")
         self.assertEqual(snapshot["queue"][0]["title"], "Track 1")
 
+    async def test_manage_channels_alone_is_not_a_privileged_music_member(self):
+        member = SimpleNamespace(
+            roles=[],
+            guild_permissions=SimpleNamespace(
+                manage_guild=False,
+                manage_channels=True,
+                manage_messages=False,
+            ),
+        )
+        self.assertFalse(
+            self.player._privileged_member(member, {"djRoleId": "dj-role"})
+        )
+
+        member.guild_permissions.manage_messages = True
+        self.assertTrue(
+            self.player._privileged_member(member, {"djRoleId": "dj-role"})
+        )
+
     async def test_restore_last_session_restores_position_and_paused_state(self):
         self.store.save_last_session(self.guild.id, {
             "voiceChannelId": "voice-1",

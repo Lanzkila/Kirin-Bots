@@ -165,7 +165,6 @@ async def _control_context(ctx: Any, store: Any) -> tuple[Any, Any, Mapping[str,
         permissions = getattr(member, "guild_permissions", None)
         elevated = bool(
             getattr(permissions, "manage_guild", False)
-            or getattr(permissions, "manage_channels", False)
             or getattr(permissions, "manage_messages", False)
         )
         if not has_dj_role and not elevated:
