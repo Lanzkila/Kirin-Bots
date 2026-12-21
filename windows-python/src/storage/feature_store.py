@@ -335,6 +335,49 @@ class FeatureStore:
         self._store.update(mutate)
         return result
 
+    def close_ticket_and_schedule_delete(
+        self,
+        guild_id: object,
+        channel_id: object,
+        pending_delete: Mapping[str, Any],
+        *,
+        now: int | None = None,
+    ) -> dict[str, Any] | None:
+        """Close a ticket and persist its delayed deletion in one store transaction."""
+        if not isinstance(pending_delete, Mapping):
+            raise TypeError("pending_delete mesti berupa objek mapping.")
+
+        gid, cid = str(guild_id), str(channel_id)
+        if (
+            str(pending_delete.get("guildId") or "") != gid
+            or str(pending_delete.get("channelId") or "") != cid
+        ):
+            raise ValueError("Identiti pending delete mesti sepadan dengan ticket yang ditutup.")
+
+        scheduled = copy.deepcopy(dict(pending_delete))
+        result: dict[str, Any] | None = None
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            nonlocal result
+            tickets = _ensure_guild(root, gid)["tickets"]
+            item = tickets["channels"].get(cid)
+            if not isinstance(item, Mapping):
+                return root
+
+            closed = {
+                **dict(item),
+                "status": "closed",
+                "closedAt": _now_ms() if now is None else int(now),
+            }
+            tickets["users"].pop(str(closed.get("uid")), None)
+            tickets["channels"].pop(cid, None)
+            root["pendingDeletes"].append(scheduled)
+            result = copy.deepcopy(closed)
+            return root
+
+        self._store.update(mutate)
+        return result
+
     def record_case(self, guild_id: object, data: Mapping[str, Any], *, now: int | None = None) -> dict[str, Any]:
         if not isinstance(data, Mapping):
             raise TypeError("data case mesti berupa objek mapping.")
