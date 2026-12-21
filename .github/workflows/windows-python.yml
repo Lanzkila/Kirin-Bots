@@ -25,13 +25,14 @@ concurrency:
 jobs:
 
   discord-dependency-contract:
-    name: Pycord voice dependencies on ${{ matrix.os }}
+    name: Pycord 2.8.1 voice contract on Python ${{ matrix.python-version }} / ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        python-version: ['3.12', '3.14']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -39,7 +40,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
 
       - name: Install pinned Pycord voice extra
         working-directory: windows-python
@@ -66,6 +67,49 @@ jobs:
         run: |
           python -c "from importlib.metadata import version; import discord, nacl, davey; assert version('py-cord') == '2.8.1'; assert version('davey') == '0.1.5'; pynacl = tuple(int(part) for part in version('PyNaCl').split('.')[:3]); assert (1, 6, 2) <= pynacl < (1, 7, 0), f'Unexpected PyNaCl: {pynacl}'; assert hasattr(discord.Bot, 'slash_command'); from discord.ext import commands, bridge; assert hasattr(commands.Bot, 'command'); assert hasattr(bridge.Bot, 'bridge_command'); print('Pycord voice dependency contract OK')"
 
+  pycord-python-315-experimental:
+    name: Experimental Pycord voice on Python 3.15.3 / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.15.3
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.15.3'
+
+      - name: Install pinned Pycord voice extra
+        working-directory: windows-python
+        run: python -m pip install --no-cache-dir ".[voice]"
+
+      - name: Install bundled FFmpeg for real Opus smoke test
+        run: python -m pip install --no-cache-dir "imageio-ffmpeg==0.8.2"
+
+      - name: Run real FFmpeg-to-Opus source smoke test
+        working-directory: windows-python
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p test_audio_source_integration.py -v
+
+      - name: Run Pycord Gateway adapter tests
+        working-directory: windows-python
+        env:
+          PYTHONPATH: src
+        shell: bash
+        run: python -m unittest discover -s tests -p test_discord_client.py -v && python -m unittest discover -s tests -p test_runtime_commands.py -v && python -m unittest discover -s tests -p test_rank_cards.py -v
+
+      - name: Verify Discord and voice dependency contract
+        working-directory: windows-python
+        run: |
+          python -c "from importlib.metadata import version; import discord, nacl, davey; assert version('py-cord') == '2.8.1'; assert version('davey') == '0.1.5'; pynacl = tuple(int(part) for part in version('PyNaCl').split('.')[:3]); assert (1, 6, 2) <= pynacl < (1, 7, 0), f'Unexpected PyNaCl: {pynacl}'; assert hasattr(discord.Bot, 'slash_command'); from discord.ext import commands, bridge; assert hasattr(commands.Bot, 'command'); assert hasattr(bridge.Bot, 'bridge_command'); print('Experimental Pycord 3.15.3 voice contract OK')"
+
   python-core:
     name: Python ${{ matrix.python-version }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -74,7 +118,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ['3.11', '3.12', '3.13']
+        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15.3']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
