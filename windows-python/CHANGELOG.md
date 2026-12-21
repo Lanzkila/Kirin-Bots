@@ -4,7 +4,21 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:06 MYT_
+_Generated: 21 Dec 2026 • 19:07 MYT_
+
+## 21 Dec 2026 • 19:06 MYT — `28a0ea5`
+
+**fix(python): keep grouped command help context-safe**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/28a0ea54f4f6f1809160e670aa4a12b3b4404165)
+
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+
+## 21 Dec 2026 • 19:06 MYT — `9d81059`
+
+**fix(python): keep grouped command help context-safe**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d81059956a636192de9e6988507fa7b4ad39168)
+
+- ✏️ Updated: `windows-python/src/runtime/system.py`
 
 ## 21 Dec 2026 • 19:06 MYT — `65b1f9c`
 
@@ -780,21 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92aebef1d06e4ae024cb1c4c1e2fa6f5160f471d)
 
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 23:05 MYT — `5dc3d5e`
-
-**test(python): cover music panel modals and exact audio presets**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dc3d5e36799d62d2cc561b37f74710a890bb379)
-
-- ✏️ Updated: `windows-python/tests/test_audio_source.py`
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 20 Dec 2026 • 23:00 MYT — `636d3f6`
-
-**docs(python): mark synthetic runtime and store tests verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/636d3f691286edf654fafb515ac6edc1127b9f8f)
-
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
