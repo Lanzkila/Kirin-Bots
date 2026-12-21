@@ -309,6 +309,24 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("<@12345678901234567>", section_text)
         self.assertEqual(section.accessory.url, "https://img.example.test/cover.jpg")
 
+        metadata = next(
+            item.content
+            for item in container.items
+            if isinstance(item, FakeTextDisplay) and "Tempoh lagu" in item.content
+        )
+        self.assertIn("[🕒](https://discord.com/assets/741452e67010d534.svg)", metadata)
+        self.assertRegex(metadata, r"\\*\\*[^*]+\\*\\* • \\[🔊\\]")
+        self.assertIn(" • [📜]", metadata)
+        self.assertIn(" • ", metadata)
+
+        voice_line = next(
+            item.content
+            for item in container.items
+            if isinstance(item, FakeTextDisplay) and item.content.startswith("[🔈]")
+        )
+        self.assertIn("[🔈](https://discord.com/assets/3da910354aae5c93.svg)", voice_line)
+        self.assertIn(" • Bersambung", voice_line)
+
         rows = panel_rows(container)
         self.assertEqual(len(rows), 2)
         buttons = rows[0].children
