@@ -61,12 +61,12 @@ Filter, equalizer and Karaoke changes are applied to the next track; they do not
 - Loop repeats the current track without adding it to History, while still incrementing playback statistics, matching the Node.js runtime.
 - `/join` may be used outside the configured music request channel; actual song requests remain restricted to the configured channel. Joining/playback moves an existing bot voice connection to the caller's voice channel.
 - Music settings are normalized when read from the legacy `guilds` / `users` JSON store. Invalid filters, colors, IDs, timer values and EQ gains fall back to safe values.
-- MusicStore preserves unknown root, guild, settings and `stats` extension fields during normalization; synthetic tests cover history/favourites limits, playlist ordering, statistics, session snapshots and legacy-field retention. A sanitized real Windows `music.json` fixture is still required for production migration acceptance.
+- MusicStore preserves unknown root, guild, settings and `stats` extension fields during normalization; synthetic tests cover history/favourites limits, playlist ordering, statistics, session snapshots and legacy-field retention. A sanitized fixture derived from the real Windows `music.json` retains 28 anonymized History rows plus legacy settings and statistics. The round-trip test verifies settings migration, data preservation and failed-write rollback without modifying `windows/data/music.json`.
 - YouTube and YouTube Music playlist requests use bounded yt-dlp flat-playlist metadata; private, deleted and malformed entries are skipped, valid tracks keep their original order, and the queue confirmation card shows the playlist title, canonical URL, thumbnail and accepted track count.
 - Current sessions are checkpointed and restored according to the 24/7 setting. Normal sessions remain available for a manual `/musicresume`.
 
 ## Acceptance still required
 
-- Python CI #50741478346 (#203) passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs after the latest Music fixes (queue rendering, live/completed resume, pause-preserving volume rebuild, idle voice tracking, request-channel parity, Stop/24/7 reset, EQ/volume rounding and Loop history). Rerun the matrix after subsequent Music changes.
+- Python CI #50746092600 (#218) passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs. Coverage includes MusicStore fixture round-trip/rollback, queue rendering, live/completed resume, pause-preserving volume rebuild, idle voice tracking, request-channel policy, Stop/24/7 reset, EQ/volume rounding, Loop history and Presence after automatic track advance.
 - Test real Discord voice joining, playback, playlist imports, voice member leave/join timers, DJ permissions, Vote Skip, FFmpeg filters, 24/7 restart recovery and Gateway reconnect in a controlled guild.
-- Compare sanitized Windows Node.js `music.json` fixtures against Python read/write behavior and verify rollback before using existing live data.
+- Live Windows data has only been read as a sanitized fixture; the original `windows/data/music.json` was not modified. Recheck the fixture whenever the Node.js store schema changes.
