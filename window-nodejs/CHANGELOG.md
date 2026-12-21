@@ -4,7 +4,20 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 23:12 MYT_
+_Generated: 21 Dec 2026 • 23:27 MYT_
+
+## 21 Dec 2026 • 23:27 MYT — `24d882d`
+
+**feat(music): add interactive playlist library panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24d882d17de8b2546e657ae3c37b9001fc730bc9)
+
+- ✏️ Updated: `window-nodejs/package.json`
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/music-panel.js`
+- ✏️ Updated: `window-nodejs/src/music-store.js`
+- ✏️ Updated: `window-nodejs/src/music.js`
+- ➕ Added: `window-nodejs/test/music-playlist-panel.test.js`
 
 ## 21 Dec 2026 • 23:12 MYT — `7b5beb4`
 
@@ -778,13 +791,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7b5aa90ff5f73971544f419c3fb61971e2ee4c1)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 15:39 MYT — `ea72f77`
-
-**feat(desktop): extend local bridge with Presence commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea72f77c323b4204f4d90ca79816162f482ebd5d)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
 
 ---
 
