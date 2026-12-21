@@ -602,10 +602,11 @@ class AdvancedRuntime:
                     if not (_has(interaction2.user, "manage_guild") and _has(interaction2.user, "manage_roles")):
                         await interaction2.followup.send("❌ Perlukan Manage Server dan Manage Roles.", ephemeral=True)
                         return
-                    await interaction2.followup.send(
-                        embed=await self.level_rewards.status_embed(guild),
-                        view=self.level_rewards.admin_view(guild, owner_id), ephemeral=True
-                    )
+                    status_embed, status_panel = await self.level_rewards.admin_panel(guild, owner_id)
+                    if getattr(status_panel, "components_v2", False):
+                        await interaction2.followup.send(view=status_panel, ephemeral=True)
+                    else:
+                        await interaction2.followup.send(embed=status_embed, view=status_panel, ephemeral=True)
                     return
                 if selected == "leaderboard":
                     _chosen, _position, rows = self._rank_data(await self._store("guild", guild.id), "")
@@ -633,11 +634,13 @@ class AdvancedRuntime:
                     except Exception:
                         selected_member = None
                 if selected == "rewards":
-                    await interaction2.followup.send(
-                        embed=await self.level_rewards.user_embed(guild, selected_user, selected_member, 0),
-                        view=self.level_rewards.user_view(guild, selected_user, selected_member, owner_id, 0),
-                        ephemeral=True
+                    rewards_embed, rewards_panel = await self.level_rewards.user_panel(
+                        guild, selected_user, selected_member, owner_id, 0
                     )
+                    if getattr(rewards_panel, "components_v2", False):
+                        await interaction2.followup.send(view=rewards_panel, ephemeral=True)
+                    else:
+                        await interaction2.followup.send(embed=rewards_embed, view=rewards_panel, ephemeral=True)
                     return
                 selected_data = await self._store("user", guild.id, selected_user.id)
                 guild_data = await self._store("guild", guild.id)
@@ -905,20 +908,23 @@ class AdvancedRuntime:
                         member = await guild.fetch_member(target.id)
                     except Exception:
                         member = None
-                await _respond(
-                    ctx, "", ephemeral=True,
-                    embed=await self.level_rewards.user_embed(guild, target, member, page),
-                    view=self.level_rewards.user_view(guild, target, member, ctx.author.id, page),
+                rewards_embed, rewards_panel = await self.level_rewards.user_panel(
+                    guild, target, member, ctx.author.id, page
                 )
+                if getattr(rewards_panel, "components_v2", False):
+                    await _respond(ctx, "", ephemeral=True, view=rewards_panel)
+                else:
+                    await _respond(ctx, "", ephemeral=True, embed=rewards_embed, view=rewards_panel)
                 return
             if selected == "status":
-                controls = self.level_rewards.admin_view(guild, ctx.author.id) if (
-                    _has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles")
-                ) else None
-                await _respond(
-                    ctx, "", ephemeral=True,
-                    embed=await self.level_rewards.status_embed(guild), view=controls,
-                )
+                if _has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles"):
+                    status_embed, status_panel = await self.level_rewards.admin_panel(guild, ctx.author.id)
+                    if getattr(status_panel, "components_v2", False):
+                        await _respond(ctx, "", ephemeral=True, view=status_panel)
+                    else:
+                        await _respond(ctx, "", ephemeral=True, embed=status_embed, view=status_panel)
+                else:
+                    await _respond(ctx, "", ephemeral=True, embed=await self.level_rewards.status_embed(guild))
                 return
             if not (_has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles")):
                 await _respond(ctx, "❌ Tetapan ganjaran memerlukan Manage Server dan Manage Roles.")
