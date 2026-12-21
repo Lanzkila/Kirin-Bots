@@ -2,7 +2,8 @@
 
 The CI APKs use a persistent owner-controlled signing key. Generate it once on a trusted computer and keep a private backup. Never regenerate it for routine app updates.
 
-## 1. Generate the keystore
+<details>
+<summary>1. Generate the keystore</summary>
 
 From the repository root, run this in Windows PowerShell:
 
@@ -14,7 +15,10 @@ The certificate details are prefilled: Common name Kirin Bots; unit Android; org
 
 Enter a strong keystore password and confirm it. When keytool asks for the key password, press Enter to reuse the same password. The file is android/signing/kirin-bots-upload.jks.
 
-## 2. Add the two GitHub Actions secrets
+</details>
+
+<details>
+<summary>2. Add the two GitHub Actions secrets</summary>
 
 Run:
 
@@ -33,7 +37,10 @@ The alias is fixed as kirinbots; no alias secret is needed. The same password is
 
 Both manual APK workflows decode and verify the keystore and sign APKs with it. They fail early if either secret is missing or invalid.
 
-## 3. Protect the key
+</details>
+
+<details>
+<summary>3. Protect the key</summary>
 
 - Keep an encrypted/offline backup of kirin-bots-upload.jks.
 - Never commit the JKS file or put it in a public release.
@@ -41,3 +48,5 @@ Both manual APK workflows decode and verify the keystore and sign APKs with it. 
 - Never create a replacement keystore for a normal version update.
 
 Android keeps app data, including the locally saved bot token, during an in-place update when the application ID and signing certificate match and the new version code is higher. The existing installation may have been signed by an earlier temporary CI debug key; switching from that certificate to this permanent key can require one uninstall/reinstall. If Android reports a signature conflict during the first switch, preserve the token somewhere safe before reinstalling. Once the permanent-key APK is installed, subsequent updates reuse the same signing identity.
+
+</details>
