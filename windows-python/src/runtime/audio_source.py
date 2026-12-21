@@ -133,7 +133,8 @@ def create_ffmpeg_opus_source(
         url,
         executable=executable,
         bitrate=128,
-        codec="libopus",
+        # Pycord 2.8.1 maps an explicit "libopus" value to stream-copy internally.
+        # Leave codec unset so its default selects the libopus encoder for filtered audio.
         before_options=build_before_options(seek_seconds),
         options=f"-vn -af {shlex.quote(filters)}",
     )

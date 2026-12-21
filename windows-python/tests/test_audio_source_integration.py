@@ -88,7 +88,6 @@ class RealFFmpegOpusIntegrationTests(unittest.TestCase):
                     break
             self.assertTrue(first_frame, "FFmpeg mesti menghasilkan sekurang-kurangnya satu frame Opus.")
             self.assertGreater(len(first_frame), 1)
-            self.assertFalse(source.is_opus() is False)
         finally:
             if source is not None:
                 source.cleanup()

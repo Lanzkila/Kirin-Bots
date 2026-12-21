@@ -87,7 +87,7 @@ class AudioSourceFactoryTests(unittest.TestCase):
         self.assertIsNotNone(source)
         self.assertEqual(captured["url"], "https://cdn.example.test/audio?token=abc%2Fdef")
         self.assertEqual(captured["executable"], "C:/Tools/ffmpeg.exe")
-        self.assertEqual(captured["codec"], "libopus")
+        self.assertNotIn("codec", captured)
         self.assertEqual(captured["bitrate"], 128)
         self.assertIn("-ss 30.000", captured["before_options"])
         self.assertIn("volume=0.70", captured["options"])
