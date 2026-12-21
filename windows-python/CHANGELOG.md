@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:21 MYT_
+_Generated: 21 Dec 2026 • 14:27 MYT_
+
+## 21 Dec 2026 • 14:27 MYT — `d664b1f`
+
+**fix(python): enforce request channel for manual music resume**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d664b1f530bf41fad7799c14b9f6b00e9f3bbd95)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:21 MYT — `86696b8`
 
@@ -837,17 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `windows-python/src/runtime/health_watch.py`
 - ➕ Added: `windows-python/tests/test_health_watch.py`
-
-## 20 Dec 2026 • 11:52 MYT — `b64e7cf`
-
-**feat(windows-python): wire Telegram bridge into bot lifecycle**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b64e7cf353b8d2668a6f872fc939f58b133ad98c)
-
-- ✏️ Updated: `windows-python/.env.example`
-- ✏️ Updated: `windows-python/src/config.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/telegram_bridge.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ---
 
