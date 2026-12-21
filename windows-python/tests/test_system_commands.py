@@ -45,22 +45,64 @@ class FakeDiscord:
     User = object
 
 
+class FakeExtCommand:
+    def __init__(self, callback, name):
+        self.callback = callback
+        self.name = name
+        self.parent = None
+
+    def copy(self):
+        return FakeExtCommand(self.callback, self.name)
+
+
+class FakeBridgeCommand:
+    def __init__(self, callback, name):
+        self.callback = callback
+        self.name = name
+        self.ext_variant = FakeExtCommand(callback, name)
+
+
+class FakeGroup:
+    def __init__(self, name, callback):
+        self.name = name
+        self.callback = callback
+        self.subcommands = {}
+
+    def command(self, *, name, description):
+        def decorate(callback):
+            command = FakeBridgeCommand(callback, name)
+            self.subcommands[name] = command
+            return command
+        return decorate
+
+
 class FakeBridge:
     @staticmethod
     def bridge_option(*_args, **_kwargs):
         return lambda callback: callback
 
+    @staticmethod
+    def map_to(name):
+        def decorate(callback):
+            callback.__kirin_map_to__ = name
+            return callback
+        return decorate
+
 
 class FakeBot:
     def __init__(self):
         self.commands = {}
+        self.prefix_commands = {}
 
-    def bridge_command(self, *, name, description):
+    def bridge_group(self, *, name, description, invoke_without_command=False):
         def register(callback):
-            self.commands[name] = callback
-            return callback
+            group = FakeGroup(name, callback)
+            self.commands[name] = group
+            return group
         return register
 
+    def add_command(self, command):
+        self.prefix_commands[command.name] = command
 
 class SystemCommandTests(unittest.TestCase):
     def test_uptime_format_is_bounded_and_readable(self):
@@ -103,10 +145,23 @@ class SystemCommandTests(unittest.TestCase):
         self.assertIn("❌", fields["FFmpeg"])
         self.assertIn("Pycord", fields)
 
-    def test_all_node_system_commands_are_registered(self):
+    def test_system_commands_are_grouped_for_slash_and_keep_legacy_prefixes(self):
         bot = FakeBot()
         register_system_commands(bot, FakeBridge, logging.getLogger("test.system"), discord_module=FakeDiscord)
-        self.assertEqual(set(bot.commands), {"status", "userinfo", "serverinfo", "avatar"})
+
+        self.assertEqual(set(bot.commands), {"system"})
+        self.assertEqual(
+            set(bot.commands["system"].subcommands),
+            {"status", "userinfo", "serverinfo", "avatar"},
+        )
+        self.assertEqual(
+            set(bot.prefix_commands),
+            {"status", "userinfo", "serverinfo", "avatar"},
+        )
+        self.assertEqual(
+            getattr(bot.commands["system"].callback, "__kirin_map_to__", None),
+            "help",
+        )
 
 
 if __name__ == "__main__":
