@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 18:54 MYT_
+_Generated: 21 Dec 2026 • 18:56 MYT_
+
+## 21 Dec 2026 • 18:55 MYT — `07fbfcc`
+
+**docs(python): mark watchlist command sync fix verified**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07fbfcc37c1e72c83b4ef0e4b0514e519bd5162a)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 18:54 MYT — `38a523d`
 
@@ -790,13 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/33deca4630393d0ebb958e44491678573e0f5c35)
 
 - ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 20 Dec 2026 • 22:44 MYT — `5e23820`
-
-**test(python): cover playlist metadata and compatibility wrapper**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e2382096700aaf2fab03732e57164ffc916560e)
-
-- ✏️ Updated: `windows-python/tests/test_ytdlp_media.py`
 
 ---
 
