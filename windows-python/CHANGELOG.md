@@ -2,9 +2,20 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Python Changelog**.
 
-_Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
+_Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 22:26 MYT_
+_Generated: 22 Dec 2026 • 00:35 MYT_
+
+## 22 Dec 2026 • 00:34 MYT — `5ef645e`
+
+**feat(python): redesign music playlist library panel**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ef645e6e69e47a16400f1977cf714fd2ab92fe2)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+- ✏️ Updated: `windows-python/src/storage/music_store.py`
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 22:02 MYT — `24cc63a`
 
@@ -701,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ebc7af35777694dd985964d8fd76a6e83006ffaf)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 16:42 MYT — `61d314d`
-
-**docs(python): document Python 3.15 support and voice limits**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61d314d158b30029d208a7a5e004ca0649625f73)
-
-- ✏️ Updated: `windows-python/README.md`
 
 ---
 
