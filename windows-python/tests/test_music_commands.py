@@ -541,6 +541,7 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.presence.notify_chat_activity.assert_awaited_once_with("music_request", "Track A")
         self.presence.refresh.assert_awaited_once()
         ctx.respond.assert_awaited_once()
+        self.assertIn("view", ctx.respond.await_args.kwargs, f"Unexpected play response: {ctx.respond.await_args!r}")
         view = ctx.respond.await_args.kwargs["view"]
         self.assertIsInstance(view, FakeDesignerView)
         self.assertIn("Track A", receipt_text(view))
@@ -593,6 +594,7 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         self.player.request.assert_awaited_once()
         ctx.respond.assert_awaited_once()
         payload = ctx.respond.await_args.kwargs
+        self.assertIn("view", payload, f"Unexpected playlist response: {ctx.respond.await_args!r}")
         self.assertNotIn("embed", payload)
         view = payload["view"]
         self.assertIsInstance(view, FakeDesignerView)
