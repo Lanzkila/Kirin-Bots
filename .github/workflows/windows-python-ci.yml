@@ -1,4 +1,4 @@
-name: Kirin-Bots Windows Python CI
+name: Kirin Bots Windows Python CI
 
 on:
   push:

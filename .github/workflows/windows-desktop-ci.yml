@@ -8,7 +8,7 @@ on:
       - "window-nodejs/src/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
-      - ".github/workflows/windows-desktop.yml"
+      - ".github/workflows/windows-desktop-ci.yml"
   pull_request:
     branches: [ main ]
     paths:
@@ -16,7 +16,7 @@ on:
       - "window-nodejs/src/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
-      - ".github/workflows/windows-desktop.yml"
+      - ".github/workflows/windows-desktop-ci.yml"
 
 permissions:
   contents: read

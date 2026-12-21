@@ -1,4 +1,4 @@
-name: Kirin-Bots Music Live Voice Smoke
+name: Kirin Bots Windows Python Music Live Voice Smoke
 
 on:
   workflow_dispatch:

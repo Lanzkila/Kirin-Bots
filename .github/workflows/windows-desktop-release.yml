@@ -1,0 +1,297 @@
+name: Kirin Bots Windows Desktop Release
+
+run-name: ${{ github.event_name == 'push' && format('Kirin Bots Desktop Auto Release — {0}', github.event.head_commit.message) || 'Kirin Bots Windows Desktop Release' }}
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/triggers/windows-release.trigger"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kirin-bots-windows-desktop-release
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Resolve Windows Desktop version
+    runs-on: ubuntu-latest
+    outputs:
+      should_release: ${{ steps.resolve.outputs.should_release }}
+      windows_version: ${{ steps.resolve.outputs.windows_version }}
+      release_tag: ${{ steps.resolve.outputs.release_tag }}
+      release_title: ${{ steps.resolve.outputs.release_title }}
+      release_notes_path: ${{ steps.resolve.outputs.release_notes_path }}
+      release_prerelease: ${{ steps.resolve.outputs.release_prerelease }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Resolve Windows Desktop release
+        id: resolve
+        env:
+          BUILD_EVENT: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before || '' }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Windows Desktop releases must run from main."
+            exit 1
+          fi
+          if [[ "$BUILD_EVENT" == "push" ]]; then
+            if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
+              echo "::error::Cannot resolve the previous commit for the Windows Desktop release trigger."
+              exit 1
+            fi
+            CHANGED_PATHS="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
+            if ! grep -Fxq ".github/triggers/windows-release.trigger" <<< "$CHANGED_PATHS"; then
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if ! grep -Fxq "enabled: true" .github/triggers/windows-release.trigger; then
+              echo "::notice::Windows Desktop release trigger is disabled; skipping."
+              echo "should_release=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          package = json.loads(Path("desktop/package.json").read_text(encoding="utf-8"))
+          tauri = json.loads(Path("desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
+          version_re = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+
+          def parse_version(value, label):
+              match = version_re.fullmatch(str(value))
+              if not match:
+                  raise SystemExit(f"Invalid {label} semantic version: {value}")
+              return tuple(map(int, match.groups()))
+
+          source = parse_version(package.get("version", ""), "Desktop package.json")
+          if source != parse_version(tauri.get("version", ""), "Tauri configuration"):
+              raise SystemExit("Desktop package.json and Tauri versions do not match.")
+          releases = json.loads(subprocess.check_output(
+              ["gh", "api", f"repos/{repo}/releases?per_page=100"], text=True
+          ))
+          tag_re = re.compile(r"^desktop-v(\d+)\.(\d+)\.(\d+)$")
+          published = []
+          for item in releases:
+              if item.get("draft"):
+                  continue
+              match = tag_re.fullmatch(item.get("tag_name", ""))
+              if match:
+                  published.append(tuple(map(int, match.groups())))
+          latest = max(published, default=(source[0], source[1], source[2] - 1))
+          resolved = source if source > latest else (latest[0], latest[1], latest[2] + 1)
+          version = ".".join(map(str, resolved))
+          notes_path = f"desktop/release notes/{version}.md"
+          notes = Path(notes_path)
+          if not notes.is_file() or notes.stat().st_size == 0:
+              raise SystemExit(f"Required Windows Desktop release notes are missing: {notes_path}")
+          values = {
+              "should_release": "true",
+              "windows_version": version,
+              "release_tag": f"desktop-v{version}",
+              "release_title": f"Kirin Bots Desktop v{version}",
+              "release_notes_path": notes_path,
+              "release_prerelease": "true",
+          }
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
+              for key, value in values.items():
+                  stream.write(f"{key}={value}\n")
+          print(f"Windows Desktop release: {values['release_tag']}")
+          print(f"Release notes: {notes_path}")
+          PY
+
+  build-windows:
+    name: Build Windows desktop installer
+    needs: validate
+    if: ${{ needs.validate.result == 'success' && needs.validate.outputs.should_release == 'true' }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Stage resolved Windows release version
+        env:
+          RELEASE_VERSION: ${{ needs.validate.outputs.windows_version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"]
+          for filename in (
+              "desktop/package.json",
+              "desktop/src-tauri/tauri.conf.json",
+          ):
+              path = Path(filename)
+              data = json.loads(path.read_text(encoding="utf-8"))
+              data["version"] = version
+              path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+              print(f"Staged {filename}: {version}")
+
+          cargo_path = Path("desktop/src-tauri/Cargo.toml")
+          cargo_content = cargo_path.read_text(encoding="utf-8")
+          cargo_content, count = re.subn(
+              r'(?m)^version[ \t]*=[ \t]*"[^"]+"',
+              f'version = "{version}"',
+              cargo_content,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Could not stage the resolved Rust package version.")
+          cargo_path.write_text(cargo_content, encoding="utf-8")
+          print(f"Staged {cargo_path}: {version}")
+          PY
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: window-nodejs/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install bot production dependencies
+        working-directory: window-nodejs
+        run: npm ci --omit=dev
+
+      - name: Run Windows bot tests
+        working-directory: window-nodejs
+        run: npm test
+
+      - name: Check desktop JavaScript
+        working-directory: desktop
+        run: npm run check
+
+      - name: Prepare bundled bot and Node.js runtime
+        working-directory: desktop
+        run: npm run prepare:runtime
+
+      - name: Test Rust desktop controller
+        working-directory: desktop/src-tauri
+        run: cargo test
+
+      - name: Install pinned Tauri CLI
+        working-directory: desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Generate Windows application icons from the shared transparent mascot PNG
+        working-directory: desktop
+        run: npm exec --no -- tauri icon ui/assets/kirinbots-icon.png --output src-tauri/icons
+
+      - name: Build Windows installer
+        working-directory: desktop
+        run: npm exec --no -- tauri build
+
+      - name: Verify and stage Windows installer
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem "desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
+            Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer was not generated." }
+
+          New-Item -ItemType Directory -Force -Path "release-assets/windows" | Out-Null
+          $target = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installer.FullName $target -Force
+          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Kirin-Bots-Desktop-Setup.exe" |
+            Set-Content -Path "release-assets/windows/SHA256SUMS-WINDOWS.txt" -Encoding ascii
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kirin-bots-windows-release-assets
+          path: release-assets/
+          if-no-files-found: error
+          retention-days: 3
+  publish-windows-release:
+    name: Publish Windows Desktop release
+    needs: [validate, build-windows]
+    if: >-
+      ${{ always() &&
+          needs.validate.result == 'success' &&
+          needs.validate.outputs.should_release == 'true' &&
+          needs.build-windows.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          name: kirin-bots-windows-release-assets
+          path: release-assets
+      - name: Verify Windows installer and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t INSTALLERS < <(find release-assets/windows -maxdepth 1 -type f -name '*.exe' -print)
+          MANIFEST="release-assets/windows/SHA256SUMS-WINDOWS.txt"
+          if (( ${#INSTALLERS[@]} != 1 )) || [[ ! -s "$MANIFEST" ]]; then
+            echo "::error::Expected exactly one Windows installer and its SHA-256 manifest."
+            find release-assets -maxdepth 3 -type f -print || true
+            exit 1
+          fi
+          EXPECTED="$(awk 'NR == 1 {print $1}' "$MANIFEST")"
+          ACTUAL="$(sha256sum "${INSTALLERS[0]}" | awk '{print $1}')"
+          if [[ ! "$EXPECTED" =~ ^[a-f0-9]{64}$ || "$EXPECTED" != "$ACTUAL" ]]; then
+            echo "::error::Windows installer SHA-256 verification failed."
+            exit 1
+          fi
+          echo "Verified Windows installer and SHA-256 manifest."
+      - name: Verify Windows Desktop release notes
+        env:
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -s "$RELEASE_NOTES_PATH" ]] || {
+            echo "::error::Selected Windows Desktop release notes are missing: $RELEASE_NOTES_PATH"
+            exit 1
+          }
+      - name: Publish Windows Desktop release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
+          RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
+          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t ASSETS < <(find release-assets/windows -maxdepth 1 -type f \( -name '*.exe' -o -name 'SHA256SUMS-WINDOWS.txt' \) -print | sort)
+          if (( ${#ASSETS[@]} != 2 )); then
+            echo "::error::Only the Windows installer and its checksum may be published."
+            exit 1
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
+            RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.id')"
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
+              -F "prerelease=true" -F "draft=false" >/dev/null
+            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
+          else
+            gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
+              --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH" --prerelease
+          fi
+          echo "Published Windows Desktop prerelease: $RELEASE_TAG"

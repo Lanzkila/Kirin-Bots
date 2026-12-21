@@ -1,4 +1,4 @@
-name: Kirin-Bots Windows Node.js CI
+name: Kirin Bots Windows Node.js CI
 
 on:
   push:

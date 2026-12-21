@@ -1,4 +1,4 @@
-name: KirinBackup Core
+name: KirinBackup Core CI
 
 on:
   push:

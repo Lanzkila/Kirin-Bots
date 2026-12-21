@@ -1,4 +1,4 @@
-name: Kirin-Bots Legacy Controller CI
+name: Kirin Bots Android Legacy Controller CI
 
 on:
   push:

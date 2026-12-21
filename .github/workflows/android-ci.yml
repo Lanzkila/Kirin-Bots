@@ -1,4 +1,4 @@
-name: Android source verification
+name: Kirin Bots Android CI
 
 on:
   push:
@@ -14,7 +14,7 @@ on:
       - "android/gradle/**"
       - "android/tools/**"
       - ".github/scripts/**"
-      - ".github/workflows/android.yml"
+      - ".github/workflows/android-ci.yml"
   pull_request:
     paths:
       - "android/app/**"
@@ -25,7 +25,7 @@ on:
       - "android/gradle/**"
       - "android/tools/**"
       - ".github/scripts/**"
-      - ".github/workflows/android.yml"
+      - ".github/workflows/android-ci.yml"
   workflow_dispatch:
 
 permissions:
