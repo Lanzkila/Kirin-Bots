@@ -837,7 +837,7 @@ class AnimeIntegrationsRuntime:
             return None
         view = view_type(timeout=1800)
         view.add_item(button_type(style=styles.link, label="Baca di MAL", url=url))
-        info = button_type(style=styles.secondary, emoji="ℹ️", custom_id="mal_news:info")
+        info = button_type(style=styles.secondary, label="More Info", emoji="ℹ️", custom_id="mal_news:info")
 
         async def show_info(interaction: Any) -> None:
             title = _short(plain(item.get("title") or "Berita anime terbaru"), 240)
