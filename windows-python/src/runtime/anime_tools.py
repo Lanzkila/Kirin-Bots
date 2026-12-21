@@ -370,6 +370,19 @@ class AnimeToolsRuntime:
         async def animecompare(ctx: Any, name: str) -> None:
             await self._run_card(ctx, lambda: self._compare(name, int(ctx.author.id)))
 
+        # Prefix-only aliases from the Node.js MessageCreate router.
+        @bot.command(name="char")
+        async def character_prefix(ctx: Any, *, name: str) -> None:
+            await self._run_card(ctx, lambda: self._character(name, int(ctx.author.id)))
+
+        @bot.command(name="randomanime")
+        async def random_anime_prefix(ctx: Any, *, genre: str | None = None) -> None:
+            await self._run_card(ctx, lambda: self._random(genre, 60, None, int(ctx.author.id)))
+
+        @bot.command(name="compare")
+        async def compare_prefix(ctx: Any, *, name: str) -> None:
+            await self._run_card(ctx, lambda: self._compare(name, int(ctx.author.id)))
+
         @bot.bridge_group(name="watchlist", description="Watchlist anime per pengguna", invoke_without_command=True)
         @bridge.map_to("list")
         async def watchlist(ctx: Any) -> None:

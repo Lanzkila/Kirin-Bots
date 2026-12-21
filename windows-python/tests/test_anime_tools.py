@@ -179,6 +179,13 @@ class FakeBot:
     def __init__(self):
         self.commands = {}
         self.groups = {}
+        self.prefix_commands = {}
+
+    def command(self, *, name):
+        def decorate(callback):
+            self.prefix_commands[name] = callback
+            return callback
+        return decorate
 
     def bridge_command(self, *, name, description):
         def decorate(callback):
@@ -422,6 +429,23 @@ class AnimeToolsCommandTests(unittest.IsolatedAsyncioTestCase):
         )
         watchlist = next(item for item in self.bot.groups.values() if item.name == "watchlist")
         self.assertEqual(getattr(watchlist.callback, "__kirin_map_to__", None), "list")
+
+    async def test_registers_node_prefix_only_anime_aliases(self):
+        self.assertEqual(set(self.bot.prefix_commands), {"char", "randomanime", "compare"})
+        self.assertNotIn("char", self.bot.commands)
+        self.assertNotIn("randomanime", self.bot.commands)
+        self.assertNotIn("compare", self.bot.commands)
+
+    async def test_char_and_randomanime_prefix_aliases_use_existing_anilist_runtime(self):
+        character_context = FakeContext(55)
+        await self.bot.prefix_commands["char"](character_context, name="Frieren")
+        self.assertEqual(self.anilist.character_calls, ["Frieren"])
+        self.assertEqual(character_context.responses[-1]["embed"].title, "Frieren")
+
+        random_context = FakeContext(55)
+        await self.bot.prefix_commands["randomanime"](random_context, genre="Fantasy")
+        self.assertEqual(self.anilist.random_calls, [("Fantasy", 60, None)])
+        self.assertEqual(random_context.responses[-1]["embed"].title, "Frieren")
 
     async def test_watchlist_add_is_user_scoped_and_preserves_anilist_metadata(self):
         context = FakeContext(55)
