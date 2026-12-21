@@ -201,7 +201,7 @@ class VideoRuntime:
             min_length=8,
             max_length=2048,
         )
-        async def video(ctx: Any, link: str) -> None:
+        async def _handle_video(ctx: Any, link: str) -> None:
             await _defer(ctx)
             try:
                 info = await self.ytdlp.fetch_video_info(link)
@@ -214,6 +214,13 @@ class VideoRuntime:
             except Exception:
                 self.logger.exception("[Video] Gagal membaca link video.")
                 await _send(ctx, "❌ Tidak dapat membaca link video itu. Semak yt-dlp dan cuba lagi.", ephemeral=True)
+
+        async def video(ctx: Any, link: str) -> None:
+            await _handle_video(ctx, link)
+
+        @bot.command(name="vid")
+        async def video_prefix(ctx: Any, *, link: str) -> None:
+            await _handle_video(ctx, link)
 
 
 def register_video_commands(
