@@ -280,6 +280,49 @@ class CommunityLifecycleTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    def test_expired_temp_role_is_retained_when_guild_is_unavailable(self):
+        async def scenario():
+            role = FakeRole(self.ROLE_ID)
+            member = FakeLifecycleMember(role)
+            self._attach_guild(member=member, role=role)
+            self.runtime.bot = SimpleNamespace(get_guild=lambda _guild_id: None)
+            item = {
+                "guildId": str(self.GUILD_ID),
+                "userId": str(self.USER_ID),
+                "roleId": str(self.ROLE_ID),
+                "expiresAt": 0,
+            }
+            self.features.add_temp_role(item)
+
+            await self.runtime.poll()
+
+            self.assertEqual(self.features.due_temp_roles(), [item])
+            self.assertIn(role, member.roles)
+            self.assertEqual(member.remove_attempts, 0)
+
+        asyncio.run(scenario())
+
+    def test_pending_ticket_delete_is_retained_when_guild_is_unavailable(self):
+        async def scenario():
+            channel = FakeDeleteChannel()
+            self._attach_guild(channel=channel)
+            self.runtime.bot = SimpleNamespace(get_guild=lambda _guild_id: None)
+            item = {
+                "guildId": str(self.GUILD_ID),
+                "channelId": str(self.CHANNEL_ID),
+                "at": 0,
+                "reason": "Guild unavailable retry",
+            }
+            self.features.add_pending_delete(item)
+
+            await self.runtime.poll()
+
+            self.assertEqual(self.features.due_pending_deletes(), [item])
+            self.assertFalse(channel.deleted)
+            self.assertEqual(channel.delete_attempts, 0)
+
+        asyncio.run(scenario())
+
     def test_restore_keeps_ticket_when_channel_fetch_fails_transiently(self):
         async def scenario():
             await asyncio.to_thread(
