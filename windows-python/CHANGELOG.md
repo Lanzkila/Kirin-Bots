@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:11 MYT_
+_Generated: 22 Dec 2026 • 02:12 MYT_
+
+## 22 Dec 2026 • 02:12 MYT — `0cd8f13`
+
+**Fix Python music receipts without request controls**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cd8f1383a718f4e374a0469feff1ae6a195f1d1)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 22 Dec 2026 • 02:11 MYT — `b704295`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73c64eeb7ed836517226d0c255fa36acac30ef3f)
 
 - ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 21 Dec 2026 • 19:09 MYT — `c4d12c4`
-
-**docs(python): mark grouped slash command CI verification complete**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4d12c4dc6ea27baef5aadb53d498f12f95d8173)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
