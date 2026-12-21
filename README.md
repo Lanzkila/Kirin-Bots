@@ -22,11 +22,15 @@ The repository contains the Windows and Android versions of Kirin Bots:
 
 Kirin Bots has its own cyber-kirin visual identity. The artwork is original to this repository and is not carried over from BotsApp. See [Android branding assets](android/branding/README.md).
 
-## Windows desktop app
+<details>
+<summary>Windows desktop app</summary>
 
 The Windows desktop app is a Tauri 2 shell for the existing Node.js bot. It provides an Overview dashboard, runtime console, Start/Stop/Restart controls, secure Discord-token storage through Windows Credential Manager, and first-run settings. It packages the current `windows/src/` bot and its production dependencies rather than maintaining a second copy of bot handlers. See [Windows desktop README](desktop/README.md). Windows desktop CI builds the installer from `main`; versioned Windows installers remain separate from Android APK releases.
 
-## Android implementation
+</details>
+
+<details>
+<summary>Android implementation</summary>
 
 The Android app runs its own local Discord bot through an Android foreground service. It stores the Discord token with Android Keystore encryption and uses Android-compatible media adapters.
 
@@ -36,12 +40,20 @@ The Android source has been transferred and adapted from the BotsApp implementat
 
 See [Android README](android/README.md), [compatibility notes](android/COMPATIBILITY.md) and [port map](android/PORT_MAP.md).
 
-## Android build and release
+</details>
+
+<details>
+<summary>Android build and release</summary>
 
 Android source verification is separate from packaging and publishing. The manual **Build Kirin Bots Android APKs** workflow uploads debug APKs as CI artifacts. The unified **Kirin Bots App Release** workflow can be dispatched with Android or Windows selected, or activated by a dedicated platform trigger file; it publishes versioned prereleases for testing. Ordinary source commits and version bumps do not publish releases. See [Android README](android/README.md) for Fastlane setup, ABI outputs and release-note requirements.
 
 The old hosted-controller prototype is archived under [android/legacy-server](android/legacy-server/README.md). It is not required by the local Android bot runtime.
 
-## Platform-local data
+</details>
+
+<details>
+<summary>Platform-local data</summary>
 
 The Android and Windows bot runtimes are independent and use their own local data stores. The current architecture does not require a shared Cloudflare Worker, D1 database or cross-platform data-sync service.
+
+</details>
