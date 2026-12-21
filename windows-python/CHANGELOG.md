@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:04 MYT_
+_Generated: 21 Dec 2026 • 14:06 MYT_
+
+## 21 Dec 2026 • 14:06 MYT — `66520c1`
+
+**fix(python): match Node rounding for music equalizer values**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/66520c1b1bafa178628a09262485486e73be1131)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/src/storage/music_store.py`
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 14:04 MYT — `1ea1d51`
 
@@ -838,13 +847,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e284c15587993ea7107ea09a94157df1774e75c)
 
 - ✏️ Updated: `windows-python/src/config.py`
-
-## 20 Dec 2026 • 11:39 MYT — `ee66c72`
-
-**test(windows-python): cover social feeds and notification history**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ee66c724237b4f87c7a7baa4adc3338b702e72fe)
-
-- ➕ Added: `windows-python/tests/test_social_services.py`
 
 ---
 
