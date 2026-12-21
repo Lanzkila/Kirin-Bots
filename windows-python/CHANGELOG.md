@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:49 MYT_
+_Generated: 21 Dec 2026 • 14:52 MYT_
+
+## 21 Dec 2026 • 14:51 MYT — `2968a05`
+
+**docs(python): close Music code port and real-store compatibility tasks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2968a05764f4b81fb7a21eda07e09cab568e8e19)
+
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 14:49 MYT — `9d82b7b`
 
@@ -809,13 +817,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ➕ Added: `windows-python/src/runtime/system_commands.py`
 - ➕ Added: `windows-python/tests/test_system_commands.py`
-
-## 20 Dec 2026 • 21:43 MYT — `3b78f6f`
-
-**test(python): use configured default prefix in help test**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b78f6f97d8709332fc907e3d42da2be0835768c)
-
-- ✏️ Updated: `windows-python/tests/test_runtime_help.py`
 
 ---
 
