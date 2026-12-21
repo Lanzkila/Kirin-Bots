@@ -429,6 +429,13 @@ class AnimeIntegrationsRuntime:
         state["userSent"] = {key: value for key, value in state["userSent"].items() if value >= cutoff}
         await self._save_state(guild_id, "anime", state)
 
+    @staticmethod
+    def _is_components_v2(self, view: Any) -> bool:
+        checker = getattr(view, "is_components_v2", None)
+        if callable(checker):
+            return bool(checker())
+        return bool(getattr(view, "components_v2", False))
+
     def _airing_view(
         self, schedule: Mapping[str, Any], *, personal_user_id: object = None,
         role_id: object = None, test: bool = False,
@@ -726,7 +733,7 @@ class AnimeIntegrationsRuntime:
         allowed = _allowed_mentions(self.discord, user=bool(user_id), role=bool(role_id))
         fallback: dict[str, Any] = {"embed": embed, "allowed_mentions": allowed}
         if content: fallback["content"] = content
-        if view is not None and getattr(view, "components_v2", False):
+        if view is not None and self._is_components_v2(view):
             try:
                 await channel.send(content=content, view=view, allowed_mentions=allowed)
             except ValueError as error:
