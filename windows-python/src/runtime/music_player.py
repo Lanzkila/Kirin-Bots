@@ -1112,12 +1112,14 @@ class DiscordMusicPlayer:
         self._votes.pop(gid, None)
         self._vote_track_ids.pop(gid, None)
         voice = getattr(guild, "voice_client", None)
+        preserve_session: dict[str, Any] | None = None
         async with slot.lock:
             snapshot = await self._queue.snapshot(gid)
             if snapshot["current"] is None and not snapshot["queue"]:
                 has_audio = slot.source is not None or slot.preparing
                 if not has_audio and not disconnect and not self._connected(voice):
                     return False
+            preserve_session = await self._queue.session_snapshot(gid)
             slot.generation += 1
             slot.preparing = False
             slot.source = None
@@ -1131,7 +1133,10 @@ class DiscordMusicPlayer:
         snapshot = await self._queue.snapshot(gid)
         if snapshot["current"] is not None:
             await self._queue.finish_current(gid, skipped=True)
-        await self._queue.reset_after_stop(gid)
+        await self._queue.reset_after_stop(
+            gid,
+            preserve_session=preserve_session,
+        )
         if disconnect:
             if self._connected(voice):
                 await voice.disconnect(force=True)

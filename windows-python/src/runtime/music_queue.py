@@ -478,12 +478,34 @@ class MusicQueueManager:
                 raise
             return len(previous)
 
-    async def reset_after_stop(self, guild_id: object) -> int:
-        """Clear transient player state after stop without deleting stored music history."""
+    async def session_snapshot(self, guild_id: object) -> dict[str, Any] | None:
+        """Capture the exact active session before a stop mutates the current queue."""
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            await self._ensure_loaded(gid, state)
+            if not state.voice_channel_id or (state.current is None and not state.queue):
+                return None
+            return copy.deepcopy(self._session_payload(state))
+
+    async def reset_after_stop(
+        self,
+        guild_id: object,
+        *,
+        preserve_session: Mapping[str, Any] | None = None,
+    ) -> int:
+        """Clear transient player state while preserving the pre-stop resume snapshot."""
         gid, state = self._state(guild_id)
         async with state.lock:
             if state.current is not None:
                 raise RuntimeError("Track aktif mesti dihentikan sebelum reset selepas Stop.")
+            if preserve_session is not None:
+                if not isinstance(preserve_session, Mapping):
+                    raise TypeError("preserve_session mesti berupa objek sesi.")
+                await self._store_call(
+                    self._store.save_last_session,
+                    gid,
+                    copy.deepcopy(dict(preserve_session)),
+                )
             previous = (
                 copy.deepcopy(state.queue),
                 copy.deepcopy(state.history),

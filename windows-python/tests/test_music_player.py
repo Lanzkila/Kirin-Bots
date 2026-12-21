@@ -753,6 +753,34 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
             release.set()
             await asyncio.gather(voice_task, queue_task, return_exceptions=True)
 
+    async def test_stop_preserves_full_pre_stop_session_for_manual_resume(self):
+        self.settings.update({"twentyFourSeven": False})
+        queued = await self.player.enqueue_tracks(self.context, make_tracks(2))
+        await self.queue.set_loop(self.guild.id, True)
+        await self.queue.set_autoplay(self.guild.id, True)
+        before = await self.queue.snapshot(self.guild.id)
+
+        self.assertEqual(before["current"]["requestId"], queued[0]["requestId"])
+        self.assertEqual(before["queue"][0]["requestId"], queued[1]["requestId"])
+        self.assertTrue(await self.player.stop(self.guild, disconnect=True))
+
+        active = await self.queue.snapshot(self.guild.id)
+        saved = self.store.get_last_session(self.guild.id)
+
+        self.assertIsNone(active["current"])
+        self.assertEqual(active["queue"], [])
+        self.assertFalse(active["loop"])
+        self.assertFalse(active["autoplay"])
+        self.assertIsNotNone(saved)
+        self.assertEqual(saved["current"]["requestId"], queued[0]["requestId"])
+        self.assertEqual(
+            [item["requestId"] for item in saved["queue"]],
+            [queued[1]["requestId"]],
+        )
+        self.assertTrue(saved["loop"])
+        self.assertTrue(saved["autoplay"])
+        self.assertEqual(saved["voiceChannelId"], "voice-1")
+
     async def test_stop_on_empty_247_player_resets_modes_without_disconnect(self):
         self.settings.update({"idleMinutes": 5, "twentyFourSeven": True})
         await self.player.connect(self.guild, self.voice_channel)
