@@ -4,7 +4,28 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:05 MYT_
+_Generated: 21 Dec 2026 • 19:06 MYT_
+
+## 21 Dec 2026 • 19:05 MYT — `f86ec0c`
+
+**docs(python): track Discord slash command limit refactor**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f86ec0c2bbe1eb6ad1e811db291ee7c90165eabb)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 19:05 MYT — `1e15ebd`
+
+**docs(python): describe grouped system and moderation commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e15ebd9c827f40ce47f519016137e2b70e5666a)
+
+- ✏️ Updated: `windows-python/README.md`
+
+## 21 Dec 2026 • 19:05 MYT — `af46462`
+
+**docs(python): update help for grouped command paths**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/af4646251e42c201c03fb10720315b9006e24fe6)
+
+- ✏️ Updated: `windows-python/src/runtime/help.py`
 
 ## 21 Dec 2026 • 19:05 MYT — `864b2f6`
 
@@ -776,27 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d5f8a3a505edb48e104e62952f60bdd437a9d4b)
 
 - ✏️ Updated: `windows-python/README.md`
-
-## 20 Dec 2026 • 22:51 MYT — `c0e0944`
-
-**docs(python): update yt-dlp Windows async verification matrix**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c0e094480906a1b90912f80c8d21d084fb93e8e3)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-
-## 20 Dec 2026 • 22:50 MYT — `e4082ad`
-
-**docs(python): mark yt-dlp async process port verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4082add3d68e8880fa97b0bcf55c32a86fe9134)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 22:48 MYT — `2f4b8ea`
-
-**test(python): exercise real async yt-dlp subprocess lifecycle**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f4b8ea1110b8147d9822d8574ed8561df802600)
-
-- ➕ Added: `windows-python/tests/test_ytdlp_async.py`
 
 ---
 
