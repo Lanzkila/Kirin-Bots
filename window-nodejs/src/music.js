@@ -1645,14 +1645,14 @@ function playlistListView(gid, userId, requestedPage = 0, notice = null) {
   });
 }
 
-function playlistDetailsView(gid, userId, name, requestedPage = 0) {
+function playlistDetailsView(gid, userId, name, requestedPage = 0, libraryPage = 0) {
   const saved = musicStore.getPlaylist(gid, userId, name);
   if (!saved) throw new Error('Playlist itu tidak dijumpai.');
   const totalPages = Math.max(1, Math.ceil(saved.tracks.length / PLAYLIST_DETAILS_PAGE_SIZE));
   const page = Math.max(0, Math.min(totalPages - 1,
     Number.isFinite(Number(requestedPage)) ? Math.floor(Number(requestedPage)) : 0));
   const token = createPlaylistPanelSession({
-    guildId: gid, userId, screen: 'details', page, playlistName: saved.name
+    guildId: gid, userId, screen: 'details', page, libraryPage, playlistName: saved.name
   });
   return playlistDetailsPayload(saved, {
     page,
@@ -1668,9 +1668,9 @@ function playlistDetailsView(gid, userId, name, requestedPage = 0) {
   });
 }
 
-function playlistDeleteConfirmView(gid, userId, name, page = 0) {
+function playlistDeleteConfirmView(gid, userId, name, page = 0, libraryPage = 0) {
   const token = createPlaylistPanelSession({
-    guildId: gid, userId, screen: 'confirm', page, playlistName: name
+    guildId: gid, userId, screen: 'confirm', page, libraryPage, playlistName: name
   });
   return playlistDeleteConfirmPayload(name, {
     confirmId: 'music_playlist:confirm-delete:' + token,
@@ -2293,7 +2293,7 @@ async function playlistButton(i) {
     return true;
   }
 
-  const { guildId, userId, playlistName, page = 0 } = session;
+  const { guildId, userId, playlistName, page = 0, libraryPage = 0 } = session;
   if (action === 'create') {
     const modal = new ModalBuilder()
       .setCustomId('music_playlist_create:' + token)
@@ -2307,7 +2307,7 @@ async function playlistButton(i) {
   }
 
   if (action === 'open') {
-    try { await i.update(playlistDetailsView(guildId, userId, playlistName)); }
+    try { await i.update(playlistDetailsView(guildId, userId, playlistName, 0, page)); }
     catch (error) { await fail('❌ ' + error.message); }
     return true;
   }
@@ -2316,7 +2316,7 @@ async function playlistButton(i) {
     const target = Math.max(0, Number(pageValue) || 0);
     try {
       const payload = session.screen === 'details'
-        ? playlistDetailsView(guildId, userId, playlistName, target)
+        ? playlistDetailsView(guildId, userId, playlistName, target, libraryPage)
         : playlistListView(guildId, userId, target);
       await i.update(payload);
     } catch (error) {
@@ -2326,23 +2326,23 @@ async function playlistButton(i) {
   }
 
   if (action === 'back') {
-    await i.update(playlistListView(guildId, userId, page));
+    await i.update(playlistListView(guildId, userId, libraryPage));
     return true;
   }
 
   if (action === 'cancel-delete') {
-    await i.update(playlistDetailsView(guildId, userId, playlistName, page));
+    await i.update(playlistDetailsView(guildId, userId, playlistName, page, libraryPage));
     return true;
   }
 
   if (action === 'delete') {
-    await i.update(playlistDeleteConfirmView(guildId, userId, playlistName, page));
+    await i.update(playlistDeleteConfirmView(guildId, userId, playlistName, page, libraryPage));
     return true;
   }
 
   if (action === 'confirm-delete') {
     const removed = deletePlaylist(guildId, userId, playlistName);
-    await i.update(playlistListView(guildId, userId, page,
+    await i.update(playlistListView(guildId, userId, libraryPage,
       removed ? 'Playlist ' + playlistName + ' berjaya dipadam.' : 'Playlist tidak dijumpai.'));
     return true;
   }
@@ -2429,7 +2429,7 @@ async function playlistModal(i) {
         'Playlist ' + saved.name + ' berjaya dibuat.');
     } else {
       const renamed = renamePlaylist(session.guildId, session.userId, session.playlistName, name);
-      payload = playlistDetailsView(session.guildId, session.userId, renamed.name);
+      payload = playlistDetailsView(session.guildId, session.userId, renamed.name, 0, session.libraryPage || 0);
     }
     await i.reply({ ...payload, flags: (payload.flags || 0) | MessageFlags.Ephemeral });
   } catch (error) {
