@@ -63,7 +63,10 @@ async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any
             kwargs["view"] = view
         if file is not None:
             kwargs["file"] = file
-        await callback(content, **kwargs)
+        if view is not None and _is_components_v2(view):
+            await callback(None, **kwargs)
+        else:
+            await callback(content, **kwargs)
         return
     callback = getattr(ctx, "send", None)
     if not callable(callback):
@@ -75,7 +78,10 @@ async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any
         kwargs["view"] = view
     if file is not None:
         kwargs["file"] = file
-    await callback(content, **kwargs)
+    if view is not None and _is_components_v2(view):
+        await callback(None, **kwargs)
+    else:
+        await callback(content, **kwargs)
 
 
 class AdvancedRuntime:
