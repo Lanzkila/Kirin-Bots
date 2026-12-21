@@ -1,0 +1,58 @@
+name: Kirin-Bots Music Live Voice Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      guild_id:
+        description: Discord Guild ID for the dedicated Music test server
+        required: true
+        type: string
+      voice_channel_id:
+        description: Empty Voice Channel ID reserved for the smoke test
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kirin-music-live-${{ inputs.guild_id }}
+  cancel-in-progress: false
+
+jobs:
+  live-voice-smoke:
+    name: Real Discord voice playback smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KIRIN_MUSIC_LIVE_TEST_TOKEN: ${{ secrets.KIRIN_MUSIC_LIVE_TEST_TOKEN }}
+      KIRIN_MUSIC_TEST_GUILD_ID: ${{ inputs.guild_id }}
+      KIRIN_MUSIC_TEST_VOICE_CHANNEL_ID: ${{ inputs.voice_channel_id }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Kirin voice runtime and FFmpeg
+        working-directory: windows-python
+        run: |
+          python -m pip install --no-cache-dir ".[voice]"
+          python -m pip install --no-cache-dir "imageio-ffmpeg==0.8.2"
+
+      - name: Validate live-test secret without printing it
+        run: |
+          if [ -z "$KIRIN_MUSIC_LIVE_TEST_TOKEN" ]; then
+            echo "::error::Configure repository secret KIRIN_MUSIC_LIVE_TEST_TOKEN before running this workflow."
+            exit 1
+          fi
+          echo "Music live-test secret is configured."
+
+      - name: Join voice and play a local Opus test track
+        working-directory: windows-python
+        env:
+          PYTHONPATH: src
+        run: python tests/live_music_voice_smoke.py
