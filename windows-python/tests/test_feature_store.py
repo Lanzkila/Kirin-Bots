@@ -130,6 +130,43 @@ class FeatureStoreContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.open_ticket("guild-1", "", "channel-3")
 
+    def test_ticket_close_and_pending_delete_are_committed_in_one_transaction(self) -> None:
+        opened = self.store.open_ticket("guild-1", "user-1", "channel-1", now=100)
+        pending = {
+            "guildId": "guild-1",
+            "channelId": "channel-1",
+            "at": 3_250,
+            "reason": "Ticket closed by moderator",
+        }
+
+        closed = self.store.close_ticket_and_schedule_delete(
+            "guild-1", "channel-1", pending, now=250
+        )
+
+        self.assertEqual(closed["id"], opened["id"])
+        self.assertEqual(closed["status"], "closed")
+        self.assertEqual(closed["closedAt"], 250)
+        self.assertIsNone(self.store.ticket_by_channel("guild-1", "channel-1"))
+        self.assertIsNone(self.store.ticket_by_user("guild-1", "user-1"))
+        self.assertEqual(self.store.read()["pendingDeletes"], [pending])
+        self.assertEqual(self.store.due_pending_deletes(now=3_250), [pending])
+
+        self.assertIsNone(
+            self.store.close_ticket_and_schedule_delete(
+                "guild-1", "channel-1", pending, now=300
+            )
+        )
+        self.assertEqual(self.store.read()["pendingDeletes"], [pending])
+
+        with self.assertRaises(ValueError):
+            self.store.close_ticket_and_schedule_delete(
+                "guild-1",
+                "channel-1",
+                {**pending, "channelId": "different-channel"},
+                now=350,
+            )
+        self.assertEqual(self.store.read()["pendingDeletes"], [pending])
+
     def test_moderation_cases_are_ordered_scoped_limited_and_deletable(self) -> None:
         first = self.store.record_case("guild-1", {
             "type": "WARN", "targetId": "user-1", "reason": "First warning",
