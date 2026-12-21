@@ -1,4 +1,5 @@
 - [WIP] Fix horizontal queue-panel overflow for long video titles across Node.js, Python and Android: all three use a 56-character preview and private full-title reveal; Android binds each reveal action to a stable queue-entry fingerprint and rejects stale controls. Node.js CI [#50859878053](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50859878053) and Python CI [#50859904894](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50859904894) passed; Android source verification is running for this change. Desktop inherits Node.js and has no source edits. Discord buttons use click/tap rather than custom hover events. Keep live Discord UI acceptance open.
+- [WIP] Mirror the four latest Node.js Music UI commits in Python: V2 Queue, request/playlist/cancelled receipts, search-result message conversion and the dedicated Now Playing receipt. Python runtime and regression coverage have been added; wait for its full CI matrix and controlled Discord acceptance. No platform version bump or release is part of this change.
 GitHub Actions Workflow Reliability
 ====================================
 
