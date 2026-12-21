@@ -1,39 +1,51 @@
-# Independent platform release workflows
+# Unified release workflow
 
-Android and Windows Desktop have separate release workflows. A release run cannot select or publish another platform's assets.
+Both applications use the single workflow: `.github/workflows/release.yml`.
 
 <details>
-<summary>Android release</summary>
+<summary>Current trigger mode</summary>
 
-- Workflow: `.github/workflows/android-release.yml`.
-- Source version: `android/buildsrc/version.kt`.
-- Manual run: choose Stable or Pre-release in workflow inputs.
-- Automatic run: edit `.github/triggers/android-release.trigger` on `main`; its `Channel:` value selects the release channel.
-- The resolver checks published `vX.Y.Z` tags and the matching `android/release notes/X.Y.Z.md`.
-- The workflow builds, signs and verifies five APK variants, recalculates SHA-256 checksums and publishes only Android APKs plus `SHA256SUMS-ANDROID.txt`.
-- Physical-device and controlled Discord acceptance remain separate release gates. Do not promote to Stable until those checks are complete.
+- `workflow_dispatch` is enabled and exposes one platform selector: Android or Windows.
+- Push publishing is enabled on `main` for commits that change exactly one platform trigger file.
+- Android publishing is activated through `.github/triggers/android-release.trigger`.
+- Windows publishing remains gated by `enabled: true` in `.github/triggers/windows-release.trigger`.
+- Keep release runs on the `main` branch.
 
 </details>
 
 <details>
-<summary>Windows Desktop release</summary>
+<summary>Android APK</summary>
 
-- Workflow: `.github/workflows/windows-desktop-release.yml`.
-- Version sources: `desktop/package.json` and `desktop/src-tauri/tauri.conf.json`; the workflow stages the matching Cargo version.
-- Manual run: use the workflow on `main`.
-- Automatic run: edit `.github/triggers/windows-release.trigger` on `main` while it contains the exact line `enabled: true`.
-- The resolver uses `desktop-vX.Y.Z` tags and requires `desktop/release notes/X.Y.Z.md`.
-- Windows Desktop publishing is prerelease-only and publishes only the NSIS installer and `SHA256SUMS-WINDOWS.txt`.
-- It does not build or upload Android APKs.
+The source of truth is `android/buildsrc/version.kt`.
+
+The workflow resolves the Android release from published `vX.Y.Z` tags:
+
+- If the source version is newer than the latest published version on the same major/minor line, it uses the source version and its `VERSION_CODE`.
+- Otherwise, it advances the latest same-line release version according to the resolver and advances `VERSION_CODE) consistently.
+- The matching release note `android/release notes/X.Y.Z.md` must exist before publishing.
+- Current Android publishing is Pre-release only. Stable promotion remains a deliberate manual action after device acceptance.
 
 </details>
 
 <details>
-<summary>Release safety</summary>
+<summary>Windows desktop</summary>
 
-- Android and Windows Desktop have independent concurrency groups, version resolvers, jobs and asset directories.
-- Keep each trigger change in its own commit.
-- Workflow files are not release triggers; only dedicated trigger files or manual dispatch can start a release.
-- Do not edit release trigger files as part of ordinary source or documentation updates.
+The Windows build uses the `desktop/` project:
+
+- Version sources: `desktop/package.json` and `desktop/src-tauri/tauri.conf.json`.
+- The workflow stages the matching Cargo version in `desktop/src-tauri/Cargo.toml`.
+- Release notes: `desktop/release notes/X.Y.Z.md`.
+- Windows trigger placeholder: `.github/triggers/windows-release.trigger`, currently `enabled: false`.
+- Windows releases remain manual and prerelease-only through the guarded workflow.
+
+</details>
+
+<details>
+<summary>Duplicate protection</summary>
+
+- A push may change only one platform trigger. A commit changing both trigger files fails validation instead of starting two platform releases.
+- Android and Windows tags are versioned independently.
+- The `workflow_dispatch` menu uses the same validation and version resolver.
+- Do not enable the Windows trigger as part of an Android release.
 
 </details>

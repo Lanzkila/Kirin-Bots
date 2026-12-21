@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'android/**'
+      - '.github/workflows/changelog-android.yml'
       - '!android/CHANGELOG.md'
       - '!android/legacy-server/**'
       - '!android/docs/**'
@@ -15,7 +16,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: kirin-bots-android-changelog-${{ github.ref }}
+  group: kirin-bots-changelog-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:

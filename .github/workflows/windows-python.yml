@@ -1,20 +1,18 @@
-name: Kirin Bots Windows Python CI
+name: Kirin-Bots Windows Python CI
 
 on:
   push:
     branches: [ main ]
     paths:
-      - 'windows-python/src/**'
-      - 'windows-python/tests/**'
-      - 'windows-python/pyproject.toml'
-      - 'windows-python/.env.example'
+      - 'windows-python/**'
+      - '!windows-python/CHANGELOG.md'
+      - '.github/workflows/windows-python.yml'
   pull_request:
     branches: [ main ]
     paths:
-      - 'windows-python/src/**'
-      - 'windows-python/tests/**'
-      - 'windows-python/pyproject.toml'
-      - 'windows-python/.env.example'
+      - 'windows-python/**'
+      - '!windows-python/CHANGELOG.md'
+      - '.github/workflows/windows-python.yml'
   workflow_dispatch:
 
 permissions:

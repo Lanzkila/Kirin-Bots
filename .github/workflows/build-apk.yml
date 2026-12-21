@@ -1,4 +1,4 @@
-name: Kirin Bots Android APK Build
+name: Build Kirin Bots Android APKs
 
 # Packaging remains manual-only and never runs for normal source pushes.
 on:

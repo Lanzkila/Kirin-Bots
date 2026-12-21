@@ -1,15 +1,17 @@
-name: Kirin-Bots Windows Desktop Changelog
+name: Kirin-Bots Windows Changelog
 
 on:
   push:
     branches: [ main ]
     paths:
+      - 'window-nodejs/**'
       - 'desktop/**'
-      - '!desktop/CHANGELOG.md'
+      - '.github/workflows/changelog-windows.yml'
+      - '!window-nodejs/CHANGELOG.md'
   workflow_dispatch:
 
 concurrency:
-  group: kirin-bots-windows-desktop-changelog-${{ github.ref }}
+  group: kirin-bots-changelog-${{ github.ref }}
   cancel-in-progress: false
 
 permissions:
@@ -27,20 +29,20 @@ jobs:
           fetch-depth: 0
           ref: main
 
-      - name: Generate Windows Desktop changelog (last month)
+      - name: Generate Windows changelog (last month)
         shell: bash
         run: |
           set -euo pipefail
           export TZ='Asia/Kuala_Lumpur'
 
-          CHANGELOG='desktop/CHANGELOG.md'
+          CHANGELOG='window-nodejs/CHANGELOG.md'
           SINCE_ISO="$(date -d '1 month ago' '+%Y-%m-%dT%H:%M:%S%z')"
           SINCE_LABEL="$(date -d '1 month ago' +'%d %b %Y')"
           NOW_LABEL="$(date +'%d %b %Y • %H:%M MYT')"
-          TRACKED_PATHS=("desktop/" ":(exclude)$CHANGELOG")
+          TRACKED_PATHS=("window-nodejs/" "desktop/" ":(exclude)$CHANGELOG")
 
           {
-            echo '# 📋 Kirin-Bots Windows Desktop Auto Changelog'
+            echo '# 📋 Kirin-Bots Windows Auto Changelog'
             echo
             echo '> Automatically generated from Git history by **Kirin-Bots Windows Changelog**.'
             echo
@@ -101,7 +103,7 @@ jobs:
           {
             echo '---'
             echo
-            echo '_This file is refreshed when desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
+            echo '_This file is refreshed when window-nodejs/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
           } >> "$CHANGELOG"
 
       - name: Commit & push changelog
@@ -110,13 +112,13 @@ jobs:
           set -euo pipefail
           git config --local user.email 'action@github.com'
           git config --local user.name 'Kirin-Bot'
-          git add 'desktop/CHANGELOG.md'
+          git add 'window-nodejs/CHANGELOG.md'
           if git diff --cached --quiet; then
             echo 'No changelog changes to commit.'
             exit 0
           fi
 
-          git commit -m 'chore(changelog): update Windows Desktop one-month history'
+          git commit -m 'chore(changelog): update Windows one-month history'
 
           # Rebase the generated file commit; never force-push.
           for attempt in 1 2 3; do
@@ -127,7 +129,7 @@ jobs:
               exit 1
             fi
             if git push origin HEAD:main; then
-              echo 'Windows Desktop changelog pushed successfully.'
+              echo 'Windows changelog pushed successfully.'
               exit 0
             fi
             echo "::warning::Changelog push attempt $attempt failed; retrying."

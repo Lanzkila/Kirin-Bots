@@ -5,6 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'windows-python/**'
+      - '.github/workflows/changelog-windows-python.yml'
       - '!windows-python/CHANGELOG.md'
   workflow_dispatch:
 

@@ -1,14 +1,18 @@
-name: KirinBackup Core CI
+name: KirinBackup Core
 
 on:
   push:
     branches: [main]
     paths:
       - "backup/**"
+      - "docs/kbackup-format.md"
+      - ".github/workflows/backup-core.yml"
   pull_request:
     branches: [main]
     paths:
       - "backup/**"
+      - "docs/kbackup-format.md"
+      - ".github/workflows/backup-core.yml"
   workflow_dispatch:
 
 permissions:
