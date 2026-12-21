@@ -310,6 +310,7 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
             self.channel.sent[0]["view"].children[0].url,
             "https://myanimelist.net/news/124",
         )
+        self.assertEqual(self.channel.sent[0]["view"].children[1].emoji, "ℹ️")
         self.assertTrue(callable(self.channel.sent[0]["view"].children[1].callback))
 
     async def test_shutdown_cancels_background_poll_task(self):
