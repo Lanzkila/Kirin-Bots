@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 15:02 MYT_
+_Generated: 21 Dec 2026 • 15:04 MYT_
+
+## 21 Dec 2026 • 15:04 MYT — `fc9c2fa`
+
+**docs(python): record real FFmpeg Opus smoke acceptance**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc9c2fa40507e58b6b3e1fce0e88fc4545b2146d)
+
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 15:01 MYT — `7271ccc`
 
@@ -795,20 +803,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d1039827413702fa1bdd4890eb53ee818eac6dd7)
 
 - ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
-
-## 20 Dec 2026 • 21:54 MYT — `89e87f7`
-
-**feat(python): port legacy notify feed manager**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89e87f74fa17cf903fd7788f305205ecc6946a0a)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/help.py`
-- ➕ Added: `windows-python/src/runtime/legacy_notify.py`
-- ➕ Added: `windows-python/src/services/rss_feed.py`
-- ➕ Added: `windows-python/tests/test_legacy_notify.py`
 
 ---
 
