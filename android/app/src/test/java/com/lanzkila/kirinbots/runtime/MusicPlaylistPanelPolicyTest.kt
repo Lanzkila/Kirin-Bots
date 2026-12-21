@@ -6,6 +6,23 @@ import org.junit.Test
 
 class MusicPlaylistPanelPolicyTest {
     @Test
+    fun createValidationTrimsNamesAndRejectsDuplicatesWithoutCaseSensitivity() {
+        assertEquals(
+            "Night Drive",
+            MusicPlaylistPanelPolicy.validateCreateName(" Night Drive ", listOf("road mix", "Chill"))
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            MusicPlaylistPanelPolicy.validateCreateName(" ROAD MIX ", listOf("Road Mix", "Chill"))
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            MusicPlaylistPanelPolicy.validateCreateName(" ", emptyList())
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            MusicPlaylistPanelPolicy.validateCreateName("A".repeat(51), emptyList())
+        }
+    }
+
+    @Test
     fun libraryUsesFourItemsPerPageAndClampsRequestedPage() {
         assertEquals(1, MusicPlaylistPanelPolicy.pageCount(0, 4))
         assertEquals(1, MusicPlaylistPanelPolicy.pageCount(4, 4))
