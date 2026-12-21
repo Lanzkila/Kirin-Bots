@@ -4,7 +4,17 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 23:27 MYT_
+_Generated: 21 Dec 2026 • 23:30 MYT_
+
+## 21 Dec 2026 • 23:30 MYT — `314cc67`
+
+**fix(music): harden playlist panel interactions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/314cc67c1d9cbfc67718079a93e5911d8fab19fc)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/music-panel.js`
+- ✏️ Updated: `window-nodejs/src/music.js`
+- ✏️ Updated: `window-nodejs/test/music-playlist-panel.test.js`
 
 ## 21 Dec 2026 • 23:27 MYT — `24d882d`
 
@@ -784,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9da1c7940e5e32b9b021e3afe1fec5bd58e6da02)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 15:39 MYT — `e7b5aa9`
-
-**feat(desktop): add Tauri Presence control commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7b5aa90ff5f73971544f419c3fb61971e2ee4c1)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
