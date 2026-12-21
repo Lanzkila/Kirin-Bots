@@ -240,6 +240,13 @@ class SocialIntegrationsRuntime:
             channel = channel_getter(identifier) if callable(channel_getter) else None
         return channel if _text_channel(channel) else None
 
+    @staticmethod
+    def _is_components_v2(self, view: Any) -> bool:
+        checker = getattr(view, "is_components_v2", None)
+        if callable(checker):
+            return bool(checker())
+        return bool(getattr(view, "components_v2", False))
+
     def _social_view(self, source: Mapping[str, Any], item: Mapping[str, Any], *, test: bool = False) -> Any:
         """Build the Node.js Components V2 social notification card."""
         ui = getattr(self.discord, "ui", None)
@@ -379,7 +386,7 @@ class SocialIntegrationsRuntime:
             raise RuntimeError("Discord channel tujuan sumber sosial tidak dijumpai.")
         fallback = self._embed_payload(source, item, test=test)
         view = self._social_view(source, item, test=test)
-        if view is not None and getattr(view, "components_v2", False):
+        if view is not None and self._is_components_v2(view):
             payload: dict[str, Any] = {
                 "view": view,
                 "allowed_mentions": fallback["allowed_mentions"],
