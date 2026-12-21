@@ -40,6 +40,9 @@ foreach ($name in $files) {
     } | Select-Object -First 1
 
     if (-not $target) {
+        foreach ($update in $updates) {
+            Remove-Item $update.Temp -Force -ErrorAction SilentlyContinue
+        }
         throw "$name tidak dijumpai. Folder PG Bot tidak diubah."
     }
 
@@ -55,6 +58,9 @@ foreach ($name in $files) {
 
     if ($LASTEXITCODE -ne 0) {
         Remove-Item $temp -Force -ErrorAction SilentlyContinue
+        foreach ($update in $updates) {
+            Remove-Item $update.Temp -Force -ErrorAction SilentlyContinue
+        }
         throw "Semakan sintaks $name gagal. Fail asal tidak diubah."
     }
 
@@ -133,46 +139,93 @@ Remove-Item $temp -Force
 Write-Host "Fail berjaya dikemas kini: $target"
 ```
 
-## Versi Python — tanpa backup
+## Template Python — berbilang fail dalam satu skrip
 
-Gunakan pemeriksaan Python AST supaya fail sementara tidak menghasilkan folder `__pycache__` dalam projek.
+Masukkan nama semua fail Python yang hendak dikemas kini dalam senarai `$files`. Gantikan nama contoh dengan nama fail sebenar. Semua fail dimuat turun dan diperiksa menggunakan Python AST dahulu; proses overwrite hanya bermula selepas semua fail lulus pemeriksaan.
 
 ```powershell
 $root = "C:\Users\USER\Desktop\PG Bot"
 
-$paths = @(
-    (Join-Path $root "windows-python\src\nama-fail.py"),
-    (Join-Path $root "src\nama-fail.py")
+$files = @(
+    "nama-fail-1.py",
+    "nama-fail-2.py",
+    "nama-fail-3.py",
+    "nama-fail-4.py"
 )
 
-$target = $paths | Where-Object {
-    Test-Path -LiteralPath $_
-} | Select-Object -First 1
+$updates = @()
 
-if (-not $target) {
-    throw "nama-fail.py tidak dijumpai. Folder PG Bot tidak diubah."
+foreach ($name in $files) {
+
+    $paths = @(
+        (Join-Path $root "windows-python\src\$name"),
+        (Join-Path $root "src\$name")
+    )
+
+    $target = $paths | Where-Object {
+        Test-Path -LiteralPath $_
+    } | Select-Object -First 1
+
+    if (-not $target) {
+        foreach ($update in $updates) {
+            Remove-Item $update.Temp -Force -ErrorAction SilentlyContinue
+        }
+        throw "$name tidak dijumpai. Folder PG Bot tidak diubah."
+    }
+
+    $temp = Join-Path $env:TEMP "kirin-$name"
+
+    # Ambil fail terbaru dari GitHub main
+    Invoke-WebRequest `
+        -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/$name" `
+        -OutFile $temp
+
+    # Semak sintaks Python sebelum overwrite
+    py -3.14 -c "import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))" $temp
+
+    if ($LASTEXITCODE -ne 0) {
+        Remove-Item $temp -Force -ErrorAction SilentlyContinue
+        foreach ($update in $updates) {
+            Remove-Item $update.Temp -Force -ErrorAction SilentlyContinue
+        }
+        throw "Semakan sintaks $name gagal. Fail asal tidak diubah."
+    }
+
+    $updates += [PSCustomObject]@{
+        Name   = $name
+        Target = $target
+        Temp   = $temp
+    }
+
+    Write-Host "LULUS: $name" -ForegroundColor Green
 }
 
-$temp = Join-Path $env:TEMP "kirin-nama-fail.py"
+# Overwrite semua fail tanpa menghasilkan backup .bak
+foreach ($update in $updates) {
 
-Invoke-WebRequest `
-    -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/nama-fail.py" `
-    -OutFile $temp
+    Copy-Item $update.Temp $update.Target -Force
+    Remove-Item $update.Temp -Force
 
-py -3.14 -c "import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))" $temp
-
-if ($LASTEXITCODE -ne 0) {
-    Remove-Item $temp -Force
-    throw "Semakan sintaks gagal. Fail asal tidak diubah."
+    Write-Host "Fail Python berjaya dikemas kini: $($update.Target)" -ForegroundColor Green
 }
 
-Copy-Item $temp $target -Force
-Remove-Item $temp -Force
+Write-Host "`nSEMUA $($files.Count) FAIL PYTHON BERJAYA DIKEMAS KINI!" -ForegroundColor Green
 
-Write-Host "Fail Python berjaya dikemas kini: $target"
+# Buka PowerShell baharu di folder projek selepas semua overwrite selesai
+Start-Process powershell.exe -ArgumentList @(
+    "-NoExit",
+    "-Command",
+    "Set-Location -LiteralPath '$root'"
+)
 ```
 
-Untuk skrip Python yang mengemas kini beberapa fail, gunakan corak satu skrip yang sama seperti template Node.js: masukkan fail Python dalam senarai, jalankan semakan AST bagi setiap fail sebelum overwrite, dan letakkan arahan `Start-Process` sekali sahaja di penghujung skrip.
+Selepas skrip Python selesai, satu tetingkap PowerShell baharu terbuka dan kekal pada:
+
+```powershell
+PS C:\Users\USER\Desktop\PG Bot>
+```
+
+Arahan ini hanya membuka PowerShell di folder projek. Ia tidak menjalankan bot atau aplikasi lain. Tetingkap dibuka sekali sahaja selepas semua fail selesai dikemas kini.
 
 ## Path source Kirin-Bots
 
@@ -187,4 +240,4 @@ Untuk skrip Python yang mengemas kini beberapa fail, gunakan corak satu skrip ya
 - Fail source diganti dengan versi terkini daripada GitHub main.
 - Tiada fail `.bak` dihasilkan.
 - Fail lain dan folder lain tidak disentuh.
-- Jika semakan sintaks gagal, fail asal kekal seperti sedia ada.
+- Jika semakan sintaks gagal, proses overwrite tidak bermula dan fail asal kekal seperti sedia ada.
