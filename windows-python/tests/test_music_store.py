@@ -22,7 +22,7 @@ class MusicStoreSettingsTests(unittest.TestCase):
         fixture_path = Path(__file__).parent / "fixtures" / "music-store-windows-legacy.json"
         fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
         self.path.write_text(
-            json.dumps(fixture, ensure_ascii=False, indent=2) + "\\n",
+            json.dumps(fixture, ensure_ascii=False, indent=2),
             encoding="utf-8",
         )
 
@@ -45,11 +45,9 @@ class MusicStoreSettingsTests(unittest.TestCase):
         self.assertGreaterEqual(user_stats["requests"], 0)
         self.assertGreaterEqual(user_stats["played"], 0)
         self.assertGreaterEqual(user_stats["seconds"], 0)
-        self.assertEqual(
-            len(self.store.server_stats(guild_id)["topRequester"])
-            if self.store.server_stats(guild_id)["topRequester"] else 0,
-            2 if self.store.server_stats(guild_id)["topRequester"] else 0,
-        )
+        server_stats = self.store.server_stats(guild_id)
+        self.assertIsNotNone(server_stats["topRequester"])
+        self.assertEqual(server_stats["topRequester"][0], user_id)
 
         self.store.update_settings(guild_id, {"filter": "nightcore"})
         after = self.store.read()
