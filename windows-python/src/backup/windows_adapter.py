@@ -1285,6 +1285,7 @@ def write_backup(
     result = create_backup(data_root, app_version=app_version)
     _atomic_write(target, result["buffer"])
     return {key: value for key, value in result.items() if key != "buffer"} | {
+        "name": target.name,
         "path": str(target),
     }
 
