@@ -82,6 +82,7 @@ class FakeContainer:
 class FakeButton:
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
+        self.disabled = bool(kwargs.get("disabled", False))
         self.callback = None
 
 
@@ -224,7 +225,12 @@ class StubPlayer:
         self.set_volume = AsyncMock(return_value=85)
         self.cancel_request = AsyncMock(return_value={
             "current": False,
-            "track": {"title": "Track A", "requestId": "request-1"},
+            "track": {
+                "title": "Track A",
+                "url": "https://example.test/track-a",
+                "requestId": "request-1",
+                "requester": "12345678901234567",
+            },
         })
 
 
@@ -271,6 +277,7 @@ class MusicCommandRegistrationTests(unittest.TestCase):
             StubStore(),
             self.presence,
             logging.getLogger("test.music.commands"),
+            discord_module=fake_discord_module(),
         )
 
     def test_registers_major_music_commands(self):
