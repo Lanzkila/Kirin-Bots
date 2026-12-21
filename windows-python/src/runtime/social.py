@@ -240,59 +240,101 @@ class SocialIntegrationsRuntime:
             channel = channel_getter(identifier) if callable(channel_getter) else None
         return channel if _text_channel(channel) else None
 
-    def _social_view(self, source: Mapping[str, Any], item: Mapping[str, Any]) -> Any:
-        """Build source and More Info controls for a delivered social card."""
+    def _social_view(self, source: Mapping[str, Any], item: Mapping[str, Any], *, test: bool = False) -> Any:
+        """Build the Node.js Components V2 social notification card."""
         ui = getattr(self.discord, "ui", None)
-        view_type = getattr(ui, "View", None)
+        designer = getattr(ui, "DesignerView", None)
+        container_type = getattr(ui, "Container", None)
+        text_type = getattr(ui, "TextDisplay", None)
+        row_type = getattr(ui, "ActionRow", None)
         button_type = getattr(ui, "Button", None)
         styles = getattr(self.discord, "ButtonStyle", None)
-        if not callable(view_type) or not callable(button_type) or styles is None:
-            return None
+        if not all(callable(value) for value in (designer, container_type, text_type, row_type, button_type)) or styles is None:
+            return self._legacy_social_view(source, item)
         kind = str(source.get("type") or "").lower()
         link = str(item.get("link") or source.get("url") or "")
-        if not link.startswith("https://"):
-            return None
+        if not link.startswith("https://"): return None
+        names = {"youtube": "YouTube", "twitch": "Twitch", "github": "GitHub"}
+        labels = {"youtube": "Tonton Video", "twitch": "Tonton Live", "github": "Buka Release"}
+        colors = {"youtube": 0xFF0000, "twitch": 0x9146FF, "github": 0x24292F}
+        title = _short(item.get("title") or "Kemas kini baru", 220)
+        author = _short(item.get("author") or source.get("source"), 160)
+        description = _short(item.get("description") or "Tiada penerangan disediakan.", 700)
+        published = item.get("date")
+        date_text = f"<t:{published // 1000}:f>" if isinstance(published, int) and published > 0 else "Tarikh tidak tersedia"
+        image_url = item.get("image")
+        if not isinstance(image_url, str) or not image_url.startswith("https://"): image_url = None
+        role_id = str(source.get("roleId") or "")
+        button = button_type(style=styles.link, label=labels.get(kind, "Buka Sumber"), url=link)
+        info = button_type(style=styles.secondary, label="More Info", emoji="ℹ️", custom_id=f"social_info:open:{kind}:{int(published or 0)}")
+        async def show_info(interaction: Any) -> None:
+            body = (f"### {title}\n**{('Repository' if kind == 'github' else 'Streamer' if kind == 'twitch' else 'Channel')}** · {author or 'Tidak tersedia'}\n"
+                    f"**{'Mula live' if kind == 'twitch' else 'Diterbitkan'}** · {date_text}\n\n**{'Strim' if kind == 'twitch' else 'Ringkasan'}**\n{description}\n\n**Pautan asal**\n[{names.get(kind, 'Social')}]({link})")[:3900]
+            modal_type = getattr(ui, "DesignerModal", None)
+            if callable(modal_type):
+                await interaction.response.send_modal(modal_type(text_type(body), title=f"{names.get(kind, 'Social')} · More Info", timeout=120))
+            else:
+                embed = self.discord.Embed(title=title, url=link, description=description, colour=colors.get(kind, 0x5865F2))
+                embed.set_author(name=f"{names.get(kind, 'Social')} · More Info")
+                embed.add_field(name="Sumber", value=author or "Tidak tersedia", inline=False)
+                embed.add_field(name="Diterbitkan", value=date_text, inline=False)
+                await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none())
+        info.callback = show_info
+        class SocialDesignerView(designer):
+            def __init__(self) -> None:
+                super().__init__(timeout=180)
+                if role_id.isdigit(): self.add_item(text_type(f"<@&{role_id}>"))
+                container = container_type(color=colors.get(kind, 0x5865F2))
+                icon = {"youtube": "▶️", "twitch": "📺", "github": "📦"}.get(kind, "🔔")
+                event = {"youtube": "Video baharu", "twitch": "Live baharu", "github": "Release baharu"}.get(kind, "Kemas kini")
+                container.add_text(f"-# {icon} {names.get(kind, 'Social')} · {event}{' · UJIAN' if test else ''}")
+                heading = text_type(f"### [{title}]({link})\n{author or 'Sumber tidak diketahui'}")
+                if image_url and callable(getattr(ui, "Thumbnail", None)) and callable(getattr(ui, "Section", None)):
+                    container.add_item(ui.Section(heading, accessory=ui.Thumbnail(image_url, description=title[:100])))
+                else: container.add_item(heading)
+                if description: container.add_text(f"**{'Strim' if kind == 'twitch' else 'Ringkasan'}**\n{description}")
+                container.add_text(f"-# {'Mula strim' if kind == 'twitch' else 'Diterbitkan'}: {date_text}")
+                container.add_separator()
+                container.add_item(row_type(button, info))
+                self.add_item(container)
+                self.components_v2 = True
+        try: return SocialDesignerView()
+        except (AttributeError, TypeError, ValueError):
+            self.logger.exception("[Social] Components V2 builder gagal; embed fallback digunakan.")
+            return self._legacy_social_view(source, item)
+
+    def _legacy_social_view(self, source: Mapping[str, Any], item: Mapping[str, Any]) -> Any:
+        ui = getattr(self.discord, "ui", None)
+        view_type, button_type = getattr(ui, "View", None), getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None: return None
+        kind = str(source.get("type") or "").lower()
+        link = str(item.get("link") or source.get("url") or "")
+        if not link.startswith("https://"): return None
         labels = {"youtube": "Tonton Video", "twitch": "Tonton Live", "github": "Buka Release"}
         names = {"youtube": "YouTube", "twitch": "Twitch", "github": "GitHub"}
         view = view_type(timeout=180)
         view.add_item(button_type(style=styles.link, label=labels.get(kind, "Buka Sumber"), url=link))
         info = button_type(style=styles.secondary, label="More Info", emoji="ℹ️")
-
         async def show_info(interaction: Any) -> None:
-            title = _short(item.get("title") or "Kemas kini baru", 240)
-            author = _short(item.get("author") or source.get("source"), 180)
-            description = _short(item.get("description") or "Tiada penerangan disediakan.", 1800)
-            embed = self.discord.Embed(
-                title=title, url=link, description=description,
-                colour={"youtube": 0xFF0000, "twitch": 0x9146FF, "github": 0x24292F}.get(kind, 0x5865F2),
-            )
+            embed = self.discord.Embed(title=_short(item.get("title"), 220), url=link, description=_short(item.get("description"), 1700))
             embed.set_author(name=f"{names.get(kind, 'Social')} · More Info")
-            embed.add_field(name="Sumber", value=author or "Tidak tersedia", inline=False)
-            published = item.get("date")
-            if isinstance(published, int) and published > 0:
-                embed.add_field(name="Diterbitkan", value=f"<t:{published // 1000}:F>", inline=False)
-            embed.set_footer(text="Maklumat daripada sumber asal")
-            await interaction.response.send_message(
-                embed=embed, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none()
-            )
-
+            embed.add_field(name="Sumber", value=_short(item.get("author") or source.get("source"), 160), inline=False)
+            await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none())
         info.callback = show_info
         view.add_item(info)
         return view
-    async def _deliver(self, channel: Any, payload: Mapping[str, Any]) -> Any:
+    async def _deliver(self, channel: Any, payload: Mapping[str, Any], fallback: Mapping[str, Any] | None = None) -> Any:
         body = dict(payload)
         if self.notifications is None:
-            return await channel.send(**body)
-        try:
-            return await self.notifications.send_or_queue(channel, body, "Social")
+            try: return await channel.send(**body)
+            except ValueError as error:
+                if fallback is None or "interaktif" not in str(error).lower(): raise
+                return await channel.send(**dict(fallback))
+        try: return await self.notifications.send_or_queue(channel, body, "Social")
         except ValueError as error:
-            # Preserve Quiet Hours: queue a non-interactive copy if a live View cannot be restored.
-            if body.get("view") is None or "interaktif" not in str(error).lower():
-                raise
-            fallback = dict(body)
-            fallback.pop("view", None)
-            return await self.notifications.send_or_queue(channel, fallback, "Social")
-
+            if fallback is None or "interaktif" not in str(error).lower(): raise
+            return await self.notifications.send_or_queue(channel, dict(fallback), "Social")
     def _embed_payload(
         self,
         source: Mapping[str, Any],
@@ -335,11 +377,13 @@ class SocialIntegrationsRuntime:
         channel = await self._get_channel(guild_id, source.get("channelId"))
         if channel is None:
             raise RuntimeError("Discord channel tujuan sumber sosial tidak dijumpai.")
-        payload = self._embed_payload(source, item, test=test)
-        view = self._social_view(source, item)
-        if view is not None:
-            payload["view"] = view
-        result = await self._deliver(channel, payload)
+        fallback = self._embed_payload(source, item, test=test)
+        view = self._social_view(source, item, test=test)
+        if view is not None and getattr(view, "components_v2", False):
+            result = await self._deliver(channel, {"view": view, "allowed_mentions": fallback["allowed_mentions"]}, fallback)
+        else:
+            if view is not None: fallback["view"] = view
+            result = await self._deliver(channel, fallback)
         if not test:
             self.feed_store.record({
                 "platform": source["type"],
