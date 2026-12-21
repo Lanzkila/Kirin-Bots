@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:41 MYT_
+_Generated: 21 Dec 2026 • 14:42 MYT_
+
+## 21 Dec 2026 • 14:42 MYT — `a0c2a14`
+
+**test(python): import AsyncMock for Music presence regression**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a0c2a14e7e25defe7d908357234ece7bbf37459f)
+
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:41 MYT — `f199e06`
 
@@ -816,29 +823,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8cb077a623b6b00a5547ba1d2deedce7251b7eef)
 
 - ✏️ Updated: `windows-python/tests/test_dependency_contract.py`
-
-## 20 Dec 2026 • 12:28 MYT — `cfc3089`
-
-**Port remaining Windows publisher, anime and rank modules to Python**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cfc308978d510fc177909c23511a6aa4a0713d18)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/pyproject.toml`
-- ➕ Added: `windows-python/src/core/publisher_policy.py`
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-- ➕ Added: `windows-python/src/runtime/anime_tools.py`
-- ➕ Added: `windows-python/src/runtime/auto_link_publisher.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ➕ Added: `windows-python/src/runtime/publishers.py`
-- ➕ Added: `windows-python/src/runtime/rank_cards.py`
-- ➕ Added: `windows-python/src/services/anime_discovery.py`
-- ➕ Added: `windows-python/tests/test_anime_discovery.py`
-- ➕ Added: `windows-python/tests/test_anime_tools.py`
-- ➕ Added: `windows-python/tests/test_auto_link_publisher.py`
-- ➕ Added: `windows-python/tests/test_publisher_policy.py`
-- ➕ Added: `windows-python/tests/test_rank_cards.py`
 
 ---
 
