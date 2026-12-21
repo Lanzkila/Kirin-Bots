@@ -83,6 +83,23 @@ function queueRequester(id) {
   return /^[0-9]{17,20}$/.test(value) ? '<@' + value + '>' : 'Tidak diketahui';
 }
 
+const QUEUE_TITLE_PREVIEW_LIMIT = 56;
+
+function queueTrackToken(track, index) {
+  const source = [
+    String(index),
+    String(track?.requestId || ''),
+    String(track?.url || ''),
+    String(track?.title || '')
+  ].join('\\u0000');
+  let hash = 2166136261;
+  for (let offset = 0; offset < source.length; offset++) {
+    hash ^= source.charCodeAt(offset);
+    hash = Math.imul(hash, 16777619);
+  }
+  return String(index) + ':' + (hash >>> 0).toString(36);
+}
+
 function queuePayload(s, { page = 0, pageSize = 10, color = 0x5865F2, historyCount = 0 } = {}) {
   const queue = Array.isArray(s?.queue) ? s.queue.filter(Boolean) : [];
   const requestedSize = Number(pageSize);
@@ -135,16 +152,28 @@ function queuePayload(s, { page = 0, pageSize = 10, color = 0x5865F2, historyCou
 
   if (tracks.length) {
     addText('### Seterusnya');
-    const rows = tracks.map((track, index) => {
-      const trackTitle = text(track.title || 'Tidak diketahui', 100);
-      const trackUrl = webUrl(track.url);
+    tracks.forEach((track, index) => {
+      const rawTitle = String(track?.title || 'Tidak diketahui').replace(/\\s+/g, ' ').trim();
+      const trackTitle = text(rawTitle, QUEUE_TITLE_PREVIEW_LIMIT);
+      const trackUrl = webUrl(track?.url);
       const linkedTitle = trackUrl ? '[' + trackTitle + '](' + trackUrl + ')' : '**' + trackTitle + '**';
       const number = String(start + index + 1).padStart(2, '0');
-      return '**' + number + ' · ' + linkedTitle + '**\n-# '
-        + text(track.author || 'Tidak diketahui', 70) + ' • ' + duration(track.duration)
-        + ' • Diminta oleh ' + queueRequester(track.requester);
+      const rowContent = '**' + number + ' · ' + linkedTitle + '**\\n-# '
+        + text(track?.author || 'Tidak diketahui', 70) + ' • ' + duration(track?.duration)
+        + ' • Diminta oleh ' + queueRequester(track?.requester);
+
+      if (rawTitle.length > QUEUE_TITLE_PREVIEW_LIMIT) {
+        const titleButton = new ButtonBuilder()
+          .setCustomId('music_queue_title:' + queueTrackToken(track, start + index))
+          .setLabel('…')
+          .setStyle(ButtonStyle.Secondary);
+        container.addSectionComponents(new SectionBuilder()
+          .addTextDisplayComponents(new TextDisplayBuilder().setContent(rowContent))
+          .setButtonAccessory(titleButton));
+      } else {
+        addText(rowContent);
+      }
     });
-    addText(rows.join('\n\n'));
   } else if (current) {
     addText('### Queue kosong\nTiada lagu seterusnya. Tambahkan lagu untuk sambung selepas lagu semasa.');
   } else {
@@ -587,4 +616,4 @@ function panelKey(components) {
   return JSON.stringify(normalize(components));
 }
 
-module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload };
+module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload, queueTrackToken, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload };
