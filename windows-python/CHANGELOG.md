@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:29 MYT_
+_Generated: 21 Dec 2026 • 13:30 MYT_
+
+## 21 Dec 2026 • 13:30 MYT — `a28f72f`
+
+**fix(python): return selected KirinBackup filename**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a28f72f64ac99eb28f1d6f780a56fed8d976f83c)
+
+- ✏️ Updated: `windows-python/src/backup/windows_adapter.py`
 
 ## 21 Dec 2026 • 13:29 MYT — `7a22670`
 
@@ -852,14 +859,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/music_player.py`
 - ✏️ Updated: `windows-python/tests/test_music_commands.py`
 - ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 20 Dec 2026 • 11:13 MYT — `61c49dc`
-
-**fix(windows-python): keep Music panel render state in sync**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61c49dc4dc0f7f4a9f0a9dc9549b7bcf2836c266)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
 
 ---
 
