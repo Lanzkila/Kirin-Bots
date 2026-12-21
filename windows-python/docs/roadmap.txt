@@ -3,6 +3,7 @@ Kirin Bots — Windows Python Port Roadmap
 
 Foundation and audit (WIP 2026-12-20)
 - [DONE] Fix Discord Slash Command bulk-sync rejection caused by duplicate `/watchlist list` registration; remove the redundant subcommand, add a registration regression test, and pass Python 3.14 Windows/Linux core tests plus Pycord 2.8.1 Voice contract tests on Windows/Linux in CI run #246.
+- [WIP] Reduce Python global Slash Command roots from 112 to 96 by grouping moderation and system commands; preserve legacy root prefix aliases, update Help Center paths, and verify the 100-command Discord limit in CI without modifying Music runtime.
 - [DONE] Create an isolated root-level `windows-python/` project without changing the existing `windows/` Node.js source or `desktop/` runtime.
 - [DONE] Remove the extra `src/kirin_bot/` wrapper and place the Python modules directly under `src/`, matching the `windows/src/` layout boundary.
 - [DONE] Update Python imports, `.env` / data-root resolution, setuptools metadata and tests for the flattened source root.
