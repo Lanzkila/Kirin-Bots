@@ -102,6 +102,7 @@ class FakeContainer:
 class FakeButton:
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
+        self.disabled = bool(kwargs.get("disabled", False))
         self.callback = None
 
 
