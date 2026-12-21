@@ -4,7 +4,13 @@ Status: **WIP — major Python ports are now wired for Music, Community/Moderati
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
-## Quick start — Windows PowerShell
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.14.x%20(Voice)-3776AB?logo=python&logoColor=white" alt="Recommended Python 3.14 series for Discord voice runtime">
+  <img src="https://img.shields.io/badge/Core%20CI-3.11--3.15.3-3776AB?logo=python&logoColor=white" alt="Core test matrix Python 3.11 through 3.15.3">
+</p>
+
+<details>
+<summary>Quick start — Windows PowerShell</summary>
 
 Use **Python 3.14** for the full Discord and voice runtime. Pycord 2.8.1 supports Python 3.11–3.14; Python 3.15.3 is currently only suitable for the core test matrix, not the voice runtime.
 
@@ -53,7 +59,10 @@ The setup above is required only once per checkout. Keep using the same `.venv`;
 
 **Media tools:** Music playback also needs external `ffmpeg.exe` and `yt-dlp.exe`. On Windows, the runtime checks `D:\\MPCHC` and its common `bin` subfolders first, then searches `PATH`. You can override their locations with `FFMPEG_PATH` and `YTDLP_PATH` in `.env`.
 
-## Source layout
+</details>
+
+<details>
+<summary>Source layout</summary>
 
 ```text
 src/
@@ -68,11 +77,17 @@ src/
 
 The four folders are Python packages. `config.py` and `runtime_lock.py` are top-level modules and are included in the built wheel.
 
-## Node.js module names
+</details>
+
+<details>
+<summary>Node.js module names</summary>
 
 The Python module filenames follow the Node.js feature names where a direct counterpart exists. See the [Node.js → Python module map](docs/node-python-module-map.md) for the full file-by-file index.
 
-## Ported modules
+</details>
+
+<details>
+<summary>Ported modules</summary>
 
 - **YouTube playlist core:** validates YouTube / YouTube Music finite playlist URLs, excludes generated Mix/radio lists, and normalizes flat-playlist metadata while preserving order and intentional duplicates.
 - **yt-dlp async adapter:** launches yt-dlp without a shell, applies a 90-second timeout and 32 MiB stdout cap, bounds captured stderr, validates JSON, and terminates the process tree on timeout, output overflow or cancellation (Windows uses a kill-on-close Job Object with bounded `taskkill /T /F` fallback; POSIX uses a new process group). Native async subprocess tests launch real Python child processes and verify success, timeout, output limits, task cancellation and parent/child cleanup on Windows and Linux. It also fetches bounded flat-playlist metadata, preserves the Node.js queue-card fields (title, URL, thumbnail and track count), resolves a single best-audio URL, fetches direct-track metadata and ranks up to 25 audio-only search candidates with the original Node scoring policy.
@@ -116,7 +131,10 @@ The new stores accept explicit paths and use atomic, process-safe JSON updates. 
 
 The Python process currently uses `windows-python/data` by default. It must not read or mutate `windows/data` until a tested migration plan is approved.
 
-## Discord runtime dependency decision
+</details>
+
+<details>
+<summary>Discord runtime dependency decision</summary>
 
 The Discord adapter is pinned to **Pycord 2.8.1**. The Python core CI matrix targets CPython 3.11, 3.12, 3.13, 3.14 and 3.15.3. [Pycord's upstream project](https://github.com/Pycord-Development/pycord#readme) currently lists support through Python 3.14; the blocking voice dependency contract therefore runs on Python 3.12 and 3.14, while Python 3.15.3 voice compatibility runs separately as a non-blocking experiment. Slash commands, prefixed commands and the application-command bridge are provided by the same adapter. Install only the text/Gateway layer with `python -m pip install -e ".[discord]"`; install voice support with `python -m pip install -e ".[voice]"`.
 
@@ -124,13 +142,19 @@ Voice remains optional so storage and core tests do not pull in audio/crypto dep
 
 References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.8.1/installing.html), [prefix command API](https://docs.pycord.dev/en/v2.8.1/ext/commands/api.html), [prefix/slash bridge](https://docs.pycord.dev/en/v2.8.1/ext/bridge/index.html), [Pycord DAVE regression #3442](https://github.com/Pycord-Development/pycord/issues/3442).
 
-## Dedicated automation
+</details>
+
+<details>
+<summary>Dedicated automation</summary>
 
 - CI: [Windows Python CI](../.github/workflows/windows-python.yml) runs the core compile, wheel and unit-test matrix on Python 3.11, 3.12, 3.13, 3.14 and 3.15.3 across Windows and Ubuntu. The blocking Pycord voice contract runs on Python 3.12 and 3.14; Python 3.15.3 voice checks are explicitly experimental and non-blocking.
 - Auto changelog: [Windows Python Changelog](../.github/workflows/changelog-windows-python.yml) writes to [CHANGELOG.md](CHANGELOG.md).
 - Neither workflow runs Node.js Windows tests or updates `windows/CHANGELOG.md`.
 
-## Start the Discord Gateway
+</details>
+
+<details>
+<summary>Start the Discord Gateway</summary>
 
 The Windows quick-start above installs the project in editable mode with the full `.[voice]` extra and starts the same `runtime.cli:main` entry point exposed as `kirin-bots`. Editable installation also exposes the separate `kirin-backup` command for `.kbu` file operations. The Discord adapter requests the same Guilds, GuildMembers, GuildMessages, GuildMessageTyping, MessageContent and GuildVoiceStates intents as the Node.js runtime; privileged Members and Message Content intents must also be enabled in the Discord Developer Portal.
 
@@ -140,13 +164,19 @@ The `kirin-backup` command supports `create`, `inspect`, `restore <file.kbu> --y
 
 The current milestone includes Discord login, Gateway intents, Presence, Music commands including AutoPlay, Community moderation/tickets/AutoMod, Advanced rank/reminders/voice/AI and Notification Center commands. Notification Center commands include `/quiet status|set|off|flush`, `/notiftest`, `/sources`, `/backup` and `/owner`. Owner authorization accepts BOT_OWNER_ID from .env or the process environment, then falls back to Discord application owner/team information. Prefix and guild quiet-hour settings require Manage Server. Live Discord voice playback, real API acceptance and reconnect/session recovery remain open.
 
-## Not ready yet
+</details>
+
+<details>
+<summary>Not ready yet</summary>
 
 The Python Gateway remains WIP. Automated tests cover the Music, Community, Advanced, Backup, Notification Center and AniList/MAL adapters, but controlled live Discord acceptance, real Gemini/API checks, Node.js/Android `.kbu` fixtures, real Discord voice playback, external feed/API acceptance, publisher permissions and preview behavior, real Jikan/AniList discovery, rank-card image delivery, Telegram permissions and attachment delivery, Health Watch Error Log routing, Social/Video source compatibility and Desktop control bridge remain incomplete. Do not point Desktop at this project or use it as a production replacement.
 
 The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matrix.md), and progress is tracked in [`docs/roadmap.txt`](docs/roadmap.txt).
 
-## Run checks
+</details>
+
+<details>
+<summary>Run checks</summary>
 
 From this directory with Python 3.11 or newer (the Windows/Linux CI matrix currently covers Python 3.11, 3.12, 3.13, 3.14 and 3.15.3):
 
@@ -162,11 +192,17 @@ PYTHONPATH=src python -m unittest discover -s tests -v
 
 Core tests use the Python standard library. Install `.[discord]` for Gateway, command adapters and Pillow rank cards, or `.[voice]` for voice playback and Pillow rendering. YouTube playback requires external `yt-dlp` and FFmpeg executables. On Windows, Python checks `D:\\MPCHC` (including common `bin` subfolders) first, then falls back to PATH. `YTDLP_PATH` and `FFMPEG_PATH` can override the detected executable paths in `.env`.
 
-## Migration rule
+</details>
+
+<details>
+<summary>Migration rule</summary>
 
 Keep `windows/` unchanged while this port is developed. Port one bounded feature at a time, preserve data contracts, test concurrency and failure behavior, and only consider runtime parity after Discord, voice, backup and Desktop integration layers have been implemented and verified separately.
 
-## Telegram Bridge and Health Watch
+</details>
+
+<details>
+<summary>Telegram Bridge and Health Watch</summary>
 
 Set TELEGRAM_BOT_TOKEN in the local .env file to enable the Telegram bridge. Never commit .env. The bot must be able to read the source channel/group and the Discord bot must have permission to send messages and attachments in the target channel.
 
@@ -175,3 +211,5 @@ Telegram commands: /telegram, /telegram add, /telegram remove, /telegram discove
 Health Watch checks yt-dlp, FFmpeg, AniList GraphQL and MyAnimeList RSS every 10 minutes. It alerts configured Error Log channels after two consecutive failures, and sends one recovery notification when the check becomes healthy. Use /healthwatch and /healthwatch test to inspect or run checks.
 
 These integrations remain WIP until real Telegram credentials, Discord permissions, media delivery, Error Log routing and Windows executable paths pass local acceptance.
+
+</details>
