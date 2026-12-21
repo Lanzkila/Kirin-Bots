@@ -9,6 +9,7 @@ import random
 import re
 import time
 import urllib.error
+from types import SimpleNamespace
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any
@@ -505,6 +506,147 @@ class AdvancedRuntime:
         embed.set_image(url="attachment://kirin-rank.png")
         return embed, self.discord.File(io.BytesIO(png), filename="kirin-rank.png")
 
+    def _rank_controls(self, ctx: Any, user: Any, member: Any, data: dict[str, Any], rank: int | None) -> Any:
+        """Build owner-scoped Menu and More Info controls for the rank card."""
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            return None
+        owner_id = str(getattr(getattr(ctx, "author", None), "id", ""))
+        target_id = str(getattr(user, "id", ""))
+        view = view_type(timeout=180)
+        menu = button_type(
+            label="Menu", emoji="📖", style=styles.secondary,
+            custom_id=f"rank_panel:menu:{owner_id}:{target_id}",
+        )
+        more = button_type(
+            label="More Info", emoji="ℹ️", style=styles.secondary,
+            custom_id=f"rank_panel:info:{owner_id}:{target_id}",
+        )
+
+        async def permitted(interaction: Any) -> bool:
+            if str(getattr(getattr(interaction, "user", None), "id", "")) == owner_id:
+                return True
+            await interaction.response.send_message(
+                "❌ Menu Rank ini milik pengguna yang membuka kad tersebut.", ephemeral=True
+            )
+            return False
+
+        async def show_more(interaction: Any) -> None:
+            if not await permitted(interaction):
+                return
+            xp = int(_number(data.get("xp")))
+            level = level_from_xp(xp)
+            start_xp = xp_required_for_level(level)
+            next_xp = xp_required_for_level(level + 1)
+            needed = max(1, next_xp - start_xp)
+            current = max(0, xp - start_xp)
+            percent = max(0, min(100, int(current / needed * 100)))
+            tier = tier_for_xp(xp)
+            display_name = getattr(member, "display_name", None) or getattr(user, "global_name", None) or getattr(user, "name", "User")
+            details = self.discord.Embed(
+                title=f"Maklumat Rank · {_short(display_name, 100)}",
+                description=f"**Level {level:,}** · **Rank {('#' + str(rank)) if rank else '—'}**\nProgress ke Level {level + 1}: **{percent}%**\n{current:,} / {needed:,} XP · Baki {max(0, next_xp - xp):,} XP",
+                color=getattr(member, "color", None) or 0x9980E3,
+            )
+            details.add_field(name="💬 Chat XP", value=f"{int(_number(data.get('chatXp'))):,}", inline=True)
+            details.add_field(name="🔊 Voice XP", value=f"{int(_number(data.get('voiceXp'))):,}", inline=True)
+            details.add_field(name="⭐ Jumlah XP", value=f"{xp:,}", inline=True)
+            details.add_field(name="🎖️ Tier", value=_short(tier.name if tier else "Belum ada", 100), inline=True)
+            await interaction.response.send_message(
+                embed=details, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none()
+            )
+
+        async def show_menu(interaction: Any) -> None:
+            if not await permitted(interaction):
+                return
+            options = [
+                ui.SelectOption(label="Leaderboard server", value="leaderboard", emoji="🏆"),
+                ui.SelectOption(label="Rank saya", value="self", emoji="👤"),
+                ui.SelectOption(label="Ganjaran Level", value="rewards", emoji="🎖️"),
+                ui.SelectOption(label="Muat semula kad", value="refresh", emoji="🔄"),
+            ]
+            if _has(getattr(ctx, "author", None), "manage_guild") and _has(getattr(ctx, "author", None), "manage_roles"):
+                options.append(ui.SelectOption(label="Tetapan ganjaran", value="reward_admin", emoji="⚙️"))
+            selector = ui.Select(placeholder="Pilih tindakan Rank", min_values=1, max_values=1, options=options)
+            menu_view = view_type(timeout=120)
+
+            async def choose(interaction2: Any) -> None:
+                if not await permitted(interaction2):
+                    return
+                selected = str((getattr(selector, "values", []) or [""])[0])
+                await interaction2.response.defer(ephemeral=True)
+                guild = interaction2.guild
+                if selected == "reward_admin":
+                    if not (_has(interaction2.user, "manage_guild") and _has(interaction2.user, "manage_roles")):
+                        await interaction2.followup.send("❌ Perlukan Manage Server dan Manage Roles.", ephemeral=True)
+                        return
+                    await interaction2.followup.send(
+                        embed=await self.level_rewards.status_embed(guild),
+                        view=self.level_rewards.admin_view(guild, owner_id), ephemeral=True
+                    )
+                    return
+                if selected == "leaderboard":
+                    _chosen, _position, rows = self._rank_data(await self._store("guild", guild.id), "")
+                    total_pages = max(1, (len(rows) + 9) // 10)
+                    try:
+                        card, file = await self._leaderboard_card(guild, rows, 0, owner_id)
+                        await interaction2.followup.send(
+                            embed=card, file=file, view=self._leaderboard_view(
+                                SimpleNamespace(author=interaction2.user, guild=guild), rows, 0
+                            ) if total_pages > 1 else None, ephemeral=True
+                        )
+                    except Exception:
+                        self.logger.exception("[Advanced] Menu Rank leaderboard gagal dirender.")
+                        await interaction2.followup.send(
+                            embed=self._leaderboard_embed(guild, rows, 0),
+                            view=self._leaderboard_view(SimpleNamespace(author=interaction2.user, guild=guild), rows, 0) if total_pages > 1 else None,
+                            ephemeral=True
+                        )
+                    return
+                selected_user = interaction2.user if selected == "self" else user
+                selected_member = guild.get_member(selected_user.id)
+                if selected_member is None:
+                    try:
+                        selected_member = await guild.fetch_member(selected_user.id)
+                    except Exception:
+                        selected_member = None
+                if selected == "rewards":
+                    await interaction2.followup.send(
+                        embed=await self.level_rewards.user_embed(guild, selected_user, selected_member, 0),
+                        view=self.level_rewards.user_view(guild, selected_user, selected_member, owner_id, 0),
+                        ephemeral=True
+                    )
+                    return
+                selected_data = await self._store("user", guild.id, selected_user.id)
+                guild_data = await self._store("guild", guild.id)
+                _selected, selected_rank, _rows = self._rank_data(guild_data, selected_user.id)
+                try:
+                    card, file = await self._rank_card(guild, selected_user, selected_member, selected_data, selected_rank)
+                except Exception:
+                    self.logger.exception("[Advanced] Menu Rank refresh card gagal dirender.")
+                    card = self._rank_embed(guild, selected_user, selected_member, selected_data, selected_rank)
+                    file = None
+                new_ctx = SimpleNamespace(author=interaction2.user, guild=guild)
+                await interaction2.followup.send(
+                    embed=card, file=file,
+                    view=self._rank_controls(new_ctx, selected_user, selected_member, selected_data, selected_rank),
+                    ephemeral=True
+                )
+
+            selector.callback = choose
+            menu_view.add_item(selector)
+            await interaction.response.send_message(
+                "**Menu Rank** · Pilih tindakan yang mahu dibuka.", view=menu_view, ephemeral=True
+            )
+
+        menu.callback = show_menu
+        more.callback = show_more
+        view.add_item(menu)
+        view.add_item(more)
+        return view
     async def _leaderboard_card(self, guild: Any, entries: list[tuple[str, dict[str, Any]]], page: int, requester_id: object = "") -> tuple[Any, Any]:
         start = max(0, page) * 10
         visible = entries[start : start + 10]
@@ -627,9 +769,15 @@ class AdvancedRuntime:
                     view=self._leaderboard_view(ctx, entries, holder["page"], page_size),
                 )
 
+        page_style = getattr(self.discord.ButtonStyle, "primary", self.discord.ButtonStyle.secondary)
+        page_button = self.discord.ui.Button(
+            label=f"{page + 1}/{total_pages}", style=page_style, disabled=True,
+            custom_id="level_lb_page",
+        )
         previous.callback = lambda interaction: move(interaction, -1)
         following.callback = lambda interaction: move(interaction, 1)
         view.add_item(previous)
+        view.add_item(page_button)
         view.add_item(following)
         return view
 
@@ -666,12 +814,13 @@ class AdvancedRuntime:
             guild_data = await self._store("guild", ctx.guild.id)
             selected, rank_position, _entries = self._rank_data(guild_data, target.id)
             profile = selected or data
+            controls = self._rank_controls(ctx, target, member, profile, rank_position)
             try:
                 embed, image_file = await self._rank_card(ctx.guild, target, member, profile, rank_position)
-                await _respond(ctx, "", ephemeral=False, embed=embed, file=image_file)
+                await _respond(ctx, "", ephemeral=False, embed=embed, view=controls, file=image_file)
             except Exception:
                 self.logger.exception("[Advanced] Rank card image render gagal; paparan embed digunakan.")
-                await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position))
+                await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position), view=controls)
 
         @bot.bridge_command(name="leaderboard", description="Top level server")
         async def leaderboard(ctx: Any) -> None:
