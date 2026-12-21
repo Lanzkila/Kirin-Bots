@@ -3,6 +3,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from storage.music_store import MusicStore
 
@@ -78,6 +79,178 @@ class MusicStoreSettingsTests(unittest.TestCase):
         settings = self.store.update_settings("guild-1", {"equalizer": {"treble": 5}})
 
         self.assertEqual(settings["equalizer"], {"bass": 6, "mid": -2, "treble": 5})
+
+
+    def test_history_is_cleaned_bounded_and_returned_as_a_copy(self):
+        for index in range(55):
+            self.store.add_history("guild-1", {
+                "url": f"https://example.test/{index}",
+                "title": f"Track {index}",
+                "requester": f"user-{index}",
+                "duration": 120,
+            })
+
+        history = self.store.history("guild-1")
+        self.assertEqual(len(history), 50)
+        self.assertEqual(history[0]["url"], "https://example.test/5")
+        self.assertEqual(history[-1]["url"], "https://example.test/54")
+        self.assertEqual(history[0]["requester"], "user-5")
+        self.assertGreater(history[0]["playedAt"], 0)
+
+        history[0]["title"] = "mutated outside the store"
+        self.assertEqual(self.store.history("guild-1")[0]["title"], "Track 5")
+
+        self.store.add_history("guild-1", {"title": "missing URL"})
+        self.assertEqual(len(self.store.history("guild-1")), 50)
+
+    def test_favorites_toggle_by_url_and_keep_the_latest_one_hundred(self):
+        for index in range(101):
+            result = self.store.toggle_favorite("user-1", {
+                "url": f"https://example.test/favorite/{index}",
+                "title": f"Favorite {index}",
+                "author": "Kirin",
+            })
+            self.assertTrue(result["added"])
+
+        favorites = self.store.favorites("user-1")
+        self.assertEqual(len(favorites), 100)
+        self.assertEqual(favorites[0]["title"], "Favorite 100")
+        self.assertEqual(favorites[-1]["title"], "Favorite 1")
+
+        favorites[0]["title"] = "changed copy"
+        self.assertEqual(self.store.favorites("user-1")[0]["title"], "Favorite 100")
+
+        removed = self.store.toggle_favorite("user-1", {
+            "url": "https://example.test/favorite/50",
+            "title": "Different title for the same URL",
+        })
+        self.assertFalse(removed["added"])
+        self.assertEqual(removed["item"]["title"], "Favorite 50")
+        self.assertFalse(any(item["url"].endswith("/50") for item in self.store.favorites("user-1")))
+
+        invalid = self.store.toggle_favorite("user-1", {"title": "no URL"})
+        self.assertEqual(invalid, {"added": False, "item": None})
+
+    def test_playlists_normalize_names_limit_tracks_and_sort_by_saved_time(self):
+        tracks = [
+            {"url": f"https://example.test/track/{index}", "title": f"Track {index}"}
+            for index in range(105)
+        ]
+        with patch("storage.music_store._now_ms", side_effect=[100, 200]):
+            saved = self.store.save_playlist("guild-1", "user-1", "  Road Mix  ", tracks)
+            newer = self.store.save_playlist(
+                "guild-1", "user-1", "Chill", [{"url": "https://example.test/chill", "title": "Chill"}]
+            )
+
+        self.assertEqual(saved["name"], "Road Mix")
+        self.assertEqual(saved["savedAt"], 100)
+        self.assertEqual(len(saved["tracks"]), 100)
+        self.assertEqual(saved["tracks"][-1]["title"], "Track 99")
+        self.assertEqual(newer["savedAt"], 200)
+        self.assertEqual(self.store.get_playlist("guild-1", "user-1", " ROAD MIX ")["name"], "Road Mix")
+
+        listing = self.store.list_playlists("guild-1", "user-1")
+        self.assertEqual([item["name"] for item in listing], ["Chill", "Road Mix"])
+        listing[0]["name"] = "mutated copy"
+        self.assertEqual(self.store.get_playlist("guild-1", "user-1", "chill")["name"], "Chill")
+
+        self.assertTrue(self.store.delete_playlist("guild-1", "user-1", "ROAD MIX"))
+        self.assertFalse(self.store.delete_playlist("guild-1", "user-1", "road mix"))
+        self.assertIsNone(self.store.get_playlist("guild-1", "user-1", "road mix"))
+
+        with self.assertRaises(ValueError):
+            self.store.save_playlist("guild-1", "user-1", "   ", tracks)
+        with self.assertRaises(ValueError):
+            self.store.save_playlist("guild-1", "user-1", "Empty", [{"title": "missing URL"}])
+
+    def test_music_statistics_track_requests_plays_and_top_entries(self):
+        self.store.record_request("guild-1", "user-1", {
+            "title": "Song A", "author": "Artist A", "url": "https://example.test/a"
+        })
+        self.store.record_requests("guild-1", "user-1", [
+            {"title": "Song A", "author": "Artist A"},
+            {"title": "Song B", "author": "Artist B"},
+        ])
+        self.store.record_played("guild-1", "user-1", {
+            "title": "Song A", "author": "Artist A"
+        }, seconds=12.6)
+        self.store.record_played("guild-1", "user-2", {
+            "title": "Song B", "author": "Artist B"
+        }, seconds=-9)
+
+        user = self.store.user_stats("guild-1", "user-1")
+        self.assertEqual(user["requests"], 3)
+        self.assertEqual(user["played"], 1)
+        self.assertEqual(user["seconds"], 13)
+        self.assertEqual(user["tracks"], {"Song A": 2, "Song B": 1})
+        self.assertEqual(user["artists"], {"Artist A": 2, "Artist B": 1})
+        self.assertEqual(user["topTrack"], ["Song A", 2])
+        self.assertEqual(user["topArtist"], ["Artist A", 2])
+
+        server = self.store.server_stats("guild-1")
+        self.assertEqual(server["topRequester"][0], "user-1")
+        self.assertEqual(server["topTrack"], ["Song A", 2])
+        self.assertEqual(server["topArtist"], ["Artist A", 2])
+
+    def test_session_snapshots_are_isolated_and_restore_fallback_is_preserved(self):
+        session = {
+            "voiceChannelId": "voice-1",
+            "textChannelId": "text-1",
+            "current": {"url": "https://example.test/current", "title": "Current"},
+            "queue": [{"url": "https://example.test/queued", "title": "Queued"}],
+            "position": 42.5,
+        }
+        self.store.save_session("guild-1", session)
+        session["current"]["title"] = "mutated caller data"
+
+        current = self.store.get_session("guild-1")
+        self.assertEqual(current["current"]["title"], "Current")
+        current["queue"][0]["title"] = "mutated returned data"
+        self.assertEqual(self.store.get_session("guild-1")["queue"][0]["title"], "Queued")
+        self.assertEqual(self.store.get_last_session("guild-1")["position"], 42.5)
+
+        self.store.save_last_session("guild-2", {
+            "voiceChannelId": "voice-2",
+            "current": None,
+            "queue": [{"url": "https://example.test/legacy", "title": "Legacy"}],
+        })
+        self.store.save_session("guild-3", {
+            "voiceChannelId": "voice-3", "current": None, "queue": []
+        })
+        active = dict(self.store.sessions())
+        self.assertEqual(set(active), {"guild-1"})
+
+        self.store.clear_session("guild-1")
+        self.assertIsNone(self.store.get_session("guild-1"))
+        self.assertEqual(self.store.get_last_session("guild-1")["current"]["title"], "Current")
+        self.assertEqual(self.store.get_last_session("guild-2")["queue"][0]["title"], "Legacy")
+        self.assertEqual(set(dict(self.store.sessions())), set())
+
+    def test_legacy_music_json_fields_survive_normalization_and_updates(self):
+        self.store.write({
+            "rootExtension": {"migrationMarker": "keep"},
+            "guilds": {
+                "guild-1": {
+                    "legacyGuildField": {"ownerNote": "keep"},
+                    "settings": {"customLegacySetting": "preserve"},
+                    "stats": {
+                        "users": {}, "tracks": {}, "artists": {},
+                        "legacyCounters": {"daily": 17},
+                    },
+                }
+            },
+            "users": {},
+        })
+
+        self.store.record_request("guild-1", "user-1", {"title": "Song", "author": "Artist"})
+        raw = __import__("json").loads(self.path.read_text(encoding="utf-8"))
+        guild = raw["guilds"]["guild-1"]
+
+        self.assertEqual(raw["rootExtension"], {"migrationMarker": "keep"})
+        self.assertEqual(guild["legacyGuildField"], {"ownerNote": "keep"})
+        self.assertEqual(guild["settings"]["customLegacySetting"], "preserve")
+        self.assertEqual(guild["stats"]["legacyCounters"], {"daily": 17})
+        self.assertEqual(guild["stats"]["users"]["user-1"]["requests"], 1)
 
 
 if __name__ == "__main__":

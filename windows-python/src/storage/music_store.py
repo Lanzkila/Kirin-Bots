@@ -101,7 +101,12 @@ def _guild(root: dict[str, Any], guild_id: str) -> dict[str, Any]:
         "lastSession": guild.get("lastSession"),
     })
     stats = _dict(guild.get("stats"))
-    guild["stats"] = {"users": _dict(stats.get("users")), "tracks": _dict(stats.get("tracks")), "artists": _dict(stats.get("artists"))}
+    guild["stats"] = {
+        **stats,
+        "users": _dict(stats.get("users")),
+        "tracks": _dict(stats.get("tracks")),
+        "artists": _dict(stats.get("artists")),
+    }
     root["guilds"][guild_id] = guild
     return guild
 
