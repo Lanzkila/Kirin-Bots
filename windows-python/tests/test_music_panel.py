@@ -570,6 +570,66 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("\n**1.**", embed.description)
         self.assertNotIn("\\n", embed.description)
 
+    async def test_long_queue_title_is_clamped_and_revealed_privately(self):
+        full_title = "A" * 180
+        self.snapshot["queue"] = [{
+            "requestId": "long-title-1",
+            "url": "https://example.test/long-title",
+            "title": full_title,
+            "duration": 240,
+        }]
+        opener = self.make_interaction()
+
+        await self.manager._show_queue(opener, self.snapshot, 0)
+
+        payload = opener.response.send_message.await_args.kwargs
+        self.assertIn("A" * 55 + "…", payload["embed"].description)
+        self.assertNotIn(full_title, payload["embed"].description)
+        self.assertIsNotNone(payload["view"])
+
+        reveal_button = next(
+            item for item in payload["view"].children
+            if str(getattr(item, "custom_id", "")).startswith("kirin_music:queue_title:")
+        )
+        self.assertEqual(reveal_button.label, "…")
+
+        reveal_interaction = self.make_interaction()
+        await reveal_button.callback(reveal_interaction)
+
+        reveal_interaction.response.send_message.assert_awaited_once()
+        reveal_payload = reveal_interaction.response.send_message.await_args.kwargs
+        self.assertTrue(reveal_payload["ephemeral"])
+        self.assertEqual(reveal_payload["embed"].title, "Tajuk penuh")
+        self.assertEqual(reveal_payload["embed"].description, full_title)
+
+    async def test_stale_queue_title_button_does_not_show_a_different_track(self):
+        self.snapshot["queue"] = [{
+            "requestId": "old-track",
+            "url": "https://example.test/old",
+            "title": "A" * 100,
+            "duration": 240,
+        }]
+        opener = self.make_interaction()
+        await self.manager._show_queue(opener, self.snapshot, 0)
+        view = opener.response.send_message.await_args.kwargs["view"]
+        reveal_button = next(
+            item for item in view.children
+            if str(getattr(item, "custom_id", "")).startswith("kirin_music:queue_title:")
+        )
+
+        self.queue.value["queue"] = [{
+            "requestId": "different-track",
+            "url": "https://example.test/new",
+            "title": "Different song",
+            "duration": 120,
+        }]
+        clicked = self.make_interaction()
+        await reveal_button.callback(clicked)
+
+        clicked.response.send_message.assert_awaited_once()
+        self.assertIn("sudah berubah", clicked.response.send_message.await_args.args[0])
+        self.assertIsNone(clicked.response.send_message.await_args.kwargs["embed"])
+
     async def test_on_ready_publishes_manual_resume_panel_without_autoplay(self):
         voice_id = "345678901234567890"
         text_id = "234567890123456789"
