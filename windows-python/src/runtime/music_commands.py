@@ -695,6 +695,16 @@ def register_music_commands(
         except Exception as error:
             await report_error(ctx, error)
 
+    @bot.bridge_command(name="play", description="Mainkan lagu, pautan atau YouTube playlist")
+    @bridge.bridge_option(
+        "query", str,
+        description="Nama lagu, URL lagu atau YouTube playlist",
+        min_length=1,
+        max_length=512,
+    )
+    async def music_play(ctx: Any, query: str) -> None:
+        await _handle_play_request(ctx, query)
+
     @bot.bridge_command(name="queue", description="Lihat lagu semasa dan senarai queue")
     async def music_queue(ctx: Any) -> None:
         guild = _guild(ctx)
