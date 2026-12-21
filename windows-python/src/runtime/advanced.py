@@ -857,10 +857,20 @@ class AdvancedRuntime:
                         member = await guild.fetch_member(target.id)
                     except Exception:
                         member = None
-                await _respond(ctx, "", ephemeral=True, embed=await self.level_rewards.user_embed(guild, target, member, page))
+                await _respond(
+                    ctx, "", ephemeral=True,
+                    embed=await self.level_rewards.user_embed(guild, target, member, page),
+                    view=self.level_rewards.user_view(guild, target, member, ctx.author.id, page),
+                )
                 return
             if selected == "status":
-                await _respond(ctx, "", ephemeral=True, embed=await self.level_rewards.status_embed(guild))
+                controls = self.level_rewards.admin_view(guild, ctx.author.id) if (
+                    _has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles")
+                ) else None
+                await _respond(
+                    ctx, "", ephemeral=True,
+                    embed=await self.level_rewards.status_embed(guild), view=controls,
+                )
                 return
             if not (_has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles")):
                 await _respond(ctx, "❌ Tetapan ganjaran memerlukan Manage Server dan Manage Roles.")
