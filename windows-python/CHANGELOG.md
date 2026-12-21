@@ -4,7 +4,21 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 16:43 MYT_
+_Generated: 21 Dec 2026 • 18:54 MYT_
+
+## 21 Dec 2026 • 18:54 MYT — `3d9530a`
+
+**test(python): cover mapped watchlist list callback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d9530ac190a0430d2da9c6733d489bc88aaa9c3)
+
+- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
+
+## 21 Dec 2026 • 18:54 MYT — `24c8c06`
+
+**fix(python): remove duplicate watchlist list subcommand**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24c8c06e0c6438211e4a3e05e98a42456f3d81a4)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
 
 ## 21 Dec 2026 • 16:42 MYT — `e13dea1`
 
@@ -783,20 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14601ff4091bdc0a1a90dd1935391d0f23274a1d)
 
 - ✏️ Updated: `windows-python/src/runtime/music_player.py`
-
-## 20 Dec 2026 • 22:43 MYT — `5400a34`
-
-**feat(python): retain playlist metadata for queue cards**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5400a3446a5086277de4b9934ba9db13038a15c6)
-
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-
-## 20 Dec 2026 • 22:38 MYT — `3864f79`
-
-**docs(python): mark atomic Presence Auto port verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3864f7953fe509937d35d6594334afe0b4e3a16f)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
