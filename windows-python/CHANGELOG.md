@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:46 MYT_
+_Generated: 21 Dec 2026 • 14:47 MYT_
+
+## 21 Dec 2026 • 14:47 MYT — `c94a806`
+
+**test(python): await stable playback state after Presence refresh**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c94a806bf249ae9649e0581711d69c092037a478)
+
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:46 MYT — `a8518fc`
 
@@ -814,15 +821,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ➕ Added: `windows-python/src/runtime/help.py`
 - ➕ Added: `windows-python/tests/test_runtime_help.py`
-
-## 20 Dec 2026 • 12:33 MYT — `092af3a`
-
-**Match leaderboard rank cards with Discord member and guild images**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/092af3adab445edc3962a9e0697148016c9096b9)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-- ✏️ Updated: `windows-python/src/runtime/rank_cards.py`
-- ✏️ Updated: `windows-python/tests/test_rank_cards.py`
 
 ---
 
