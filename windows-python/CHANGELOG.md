@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 01:35 MYT_
 
+## 22 Dec 2026 • 01:35 MYT — `dc407d3`
+
+**test(music): cover Python queue title reveal and stale actions**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dc407d346517737284c92951c713aa326ac27e4a)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
 ## 22 Dec 2026 • 01:35 MYT — `f22c004`
 
 **fix(music): clamp Python queue titles and add reveal buttons**  
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24c8c06e0c6438211e4a3e05e98a42456f3d81a4)
 
 - ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
-
-## 21 Dec 2026 • 16:42 MYT — `e13dea1`
-
-**docs(python): clarify Python core matrix target**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e13dea16db9b53bfe3d42245d0879c2e05171807)
-
-- ✏️ Updated: `windows-python/README.md`
 
 ---
 
