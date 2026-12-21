@@ -4,7 +4,17 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:00 MYT_
+_Generated: 21 Dec 2026 • 14:02 MYT_
+
+## 21 Dec 2026 • 14:02 MYT — `854a566`
+
+**fix(python): persist idle voice context and reset presence timers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/854a566d38fb08dd6256455ad2b4b7b928b4c5e8)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:00 MYT — `9efe295`
 
@@ -835,16 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `windows-python/src/services/social_sources.py`
 - ➕ Added: `windows-python/src/storage/notification_feed_store.py`
-
-## 20 Dec 2026 • 11:36 MYT — `948b02e`
-
-**docs(windows-python): document AniList and MAL integration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/948b02e5e8e6112c3f322c5388034321c3725d55)
-
-- ✏️ Updated: `windows-python/README.md`
-- ➕ Added: `windows-python/docs/anilist-mal-runtime.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
