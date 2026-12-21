@@ -2099,4 +2099,21 @@ class MusicPanelManager:
             raise ValueError("Pengguna Discord tidak dijumpai.")
         snapshot = await self._queue.snapshot(guild.id)
         owner = type("QueueOwner", (), {"user": member, "guild": guild})()
-        await self._respond(context, view=self._queue_view(owner, snapshot, 0))
+        view = self._queue_view(owner, snapshot, 0)
+        allowed_mentions = self._no_mentions()
+        respond = getattr(context, "respond", None)
+        if callable(respond):
+            kwargs: dict[str, Any] = {"view": view}
+            if getattr(context, "is_app", False):
+                kwargs["ephemeral"] = True
+            if allowed_mentions is not None:
+                kwargs["allowed_mentions"] = allowed_mentions
+            await respond(**kwargs)
+            return
+        send = getattr(context, "send", None)
+        if not callable(send):
+            raise RuntimeError("Context Discord tidak menyediakan kaedah menghantar queue.")
+        kwargs = {"view": view}
+        if allowed_mentions is not None:
+            kwargs["allowed_mentions"] = allowed_mentions
+        await send(**kwargs)
