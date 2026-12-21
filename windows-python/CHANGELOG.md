@@ -6,6 +6,20 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 02:00 MYT_
 
+## 22 Dec 2026 • 02:00 MYT — `26559b1`
+
+**Send Python Components V2 queue through command contexts**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26559b1b3471fc0c9ef49450cd1bdce226dd714f)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+
+## 22 Dec 2026 • 02:00 MYT — `db69b62`
+
+**Fix Python music receipt identity matching**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db69b6295b13d300044f4568a6b19f1a3c550bb0)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+
 ## 22 Dec 2026 • 01:59 MYT — `7eb4f38`
 
 **Port Node.js Components V2 music request and Now Playing receipts to Python**  
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b4ecd12309c070523f979946e282bfe98d43e4c9)
 
 - ✏️ Updated: `windows-python/tests/test_system_commands.py`
-
-## 21 Dec 2026 • 19:04 MYT — `6016628`
-
-**refactor(python): group system slash commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/601662855f434f5cc289cd4daf2861d050871636)
-
-- ✏️ Updated: `windows-python/src/runtime/system.py`
-
-## 21 Dec 2026 • 19:04 MYT — `9c12042`
-
-**refactor(python): group moderation slash commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c120429dd2eba7af0eab68ac0854cfe03ffd2d2)
-
-- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ---
 
