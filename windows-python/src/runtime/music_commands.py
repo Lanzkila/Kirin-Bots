@@ -436,9 +436,9 @@ def register_music_commands(
         requester_id = str(track.get("requester") or "").strip()
         cancelled = status == "cancelled"
         controls: list[Any] = []
+        view_holder: dict[str, Any] = {}
         if not playlist and request_id and requester_id:
             styles = discord_module.ButtonStyle
-            view_holder: dict[str, Any] = {}
 
             cancel_button = button_type(
                 label="Dibatalkan" if cancelled else "Batal",
