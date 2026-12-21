@@ -5,17 +5,17 @@ on:
     branches: [ main ]
     paths:
       - "desktop/**"
-      - "windows/src/**"
-      - "windows/package.json"
-      - "windows/package-lock.json"
+      - "window-nodejs/src/**"
+      - "window-nodejs/package.json"
+      - "window-nodejs/package-lock.json"
       - ".github/workflows/windows-desktop.yml"
   pull_request:
     branches: [ main ]
     paths:
       - "desktop/**"
-      - "windows/src/**"
-      - "windows/package.json"
-      - "windows/package-lock.json"
+      - "window-nodejs/src/**"
+      - "window-nodejs/package.json"
+      - "window-nodejs/package-lock.json"
       - ".github/workflows/windows-desktop.yml"
 
 permissions:
@@ -36,15 +36,15 @@ jobs:
         with:
           node-version: "24.17.0"
           cache: npm
-          cache-dependency-path: windows/package-lock.json
+          cache-dependency-path: window-nodejs/package-lock.json
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install existing bot production dependencies
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm ci --omit=dev
 
       - name: Run existing bot test suite
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm test
 
       - name: Check desktop JavaScript

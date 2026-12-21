@@ -31,15 +31,15 @@ These IDs are written by the Windows adapter as optional archive entries. The cu
 
 | Native file / path | Owner module | Portable handling |
 | --- | --- | --- |
-| `settings.json`, `warnings.json` | `windows/src/store.js` | Shared `bot` store |
-| `features.json` | `windows/src/feature-store.js` | Shared `community` and `anime_watchlist` stores |
-| `advanced.json` | `windows/src/advanced-store.js` | Shared `leveling` plus optional server/social configuration |
-| `music.json` | `windows/src/music-store.js` | Shared `music` store; active sessions are filtered |
-| `telegram.json` | `windows/src/telegram-bridge.js` | Optional bridge configuration; queues/cursors remain local |
-| `notification-center.json` | `windows/src/notification-center.js` | Optional Quiet Hours only; queue/history/attachments remain local |
-| `notification-feed.json` | `windows/src/notification-feed.js` | Local event history; not portable |
-| `presence.json` | `windows/src/presence.js` | Optional Manual/Auto preferences; runtime state is excluded |
-| `.kirin-runtime.lock` | `windows/src/runtime-lock.js` | Ephemeral process safety lock; never portable |
+| `settings.json`, `warnings.json` | `window-nodejs/src/store.js` | Shared `bot` store |
+| `features.json` | `window-nodejs/src/feature-store.js` | Shared `community` and `anime_watchlist` stores |
+| `advanced.json` | `window-nodejs/src/advanced-store.js` | Shared `leveling` plus optional server/social configuration |
+| `music.json` | `window-nodejs/src/music-store.js` | Shared `music` store; active sessions are filtered |
+| `telegram.json` | `window-nodejs/src/telegram-bridge.js` | Optional bridge configuration; queues/cursors remain local |
+| `notification-center.json` | `window-nodejs/src/notification-center.js` | Optional Quiet Hours only; queue/history/attachments remain local |
+| `notification-feed.json` | `window-nodejs/src/notification-feed.js` | Local event history; not portable |
+| `presence.json` | `window-nodejs/src/presence.js` | Optional Manual/Auto preferences; runtime state is excluded |
+| `.kirin-runtime.lock` | `window-nodejs/src/runtime-lock.js` | Ephemeral process safety lock; never portable |
 | `notification-pending/` | Notification delivery runtime | Attachment files; local-only and excluded |
 
 This inventory is based on the Windows source modules that create/read/write persistent data. Feature modules that delegate to `advanced-store.js`, `feature-store.js` or `music-store.js` do not create separate independent stores. Re-audit whenever a module adds a new persistent writer.

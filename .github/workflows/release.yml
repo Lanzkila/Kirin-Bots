@@ -638,16 +638,16 @@ jobs:
         with:
           node-version: "24.17.0"
           cache: npm
-          cache-dependency-path: windows/package-lock.json
+          cache-dependency-path: window-nodejs/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
 
       - name: Install bot production dependencies
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm ci --omit=dev
 
       - name: Run Windows bot tests
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm test
 
       - name: Check desktop JavaScript

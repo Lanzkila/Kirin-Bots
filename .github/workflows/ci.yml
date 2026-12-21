@@ -4,18 +4,18 @@ on:
   push:
     branches: [ main ]
     paths:
-      - "windows/src/**"
-      - "windows/test/**"
-      - "windows/package.json"
-      - "windows/package-lock.json"
+      - "window-nodejs/src/**"
+      - "window-nodejs/test/**"
+      - "window-nodejs/package.json"
+      - "window-nodejs/package-lock.json"
       - "android/legacy-server/**"
       - ".github/workflows/**"
   pull_request:
     paths:
-      - "windows/src/**"
-      - "windows/test/**"
-      - "windows/package.json"
-      - "windows/package-lock.json"
+      - "window-nodejs/src/**"
+      - "window-nodejs/test/**"
+      - "window-nodejs/package.json"
+      - "window-nodejs/package-lock.json"
       - "android/legacy-server/**"
       - ".github/workflows/**"
   workflow_dispatch:
@@ -51,15 +51,15 @@ jobs:
         with:
           node-version: "24.17.0"
           cache: npm
-          cache-dependency-path: windows/package-lock.json
+          cache-dependency-path: window-nodejs/package-lock.json
       - name: Install Windows bot dependencies
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm ci
       - name: Check Windows bot syntax
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm run check
       - name: Run Windows bot tests
-        working-directory: windows
+        working-directory: window-nodejs
         run: npm test
 
   legacy-controller:

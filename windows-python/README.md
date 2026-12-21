@@ -2,7 +2,7 @@
 
 Status: **WIP — major Python ports are now wired for Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center, AniList/MAL, Social, Video, Telegram Bridge, Health Watch, L4D2/Adult publishers, Auto-Link, Anime Tools/Compare and Rank Cards. Automated CI and live Discord/API acceptance remain; Desktop parity is deferred.**
 
-This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
+This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `window-nodejs/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `window-nodejs/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.14.11%20(Voice)-3776AB?logo=python&logoColor=white" alt="Recommended Python 3.14.11 patch for Discord voice runtime">
@@ -129,7 +129,7 @@ The Python module filenames follow the Node.js feature names where a direct coun
 
 The new stores accept explicit paths and use atomic, process-safe JSON updates. `read()` returns a detached snapshot; pass an edited object to `write(value)` rather than mutating a live cache.
 
-The Python process currently uses `windows-python/data` by default. It must not read or mutate `windows/data` until a tested migration plan is approved.
+The Python process currently uses `windows-python/data` by default. It must not read or mutate `window-nodejs/data` until a tested migration plan is approved.
 
 </details>
 
@@ -149,7 +149,7 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 
 - CI: [Windows Python CI](../.github/workflows/windows-python.yml) runs the core compile, wheel and unit-test matrix on Python 3.11, 3.12, 3.13, 3.14 and 3.15.3 across Windows and Ubuntu. The blocking Pycord voice contract runs on Python 3.12 and 3.14; Python 3.15.3 voice checks are explicitly experimental and non-blocking.
 - Auto changelog: [Windows Python Changelog](../.github/workflows/changelog-windows-python.yml) writes to [CHANGELOG.md](CHANGELOG.md).
-- Neither workflow runs Node.js Windows tests or updates `windows/CHANGELOG.md`.
+- Neither workflow runs Node.js Windows tests or updates `window-nodejs/CHANGELOG.md`.
 
 </details>
 
@@ -197,7 +197,7 @@ Core tests use the Python standard library. Install `.[discord]` for Gateway, co
 <details>
 <summary>Migration rule</summary>
 
-Keep `windows/` unchanged while this port is developed. Port one bounded feature at a time, preserve data contracts, test concurrency and failure behavior, and only consider runtime parity after Discord, voice, backup and Desktop integration layers have been implemented and verified separately.
+Keep `window-nodejs/` unchanged while this port is developed. Port one bounded feature at a time, preserve data contracts, test concurrency and failure behavior, and only consider runtime parity after Discord, voice, backup and Desktop integration layers have been implemented and verified separately.
 
 </details>
 

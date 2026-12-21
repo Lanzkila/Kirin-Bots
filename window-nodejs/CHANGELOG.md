@@ -750,4 +750,4 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 ---
 
-_This file is refreshed when windows/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._
+_This file is refreshed when window-nodejs/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._

@@ -2,7 +2,7 @@
 
 ## Reference repository
 
-- Laptop source: `Lanzkila/Kirin-Bots/windows/src/`
+- Laptop source: `Lanzkila/Kirin-Bots/window-nodejs/src/`
 - Android APK: `Lanzkila/Kirin-Bots/android/app/`
 - The laptop source defines expected bot behavior. The APK is a separate Android implementation.
 - Keep the two runtimes independent: Android work belongs in Kirin Bots and must not rewrite the Windows bot source.

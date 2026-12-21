@@ -4,10 +4,10 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'windows/**'
+      - 'window-nodejs/**'
       - 'desktop/**'
       - '.github/workflows/changelog-windows.yml'
-      - '!windows/CHANGELOG.md'
+      - '!window-nodejs/CHANGELOG.md'
   workflow_dispatch:
 
 concurrency:
@@ -35,11 +35,11 @@ jobs:
           set -euo pipefail
           export TZ='Asia/Kuala_Lumpur'
 
-          CHANGELOG='windows/CHANGELOG.md'
+          CHANGELOG='window-nodejs/CHANGELOG.md'
           SINCE_ISO="$(date -d '1 month ago' '+%Y-%m-%dT%H:%M:%S%z')"
           SINCE_LABEL="$(date -d '1 month ago' +'%d %b %Y')"
           NOW_LABEL="$(date +'%d %b %Y • %H:%M MYT')"
-          TRACKED_PATHS=("windows/" "desktop/" ":(exclude)$CHANGELOG")
+          TRACKED_PATHS=("window-nodejs/" "desktop/" ":(exclude)$CHANGELOG")
 
           {
             echo '# 📋 Kirin-Bots Windows Auto Changelog'
@@ -103,7 +103,7 @@ jobs:
           {
             echo '---'
             echo
-            echo '_This file is refreshed when windows/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
+            echo '_This file is refreshed when window-nodejs/ or desktop/ changes are pushed or when this workflow is run manually. Commits older than one month roll out of the generated history._'
           } >> "$CHANGELOG"
 
       - name: Commit & push changelog
@@ -112,7 +112,7 @@ jobs:
           set -euo pipefail
           git config --local user.email 'action@github.com'
           git config --local user.name 'Kirin-Bot'
-          git add 'windows/CHANGELOG.md'
+          git add 'window-nodejs/CHANGELOG.md'
           if git diff --cached --quiet; then
             echo 'No changelog changes to commit.'
             exit 0

@@ -37,7 +37,7 @@ CURRENT MAIN PATH — SELECTIVE AUDIO RESTORE
 
 WINDOWS REFERENCE
 -----------------
-- windows/src/music.js: yt-dlp stdout -> FFmpeg stdin -> PCM stdout -> discord.js AudioResource.
+- window-nodejs/src/music.js: yt-dlp stdout -> FFmpeg stdin -> PCM stdout -> discord.js AudioResource.
 - Keep the Windows implementation unchanged.
 - Do not send PCM directly to Koe: retain the Android raw-Opus frame contract.
 - Compare both platforms with the same source, network, Discord region and measurement definitions.

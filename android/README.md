@@ -22,7 +22,7 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 - A single Android foreground service owns the local Discord bot client.
 - Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
 - yt-dlp uses the native `youtubedl-android` runtime and KirinDL's Stable/Nightly updater; FFmpegKit remains the Opus/live and post-processing engine.
-- The Android project is isolated inside this directory. The Windows Node.js bot remains under `../windows/` and is not bundled into this app.
+- The Android project is isolated inside this directory. The Windows Node.js bot remains under `../window-nodejs/` and is not bundled into this app.
 - Music lyrics panel uses LiriQo's multi-provider gateway (Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu and KuGou), with LRCLIB as an independent fallback. Japanese-script metadata prioritizes PetitLyrics; other sources are tried for Malay, Indonesian and English songs. The panel displays provider attribution, supports plain/timestamped LRC lyrics, pagination and in-memory caching. Coverage depends on each song's upstream catalog.
 
 </details>

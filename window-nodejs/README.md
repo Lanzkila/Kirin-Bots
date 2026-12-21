@@ -161,7 +161,7 @@ The five Windows extension stores are optional archive entries. Current Android 
 
 ### Create a backup
 
-Run from the `windows/` folder with the bot stopped:
+Run from the `window-nodejs/` folder with the bot stopped:
 
 ```powershell
 npm run backup:create -- "D:\Backups\KirinBots.kbu"

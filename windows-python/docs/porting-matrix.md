@@ -1,6 +1,6 @@
 # Windows Node.js → Python porting matrix
 
-This audit is based on the current `windows/src/` modules, `windows/package.json`, the Windows roadmap, and the Desktop runtime packager.
+This audit is based on the current `window-nodejs/src/` modules, `window-nodejs/package.json`, the Windows roadmap, and the Desktop runtime packager.
 
 ## Ported into Python
 
@@ -56,7 +56,7 @@ This audit is based on the current `windows/src/` modules, `windows/package.json
 | Legacy Node canvas internals outside active render paths | `@napi-rs/canvas` APIs cannot be imported into Python | Active rank profile and leaderboard PNG rendering are rebuilt with Pillow in `src/runtime/rank_cards.py`; remaining inactive canvas variants are not part of the active Node render path |
 | `notification-feed.js` and the remaining portions of external integrations | These combine Discord payloads, Node dependencies, mutable state, polling loops and process lifecycle | Social, Video, Telegram Bridge, Health Watch, Auto-Link, Adult and L4D2 publishers now have Python runtime adapters; continue compatibility, security and live acceptance |
 | Desktop control integration | Current Desktop controller injects hooks into Node `globalThis` | Define a versioned local IPC contract and implement it on both sides only after the Python bot runtime is ready |
-| Packaging and release | Current Desktop packaging downloads Node and copies `windows/src/` plus `node_modules` | Separate Python package/installer/release workflow; keep current Desktop release workflow unchanged until acceptance |
+| Packaging and release | Current Desktop packaging downloads Node and copies `window-nodejs/src/` plus `node_modules` | Separate Python package/installer/release workflow; keep current Desktop release workflow unchanged until acceptance |
 
 ## Recommended implementation order
 
@@ -72,7 +72,7 @@ Do not schedule additional isolated helper ports, cosmetic rewrites or non-block
 
 ## Safety boundary
 
-`windows/` remains the production Node.js source used by the current Desktop packager. Do not delete it, redirect Desktop to Python, share live data directories, or declare the Python bot production-ready while any runtime adapter above remains incomplete.
+`window-nodejs/` remains the production Node.js source used by the current Desktop packager. Do not delete it, redirect Desktop to Python, share live data directories, or declare the Python bot production-ready while any runtime adapter above remains incomplete.
 
 | Telegram Bridge (telegram-bridge.js) | Bot API polling, source discovery, queue, media and delivery checkpoints | windows-python/src/services/telegram_api.py, src/storage/telegram_store.py and src/runtime/telegram_bridge.py — ported and covered by regression tests; live bot/channel acceptance remains WIP |
 | Health Watch (health-watch.js) | Dependency probes, consecutive failure alerts and recovery notifications | windows-python/src/runtime/health_watch.py — yt-dlp, FFmpeg, AniList GraphQL and MAL RSS checks; live Error Log routing remains WIP |

@@ -171,7 +171,7 @@ Legacy archives are read-only import sources. New backups must always be written
 The backup format, manifest schema, store IDs, integrity rules and restore behavior are universal. Android and Windows keep native file-system, lifecycle and UI adapters:
 
 - Android adapter: Kotlin; app-private files; existing Keystore-backed credential storage remains separate.
-- Windows adapter: Node.js; `windows/data`; existing secure OS credential storage remains separate.
+- Windows adapter: Node.js; `window-nodejs/data`; existing secure OS credential storage remains separate.
 - Windows Desktop UI invokes the existing bot process and must not create a second persistence implementation.
 
 Do not copy Node.js runtime code into Android. Interoperability is achieved by following this specification and sharing fixtures/tests, not by forcing one platform-specific runtime onto the other.

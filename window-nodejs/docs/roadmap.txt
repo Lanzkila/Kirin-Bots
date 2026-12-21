@@ -2,7 +2,7 @@ Windows source 2.2.1 — playlist queues and chat-aware Presence release notes (
 - [DONE] Extend the existing unreleased `2.2.1.md` development note with playlist queue and chat-aware Auto Presence changes.
 - [DONE] Record playlist CI #149 (59 tests passed) and Presence CI #150 (61 tests passed).
 - [TODO] Complete live yt-dlp/Discord playlist playback and Chat Activity Presence acceptance before publishing or tagging 2.2.1.
-- Scope: `windows/` source version only. Do not bump the package version or create a release until release approval.
+- Scope: `window-nodejs/` source version only. Do not bump the package version or create a release until release approval.
 
 Kirin Bots — Windows NodeJS Bot Source Roadmap
 =================================================
@@ -35,7 +35,7 @@ Discord Presence / Activity
 - [DONE] Add the server-only `/presence` command group with `set`, `auto`, `status` and `reset`; preserve existing slash command definitions and deployment flow.
 - [DONE] Restrict configuration changes to `BOT_OWNER_ID` or the Discord application/team owner.
 - [DONE] Validate activity type/text and Auto interval (30–3600 seconds); unsupported Custom Status is not exposed for bot accounts.
-- [DONE] Persist global Presence settings atomically in `windows/data/presence.json`; do not store credentials or the bot token there.
+- [DONE] Persist global Presence settings atomically in `window-nodejs/data/presence.json`; do not store credentials or the bot token there.
 - [DONE] Implement Manual mode, status inspection and idle Auto rotation with one unref'd timer, serialized Gateway updates and clean shutdown.
 - [DONE] Drive Auto overrides from real Music/Voice state: Listening to the playing track, Music Paused, Music Loading and Voice Connection reconnecting.
 - [DONE] Detect Discord GuildMessageTyping and posted guild messages as temporary Auto Presence states; detect song search requests from slash `/p` and `/play`, prefix play commands and the player Add modal.
@@ -53,10 +53,10 @@ YouTube / YouTube Music playlist queue
 - [DONE] Show playlist title and track count in the request receipt; add paginated `/queue` output so every queued track can be inspected across pages.
 - [DONE] Pass Windows syntax checks and the full Node test suite (59 passed, 0 failed) in [CI run #149](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50504102842).
 - [TODO] Verify real YouTube Music playlist extraction and ordered playback in a controlled Discord voice channel; CI uses metadata fixtures and does not replace a live yt-dlp/Discord playback test.
-- Scope: Windows NodeJS bot source only (`windows/`). Android-native music and other platform components remain unchanged until separately requested.
+- Scope: Windows NodeJS bot source only (`window-nodejs/`). Android-native music and other platform components remain unchanged until separately requested.
 
 Source ownership and integration
-- The source of truth for the original Windows bot is `windows/src/`, with dependencies and scripts in `windows/package.json` and `windows/package-lock.json`.
+- The source of truth for the original Windows bot is `window-nodejs/src/`, with dependencies and scripts in `window-nodejs/package.json` and `window-nodejs/package-lock.json`.
 - Windows Desktop under root `desktop/` packages this source and delegates backup operations to this same adapter; it must not maintain a copied or separate bot implementation.
 - Android has a Kotlin/Kord-native implementation and a separate roadmap; it does not execute this NodeJS source.
 

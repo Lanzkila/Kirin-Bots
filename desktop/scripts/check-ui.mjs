@@ -7,14 +7,14 @@ const [html, js, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistT
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
-  readFile(resolve(root, '../windows/src/index.js'), 'utf8'),
-  readFile(resolve(root, '../windows/src/music.js'), 'utf8'),
-  readFile(resolve(root, '../windows/src/music-playlist.js'), 'utf8'),
-  readFile(resolve(root, '../windows/src/presence.js'), 'utf8'),
-  readFile(resolve(root, '../windows/test/music-playlist.test.js'), 'utf8'),
-  readFile(resolve(root, '../windows/test/presence.test.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/index.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/music.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/music-playlist.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/presence.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/test/music-playlist.test.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/test/presence.test.js'), 'utf8'),
   readFile(resolve(root, 'scripts/prepare-runtime.mjs'), 'utf8'),
-  readFile(resolve(root, '../windows/src/kirin-backup.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/kirin-backup.js'), 'utf8'),
   readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
   readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
   readFile(resolve(root, 'package.json'), 'utf8'),
@@ -193,8 +193,8 @@ const backupBridgeWired = bridge.includes("request.action === 'backup:create'")
 const missingHandlers = !js.includes("presenceManualForm?.addEventListener('submit'")
   || !js.includes("presenceTimer = setInterval")
   || !js.includes("clearInterval(presenceTimer)");
-const sharedBotRuntime = runtimeScript.includes("await cp(join(windowsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });")
-  && runtimeScript.includes("await cp(join(windowsDir, 'package.json'), join(botRuntimeDir, 'package.json'));");
+const sharedBotRuntime = runtimeScript.includes("await cp(join(nodejsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });")
+  && runtimeScript.includes("await cp(join(nodejsDir, 'package.json'), join(botRuntimeDir, 'package.json'));");
 const playlistRuntimeWired = sharedBotRuntime
   && botMusic.includes("require('./music-playlist')")
   && botMusic.includes('--flat-playlist')

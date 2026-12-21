@@ -9,11 +9,11 @@ import { pipeline } from 'node:stream/promises';
 
 const NODE_VERSION = '24.17.0';
 const desktopDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const windowsDir = resolve(desktopDir, '..', 'windows');
+const nodejsDir = resolve(desktopDir, '..', 'window-nodejs');
 const runtimeDir = join(desktopDir, 'runtime');
 const botRuntimeDir = join(runtimeDir, 'bot');
 const nodeRuntimeDir = join(runtimeDir, 'node');
-const botNodeModules = join(windowsDir, 'node_modules');
+const botNodeModules = join(nodejsDir, 'node_modules');
 
 async function download(url, destination) {
   const response = await fetch(url, { redirect: 'follow' });
@@ -100,7 +100,7 @@ async function fingerprintDirectory(root, hash) {
 
 async function prepareBotRuntime() {
   if (!existsSync(botNodeModules)) {
-    throw new Error('windows/node_modules tidak dijumpai. Jalankan npm ci --omit=dev dalam folder windows dahulu.');
+    throw new Error('window-nodejs/node_modules tidak dijumpai. Jalankan npm ci --omit=dev dalam folder window-nodejs dahulu.');
   }
   if (!existsSync(join(botNodeModules, 'discord.js'))) {
     throw new Error('discord.js tidak dijumpai. Pasang production dependencies bot dengan npm ci --omit=dev.');
@@ -108,10 +108,10 @@ async function prepareBotRuntime() {
 
   await rm(botRuntimeDir, { recursive: true, force: true });
   await mkdir(botRuntimeDir, { recursive: true });
-  await cp(join(windowsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });
+  await cp(join(nodejsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });
   await cp(join(desktopDir, '..', 'backup'), join(botRuntimeDir, 'backup'), { recursive: true });
   await cp(botNodeModules, join(botRuntimeDir, 'node_modules'), { recursive: true });
-  await cp(join(windowsDir, 'package.json'), join(botRuntimeDir, 'package.json'));
+  await cp(join(nodejsDir, 'package.json'), join(botRuntimeDir, 'package.json'));
   await cp(join(desktopDir, 'runtime-template', 'desktop-control.cjs'), join(botRuntimeDir, 'desktop-control.cjs'));
   await mkdir(join(botRuntimeDir, 'data'), { recursive: true });
   await writeFile(join(botRuntimeDir, 'data', '.gitkeep'), '');
@@ -122,7 +122,7 @@ async function prepareBotRuntime() {
   hash.update(await readFile(join(botRuntimeDir, 'package.json')));
   hash.update(await readFile(join(botRuntimeDir, 'desktop-control.cjs')));
   hash.update(NODE_VERSION);
-  const lockFile = join(windowsDir, 'package-lock.json');
+  const lockFile = join(nodejsDir, 'package-lock.json');
   if (existsSync(lockFile)) hash.update(await readFile(lockFile));
   const fingerprint = hash.digest('hex');
   const desktopPackage = JSON.parse(await readFile(join(desktopDir, 'package.json'), 'utf8'));

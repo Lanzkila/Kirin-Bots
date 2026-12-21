@@ -110,7 +110,7 @@ Android 0.3.17 — Presence parity target
 - [TODO] Promote the Android prerelease to stable only after the physical-device and controlled Discord acceptance checks pass.
 
 Roadmap ownership and implementation dependency
-- Raw NodeJS source/runtime and `/presence` command: `windows/docs/roadmap.txt`.
+- Raw NodeJS source/runtime and `/presence` command: `window-nodejs/docs/roadmap.txt`.
 - Windows Tauri Desktop navigation and full-page UI: `desktop/docs/roadmap.txt`.
 - Android Kotlin/Kord runtime, header button and full-page UI: this file (`android/docs/roadmap.txt`).
 - Implement Android only after the raw-source Presence behavior is defined; retain the Android single-local-runtime architecture and Kotlin/Kord-native implementation.
@@ -175,7 +175,7 @@ Release automation — WIP
 - [TODO] Promote either prerelease only after its platform-specific device/desktop and Discord acceptance checks pass.
 
 - Android APK is the phone version of Lanzkila/Kirin-Bots.
-- Use windows/src in Lanzkila/Kirin-Bots as the reference for bot behavior and feature scope.
+- Use window-nodejs/src in Lanzkila/Kirin-Bots as the reference for bot behavior and feature scope.
 - Run exactly one bot instance locally on the phone; no VPS/backend is required for the intended APK.
 - Keep Kotlin/Compose for the Android UI and Android lifecycle.
 - Do not copy Windows executables, file paths, child-process assumptions or desktop UI into the APK.

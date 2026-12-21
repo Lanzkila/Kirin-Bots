@@ -53,7 +53,7 @@ Phase 2 — Raw universal core (WIP)
 
 Legacy Windows ZIP v1 — read-only migration into .kbu
 -----------------------------------------------------
-- [DONE] Keep `windows/src/full-backup.js` only as the legacy Windows ZIP v1 writer/fixture source.
+- [DONE] Keep `window-nodejs/src/full-backup.js` only as the legacy Windows ZIP v1 writer/fixture source.
 - [DONE] Convert known Windows legacy ZIP v1 archives into .kbu using the `backup:import` CLI.
 - [DONE] Validate the legacy manifest, ZIP paths, root entries, declared data-file count and archive size before conversion.
 - [DONE] Import only explicit allowlisted JSON stores; ignore attachments, logs, temporary data, credentials and other unrecognized payloads.
@@ -78,7 +78,7 @@ Phase 4 — Final registry and cross-platform fixtures
 
 Phase 5 — Native platform adapters (WIP)
 -----------------------------------------
-- [DONE] Implement the Windows NodeJS adapter in `windows/src/kirin-backup.js`; consume the root `backup/` core using five shared core and five optional Windows extension stores.
+- [DONE] Implement the Windows NodeJS adapter in `window-nodejs/src/kirin-backup.js`; consume the root `backup/` core using five shared core and five optional Windows extension stores.
 - [WIP] Android Kotlin adapter is implemented and Android CI passed in [run #50056429115](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50056429115); shared binary-fixture and physical-device acceptance remain open.
 - [TODO] Keep file names, lifecycle handling and per-platform schema migration inside each adapter, not in the public .kbu format.
 - [TODO] Preserve the existing Windows bot runtime and Android single-local-runtime architecture.

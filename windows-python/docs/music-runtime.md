@@ -2,7 +2,7 @@
 
 ## Status
 
-The Python Music feature port is wired in `windows-python/`. Automated regression CI and controlled live Discord/FFmpeg acceptance are tracked separately; do not treat this document as a production-readiness sign-off. The original Node.js `windows/` and Desktop package remain unchanged.
+The Python Music feature port is wired in `windows-python/`. Automated regression CI and controlled live Discord/FFmpeg acceptance are tracked separately; do not treat this document as a production-readiness sign-off. The original Node.js `window-nodejs/` and Desktop package remain unchanged.
 
 ## Playback commands
 
@@ -61,7 +61,7 @@ Filter, equalizer and Karaoke changes are applied to the next track; they do not
 - Loop repeats the current track without adding it to History, while still incrementing playback statistics, matching the Node.js runtime.
 - `/join` may be used outside the configured music request channel; actual song requests remain restricted to the configured channel. Joining/playback moves an existing bot voice connection to the caller's voice channel.
 - Music settings are normalized when read from the legacy `guilds` / `users` JSON store. Invalid filters, colors, IDs, timer values and EQ gains fall back to safe values.
-- MusicStore preserves unknown root, guild, settings and `stats` extension fields during normalization; synthetic tests cover history/favourites limits, playlist ordering, statistics, session snapshots and legacy-field retention. A sanitized fixture derived from the real Windows `music.json` retains 28 anonymized History rows plus legacy settings and statistics. The round-trip test verifies settings migration, data preservation and failed-write rollback without modifying `windows/data/music.json`.
+- MusicStore preserves unknown root, guild, settings and `stats` extension fields during normalization; synthetic tests cover history/favourites limits, playlist ordering, statistics, session snapshots and legacy-field retention. A sanitized fixture derived from the real Windows `music.json` retains 28 anonymized History rows plus legacy settings and statistics. The round-trip test verifies settings migration, data preservation and failed-write rollback without modifying `window-nodejs/data/music.json`.
 - YouTube and YouTube Music playlist requests use bounded yt-dlp flat-playlist metadata; private, deleted and malformed entries are skipped, valid tracks keep their original order, and the queue confirmation card shows the playlist title, canonical URL, thumbnail and accepted track count.
 - Current sessions are checkpointed and restored according to the 24/7 setting. Normal sessions remain available for a manual `/musicresume`.
 
@@ -75,10 +75,10 @@ A manual, non-destructive live voice smoke workflow is available at `.github/wor
 3. The workflow connects the bot, serves a generated five-second local test tone, sends it through the real `DiscordMusicPlayer` and Pycord/FFmpeg Opus pipeline, checks that the played statistic increments and that 24/7 keeps the voice connection alive, then shuts the player down and disconnects.
 4. This workflow verifies real Discord Gateway/voice transport and the Music player path. It does not call YouTube/yt-dlp or replace the remaining manual checks for real track/playlist requests, Vote Skip, DJ permissions, member leave/join timers and Gateway reconnect.
 
-The workflow is manual only and uses a temporary MusicStore, so it does not edit the bot's production `windows/data/music.json`.
+The workflow is manual only and uses a temporary MusicStore, so it does not edit the bot's production `window-nodejs/data/music.json`.
 
 ## Acceptance still required
 
 - Python CI #50748616194 (#225) passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs. The voice jobs execute a real FFmpeg-to-Opus smoke test on Windows and Ubuntu using a local WAV stream, volume/bass/EQ filters, a real Opus frame read, and a check that FFmpeg terminates after cleanup. Coverage also includes MusicStore fixture round-trip/rollback, queue rendering, live/completed resume, pause-preserving volume rebuild, idle voice tracking, request-channel policy, Stop/24/7 reset, EQ/volume rounding, Loop history and Presence after automatic track advance.
 - Test real Discord Gateway/voice joining and playback in a controlled guild, including single-track/playlist imports, voice member leave/join timers, DJ permissions, Vote Skip, FFmpeg filters, 24/7 restart recovery and Gateway reconnect. The local FFmpeg/Opus encoder path and cleanup are now exercised automatically in CI; Discord transport and live playback are not simulated by that smoke test.
-- Live Windows data has only been read as a sanitized fixture; the original `windows/data/music.json` was not modified. Recheck the fixture whenever the Node.js store schema changes.
+- Live Windows data has only been read as a sanitized fixture; the original `window-nodejs/data/music.json` was not modified. Recheck the fixture whenever the Node.js store schema changes.
