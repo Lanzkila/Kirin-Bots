@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:37 MYT_
+_Generated: 21 Dec 2026 • 13:38 MYT_
+
+## 21 Dec 2026 • 13:37 MYT — `fd8ba00`
+
+**test(python): align MusicStore global play statistics expectations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd8ba00ac9c0e3e9e041c2b91f0f7747dcc38965)
+
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 13:36 MYT — `097dd53`
 
@@ -844,14 +851,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ➕ Added: `windows-python/src/runtime/anime_integrations.py`
 - ➕ Added: `windows-python/tests/test_anime_integrations.py`
-
-## 20 Dec 2026 • 11:27 MYT — `993f69f`
-
-**feat(windows-python): add AniList and MAL feed clients**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/993f69f5bf8240850e81dee1460c437039c28a20)
-
-- ➕ Added: `windows-python/src/services/anilist.py`
-- ➕ Added: `windows-python/src/services/mal_news.py`
 
 ---
 
