@@ -1,8 +1,9 @@
 <resources>
     <style name="KirinBots.SplashTheme" parent="@style/KirinBots.Theme">
         <item name="android:windowSplashScreenBackground">@color/kirinbots_splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/kirinbots_logo</item>
-        <item name="android:windowSplashScreenIconBackgroundColor">@color/kirinbots_icon_background</item>
-        <item name="android:windowSplashScreenAnimationDuration">220</item>
+        <!-- Keep the Android 12+ system splash visually empty before the full Compose splash. -->
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/kirinbots_splash_empty</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@android:color/transparent</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
     </style>
 </resources>
