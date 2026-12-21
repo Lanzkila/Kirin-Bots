@@ -4,7 +4,28 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 15:10 MYT_
+_Generated: 21 Dec 2026 • 15:59 MYT_
+
+## 21 Dec 2026 • 15:59 MYT — `7987da5`
+
+**test(python): cover Community lifecycle recovery**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7987da5a69e432ab33c885b028337f460c75d9c4)
+
+- ✏️ Updated: `windows-python/tests/test_community.py`
+
+## 21 Dec 2026 • 15:59 MYT — `f718c89`
+
+**fix(python): commit ticket closure and cleanup atomically**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f718c89aea5b475b93a909ad769573855da1a5a9)
+
+- ✏️ Updated: `windows-python/src/storage/feature_store.py`
+
+## 21 Dec 2026 • 15:59 MYT — `b8fc94a`
+
+**fix(python): harden Community ticket and expiry recovery**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8fc94a8364b12a8b655200acdae9832be7f5f91)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ## 21 Dec 2026 • 15:10 MYT — `9f5b0c0`
 
@@ -771,39 +792,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/music_queue.py`
 - ➕ Added: `windows-python/tests/test_admin_commands.py`
 - ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 22:03 MYT — `4e3aba7`
-
-**fix(python): restore comma in anime help examples**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e3aba7d718348d9bf14836796ee79c0e4d04644)
-
-- ✏️ Updated: `windows-python/src/runtime/help.py`
-
-## 20 Dec 2026 • 22:02 MYT — `fe886cb`
-
-**feat(python): port upcoming anime airing command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe886cb36d027697c550f94bbb00be905bdb7119)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
-- ✏️ Updated: `windows-python/src/runtime/help.py`
-- ✏️ Updated: `windows-python/src/services/anilist.py`
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-- ✏️ Updated: `windows-python/tests/test_anime_services.py`
-
-## 20 Dec 2026 • 21:56 MYT — `8b27121`
-
-**fix(python): match legacy notify catch-up and IPv6 feed URLs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b27121f5b0999a2e4727581bd3c081716150d0b)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
-- ✏️ Updated: `windows-python/src/services/rss_feed.py`
-- ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
 
 ---
 
