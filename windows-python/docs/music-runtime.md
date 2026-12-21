@@ -65,8 +65,20 @@ Filter, equalizer and Karaoke changes are applied to the next track; they do not
 - YouTube and YouTube Music playlist requests use bounded yt-dlp flat-playlist metadata; private, deleted and malformed entries are skipped, valid tracks keep their original order, and the queue confirmation card shows the playlist title, canonical URL, thumbnail and accepted track count.
 - Current sessions are checkpointed and restored according to the 24/7 setting. Normal sessions remain available for a manual `/musicresume`.
 
+
+## Manual Discord voice acceptance
+
+A manual, non-destructive live voice smoke workflow is available at `.github/workflows/music-live-voice.yml`.
+
+1. Add the bot token as the repository Actions secret `KIRIN_MUSIC_LIVE_TEST_TOKEN`. Do not put the token in workflow inputs, source files, or chat.
+2. Open **Actions → Kirin-Bots Music Live Voice Smoke → Run workflow** and enter a test Guild ID plus a dedicated, empty Voice Channel ID.
+3. The workflow connects the bot, serves a generated five-second local test tone, sends it through the real `DiscordMusicPlayer` and Pycord/FFmpeg Opus pipeline, checks that the played statistic increments and that 24/7 keeps the voice connection alive, then shuts the player down and disconnects.
+4. This workflow verifies real Discord Gateway/voice transport and the Music player path. It does not call YouTube/yt-dlp or replace the remaining manual checks for real track/playlist requests, Vote Skip, DJ permissions, member leave/join timers and Gateway reconnect.
+
+The workflow is manual only and uses a temporary MusicStore, so it does not edit the bot's production `windows/data/music.json`.
+
 ## Acceptance still required
 
-- Python CI #50747759310 (#223) passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs. The voice jobs also execute a real FFmpeg-to-Opus smoke test on Windows and Ubuntu using a local WAV stream, volume/bass/EQ filters, a real Opus frame read, and an assertion that FFmpeg terminates after cleanup. Coverage also includes MusicStore fixture round-trip/rollback, queue rendering, live/completed resume, pause-preserving volume rebuild, idle voice tracking, request-channel policy, Stop/24/7 reset, EQ/volume rounding, Loop history and Presence after automatic track advance.
+- Python CI #50748616194 (#225) passed all 8 Windows/Linux/Python 3.11–3.13/Pycord voice jobs. The voice jobs execute a real FFmpeg-to-Opus smoke test on Windows and Ubuntu using a local WAV stream, volume/bass/EQ filters, a real Opus frame read, and a check that FFmpeg terminates after cleanup. Coverage also includes MusicStore fixture round-trip/rollback, queue rendering, live/completed resume, pause-preserving volume rebuild, idle voice tracking, request-channel policy, Stop/24/7 reset, EQ/volume rounding, Loop history and Presence after automatic track advance.
 - Test real Discord Gateway/voice joining and playback in a controlled guild, including single-track/playlist imports, voice member leave/join timers, DJ permissions, Vote Skip, FFmpeg filters, 24/7 restart recovery and Gateway reconnect. The local FFmpeg/Opus encoder path and cleanup are now exercised automatically in CI; Discord transport and live playback are not simulated by that smoke test.
 - Live Windows data has only been read as a sanitized fixture; the original `windows/data/music.json` was not modified. Recheck the fixture whenever the Node.js store schema changes.
