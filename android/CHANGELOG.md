@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:21 MYT_
+_Generated: 21 Dec 2026 • 21:35 MYT_
+
+## 21 Dec 2026 • 21:35 MYT — `1370593`
+
+**chore(android): prepare 0.3.26 prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1370593d85898e4c6004ffa0ea4f0642f2a2a390)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ➕ Added: `android/release notes/0.3.26.md`
 
 ## 21 Dec 2026 • 21:21 MYT — `532f0d9`
 
@@ -744,13 +753,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/19973f3041d2f6c7fecf726ad0244804b07cc67d)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AppUpdateManager.kt`
-
-## 17 Dec 2026 • 23:47 MYT — `d21d059`
-
-**Test update channel synchronization for plain version builds**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d21d059efc7c4bcac98ee8b0600e6067c318dc40)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AppUpdateManagerTest.kt`
 
 ---
 
