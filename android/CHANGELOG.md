@@ -4,7 +4,28 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:04 MYT_
+_Generated: 22 Dec 2026 • 01:05 MYT_
+
+## 22 Dec 2026 • 01:05 MYT — `ad8b6be`
+
+**docs(android): note splash display timing adjustment**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad8b6be9d71bbc345e3f443d24b65bb1e6a4e39b)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 01:05 MYT — `ddef23f`
+
+**ui(android): slightly extend complete splash display**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ddef23f8e58f0c5138b6c3b98b80e829028f1e2f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
+
+## 22 Dec 2026 • 01:04 MYT — `1c3a55a`
+
+**docs(android): record duplicate splash logo removal**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c3a55a4f8a11233a76116b7315f18820fe23a02)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 01:03 MYT — `27b830f`
 
@@ -738,27 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/62d6c26522835ac13f552fb85231a966f4638a90)
 
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicPlaybackTrace.kt`
-
-## 18 Dec 2026 • 19:37 MYT — `20a7519`
-
-**docs(android): add music streaming roadmap pointer**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20a75193c52da14340a386bed2f763861d51c46b)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 18 Dec 2026 • 19:37 MYT — `ad520d5`
-
-**docs(android): link isolated music streaming roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad520d5cee0409c203571ddccc428cdb46815830)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 18 Dec 2026 • 19:37 MYT — `c6bed14`
-
-**docs(android): add Android music streaming optimization roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c6bed1466b75da9c8dd28026bad1fb7f1c9b2636)
-
-- ➕ Added: `android/docs/roadmap-music-streaming.txt`
 
 ---
 
