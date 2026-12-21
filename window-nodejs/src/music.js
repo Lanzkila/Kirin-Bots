@@ -801,8 +801,12 @@ async function queueTitleButton(i) {
   }
 
   const fullTitle = String(track.title || 'Tidak diketahui').replace(/\s+/g, ' ').trim();
+  const titleEmbed = new EmbedBuilder()
+    .setColor(0x5865F2)
+    .setTitle('Tajuk penuh')
+    .setDescription(escapeMarkdown(fullTitle.slice(0, 1800)));
   await i.reply({
-    content: '📄 **Tajuk penuh**\n' + escapeMarkdown(fullTitle.slice(0, 1800)),
+    embeds: [titleEmbed],
     flags: MessageFlags.Ephemeral,
     allowedMentions: { parse: [] }
   });
