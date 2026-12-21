@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:35 MYT_
+_Generated: 21 Dec 2026 • 14:39 MYT_
+
+## 21 Dec 2026 • 14:39 MYT — `4b55206`
+
+**test(python): validate sanitized Windows MusicStore fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b55206e34b1a6249205727465f812206e27e435)
+
+- ➕ Added: `windows-python/tests/fixtures/music-store-windows-legacy.json`
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 14:35 MYT — `faefa30`
 
@@ -836,14 +844,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ➕ Added: `windows-python/docs/telegram-health-watch.md`
-
-## 20 Dec 2026 • 11:57 MYT — `48aa948`
-
-**fix(windows-python): correct Telegram tests and Health Watch responses**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48aa9481495eba7c145e2c4c3e5994538aaf8b60)
-
-- ✏️ Updated: `windows-python/src/runtime/health_watch.py`
-- ✏️ Updated: `windows-python/tests/test_telegram_bridge.py`
 
 ---
 
