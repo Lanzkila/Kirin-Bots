@@ -380,7 +380,13 @@ class SocialIntegrationsRuntime:
         fallback = self._embed_payload(source, item, test=test)
         view = self._social_view(source, item, test=test)
         if view is not None and getattr(view, "components_v2", False):
-            result = await self._deliver(channel, {"view": view, "allowed_mentions": fallback["allowed_mentions"]}, fallback)
+            payload: dict[str, Any] = {
+                "view": view,
+                "allowed_mentions": fallback["allowed_mentions"],
+            }
+            if fallback.get("content"):
+                payload["content"] = fallback["content"]
+            result = await self._deliver(channel, payload, fallback)
         else:
             if view is not None: fallback["view"] = view
             result = await self._deliver(channel, fallback)
