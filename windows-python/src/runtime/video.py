@@ -154,20 +154,46 @@ class VideoRuntime:
                 url=url,
             ))
         if secondary is not None:
-            button = button_type(style=secondary, label="Maklumat", custom_id=f"kirin_video:info:{key}")
+            button = button_type(style=secondary, emoji="ℹ️", custom_id=f"kirin_video:info:{key}")
 
             async def show_info(interaction: Any) -> None:
                 info = self._recall(key)
                 if info is None:
                     await interaction.response.send_message(
                         "Maklumat video telah tamat tempoh. Gunakan semula /video untuk membaca link itu.",
-                        ephemeral=True,
-                        allowed_mentions=self.discord.AllowedMentions.none(),
+                        ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none(),
                     )
                     return
+                ui = getattr(self.discord, "ui", None)
+                modal_type = getattr(ui, "DesignerModal", None)
+                text_type = getattr(ui, "TextDisplay", None)
+                if callable(modal_type) and callable(text_type):
+                    title = _clean(info.get("title") or "Video", 240)
+                    source = _clean(info.get("source") or "Video", 100)
+                    uploader = _clean(info.get("uploader") or "Tidak diketahui", 160)
+                    duration = format_video_time(info.get("duration"))
+                    views = _compact_count(info.get("views")) or "—"
+                    description = _clean(info.get("description") or "Tiada penerangan disediakan oleh sumber.", 2200)
+                    url = _safe_url(info.get("url")) or ""
+                    blocks = [
+                        f"### {title}\n**Sumber** · {source}\n**Uploader** · {uploader}\n**{'Status' if info.get('live') else 'Durasi'}** · {'🔴 LIVE' if info.get('live') else duration}\n**Tontonan** · {views}",
+                        f"**Penerangan**\n{description}",
+                        f"**Pautan sumber**\n<{url}>",
+                    ]
+                    modal = modal_type(
+                        *(text_type(block[:3900]) for block in blocks),
+                        title="Maklumat video", custom_id=f"kirin_video:modal:{interaction.user.id}", timeout=120,
+                    )
+                    class VideoInfoModal(modal_type):
+                        async def on_submit(self, modal_interaction: Any) -> None:
+                            if str(getattr(getattr(modal_interaction, "user", None), "id", "")) != str(interaction.user.id):
+                                await modal_interaction.response.send_message("❌ Popup ini bukan untuk pengguna ini.", ephemeral=True)
+                            else:
+                                await modal_interaction.response.defer()
+                    await interaction.response.send_modal(VideoInfoModal(*modal.children, title="Maklumat video", custom_id=f"kirin_video:modal:{interaction.user.id}", timeout=120))
+                    return
                 await interaction.response.send_message(
-                    embed=self._video_embed(info, details=True),
-                    ephemeral=True,
+                    embed=self._video_embed(info, details=True), ephemeral=True,
                     allowed_mentions=self.discord.AllowedMentions.none(),
                 )
 
