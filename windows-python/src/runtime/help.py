@@ -307,14 +307,14 @@ def _create_help_view(discord: Any, *, owner_id: object, guild_id: object, prefi
             return False
 
         async def _open_menu(self, interaction: Any) -> None:
-            options = [ui.SelectOption(
+            options = [discord.SelectOption(
                 label="Semua kategori", value="home:0", emoji="📖", default=self.category == "home"
             )]
             for key, item in categories.items():
                 _, _, page_count = _category_state(key, 0, categories=categories)
                 selected_page = self.page if key == self.category else 0
                 selected_page = min(selected_page, page_count - 1)
-                options.append(ui.SelectOption(
+                options.append(discord.SelectOption(
                     label=_safe_text(item["label"], 80), value=f"{key}:{selected_page}",
                     emoji=item["emoji"],
                     description=_safe_text(f"{page_count} halaman · {item['description']}", 95),
@@ -322,12 +322,12 @@ def _create_help_view(discord: Any, *, owner_id: object, guild_id: object, prefi
                 ))
             current, page, pages = self._state()
             if current != "home" and page > 0:
-                options.append(ui.SelectOption(
+                options.append(discord.SelectOption(
                     label="Halaman sebelumnya", value=f"{current}:{page - 1}", emoji="◀️",
                     description=f"{categories[current]['label']} · Halaman {page}/{pages}",
                 ))
             if current != "home" and page + 1 < pages:
-                options.append(ui.SelectOption(
+                options.append(discord.SelectOption(
                     label="Halaman seterusnya", value=f"{current}:{page + 1}", emoji="▶️",
                     description=f"{categories[current]['label']} · Halaman {page + 2}/{pages}",
                 ))
