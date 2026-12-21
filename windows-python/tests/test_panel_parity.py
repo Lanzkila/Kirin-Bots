@@ -7,6 +7,8 @@ from types import SimpleNamespace
 from runtime.advanced import AdvancedRuntime
 from runtime.help import _create_help_view
 from runtime.level_rewards import LevelRewardRuntime
+from runtime.anilist import AnimeIntegrationsRuntime
+from runtime.social import SocialIntegrationsRuntime
 
 
 class FakeButton:
@@ -59,6 +61,64 @@ class FakeDiscord:
     SelectOption = FakeSelectOption
 
 
+
+class FakeTextDisplay:
+    def __init__(self, content):
+        self.content = content
+
+class FakeContainer:
+    def __init__(self, *items, color=None, colour=None):
+        self.items = list(items)
+        self.color = color if color is not None else colour
+    def add_text(self, content): self.items.append(FakeTextDisplay(content))
+    def add_item(self, item): self.items.append(item)
+    def add_separator(self, **kwargs): self.items.append(("separator", kwargs))
+
+class FakeActionRow:
+    def __init__(self, *items): self.children = list(items)
+
+class FakeGallery:
+    def __init__(self): self.items = []
+    def add_item(self, url, **kwargs): self.items.append((url, kwargs))
+
+class FakeThumbnail:
+    def __init__(self, url, **kwargs): self.url, self.kwargs = url, kwargs
+
+class FakeSection:
+    def __init__(self, *items, accessory=None): self.items, self.accessory = list(items), accessory
+
+class FakeModal:
+    def __init__(self, *children, title, custom_id=None, timeout=None):
+        self.children, self.title, self.custom_id, self.timeout = list(children), title, custom_id, timeout
+
+class FakeLabel:
+    def __init__(self, *, label, item=None, description=None):
+        self.label, self.item, self.description = label, item, description
+
+class FakeV2UI(FakeUI):
+    DesignerView = FakeView
+    Container = FakeContainer
+    TextDisplay = FakeTextDisplay
+    ActionRow = FakeActionRow
+    MediaGallery = FakeGallery
+    Thumbnail = FakeThumbnail
+    Section = FakeSection
+    DesignerModal = FakeModal
+    Label = FakeLabel
+
+class FakeV2Styles(FakeStyles):
+    link = "link"
+
+class FakeAllowedMentions:
+    @staticmethod
+    def none(): return "none"
+    def __init__(self, **kwargs): self.kwargs = kwargs
+
+class FakeV2Discord(FakeDiscord):
+    ui = FakeV2UI
+    ButtonStyle = FakeV2Styles
+    AllowedMentions = FakeAllowedMentions
+
 class NonMusicPanelParityTests(unittest.IsolatedAsyncioTestCase):
     def test_help_panel_uses_node_compatible_menu_and_more_info_actions(self):
         view = _create_help_view(
@@ -105,6 +165,56 @@ class NonMusicPanelParityTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertTrue(callable(selector.callback))
 
+    def test_rank_components_v2_view_contains_media_gallery_and_action_row(self):
+        runtime = AdvancedRuntime.__new__(AdvancedRuntime)
+        runtime.discord = FakeV2Discord
+        ctx = SimpleNamespace(author=SimpleNamespace(id=123456789012345678))
+        user = SimpleNamespace(id=123456789012345679, name="Kirin")
+        member = SimpleNamespace(display_name="Kirin", color=None)
+        view = runtime._rank_controls(ctx, user, member, {"xp": 1200, "chatXp": 800, "voiceXp": 400}, 2, include_image=True)
+        self.assertTrue(view.components_v2)
+        container = view.children[0]
+        self.assertIsInstance(container, FakeContainer)
+        self.assertIsInstance(container.items[0], FakeGallery)
+        action_row = container.items[-1]
+        self.assertIsInstance(action_row, FakeActionRow)
+        self.assertEqual([item.label for item in action_row.children], ["Menu", "More Info"])
+
+    def test_social_feed_uses_components_v2_container_and_two_actions(self):
+        runtime = SocialIntegrationsRuntime.__new__(SocialIntegrationsRuntime)
+        runtime.discord = FakeV2Discord
+        runtime.logger = logging.getLogger("test.social.v2")
+        view = runtime._social_view(
+            {"type": "youtube", "source": "Kirin", "roleId": "123456789012345678"},
+            {"title": "Video baharu", "author": "Kirin", "description": "Ringkasan",
+             "link": "https://youtube.com/watch?v=abc", "date": 1800000000000,
+             "image": "https://example.com/thumb.jpg"},
+        )
+        self.assertTrue(view.components_v2)
+        container = view.children[-1]
+        self.assertIsInstance(container, FakeContainer)
+        self.assertIsInstance(container.items[-1], FakeActionRow)
+        self.assertEqual([item.label for item in container.items[-1].children], ["Tonton Video", "More Info"])
+        self.assertTrue(callable(container.items[-1].children[-1].callback))
+
+    def test_anilist_feed_uses_components_v2_container_and_follow_actions(self):
+        runtime = AnimeIntegrationsRuntime.__new__(AnimeIntegrationsRuntime)
+        runtime.discord = FakeV2Discord
+        runtime.logger = logging.getLogger("test.anilist.v2")
+        runtime.anilist = SimpleNamespace()
+        view = runtime._airing_view({
+            "airingAt": 1800000000, "episode": 4,
+            "media": {"id": 21, "idMal": 31, "type": "ANIME", "isAdult": False,
+                      "countryOfOrigin": "JP", "episodes": 12,
+                      "title": {"english": "Kirin Anime", "romaji": "Kirin Anime"},
+                      "coverImage": {"large": "https://example.com/cover.jpg"}},
+        }, role_id="123456789012345678")
+        self.assertTrue(view.components_v2)
+        container = view.children[-1]
+        self.assertIsInstance(container, FakeContainer)
+        self.assertIsInstance(container.items[-1], FakeActionRow)
+        self.assertEqual([item.label for item in container.items[-1].children], ["AniList", "MAL", "Ikuti", "More Info"])
+        self.assertTrue(callable(container.items[-1].children[-1].callback))
     def test_level_reward_panels_have_pagination_and_admin_actions(self):
         runtime = LevelRewardRuntime.__new__(LevelRewardRuntime)
         runtime.discord = FakeDiscord
