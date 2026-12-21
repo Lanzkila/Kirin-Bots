@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:57 MYT_
+_Generated: 21 Dec 2026 • 13:58 MYT_
+
+## 21 Dec 2026 • 13:58 MYT — `afbfc67`
+
+**test(python): assert Node-compatible whole-second voice resume**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/afbfc6786c319855f8778ab25b215b5ff4868175)
+
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 13:57 MYT — `5c3c2a6`
 
@@ -838,15 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 20 Dec 2026 • 11:34 MYT — `4088030`
-
-**feat(windows-python): port AniList discovery commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/408803007e3382985fdd04237e9f1451ac2a0b3c)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ---
 
