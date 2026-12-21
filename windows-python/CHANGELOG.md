@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:15 MYT_
+_Generated: 21 Dec 2026 • 14:18 MYT_
+
+## 21 Dec 2026 • 14:17 MYT — `43c27b1`
+
+**docs(python): record Music runtime parity CI #203**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/43c27b16f1814ab6a5fdc9faf8488e7f180aa573)
+
+- ✏️ Updated: `windows-python/docs/music-runtime.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 14:15 MYT — `5cc5593`
 
@@ -842,14 +850,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ➕ Added: `windows-python/src/runtime/video.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 11:43 MYT — `ed13fc7`
-
-**feat(windows-python): add safe yt-dlp video metadata inspection**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed13fc751e61e2f4c76ed182f1b477f7201c322d)
-
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-- ✏️ Updated: `windows-python/tests/test_ytdlp_media.py`
 
 ---
 
