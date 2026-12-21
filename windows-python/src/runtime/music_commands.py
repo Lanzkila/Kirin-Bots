@@ -118,30 +118,26 @@ async def _guild_settings(store: Any, guild_id: object) -> Mapping[str, Any]:
     return settings if isinstance(settings, Mapping) else {}
 
 
-async def _request_context(ctx: Any, store: Any) -> tuple[Any, Any, Any, Mapping[str, Any]]:
+def _voice_context(ctx: Any) -> tuple[Any, Any, Any]:
+    """Resolve the caller's voice channel without applying text request-channel policy."""
     guild = _guild(ctx)
     member = _member(ctx)
     if guild is None or member is None:
         raise ValueError("Command muzik hanya boleh digunakan dalam server.")
-
-    voice_state = getattr(member, "voice", None)
-    channel = getattr(voice_state, "channel", None)
+    channel = getattr(getattr(member, "voice", None), "channel", None)
     if channel is None:
         raise ValueError("Masuk voice channel dahulu.")
+    return guild, member, channel
 
-    current_voice = getattr(guild, "voice_client", None)
-    connected = getattr(current_voice, "is_connected", None)
-    is_connected = bool(connected()) if callable(connected) else current_voice is not None
-    if is_connected:
-        current_channel = getattr(current_voice, "channel", None)
-        if _id(current_channel) != _id(channel):
-            raise ValueError("Masuk voice channel yang sama dengan bot dahulu.")
 
+async def _request_context(ctx: Any, store: Any) -> tuple[Any, Any, Any, Mapping[str, Any]]:
+    guild, member, channel = _voice_context(ctx)
     settings = await _guild_settings(store, guild.id)
     request_channel = str(settings.get("requestChannelId") or "").strip()
     channel_id = _id(getattr(ctx, "channel", None))
     if request_channel and channel_id != request_channel:
         raise ValueError(f"Permintaan lagu hanya dibenarkan dalam #{request_channel}.")
+    # Node.js join(context) moves an existing bot connection to the caller's voice channel.
     return guild, member, channel, settings
 
 
@@ -359,7 +355,7 @@ def register_music_commands(
     @bot.bridge_command(name="join", description="Sambungkan bot ke voice channel kau")
     async def music_join(ctx: Any) -> None:
         try:
-            guild, _member, channel, _settings = await _request_context(ctx, store)
+            guild, _member, channel = _voice_context(ctx)
             await player.connect(guild, channel, text_channel_id=getattr(getattr(ctx, "channel", None), "id", None))
             schedule_idle = getattr(player, "on_settings_changed", None)
             if callable(schedule_idle):

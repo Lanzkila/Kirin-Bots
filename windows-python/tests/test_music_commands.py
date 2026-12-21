@@ -74,8 +74,11 @@ class FakeBridge:
 
 
 class StubStore:
+    def __init__(self, settings=None):
+        self._settings = dict(settings or {})
+
     def settings(self, _guild_id):
-        return {}
+        return dict(self._settings)
 
 
 class StubPresence:
@@ -201,6 +204,69 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         context.respond.assert_awaited_once()
         self.assertIn("beberapa pilihan", context.respond.await_args.args[0].lower())
         self.assertNotIn("Pilih satu hasil carian", context.respond.await_args.args[0])
+
+    def test_join_is_allowed_outside_the_configured_request_channel(self):
+        bot = FakeBot()
+        player = StubPlayer()
+        presence = StubPresence()
+        voice_channel = SimpleNamespace(id="voice-1", mention="#voice")
+        guild = SimpleNamespace(id="guild-1", voice_client=None)
+        member = SimpleNamespace(id="user-1", voice=SimpleNamespace(channel=voice_channel))
+        channel = SimpleNamespace(id="general", mention="#general")
+        ctx = SimpleNamespace(
+            is_app=False,
+            guild=guild,
+            author=member,
+            channel=channel,
+            respond=AsyncMock(),
+        )
+        store = StubStore({"requestChannelId": "music-room"})
+        register_music_commands(
+            bot, FakeBridge, player, StubQueue(), store, presence,
+            logging.getLogger("test.music.join-policy"),
+        )
+        command = next(item for item in bot.bridge_commands if item.name == "join")
+
+        asyncio.run(command.callback(ctx))
+
+        player.connect.assert_awaited_once_with(
+            guild, voice_channel, text_channel_id="general"
+        )
+        presence.refresh.assert_awaited_once()
+        ctx.respond.assert_awaited_once()
+        self.assertIn("masuk", ctx.respond.await_args.args[0].lower())
+
+    def test_play_can_move_existing_bot_connection_to_requester_voice_channel(self):
+        command = next(item for item in self.bot.bridge_commands if item.name == "play")
+        requester_channel = SimpleNamespace(id="voice-requester")
+        existing_voice = SimpleNamespace(
+            channel=SimpleNamespace(id="voice-old"),
+            is_connected=lambda: True,
+        )
+        ctx = SimpleNamespace(
+            is_app=False,
+            guild=SimpleNamespace(id="guild-1", voice_client=existing_voice),
+            author=SimpleNamespace(
+                id="user-1",
+                voice=SimpleNamespace(channel=requester_channel),
+            ),
+            channel=SimpleNamespace(id="music-room"),
+            respond=AsyncMock(),
+        )
+        store = StubStore({"requestChannelId": "music-room"})
+        bot = FakeBot()
+        player = StubPlayer()
+        presence = StubPresence()
+        register_music_commands(
+            bot, FakeBridge, player, StubQueue(), store, presence,
+            logging.getLogger("test.music.voice-move"),
+        )
+        command = next(item for item in bot.bridge_commands if item.name == "play")
+
+        asyncio.run(command.callback(ctx, "Track A"))
+
+        player.request.assert_awaited_once_with(ctx, "Track A")
+        ctx.respond.assert_awaited_once()
 
     def test_play_uses_player_and_updates_presence(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")
