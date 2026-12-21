@@ -664,7 +664,10 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNot(self.guild.voice_client, old_voice)
         self.assertTrue(self.guild.voice_client.is_playing())
         after = await self.queue.snapshot(self.guild.id)
-        self.assertGreaterEqual(after["position"], before["position"])
+        # Node.js resumePosition floors valid VOD offsets to whole seconds.
+        expected_offset = float(int(before["position"]))
+        self.assertEqual(self.sources[-1].options["seek_seconds"], expected_offset)
+        self.assertGreaterEqual(after["position"], expected_offset)
         self.assertEqual(after["state"], "playing")
 
 
