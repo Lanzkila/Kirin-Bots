@@ -86,12 +86,12 @@ function queueRequester(id) {
 const QUEUE_TITLE_PREVIEW_LIMIT = 56;
 
 function queueTrackToken(track, index) {
-  const source = [
-    String(index),
+  const source = JSON.stringify([
+    Number(index),
     String(track?.requestId || ''),
     String(track?.url || ''),
     String(track?.title || '')
-  ].join('|');
+  ]);
   let hash = 2166136261;
   for (let offset = 0; offset < source.length; offset++) {
     hash ^= source.charCodeAt(offset);
