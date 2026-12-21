@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:04 MYT_
+_Generated: 21 Dec 2026 • 19:05 MYT_
+
+## 21 Dec 2026 • 19:04 MYT — `b4ecd12`
+
+**test(python): cover grouped system commands and prefix aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b4ecd12309c070523f979946e282bfe98d43e4c9)
+
+- ✏️ Updated: `windows-python/tests/test_system_commands.py`
 
 ## 21 Dec 2026 • 19:04 MYT — `6016628`
 
@@ -790,13 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6b87c0946024e559f786de50f49e833f4a2f9af)
 
 - ✏️ Updated: `windows-python/docs/music-runtime.md`
-
-## 20 Dec 2026 • 22:47 MYT — `be972bb`
-
-**docs(python): record playlist queue card parity as verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be972bb2d34c0047c3263a9000af5f02636530a6)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
