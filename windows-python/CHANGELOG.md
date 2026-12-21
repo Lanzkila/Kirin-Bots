@@ -4,7 +4,427 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:42 MYT_
+_Generated: 21 Dec 2026 • 20:36 MYT_
+
+## 21 Dec 2026 • 20:33 MYT — `fd881e2`
+
+**test(python): expect MAL news info button label**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd881e2c730f3e7ccc0f3a749c17f1a09b199f5a)
+
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+
+## 21 Dec 2026 • 20:30 MYT — `2a4037a`
+
+**fix(python): label Anime Tools info button**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a4037aa835178e2d29991ffe2d8fd4a4fd7c65b)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
+
+## 21 Dec 2026 • 20:29 MYT — `5497409`
+
+**fix(python): add label to MAL News info button**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54974098bae74d4cc8b58b037435d96d7a76913c)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:27 MYT — `0131f47`
+
+**fix(python): restrict Social V2 mentions to configured role**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0131f4762b660099c0106081ed8ef82c5c5804d4)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:27 MYT — `e5e44b7`
+
+**fix(python): restrict AniList V2 mentions to configured targets**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e5e44b7ee029b99df17cff01dec16d00208ee5b9)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:27 MYT — `f963519`
+
+**test(python): assert MAL News icon-only details action**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9635191df3c56ffc85a54366b4ada029977fb01)
+
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+
+## 21 Dec 2026 • 20:26 MYT — `ad103ee`
+
+**test(python): assert icon-only MAL News details action**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad103ee3de47c4f1b60671a48263c64317efd746)
+
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+
+## 21 Dec 2026 • 20:25 MYT — `8967cfe`
+
+**test(python): inspect AniList action row before footer**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8967cfe63903bb19faa2c81e08aa848b4772a779)
+
+- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
+
+## 21 Dec 2026 • 20:25 MYT — `d5c589a`
+
+**test(python): ignore optional labels on icon-only anime actions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d5c589a1e32f15038ad6ee98dd63af477d0402a9)
+
+- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
+
+## 21 Dec 2026 • 20:25 MYT — `f454827`
+
+**test(python): allow icon-only MAL News action button**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f45482742a53722a16e7174d8dc0bad2bd239c68)
+
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+
+## 21 Dec 2026 • 20:22 MYT — `cbb9cdc`
+
+**test(python): guard V2 responses against legacy content**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cbb9cdc932fd348e5b4f83124be35d0951371feb)
+
+- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
+
+## 21 Dec 2026 • 20:21 MYT — `265c1b8`
+
+**fix(python): send Components V2 without legacy content**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/265c1b860831882c4b3bdd2ffaf859134d53aa9c)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 20:21 MYT — `1516e68`
+
+**fix(python): acknowledge Social More Info modal submission**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1516e685cec0862180352ad6dacd01158827803a)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:18 MYT — `4b63c13`
+
+**docs(python): expand non-Music panel parity roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b63c1311105e1c7fc09d82751634a83534ef127)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 20:18 MYT — `1a9c3aa`
+
+**fix(python): keep AniList V2 payload component-only**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a9c3aa46a518b27723ad47b4ef9a028a6bdd78d)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:18 MYT — `b37b99f`
+
+**fix(python): keep Social V2 payload free of legacy fields**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b37b99fe1da5d4b466a74d93f5d4d566666b9673)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:18 MYT — `6080446`
+
+**fix(python): correct Components V2 helper signature**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6080446adcea5a66b69950950abcc3db148775d9)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:18 MYT — `73287d0`
+
+**fix(python): correct Components V2 helper signature**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73287d0973db1041428c34ecd2f4822b463c847a)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:17 MYT — `c9d4248`
+
+**fix(python): detect Components V2 using Pycord API**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9d424894ea6d92253492a31d4551df070070e51)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:17 MYT — `b13a3af`
+
+**fix(python): detect Components V2 using Pycord API**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b13a3af115923cc01f267cbca88ddb3afe3da0ac)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:17 MYT — `d54cf09`
+
+**fix(python): detect Components V2 using Pycord API**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d54cf09fa7d7fe00433a7dc019cb65ffff1c2f89)
+
+- ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
+
+## 21 Dec 2026 • 20:17 MYT — `7510c03`
+
+**fix(python): detect Components V2 using Pycord API**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7510c03a51f96795e5c87f4d09735e5d156aace1)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 20:16 MYT — `8829949`
+
+**fix(python): preserve Social role pings in V2 cards**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8829949c8ba003ec3c4d93d88cb0a24eadd994e7)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:15 MYT — `c1b0c0d`
+
+**fix(python): preserve AniList feed role and user mentions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1b0c0dfb86d54064ca100315f4acfd5729bf1fe)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:14 MYT — `8d1d278`
+
+**feat(python): align MAL News More Info modal**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d1d278bc0ebe71f11559b6f1e8bfc1bbacf5965)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:13 MYT — `1e4bde1`
+
+**test(python): cover Community suggestion button parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e4bde12a017c79de108aaad0e694c9f7b5b368d)
+
+- ✏️ Updated: `windows-python/tests/test_community.py`
+
+## 21 Dec 2026 • 20:13 MYT — `6967e62`
+
+**fix(python): import Mapping for suggestion view data**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6967e6269d7d5481b4ddc06c87140b9bb45f2cf1)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
+
+## 21 Dec 2026 • 20:12 MYT — `139c15a`
+
+**fix(python): match Community suggestion vote buttons**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/139c15ac0dd1bc9238149bc245ac79fdc22979e6)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
+
+## 21 Dec 2026 • 20:12 MYT — `a6eb03c`
+
+**refactor(python): construct Video info modal once**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6eb03c9cdd65cf45ca9d6f912527632810511ea)
+
+- ✏️ Updated: `windows-python/src/runtime/video.py`
+
+## 21 Dec 2026 • 20:11 MYT — `3acbe65`
+
+**test(python): update Anime Tools info button expectations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3acbe6553fcf7cc4d8b40b24f6753fd1713f0b3b)
+
+- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
+
+## 21 Dec 2026 • 20:11 MYT — `80798df`
+
+**test(python): match Anime Tools info button icon**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/80798df2c6050c8857bc8020fe99b5ec572bca42)
+
+- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
+
+## 21 Dec 2026 • 20:11 MYT — `1a03597`
+
+**feat(python): align Anime Tools More Info modal**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a03597dc2f9cff63822d46b508cf62a076bb767)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
+
+## 21 Dec 2026 • 20:10 MYT — `58ac6ba`
+
+**feat(python): match Video More Info modal behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58ac6ba5d0cfc55e98502006086fde18e13c7b31)
+
+- ✏️ Updated: `windows-python/src/runtime/video.py`
+
+## 21 Dec 2026 • 20:10 MYT — `e70a717`
+
+**test(python): cover Level Rewards V2 container**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e70a71732d246fab1ac025cd159317435441d4ff)
+
+- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
+
+## 21 Dec 2026 • 20:09 MYT — `9c1de61`
+
+**test(python): cover Components V2 non-Music panels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c1de61a61b538f371dc9eadaae7be9357c9909a)
+
+- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
+
+## 21 Dec 2026 • 20:08 MYT — `099ddeb`
+
+**fix(python): keep Rank fallback payload Components V2 compatible**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/099ddeb41c98110959dc0c94498af5dbce5d5a11)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 20:07 MYT — `f819efb`
+
+**fix(python): send Level Rewards V2 panels without embeds**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f819efb163b0b324176c1078ea018aca3548cfb7)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 20:07 MYT — `e384420`
+
+**feat(python): render Level Rewards as Components V2 panels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e38442015e2909bae165ae23eedf6cf75d4c7ad5)
+
+- ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
+
+## 21 Dec 2026 • 20:06 MYT — `22131e4`
+
+**fix(python): use V2-only payload for refreshed Rank cards**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/22131e403ec383be3db58565541db350319d0691)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 20:06 MYT — `51ed2d2`
+
+**feat(python): align Rank panel with Components V2**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51ed2d29769977c4a9d8bc4a374f1ee493af5d56)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 20:05 MYT — `d39b31f`
+
+**fix(python): send AniList V2 feed views without legacy embeds**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d39b31fb51cf318f245ce645055823230e3b4577)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:05 MYT — `7f6168b`
+
+**feat(python): match AniList feed Components V2 card**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f6168ba1d77cedf7f90a33e7a78b01ca2fc1b47)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 20:04 MYT — `9356f76`
+
+**feat(python): match Social Components V2 card layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9356f7660d4b6c1f75772ec1e3d4880076f27772)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 20:00 MYT — `a8e4ed4`
+
+**test(python): exercise Rank menu selector callback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8e4ed44714a011c396d30f49df657f450415b79)
+
+- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
+
+## 21 Dec 2026 • 19:59 MYT — `5841ff5`
+
+**fix(python): use the Pycord SelectOption public class**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5841ff50fd73f97155fafa85140ca36421ba57f4)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 19:59 MYT — `77f7b29`
+
+**fix(python): use the Pycord SelectOption public class**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77f7b299ec22d07b7ad63a4878f15901cbca1169)
+
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+
+## 21 Dec 2026 • 19:58 MYT — `39f7f52`
+
+**docs(python): track non-music panel parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/39f7f528cb5c024cf208d604a804235aaab6c8b8)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 19:58 MYT — `59adf44`
+
+**test(python): cover MAL News card actions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59adf4403fea7e3bb4d30031110077c76e7149b0)
+
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+
+## 21 Dec 2026 • 19:58 MYT — `cc62eb0`
+
+**feat(python): add MAL News details action**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cc62eb0195d5dda7659f6ea2599f3a7c9171eb1b)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 19:55 MYT — `704f3d7`
+
+**test(python): add non-music panel parity coverage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/704f3d756ed8fc8510f3bba88638d155ca428136)
+
+- ➕ Added: `windows-python/tests/test_panel_parity.py`
+
+## 21 Dec 2026 • 19:55 MYT — `183bf8a`
+
+**feat(python): align Help panel actions with Node.js**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/183bf8ad1a41faa1545326f9e8935753f57cb94b)
+
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+
+## 21 Dec 2026 • 19:54 MYT — `ef97cfc`
+
+**test(python): cover AniList feed controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef97cfc91ddc78ea36bab1ae4412cf8c87e584df)
+
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+
+## 21 Dec 2026 • 19:54 MYT — `e333f6b`
+
+**feat(python): add AniList feed follow and info panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e333f6b261b92d4e7c070410f78bdf1e0e3473f2)
+
+- ✏️ Updated: `windows-python/src/runtime/anilist.py`
+
+## 21 Dec 2026 • 19:53 MYT — `4520891`
+
+**feat(python): wire interactive level reward controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/45208914ccb788bbe2a6e7f86669ecbd47377e07)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 19:53 MYT — `fdbd641`
+
+**feat(python): add interactive level reward panels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fdbd6416e2bb31d47c6a36a10615e25e4ed3ab37)
+
+- ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
+
+## 21 Dec 2026 • 19:52 MYT — `074c600`
+
+**feat(python): add rank menu and details controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/074c600873e945b305a5221d7ffbd7d270471fc1)
+
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+
+## 21 Dec 2026 • 19:52 MYT — `87c1dcb`
+
+**test(python): cover social panel controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87c1dcb622f1fff7b52dcfe706d4c42472fe12f9)
+
+- ✏️ Updated: `windows-python/tests/test_social_integrations.py`
+
+## 21 Dec 2026 • 19:51 MYT — `7237112`
+
+**feat(python): add Social source and details controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72371127bc27c133d83437048176fe871fb2606a)
+
+- ✏️ Updated: `windows-python/src/runtime/social.py`
+
+## 21 Dec 2026 • 19:51 MYT — `5bc8a0c`
+
+**test(python): cover Telegram source button**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5bc8a0c6669c3938422b55a07951a3944e27a334)
+
+- ✏️ Updated: `windows-python/tests/test_telegram_bridge.py`
+
+## 21 Dec 2026 • 19:51 MYT — `7ec7c34`
+
+**feat(python): add Telegram source action panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7ec7c342f38d9c45c8a2b533971457c40d8383bd)
+
+- ✏️ Updated: `windows-python/src/runtime/telegram_bridge.py`
 
 ## 21 Dec 2026 • 19:42 MYT — `9f85bb6`
 
@@ -303,489 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3af29772fab1caa7a1e210f336aa58c484cd08fa)
 
 - ✏️ Updated: `windows-python/tests/test_feature_store.py`
-
-## 21 Dec 2026 • 15:59 MYT — `7987da5`
-
-**test(python): cover Community lifecycle recovery**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7987da5a69e432ab33c885b028337f460c75d9c4)
-
-- ✏️ Updated: `windows-python/tests/test_community.py`
-
-## 21 Dec 2026 • 15:59 MYT — `f718c89`
-
-**fix(python): commit ticket closure and cleanup atomically**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f718c89aea5b475b93a909ad769573855da1a5a9)
-
-- ✏️ Updated: `windows-python/src/storage/feature_store.py`
-
-## 21 Dec 2026 • 15:59 MYT — `b8fc94a`
-
-**fix(python): harden Community ticket and expiry recovery**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8fc94a8364b12a8b655200acdae9832be7f5f91)
-
-- ✏️ Updated: `windows-python/src/runtime/community.py`
-
-## 21 Dec 2026 • 15:10 MYT — `9f5b0c0`
-
-**docs(python): document manual live Music voice acceptance**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f5b0c0015559b158290a2d6a49278e5b896962f)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 15:08 MYT — `0505b6e`
-
-**test(python): add manual real Discord Music voice acceptance workflow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0505b6e8f46555bd7ab15e8385b482617304668e)
-
-- ➕ Added: `windows-python/tests/live_music_voice_smoke.py`
-
-## 21 Dec 2026 • 15:04 MYT — `fc9c2fa`
-
-**docs(python): record real FFmpeg Opus smoke acceptance**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc9c2fa40507e58b6b3e1fce0e88fc4545b2146d)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 15:01 MYT — `7271ccc`
-
-**test(python): pin FFmpeg smoke dependency and assert process cleanup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7271cccadc466ab8ee1c8e1475a0d294fa89f18c)
-
-- ✏️ Updated: `windows-python/tests/test_audio_source_integration.py`
-
-## 21 Dec 2026 • 14:59 MYT — `fceccd3`
-
-**fix(python): let Pycord select libopus instead of stream copy**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fceccd3b9e3b2a9921983ac5abd4fa77afb58458)
-
-- ✏️ Updated: `windows-python/src/runtime/audio_source.py`
-- ✏️ Updated: `windows-python/tests/test_audio_source.py`
-- ✏️ Updated: `windows-python/tests/test_audio_source_integration.py`
-
-## 21 Dec 2026 • 14:57 MYT — `4b1a6cb`
-
-**test(python): exercise real FFmpeg Opus source on CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b1a6cb0350d9d1b1ad6ad1b4c5f2c84a0fb436b)
-
-- ➕ Added: `windows-python/tests/test_audio_source_integration.py`
-
-## 21 Dec 2026 • 14:54 MYT — `6fbeefd`
-
-**docs(python): clarify remaining Music playlist fixture status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fbeefda5128d4ce959bd920400eae43fe543db0)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 14:51 MYT — `2968a05`
-
-**docs(python): close Music code port and real-store compatibility tasks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2968a05764f4b81fb7a21eda07e09cab568e8e19)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 14:49 MYT — `9d82b7b`
-
-**test(python): verify MusicStore rollback with Windows data fixture**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d82b7bc94fbc3ac6eab832cba53134faa7c0f86)
-
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 14:47 MYT — `c94a806`
-
-**test(python): await stable playback state after Presence refresh**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c94a806bf249ae9649e0581711d69c092037a478)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:46 MYT — `a8518fc`
-
-**test(python): wait for stable Music playback state before Presence assertions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8518fcdc39f5c9bab72f638bb370387c458b98c)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:42 MYT — `a0c2a14`
-
-**test(python): import AsyncMock for Music presence regression**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a0c2a14e7e25defe7d908357234ece7bbf37459f)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:41 MYT — `f199e06`
-
-**test(python): fix sanitized MusicStore fixture round-trip setup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f199e06c70d072d0cb2fd63b1270fa8690f93a11)
-
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 14:40 MYT — `809efbd`
-
-**fix(python): refresh Discord Presence on automatic Music changes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/809efbd1ae81f744ca2ce1a127f1bf8d8ce9f474)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:39 MYT — `4b55206`
-
-**test(python): validate sanitized Windows MusicStore fixture**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b55206e34b1a6249205727465f812206e27e435)
-
-- ➕ Added: `windows-python/tests/fixtures/music-store-windows-legacy.json`
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 14:35 MYT — `faefa30`
-
-**refactor(python): expose Music settings guard for direct tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/faefa307c466e24898a591352a05ff6fca004b3d)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 21 Dec 2026 • 14:33 MYT — `513193c`
-
-**fix(python): align DJ settings privilege with Node permissions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/513193c75cf9a2b36fb4595aa2b869e75736bf99)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 21 Dec 2026 • 14:32 MYT — `b6da972`
-
-**fix(python): align Music DJ privilege checks with Node.js**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b6da9720432ed6b6d9519fa9ce38c0385fb8be0e)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:30 MYT — `6063692`
-
-**test(python): cover Music startup resume and 24/7 auto-restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/60636923d5e0f960a0e9fc096b55e65dadc20944)
-
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 21 Dec 2026 • 14:27 MYT — `d664b1f`
-
-**fix(python): enforce request channel for manual music resume**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d664b1f530bf41fad7799c14b9f6b00e9f3bbd95)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:21 MYT — `86696b8`
-
-**test(python): compare portable music session track fields**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/86696b878b32020e96925badeaa6bfb9bc31deb2)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:20 MYT — `183f1d4`
-
-**fix(python): preserve full music resume snapshot on stop**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/183f1d4e1af7fc40d71024eb7e4fe0c1a1f97011)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:17 MYT — `43c27b1`
-
-**docs(python): record Music runtime parity CI #203**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/43c27b16f1814ab6a5fdc9faf8488e7f180aa573)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 14:15 MYT — `5cc5593`
-
-**fix(python): keep looped tracks out of music history**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cc559360169b4f3cefb6f3733023f5fb58c6fcb)
-
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 21 Dec 2026 • 14:13 MYT — `4c3363f`
-
-**fix(python): stop empty 24/7 player without leaving stale modes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c3363f4f94d4b8fb769f52bebaaf6881e789073)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 21 Dec 2026 • 14:11 MYT — `78f6f72`
-
-**fix(python): reset Music state on stop like Node.js**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/78f6f721924c6ecf4880c0c0b6b5fd5367f2c049)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 21 Dec 2026 • 14:07 MYT — `4515a98`
-
-**fix(python): match Node voice join and request channel policy**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4515a98eaa0eb423add893a571e5eebb5d21e655)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 21 Dec 2026 • 14:06 MYT — `66520c1`
-
-**fix(python): match Node rounding for music equalizer values**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/66520c1b1bafa178628a09262485486e73be1131)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/storage/music_store.py`
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 14:04 MYT — `1ea1d51`
-
-**fix(python): preserve Node music session schema version**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1ea1d512a6686497dd3d5a80ad5d3918d1d9af6f)
-
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 21 Dec 2026 • 14:02 MYT — `854a566`
-
-**fix(python): persist idle voice context and reset presence timers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/854a566d38fb08dd6256455ad2b4b7b928b4c5e8)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 14:00 MYT — `9efe295`
-
-**fix(python): preserve paused music playback after volume changes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9efe29523a47c6298e34b96e6519cff202ec6780)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 13:58 MYT — `afbfc67`
-
-**test(python): assert Node-compatible whole-second voice resume**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/afbfc6786c319855f8778ab25b215b5ff4868175)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 13:57 MYT — `5c3c2a6`
-
-**fix(python): match Node resume offsets for live and completed tracks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c3c2a6582ab818b312f417b68c722b949a1f187)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 21 Dec 2026 • 13:54 MYT — `fdd430e`
-
-**fix(python): render music queue entries on separate lines**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fdd430e4ef40949c018c131b89ea283254cb6efc)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 21 Dec 2026 • 13:42 MYT — `180f144`
-
-**docs(python): record Community FeatureStore CI coverage**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/180f1445609eb9da892ca109ea7c7ed036147c8c)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 13:41 MYT — `0d75488`
-
-**test(python): cover Community FeatureStore contracts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d754885b1dcdf9ef89efa1204733497cdd8b739)
-
-- ➕ Added: `windows-python/tests/test_feature_store.py`
-
-## 21 Dec 2026 • 13:39 MYT — `a204371`
-
-**docs(python): record Music runtime CI and acceptance status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a2043713e7fd6f9d85ec5533ddc11fed1b8616d4)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 13:37 MYT — `fd8ba00`
-
-**test(python): align MusicStore global play statistics expectations**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd8ba00ac9c0e3e9e041c2b91f0f7747dcc38965)
-
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 13:36 MYT — `097dd53`
-
-**fix(python): preserve MusicStore extension fields and test parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/097dd530f7dc653bbd6510d7c5aa13bb7ce3dbfa)
-
-- ✏️ Updated: `windows-python/src/storage/music_store.py`
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 13:33 MYT — `341d623`
-
-**test(python): exercise Android backup restore interoperability**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/341d623a4de971090e595db94215de5af5707675)
-
-- ✏️ Updated: `windows-python/tests/test_backup_cross_runtime.py`
-
-## 21 Dec 2026 • 13:32 MYT — `33fcfa8`
-
-**docs(python): close tested Node prefix alias parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/33fcfa8f007e5194f835d3f0b07eeab504d7c0d9)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 13:30 MYT — `a28f72f`
-
-**fix(python): return selected KirinBackup filename**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a28f72f64ac99eb28f1d6f780a56fed8d976f83c)
-
-- ✏️ Updated: `windows-python/src/backup/windows_adapter.py`
-
-## 21 Dec 2026 • 13:29 MYT — `7a22670`
-
-**fix(python): correct cross-runtime backup test fixtures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7a226705bd1b08d3c513157526caa6163df7a15e)
-
-- ✏️ Updated: `windows-python/tests/test_backup_cross_runtime.py`
-
-## 21 Dec 2026 • 13:26 MYT — `196996b`
-
-**refactor(python): isolate direct music alias behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/196996ba33ec8a923eb386d5ef74f72528ed27c6)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 21 Dec 2026 • 13:25 MYT — `1fa8948`
-
-**fix(python): register favorite music prefix alias**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1fa8948ea4fa12f5df442e03eac8318fb0b7f95f)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 21 Dec 2026 • 13:23 MYT — `45ac90e`
-
-**docs(python): record Node prefix alias parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/45ac90ef43042e9c79484b525f355453bcf6b5cf)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 13:23 MYT — `5b138c0`
-
-**feat(python): port legacy video prefix alias**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5b138c0a32f315f3552f5513f8538c3e235d16e4)
-
-- ✏️ Updated: `windows-python/src/runtime/video.py`
-- ➕ Added: `windows-python/tests/test_video.py`
-
-## 21 Dec 2026 • 13:22 MYT — `5421f17`
-
-**feat(python): port anime prefix command aliases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5421f1717e1e49a545b0c41635dd3971b577fb04)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
-- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
-
-## 21 Dec 2026 • 13:21 MYT — `2baae61`
-
-**fix(python): match direct-only prefix play behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2baae6183ca3747e8ecbd9dbb14435c7603d64bc)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 21 Dec 2026 • 13:17 MYT — `48003f0`
-
-**feat(python): port legacy music prefix shortcuts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48003f0191a0eea79f65dabe3e238b2165c33a1e)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 21 Dec 2026 • 13:08 MYT — `11f3170`
-
-**test(python): verify bidirectional KirinBackup interoperability**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11f3170b525d5691be890f27aa683a0bb86671c3)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/tests/test_backup_cross_runtime.py`
-
-## 21 Dec 2026 • 13:03 MYT — `8005a3e`
-
-**fix(python): match persistent backup size accounting**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8005a3eaea9fd231d50edcd06412653e7dd1f4ba)
-
-- ✏️ Updated: `windows-python/src/backup/windows_adapter.py`
-- ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
-
-## 21 Dec 2026 • 12:59 MYT — `7e0a823`
-
-**fix(python): make imported backup destination exclusive**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e0a823d83cf8b378a61885328f2a32f48be876b)
-
-- ✏️ Updated: `windows-python/src/backup/windows_adapter.py`
-- ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
-
-## 21 Dec 2026 • 12:55 MYT — `9ab0066`
-
-**feat(python): port standalone KirinBackup CLI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9ab00668c898c88a70ff6a750f2bf2a97e2b9d8a)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/pyproject.toml`
-- ➕ Added: `windows-python/src/backup/cli.py`
-- ➕ Added: `windows-python/tests/test_backup_cli.py`
-
-## 20 Dec 2026 • 23:40 MYT — `c10c20d`
-
-**feat(python): intercept all guild channel sends for quiet hours**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c10c20dcff4b2e0d1675f56d5802f71f2e5c2efa)
-
-- ✏️ Updated: `windows-python/src/runtime/notifications.py`
-- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
-
-## 20 Dec 2026 • 23:36 MYT — `c00bf2b`
-
-**docs(python): record verified level reward role port**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c00bf2b764020dbd5b301130e0542448c5e35e02)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 23:34 MYT — `6649bf7`
-
-**feat(python): port Discord level reward role runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6649bf7d415c90007081785299c82ff38e45e0b2)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-- ➕ Added: `windows-python/src/runtime/level_rewards.py`
-- ✏️ Updated: `windows-python/src/storage/advanced_store.py`
-- ✏️ Updated: `windows-python/tests/test_advanced_runtime.py`
-- ➕ Added: `windows-python/tests/test_level_rewards_runtime.py`
 
 ---
 
