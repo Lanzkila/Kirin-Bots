@@ -209,9 +209,11 @@ def register_system_commands(
     )
     @bridge.map_to("help")
     async def system(ctx: Any) -> None:
-        await ctx.respond(
-            "Gunakan /system status, /system userinfo, /system serverinfo atau /system avatar."
-        )
+        message = "Gunakan /system status, /system userinfo, /system serverinfo atau /system avatar."
+        if bool(getattr(ctx, "is_app", False)):
+            await ctx.respond(message, ephemeral=True)
+        else:
+            await ctx.send(message)
 
     def system_command(name: str, description: str):
         return grouped_bridge_command(bot, system, name=name, description=description)
