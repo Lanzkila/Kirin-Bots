@@ -4,7 +4,21 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 20:36 MYT_
+_Generated: 21 Dec 2026 • 21:06 MYT_
+
+## 21 Dec 2026 • 21:05 MYT — `3bca247`
+
+**test(music): assert spaced linked player metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3bca247e08774afa74a93601d7ecea986bc0daeb)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
+## 21 Dec 2026 • 21:05 MYT — `798f010`
+
+**fix(music): space player metadata in Python panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/798f0102a1d868042c40ac34cf1d46856b3e19dd)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 21 Dec 2026 • 20:33 MYT — `fd881e2`
 
@@ -709,20 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b5600999e898f26c4d3f378e80c317ad0801c46)
 
 - ✏️ Updated: `windows-python/src/runtime/community.py`
-
-## 21 Dec 2026 • 15:59 MYT — `71d8967`
-
-**docs(python): record Community lifecycle hardening**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71d89672baa1fa9be0043870bb36a93e10e4de74)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 15:59 MYT — `3af2977`
-
-**test(python): verify atomic ticket close scheduling**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3af29772fab1caa7a1e210f336aa58c484cd08fa)
-
-- ✏️ Updated: `windows-python/tests/test_feature_store.py`
 
 ---
 
