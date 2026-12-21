@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:08 MYT_
+_Generated: 22 Dec 2026 • 01:10 MYT_
+
+## 22 Dec 2026 • 01:10 MYT — `c5924bc`
+
+**docs(android): note dynamic splash footer year**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c5924bcc16cef825e80a264e4ae73e1ca37c8a5b)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 01:10 MYT — `fbe872a`
+
+**ui(android): make splash footer year dynamic**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fbe872af0cdeef8414c59f18f93c015ccf7f1ede)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ## 22 Dec 2026 • 01:08 MYT — `0a5ad9a`
 
@@ -745,20 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6983c15fe7adacfdf235a917c371cf888d0c7d3a)
 
 - ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 19:43 MYT — `3369030`
-
-**Test Android music playback timing diagnostics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3369030a9057110447c3e43af65a2b1d1caaa5d0)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/MusicPlaybackTraceTest.kt`
-
-## 18 Dec 2026 • 19:43 MYT — `bf35521`
-
-**Instrument Android music startup and voice delivery timings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf355218802a0d3d89f2aa4f5414e31ad90344d6)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
