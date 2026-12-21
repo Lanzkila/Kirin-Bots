@@ -23,6 +23,7 @@ class _PlaybackSlot:
     source: Any = None
     skip_tokens: set[int] = field(default_factory=set)
     restart_positions: dict[int, float] = field(default_factory=dict)
+    restart_paused: set[int] = field(default_factory=set)
 
 
 def _resume_position(track: Mapping[str, Any], position: object) -> float:
@@ -428,6 +429,7 @@ class DiscordMusicPlayer:
             slot.source = None
             slot.skip_tokens.discard(old_token)
             slot.restart_positions.pop(old_token, None)
+            slot.restart_paused.discard(old_token)
             voice = getattr(guild, "voice_client", None)
             if self._connected(voice) and (self._playing(voice) or self._paused(voice)):
                 voice.stop()
@@ -752,6 +754,15 @@ class DiscordMusicPlayer:
         self._logger.error("[Music] Hentikan auto-advance selepas had 100 percubaan guild %s.", gid)
         return False
 
+    async def _pause_restarted_playback(self, guild: Any, guild_id: str) -> None:
+        """Restore a paused state after FFmpeg had to be rebuilt for a setting change."""
+        voice = getattr(guild, "voice_client", None)
+        if not self._connected(voice) or not self._playing(voice):
+            return
+        voice.pause()
+        await self._queue.pause(guild_id)
+        self._schedule_panel_refresh(guild_id)
+
     @staticmethod
     def _cleanup_source(source: Any) -> None:
         cleanup = getattr(source, "cleanup", None)
@@ -864,12 +875,16 @@ class DiscordMusicPlayer:
                 return
             slot.source = None
             restart_position = slot.restart_positions.pop(token, None)
+            restart_paused = token in slot.restart_paused
+            slot.restart_paused.discard(token)
             skipped = token in slot.skip_tokens
             slot.skip_tokens.discard(token)
             slot.preparing = False
 
-        if restart_position is not None:
-            await self.start_current(guild, seek_seconds=restart_position)
+        if restart_position is not None and not skipped:
+            restarted = await self.start_current(guild, seek_seconds=restart_position)
+            if restarted and restart_paused:
+                await self._pause_restarted_playback(guild, guild_id)
             return
 
         if error is not None:
@@ -935,6 +950,7 @@ class DiscordMusicPlayer:
                 slot.generation += 1
                 slot.preparing = False
                 slot.restart_positions.pop(token, None)
+                slot.restart_paused.discard(token)
                 restart_now = True
             elif slot.source is not None and self._connected(voice):
                 slot.skip_tokens.add(token)
@@ -976,6 +992,7 @@ class DiscordMusicPlayer:
                     slot.generation += 1
                     slot.preparing = False
                     slot.restart_positions.pop(token, None)
+                    slot.restart_paused.discard(token)
                     restart_now = True
                 elif slot.source is not None and self._connected(voice):
                     slot.skip_tokens.add(token)
@@ -1053,6 +1070,10 @@ class DiscordMusicPlayer:
                 self._playing(voice) or self._paused(voice)
             ):
                 slot.restart_positions[token] = before["position"]
+                if before.get("paused") is True:
+                    slot.restart_paused.add(token)
+                else:
+                    slot.restart_paused.discard(token)
                 await self._queue.mark_buffering(gid)
                 voice.stop()
                 return volume
@@ -1060,7 +1081,9 @@ class DiscordMusicPlayer:
                 restart_now = True
 
         if restart_now:
-            await self.start_current(guild, seek_seconds=before["position"])
+            restarted = await self.start_current(guild, seek_seconds=before["position"])
+            if restarted and before.get("paused") is True:
+                await self._pause_restarted_playback(guild, gid)
         self._schedule_panel_refresh(gid)
         return volume
 
@@ -1081,6 +1104,7 @@ class DiscordMusicPlayer:
             slot.source = None
             slot.skip_tokens.clear()
             slot.restart_positions.clear()
+            slot.restart_paused.clear()
             if self._connected(voice) and (self._playing(voice) or self._paused(voice)):
                 voice.stop()
 

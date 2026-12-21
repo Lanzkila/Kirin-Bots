@@ -303,6 +303,42 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreaterEqual(self.sources[-1].options["seek_seconds"], 0)
         self.assertTrue(self.guild.voice_client.is_playing())
 
+    async def test_volume_change_while_paused_keeps_pause_and_saved_position(self):
+        await self.player.enqueue_tracks(self.context, make_tracks(1))
+        await asyncio.sleep(0.05)
+        self.assertTrue(await self.player.pause(self.guild))
+        before = await self.queue.snapshot(self.guild.id)
+        self.assertTrue(before["paused"])
+        self.assertTrue(self.guild.voice_client.is_paused())
+
+        volume = await self.player.set_volume(self.guild, 90)
+
+        async def wait_for_paused_rebuild():
+            deadline = asyncio.get_running_loop().time() + 3.0
+            while asyncio.get_running_loop().time() < deadline:
+                snapshot = await self.queue.snapshot(self.guild.id)
+                voice = self.guild.voice_client
+                if (
+                    len(self.sources) >= 2
+                    and voice is not None
+                    and voice.is_paused()
+                    and snapshot["paused"]
+                ):
+                    return snapshot
+                await asyncio.sleep(0.01)
+            raise AssertionError("Volume rebuild mesti mengekalkan keadaan pause.")
+
+        after = await asyncio.wait_for(wait_for_paused_rebuild(), timeout=3.2)
+        expected_offset = float(int(before["position"]))
+
+        self.assertEqual(volume, 90)
+        self.assertEqual(self.sources[-1].options["volume"], 90)
+        self.assertEqual(self.sources[-1].options["seek_seconds"], expected_offset)
+        self.assertEqual(after["current"]["title"], "Track 0")
+        self.assertTrue(after["paused"])
+        self.assertTrue(self.guild.voice_client.is_paused())
+        self.assertGreaterEqual(after["position"], expected_offset)
+
     async def test_voice_callback_error_skips_failed_track_and_advances(self):
         await self.player.enqueue_tracks(self.context, make_tracks(2))
         voice = self.guild.voice_client
