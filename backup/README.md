@@ -2,7 +2,8 @@
 
 This folder is the raw, standalone reference implementation for the universal `.kbu` archive. It is intentionally independent of Android UI, Windows bot commands and Desktop UI.
 
-## Ownership across the three surfaces
+<details>
+<summary>Ownership across the three surfaces</summary>
 
 - **Windows NodeJS bot:** consumes this core as the reference archive engine and supplies a reviewed Windows store adapter.
 - **Windows Desktop:** calls backup operations through the existing Windows bot process/control bridge. It must not bundle a second engine or open a second bot runtime.
@@ -10,7 +11,10 @@ This folder is the raw, standalone reference implementation for the universal `.
 
 The portable part is the archive contract and its tests, not one runtime binary shared across Kotlin and NodeJS.
 
-## Current core API
+</details>
+
+<details>
+<summary>Current core API</summary>
 
 `createKirinBackup(options)` returns a validated ZIP buffer with a `.kbu` contract.
 
@@ -18,11 +22,17 @@ The portable part is the archive contract and its tests, not one runtime binary 
 
 `createStoreRegistry(definitions)` validates an explicit portable-store registry. This core never scans arbitrary data directories and never chooses files on behalf of a platform adapter.
 
-## Safety boundary
+</details>
+
+<details>
+<summary>Safety boundary</summary>
 
 No credentials, tokens, OS-bound secrets, runtime buffers, caches, logs or media are collected by this core. A platform adapter must pass only explicitly reviewed JSON store data. Restore-to-live-files, runtime shutdown, staged application and rollback are intentionally not exposed yet; they follow after the exhaustive store audit and platform-specific transaction design.
 
-## Test
+</details>
+
+<details>
+<summary>Test</summary>
 
 From this directory:
 
@@ -32,3 +42,5 @@ npm run check
 ```
 
 The implementation has no third-party runtime dependencies. The ZIP reader accepts ordinary ZIP and ZIP64 central directories, while the v1 writer emits bounded standard ZIP entries. Archive size limits are deliberate; ZIP64 output can be added without changing the manifest contract when real store sizes require it.
+
+</details>
