@@ -6,6 +6,20 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 19:04 MYT_
 
+## 21 Dec 2026 • 19:04 MYT — `6016628`
+
+**refactor(python): group system slash commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/601662855f434f5cc289cd4daf2861d050871636)
+
+- ✏️ Updated: `windows-python/src/runtime/system.py`
+
+## 21 Dec 2026 • 19:04 MYT — `9c12042`
+
+**refactor(python): group moderation slash commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c120429dd2eba7af0eab68ac0854cfe03ffd2d2)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
+
 ## 21 Dec 2026 • 19:04 MYT — `ed3b380`
 
 **feat(python): add grouped bridge command prefix aliases**  
@@ -783,20 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be972bb2d34c0047c3263a9000af5f02636530a6)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 22:45 MYT — `c2800fd`
-
-**test(python): verify playlist queue card rendering**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2800fdd8cd7b7271d597fe0e0f94d6ac44d070d)
-
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 20 Dec 2026 • 22:45 MYT — `6f50b06`
-
-**feat(python): render Node-compatible playlist queue card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f50b0675d7f7e7cc1fa9e97b6d66fa824854f68)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ---
 
