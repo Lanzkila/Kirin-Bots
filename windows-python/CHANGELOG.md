@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:58 MYT_
+_Generated: 21 Dec 2026 • 14:00 MYT_
+
+## 21 Dec 2026 • 14:00 MYT — `9efe295`
+
+**fix(python): preserve paused music playback after volume changes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9efe29523a47c6298e34b96e6519cff202ec6780)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 13:58 MYT — `afbfc67`
 
@@ -837,14 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/docs/anilist-mal-runtime.md`
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 11:35 MYT — `cbaa845`
-
-**fix(windows-python): normalize AniList embed colours and schedule dates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cbaa84500f1521682f13771d8f86ba9fe572220f)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
