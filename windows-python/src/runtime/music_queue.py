@@ -414,7 +414,8 @@ class MusicQueueManager:
             raise ValueError("Volume mesti nombor yang sah.")
         gid, state = self._state(guild_id)
         async with state.lock:
-            state.volume = max(MIN_VOLUME, min(MAX_VOLUME, round(number)))
+            # Match JavaScript Math.round() used by the Node.js player.
+            state.volume = max(MIN_VOLUME, min(MAX_VOLUME, math.floor(number + 0.5)))
             await self._persist_locked(gid, state)
             return state.volume
 
@@ -476,6 +477,36 @@ class MusicQueueManager:
                 state.queue = previous
                 raise
             return len(previous)
+
+    async def reset_after_stop(self, guild_id: object) -> int:
+        """Clear transient player state after stop without deleting stored music history."""
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            previous = (
+                copy.deepcopy(state.queue),
+                copy.deepcopy(state.history),
+                state.loop,
+                state.autoplay,
+                state.request_count,
+            )
+            removed = len(state.queue)
+            state.queue = []
+            state.history = []
+            state.loop = False
+            state.autoplay = False
+            state.request_count = 0
+            try:
+                await self._persist_locked(gid, state)
+            except BaseException:
+                (
+                    state.queue,
+                    state.history,
+                    state.loop,
+                    state.autoplay,
+                    state.request_count,
+                ) = previous
+                raise
+            return removed
 
     async def finish_current(
         self,

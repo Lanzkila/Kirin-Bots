@@ -1131,6 +1131,7 @@ class DiscordMusicPlayer:
         snapshot = await self._queue.snapshot(gid)
         if snapshot["current"] is not None:
             await self._queue.finish_current(gid, skipped=True)
+        await self._queue.reset_after_stop(gid)
         if disconnect:
             if self._connected(voice):
                 await voice.disconnect(force=True)

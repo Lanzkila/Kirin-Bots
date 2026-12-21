@@ -194,6 +194,30 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(snapshot["queue"], [])
         self.assertTrue(snapshot["autoplay"])
 
+    async def test_stop_reset_clears_runtime_state_without_deleting_persistent_history(self):
+        await self.enqueue(tracks("stop", 2))
+        await self.manager.finish_current("guild-1", elapsed_seconds=30)
+        await self.manager.set_loop("guild-1", True)
+        await self.manager.set_autoplay("guild-1", True)
+
+        # Mirror player.stop(): waiting queue is cleared, then current playback is finished as skipped.
+        await self.manager.clear_queue("guild-1")
+        await self.manager.finish_current("guild-1", elapsed_seconds=15, skipped=True)
+        await self.manager.reset_after_stop("guild-1")
+
+        snapshot = await self.manager.snapshot("guild-1")
+        self.assertIsNone(snapshot["current"])
+        self.assertEqual(snapshot["queue"], [])
+        self.assertEqual(snapshot["history"], [])
+        self.assertFalse(snapshot["loop"])
+        self.assertFalse(snapshot["autoplay"])
+        self.assertEqual(len(self.store.history("guild-1")), 1)
+        self.assertEqual(self.store.history("guild-1")[0]["title"], "stop track 0")
+        last_session = self.store.get_last_session("guild-1")
+        self.assertEqual(last_session["current"]["title"], "stop track 1")
+        self.assertTrue(last_session["loop"])
+        self.assertTrue(last_session["autoplay"])
+
     async def test_pause_resume_and_volume_checkpoint(self):
         await self.enqueue(tracks("song", 1))
         await self.manager.mark_playing("guild-1")
@@ -209,6 +233,7 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertAlmostEqual(still_paused["position"], first_position, delta=0.02)
 
         self.assertTrue(await self.manager.resume("guild-1"))
+        self.assertEqual(await self.manager.set_volume("guild-1", 72.5), 73)
         self.assertEqual(await self.manager.set_volume("guild-1", 500), 150)
         self.assertEqual((await self.manager.snapshot("guild-1"))["volume"], 150)
         with self.assertRaises(ValueError):
