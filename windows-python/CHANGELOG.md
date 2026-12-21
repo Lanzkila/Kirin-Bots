@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:52 MYT_
+_Generated: 21 Dec 2026 • 14:54 MYT_
+
+## 21 Dec 2026 • 14:54 MYT — `6fbeefd`
+
+**docs(python): clarify remaining Music playlist fixture status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fbeefda5128d4ce959bd920400eae43fe543db0)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 14:51 MYT — `2968a05`
 
@@ -805,18 +812,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ➕ Added: `windows-python/src/runtime/error_log.py`
 - ➕ Added: `windows-python/tests/test_error_log.py`
-
-## 20 Dec 2026 • 21:45 MYT — `ae5c6af`
-
-**feat(python): port system status and profile commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae5c6afdf6275265b6343a13242d72a56a868cd5)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ➕ Added: `windows-python/src/runtime/system_commands.py`
-- ➕ Added: `windows-python/tests/test_system_commands.py`
 
 ---
 
