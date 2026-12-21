@@ -231,10 +231,33 @@ class MusicDataStore(context: Context) {
     }
 
     fun savePlaylist(guildId: String, userId: String, name: String, tracks: List<MusicTrack>) = synchronized(LOCK) {
-        val safeName = normalizePlaylistName(name)
-        require(tracks.isNotEmpty()) { "Tiada lagu untuk disimpan." }
         val root = readRoot()
         val playlists = userPlaylists(guild(root, guildId), userId)
+        persistPlaylist(root, playlists, name, tracks)
+    }
+
+    /** Creates a new playlist without silently replacing an existing one. */
+    fun createPlaylist(guildId: String, userId: String, name: String, tracks: List<MusicTrack>): String =
+        synchronized(LOCK) {
+            val root = readRoot()
+            val playlists = userPlaylists(guild(root, guildId), userId)
+            val existingNames = buildList {
+                val keys = playlists.keys()
+                while (keys.hasNext()) add(keys.next())
+            }
+            val displayName = MusicPlaylistPanelPolicy.validateCreateName(name, existingNames)
+            persistPlaylist(root, playlists, displayName, tracks)
+            displayName
+        }
+
+    private fun persistPlaylist(
+        root: JSONObject,
+        playlists: JSONObject,
+        name: String,
+        tracks: List<MusicTrack>
+    ) {
+        val safeName = normalizePlaylistName(name)
+        require(tracks.isNotEmpty()) { "Tiada lagu untuk disimpan." }
         val saved = JSONArray()
         tracks.take(MAX_PLAYLIST_TRACKS).forEach { saved.put(it.toJson()) }
         playlists.put(
