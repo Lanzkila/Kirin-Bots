@@ -296,7 +296,8 @@ class AnimeToolsRuntimeTests(unittest.IsolatedAsyncioTestCase):
         fields = {field["name"]: field["value"] for field in embed.fields}
         self.assertIn("Voice Actor", fields["Kerjaya"])
         self.assertIn("Frieren", fields["Watak popular"])
-        self.assertEqual([button.label for button in view.children], ["AniList", "Maklumat"])
+        self.assertEqual(view.children[0].label, "AniList")
+        self.assertEqual(view.children[1].emoji, "ℹ️")
 
     async def test_random_anime_forwards_all_filters_and_builds_detail_view(self):
         embed, view = await self.runtime._random("Fantasy", 75, "FINISHED", 90)
@@ -307,7 +308,8 @@ class AnimeToolsRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(embed.color, 0xDEA834)
         fields = {field["name"]: field["value"] for field in embed.fields}
         self.assertIn("Adventure", fields["Genre"])
-        self.assertEqual([button.label for button in view.children], ["AniList", "Maklumat"])
+        self.assertEqual(view.children[0].label, "AniList")
+        self.assertEqual(view.children[1].emoji, "ℹ️")
 
     async def test_countdown_uses_relative_timestamp_only_for_future_episode(self):
         with patch("runtime.anime_tools.time.time", return_value=1_800_000_000):
