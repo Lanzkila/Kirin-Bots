@@ -4,6 +4,7 @@ import asyncio
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import AsyncMock
 from types import SimpleNamespace
 
 from runtime.music_player import DiscordMusicPlayer
