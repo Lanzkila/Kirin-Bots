@@ -1,5 +1,15 @@
 <div align="center">
   <img src="branding/kirinbots-brand.png" alt="Kirin Bots mascot and wordmark" width="256">
+
+  <p><strong>Four platforms: Android · Windows Desktop · Windows Node.js · Windows Python</strong></p>
+
+  <p>
+    <a href="android/README.md"><img src="https://img.shields.io/badge/Android-0.3.26-3DDC84?logo=android&logoColor=white" alt="Android version 0.3.26"></a>
+    <a href="desktop/README.md"><img src="https://img.shields.io/badge/Windows%20Desktop-0.1.12-0078D4?logo=windows&logoColor=white" alt="Windows Desktop version 0.1.12"></a>
+    <a href="windows/README.md"><img src="https://img.shields.io/badge/Windows%20Node.js-2.2.0-339933?logo=nodedotjs&logoColor=white" alt="Windows Node.js version 2.2.0"></a>
+    <a href="windows-python/README.md"><img src="https://img.shields.io/badge/Windows%20Python-0.1.0-3776AB?logo=python&logoColor=white" alt="Windows Python package version 0.1.0"></a>
+  </p>
+  <sub>Badges show the current source/package version for each platform; release status is managed separately per platform.</sub>
 </div>
 
 # Kirin Bots
