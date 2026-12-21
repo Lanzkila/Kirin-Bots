@@ -4,7 +4,17 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:30 MYT_
+_Generated: 21 Dec 2026 • 14:32 MYT_
+
+## 21 Dec 2026 • 14:32 MYT — `b6da972`
+
+**fix(python): align Music DJ privilege checks with Node.js**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b6da9720432ed6b6d9519fa9ce38c0385fb8be0e)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:30 MYT — `6063692`
 
@@ -836,14 +846,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/health_watch.py`
 - ✏️ Updated: `windows-python/src/storage/telegram_store.py`
 - ✏️ Updated: `windows-python/tests/test_config.py`
-
-## 20 Dec 2026 • 11:54 MYT — `8feddb8`
-
-**feat(windows-python): register Health Watch with Gateway**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8feddb82b406ede1315c881e1f6944d90d57cc73)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ---
 
