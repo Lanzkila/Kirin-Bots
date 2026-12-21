@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:54 MYT_
+_Generated: 21 Dec 2026 • 14:57 MYT_
+
+## 21 Dec 2026 • 14:57 MYT — `4b1a6cb`
+
+**test(python): exercise real FFmpeg Opus source on CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b1a6cb0350d9d1b1ad6ad1b4c5f2c84a0fb436b)
+
+- ➕ Added: `windows-python/tests/test_audio_source_integration.py`
 
 ## 21 Dec 2026 • 14:54 MYT — `6fbeefd`
 
@@ -800,18 +807,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a13862b4d584f40e85fc51c3768da81faaed1d76)
 
 - ✏️ Updated: `windows-python/src/runtime/system_commands.py`
-
-## 20 Dec 2026 • 21:47 MYT — `6c100bc`
-
-**feat(python): port throttled Discord error log**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c100bcb94f33699ef6051e08f6d0932a6ce93ce)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ➕ Added: `windows-python/src/runtime/error_log.py`
-- ➕ Added: `windows-python/tests/test_error_log.py`
 
 ---
 
