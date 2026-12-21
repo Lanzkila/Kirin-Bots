@@ -28,9 +28,22 @@ class FakeView:
         self.children.clear()
 
 
+class FakeSelectOption:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+
+
+class FakeSelect:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+        self.values = []
+        self.callback = None
+
+
 class FakeUI:
     View = FakeView
     Button = FakeButton
+    Select = FakeSelect
 
 
 class FakeStyles:
@@ -43,9 +56,10 @@ class FakeStyles:
 class FakeDiscord:
     ui = FakeUI
     ButtonStyle = FakeStyles
+    SelectOption = FakeSelectOption
 
 
-class NonMusicPanelParityTests(unittest.TestCase):
+class NonMusicPanelParityTests(unittest.IsolatedAsyncioTestCase):
     def test_help_panel_uses_node_compatible_menu_and_more_info_actions(self):
         view = _create_help_view(
             FakeDiscord, owner_id="123456789012345678", guild_id="123456789012345678",
@@ -64,6 +78,32 @@ class NonMusicPanelParityTests(unittest.TestCase):
         self.assertEqual([item.label for item in view.children], ["Menu", "More Info"])
         self.assertIn("123456789012345678", view.children[0].custom_id)
         self.assertTrue(all(callable(item.callback) for item in view.children))
+
+    async def test_rank_menu_builds_real_select_options_before_sending(self):
+        runtime = AdvancedRuntime.__new__(AdvancedRuntime)
+        runtime.discord = FakeDiscord
+        ctx = SimpleNamespace(author=SimpleNamespace(id=123456789012345678))
+        user = SimpleNamespace(id=123456789012345679, name="Kirin")
+        member = SimpleNamespace(display_name="Kirin", color=None)
+        view = runtime._rank_controls(ctx, user, member, {"xp": 1200}, 2)
+
+        class FakeResponse:
+            def __init__(self):
+                self.payload = None
+            async def send_message(self, *args, **kwargs):
+                self.payload = kwargs
+
+        interaction = SimpleNamespace(
+            user=SimpleNamespace(id=123456789012345678),
+            response=FakeResponse(),
+        )
+        await view.children[0].callback(interaction)
+        selector = interaction.response.payload["view"].children[0]
+        self.assertEqual(
+            [option.value for option in selector.options],
+            ["leaderboard", "self", "rewards", "refresh"],
+        )
+        self.assertTrue(callable(selector.callback))
 
     def test_level_reward_panels_have_pagination_and_admin_actions(self):
         runtime = LevelRewardRuntime.__new__(LevelRewardRuntime)
