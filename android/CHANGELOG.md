@@ -4,7 +4,42 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:15 MYT_
+_Generated: 22 Dec 2026 • 01:17 MYT_
+
+## 22 Dec 2026 • 01:16 MYT — `bb00225`
+
+**Document duplicate-safe Android playlist creation**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bb0022521772f559ea301b29efd6603bf4eccbbb)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 01:16 MYT — `42f9264`
+
+**Test duplicate-safe playlist name validation**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42f9264f0d2790a4614f94f0eb3f905319d4b2fb)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicyTest.kt`
+
+## 22 Dec 2026 • 01:16 MYT — `c4eecba`
+
+**Use duplicate-safe playlist creation flow**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4eecba833e212e8029a3c0f0921dff251713ca7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 22 Dec 2026 • 01:16 MYT — `1dd2465`
+
+**Validate new Android playlist names**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1dd24652062e993dc78d790d740a7deadfc1e184)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicy.kt`
+
+## 22 Dec 2026 • 01:16 MYT — `7fc4d5e`
+
+**Prevent duplicate playlist overwrite in Android Library**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7fc4d5ebfd5e5b9f774aaed21dde9bfd077e46aa)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
 
 ## 22 Dec 2026 • 01:15 MYT — `69fdb6f`
 
@@ -724,41 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ce757028d03097d0d4e34c94d683d25573c797f)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
-
-## 18 Dec 2026 • 19:48 MYT — `8c1c103`
-
-**Record local Phase 0 timing smoke verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c1c103feeafc9766aa5e11f706b81971d82f746)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 19:48 MYT — `b1dc9fa`
-
-**Retain previous diagnostic assertion as comment**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1dc9faaf30bd802210891a356790b1c8ab165a0)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/MusicPlaybackTraceTest.kt`
-
-## 18 Dec 2026 • 19:47 MYT — `03f42ed`
-
-**Assert timing trace stops after completion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03f42ed14f60e8a089bf440f7700581d7dc6739a)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/MusicPlaybackTraceTest.kt`
-
-## 18 Dec 2026 • 19:47 MYT — `f533445`
-
-**Skip timing callback after steady state is recorded**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f533445f25a2fdb93a575c9dcd19efc5a60121ef)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 18 Dec 2026 • 19:47 MYT — `cd28f0a`
-
-**Stop per-frame diagnostics after timing summary**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd28f0aeb48c48e732ed62de1cf7c89f84764d7e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicPlaybackTrace.kt`
 
 ---
 
