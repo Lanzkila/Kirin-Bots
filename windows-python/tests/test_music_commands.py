@@ -236,6 +236,46 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         ctx.respond.assert_awaited_once()
         self.assertIn("masuk", ctx.respond.await_args.args[0].lower())
 
+    def test_join_defers_application_interaction_before_voice_connect(self):
+        bot = FakeBot()
+        player = StubPlayer()
+        presence = StubPresence()
+        voice_channel = SimpleNamespace(id="voice-1", mention="#voice")
+        guild = SimpleNamespace(id="guild-1", voice_client=None)
+        member = SimpleNamespace(id="user-1", voice=SimpleNamespace(channel=voice_channel))
+        channel = SimpleNamespace(id="general", mention="#general")
+        ctx = SimpleNamespace(
+            is_app=True,
+            guild=guild,
+            author=member,
+            channel=channel,
+            defer=AsyncMock(),
+            respond=AsyncMock(),
+        )
+
+        async def connect_after_acknowledgement(*_args, **_kwargs):
+            self.assertEqual(
+                ctx.defer.await_count,
+                1,
+                "Slash interaction must be deferred before the voice handshake starts.",
+            )
+
+        player.connect = AsyncMock(side_effect=connect_after_acknowledgement)
+        register_music_commands(
+            bot, FakeBridge, player, StubQueue(), StubStore(), presence,
+            logging.getLogger("test.music.join-defer"),
+        )
+        command = next(item for item in bot.bridge_commands if item.name == "join")
+
+        asyncio.run(command.callback(ctx))
+
+        ctx.defer.assert_awaited_once_with(ephemeral=False)
+        player.connect.assert_awaited_once_with(
+            guild, voice_channel, text_channel_id="general"
+        )
+        ctx.respond.assert_awaited_once()
+        self.assertIn("masuk", ctx.respond.await_args.args[0].lower())
+
     def test_play_can_move_existing_bot_connection_to_requester_voice_channel(self):
         command = next(item for item in self.bot.bridge_commands if item.name == "play")
         requester_channel = SimpleNamespace(id="voice-requester")
