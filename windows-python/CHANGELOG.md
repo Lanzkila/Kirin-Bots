@@ -4,7 +4,21 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 15:59 MYT_
+_Generated: 21 Dec 2026 • 16:00 MYT_
+
+## 21 Dec 2026 • 16:00 MYT — `b81ffd7`
+
+**test(python): retain Community cleanup records without guild cache**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b81ffd7e8832754dd15b5c00d643c4991f288ac0)
+
+- ✏️ Updated: `windows-python/tests/test_community.py`
+
+## 21 Dec 2026 • 16:00 MYT — `8b56009`
+
+**fix(python): retain Community records while guild is unavailable**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b5600999e898f26c4d3f378e80c317ad0801c46)
+
+- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ## 21 Dec 2026 • 15:59 MYT — `71d8967`
 
@@ -765,22 +779,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54b8f2f898dcaf6e41c68c5bcfbc22de5749d177)
 
 - ✏️ Updated: `windows-python/src/runtime/commands.py`
-
-## 20 Dec 2026 • 22:35 MYT — `9bc4253`
-
-**fix(python): add atomic Auto Presence update**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9bc42533ecbd2855714996a2544858a9e9b321dd)
-
-- ✏️ Updated: `windows-python/src/runtime/presence.py`
-
-## 20 Dec 2026 • 22:25 MYT — `11d9de6`
-
-**fix(python): terminate yt-dlp child process tree on Windows**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11d9de6dfb74786a1e066b14d4e8f2a2e12c3974)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
-- ➕ Added: `windows-python/tests/test_ytdlp_windows_cleanup.py`
 
 ---
 
