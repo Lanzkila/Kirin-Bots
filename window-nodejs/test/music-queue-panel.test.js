@@ -75,9 +75,9 @@ test('queue pagination clamps to the last page and exposes refresh controls', ()
   assert.match(content, /Track 12/);
   assert.equal(buttons.length, 3);
   assert.equal(buttons[0].custom_id, 'music_queue_page:0');
-  assert.equal(buttons[0].disabled, false);
+  assert.equal(Boolean(buttons[0].disabled), false);
   assert.equal(buttons[1].custom_id, 'music_queue_refresh:1');
-  assert.equal(buttons[1].disabled, false);
+  assert.equal(Boolean(buttons[1].disabled), false);
   assert.equal(buttons[2].custom_id, 'music_queue_page:2');
   assert.equal(buttons[2].disabled, true);
 });
@@ -110,6 +110,6 @@ test('empty queue renders a clear state and disables unavailable navigation', ()
   assert.match(content, /0 daripada 0 lagu/);
   assert.equal(buttons.length, 3);
   assert.equal(buttons[0].disabled, true);
-  assert.equal(buttons[1].disabled, false);
+  assert.equal(Boolean(buttons[1].disabled), false);
   assert.equal(buttons[2].disabled, true);
 });

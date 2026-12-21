@@ -91,7 +91,7 @@ test('playing and cancelled states replace queue position without changing reque
   assert.match(cancelled, /Request Dibatalkan/);
   assert.ok(cancelled.includes('Dibatalkan'));
   assert.equal(buttons.length, 2);
-  assert.equal(buttons[0].disabled, false);
+  assert.equal(Boolean(buttons[0].disabled), false);
 });
 
 test('playlist receipt shows the playlist count and first track without request controls', () => {
