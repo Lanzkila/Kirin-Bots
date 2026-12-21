@@ -25,10 +25,31 @@ class FakeAllowedMentions:
         return None
 
 
+class FakeButton:
+    def __init__(self, **kwargs):
+        self.__dict__.update(kwargs)
+        self.callback = None
+
+class FakeView:
+    def __init__(self, *, timeout=None):
+        self.timeout = timeout
+        self.children = []
+    def add_item(self, item):
+        self.children.append(item)
+
+class FakeUI:
+    View = FakeView
+    Button = FakeButton
+
+class FakeButtonStyles:
+    success = "success"
+    danger = "danger"
+
 class FakeDiscord:
     Embed = FakeEmbed
     AllowedMentions = FakeAllowedMentions
-
+    ui = FakeUI
+    ButtonStyle = FakeButtonStyles
 
 class FakeNotice:
     def __init__(self):
@@ -56,6 +77,16 @@ class CommunityAutomodTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_suggestion_buttons_match_counts_and_lock_closed_items(self):
+        pending = self.runtime._suggestion_view({
+            "id": 17, "status": "pending", "up": [1, 2, 3], "down": [4],
+        })
+        self.assertEqual([button.label for button in pending.children], ["👍 3", "👎 1"])
+        self.assertTrue(all(not button.disabled for button in pending.children))
+        closed = self.runtime._suggestion_view({
+            "id": 17, "status": "accepted", "up": [1, 2, 3], "down": [4],
+        })
+        self.assertTrue(all(button.disabled for button in closed.children))
     def test_spam_rule_uses_six_second_window_and_seven_messages(self):
         settings = {"spam": True}
         for index in range(6):
