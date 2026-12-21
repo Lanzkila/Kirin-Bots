@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:09 MYT_
+_Generated: 22 Dec 2026 • 02:11 MYT_
+
+## 22 Dec 2026 • 02:11 MYT — `b704295`
+
+**Expose unexpected Python music receipt fallback in tests**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b7042956bb7cc5457d8ddc7d28d44264910aa1c0)
+
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
 
 ## 22 Dec 2026 • 02:09 MYT — `18720ab`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4d12c4dc6ea27baef5aadb53d498f12f95d8173)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 19:08 MYT — `7bd8cc4`
-
-**fix(python): pass moderation group decorator to command registrar**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bd8cc4c516536fa9369cce020033aff88aa5ff7)
-
-- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ---
 
