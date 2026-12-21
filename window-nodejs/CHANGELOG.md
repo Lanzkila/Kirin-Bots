@@ -6,6 +6,20 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 01:33 MYT_
 
+## 22 Dec 2026 • 01:33 MYT — `5d4e7a9`
+
+**docs(music): note Node.js queue title overflow fix**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d4e7a9389f6776592947bb0200770a2da762762)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 22 Dec 2026 • 01:33 MYT — `4c2ba78`
+
+**test(music): cover long queue title overflow**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c2ba7821185496d1ef8db95c7dfebcba4028b80)
+
+- ✏️ Updated: `window-nodejs/test/music-queue-panel.test.js`
+
 ## 22 Dec 2026 • 01:33 MYT — `6144c1f`
 
 **fix(music): reveal full queue titles privately**  
@@ -780,20 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07df83e04a16639db1a9b4227f5ba91835ca6fd9)
 
 - ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-
-## 16 Dec 2026 • 15:43 MYT — `b713563`
-
-**test(desktop): validate Presence navigation and UI bindings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b713563d78805ad7780cbdfeb388e63b3f79e9f0)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 15:43 MYT — `b65a615`
-
-**test(desktop): include Presence bridge tests in desktop checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b65a61599afa6b4d7350f9367a75a9b48d9e6104)
-
-- ✏️ Updated: `desktop/package.json`
 
 ---
 
