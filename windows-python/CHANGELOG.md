@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:08 MYT_
+_Generated: 21 Dec 2026 • 19:10 MYT_
+
+## 21 Dec 2026 • 19:09 MYT — `c4d12c4`
+
+**docs(python): mark grouped slash command CI verification complete**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4d12c4dc6ea27baef5aadb53d498f12f95d8173)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 19:08 MYT — `7bd8cc4`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57b56f3db8cc2f822fca5f4b0858f578b49c4b73)
 
 - ✏️ Updated: `windows-python/tests/test_publishers.py`
-
-## 20 Dec 2026 • 23:11 MYT — `b8d3ce3`
-
-**test(python): cover L4D2 and adult manual publisher commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8d3ce3b877a4752cc190c1a90e7b30f7abc7af7)
-
-- ➕ Added: `windows-python/tests/test_publishers.py`
 
 ---
 
