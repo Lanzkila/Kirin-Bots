@@ -652,7 +652,7 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
 
         clicked.response.send_message.assert_awaited_once()
         self.assertIn("sudah berubah", clicked.response.send_message.await_args.args[0])
-        self.assertIsNone(clicked.response.send_message.await_args.kwargs["embed"])
+        self.assertNotIn("embed", clicked.response.send_message.await_args.kwargs)
 
     async def test_on_ready_publishes_manual_resume_panel_without_autoplay(self):
         voice_id = "345678901234567890"
@@ -744,8 +744,8 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         interaction.response.edit_message.assert_awaited_once()
         updated = interaction.response.edit_message.await_args.kwargs["view"]
         content = panel_text(panel_container(updated))
+        self.assertIn("Track 10", content)
         self.assertIn("Track 11", content)
-        self.assertIn("Track 12", content)
         self.assertIn("Halaman 2/2", content)
         updated_row = panel_rows(panel_container(updated))[-1]
         self.assertTrue(updated_row.children[2].disabled)
