@@ -41,6 +41,64 @@ class FakeView:
         self.stopped = True
 
 
+class FakeDesignerView(FakeView):
+    pass
+
+
+class FakeTextDisplay:
+    def __init__(self, content):
+        self.content = content
+
+
+class FakeThumbnail:
+    def __init__(self, url, *, description=None):
+        self.url = url
+        self.description = description
+
+
+class FakeSection:
+    def __init__(self, *items, accessory=None):
+        self.items = list(items)
+        self.accessory = accessory
+
+
+class FakeSeparator:
+    def __init__(self, *, divider=True, spacing=1):
+        self.divider = divider
+        self.spacing = spacing
+
+
+class FakeActionRow:
+    def __init__(self, *items):
+        self.children = list(items)
+
+    def add_item(self, item):
+        self.children.append(item)
+
+
+class FakeContainer:
+    def __init__(self, *, colour=None, color=None, spoiler=False, id=None):
+        self.colour = colour if colour is not None else color
+        self.color = self.colour
+        self.spoiler = spoiler
+        self.id = id
+        self.items = []
+
+    def add_item(self, item):
+        self.items.append(item)
+        return self
+
+    def add_text(self, content, id=None):
+        item = FakeTextDisplay(content)
+        self.items.append(item)
+        return item
+
+    def add_separator(self, *, divider=True, spacing=1, id=None):
+        item = FakeSeparator(divider=divider, spacing=spacing)
+        self.items.append(item)
+        return item
+
+
 class FakeButton:
     def __init__(self, **kwargs):
         self.__dict__.update(kwargs)
@@ -75,11 +133,45 @@ class FakeModal:
         self.children.append(item)
 
 
+class FakeAllowedMentions:
+    @staticmethod
+    def none():
+        return "no-mentions"
+
+
 class FakeDiscord:
     Embed = FakeEmbed
     SelectOption = FakeSelectOption
+    AllowedMentions = FakeAllowedMentions
     ButtonStyle = SimpleNamespace(primary=1, secondary=2, danger=3)
-    ui = SimpleNamespace(View=FakeView, Button=FakeButton, Select=FakeSelect, Modal=FakeModal, InputText=FakeInputText)
+    ui = SimpleNamespace(
+        View=FakeView,
+        DesignerView=FakeDesignerView,
+        Container=FakeContainer,
+        TextDisplay=FakeTextDisplay,
+        Thumbnail=FakeThumbnail,
+        Section=FakeSection,
+        Separator=FakeSeparator,
+        ActionRow=FakeActionRow,
+        Button=FakeButton,
+        Select=FakeSelect,
+        Modal=FakeModal,
+        InputText=FakeInputText,
+    )
+
+
+def panel_container(view):
+    return view.children[0]
+
+
+def panel_rows(container):
+    return [item for item in container.items if isinstance(item, FakeActionRow)]
+
+
+def panel_select(row):
+    return next(item for item in row.children if isinstance(item, FakeSelect))
+
+
 
 
 class FakeMessage:
@@ -187,30 +279,41 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
             channel=SimpleNamespace(id="text-1"),
         )
 
-    async def test_publish_safely_sends_and_attaches_a_real_panel_message(self):
+    async def test_publish_safely_sends_and_attaches_a_real_components_v2_panel(self):
         channel = FakeTextChannel(self.guild)
 
         message = await self.manager.publish_safely(self.guild, channel)
 
         self.assertIs(message, channel.message)
         self.assertIs(self.manager._panels["guild-1"], message)
-        self.assertIsNotNone(channel.message.payload["embed"])
-        self.assertIsNotNone(channel.message.payload["view"])
+        self.assertNotIn("embed", channel.message.payload)
+        self.assertEqual(channel.message.payload["allowed_mentions"], "no-mentions")
+        view = channel.message.payload["view"]
+        self.assertIsInstance(view, FakeDesignerView)
+        self.assertIsInstance(panel_container(view), FakeContainer)
         self.assertEqual(
             self.manager._last_render["guild-1"],
             self.manager._render_key(self.snapshot, None, {}),
         )
 
-    def test_active_player_contains_real_controls_and_metadata(self):
-        embed, view = self.manager._build_panel(self.guild, self.snapshot, None)
+    def test_active_player_matches_node_components_v2_structure(self):
+        view = self.manager._build_panel(self.guild, self.snapshot, None)
+        container = panel_container(view)
 
-        self.assertEqual(embed.title, "Track A")
-        self.assertEqual(embed.url, self.snapshot["current"]["url"])
-        self.assertEqual(embed.thumbnail, self.snapshot["current"]["thumbnail"])
-        self.assertEqual(len(embed.fields), 7)
-        self.assertEqual(len(view.children), 6)
+        self.assertIsInstance(view, FakeDesignerView)
+        self.assertIn("-# 🎵 Kirin Music • Sedang dimainkan", container.items[0].content)
+        section = next(item for item in container.items if isinstance(item, FakeSection))
+        section_text = section.items[0].content
+        self.assertIn("[Track A](https://youtube.com/watch?v=abcdefghijk)", section_text)
+        self.assertIn("Artist A", section_text)
+        self.assertIn("<@12345678901234567>", section_text)
+        self.assertEqual(section.accessory.url, "https://img.example.test/cover.jpg")
+
+        rows = panel_rows(container)
+        self.assertEqual(len(rows), 2)
+        buttons = rows[0].children
         self.assertEqual(
-            [item.custom_id for item in view.children[:5]],
+            [item.custom_id for item in buttons],
             [
                 "kirin_music:previous",
                 "kirin_music:toggle",
@@ -219,12 +322,16 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
                 "kirin_music:favorite",
             ],
         )
-        menu_options = view.children[5].options
-        self.assertIn("lyrics", [item.value for item in menu_options])
-        self.assertIn("autoplay", [item.value for item in menu_options])
-        self.assertIn("save_playlist", [item.value for item in menu_options])
+        self.assertEqual(buttons[1].label, "Pause")
+        self.assertEqual(buttons[2].emoji, "⏭️")
+        menu_options = panel_select(rows[1]).options
+        values = [item.value for item in menu_options]
+        self.assertIn("lyrics", values)
+        self.assertIn("autoplay", values)
+        self.assertIn("details", values)
+        self.assertNotIn("save_playlist", values)
 
-    def test_panel_applies_audio_settings_skin_and_vote_skip_label(self):
+    async def test_panel_applies_skin_vote_skip_and_audio_details(self):
         settings = {
             "filter": "nightcore",
             "karaokeMode": True,
@@ -234,37 +341,57 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
             "voteSkip": True,
             "twentyFourSeven": True,
         }
-        embed, view = self.manager._build_panel(self.guild, self.snapshot, None, settings)
+        self.store.settings = lambda _guild_id: settings
+        view = self.manager._build_panel(self.guild, self.snapshot, None, settings)
+        container = panel_container(view)
+        self.assertEqual(container.colour, 0x123ABC)
+        buttons = panel_rows(container)[0].children
+        self.assertEqual(buttons[2].emoji, "🗳️")
 
-        self.assertEqual(embed.colour, 0x123ABC)
+        interaction = self.make_interaction()
+        await self.manager._show_details(interaction, self.snapshot["current"], snapshot=self.snapshot)
+        embed = interaction.response.send_message.await_args.kwargs["embed"]
         audio = next(field for field in embed.fields if field["name"] == "Audio")
         self.assertIn("NIGHTCORE", audio["value"])
         self.assertIn("Karaoke **ON**", audio["value"])
         self.assertIn("Bass **6 dB**", audio["value"])
         voice_mode = next(field for field in embed.fields if field["name"] == "Voice Mode")
-        self.assertEqual(voice_mode["value"], "24/7 Voice")
-        self.assertEqual(view.children[2].label, "Vote Skip")
-        self.assertEqual(view.children[2].emoji, "🗳️")
+        self.assertEqual(voice_mode["value"], "24/7")
 
-    def test_idle_panel_exposes_resume_only_when_a_saved_session_exists(self):
+    def test_idle_panel_has_menu_and_more_info_separate_from_idle_menu(self):
         snapshot = {**self.snapshot, "state": "idle", "current": None, "queue": []}
         saved = {"current": {"title": "Saved Track", "duration": 190}, "queue": []}
 
-        embed, view = self.manager._build_panel(self.guild, snapshot, saved)
+        view = self.manager._build_panel(self.guild, snapshot, saved)
+        container = panel_container(view)
+        row = panel_rows(container)[0]
+        self.assertEqual(
+            [item.custom_id for item in row.children],
+            ["kirin_music:idle_menu", "kirin_music:idle_info"],
+        )
 
-        self.assertIn("Sesi terakhir tersedia", [field["name"] for field in embed.fields])
-        self.assertIn("resume", [item.value for item in view.children[-1].options])
-        self.assertIn("replay", [item.value for item in view.children[-1].options])
+        menu_view = self.manager._build_idle_menu_view(
+            snapshot, saved, {}, owner_id=self.user, panel_id="panel-1"
+        )
+        menu_select = panel_select(panel_rows(panel_container(menu_view))[0])
+        menu_values = [item.value for item in menu_select.options]
+        self.assertIn("resume", menu_values)
+        self.assertIn("replay", menu_values)
 
-        _, empty_view = self.manager._build_panel(self.guild, snapshot, None)
-        self.assertNotIn("resume", [item.value for item in empty_view.children[-1].options])
+        empty_view = self.manager._build_idle_menu_view(
+            snapshot, None, {}, owner_id=self.user, panel_id="panel-1"
+        )
+        empty_values = [
+            item.value for item in panel_select(panel_rows(panel_container(empty_view))[0]).options
+        ]
+        self.assertNotIn("resume", empty_values)
+        self.assertNotIn("replay", empty_values)
 
     async def test_main_panel_select_uses_component_values(self):
-        from unittest.mock import AsyncMock
-
         self.manager._dispatch_panel_action = AsyncMock()
-        _embed, view = self.manager._build_panel(self.guild, self.snapshot, None)
-        selector = view.children[-1]
+        view = self.manager._build_panel(self.guild, self.snapshot, None)
+        container = panel_container(view)
+        selector = panel_select(panel_rows(container)[1])
         selector.values = ["lyrics"]
         interaction = self.make_interaction()
 
@@ -272,20 +399,40 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
 
         self.manager._dispatch_panel_action.assert_awaited_once_with(interaction, "lyrics")
 
-    async def test_idle_panel_select_routes_resume_action(self):
-        from unittest.mock import AsyncMock
-
+    async def test_idle_panel_select_is_owner_bound_to_original_player(self):
         self.manager._dispatch_panel_action = AsyncMock()
         snapshot = {**self.snapshot, "state": "idle", "current": None, "queue": []}
         saved = {"current": {"title": "Saved Track", "duration": 190}, "queue": []}
-        _embed, view = self.manager._build_panel(self.guild, snapshot, saved)
-        selector = view.children[-1]
+        view = self.manager._build_idle_menu_view(
+            snapshot, saved, {}, owner_id=self.user, panel_id="panel-1"
+        )
+        selector = panel_select(panel_rows(panel_container(view))[0])
         selector.values = ["resume"]
         interaction = self.make_interaction()
 
         await selector.callback(interaction)
 
-        self.manager._dispatch_panel_action.assert_awaited_once_with(interaction, "resume")
+        self.manager._dispatch_panel_action.assert_awaited_once_with(
+            interaction,
+            "resume",
+            origin_panel_id="panel-1",
+            owner_id="user-1",
+        )
+
+    async def test_idle_menu_button_opens_separate_ephemeral_view(self):
+        self.manager._panels["guild-1"] = FakeMessage(self.guild)
+        snapshot = {**self.snapshot, "state": "idle", "current": None, "queue": []}
+        view = self.manager._build_panel(self.guild, snapshot, None)
+        menu_button = panel_rows(panel_container(view))[0].children[0]
+        interaction = self.make_interaction()
+        interaction.message = self.manager._panels["guild-1"]
+
+        await menu_button.callback(interaction)
+
+        interaction.response.send_message.assert_awaited_once()
+        kwargs = interaction.response.send_message.await_args.kwargs
+        self.assertTrue(kwargs["ephemeral"])
+        self.assertIsInstance(kwargs["view"], FakeDesignerView)
 
     async def test_add_track_modal_validates_and_routes_single_track_request(self):
         from unittest.mock import AsyncMock
