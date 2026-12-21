@@ -984,6 +984,7 @@ class CommunityRuntime:
             return grouped_bridge_command(
                 bot, moderation, name=name, description=description
             )
+
         @moderation_command(name="case", description="Lihat moderation case")
         @bridge.bridge_option("id", int, description="Case ID", min_value=1)
         async def case(ctx: Any, id: int) -> None:
