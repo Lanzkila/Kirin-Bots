@@ -4,7 +4,17 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:51 MYT_
+_Generated: 21 Dec 2026 • 22:26 MYT_
+
+## 21 Dec 2026 • 22:02 MYT — `24cc63a`
+
+**refactor: rename Windows bot folder to window-nodejs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24cc63a1028fd26e2da42883d2a2d693da9a6715)
+
+- ✏️ Updated: `android/PORT_MAP.md`
+- ✏️ Updated: `android/README.md`
+- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 21:51 MYT — `9d281fc`
 
@@ -746,13 +756,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26cad9f5a967e5c47b237ebd9d107d9272378354)
 
 - ✏️ Updated: `android/docs/roadmap-next.txt`
-
-## 18 Dec 2026 • 18:40 MYT — `08b77c5`
-
-**feat(android): separate server music support from engine updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08b77c5565f3bc94d91640def36e8dc851924591)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
