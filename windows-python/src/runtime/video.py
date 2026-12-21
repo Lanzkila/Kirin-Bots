@@ -180,17 +180,14 @@ class VideoRuntime:
                         f"**Penerangan**\n{description}",
                         f"**Pautan sumber**\n<{url}>",
                     ]
-                    modal = modal_type(
-                        *(text_type(block[:3900]) for block in blocks),
-                        title="Maklumat video", custom_id=f"kirin_video:modal:{interaction.user.id}", timeout=120,
-                    )
+                    modal_children = tuple(text_type(block[:3900]) for block in blocks)
                     class VideoInfoModal(modal_type):
                         async def on_submit(self, modal_interaction: Any) -> None:
                             if str(getattr(getattr(modal_interaction, "user", None), "id", "")) != str(interaction.user.id):
                                 await modal_interaction.response.send_message("❌ Popup ini bukan untuk pengguna ini.", ephemeral=True)
                             else:
                                 await modal_interaction.response.defer()
-                    await interaction.response.send_modal(VideoInfoModal(*modal.children, title="Maklumat video", custom_id=f"kirin_video:modal:{interaction.user.id}", timeout=120))
+                    await interaction.response.send_modal(VideoInfoModal(*modal_children, title="Maklumat video", custom_id=f"kirin_video:modal:{interaction.user.id}", timeout=120))
                     return
                 await interaction.response.send_message(
                     embed=self._video_embed(info, details=True), ephemeral=True,
