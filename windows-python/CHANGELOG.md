@@ -4,7 +4,35 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:25 MYT_
+_Generated: 21 Dec 2026 • 19:40 MYT_
+
+## 21 Dec 2026 • 19:40 MYT — `d4f6054`
+
+**docs(python): track Node-compatible music panel parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4f60548b3609f1448e576ae60d45798d0b6325a)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 19:39 MYT — `d8dad15`
+
+**test(python): cover Node-compatible Components V2 music panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d8dad1579f2d8ef190a6043ba96e6ffd19904a3f)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
+## 21 Dec 2026 • 19:39 MYT — `864b59d`
+
+**fix(python): complete V2 idle panel action routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/864b59db509d262c8239c9dc34999dd220010cca)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+
+## 21 Dec 2026 • 19:39 MYT — `028d48d`
+
+**feat(python): match music panel to Node Components V2 layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/028d48db17dfafcc07e465bfaab006d8590015e5)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 21 Dec 2026 • 19:25 MYT — `dd8e9e3`
 
@@ -759,40 +787,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 23:23 MYT — `04e831c`
-
-**fix(python): restore async Presence owner guard**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/04e831c34ab0452d42a62de910eb13de0bcb2602)
-
-- ✏️ Updated: `windows-python/src/runtime/commands.py`
-
-## 20 Dec 2026 • 23:20 MYT — `2363832`
-
-**fix(python): correct prefix message handler declaration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2363832f0d3eed0cb7e04336890b7282a932e412)
-
-- ✏️ Updated: `windows-python/src/runtime/commands.py`
-
-## 20 Dec 2026 • 23:19 MYT — `c8b16cc`
-
-**fix(python): serialize runtime lock acquisition across threads**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8b16ccd98e8d305eb760200ee72ddb9458c5adb)
-
-- ✏️ Updated: `windows-python/src/runtime_lock.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
-
-## 20 Dec 2026 • 23:18 MYT — `eed5ae2`
-
-**feat(python): port custom prefix message shortcut**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eed5ae2504e4ac8d618a089d75b158dcc9dd1b21)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/src/runtime/commands.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
 
 ---
 
