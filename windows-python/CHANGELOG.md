@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:12 MYT_
+_Generated: 22 Dec 2026 • 02:13 MYT_
+
+## 22 Dec 2026 • 02:13 MYT — `1e24554`
+
+**Mark four Node.js Music UI ports complete in Python roadmap**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e24554e75056b6e02fbb7c09d5ef80e177bb02a)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 22 Dec 2026 • 02:12 MYT — `0cd8f13`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f57ef7dde520d427015b8ca767de9ff48068208)
 
 - ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 21 Dec 2026 • 19:24 MYT — `73c64ee`
-
-**fix(python): defer music join before voice handshake**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73c64eeb7ed836517226d0c255fa36acac30ef3f)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ---
 
