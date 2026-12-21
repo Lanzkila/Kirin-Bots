@@ -405,6 +405,46 @@ class LevelRewardRuntime:
         permissions = getattr(member, "guild_permissions", None)
         return bool(getattr(permissions, "manage_guild", False) and getattr(permissions, "manage_roles", False))
 
+    def _designer_panel(self, embed: Any, legacy_view: Any, *, note: str = "") -> Any:
+        ui = getattr(self.discord, "ui", None)
+        designer = getattr(ui, "DesignerView", None)
+        container_type = getattr(ui, "Container", None)
+        text_type = getattr(ui, "TextDisplay", None)
+        row_type = getattr(ui, "ActionRow", None)
+        if not all(callable(value) for value in (designer, container_type, text_type, row_type)):
+            return legacy_view
+        title = str(getattr(embed, "title", "") or "Ganjaran Level")
+        blocks = [f"### {title}", str(getattr(embed, "description", "") or "")]
+        for field in getattr(embed, "fields", []) or []:
+            blocks.append(f"**{field.name}**\n{field.value}")
+        footer = getattr(embed, "footer", None)
+        footer_text = getattr(footer, "text", None)
+        if footer_text: blocks.append(f"-# {footer_text}")
+        if note: blocks.append(f"\n{_safe(note, 500)}")
+        body = "\n\n".join(part for part in blocks if part).strip()[:3900]
+        class RewardsDesignerView(designer):
+            def __init__(self) -> None:
+                super().__init__(timeout=300)
+                container = container_type(color=0xA78BFA)
+                container.add_text(body)
+                children = list(getattr(legacy_view, "children", []) or [])
+                if children: container.add_item(row_type(*children))
+                self.add_item(container)
+                self.components_v2 = True
+        try: return RewardsDesignerView()
+        except (AttributeError, TypeError, ValueError):
+            self.logger.exception("[Level Rewards] Components V2 builder gagal; embed fallback digunakan.")
+            return legacy_view
+
+    async def user_panel(self, guild: Any, user: Any, member: Any, owner_id: object, page: object = 0) -> tuple[Any, Any]:
+        embed = await self.user_embed(guild, user, member, page)
+        controls = self.user_view(guild, user, member, owner_id, page)
+        return embed, self._designer_panel(embed, controls)
+
+    async def admin_panel(self, guild: Any, owner_id: object, *, note: str = "") -> tuple[Any, Any]:
+        embed = await self.status_embed(guild)
+        controls = self.admin_view(guild, owner_id)
+        return embed, self._designer_panel(embed, controls, note=note)
     def user_view(self, guild: Any, user: Any, member: Any, owner_id: object, page: object = 0) -> Any:
         """Requester-scoped tier pagination matching the Node.js rewards panel."""
         ui = getattr(self.discord, "ui", None)
@@ -431,10 +471,11 @@ class LevelRewardRuntime:
                 await interaction.response.send_message("❌ Panel Ganjaran Level ini milik pengguna yang membukanya.", ephemeral=True)
                 return
             next_page = min(PAGE_COUNT - 1, max(0, index + delta))
-            await interaction.response.edit_message(
-                embed=await self.user_embed(guild, user, member, next_page),
-                view=self.user_view(guild, user, member, owner_id, next_page),
-            )
+            embed, panel = await self.user_panel(guild, user, member, owner_id, next_page)
+            if getattr(panel, "components_v2", False):
+                await interaction.response.edit_message(view=panel)
+            else:
+                await interaction.response.edit_message(embed=embed, view=panel)
 
         previous.callback = lambda interaction: move(interaction, -1)
         following.callback = lambda interaction: move(interaction, 1)
@@ -490,10 +531,11 @@ class LevelRewardRuntime:
                 except Exception as error:
                     self.logger.exception("[Level Rewards] Panel admin action %s gagal.", selected)
                     result = "❌ " + _safe(error, 220)
-                await interaction.edit_original_response(
-                    content=result, embed=await self.status_embed(guild),
-                    view=self.admin_view(guild, owner_id),
-                )
+                embed, panel = await self.admin_panel(guild, owner_id, note=result)
+                if getattr(panel, "components_v2", False):
+                    await interaction.edit_original_response(view=panel)
+                else:
+                    await interaction.edit_original_response(content=result, embed=embed, view=panel)
 
             button.callback = apply
             view.add_item(button)
