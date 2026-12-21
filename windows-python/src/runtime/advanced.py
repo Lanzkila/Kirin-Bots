@@ -46,6 +46,13 @@ def _has(member: Any, permission: str) -> bool:
     return bool(getattr(getattr(member, "guild_permissions", None), permission, False))
 
 
+def _is_components_v2(view: Any) -> bool:
+    checker = getattr(view, "is_components_v2", None)
+    if callable(checker):
+        return bool(checker())
+    return bool(getattr(view, "components_v2", False))
+
+
 async def _respond(ctx: Any, content: str, *, ephemeral: bool = True, embed: Any = None, view: Any = None, file: Any = None) -> None:
     callback = getattr(ctx, "respond", None)
     if callable(callback):
@@ -603,7 +610,7 @@ class AdvancedRuntime:
                         await interaction2.followup.send("❌ Perlukan Manage Server dan Manage Roles.", ephemeral=True)
                         return
                     status_embed, status_panel = await self.level_rewards.admin_panel(guild, owner_id)
-                    if getattr(status_panel, "components_v2", False):
+                    if _is_components_v2(status_panel):
                         await interaction2.followup.send(view=status_panel, ephemeral=True)
                     else:
                         await interaction2.followup.send(embed=status_embed, view=status_panel, ephemeral=True)
@@ -637,7 +644,7 @@ class AdvancedRuntime:
                     rewards_embed, rewards_panel = await self.level_rewards.user_panel(
                         guild, selected_user, selected_member, owner_id, 0
                     )
-                    if getattr(rewards_panel, "components_v2", False):
+                    if _is_components_v2(rewards_panel):
                         await interaction2.followup.send(view=rewards_panel, ephemeral=True)
                     else:
                         await interaction2.followup.send(embed=rewards_embed, view=rewards_panel, ephemeral=True)
@@ -653,7 +660,7 @@ class AdvancedRuntime:
                     file = None
                 new_ctx = SimpleNamespace(author=interaction2.user, guild=guild)
                 controls = self._rank_controls(new_ctx, selected_user, selected_member, selected_data, selected_rank, include_image=file is not None)
-                if getattr(controls, "components_v2", False):
+                if _is_components_v2(controls):
                     await interaction2.followup.send(view=controls, file=file, ephemeral=True)
                 else:
                     await interaction2.followup.send(embed=card, file=file, view=controls, ephemeral=True)
@@ -864,14 +871,14 @@ class AdvancedRuntime:
             try:
                 embed, image_file = await self._rank_card(ctx.guild, target, member, profile, rank_position)
                 controls = self._rank_controls(ctx, target, member, profile, rank_position, include_image=True)
-                if getattr(controls, "components_v2", False):
+                if _is_components_v2(controls):
                     await _respond(ctx, "", ephemeral=False, view=controls, file=image_file)
                 else:
                     await _respond(ctx, "", ephemeral=False, embed=embed, view=controls, file=image_file)
             except Exception:
                 self.logger.exception("[Advanced] Rank card image render gagal; paparan teks digunakan.")
                 controls = self._rank_controls(ctx, target, member, profile, rank_position, include_image=False)
-                if getattr(controls, "components_v2", False):
+                if _is_components_v2(controls):
                     await _respond(ctx, "", ephemeral=False, view=controls)
                 else:
                     await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position), view=controls)
@@ -914,7 +921,7 @@ class AdvancedRuntime:
                 rewards_embed, rewards_panel = await self.level_rewards.user_panel(
                     guild, target, member, ctx.author.id, page
                 )
-                if getattr(rewards_panel, "components_v2", False):
+                if _is_components_v2(rewards_panel):
                     await _respond(ctx, "", ephemeral=True, view=rewards_panel)
                 else:
                     await _respond(ctx, "", ephemeral=True, embed=rewards_embed, view=rewards_panel)
@@ -922,7 +929,7 @@ class AdvancedRuntime:
             if selected == "status":
                 if _has(ctx.author, "manage_guild") and _has(ctx.author, "manage_roles"):
                     status_embed, status_panel = await self.level_rewards.admin_panel(guild, ctx.author.id)
-                    if getattr(status_panel, "components_v2", False):
+                    if _is_components_v2(status_panel):
                         await _respond(ctx, "", ephemeral=True, view=status_panel)
                     else:
                         await _respond(ctx, "", ephemeral=True, embed=status_embed, view=status_panel)
