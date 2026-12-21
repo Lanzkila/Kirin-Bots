@@ -279,7 +279,16 @@ class SocialIntegrationsRuntime:
                     f"**{'Mula live' if kind == 'twitch' else 'Diterbitkan'}** · {date_text}\n\n**{'Strim' if kind == 'twitch' else 'Ringkasan'}**\n{description}\n\n**Pautan asal**\n[{names.get(kind, 'Social')}]({link})")[:3900]
             modal_type = getattr(ui, "DesignerModal", None)
             if callable(modal_type):
-                await interaction.response.send_modal(modal_type(text_type(body), title=f"{names.get(kind, 'Social')} · More Info", timeout=120))
+                owner_id = str(getattr(getattr(interaction, "user", None), "id", ""))
+                class SocialInfoModal(modal_type):
+                    async def on_submit(self, modal_interaction: Any) -> None:
+                        if str(getattr(getattr(modal_interaction, "user", None), "id", "")) != owner_id:
+                            await modal_interaction.response.send_message("❌ Popup ini bukan untuk pengguna ini.", ephemeral=True)
+                        else:
+                            await modal_interaction.response.defer()
+                await interaction.response.send_modal(SocialInfoModal(
+                    text_type(body), title=f"{names.get(kind, 'Social')} · More Info", timeout=120
+                ))
             else:
                 embed = self.discord.Embed(title=title, url=link, description=description, colour=colors.get(kind, 0x5865F2))
                 embed.set_author(name=f"{names.get(kind, 'Social')} · More Info")
