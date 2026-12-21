@@ -1132,9 +1132,9 @@ class CommunityRuntime:
             await self._store("set_role_menu", ctx.guild.id, str(message.id), [str(role.id) for role in roles])
             await _respond(ctx, "✅ Role menu dibuat.")
 
-        self._register_moderation_commands(bot, bridge)
+        self._register_moderation_commands(bot, bridge, moderation_command)
 
-    def _register_moderation_commands(self, bot: Any, bridge: Any) -> None:
+    def _register_moderation_commands(self, bot: Any, bridge: Any, moderation_command: Any) -> None:
         discord = self.discord
 
         @bot.bridge_command(name="setup", description="Tetapan bot untuk server ini")
