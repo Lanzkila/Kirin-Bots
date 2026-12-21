@@ -430,6 +430,134 @@ class AnimeIntegrationsRuntime:
         await self._save_state(guild_id, "anime", state)
 
     def _airing_view(
+        self, schedule: Mapping[str, Any], *, personal_user_id: object = None,
+        role_id: object = None, test: bool = False,
+    ) -> Any:
+        """Create the matching AniList Components V2 feed card, with a legacy fallback."""
+        ui = getattr(self.discord, "ui", None)
+        designer = getattr(ui, "DesignerView", None)
+        container_type = getattr(ui, "Container", None)
+        text_type = getattr(ui, "TextDisplay", None)
+        row_type = getattr(ui, "ActionRow", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not all(callable(value) for value in (designer, container_type, text_type, row_type, button_type)) or styles is None:
+            return self._legacy_airing_view(schedule, personal_user_id=personal_user_id)
+        media = schedule.get("media") if isinstance(schedule.get("media"), Mapping) else {}
+        media_id = _nonnegative_int(media.get("id"))
+        if media_id <= 0: return None
+        final = is_final_episode(schedule)
+        title = safe(anime_title(media), 160)
+        title_data = media.get("title") if isinstance(media.get("title"), Mapping) else {}
+        romaji = title_data.get("romaji")
+        romaji_line = f"\n-# {safe(romaji, 140)}" if romaji and plain(romaji) != plain(title) else ""
+        episode = max(1, _nonnegative_int(schedule.get("episode"), maximum=99999))
+        total = _nonnegative_int(media.get("episodes"), maximum=99999)
+        total_text = str(total) if total else "?"
+        event = "Episod akhir" if final else "Reminder kau" if personal_user_id else "Episod baru"
+        description = "Episod akhir telah ditayangkan." if final else "Episod baharu untuk anime yang kau ikuti." if personal_user_id else "Episod baharu telah ditayangkan."
+        timestamp = _nonnegative_int(schedule.get("airingAt"), maximum=4_102_444_800)
+        cover = media.get("coverImage") if isinstance(media.get("coverImage"), Mapping) else {}
+        cover_url = cover.get("large")
+        if not isinstance(cover_url, str) or not cover_url.startswith("https://"): cover_url = None
+        mention_user, mention_role = str(personal_user_id or ""), str(role_id or "")
+        link_buttons = [button_type(style=styles.link, label=label, url=url) for label, url in _anime_links(media)]
+        info_button = button_type(style=styles.secondary, label="More Info", emoji="ℹ️", custom_id=f"anilist_feed:info:{media_id}")
+        async def toggle_follow(interaction: Any) -> None:
+            actor_id = str(getattr(getattr(interaction, "user", None), "id", ""))
+            if mention_user and actor_id != mention_user:
+                await interaction.response.send_message("❌ Reminder peribadi ini hanya boleh diurus oleh pemiliknya.", ephemeral=True)
+                return
+            guild, channel = getattr(interaction, "guild", None), getattr(interaction, "channel", None)
+            if guild is None or channel is None:
+                await interaction.response.send_message("❌ Reminder hanya tersedia dalam channel teks server.", ephemeral=True)
+                return
+            state = await self._guild_state(guild.id, "anime")
+            subscriptions = state["userSubscriptions"].setdefault(actor_id, [])
+            existing = next((row for row in subscriptions if row.get("id") == media_id), None)
+            if mention_user:
+                if existing is None:
+                    await interaction.response.send_message("ℹ️ Reminder ini sudah tiada dalam senarai kamu.", ephemeral=True)
+                    return
+                state["userSubscriptions"][actor_id] = [row for row in subscriptions if row.get("id") != media_id]
+                if not state["userSubscriptions"][actor_id]: state["userSubscriptions"].pop(actor_id, None)
+                await self._save_state(guild.id, "anime", state)
+                await interaction.response.send_message(f"✅ Reminder **{safe(anime_title(media), 140)}** dihentikan.", ephemeral=True)
+                return
+            if existing is not None:
+                await interaction.response.send_message("ℹ️ Anime ini sudah ada dalam reminder peribadi kamu.", ephemeral=True)
+                return
+            if media.get("type") != "ANIME" or media.get("isAdult") is True or media.get("countryOfOrigin") != "JP":
+                await interaction.response.send_message("❌ Reminder hanya menyokong anime Jepun bukan kandungan dewasa.", ephemeral=True)
+                return
+            subscriptions.append({"id": media_id, "title": safe(anime_title(media), 160), "channelId": str(channel.id), "addedAt": int(time.time() * 1000)})
+            await self._save_state(guild.id, "anime", state)
+            await interaction.response.send_message(f"✅ Reminder **{safe(anime_title(media), 140)}** diaktifkan di {getattr(channel, 'mention', 'channel ini')}.", ephemeral=True, allowed_mentions=_allowed_mentions(self.discord))
+        follow = None
+        if not final:
+            follow = button_type(style=styles.primary, label="Berhenti ikut" if mention_user else "Ikuti", emoji="🔔", custom_id=f"anilist_feed:{'unfollow' if mention_user else 'follow'}:{media_id}")
+            follow.callback = toggle_follow
+        async def show_info(interaction: Any) -> None:
+            details = media
+            try:
+                fetched = await self.anilist.find_anime(media_id)
+                if isinstance(fetched, Mapping): details = fetched
+            except Exception:
+                self.logger.debug("[AniList] More Info menggunakan metadata airing cache.", exc_info=True)
+            title_info = safe(anime_title(details), 160)
+            details_title = details.get("title") if isinstance(details.get("title"), Mapping) else {}
+            studios_data = details.get("studios") if isinstance(details.get("studios"), Mapping) else {}
+            studio_names = [str(item.get("name")) for item in studios_data.get("nodes", []) if isinstance(item, Mapping)]
+            genres = [str(item) for item in details.get("genres", [])[:15]]
+            season = f"{details.get('season')} {details.get('seasonYear')}" if details.get("season") and details.get("seasonYear") else "Belum diketahui"
+            synopsis = plain(details.get("description") or "Sinopsis belum tersedia.")
+            modal_body = (
+                f"### {title_info}\n**Romaji** · {safe(details_title.get('romaji') or '—', 140)}\n**Jepun** · {safe(details_title.get('native') or '—', 140)}\n\n"
+                f"**Format** · {format_label(details.get('format'))} · **Status** · {status_label(details.get('status'))}\n"
+                f"**Episod** · {details.get('episodes') or 'Belum diketahui'} · **Durasi** · {details.get('duration') or '—'} min / episod\n"
+                f"**Musim** · {season}\n**Studio** · {safe(', '.join(studio_names) or 'Belum diketahui', 200)}\n"
+                f"**Sumber** · {safe(details.get('source') or 'Belum diketahui', 100)}\n**Genre** · {safe(', '.join(genres) or 'Belum diketahui', 220)}\n\n"
+                f"**Sinopsis**\n{safe(synopsis, 1500)}\n\n-# [Sumber: AniList]({anime_url(details)}) · ID {media_id}"
+            )[:3900]
+            modal_type = getattr(ui, "DesignerModal", None)
+            if callable(modal_type):
+                await interaction.response.send_modal(modal_type(text_type(modal_body), title="Maklumat anime", timeout=120))
+                return
+            embed = self.discord.Embed(title=title_info, url=anime_url(details), description=_short(synopsis, 3500), colour=_embed_colour((details.get("coverImage") or {}).get("color") if isinstance(details.get("coverImage"), Mapping) else None))
+            embed.add_field(name="Format", value=format_label(details.get("format")), inline=True)
+            embed.add_field(name="Status", value=status_label(details.get("status")), inline=True)
+            embed.add_field(name="Studio", value=_short(', '.join(studio_names) or 'Belum diketahui', 900), inline=False)
+            await interaction.response.send_message(embed=embed, ephemeral=True, allowed_mentions=_allowed_mentions(self.discord))
+        info_button.callback = show_info
+        allowed = _allowed_mentions(self.discord, user=bool(mention_user), role=bool(mention_role))
+        class AniListDesignerView(designer):
+            def __init__(self) -> None:
+                super().__init__(timeout=1800)
+                if mention_user: self.add_item(text_type(f"<@{mention_user}>"))
+                elif mention_role: self.add_item(text_type(f"<@&{mention_role}>"))
+                container = container_type(color=0x57A477 if final else 0x4169E1)
+                container.add_text(f"**AniList Feed** · {event}{' · TEST' if test else ''}")
+                heading = text_type(f"### {title}{romaji_line}")
+                episode_text = text_type(f"**Episod {episode:02d} / {total_text}**\n{description}")
+                if cover_url and callable(getattr(ui, "Section", None)) and callable(getattr(ui, "Thumbnail", None)):
+                    container.add_item(ui.Section(heading, episode_text, accessory=ui.Thumbnail(cover_url, description=title[:100])))
+                else:
+                    container.add_item(heading)
+                    container.add_item(episode_text)
+                container.add_text(f"-# Waktu tayangan\n{f'<t:{timestamp}:F>' if timestamp else 'Belum diketahui'}")
+                container.add_separator()
+                row_buttons = [*link_buttons]
+                if follow is not None: row_buttons.append(follow)
+                row_buttons.append(info_button)
+                container.add_item(row_type(*row_buttons))
+                container.add_text(f"-# Data daripada AniList · {'Reminder peribadi' if mention_user else 'Notifikasi server'}")
+                self.add_item(container)
+                self.components_v2 = True
+        try: return AniListDesignerView()
+        except (AttributeError, TypeError, ValueError):
+            self.logger.exception("[AniList] Components V2 builder gagal; embed fallback digunakan.")
+            return self._legacy_airing_view(schedule, personal_user_id=personal_user_id)
+    def _legacy_airing_view(
         self, schedule: Mapping[str, Any], *, personal_user_id: object = None
     ) -> Any:
         """Create AniList, MAL, Follow and More Info actions for each airing card."""
@@ -593,7 +721,7 @@ class AnimeIntegrationsRuntime:
             embed.set_thumbnail(url=cover_url)
         embed.set_footer(text="Data daripada AniList")
 
-        view = self._airing_view(schedule, personal_user_id=user_id)
+        view = self._airing_view(schedule, personal_user_id=user_id, role_id=role_id, test=test)
         content = f"<@{user_id}>" if user_id else f"<@&{role_id}>" if role_id else None
         allowed = _allowed_mentions(self.discord, user=bool(user_id), role=bool(role_id))
         kwargs: dict[str, Any] = {"embed": embed, "allowed_mentions": allowed}
