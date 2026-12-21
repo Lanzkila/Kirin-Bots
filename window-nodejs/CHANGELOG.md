@@ -6,6 +6,13 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 23:31 MYT_
 
+## 21 Dec 2026 • 23:31 MYT — `41215c2`
+
+**test(music): correct playlist panel assertions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/41215c2edf1fb1b34c837a2c9bc51d48a01863d5)
+
+- ✏️ Updated: `window-nodejs/test/music-playlist-panel.test.js`
+
 ## 21 Dec 2026 • 23:31 MYT — `0c31207`
 
 **fix(music): preserve playlist library navigation context**  
@@ -785,13 +792,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(desktop): bind Presence manual form submit handler**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20cf7257ef49d4527a6a3d4a15cca41a3f2c2a86)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:40 MYT — `70ed110`
-
-**feat(desktop): connect Presence page to live bot controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ed11082ab730be85089d0aa8fb8755ee06bcb3)
 
 - ✏️ Updated: `desktop/ui/main.js`
 
