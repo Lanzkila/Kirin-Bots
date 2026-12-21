@@ -369,20 +369,13 @@ def register_music_commands(
             return
         await _send(ctx, f"🔊 Bot sudah masuk {getattr(channel, 'mention', 'voice channel')}.")
 
-    @bot.bridge_command(name="play", description="Mainkan lagu, pautan atau YouTube playlist")
-    @bridge.bridge_option(
-        "query", str,
-        description="Nama lagu, URL lagu atau YouTube playlist",
-        min_length=1,
-        max_length=512,
-    )
-    async def music_play(ctx: Any, query: str) -> None:
+    async def _handle_play_request(ctx: Any, query: str, *, direct_only: bool = False) -> None:
         try:
             await _request_context(ctx, store)
             await _defer(ctx)
             result = await player.request(ctx, query)
             if result.get("kind") == "select":
-                if getattr(ctx, "_kirin_direct_play", False):
+                if direct_only:
                     raise ValueError("Carian ini mempunyai beberapa pilihan. Gunakan play atau ps untuk memilih lagu.")
                 tracks = result.get("tracks") or []
                 if discord_module is None or not tracks:
@@ -458,6 +451,15 @@ def register_music_commands(
         except Exception as error:
             await report_error(ctx, error)
 
+    @bot.bridge_command(name="play", description="Mainkan lagu, pautan atau YouTube playlist")
+    @bridge.bridge_option(
+        "query", str,
+        description="Nama lagu, URL lagu atau YouTube playlist",
+        min_length=1,
+        max_length=512,
+    )
+    async def music_play(ctx: Any, query: str) -> None:
+        await _handle_play_request(ctx, query)
     @bot.bridge_command(name="queue", description="Lihat lagu semasa dan senarai queue")
     async def music_queue(ctx: Any) -> None:
         guild = _guild(ctx)
@@ -1212,19 +1214,11 @@ def register_music_commands(
     @bot.bridge_command(name="p", description="Alias pendek /play")
     @bridge.bridge_option("query", str, description="Nama lagu atau URL terus", min_length=1, max_length=512)
     async def music_alias_play(ctx: Any, query: str) -> None:
-        existed = hasattr(ctx, "_kirin_direct_play")
-        previous = getattr(ctx, "_kirin_direct_play", False)
-        setattr(ctx, "_kirin_direct_play", not bool(getattr(ctx, "is_app", False)))
-        try:
-            await music_play(ctx, query)
-        finally:
-            if existed:
-                setattr(ctx, "_kirin_direct_play", previous)
-            else:
-                try:
-                    delattr(ctx, "_kirin_direct_play")
-                except AttributeError:
-                    pass
+        await _handle_play_request(
+            ctx,
+            query,
+            direct_only=not bool(getattr(ctx, "is_app", False)),
+        )
 
     @bot.bridge_command(name="u", description="Alias pendek /pause")
     async def music_alias_pause(ctx: Any) -> None:
