@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:29 MYT_
+_Generated: 21 Dec 2026 • 21:31 MYT_
+
+## 21 Dec 2026 • 21:31 MYT — `682c51e`
+
+**docs(windows): add 2026-12-21 development release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/682c51e2d1bd8b767ba7a41a55f09efe5f41137a)
+
+- ➕ Added: `windows/release notes/2026-12-21.md`
 
 ## 21 Dec 2026 • 21:29 MYT — `c3d0a88`
 
@@ -740,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e946c8a09778f821ea5f39cef7f25b36ab363b4)
 
 - ➕ Added: `windows/src/kirin-backup-cli.js`
-
-## 17 Dec 2026 • 19:48 MYT — `ff5a567`
-
-**feat(runtime): add safe bot runtime lock**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff5a5677efcb2ffef05d8184145880df86858614)
-
-- ➕ Added: `windows/src/runtime-lock.js`
 
 ---
 
