@@ -4,7 +4,31 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 16:00 MYT_
+_Generated: 21 Dec 2026 • 16:13 MYT_
+
+## 21 Dec 2026 • 16:13 MYT — `36b8833`
+
+**refactor(python): align feature module names with Node.js**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/36b8833770d640a2f8a6ea20ac7bbcb7596dfeb2)
+
+- ✏️ Updated: `windows-python/README.md`
+- ➕ Added: `windows-python/docs/node-python-module-map.md`
+- ✏️ Updated: `windows-python/src/runtime/advanced.py`
+- 🔀 Renamed: `windows-python/src/runtime/anime_integrations.py → windows-python/src/runtime/anilist.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- 🔀 Renamed: `windows-python/src/runtime/admin_commands.py → windows-python/src/runtime/feature_commands.py`
+- ✏️ Updated: `windows-python/src/runtime/legacy_notify.py`
+- 🔀 Renamed: `windows-python/src/runtime/notifications.py → windows-python/src/runtime/notification_center.py`
+- 🔀 Renamed: `windows-python/src/runtime/rank_cards.py → windows-python/src/runtime/rank_card.py`
+- 🔀 Renamed: `windows-python/src/runtime/social_integrations.py → windows-python/src/runtime/social.py`
+- 🔀 Renamed: `windows-python/src/runtime/system_commands.py → windows-python/src/runtime/system.py`
+- 🔀 Renamed: `windows-python/src/services/rss_feed.py → windows-python/src/services/notification_feed.py`
+- ✏️ Updated: `windows-python/tests/test_admin_commands.py`
+- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_notification_runtime.py`
+- ✏️ Updated: `windows-python/tests/test_rank_cards.py`
+- ✏️ Updated: `windows-python/tests/test_social_integrations.py`
+- ✏️ Updated: `windows-python/tests/test_system_commands.py`
 
 ## 21 Dec 2026 • 16:00 MYT — `b81ffd7`
 
@@ -772,13 +796,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d963ee60da3405020b2e09e89c2e6a4ac5735e40)
 
 - ✏️ Updated: `windows-python/tests/test_runtime_commands.py`
-
-## 20 Dec 2026 • 22:35 MYT — `54b8f2f`
-
-**fix(python): use atomic global Presence Auto handler**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54b8f2f898dcaf6e41c68c5bcfbc22de5749d177)
-
-- ✏️ Updated: `windows-python/src/runtime/commands.py`
 
 ---
 
