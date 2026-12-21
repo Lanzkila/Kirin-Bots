@@ -538,7 +538,8 @@ class MusicQueueManager:
                 return None
             completed = copy.deepcopy(state.current)
             elapsed = _seconds(elapsed_seconds)
-            if not skipped:
+            looped = state.loop and not skipped
+            if not skipped and not looped:
                 state.history.append(MusicStore.clean_track(completed) or completed)
                 del state.history[:-MAX_HISTORY_TRACKS]
 
@@ -551,7 +552,7 @@ class MusicQueueManager:
                 state.playback_state,
                 state.started_monotonic,
             )
-            if state.loop and not skipped:
+            if looped:
                 state.queue.insert(0, completed)
             state.current = None
             state.position_seconds = 0.0
@@ -582,7 +583,8 @@ class MusicQueueManager:
 
         if not skipped:
             try:
-                await self._store_call(self._store.add_history, gid, completed)
+                if not looped:
+                    await self._store_call(self._store.add_history, gid, completed)
                 await self._store_call(
                     self._store.record_played,
                     gid,

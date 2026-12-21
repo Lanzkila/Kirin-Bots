@@ -139,7 +139,9 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(next_track["title"], before["current"]["title"])
         snapshot = await self.manager.snapshot("guild-1")
         self.assertEqual([item["title"] for item in snapshot["queue"]], ["song track 1"])
+        self.assertEqual(snapshot["history"], [])
         self.assertTrue(snapshot["loop"])
+        self.assertEqual(self.store.history("guild-1"), [])
         self.assertEqual(self.store.user_stats("guild-1", "user-1")["played"], 1)
 
     async def test_autoplay_inserts_only_when_enabled_and_queue_is_empty(self):
