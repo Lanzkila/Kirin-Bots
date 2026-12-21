@@ -397,6 +397,27 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         next_embed = owner.response.edit_message.await_args.kwargs["embed"]
         self.assertIn("Halaman 2/2", next_embed.footer)
 
+    async def test_queue_embed_uses_real_line_breaks(self):
+        interaction = self.make_interaction()
+        await self.manager._show_queue(interaction, self.snapshot, 0)
+
+        embed = interaction.response.send_message.await_args.kwargs["embed"]
+        self.assertIn("\n**1.**", embed.description)
+        self.assertNotIn("\\n", embed.description)
+
+    async def test_send_queue_uses_real_line_breaks(self):
+        context = SimpleNamespace(
+            guild=self.guild,
+            author=self.user,
+            is_app=True,
+            respond=AsyncMock(),
+        )
+        await self.manager.send_queue(context)
+
+        embed = context.respond.await_args.kwargs["embed"]
+        self.assertIn("\n**1.**", embed.description)
+        self.assertNotIn("\\n", embed.description)
+
     async def test_queue_pagination_updates_the_original_ephemeral_message(self):
         self.snapshot["queue"] = [
             {"requestId": str(index), "title": f"Track {index}", "duration": 180}
@@ -409,7 +430,10 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         await view.children[1].callback(interaction)
 
         interaction.response.edit_message.assert_awaited_once()
-        self.assertIn("Track 11", interaction.response.edit_message.await_args.kwargs["embed"].description)
+        description = interaction.response.edit_message.await_args.kwargs["embed"].description
+        self.assertIn("Track 11", description)
+        self.assertIn("\n", description)
+        self.assertNotIn("\\n", description)
 
 
 if __name__ == "__main__":

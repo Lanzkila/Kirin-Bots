@@ -676,7 +676,7 @@ class MusicPanelManager:
             lines.append("Queue kosong.")
         embed = self._discord.Embed(
             title="📜 Kirin Music Queue",
-            description="\\n".join(lines),
+            description="\n".join(lines),
             colour=0x5865F2,
         )
         embed.set_footer(text=f"{len(waiting)} lagu menunggu · Halaman {page + 1}/{pages}")
@@ -716,7 +716,7 @@ class MusicPanelManager:
                 lines.append("Queue kosong.")
             updated = self._discord.Embed(
                 title="📜 Kirin Music Queue",
-                description="\\n".join(lines),
+                description="\n".join(lines),
                 colour=0x5865F2,
             )
             updated.set_footer(text=f"{len(latest_waiting)} lagu menunggu · Halaman {new_page + 1}/{latest_pages}")
@@ -1109,7 +1109,7 @@ class MusicPanelManager:
             lines.append("Queue kosong.")
         embed = self._discord.Embed(
             title="📜 Kirin Music Queue",
-            description="\\n".join(lines),
+            description="\n".join(lines),
             colour=0x5865F2,
         )
         embed.set_footer(text=f"{len(waiting)} lagu menunggu · Halaman 1/{pages}")
