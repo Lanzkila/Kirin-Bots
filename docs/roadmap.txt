@@ -6,7 +6,8 @@ GitHub Actions Workflow Reliability
 - [DONE] Remove the unused AREA variable flagged by ShellCheck in the Windows changelog workflow.
 - [DONE] Pass CI run #76: actionlint, Windows bot syntax/tests, and legacy hosted-controller tests all succeeded.
 - [WIP] Run a controlled workflow_dispatch release build for Android and Windows; the release workflow remains manual-only while automatic push publishing is paused.
-- [WIP] Add individual transparent Android, Desktop, Node.js, and Python logos with labels to the Android splash screen; validate vector resources and the Android build.
+- [DONE] Add individual transparent Android, Desktop, Node.js, and Python logos with labels to the Android splash screen; validate vector resources and the Android build.
+- [WIP] Remove the redundant logo-only Android native splash so startup proceeds directly to the complete Compose splash with mascot, title and platform labels; validate Android 12+ and legacy resource builds.
 - [DONE] Rework only the Node.js Now Playing receipt card with the approved premium layout; preserve Added to Queue and Request Cancelled layouts and controls. Node.js syntax check and full test suite passed.
 - [DONE] Build the Node.js Components V2 Playlist Library and details panel with pagination, artwork, Play All, Add to Queue, Create, Rename, and delete confirmation; update Windows 2.2.2 release notes. Node.js syntax check and all 76 tests passed.
 - [DONE] Apply the Node.js Music Playlist Library redesign to Windows Python: paginated artwork cards, details, queue/play actions, create/rename, and delete confirmation. Python CI compile and tests passed on all configured runners.
