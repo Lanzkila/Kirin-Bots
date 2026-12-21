@@ -429,6 +429,131 @@ class AnimeIntegrationsRuntime:
         state["userSent"] = {key: value for key, value in state["userSent"].items() if value >= cutoff}
         await self._save_state(guild_id, "anime", state)
 
+    def _airing_view(
+        self, schedule: Mapping[str, Any], *, personal_user_id: object = None
+    ) -> Any:
+        """Create AniList, MAL, Follow and More Info actions for each airing card."""
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            return None
+        media = schedule.get("media") if isinstance(schedule.get("media"), Mapping) else {}
+        media_id = _nonnegative_int(media.get("id"))
+        if media_id <= 0:
+            return None
+        final = is_final_episode(schedule)
+        view = view_type(timeout=1800)
+        for label, url in _anime_links(media):
+            view.add_item(button_type(style=styles.link, label=label, url=url))
+
+        if not final:
+            follow_label = "Berhenti ikut" if personal_user_id else "Ikuti"
+            follow = button_type(
+                style=styles.primary, label=follow_label, emoji="🔔",
+                custom_id=f"anilist_feed:{'unfollow' if personal_user_id else 'follow'}:{media_id}",
+            )
+
+            async def toggle_follow(interaction: Any) -> None:
+                actor_id = str(getattr(getattr(interaction, "user", None), "id", ""))
+                if personal_user_id and actor_id != str(personal_user_id):
+                    await interaction.response.send_message(
+                        "❌ Reminder peribadi ini hanya boleh diurus oleh pemiliknya.", ephemeral=True
+                    )
+                    return
+                guild = getattr(interaction, "guild", None)
+                channel = getattr(interaction, "channel", None)
+                if guild is None or channel is None:
+                    await interaction.response.send_message(
+                        "❌ Reminder hanya tersedia dalam channel teks server.", ephemeral=True
+                    )
+                    return
+                state = await self._guild_state(guild.id, "anime")
+                subscriptions = state["userSubscriptions"].setdefault(actor_id, [])
+                existing = next((row for row in subscriptions if row.get("id") == media_id), None)
+                if personal_user_id:
+                    if existing is None:
+                        await interaction.response.send_message(
+                            "ℹ️ Reminder ini sudah tiada dalam senarai kamu.", ephemeral=True
+                        )
+                        return
+                    state["userSubscriptions"][actor_id] = [
+                        row for row in subscriptions if row.get("id") != media_id
+                    ]
+                    if not state["userSubscriptions"][actor_id]:
+                        state["userSubscriptions"].pop(actor_id, None)
+                    await self._save_state(guild.id, "anime", state)
+                    await interaction.response.send_message(
+                        f"✅ Reminder **{safe(anime_title(media), 140)}** dihentikan.", ephemeral=True
+                    )
+                    return
+                if existing is not None:
+                    await interaction.response.send_message(
+                        "ℹ️ Anime ini sudah ada dalam reminder peribadi kamu.", ephemeral=True
+                    )
+                    return
+                if media.get("type") != "ANIME" or media.get("isAdult") is True or media.get("countryOfOrigin") != "JP":
+                    await interaction.response.send_message(
+                        "❌ Reminder hanya menyokong anime Jepun bukan kandungan dewasa.", ephemeral=True
+                    )
+                    return
+                subscriptions.append({
+                    "id": media_id, "title": safe(anime_title(media), 160),
+                    "channelId": str(channel.id), "addedAt": int(time.time() * 1000),
+                })
+                await self._save_state(guild.id, "anime", state)
+                await interaction.response.send_message(
+                    f"✅ Reminder **{safe(anime_title(media), 140)}** diaktifkan di {getattr(channel, 'mention', 'channel ini')}.",
+                    ephemeral=True, allowed_mentions=_allowed_mentions(self.discord),
+                )
+
+            follow.callback = toggle_follow
+            view.add_item(follow)
+
+        info = button_type(
+            style=styles.secondary, label="More Info", emoji="ℹ️",
+            custom_id=f"anilist_feed:info:{media_id}",
+        )
+
+        async def show_info(interaction: Any) -> None:
+            details = media
+            try:
+                fetched = await self.anilist.find_anime(media_id)
+                if isinstance(fetched, Mapping):
+                    details = fetched
+            except Exception:
+                self.logger.debug("[AniList] More Info menggunakan metadata airing cache.", exc_info=True)
+            title = safe(anime_title(details), 180)
+            title_data = details.get("title") if isinstance(details.get("title"), Mapping) else {}
+            cover = details.get("coverImage") if isinstance(details.get("coverImage"), Mapping) else {}
+            synopsis = plain(details.get("description") or "Sinopsis belum tersedia.")
+            embed = self.discord.Embed(
+                title=title, url=anime_url(details),
+                description=_short(synopsis, 3500),
+                colour=_embed_colour(cover.get("color")),
+            )
+            fields = (
+                ("Format", format_label(details.get("format"))),
+                ("Status", status_label(details.get("status"))),
+                ("Episod", str(details.get("episodes") or "Belum diketahui")),
+                ("Durasi", f"{details.get('duration')} min / episod" if details.get("duration") else "Belum diketahui"),
+                ("Musim", f"{details.get('season')} {details.get('seasonYear')}" if details.get("season") and details.get("seasonYear") else "Belum diketahui"),
+                ("Studio", ", ".join(str(item.get("name")) for item in (details.get("studios", {}).get("nodes", []) if isinstance(details.get("studios"), Mapping) else []) if isinstance(item, Mapping))[:900] or "Belum diketahui"),
+                ("Genre", ", ".join(str(item) for item in details.get("genres", [])[:15])[:900] or "Belum diketahui"),
+            )
+            for name, value in fields:
+                embed.add_field(name=name, value=_short(value, 1000), inline=True)
+            if isinstance(cover.get("large"), str) and cover["large"].startswith("https://"):
+                embed.set_thumbnail(url=cover["large"])
+            embed.set_footer(text="Data daripada AniList")
+            await interaction.response.send_message(
+                embed=embed, ephemeral=True, allowed_mentions=_allowed_mentions(self.discord)
+            )
+
+        info.callback = show_info
+        view.add_item(info)
+        return view
     async def _send_airing_card(
         self,
         channel: Any,
@@ -468,8 +593,7 @@ class AnimeIntegrationsRuntime:
             embed.set_thumbnail(url=cover_url)
         embed.set_footer(text="Data daripada AniList")
 
-        links = _anime_links(media)
-        view = _link_view(self.discord, links) if links else None
+        view = self._airing_view(schedule, personal_user_id=user_id)
         content = f"<@{user_id}>" if user_id else f"<@&{role_id}>" if role_id else None
         allowed = _allowed_mentions(self.discord, user=bool(user_id), role=bool(role_id))
         kwargs: dict[str, Any] = {"embed": embed, "allowed_mentions": allowed}
@@ -477,7 +601,14 @@ class AnimeIntegrationsRuntime:
             kwargs["content"] = content
         if view is not None:
             kwargs["view"] = view
-        await channel.send(**kwargs)
+        try:
+            await channel.send(**kwargs)
+        except ValueError as error:
+            if view is None or "interaktif" not in str(error).lower():
+                raise
+            # During Quiet Hours the persistent notification queue stores the card without View callbacks.
+            kwargs.pop("view", None)
+            await channel.send(**kwargs)
 
     async def _poll_mal_news(self) -> None:
         guild_ids = await self._guild_ids("malNews")
