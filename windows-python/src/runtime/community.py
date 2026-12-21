@@ -128,14 +128,20 @@ class CommunityRuntime:
         embed.set_footer(text=f"Daripada {item.get('authorTag') or item.get('authorId') or 'Ahli'}")
         return embed
 
-    def _suggestion_view(self, item_id: object) -> Any:
+    def _suggestion_view(self, item: object) -> Any:
+        data = item if isinstance(item, Mapping) else {}
+        item_id = data.get("id") if data else item
+        up_count = len(data.get("up") or []) if data else 0
+        down_count = len(data.get("down") or []) if data else 0
+        locked = str(data.get("status") or "pending").lower() != "pending" if data else False
         view = self.discord.ui.View(timeout=None)
-        for direction, label, style in (
-            ("up", "👍", self.discord.ButtonStyle.success),
-            ("down", "👎", self.discord.ButtonStyle.danger),
+        for direction, count, style in (
+            ("up", up_count, self.discord.ButtonStyle.success),
+            ("down", down_count, self.discord.ButtonStyle.danger),
         ):
             button = self.discord.ui.Button(
-                label=label, style=style, custom_id=f"suggest_vote_{direction}:{item_id}"
+                label=f"{'👍' if direction == 'up' else '👎'} {count}", style=style,
+                custom_id=f"suggest_vote_{direction}:{item_id}", disabled=locked,
             )
 
             async def callback(interaction: Any, vote_direction: str = direction) -> None:
@@ -210,7 +216,7 @@ class CommunityRuntime:
                 if not message_id:
                     continue
                 try:
-                    self.bot.add_view(self._suggestion_view(item.get("id")), message_id=int(message_id))
+                    self.bot.add_view(self._suggestion_view(item), message_id=int(message_id))
                 except (TypeError, ValueError, RuntimeError):
                     self.logger.warning("[Community] Persistent suggestion view gagal didaftarkan: %s", message_id)
 
@@ -640,7 +646,7 @@ class CommunityRuntime:
                 await _component_reply(interaction, "❌ Suggestion tidak dijumpai.")
                 return
             await interaction.response.edit_message(
-                embed=self._suggestion_embed(updated), view=self._suggestion_view(item_id)
+                embed=self._suggestion_embed(updated), view=self._suggestion_view(updated)
             )
         except Exception:
             self.logger.exception("[Community] Suggestion vote gagal.")
@@ -886,7 +892,7 @@ class CommunityRuntime:
                 })
                 message = await channel.send(
                     embed=self._suggestion_embed(item),
-                    view=self._suggestion_view(item["id"]),
+                    view=self._suggestion_view(item),
                     allowed_mentions=discord.AllowedMentions.none(),
                 )
                 await self._store("update_suggestion_message", guild.id, item["id"], str(message.id))
@@ -936,7 +942,7 @@ class CommunityRuntime:
                 except Exception:
                     message = None
             if message is not None:
-                await message.edit(embed=self._suggestion_embed(item), view=self._suggestion_view(id))
+                await message.edit(embed=self._suggestion_embed(item), view=self._suggestion_view(item))
             await _respond(ctx, f"✅ Suggestion **#{id}** → **{status.upper()}**.")
 
         @bot.bridge_group(name="ticket", description="Sistem ticket/support", invoke_without_command=True)
