@@ -6,6 +6,20 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 15:59 MYT_
 
+## 21 Dec 2026 • 15:59 MYT — `71d8967`
+
+**docs(python): record Community lifecycle hardening**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71d89672baa1fa9be0043870bb36a93e10e4de74)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 15:59 MYT — `3af2977`
+
+**test(python): verify atomic ticket close scheduling**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3af29772fab1caa7a1e210f336aa58c484cd08fa)
+
+- ✏️ Updated: `windows-python/tests/test_feature_store.py`
+
 ## 21 Dec 2026 • 15:59 MYT — `7987da5`
 
 **test(python): cover Community lifecycle recovery**  
@@ -767,31 +781,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 - ➕ Added: `windows-python/tests/test_ytdlp_windows_cleanup.py`
-
-## 20 Dec 2026 • 22:17 MYT — `ae65d4f`
-
-**feat(python): add node-compatible music groups and aliases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae65d4ff8ba97f932923eb0be93b7b0ff00d5b71)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-
-## 20 Dec 2026 • 22:11 MYT — `79f0290`
-
-**feat(python): port config transfer and owner admin commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/79f02904cf43318c44849a4ad069e1157704153b)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ➕ Added: `windows-python/src/runtime/admin_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ➕ Added: `windows-python/tests/test_admin_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ---
 
