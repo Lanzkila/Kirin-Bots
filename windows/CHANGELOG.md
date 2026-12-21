@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:06 MYT_
+_Generated: 21 Dec 2026 • 21:29 MYT_
+
+## 21 Dec 2026 • 21:29 MYT — `c3d0a88`
+
+**docs(windows): add daily notes for 2026-12-21**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c3d0a8810d709a40de171967a718a6384a6be7c9)
+
+- ➕ Added: `windows/notes/2026-12-21.md`
 
 ## 21 Dec 2026 • 21:06 MYT — `3c24c90`
 
@@ -740,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ff5a5677efcb2ffef05d8184145880df86858614)
 
 - ➕ Added: `windows/src/runtime-lock.js`
-
-## 17 Dec 2026 • 19:48 MYT — `5fde28c`
-
-**feat(backup): add Windows KirinBackup adapter**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5fde28cdd8292536d0d6c1f4151d1d8f3591b270)
-
-- ➕ Added: `windows/src/kirin-backup.js`
 
 ---
 
