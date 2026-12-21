@@ -153,6 +153,10 @@ def create_bot(
         logger=resolved_logger,
     )
 
+    set_presence_listener = getattr(player, "set_presence_listener", None)
+    if callable(set_presence_listener):
+        set_presence_listener(presence.refresh)
+
     async def command_prefix(_bot: Any, message: Any) -> str:
         return await resolve_prefix(message, store)
 

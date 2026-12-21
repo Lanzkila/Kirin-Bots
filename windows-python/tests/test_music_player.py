@@ -343,6 +343,25 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.guild.voice_client.is_paused())
         self.assertGreaterEqual(after["position"], expected_offset)
 
+    async def test_automatic_track_advance_refreshes_presence_without_panel_manager(self):
+        presence_refresh = AsyncMock()
+        self.player.set_presence_listener(presence_refresh)
+
+        await self.player.enqueue_tracks(self.context, make_tracks(2))
+        await self._wait_until_playing("Track 0")
+        presence_refresh.reset_mock()
+
+        await self._finish_current()
+        for _ in range(10):
+            if presence_refresh.await_count:
+                break
+            await asyncio.sleep(0)
+
+        self.assertGreaterEqual(presence_refresh.await_count, 1)
+        snapshot = self.queue.presence_snapshot_cached()
+        self.assertEqual(snapshot["state"], "playing")
+        self.assertEqual(snapshot["title"], "Track 1")
+
     async def test_voice_callback_error_skips_failed_track_and_advances(self):
         await self.player.enqueue_tracks(self.context, make_tracks(2))
         voice = self.guild.voice_client

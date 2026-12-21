@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import math
 from collections.abc import Callable, Mapping, Sequence
@@ -84,11 +85,43 @@ class DiscordMusicPlayer:
         self._vote_track_ids: dict[str, str] = {}
         self._vote_locks: dict[str, asyncio.Lock] = {}
         self._panel_manager: Any = None
+        self._presence_listener: Callable[[], Any] | None = None
         self._checkpoint_task: asyncio.Task[None] | None = None
         self._shutting_down = False
 
     def set_panel_manager(self, manager: Any) -> None:
         self._panel_manager = manager
+
+    def set_presence_listener(self, listener: Callable[[], Any] | None) -> None:
+        """Register the callback used to refresh Discord Presence on player state changes."""
+        if listener is not None and not callable(listener):
+            raise TypeError("Presence listener mesti boleh dipanggil.")
+        self._presence_listener = listener
+
+    async def _refresh_presence(self, listener: Callable[[], Any]) -> None:
+        try:
+            result = listener()
+            if inspect.isawaitable(result):
+                await result
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            self._logger.exception("[Music] Presence refresh gagal.")
+
+    def _schedule_presence_refresh(self) -> None:
+        listener = self._presence_listener
+        if listener is None or self._shutting_down:
+            return
+        try:
+            task = asyncio.create_task(
+                self._refresh_presence(listener),
+                name="kirin-music-presence-refresh",
+            )
+        except RuntimeError:
+            return
+        self._background_tasks.add(task)
+        task.add_done_callback(self._background_tasks.discard)
+        task.add_done_callback(self._report_background_failure)
 
     def _settings(self, guild_id: object) -> Mapping[str, Any]:
         try:
@@ -280,6 +313,7 @@ class DiscordMusicPlayer:
                     )
 
     def _schedule_panel_refresh(self, guild_id: object) -> None:
+        self._schedule_presence_refresh()
         manager = self._panel_manager
         if manager is None:
             return
