@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 15:00 MYT_
+_Generated: 21 Dec 2026 • 15:02 MYT_
+
+## 21 Dec 2026 • 15:01 MYT — `7271ccc`
+
+**test(python): pin FFmpeg smoke dependency and assert process cleanup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7271cccadc466ab8ee1c8e1475a0d294fa89f18c)
+
+- ✏️ Updated: `windows-python/tests/test_audio_source_integration.py`
 
 ## 21 Dec 2026 • 14:59 MYT — `fceccd3`
 
@@ -802,13 +809,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `windows-python/src/runtime/legacy_notify.py`
 - ➕ Added: `windows-python/src/services/rss_feed.py`
 - ➕ Added: `windows-python/tests/test_legacy_notify.py`
-
-## 20 Dec 2026 • 21:49 MYT — `8241037`
-
-**test(python): compare registered bound error handler correctly**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8241037bb48e17ee49d474d4ea59144a4ec4b6be)
-
-- ✏️ Updated: `windows-python/tests/test_error_log.py`
 
 ---
 
