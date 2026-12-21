@@ -160,6 +160,26 @@ function deletePlaylist(guildId, userId, name) {
   return true;
 }
 
+
+function renamePlaylist(guildId, userId, oldName, newName) {
+  const name = String(newName || '').trim();
+  if (!name) throw new Error('Nama playlist tidak boleh kosong.');
+  if (name.length > 50) throw new Error('Nama playlist maksimum 50 aksara.');
+
+  const bucket = playlistBucket(guildId, userId);
+  const oldKey = String(oldName || '').trim().toLowerCase();
+  const newKey = name.toLowerCase();
+  const existing = bucket[oldKey];
+  if (!existing) throw new Error('Playlist itu tidak dijumpai.');
+  if (newKey !== oldKey && bucket[newKey]) throw new Error('Nama playlist itu sudah digunakan.');
+
+  const renamed = { ...existing, name };
+  if (newKey !== oldKey) delete bucket[oldKey];
+  bucket[newKey] = renamed;
+  write();
+  return renamed;
+}
+
 function listPlaylists(guildId, userId) {
   return Object.values(playlistBucket(guildId, userId)).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
 }
@@ -281,6 +301,7 @@ module.exports = {
   savePlaylist,
   getPlaylist,
   deletePlaylist,
+  renamePlaylist,
   listPlaylists,
   recordRequest,
   recordRequests,

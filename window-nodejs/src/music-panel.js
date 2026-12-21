@@ -287,6 +287,218 @@ function queueReceiptPayload(track, {
   };
 }
 
+
+function playlistDuration(tracks) {
+  const items = Array.isArray(tracks) ? tracks : [];
+  const known = items.map(track => Number(track?.duration))
+    .filter(value => Number.isFinite(value) && value > 0);
+  const unknown = items.length - known.length;
+  if (!known.length) return items.length ? 'Masa tidak diketahui' : '0:00';
+  const total = known.reduce((sum, value) => sum + Math.floor(value), 0);
+  return duration(total) + (unknown ? ' + ' + unknown + ' tidak diketahui' : '');
+}
+
+function playlistLibraryPayload(playlists, {
+  page = 0,
+  pageSize = 4,
+  totalPlaylists = playlists?.length || 0,
+  totalTracks = 0,
+  color = 0x5865F2,
+  previousId,
+  nextId,
+  createId,
+  notice = null
+} = {}) {
+  const all = Array.isArray(playlists) ? playlists : [];
+  const limit = Math.max(1, Math.min(4, Math.floor(Number(pageSize) || 4)));
+  const total = Math.max(0, Math.floor(Number(totalPlaylists) || 0));
+  const pages = Math.max(1, Math.ceil(total / limit));
+  const requested = Number(page);
+  const selected = Math.max(0, Math.min(pages - 1,
+    Number.isFinite(requested) ? Math.floor(requested) : 0));
+  const start = selected * limit;
+  const entries = all.slice(0, limit);
+  const accent = Number.isFinite(Number(color))
+    ? Math.max(0, Math.min(0xFFFFFF, Math.round(Number(color))))
+    : 0x5865F2;
+  const container = new ContainerBuilder().setAccentColor(accent);
+  const addText = content => container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
+
+  addText('-# 🎵 KIRIN MUSIC • YOUR COLLECTION\n## 💾 Playlist Library');
+  if (notice) addText('-# ✅ ' + text(notice, 180));
+  addText('**' + total + ' Playlist' + (total === 1 ? '' : 's') + '** • **'
+    + Math.max(0, Math.floor(Number(totalTracks) || 0)) + ' lagu tersimpan**');
+  container.addSeparatorComponents(new SeparatorBuilder());
+
+  if (!entries.length) {
+    addText('### Koleksi masih kosong\nBelum ada playlist tersimpan. Simpan lagu semasa bersama queue untuk membina playlist pertama.');
+  } else {
+    for (const playlist of entries) {
+      const tracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+      const first = tracks[0] || null;
+      const name = text(playlist?.name || 'Playlist tanpa nama', 50);
+      const firstTrack = first
+        ? text(first.title || 'Lagu tidak diketahui', 80) + ' • ' + text(first.author || 'Artis tidak diketahui', 60)
+        : 'Belum ada lagu';
+      const details = new TextDisplayBuilder().setContent(
+        '### ' + name + '\n-# ' + tracks.length + ' lagu • ' + playlistDuration(tracks)
+          + '\n' + firstTrack
+      );
+      const artwork = webUrl(first?.thumbnail);
+      if (artwork) {
+        container.addSectionComponents(new SectionBuilder()
+          .addTextDisplayComponents(details)
+          .setThumbnailAccessory(new ThumbnailBuilder()
+            .setURL(artwork)
+            .setDescription('Artwork playlist ' + String(playlist?.name || '').slice(0, 80))));
+      } else {
+        container.addTextDisplayComponents(details);
+      }
+      container.addActionRowComponents(new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId(playlist.openId).setLabel('Buka')
+          .setEmoji('📂').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId(playlist.loadId).setLabel('Load Queue')
+          .setEmoji('➕').setStyle(ButtonStyle.Success)
+      ));
+      container.addSeparatorComponents(new SeparatorBuilder());
+    }
+  }
+
+  const shown = total ? String(start + 1) + '–' + String(Math.min(start + entries.length, total)) : '0';
+  addText('-# Showing ' + shown + ' of ' + total + ' playlists • Page '
+    + (selected + 1) + '/' + pages);
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(previousId).setLabel('Previous')
+      .setEmoji('◀️').setStyle(ButtonStyle.Secondary).setDisabled(selected <= 0),
+    new ButtonBuilder().setCustomId(createId).setLabel('Create Playlist')
+      .setEmoji('➕').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId(nextId).setLabel('Next')
+      .setEmoji('▶️').setStyle(ButtonStyle.Secondary).setDisabled(selected >= pages - 1)
+  ));
+
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container.toJSON()],
+    allowedMentions: { parse: [] }
+  };
+}
+
+function playlistDetailsPayload(playlist, {
+  page = 0,
+  pageSize = 5,
+  color = 0x5865F2,
+  playId,
+  queueId,
+  renameId,
+  deleteId,
+  previousId,
+  backId,
+  nextId
+} = {}) {
+  const tracks = Array.isArray(playlist?.tracks) ? playlist.tracks : [];
+  const limit = Math.max(1, Math.min(5, Math.floor(Number(pageSize) || 5)));
+  const pages = Math.max(1, Math.ceil(tracks.length / limit));
+  const requested = Number(page);
+  const selected = Math.max(0, Math.min(pages - 1,
+    Number.isFinite(requested) ? Math.floor(requested) : 0));
+  const start = selected * limit;
+  const entries = tracks.slice(start, start + limit);
+  const accent = Number.isFinite(Number(color))
+    ? Math.max(0, Math.min(0xFFFFFF, Math.round(Number(color))))
+    : 0x5865F2;
+  const container = new ContainerBuilder().setAccentColor(accent);
+  const addText = content => container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
+  const name = text(playlist?.name || 'Playlist tanpa nama', 50);
+  const first = tracks[0] || null;
+  const summary = new TextDisplayBuilder().setContent(
+    '### ' + name + '\n-# ' + tracks.length + ' TRACKS • ' + playlistDuration(tracks)
+      + (first ? '\n' + text(first.title || 'Lagu tidak diketahui', 90)
+        + ' • ' + text(first.author || 'Artis tidak diketahui', 70) : '')
+  );
+  const artwork = webUrl(first?.thumbnail);
+  addText('-# 🎵 KIRIN MUSIC • PLAYLIST DETAILS\n## 📀 Playlist Details');
+  if (artwork) {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(summary)
+      .setThumbnailAccessory(new ThumbnailBuilder()
+        .setURL(artwork)
+        .setDescription('Artwork playlist ' + String(playlist?.name || '').slice(0, 80))));
+  } else {
+    container.addTextDisplayComponents(summary);
+  }
+  container.addSeparatorComponents(new SeparatorBuilder());
+  addText('### Track List');
+
+  if (!entries.length) {
+    addText('Playlist ini belum mempunyai lagu.');
+  } else {
+    const rows = entries.map((track, index) => {
+      const title = text(track?.title || 'Lagu tidak diketahui', 100);
+      const url = webUrl(track?.url);
+      const linked = url ? '[' + title + '](' + url + ')' : '**' + title + '**';
+      const number = String(start + index + 1).padStart(2, '0');
+      return '**' + number + ' · ' + linked + '**\n-# '
+        + text(track?.author || 'Artis tidak diketahui', 70) + ' • ' + duration(track?.duration);
+    });
+    addText(rows.join('\n\n'));
+  }
+
+  const shown = tracks.length ? String(start + 1) + '–' + String(Math.min(start + limit, tracks.length)) : '0';
+  container.addSeparatorComponents(new SeparatorBuilder());
+  addText('-# Showing ' + shown + ' of ' + tracks.length + ' tracks • Page '
+    + (selected + 1) + '/' + pages);
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(playId).setLabel('Play All')
+      .setEmoji('▶️').setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId(queueId).setLabel('Add to Queue')
+      .setEmoji('➕').setStyle(ButtonStyle.Success)
+  ));
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(renameId).setLabel('Rename')
+      .setEmoji('✏️').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(deleteId).setLabel('Delete Playlist')
+      .setEmoji('🗑️').setStyle(ButtonStyle.Danger)
+  ));
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(previousId).setLabel('Previous')
+      .setEmoji('◀️').setStyle(ButtonStyle.Secondary).setDisabled(selected <= 0),
+    new ButtonBuilder().setCustomId(backId).setLabel('Library')
+      .setEmoji('📚').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(nextId).setLabel('Next')
+      .setEmoji('▶️').setStyle(ButtonStyle.Secondary).setDisabled(selected >= pages - 1)
+  ));
+
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container.toJSON()],
+    allowedMentions: { parse: [] }
+  };
+}
+
+function playlistDeleteConfirmPayload(playlistName, { confirmId, cancelId, color = 0xED4245 } = {}) {
+  const accent = Number.isFinite(Number(color))
+    ? Math.max(0, Math.min(0xFFFFFF, Math.round(Number(color))))
+    : 0xED4245;
+  const container = new ContainerBuilder().setAccentColor(accent);
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    '-# 🎵 KIRIN MUSIC • PLAYLIST LIBRARY\n## 🗑️ Delete Playlist?\n'
+      + 'Kau pasti mahu memadam **' + text(playlistName, 50)
+      + '**? Semua lagu dalam playlist ini akan dibuang daripada simpanan. Tindakan ini tidak boleh dibuat asal.'
+  ));
+  container.addSeparatorComponents(new SeparatorBuilder());
+  container.addActionRowComponents(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(confirmId).setLabel('Confirm Delete')
+      .setEmoji('🗑️').setStyle(ButtonStyle.Danger),
+    new ButtonBuilder().setCustomId(cancelId).setLabel('Keep Playlist')
+      .setEmoji('↩️').setStyle(ButtonStyle.Secondary)
+  ));
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container.toJSON()],
+    allowedMentions: { parse: [] }
+  };
+}
+
 function playerMenuRow() {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('music_idle_menu').setLabel('Menu').setEmoji('📖').setStyle(ButtonStyle.Secondary),
@@ -381,4 +593,4 @@ function panelKey(components) {
   return JSON.stringify(normalize(components));
 }
 
-module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload };
+module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload };

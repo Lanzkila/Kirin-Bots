@@ -503,11 +503,13 @@ client.on(Events.InteractionCreate, async interaction => {
     });
     return;
   }
-  if (interaction.inGuild() && interaction.isModalSubmit() && interaction.customId.startsWith('music_add:')) {
-    try {
-      presenceManager.notifyChatActivity('music_request', interaction.fields.getTextInputValue('music_query'))
-        .catch(error => console.error('Presence music modal:', error.message || error));
-    } catch {}
+  if (interaction.inGuild() && interaction.isModalSubmit() && (interaction.customId.startsWith('music_add:') || interaction.customId.startsWith('music_playlist_'))) {
+    if (interaction.customId.startsWith('music_add:')) {
+      try {
+        presenceManager.notifyChatActivity('music_request', interaction.fields.getTextInputValue('music_query'))
+          .catch(error => console.error('Presence music modal:', error.message || error));
+      } catch {}
+    }
     await music.modal(interaction).catch(async error => {
       console.error(error);
       errorLog.report(interaction.guildId, 'Music add modal', error).catch(() => {});

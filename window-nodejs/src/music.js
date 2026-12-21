@@ -24,7 +24,7 @@ const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
-const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload } = require('./music-panel');
+const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
 const { lookupLyrics, lyricsPages } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
@@ -81,6 +81,7 @@ function presenceSnapshot() {
 }
 const pending = new Map();
 const lyricsPanels = new Map();
+const playlistPanelSessions = new Map();
 const downloadProcessTrees = new WeakSet();
 const ffmpeg = () => process.env.FFMPEG_PATH || 'ffmpeg';
 const ytdlp = () => process.env.YTDLP_PATH || 'yt-dlp';
@@ -1520,24 +1521,162 @@ async function loadPlaylist(context, name) {
   }
   s.textChannelId = context.channelId || context.channel?.id || s.textChannelId;
   persistSession(gid);
+
   await next(gid);
   return { playlist: saved, count: saved.tracks.length };
+}
+
+async function playPlaylist(context, name) {
+  assertRequestChannel(context);
+  const gid = context.guildId || context.guild?.id;
+  const userId = (context.user || context.author).id;
+  const saved = musicStore.getPlaylist(gid, userId, name);
+  if (!saved) throw new Error('Playlist itu tidak dijumpai.');
+  const voice = context.member?.voice?.channel;
+  if (!voice) throw new Error('Masuk voice channel dahulu.');
+
+  const s = state(gid);
+  if (s.connection && !sameVoice(context, s)) {
+    throw new Error('Masuk voice channel yang sama dengan bot untuk memainkan playlist.');
+  }
+
+  const valid = saved.tracks.filter(track => track?.url);
+  if (!valid.length) throw new Error('Playlist ini tiada lagu yang boleh dimainkan.');
+  join(context);
+  cancelIdle(s);
+
+  const queued = valid.map(item => ({
+    ...item,
+    requester: userId,
+    queueNumber: ++s.requestCount,
+    requestId: Date.now().toString(36) + Math.random().toString(36).slice(2, 8)
+  }));
+  s.queue = queued;
+  s.textChannelId = context.channelId || context.channel?.id || s.textChannelId;
+  musicStore.recordRequests(gid, userId, queued);
+  persistSession(gid);
+
+  if (s.current) {
+    s.cancelCurrent = true;
+    s.skipHistory = true;
+    s.player.stop(true);
+  } else {
+    s.stopped = false;
+    await next(gid);
+  }
+  return { playlist: saved, count: queued.length };
 }
 
 function deletePlaylist(gid, userId, name) {
   return musicStore.deletePlaylist(gid, userId, name);
 }
 
-function playlistListView(gid, userId) {
-  const lists = musicStore.listPlaylists(gid, userId);
-  return {
-    embeds: [new EmbedBuilder()
-      .setColor(0x5865F2)
-      .setTitle('💾 Playlist Tersimpan')
-      .setDescription(lists.map((list, index) => `**${index + 1}. ${list.name}** — ${list.tracks.length} lagu`).join('\n') || 'Belum ada playlist tersimpan.')]
-  };
+function renamePlaylist(gid, userId, oldName, newName) {
+  return musicStore.renamePlaylist(gid, userId, oldName, newName);
 }
 
+const PLAYLIST_PANEL_SESSION_MS = 15 * 60_000;
+const PLAYLIST_LIBRARY_PAGE_SIZE = 4;
+const PLAYLIST_DETAILS_PAGE_SIZE = 5;
+
+function createPlaylistPanelSession(data) {
+  const token = randomUUID().replaceAll('-', '').slice(0, 16);
+  const entry = {
+    ...data,
+    expiresAt: Date.now() + PLAYLIST_PANEL_SESSION_MS,
+    timer: null
+  };
+  entry.timer = setTimeout(() => {
+    if (playlistPanelSessions.get(token) === entry) playlistPanelSessions.delete(token);
+  }, PLAYLIST_PANEL_SESSION_MS);
+  entry.timer.unref?.();
+  playlistPanelSessions.set(token, entry);
+
+  while (playlistPanelSessions.size > 500) {
+    const oldest = playlistPanelSessions.keys().next().value;
+    const removed = playlistPanelSessions.get(oldest);
+    if (removed?.timer) clearTimeout(removed.timer);
+    playlistPanelSessions.delete(oldest);
+  }
+  return token;
+}
+
+function getPlaylistPanelSession(i, token) {
+  const entry = playlistPanelSessions.get(token);
+  if (!entry || entry.expiresAt <= Date.now()) {
+    if (entry?.timer) clearTimeout(entry.timer);
+    playlistPanelSessions.delete(token);
+    return null;
+  }
+  if (entry.guildId !== i.guildId || entry.userId !== i.user?.id
+      || i.message?.author?.id !== i.client?.user?.id) return null;
+  return entry;
+}
+
+function playlistListView(gid, userId, requestedPage = 0, notice = null) {
+  const lists = musicStore.listPlaylists(gid, userId);
+  const totalTracks = lists.reduce((sum, list) => sum + (Array.isArray(list.tracks) ? list.tracks.length : 0), 0);
+  const totalPages = Math.max(1, Math.ceil(lists.length / PLAYLIST_LIBRARY_PAGE_SIZE));
+  const page = Math.max(0, Math.min(totalPages - 1,
+    Number.isFinite(Number(requestedPage)) ? Math.floor(Number(requestedPage)) : 0));
+  const visible = lists.slice(page * PLAYLIST_LIBRARY_PAGE_SIZE, (page + 1) * PLAYLIST_LIBRARY_PAGE_SIZE);
+  const entries = visible.map(list => {
+    const token = createPlaylistPanelSession({
+      guildId: gid, userId, screen: 'library', page, playlistName: list.name
+    });
+    return {
+      ...list,
+      openId: 'music_playlist:open:' + token,
+      loadId: 'music_playlist:load:' + token
+    };
+  });
+  const token = createPlaylistPanelSession({ guildId: gid, userId, screen: 'library', page });
+  return playlistLibraryPayload(entries, {
+    page,
+    pageSize: PLAYLIST_LIBRARY_PAGE_SIZE,
+    totalPlaylists: lists.length,
+    totalTracks,
+    color: playerColor(gid),
+    previousId: 'music_playlist:page:' + token + ':' + Math.max(0, page - 1),
+    nextId: 'music_playlist:page:' + token + ':' + Math.min(totalPages - 1, page + 1),
+    createId: 'music_playlist:create:' + token,
+    notice
+  });
+}
+
+function playlistDetailsView(gid, userId, name, requestedPage = 0) {
+  const saved = musicStore.getPlaylist(gid, userId, name);
+  if (!saved) throw new Error('Playlist itu tidak dijumpai.');
+  const totalPages = Math.max(1, Math.ceil(saved.tracks.length / PLAYLIST_DETAILS_PAGE_SIZE));
+  const page = Math.max(0, Math.min(totalPages - 1,
+    Number.isFinite(Number(requestedPage)) ? Math.floor(Number(requestedPage)) : 0));
+  const token = createPlaylistPanelSession({
+    guildId: gid, userId, screen: 'details', page, playlistName: saved.name
+  });
+  return playlistDetailsPayload(saved, {
+    page,
+    pageSize: PLAYLIST_DETAILS_PAGE_SIZE,
+    color: playerColor(gid),
+    playId: 'music_playlist:play:' + token,
+    queueId: 'music_playlist:queue:' + token,
+    renameId: 'music_playlist:rename:' + token,
+    deleteId: 'music_playlist:delete:' + token,
+    previousId: 'music_playlist:page:' + token + ':' + Math.max(0, page - 1),
+    backId: 'music_playlist:back:' + token,
+    nextId: 'music_playlist:page:' + token + ':' + Math.min(totalPages - 1, page + 1)
+  });
+}
+
+function playlistDeleteConfirmView(gid, userId, name, page = 0) {
+  const token = createPlaylistPanelSession({
+    guildId: gid, userId, screen: 'confirm', page, playlistName: name
+  });
+  return playlistDeleteConfirmPayload(name, {
+    confirmId: 'music_playlist:confirm-delete:' + token,
+    cancelId: 'music_playlist:cancel-delete:' + token,
+    color: 0xED4245
+  });
+}
 function djSettings(gid) {
   return musicStore.settings(gid);
 }
@@ -2021,9 +2160,8 @@ async function playerAction(i, action, originPanelId = null) {
   if (action === 'history') { await reply(historyView(i.guildId, i.user.id, { reusePanel: Boolean(originPanelId) })); return true; }
   if (action === 'favorites') { await reply(favoritesView(i.guildId, i.user.id, { reusePanel: Boolean(originPanelId) })); return true; }
   if (action === 'playlists') {
-    const payload = playlistListView(i.guildId, i.user.id);
-    payload.embeds[0].setFooter({ text: `Gunakan ${prefixManager.get(i.guildId)}playlist load <nama> untuk mainkan playlist` });
-    await reply(payload); return true;
+    await reply(playlistListView(i.guildId, i.user.id));
+    return true;
   }
   if (action === 'playlist') { await reply(queueView(i.guildId)); return true; }
   if (action === 'favorite') {
@@ -2105,6 +2243,7 @@ async function controls(i) {
 }
 
 async function modal(i) {
+  if (String(i.customId || '').startsWith('music_playlist_')) return playlistModal(i);
   if (!String(i.customId || '').startsWith('music_add:')) return false;
   const match = /^music_add:(\d{17,20}):([^:]{1,30})$/.exec(i.customId);
   const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
@@ -2136,7 +2275,168 @@ async function modal(i) {
   return true;
 }
 
+async function playlistButton(i) {
+  const match = /^music_playlist:(open|load|page|create|play|queue|rename|delete|confirm-delete|cancel-delete|back):([a-f0-9]{16})(?::(-?\\d+))?$/.exec(i.customId);
+  if (!match) return false;
+
+  const [, action, token, pageValue] = match;
+  const session = getPlaylistPanelSession(i, token);
+  const fail = content => i.reply({
+    content,
+    flags: MessageFlags.Ephemeral,
+    allowedMentions: { parse: [] }
+  });
+
+  if (!session) {
+    await fail('❌ Panel playlist ini sudah tamat atau bukan milik pengguna ini. Buka semula /playlist list.');
+    return true;
+  }
+
+  const { guildId, userId, playlistName, page = 0 } = session;
+  if (action === 'create') {
+    const modal = new ModalBuilder()
+      .setCustomId('music_playlist_create:' + token)
+      .setTitle('Create Playlist')
+      .addLabelComponents(new LabelBuilder().setLabel('Nama playlist')
+        .setTextInputComponent(new TextInputBuilder().setCustomId('playlist_name')
+          .setStyle(TextInputStyle.Short).setMinLength(1).setMaxLength(50)
+          .setPlaceholder('Contoh: My Playlist').setRequired(true)));
+    await i.showModal(modal);
+    return true;
+  }
+
+  if (action === 'open') {
+    try { await i.update(playlistDetailsView(guildId, userId, playlistName)); }
+    catch (error) { await fail('❌ ' + error.message); }
+    return true;
+  }
+
+  if (action === 'page') {
+    const target = Math.max(0, Number(pageValue) || 0);
+    try {
+      const payload = session.screen === 'details'
+        ? playlistDetailsView(guildId, userId, playlistName, target)
+        : playlistListView(guildId, userId, target);
+      await i.update(payload);
+    } catch (error) {
+      await fail('❌ ' + error.message);
+    }
+    return true;
+  }
+
+  if (action === 'back' || action === 'cancel-delete') {
+    await i.update(playlistListView(guildId, userId, page));
+    return true;
+  }
+
+  if (action === 'delete') {
+    await i.update(playlistDeleteConfirmView(guildId, userId, playlistName, page));
+    return true;
+  }
+
+  if (action === 'confirm-delete') {
+    const removed = deletePlaylist(guildId, userId, playlistName);
+    await i.update(playlistListView(guildId, userId, page,
+      removed ? 'Playlist ' + playlistName + ' berjaya dipadam.' : 'Playlist tidak dijumpai.'));
+    return true;
+  }
+
+  if (action === 'rename') {
+    const saved = musicStore.getPlaylist(guildId, userId, playlistName);
+    if (!saved) {
+      await fail('❌ Playlist itu tidak dijumpai.');
+      return true;
+    }
+    const modal = new ModalBuilder()
+      .setCustomId('music_playlist_rename:' + token)
+      .setTitle('Rename Playlist')
+      .addLabelComponents(new LabelBuilder().setLabel('Nama baharu')
+        .setTextInputComponent(new TextInputBuilder().setCustomId('playlist_name')
+          .setStyle(TextInputStyle.Short).setMinLength(1).setMaxLength(50)
+          .setValue(saved.name).setRequired(true)));
+    await i.showModal(modal);
+    return true;
+  }
+
+  if (action === 'load' || action === 'queue' || action === 'play') {
+    await i.deferUpdate();
+    try {
+      const current = state(guildId);
+      if (current.connection && !sameVoice(i, current)) {
+        throw new Error('Masuk voice channel yang sama dengan bot untuk mengurus playlist ini.');
+      }
+      const result = action === 'play'
+        ? await playPlaylist(i, playlistName)
+        : await loadPlaylist(i, playlistName);
+      const verb = action === 'play' ? 'mula dimainkan dan queue lama diganti'
+        : 'ditambah ke queue';
+      await i.followUp({
+        content: '✅ **' + result.playlist.name + '** ' + verb
+          + ' (' + result.count + ' lagu).',
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
+    } catch (error) {
+      await i.followUp({
+        content: '❌ ' + error.message,
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
+    }
+    return true;
+  }
+
+  return false;
+}
+
+async function playlistModal(i) {
+  const match = /^music_playlist_(create|rename):([a-f0-9]{16})$/.exec(i.customId);
+  if (!match) return false;
+  const [, action, token] = match;
+  const session = getPlaylistPanelSession(i, token);
+  if (!session) {
+    await i.reply({
+      content: '❌ Borang playlist ini sudah tamat atau bukan milik pengguna ini. Buka semula /playlist list.',
+      flags: MessageFlags.Ephemeral,
+      allowedMentions: { parse: [] }
+    });
+    return true;
+  }
+
+  let name;
+  try { name = i.fields.getTextInputValue('playlist_name').trim(); }
+  catch {
+    await i.reply({ content: '❌ Nama playlist tidak sah.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  if (!name || name.length > 50) {
+    await i.reply({ content: '❌ Nama playlist mesti 1–50 aksara.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  try {
+    let payload;
+    if (action === 'create') {
+      const saved = savePlaylist(session.guildId, session.userId, name);
+      payload = playlistListView(session.guildId, session.userId, session.page || 0,
+        'Playlist ' + saved.name + ' berjaya dibuat.');
+    } else {
+      const renamed = renamePlaylist(session.guildId, session.userId, session.playlistName, name);
+      payload = playlistDetailsView(session.guildId, session.userId, renamed.name);
+    }
+    await i.reply({ ...payload, flags: MessageFlags.Ephemeral });
+  } catch (error) {
+    await i.reply({
+      content: '❌ ' + error.message,
+      flags: MessageFlags.Ephemeral,
+      allowedMentions: { parse: [] }
+    });
+  }
+  return true;
+}
+
 async function button(i) {
+  if (i.customId.startsWith('music_playlist:')) return playlistButton(i);
   if (i.customId.startsWith('music_queue_page:') || i.customId.startsWith('music_queue_refresh:')) return queuePageButton(i);
   if (i.customId.startsWith('music_lyrics_')) return lyricsPageButton(i);
   if (i.customId.startsWith('music_req_')) return requestButton(i);
@@ -2180,8 +2480,11 @@ module.exports = {
   favoritesView,
   savePlaylist,
   loadPlaylist,
+  playPlaylist,
   deletePlaylist,
+  renamePlaylist,
   playlistListView,
+  playlistDetailsView,
   djSettings,
   updateDj,
   djStatusView,
