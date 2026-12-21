@@ -218,7 +218,7 @@ def register_music_commands(
             permissions = getattr(member, "guild_permissions", None)
             elevated = any(
                 getattr(permissions, name, False)
-                for name in ("manage_guild", "manage_channels", "manage_messages")
+                for name in ("manage_guild", "manage_messages")
             )
             if not has_role and not elevated:
                 raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh ubah tetapan audio.")

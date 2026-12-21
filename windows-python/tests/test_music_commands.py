@@ -6,7 +6,7 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
-from runtime.music_commands import _control_context, register_music_commands
+from runtime.music_commands import _control_context, _settings_control, register_music_commands
 
 class FakeEmbed:
     def __init__(self, **kwargs):
@@ -314,6 +314,42 @@ class MusicCommandRegistrationTests(unittest.TestCase):
         store = StubStore({"djMode": True, "djRoleId": "dj-role"})
 
         _guild, resolved_member, settings = asyncio.run(_control_context(context, store))
+        self.assertIs(resolved_member, member)
+        self.assertTrue(settings["djMode"])
+
+    def test_manage_channels_alone_does_not_bypass_music_settings_dj_guard(self):
+        context = SimpleNamespace(
+            guild=SimpleNamespace(id="guild-1"),
+            author=SimpleNamespace(
+                id="user-1",
+                roles=[],
+                guild_permissions=SimpleNamespace(
+                    manage_guild=False,
+                    manage_channels=True,
+                    manage_messages=False,
+                ),
+            ),
+        )
+        store = StubStore({"djMode": True, "djRoleId": "dj-role"})
+
+        with self.assertRaises(PermissionError):
+            asyncio.run(_settings_control(context, store))
+
+    def test_manage_messages_can_still_change_music_settings_under_dj_mode(self):
+        member = SimpleNamespace(
+            id="user-1",
+            roles=[],
+            guild_permissions=SimpleNamespace(
+                manage_guild=False,
+                manage_channels=False,
+                manage_messages=True,
+            ),
+        )
+        context = SimpleNamespace(guild=SimpleNamespace(id="guild-1"), author=member)
+        store = StubStore({"djMode": True, "djRoleId": "dj-role"})
+
+        guild, resolved_member, settings = asyncio.run(_settings_control(context, store))
+        self.assertEqual(guild.id, "guild-1")
         self.assertIs(resolved_member, member)
         self.assertTrue(settings["djMode"])
 
