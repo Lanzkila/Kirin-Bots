@@ -1901,20 +1901,7 @@ private fun AboutSettingsPage(
     onCheckUpdates: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val version = remember(context) {
-        runCatching {
-            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            @Suppress("DEPRECATION")
-            val legacyVersionCode = packageInfo.versionCode.toLong()
-            val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                packageInfo.longVersionCode
-            } else {
-                legacyVersionCode
-            }
-            "Version " + (packageInfo.versionName ?: "Unknown") + " · Build " + versionCode
-        }.getOrElse { "Version unavailable" }
-    }
+    val version = "Version ${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE}"
     SettingsPageContent(modifier) {
         Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)) {
             Row(
@@ -1923,7 +1910,7 @@ private fun AboutSettingsPage(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Image(
-                    painter = painterResource(R.drawable.kirinbots_logo),
+                    painter = painterResource(R.drawable.kirinbots_brand),
                     contentDescription = "KirinBots logo",
                     modifier = Modifier.size(76.dp)
                 )
@@ -1980,10 +1967,6 @@ private fun AboutSettingsPage(
                 )
             }
         }
-        SettingsInfoCard("Project", "KirinBots runs one Discord bot locally from your Android device.")
-        SettingsInfoCard("Author", "Lanzkila")
-        SettingsInfoCard("Runtime", "Android foreground service with encrypted local credentials.")
-        SettingsInfoCard("Media engines", "yt-dlp and FFmpeg are bundled with the installed KirinBots release.")
         SettingsInfoCard("Acknowledgements", "Built with Kord, Kotlin, Jetpack Compose and the Android platform.")
     }
 }
