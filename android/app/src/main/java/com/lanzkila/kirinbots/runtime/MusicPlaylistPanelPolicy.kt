@@ -1,6 +1,17 @@
 package com.lanzkila.kirinbots.runtime
 
 internal object MusicPlaylistPanelPolicy {
+    fun validateCreateName(name: String, existingNames: Collection<String>): String {
+        val displayName = name.trim()
+        require(displayName.isNotBlank() && displayName.length <= 50) {
+            "Nama playlist mesti 1 hingga 50 aksara."
+        }
+        require(existingNames.none { it.trim().equals(displayName, ignoreCase = true) }) {
+            "Nama playlist itu sudah digunakan."
+        }
+        return displayName
+    }
+
     fun pageCount(totalItems: Int, pageSize: Int): Int {
         require(pageSize > 0) { "pageSize mesti lebih besar daripada sifar." }
         return maxOf(1, (totalItems.coerceAtLeast(0) + pageSize - 1) / pageSize)
