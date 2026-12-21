@@ -13,6 +13,9 @@ from services.music_lyrics import MusicLyricsService
 QUEUE_PAGE_SIZE = 10
 TRACK_PICKER_PAGE_SIZE = 25
 VIEW_TIMEOUT = 180.0
+PLAYLIST_LIBRARY_PAGE_SIZE = 4
+PLAYLIST_DETAILS_PAGE_SIZE = 5
+PLAYLIST_VIEW_TIMEOUT = 900.0
 
 
 def _id(value: object) -> str:
@@ -1064,61 +1067,704 @@ class MusicPanelManager:
             view.add_item(following)
         return embed, view
 
+    @staticmethod
+    def _playlist_duration(tracks: object) -> str:
+        items = tracks if isinstance(tracks, Sequence) and not isinstance(tracks, (str, bytes)) else []
+        known: list[int] = []
+        unknown = 0
+        for track in items:
+            if not isinstance(track, Mapping):
+                unknown += 1
+                continue
+            try:
+                seconds = float(track.get("duration") or 0)
+            except (TypeError, ValueError, OverflowError):
+                seconds = 0.0
+            if seconds > 0:
+                known.append(int(seconds))
+            else:
+                unknown += 1
+        if not known:
+            return "Masa tidak diketahui" if items else "0:00"
+        total = sum(known)
+        return _duration(total) + (f" + {unknown} tidak diketahui" if unknown else "")
+
+    def _playlist_button(
+        self,
+        action: str,
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        custom_id: str,
+        label: str,
+        emoji: str,
+        style: Any,
+        disabled: bool = False,
+        playlist_name: str | None = None,
+        page: int = 0,
+        library_page: int = 0,
+    ) -> Any:
+        button = self._discord.ui.Button(
+            custom_id=custom_id,
+            label=label,
+            emoji=emoji,
+            style=style,
+            disabled=disabled,
+        )
+
+        async def callback(interaction: Any) -> None:
+            if _id(getattr(interaction, "user", None)) != _id(owner_id):
+                await self._respond(interaction, "Playlist ini hanya boleh diurus oleh pengguna yang membukanya.")
+                return
+            if origin_panel_id is not None and not await self._guard_current_panel(
+                interaction,
+                origin_panel_id=origin_panel_id,
+                owner_id=owner_id,
+            ):
+                return
+            await self._handle_playlist_action(
+                interaction,
+                action,
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                playlist_name=playlist_name,
+                page=page,
+                library_page=library_page,
+            )
+
+        button.callback = callback
+        return button
+
+    def _playlist_library_view(
+        self,
+        playlists: list[dict[str, Any]],
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        page: int = 0,
+        total_tracks: int = 0,
+        notice: str | None = None,
+    ) -> Any:
+        ui = self._discord.ui
+        style = self._discord.ButtonStyle
+        total = len(playlists)
+        pages = max(1, (total + PLAYLIST_LIBRARY_PAGE_SIZE - 1) // PLAYLIST_LIBRARY_PAGE_SIZE)
+        page = max(0, min(pages - 1, int(page)))
+        start = page * PLAYLIST_LIBRARY_PAGE_SIZE
+        visible = playlists[start:start + PLAYLIST_LIBRARY_PAGE_SIZE]
+        view = ui.DesignerView(timeout=PLAYLIST_VIEW_TIMEOUT)
+        container = ui.Container(colour=0x5865F2)
+        container.add_text(
+            "-# 🎵 KIRIN MUSIC • YOUR COLLECTION\n"
+            f"## 💾 Playlist Library\n**{total} Playlist{'s' if total != 1 else ''}** • "
+            f"**{max(0, int(total_tracks))} lagu tersimpan** • Page {page + 1}/{pages}"
+            + (f"\n-# ✅ {self._markdown(notice, 140)}" if notice else "")
+        )
+
+        if not visible:
+            container.add_text(
+                "### Koleksi masih kosong\n"
+                "Belum ada playlist tersimpan. Simpan lagu semasa bersama queue untuk membina playlist pertama."
+            )
+        else:
+            for index, playlist in enumerate(visible):
+                tracks = playlist.get("tracks") if isinstance(playlist.get("tracks"), list) else []
+                first = tracks[0] if tracks and isinstance(tracks[0], Mapping) else None
+                name = self._markdown(playlist.get("name") or "Playlist tanpa nama", 50)
+                first_track = (
+                    self._markdown(first.get("title") or "Lagu tidak diketahui", 80)
+                    + " • " + self._markdown(first.get("author") or "Artis tidak diketahui", 60)
+                    if first else "Belum ada lagu"
+                )
+                text = (
+                    f"### {name}\n-# {len(tracks)} lagu • {self._playlist_duration(tracks)}\n"
+                    f"{first_track}"
+                )
+                artwork = _safe_url(first.get("thumbnail")) if first else None
+                if artwork:
+                    card = ui.Section(
+                        ui.TextDisplay(text),
+                        accessory=ui.Thumbnail(
+                            artwork,
+                            description=f"Artwork playlist {str(playlist.get('name') or '')[:80]}",
+                        ),
+                    )
+                    container.add_item(card)
+                else:
+                    container.add_item(ui.TextDisplay(text))
+                card_index = start + index
+                container.add_item(ui.ActionRow(
+                    self._playlist_button(
+                        "open",
+                        owner_id=owner_id,
+                        origin_panel_id=origin_panel_id,
+                        custom_id=f"kirin_music:playlist:open:{page}:{card_index}",
+                        label="Buka",
+                        emoji="📂",
+                        style=style.secondary,
+                        playlist_name=str(playlist.get("name") or ""),
+                        library_page=page,
+                    ),
+                    self._playlist_button(
+                        "load",
+                        owner_id=owner_id,
+                        origin_panel_id=origin_panel_id,
+                        custom_id=f"kirin_music:playlist:load:{page}:{card_index}",
+                        label="Load Queue",
+                        emoji="➕",
+                        style=style.success if hasattr(style, "success") else style.primary,
+                        playlist_name=str(playlist.get("name") or ""),
+                        library_page=page,
+                    ),
+                ))
+
+        container.add_item(ui.ActionRow(
+            self._playlist_button(
+                "library_page",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:library-prev:{page}",
+                label="Previous",
+                emoji="◀️",
+                style=style.secondary,
+                disabled=page <= 0,
+                page=max(0, page - 1),
+            ),
+            self._playlist_button(
+                "create",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:create:{page}",
+                label="Create Playlist",
+                emoji="➕",
+                style=style.primary,
+                library_page=page,
+            ),
+            self._playlist_button(
+                "library_page",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:library-next:{page}",
+                label="Next",
+                emoji="▶️",
+                style=style.secondary,
+                disabled=page >= pages - 1,
+                page=min(pages - 1, page + 1),
+            ),
+        ))
+        view.add_item(container)
+        return view
+
+    def _playlist_details_view(
+        self,
+        playlist: Mapping[str, Any],
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        page: int = 0,
+        library_page: int = 0,
+    ) -> Any:
+        ui = self._discord.ui
+        style = self._discord.ButtonStyle
+        tracks = playlist.get("tracks") if isinstance(playlist.get("tracks"), list) else []
+        pages = max(1, (len(tracks) + PLAYLIST_DETAILS_PAGE_SIZE - 1) // PLAYLIST_DETAILS_PAGE_SIZE)
+        page = max(0, min(pages - 1, int(page)))
+        start = page * PLAYLIST_DETAILS_PAGE_SIZE
+        visible = tracks[start:start + PLAYLIST_DETAILS_PAGE_SIZE]
+        view = ui.DesignerView(timeout=PLAYLIST_VIEW_TIMEOUT)
+        container = ui.Container(colour=0x5865F2)
+        container.add_text("-# 🎵 KIRIN MUSIC • PLAYLIST DETAILS\n## 📀 Playlist Details")
+
+        first = tracks[0] if tracks and isinstance(tracks[0], Mapping) else None
+        summary = (
+            f"### {self._markdown(playlist.get('name') or 'Playlist tanpa nama', 50)}\n"
+            f"-# {len(tracks)} TRACKS • {self._playlist_duration(tracks)}"
+        )
+        if first:
+            summary += (
+                "\n" + self._markdown(first.get("title") or "Lagu tidak diketahui", 90)
+                + " • " + self._markdown(first.get("author") or "Artis tidak diketahui", 70)
+            )
+        artwork = _safe_url(first.get("thumbnail")) if first else None
+        if artwork:
+            container.add_item(ui.Section(
+                ui.TextDisplay(summary),
+                accessory=ui.Thumbnail(
+                    artwork,
+                    description=f"Artwork playlist {str(playlist.get('name') or '')[:80]}",
+                ),
+            ))
+        else:
+            container.add_item(ui.TextDisplay(summary))
+
+        container.add_separator()
+        track_lines = ["### Track List"]
+        if not visible:
+            track_lines.append("Playlist ini belum mempunyai lagu.")
+        else:
+            for index, track in enumerate(visible, start + 1):
+                title = self._markdown(track.get("title") or "Lagu tidak diketahui", 100)
+                url = _safe_url(track.get("url"))
+                linked = f"[{title}]({url.replace('(', '%28').replace(')', '%29')})" if url else f"**{title}**"
+                author = self._markdown(track.get("author") or "Artis tidak diketahui", 70)
+                track_lines.append(
+                    f"**{index:02d} · {linked}**\n-# {author} • {_duration(track.get('duration'))}"
+                )
+        container.add_item(ui.TextDisplay("\n\n".join(track_lines)))
+        container.add_separator()
+        shown = f"{start + 1}–{min(start + PLAYLIST_DETAILS_PAGE_SIZE, len(tracks))}" if tracks else "0"
+        container.add_text(
+            f"-# Showing {shown} of {len(tracks)} tracks • Page {page + 1}/{pages}"
+        )
+
+        container.add_item(ui.ActionRow(
+            self._playlist_button(
+                "play",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:play:{page}",
+                label="Play All",
+                emoji="▶️",
+                style=style.primary,
+                playlist_name=str(playlist.get("name") or ""),
+                page=page,
+                library_page=library_page,
+            ),
+            self._playlist_button(
+                "queue",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:queue:{page}",
+                label="Add to Queue",
+                emoji="➕",
+                style=style.success if hasattr(style, "success") else style.primary,
+                playlist_name=str(playlist.get("name") or ""),
+                page=page,
+                library_page=library_page,
+            ),
+        ))
+        container.add_item(ui.ActionRow(
+            self._playlist_button(
+                "rename",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:rename:{page}",
+                label="Rename",
+                emoji="✏️",
+                style=style.secondary,
+                playlist_name=str(playlist.get("name") or ""),
+                page=page,
+                library_page=library_page,
+            ),
+            self._playlist_button(
+                "delete",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:delete:{page}",
+                label="Delete Playlist",
+                emoji="🗑️",
+                style=style.danger,
+                playlist_name=str(playlist.get("name") or ""),
+                page=page,
+                library_page=library_page,
+            ),
+        ))
+        container.add_item(ui.ActionRow(
+            self._playlist_button(
+                "details_page",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:details-prev:{page}",
+                label="Previous",
+                emoji="◀️",
+                style=style.secondary,
+                disabled=page <= 0,
+                playlist_name=str(playlist.get("name") or ""),
+                page=max(0, page - 1),
+                library_page=library_page,
+            ),
+            self._playlist_button(
+                "back",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:back:{page}",
+                label="Library",
+                emoji="📚",
+                style=style.secondary,
+                playlist_name=str(playlist.get("name") or ""),
+                library_page=library_page,
+            ),
+            self._playlist_button(
+                "details_page",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id=f"kirin_music:playlist:details-next:{page}",
+                label="Next",
+                emoji="▶️",
+                style=style.secondary,
+                disabled=page >= pages - 1,
+                playlist_name=str(playlist.get("name") or ""),
+                page=min(pages - 1, page + 1),
+                library_page=library_page,
+            ),
+        ))
+        view.add_item(container)
+        return view
+
+    def _playlist_delete_view(
+        self,
+        playlist_name: str,
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        page: int = 0,
+        library_page: int = 0,
+    ) -> Any:
+        ui = self._discord.ui
+        style = self._discord.ButtonStyle
+        view = ui.DesignerView(timeout=PLAYLIST_VIEW_TIMEOUT)
+        container = ui.Container(colour=0xED4245)
+        container.add_text(
+            "-# 🎵 KIRIN MUSIC • PLAYLIST LIBRARY\n## 🗑️ Delete Playlist?\n"
+            f"Kau pasti mahu memadam **{self._markdown(playlist_name, 50)}**? "
+            "Semua lagu dalam playlist ini akan dibuang daripada simpanan. "
+            "Tindakan ini tidak boleh dibuat asal."
+        )
+        container.add_separator()
+        container.add_item(ui.ActionRow(
+            self._playlist_button(
+                "confirm_delete",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id="kirin_music:playlist:confirm-delete",
+                label="Confirm Delete",
+                emoji="🗑️",
+                style=style.danger,
+                playlist_name=playlist_name,
+                page=page,
+                library_page=library_page,
+            ),
+            self._playlist_button(
+                "cancel_delete",
+                owner_id=owner_id,
+                origin_panel_id=origin_panel_id,
+                custom_id="kirin_music:playlist:cancel-delete",
+                label="Keep Playlist",
+                emoji="↩️",
+                style=style.secondary,
+                playlist_name=playlist_name,
+                page=page,
+                library_page=library_page,
+            ),
+        ))
+        view.add_item(container)
+        return view
+
+    async def _render_playlist_library(
+        self,
+        interaction: Any,
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        page: int = 0,
+        notice: str | None = None,
+        edit: bool = False,
+    ) -> None:
+        gid = _id(getattr(interaction, "guild", None) or getattr(interaction, "guild_id", None))
+        owner = _id(owner_id)
+        playlists = await asyncio.to_thread(self._store.list_playlists, gid, owner)
+        valid = [
+            dict(item) for item in playlists
+            if isinstance(item, Mapping) and isinstance(item.get("tracks"), list)
+        ]
+        total_tracks = sum(len(item.get("tracks") or []) for item in valid)
+        pages = max(1, (len(valid) + PLAYLIST_LIBRARY_PAGE_SIZE - 1) // PLAYLIST_LIBRARY_PAGE_SIZE)
+        selected = max(0, min(pages - 1, int(page)))
+        view = self._playlist_library_view(
+            valid,
+            owner_id=owner,
+            origin_panel_id=origin_panel_id,
+            page=selected,
+            total_tracks=total_tracks,
+            notice=notice,
+        )
+        if edit:
+            await interaction.response.edit_message(view=view, allowed_mentions=self._no_mentions())
+        elif callable(getattr(interaction, "respond", None)) and not hasattr(interaction, "response"):
+            await interaction.respond(view=view, ephemeral=True, allowed_mentions=self._no_mentions())
+        else:
+            await self._respond(interaction, view=view)
+
+    async def _render_playlist_details(
+        self,
+        interaction: Any,
+        playlist_name: str,
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        page: int = 0,
+        library_page: int = 0,
+        edit: bool = False,
+    ) -> None:
+        gid = _id(getattr(interaction, "guild", None) or getattr(interaction, "guild_id", None))
+        owner = _id(owner_id)
+        saved = await asyncio.to_thread(self._store.get_playlist, gid, owner, playlist_name)
+        if not isinstance(saved, Mapping):
+            raise ValueError("Playlist itu tidak dijumpai.")
+        view = self._playlist_details_view(
+            saved,
+            owner_id=owner,
+            origin_panel_id=origin_panel_id,
+            page=page,
+            library_page=library_page,
+        )
+        if edit:
+            await interaction.response.edit_message(view=view, allowed_mentions=self._no_mentions())
+        else:
+            await self._respond(interaction, view=view)
+
+    async def _playlist_create_or_rename_modal(
+        self,
+        interaction: Any,
+        *,
+        action: str,
+        owner_id: object,
+        origin_panel_id: object = None,
+        playlist_name: str | None = None,
+        page: int = 0,
+        library_page: int = 0,
+    ) -> None:
+        manager = self
+        discord = self._discord
+        title = "Create Playlist" if action == "create" else "Rename Playlist"
+
+        class PlaylistNameModal(discord.ui.Modal):
+            def __init__(self) -> None:
+                super().__init__(title=title, timeout=120)
+                self.name_input = discord.ui.InputText(
+                    label="Nama playlist" if action == "create" else "Nama baharu",
+                    placeholder="Contoh: My Playlist",
+                    min_length=1,
+                    max_length=50,
+                    required=True,
+                )
+                self.add_item(self.name_input)
+
+            async def callback(self, modal_interaction: Any) -> None:
+                if _id(getattr(modal_interaction, "user", None)) != _id(owner_id):
+                    await manager._respond(modal_interaction, "Borang ini bukan untuk pengguna yang membukanya.")
+                    return
+                if origin_panel_id is not None and not await manager._guard_current_panel(
+                    modal_interaction,
+                    origin_panel_id=origin_panel_id,
+                    owner_id=owner_id,
+                ):
+                    return
+                name = str(getattr(self.name_input, "value", "") or "").strip()
+                if not name or len(name) > 50:
+                    await manager._respond(modal_interaction, "Nama playlist mesti 1–50 aksara.")
+                    return
+                gid = _id(getattr(modal_interaction, "guild", None) or getattr(modal_interaction, "guild_id", None))
+                owner = _id(owner_id)
+                try:
+                    if action == "create":
+                        snapshot = await manager._queue.snapshot(gid)
+                        current = snapshot.get("current")
+                        waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
+                        tracks = ([dict(current)] if isinstance(current, Mapping) else []) + [
+                            dict(track) for track in waiting if isinstance(track, Mapping)
+                        ]
+                        if not tracks:
+                            raise ValueError("Tiada lagu dalam player untuk disimpan. Tambah lagu dahulu.")
+                        saved = await asyncio.to_thread(
+                            manager._store.save_playlist, gid, owner, name, tracks
+                        )
+                        await manager._render_playlist_library(
+                            modal_interaction,
+                            owner_id=owner,
+                            origin_panel_id=origin_panel_id,
+                            page=library_page,
+                            notice=f"Playlist {saved.get('name') or name} berjaya dibuat.",
+                        )
+                    else:
+                        renamed = await asyncio.to_thread(
+                            manager._store.rename_playlist, gid, owner, playlist_name or "", name
+                        )
+                        await manager._render_playlist_details(
+                            modal_interaction,
+                            str(renamed.get("name") or name),
+                            owner_id=owner,
+                            origin_panel_id=origin_panel_id,
+                            page=0,
+                            library_page=library_page,
+                        )
+                except Exception as error:
+                    await manager._respond(modal_interaction, f"❌ {error}")
+
+        await interaction.response.send_modal(PlaylistNameModal())
+
+    async def _playlist_apply(
+        self,
+        interaction: Any,
+        *,
+        action: str,
+        playlist_name: str,
+    ) -> None:
+        gid = _id(interaction.guild)
+        owner = _id(interaction.user)
+        await self._request_guard(interaction)
+        saved = await asyncio.to_thread(self._store.get_playlist, gid, owner, playlist_name)
+        if not isinstance(saved, Mapping):
+            raise ValueError("Playlist itu tidak dijumpai.")
+        tracks = [
+            dict(track) for track in saved.get("tracks", [])
+            if isinstance(track, Mapping) and _safe_url(track.get("url"))
+        ]
+        if not tracks:
+            raise ValueError("Playlist ini tiada lagu yang boleh dimainkan.")
+        await self._defer(interaction)
+        if action == "play":
+            snapshot = await self._queue.snapshot(gid)
+            if snapshot.get("current") is not None or snapshot.get("queue"):
+                await self._player.stop(interaction.guild, disconnect=False)
+        queued = await self._player.enqueue_tracks(interaction, tracks)
+        await self.publish_safely(interaction.guild, interaction.channel)
+        verb = "mula dimainkan dan queue lama diganti" if action == "play" else "ditambah ke queue"
+        await interaction.followup.send(
+            f"✅ **{len(queued)} lagu** daripada playlist **{_short(saved.get('name'), 50)}** {verb}.",
+            ephemeral=True,
+            allowed_mentions=self._no_mentions(),
+        )
+
+    async def _handle_playlist_action(
+        self,
+        interaction: Any,
+        action: str,
+        *,
+        owner_id: object,
+        origin_panel_id: object = None,
+        playlist_name: str | None = None,
+        page: int = 0,
+        library_page: int = 0,
+    ) -> None:
+        gid = _id(interaction.guild)
+        owner = _id(owner_id)
+        name = str(playlist_name or "")
+        try:
+            if action == "library_page":
+                await self._render_playlist_library(
+                    interaction,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    page=page,
+                    edit=True,
+                )
+            elif action == "details_page":
+                await self._render_playlist_details(
+                    interaction,
+                    name,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    page=page,
+                    library_page=library_page,
+                    edit=True,
+                )
+            elif action == "open":
+                await self._render_playlist_details(
+                    interaction,
+                    name,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    library_page=library_page,
+                    edit=True,
+                )
+            elif action == "back":
+                await self._render_playlist_library(
+                    interaction,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    page=library_page,
+                    edit=True,
+                )
+            elif action == "create":
+                await self._playlist_create_or_rename_modal(
+                    interaction,
+                    action="create",
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    library_page=library_page,
+                )
+            elif action == "rename":
+                await self._playlist_create_or_rename_modal(
+                    interaction,
+                    action="rename",
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    playlist_name=name,
+                    page=page,
+                    library_page=library_page,
+                )
+            elif action == "delete":
+                view = self._playlist_delete_view(
+                    name,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    page=page,
+                    library_page=library_page,
+                )
+                await interaction.response.edit_message(view=view, allowed_mentions=self._no_mentions())
+            elif action == "cancel_delete":
+                await self._render_playlist_details(
+                    interaction,
+                    name,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    page=page,
+                    library_page=library_page,
+                    edit=True,
+                )
+            elif action == "confirm_delete":
+                removed = await asyncio.to_thread(self._store.delete_playlist, gid, owner, name)
+                notice = f"Playlist {name} berjaya dipadam." if removed else "Playlist tidak dijumpai."
+                await self._render_playlist_library(
+                    interaction,
+                    owner_id=owner,
+                    origin_panel_id=origin_panel_id,
+                    page=library_page,
+                    notice=notice,
+                    edit=True,
+                )
+            elif action in {"load", "queue", "play"}:
+                await self._playlist_apply(interaction, action=action, playlist_name=name)
+            else:
+                await self._respond(interaction, "Tindakan playlist tidak dikenali.")
+        except Exception as error:
+            await self._respond(interaction, f"❌ {error}")
+
     async def _show_playlists(self, interaction: Any) -> None:
         await self._defer(interaction)
-        playlists = await asyncio.to_thread(
-            self._store.list_playlists, interaction.guild.id, interaction.user.id
-        )
-        valid = [item for item in playlists if isinstance(item, Mapping) and item.get("tracks")]
-        if not valid:
-            await self._respond(interaction, "Playlist saya: tiada playlist yang disimpan.")
-            return
-        options = [
-            self._option(
-                str(item.get("name") or "Playlist"),
-                str(index),
-                "💾",
-                f"{len(item.get('tracks') or [])} lagu",
-            )
-            for index, item in enumerate(valid[:25])
-        ]
-        view = self._view()
-        select = self._discord.ui.Select(
-            placeholder="Pilih playlist…",
-            min_values=1,
-            max_values=1,
-            options=options,
+        gid = _id(interaction.guild)
+        owner_id = _id(interaction.user)
+        origin_panel_id = self._panels.get(gid)
+        await self._render_playlist_library(
+            interaction,
+            owner_id=owner_id,
+            origin_panel_id=origin_panel_id,
+            page=0,
         )
 
-        async def choose(interaction2: Any) -> None:
-            if _id(interaction2.user) != _id(interaction.user):
-                await self._respond(interaction2, "Playlist ini dibuka oleh pengguna lain.")
-                return
-            try:
-                values = list(getattr(select, "values", []) or [])
-                if not values:
-                    values = list(getattr(interaction2, "data", {}).get("values", []) or [])
-                playlist = valid[int(values[0])]
-                await self._request_guard(interaction2)
-                await self._defer(interaction2)
-                queued = await self._player.enqueue_tracks(interaction2, playlist["tracks"])
-                await self.publish_safely(interaction2.guild, interaction2.channel)
-                await interaction2.followup.send(
-                    f"💾 **{len(queued)} lagu** daripada playlist **{_short(playlist.get('name'), 60)}** ditambah.",
-                    ephemeral=True,
-                )
-                view.stop()
-            except Exception as error:
-                await self._respond(interaction2, f"❌ {error}")
-
-        select.callback = choose
-        view.add_item(select)
-        embed = self._discord.Embed(
-            title="Playlist saya",
-            description="Pilih playlist untuk menambah lagu mengikut susunan asal.",
-            colour=0x5865F2,
+    async def show_playlist_library(self, context: Any) -> None:
+        """Public command entry point for the same interactive playlist library."""
+        guild = getattr(context, "guild", None)
+        member = getattr(context, "author", None) or getattr(context, "user", None)
+        if guild is None or member is None:
+            raise ValueError("Playlist hanya tersedia dalam server.")
+        await self._render_playlist_library(
+            context,
+            owner_id=member,
+            origin_panel_id=None,
+            page=0,
         )
-        await self._respond(interaction, embed=embed, view=view)
 
     async def _show_lyrics(self, interaction: Any, track: object) -> None:
         if not isinstance(track, Mapping):

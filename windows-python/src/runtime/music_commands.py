@@ -662,6 +662,9 @@ def register_music_commands(
             await report_error(ctx, ValueError("Playlist hanya tersedia dalam server."))
             return
         try:
+            if panel_manager is not None:
+                await panel_manager.show_playlist_library(ctx)
+                return
             playlists = await asyncio.to_thread(store.list_playlists, guild.id, member.id)
             if not playlists:
                 await _send(ctx, "💾 Tiada playlist yang disimpan.")

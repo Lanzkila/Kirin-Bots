@@ -651,5 +651,105 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("\\n", description)
 
 
+    def test_playlist_library_renders_paginated_artwork_cards_and_actions(self):
+        self.manager._store.list_playlists = lambda _guild, _user: [
+            {
+                "name": f"Playlist {index}",
+                "tracks": [{
+                    "url": f"https://example.test/{index}",
+                    "title": f"Track {index}",
+                    "author": "Artist",
+                    "duration": 180,
+                    "thumbnail": "https://img.example.test/cover.jpg",
+                }],
+            }
+            for index in range(5)
+        ]
+        playlists = self.manager._store.list_playlists("guild-1", "user-1")
+        view = self.manager._playlist_library_view(
+            playlists,
+            owner_id="user-1",
+            page=0,
+            total_tracks=5,
+        )
+
+        container = panel_container(view)
+        text = "\n".join(
+            item.content for item in container.items
+            if isinstance(item, FakeTextDisplay)
+        )
+        sections = [item for item in container.items if isinstance(item, FakeSection)]
+        rows = panel_rows(container)
+        buttons = [button for row in rows for button in row.children]
+
+        self.assertIn("Playlist Library", text)
+        self.assertIn("5 Playlists", text)
+        self.assertIn("Page 1/2", text)
+        self.assertEqual(len(sections), 4)
+        self.assertEqual(len(rows), 5)
+        self.assertTrue(any(button.label == "Create Playlist" for button in buttons))
+        self.assertTrue(any(button.label == "Load Queue" for button in buttons))
+        self.assertTrue(all(button.callback is not None for button in buttons))
+
+        next_button = next(button for button in buttons if button.label == "Next")
+        self.assertFalse(next_button.disabled)
+
+    def test_playlist_details_includes_track_pages_and_management_actions(self):
+        playlist = {
+            "name": "Road Mix",
+            "tracks": [
+                {
+                    "url": f"https://example.test/{index}",
+                    "title": f"Track {index}",
+                    "author": "Artist",
+                    "duration": 180,
+                }
+                for index in range(12)
+            ],
+        }
+        view = self.manager._playlist_details_view(
+            playlist,
+            owner_id="user-1",
+            page=1,
+            library_page=0,
+        )
+        container = panel_container(view)
+        text_parts = [
+            item.content for item in container.items
+            if isinstance(item, FakeTextDisplay)
+        ]
+        text_parts.extend(
+            child.content
+            for item in container.items if isinstance(item, FakeSection)
+            for child in item.items if isinstance(child, FakeTextDisplay)
+        )
+        text = "\n".join(text_parts)
+        rows = panel_rows(container)
+        buttons = [button for row in rows for button in row.children]
+
+        self.assertIn("Playlist Details", text)
+        self.assertIn("Road Mix", text)
+        self.assertIn("Track 5", text)
+        self.assertIn("Track 9", text)
+        self.assertIn("Showing 6–10 of 12 tracks", text)
+        for label in ("Play All", "Add to Queue", "Rename", "Delete Playlist", "Library"):
+            self.assertTrue(any(button.label == label for button in buttons), label)
+        self.assertEqual(len(rows), 3)
+
+    def test_playlist_delete_confirmation_has_explicit_confirm_and_cancel(self):
+        view = self.manager._playlist_delete_view("Road Mix", owner_id="user-1")
+        container = panel_container(view)
+        text = "\n".join(
+            item.content for item in container.items
+            if isinstance(item, FakeTextDisplay)
+        )
+        buttons = [button for row in panel_rows(container) for button in row.children]
+
+        self.assertIn("Delete Playlist?", text)
+        self.assertIn("Road Mix", text)
+        self.assertEqual({button.label for button in buttons}, {"Confirm Delete", "Keep Playlist"})
+
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -279,6 +279,28 @@ class MusicStoreSettingsTests(unittest.TestCase):
         self.assertEqual(server["topTrack"], ["Song A", 1])
         self.assertEqual(server["topArtist"], ["Artist A", 1])
 
+    def test_playlist_rename_preserves_tracks_and_rejects_duplicate_names(self):
+        first = self.store.save_playlist(
+            "guild-1", "user-1", "Road Mix",
+            [{"url": "https://example.test/road", "title": "Road Track"}],
+        )
+        self.store.save_playlist(
+            "guild-1", "user-1", "Chill",
+            [{"url": "https://example.test/chill", "title": "Chill Track"}],
+        )
+
+        renamed = self.store.rename_playlist("guild-1", "user-1", "road mix", "Night Drive")
+        self.assertEqual(renamed["name"], "Night Drive")
+        self.assertEqual(renamed["savedAt"], first["savedAt"])
+        self.assertEqual(renamed["tracks"][0]["title"], "Road Track")
+        self.assertIsNone(self.store.get_playlist("guild-1", "user-1", "Road Mix"))
+        self.assertEqual(self.store.get_playlist("guild-1", "user-1", "night drive")["name"], "Night Drive")
+
+        with self.assertRaises(ValueError):
+            self.store.rename_playlist("guild-1", "user-1", "Night Drive", "Chill")
+        with self.assertRaises(ValueError):
+            self.store.rename_playlist("guild-1", "user-1", "missing", "New Name")
+
     def test_session_snapshots_are_isolated_and_restore_fallback_is_preserved(self):
         session = {
             "voiceChannelId": "voice-1",

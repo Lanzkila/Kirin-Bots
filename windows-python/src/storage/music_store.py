@@ -241,6 +241,44 @@ class MusicStore:
         self._store.update(mutate)
         return removed
 
+    def rename_playlist(
+        self,
+        guild_id: object,
+        user_id: object,
+        old_name: object,
+        new_name: object,
+    ) -> dict[str, Any]:
+        display = str(new_name or "").strip()
+        if not display:
+            raise ValueError("Nama playlist tidak boleh kosong.")
+        if len(display) > 50:
+            raise ValueError("Nama playlist maksimum 50 aksara.")
+
+        old_key = str(old_name or "").strip().lower()
+        new_key = display.lower()
+        result: dict[str, Any] | None = None
+
+        def mutate(root: dict[str, Any]) -> dict[str, Any]:
+            nonlocal result
+            bucket = self._playlist_bucket(root, str(guild_id), str(user_id))
+            existing = bucket.get(old_key)
+            if not isinstance(existing, dict):
+                raise ValueError("Playlist itu tidak dijumpai.")
+            if new_key != old_key and new_key in bucket:
+                raise ValueError("Nama playlist itu sudah digunakan.")
+            renamed = copy.deepcopy(existing)
+            renamed["name"] = display
+            if new_key != old_key:
+                del bucket[old_key]
+            bucket[new_key] = renamed
+            result = copy.deepcopy(renamed)
+            return root
+
+        self._store.update(mutate)
+        if result is None:
+            raise RuntimeError("Playlist gagal dikemas kini.")
+        return result
+
     def list_playlists(self, guild_id: object, user_id: object) -> list[dict[str, Any]]:
         bucket = self._playlist_bucket(self.read(), str(guild_id), str(user_id))
         return copy.deepcopy(sorted(bucket.values(), key=lambda row: _number(_dict(row).get("savedAt")), reverse=True))
