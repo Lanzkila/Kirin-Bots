@@ -622,6 +622,9 @@ class MusicPanelManager:
         ):
             return
 
+        if action == "idle_info":
+            action = "details"
+
         gid = _id(interaction.guild)
         snapshot = await self._queue.snapshot(gid)
         current = snapshot.get("current")
