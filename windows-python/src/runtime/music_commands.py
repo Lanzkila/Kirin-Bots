@@ -6,6 +6,7 @@ import logging
 import math
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 
 def _guild(ctx: Any) -> Any | None:
@@ -44,30 +45,161 @@ def _duration(value: object) -> str:
     return f"{hours}:{minutes:02d}:{seconds:02d}" if hours else f"{minutes}:{seconds:02d}"
 
 
-def _playlist_queue_embed(discord: Any, playlist: Mapping[str, Any], track: Mapping[str, Any]) -> Any:
-    """Render the Node.js 'Playlist Added to Queue' card from validated metadata."""
-    if discord is None or not callable(getattr(discord, "Embed", None)):
-        raise RuntimeError("Kad playlist Discord tidak tersedia.")
-    count = _count(playlist.get("count"))
-    playlist_title = _short(playlist.get("title") or "YouTube Music Playlist", 256)
-    playlist_url = str(playlist.get("url") or track.get("url") or "")
-    track_title = _short(track.get("title") or "Lagu", 90)
-    track_url = str(track.get("url") or "")
-    embed = discord.Embed(
-        title=playlist_title,
-        url=playlist_url or None,
-        description=(
-            f"**{count} lagu** dimasukkan mengikut susunan asal playlist.\n\n"
-            f"▶️ Bermula dengan: [{track_title}]({track_url})"
-        ),
-        color=0x5865F2,
+def _receipt_safe_url(value: object) -> str | None:
+    raw = str(value or "").strip()
+    if not raw or len(raw) > 2048:
+        return None
+    try:
+        parsed = urlsplit(raw)
+    except ValueError:
+        return None
+    if parsed.scheme.lower() not in {"http", "https"} or not parsed.hostname:
+        return None
+    return raw.replace("(", "%28").replace(")", "%29")
+
+
+def _receipt_markdown(discord: Any, value: object, limit: int = 120) -> str:
+    raw = _short(value, limit)
+    escape = getattr(getattr(discord, "utils", None), "escape_markdown", None)
+    if callable(escape):
+        try:
+            return escape(raw, as_needed=False, ignore_links=True)
+        except TypeError:
+            return escape(raw)
+    for character in ("\\", "*", "_", "~", "|", ">", "[", "]", "(", ")"):
+        raw = raw.replace(character, "\\" + character)
+    return raw
+
+
+def _music_receipt_view(
+    discord: Any,
+    track: Mapping[str, Any],
+    *,
+    status: str = "queued",
+    position: int = 0,
+    playlist: Mapping[str, Any] | None = None,
+    controls: list[Any] | None = None,
+    color: int = 0x5865F2,
+) -> Any:
+    """Build the Node.js Components V2 queue/request receipt in a Pycord DesignerView."""
+    ui = getattr(discord, "ui", None)
+    designer_view = getattr(ui, "DesignerView", None)
+    container_type = getattr(ui, "Container", None)
+    if not callable(designer_view) or not callable(container_type):
+        raise RuntimeError("Pycord Components V2 tidak tersedia untuk kad muzik.")
+
+    playlist_data = playlist if isinstance(playlist, Mapping) else None
+    is_playlist = playlist_data is not None
+    cancelled = status == "cancelled"
+    playing = status == "playing" and not is_playlist
+    source_title = (
+        playlist_data.get("title") if is_playlist
+        else track.get("title")
+    ) or "Tidak diketahui"
+    source_url = _receipt_safe_url(
+        (playlist_data.get("url") if is_playlist else track.get("url"))
+        or track.get("url")
     )
-    embed.set_author(name="📃 Playlist Added to Queue")
-    thumbnail = playlist.get("thumbnail")
-    if isinstance(thumbnail, str) and thumbnail.startswith("https://"):
-        embed.set_thumbnail(url=thumbnail)
-    embed.set_footer(text="Semua lagu ditambah dalam susunan playlist asal.")
-    return embed
+    cover_url = _receipt_safe_url(
+        (playlist_data.get("thumbnail") if is_playlist else track.get("thumbnail"))
+        or track.get("thumbnail")
+    )
+    title = _receipt_markdown(discord, source_title, 120)
+    linked_title = f"[{title}]({source_url})" if source_url else f"**{title}**"
+    author = _receipt_markdown(discord, track.get("author") or "Tidak diketahui", 100)
+    requester_id = str(track.get("requester") or "").strip()
+    requester = (
+        f"<@{requester_id}>"
+        if requester_id.isdigit() and 17 <= len(requester_id) <= 20
+        else "Tidak diketahui"
+    )
+    count = _count(playlist_data.get("count")) if is_playlist else 0
+    source = _receipt_markdown(discord, track.get("source") or "Music", 40)
+    duration = _duration(track.get("duration"))
+    accent = max(0, min(0xFFFFFF, int(color)))
+
+    view = designer_view(timeout=600 if controls else 180)
+    container = container_type(colour=accent)
+
+    def add_text(value: str) -> None:
+        container.add_text(value)
+
+    def add_track_section(value: str) -> None:
+        text_display = ui.TextDisplay(value)
+        if cover_url:
+            container.add_item(ui.Section(
+                text_display,
+                accessory=ui.Thumbnail(
+                    cover_url,
+                    description=f"Cover {str(source_title)[:100]}",
+                ),
+            ))
+        else:
+            container.add_item(text_display)
+
+    if playing:
+        add_text("-# 🎵 KIRIN MUSIC\n-# NOW PLAYING • 🟢 PLAYING")
+        current_url = _receipt_safe_url(track.get("url"))
+        original_link = f"\n[↗ Buka lagu asal]({current_url})" if current_url else ""
+        add_track_section(
+            f"### {linked_title}\n{author}\n-# 🕒 {duration} • {source}{original_link}"
+        )
+        container.add_separator()
+        add_text(f"-# REQUESTED BY\n**{requester}**")
+        container.add_separator()
+        add_text("-# KIRIN MUSIC PLAYER • ▶️ Sedang Dimainkan")
+    else:
+        add_text("-# 🎵 KIRIN MUSIC • REQUEST")
+        heading = (
+            "📃 Playlist Added to Queue"
+            if is_playlist
+            else "❌ Request Dibatalkan"
+            if cancelled
+            else "✅ Added to Queue"
+        )
+        add_text(f"## {heading}")
+        if is_playlist:
+            artist = f"{count} lagu dalam playlist"
+            metadata = (
+                "-# Bermula dengan: "
+                + _receipt_markdown(discord, track.get("title") or "Tidak diketahui", 100)
+            )
+        else:
+            artist = author
+            metadata = f"-# {duration} • {source}"
+        add_track_section(f"### {linked_title}\n{artist}\n{metadata}")
+        container.add_separator()
+        if is_playlist:
+            add_text(
+                f"**{count} lagu** telah dimasukkan mengikut susunan asal playlist."
+            )
+        else:
+            if cancelled:
+                position_text = "Dibatalkan"
+            elif isinstance(position, int) and not isinstance(position, bool) and position > 0:
+                position_text = f"#{position:02d}"
+            else:
+                position_text = "Dalam queue"
+            add_text(f"-# QUEUE POSITION\n**{position_text}**\n-# REQUESTED BY\n{requester}")
+
+    if controls and not is_playlist:
+        container.add_item(ui.ActionRow(*controls))
+    view.add_item(container)
+    return view
+
+
+def _music_receipt_position(snapshot: Mapping[str, Any], track: Mapping[str, Any]) -> tuple[str, int]:
+    current = snapshot.get("current")
+    target = _queue_track_identity(track)
+    if isinstance(current, Mapping) and _queue_track_identity(current) == target:
+        return "playing", 0
+    waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
+    for index, queued in enumerate(waiting, 1):
+        if isinstance(queued, Mapping) and _queue_track_identity(queued) == target:
+            return "queued", index
+    return "queued", 0
+
+
 
 
 async def _send(
@@ -278,81 +410,139 @@ def register_music_commands(
         # Match JavaScript Math.round(), including negative half values.
         return max(-12, min(12, math.floor(number + 0.5)))
 
-    def _request_controls_view(guild_id: object, track: Mapping[str, Any]) -> Any:
+    def _request_controls_view(
+        guild_id: object,
+        track: Mapping[str, Any],
+        *,
+        status: str = "queued",
+        position: int = 0,
+        playlist: Mapping[str, Any] | None = None,
+    ) -> Any:
         if discord_module is None:
-            return None
-        request_id = str(track.get("requestId") or "").strip()
-        requester_id = str(track.get("requester") or "").strip()
-        if not request_id or not requester_id:
             return None
         ui = getattr(discord_module, "ui", None)
         button_type = getattr(ui, "Button", None)
-        view_type = getattr(ui, "View", None)
-        styles = getattr(discord_module, "ButtonStyle", None)
-        if button_type is None or view_type is None or styles is None:
+        if not callable(button_type):
             return None
-        view = view_type(timeout=600)
-        cancel_button = button_type(
-            label="Batal",
-            emoji="🚫",
-            style=styles.secondary,
-        )
-        delete_button = button_type(
-            label="Padam",
-            emoji="🗑️",
-            style=styles.danger,
-        )
 
-        async def _authorized(interaction: Any) -> bool:
-            user_id = _id(getattr(interaction, "user", None))
-            permissions = getattr(getattr(interaction, "user", None), "guild_permissions", None)
-            moderator = bool(getattr(permissions, "manage_messages", False))
-            if user_id == requester_id or moderator:
-                return True
-            await interaction.response.send_message(
-                "❌ Hanya pembuat request atau moderator (Manage Messages) boleh guna butang ini.",
-                ephemeral=True,
+        request_id = str(track.get("requestId") or "").strip()
+        requester_id = str(track.get("requester") or "").strip()
+        cancelled = status == "cancelled"
+        controls: list[Any] = []
+        if not playlist and request_id and requester_id:
+            styles = discord_module.ButtonStyle
+            view_holder: dict[str, Any] = {}
+
+            cancel_button = button_type(
+                label="Dibatalkan" if cancelled else "Batal",
+                emoji="🚫",
+                style=styles.secondary,
+                disabled=cancelled,
             )
-            return False
+            delete_button = button_type(
+                label="Padam",
+                emoji="🗑️",
+                style=styles.danger,
+            )
 
-        async def _cancel(interaction: Any) -> None:
-            if not await _authorized(interaction):
-                return
-            try:
-                await interaction.response.defer(ephemeral=True)
-                result = await player.cancel_request(interaction.guild, request_id)
-                if result is None:
-                    await interaction.followup.send(
-                        "ℹ️ Request ini sudah tiada dalam queue atau sudah selesai.",
-                        ephemeral=True,
-                    )
-                    return
-                title = _short((result.get("track") or {}).get("title") or "Lagu", 120)
-                await interaction.message.edit(
-                    content=f"🚫 Request dibatalkan: **{title}**.",
-                    embed=None,
-                    view=None,
+            async def _authorized(interaction: Any) -> bool:
+                user_id = _id(getattr(interaction, "user", None))
+                permissions = getattr(
+                    getattr(interaction, "user", None),
+                    "guild_permissions",
+                    None,
                 )
-                await _refresh_presence(presence)
-                await refresh_panel(guild_id)
-                view.stop()
-            except Exception as error:
-                await interaction.followup.send(f"❌ {error}", ephemeral=True)
+                moderator = bool(getattr(permissions, "manage_messages", False))
+                if user_id == requester_id or moderator:
+                    return True
+                await interaction.response.send_message(
+                    "❌ Hanya pembuat request atau moderator (Manage Messages) boleh guna butang ini.",
+                    ephemeral=True,
+                )
+                return False
 
-        async def _delete(interaction: Any) -> None:
-            if not await _authorized(interaction):
-                return
-            try:
-                await interaction.response.defer(ephemeral=True)
-                await interaction.message.delete()
-                view.stop()
-            except Exception as error:
-                await interaction.followup.send(f"❌ {error}", ephemeral=True)
+            async def _cancel(interaction: Any) -> None:
+                if not await _authorized(interaction):
+                    return
+                try:
+                    await interaction.response.defer(ephemeral=True)
+                    result = await player.cancel_request(interaction.guild, request_id)
+                    if result is None:
+                        await interaction.followup.send(
+                            "ℹ️ Request ini sudah tiada dalam queue atau sudah selesai.",
+                            ephemeral=True,
+                        )
+                        return
+                    cancelled_track = result.get("track")
+                    if not isinstance(cancelled_track, Mapping):
+                        cancelled_track = track
+                    updated_view = _request_controls_view(
+                        guild_id,
+                        cancelled_track,
+                        status="cancelled",
+                        position=0,
+                    )
+                    edit_kwargs: dict[str, Any] = {
+                        "content": None,
+                        "embed": None,
+                        "embeds": [],
+                        "view": updated_view,
+                    }
+                    allowed_mentions = getattr(
+                        getattr(discord_module, "AllowedMentions", None),
+                        "none",
+                        None,
+                    )
+                    if callable(allowed_mentions):
+                        edit_kwargs["allowed_mentions"] = allowed_mentions()
+                    await interaction.message.edit(**edit_kwargs)
+                    current_view = view_holder.get("view")
+                    if current_view is not None:
+                        current_view.stop()
+                    await _refresh_presence(presence)
+                    await refresh_panel(guild_id)
+                except Exception as error:
+                    await interaction.followup.send(f"❌ {error}", ephemeral=True)
 
-        cancel_button.callback = _cancel
-        delete_button.callback = _delete
-        view.add_item(cancel_button)
-        view.add_item(delete_button)
+            async def _delete(interaction: Any) -> None:
+                if not await _authorized(interaction):
+                    return
+                try:
+                    await interaction.response.defer(ephemeral=True)
+                    await interaction.message.delete()
+                    current_view = view_holder.get("view")
+                    if current_view is not None:
+                        current_view.stop()
+                except Exception as error:
+                    await interaction.followup.send(f"❌ {error}", ephemeral=True)
+
+            cancel_button.callback = _cancel
+            delete_button.callback = _delete
+            controls.extend((cancel_button, delete_button))
+
+        settings = {}
+        try:
+            settings = store.settings(str(guild_id))
+        except Exception:
+            logger.debug("[Music] Player skin tidak tersedia untuk receipt guild %s.", guild_id)
+        try:
+            from core.music_colors import resolve_queue_color
+            track_key = str(track.get("requestId") or track.get("url") or "")
+            accent_index = sum(ord(character) for character in track_key) % 14 if track_key else 0
+            color = resolve_queue_color(settings, accent_index, cancelled=cancelled)
+        except Exception:
+            color = 0xED4245 if cancelled else 0x5865F2
+
+        view = _music_receipt_view(
+            discord_module,
+            track,
+            status=status,
+            position=position,
+            playlist=playlist,
+            controls=controls,
+            color=color,
+        )
+        view_holder["view"] = view
         return view
 
     @bot.bridge_command(name="join", description="Sambungkan bot ke voice channel kau")
@@ -388,11 +578,22 @@ def register_music_commands(
                     author = _short(track.get("author") or "Unknown", 90)
                     description = _short(f"{author} • {_duration(track.get('duration'))}", 100)
                     options.append(discord_module.SelectOption(
-                        label=title, value=str(index), description=description
+                        label=title,
+                        value=str(index),
+                        description=description,
                     ))
-                view = discord_module.ui.View(timeout=90)
-                select = discord_module.ui.Select(
-                    placeholder="Pilih lagu untuk dimasukkan ke queue…",
+
+                ui = discord_module.ui
+                view = ui.DesignerView(timeout=300)
+                container = ui.Container(colour=0x5865F2)
+                container.add_text(
+                    "-# 🎵 KIRIN MUSIC • SEARCH\n"
+                    "## 🔎 Music Search • Pilih Lagu\n"
+                    "Pilih satu hasil carian untuk dimasukkan ke queue."
+                )
+                container.add_separator()
+                select = ui.Select(
+                    placeholder="Pilih lagu yang betul",
                     min_values=1,
                     max_values=1,
                     options=options,
@@ -407,61 +608,88 @@ def register_music_commands(
                         )
                         return
                     try:
-                        await interaction.response.defer(ephemeral=True)
-                        index = int(select.values[0])
-                        selected = tracks[index]
+                        selected_index = int((getattr(select, "values", None) or [])[0])
+                        if not 0 <= selected_index < len(tracks):
+                            raise ValueError("Pilihan lagu tidak sah.")
+                        selected = tracks[selected_index]
+                        await interaction.response.defer()
                         await _request_context(interaction, store)
                         queued = await player.enqueue_tracks(interaction, [selected])
+                        selected_track = queued[0]
                         if panel_manager is not None:
                             await panel_manager.publish_safely(interaction.guild, interaction.channel)
                         await _refresh_presence(presence, request=query)
-                        title = _short(queued[0].get("title") or "Lagu", 150)
-                        controls = _request_controls_view(interaction.guild.id, queued[0])
-                        await interaction.followup.send(
-                            f"✅ Ditambah ke queue: **{title}**.",
-                            view=controls,
-                            ephemeral=True,
+                        snapshot = await queue.snapshot(interaction.guild.id)
+                        status, position = _music_receipt_position(snapshot, selected_track)
+                        receipt = _request_controls_view(
+                            interaction.guild.id,
+                            selected_track,
+                            status=status,
+                            position=position,
                         )
+                        edit_kwargs: dict[str, Any] = {
+                            "content": None,
+                            "embed": None,
+                            "embeds": [],
+                            "view": receipt,
+                        }
+                        allowed_mentions = getattr(
+                            getattr(discord_module, "AllowedMentions", None),
+                            "none",
+                            None,
+                        )
+                        if callable(allowed_mentions):
+                            edit_kwargs["allowed_mentions"] = allowed_mentions()
+                        message = getattr(interaction, "message", None)
+                        if callable(getattr(message, "edit", None)):
+                            await message.edit(**edit_kwargs)
+                        else:
+                            await interaction.followup.send(
+                                view=receipt,
+                                ephemeral=True,
+                                allowed_mentions=(
+                                    allowed_mentions() if callable(allowed_mentions) else None
+                                ),
+                            )
+                        if panel_manager is not None:
+                            await panel_manager.refresh(interaction.guild.id)
                         view.stop()
                     except Exception as error:
-                        await interaction.followup.send(f"❌ {error}", ephemeral=True)
+                        try:
+                            await interaction.followup.send(f"❌ {error}", ephemeral=True)
+                        except Exception:
+                            logger.exception("[Music] Search selection response gagal.")
                         view.stop()
 
                 select.callback = choose_track
-                view.add_item(select)
-                await _send(ctx, "Pilih satu hasil carian:", view=view)
+                container.add_item(ui.ActionRow(select))
+                view.add_item(container)
+                await _send(ctx, None, view=view)
                 return
 
             track = result.get("track") or {}
+            if not isinstance(track, Mapping):
+                raise RuntimeError("Metadata lagu tidak sah.")
             playlist = result.get("playlist")
-            title = _short(track.get("title") or "Lagu", 150)
-            embed = (
-                _playlist_queue_embed(discord_module, playlist, track)
-                if isinstance(playlist, Mapping) and isinstance(track, Mapping)
-                else None
-            )
-            message = None if embed is not None else f"✅ Ditambah ke queue: **{title}**."
+            if playlist is not None and not isinstance(playlist, Mapping):
+                raise RuntimeError("Metadata playlist tidak sah.")
+
             if panel_manager is not None:
                 await panel_manager.publish_safely(_guild(ctx), getattr(ctx, "channel", None))
             await _refresh_presence(presence, request=query)
-            controls = (
-                _request_controls_view(_guild(ctx).id, track)
-                if embed is None and isinstance(track, Mapping)
-                else None
+            snapshot = await queue.snapshot(_guild(ctx).id)
+            status, position = _music_receipt_position(snapshot, track)
+            receipt = _request_controls_view(
+                _guild(ctx).id,
+                track,
+                status=status,
+                position=position,
+                playlist=playlist,
             )
-            await _send(ctx, message, view=controls, embed=embed)
+            await _send(ctx, None, view=receipt)
         except Exception as error:
             await report_error(ctx, error)
 
-    @bot.bridge_command(name="play", description="Mainkan lagu, pautan atau YouTube playlist")
-    @bridge.bridge_option(
-        "query", str,
-        description="Nama lagu, URL lagu atau YouTube playlist",
-        min_length=1,
-        max_length=512,
-    )
-    async def music_play(ctx: Any, query: str) -> None:
-        await _handle_play_request(ctx, query)
     @bot.bridge_command(name="queue", description="Lihat lagu semasa dan senarai queue")
     async def music_queue(ctx: Any) -> None:
         guild = _guild(ctx)
