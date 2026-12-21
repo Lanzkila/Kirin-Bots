@@ -4,7 +4,15 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:02 MYT_
+_Generated: 21 Dec 2026 • 14:04 MYT_
+
+## 21 Dec 2026 • 14:04 MYT — `1ea1d51`
+
+**fix(python): preserve Node music session schema version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1ea1d512a6686497dd3d5a80ad5d3918d1d9af6f)
+
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ## 21 Dec 2026 • 14:02 MYT — `854a566`
 
@@ -837,14 +845,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ee66c724237b4f87c7a7baa4adc3338b702e72fe)
 
 - ➕ Added: `windows-python/tests/test_social_services.py`
-
-## 20 Dec 2026 • 11:38 MYT — `9d211a6`
-
-**feat(windows-python): add social feed service and history store**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d211a617724c7ded8956266cf65fde3dbb3df65)
-
-- ➕ Added: `windows-python/src/services/social_sources.py`
-- ➕ Added: `windows-python/src/storage/notification_feed_store.py`
 
 ---
 
