@@ -69,7 +69,7 @@ The Python process currently uses `windows-python/data` by default. It must not 
 
 ## Discord runtime dependency decision
 
-The planned Discord adapter uses **Pycord 2.8.1**. It supports this project's Python 3.11–3.13 targets, slash commands, prefixed commands and the application-command bridge. Install only the text/Gateway layer with `python -m pip install -e ".[discord]"`; install voice support with `python -m pip install -e ".[voice]"`.
+The Discord adapter is pinned to **Pycord 2.8.1**. The Python core is tested on CPython 3.11, 3.12, 3.13, 3.14 and 3.15.3. Pycord's upstream project currently lists support through Python 3.14; the blocking voice dependency contract therefore runs on Python 3.12 and 3.14, while Python 3.15.3 voice compatibility runs separately as a non-blocking experiment. Slash commands, prefixed commands and the application-command bridge are provided by the same adapter. Install only the text/Gateway layer with `python -m pip install -e ".[discord]"`; install voice support with `python -m pip install -e ".[voice]"`.
 
 Voice remains optional so storage and core tests do not pull in audio/crypto dependencies. The voice extra pins `davey==0.1.5`: Pycord 2.8.1's published voice range also accepts davey 0.2.0, but that version has a DAVE handshake regression with Pycord 2.8.1 that leaves outgoing audio inaudible. Pycord maintainers marked the issue fixed by pinning davey and planned to update the dependency constraint later. Pycord's voice extra currently requires PyNaCl 1.6.2 or newer in the 1.6 line. FFmpeg and yt-dlp remain external executables, not Python packages. On Windows the Python config probes D:\\MPCHC (flat and common bin subfolders) before PATH; FFMPEG_PATH and YTDLP_PATH can override the detected paths.
 
@@ -77,7 +77,7 @@ References: [Pycord installation and voice extra](https://docs.pycord.dev/en/v2.
 
 ## Dedicated automation
 
-- CI: [Windows Python CI](../.github/workflows/windows-python.yml) validates Python 3.11, 3.12 and 3.13 only.
+- CI: [Windows Python CI](../.github/workflows/windows-python.yml) runs the core compile, wheel and unit-test matrix on Python 3.11, 3.12, 3.13, 3.14 and 3.15.3 across Windows and Ubuntu. The blocking Pycord voice contract runs on Python 3.12 and 3.14; Python 3.15.3 voice checks are explicitly experimental and non-blocking.
 - Auto changelog: [Windows Python Changelog](../.github/workflows/changelog-windows-python.yml) writes to [CHANGELOG.md](CHANGELOG.md).
 - Neither workflow runs Node.js Windows tests or updates `windows/CHANGELOG.md`.
 
@@ -99,7 +99,7 @@ The port boundary is documented in [`docs/porting-matrix.md`](docs/porting-matri
 
 ## Run checks
 
-From this directory with Python 3.11 or newer:
+From this directory with Python 3.11 or newer (the Windows/Linux CI matrix currently covers Python 3.11, 3.12, 3.13, 3.14 and 3.15.3):
 
 ```bash
 python -m compileall -q src tests
