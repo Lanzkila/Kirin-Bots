@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:34 MYT_
+_Generated: 21 Dec 2026 • 14:35 MYT_
+
+## 21 Dec 2026 • 14:35 MYT — `faefa30`
+
+**refactor(python): expose Music settings guard for direct tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/faefa307c466e24898a591352a05ff6fca004b3d)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 21 Dec 2026 • 14:33 MYT — `513193c`
 
@@ -837,14 +844,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `windows-python/src/runtime/health_watch.py`
 - ✏️ Updated: `windows-python/tests/test_telegram_bridge.py`
-
-## 20 Dec 2026 • 11:56 MYT — `37d1570`
-
-**test(windows-python): cover Telegram bridge state and media delivery**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/37d1570baad5312bf872fae23019158de1861b2b)
-
-- ✏️ Updated: `windows-python/src/runtime/health_watch.py`
-- ➕ Added: `windows-python/tests/test_telegram_bridge.py`
 
 ---
 
