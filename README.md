@@ -14,11 +14,12 @@
 
 # Kirin Bots
 
-The repository contains the Windows and Android versions of Kirin Bots:
+The repository contains four Kirin Bots platform/runtime projects:
 
-- **`desktop/`** — the Windows Tauri desktop application (UI, Rust controller, packaging and release notes).
-- **`windows/`** — the standalone Node.js/discord.js bot source, runtime dependencies, tests and bot data used by the desktop application.
-- **`android/`** — the native Android implementation using Kotlin, Jetpack Compose and Kord.
+- **`desktop/` — Windows Desktop** — the Tauri desktop application with its UI, Rust controller, packaging and release notes. It launches the existing Node.js bot runtime.
+- **`windows/` — Windows Node.js** — the standalone Node.js/discord.js bot source, runtime dependencies, tests and bot data used by the Desktop app.
+- **`windows-python/` — Windows Python** — the separate Python port of the Windows bot runtime, with its own `src/`, dependencies, tests and setup guide. It is not yet the Desktop app's runtime.
+- **`android/` — Android** — the native Kotlin, Jetpack Compose and Kord implementation.
 
 Kirin Bots has its own cyber-kirin visual identity. The artwork is original to this repository and is not carried over from BotsApp. See [Android branding assets](android/branding/README.md).
 
