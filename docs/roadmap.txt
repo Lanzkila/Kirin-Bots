@@ -9,3 +9,5 @@ GitHub Actions Workflow Reliability
 - [WIP] Add individual transparent Android, Desktop, Node.js, and Python logos with labels to the Android splash screen; validate vector resources and the Android build.
 - [DONE] Rework only the Node.js Now Playing receipt card with the approved premium layout; preserve Added to Queue and Request Cancelled layouts and controls. Node.js syntax check and full test suite passed.
 - [DONE] Build the Node.js Components V2 Playlist Library and details panel with pagination, artwork, Play All, Add to Queue, Create, Rename, and delete confirmation; update Windows 2.2.2 release notes. Node.js syntax check and all 76 tests passed.
+- [DONE] Apply the Node.js Music Playlist Library redesign to Windows Python: paginated artwork cards, details, queue/play actions, create/rename, and delete confirmation. Python CI compile and tests passed on all configured runners.
+- [WIP] Apply the same Music Playlist Library redesign to Android Kord runtime, including persistent rename, paginated artwork cards, details, queue/play actions, and confirmation flows; validate Android tests and build.

@@ -84,6 +84,7 @@ class MusicCommandPort(context: Context) {
     private val players = ConcurrentHashMap<String, Player>()
     private val pendingSelections = ConcurrentHashMap<String, PendingMusicSelection>()
     private val pendingLyrics = ConcurrentHashMap<String, PendingLyricsPanel>()
+    private val pendingPlaylistPanels = ConcurrentHashMap<String, PendingPlaylistPanel>()
 
     @Volatile
     private var presenceRequestListener: ((String) -> Unit)? = null
@@ -121,6 +122,19 @@ class MusicCommandPort(context: Context) {
         val page: Int,
         val accent: Color,
         val ephemeral: Boolean,
+        val expiresAt: Long
+    )
+
+    private data class PendingPlaylistPanel(
+        val token: String,
+        val guildId: String,
+        val requesterId: String,
+        val screen: String = "library",
+        val page: Int = 0,
+        val libraryPage: Int = 0,
+        val playlistName: String? = null,
+        val playlistNames: List<String> = emptyList(),
+        val notice: String? = null,
         val expiresAt: Long
     )
 
@@ -763,13 +777,8 @@ class MusicCommandPort(context: Context) {
                         i.respondEphemeral { content = if (removed) "✅ Playlist dipadam." else "Playlist tidak dijumpai." }
                     }
                     "list" -> {
-                        val lists = store.listPlaylists(guildId, userId)
-                        i.respondEphemeral {
-                            content = if (lists.isEmpty()) "Belum ada playlist tersimpan."
-                            else "## 💾 Playlist Saya\n" + lists.joinToString("\n") {
-                                "• **" + safe(it.first) + "** — " + it.second + " lagu"
-                            }
-                        }
+                        val panel = createPlaylistPanelSession(guildId, userId)
+                        i.respondEphemeral { buildPlaylistPanel(panel) }
                     }
                     else -> i.respondEphemeral { content = "Subcommand playlist tidak dikenali." }
                 }
@@ -2024,6 +2033,9 @@ class MusicCommandPort(context: Context) {
     suspend fun handleModalSubmit(event: GuildModalSubmitInteractionCreateEvent): Boolean {
         val interaction = event.interaction
         val modalId = interaction.modalId.split(':')
+        if (modalId.size == 4 && modalId[0] == "music" && modalId[1] == "playlist") {
+            return handlePlaylistModalSubmit(event, modalId[2], modalId[3])
+        }
         if (modalId.size != 5 || modalId[0] != "music" || modalId[1] != "add") return false
         if (modalId[2] != interaction.guildId.toString() || modalId[3] != interaction.user.id.toString()) {
             interaction.respondEphemeral { content = "❌ Borang lagu ini bukan untuk pengguna yang membukanya." }
@@ -2202,6 +2214,7 @@ class MusicCommandPort(context: Context) {
         val interaction = event.interaction
         val componentId = interaction.componentId
         if (componentId.startsWith("music:queuepage:")) return handleQueuePageButton(event)
+        if (componentId.startsWith("music:playlist:")) return handlePlaylistButton(event)
         if (componentId.startsWith("music:lyrics:")) return handleLyricsButton(event)
         if (componentId.startsWith("music:request:")) return handleRequestButton(event)
         if (!componentId.startsWith("music:")) return false
@@ -2390,8 +2403,9 @@ class MusicCommandPort(context: Context) {
                             event, "❤️ Favourite Music", store.favorites(interaction.user.id.toString(), 25)
                         )
                     }
-                    "playlists" -> interaction.respondEphemeral {
-                        content = playlistText(player.guildId, interaction.user.id.toString())
+                    "playlists" -> {
+                        val panel = createPlaylistPanelSession(player.guildId, interaction.user.id.toString())
+                        interaction.respondEphemeral { buildPlaylistPanel(panel) }
                     }
                     "stop" -> {
                         stopPlayer(player, store.settings(player.guildId).twentyFourSeven)
@@ -3531,6 +3545,591 @@ class MusicCommandPort(context: Context) {
     private suspend fun canControl(kord: Kord, guildId: Snowflake, userId: Snowflake, player: Player): Boolean =
         canControlMusic(kord, guildId, userId, store.settings(player.guildId))
 
+    private fun createPlaylistPanelSession(
+        guildId: String,
+        requesterId: String,
+        screen: String = "library",
+        page: Int = 0,
+        libraryPage: Int = 0,
+        playlistName: String? = null,
+        notice: String? = null
+    ): PendingPlaylistPanel {
+        val now = System.currentTimeMillis()
+        pendingPlaylistPanels.entries.removeIf { it.value.expiresAt <= now }
+        while (pendingPlaylistPanels.size >= PLAYLIST_PANEL_MAX_SESSIONS) {
+            val oldest = pendingPlaylistPanels.keys.firstOrNull() ?: break
+            pendingPlaylistPanels.remove(oldest)
+        }
+        val token = selectionToken()
+        return PendingPlaylistPanel(
+            token = token,
+            guildId = guildId,
+            requesterId = requesterId,
+            screen = screen,
+            page = page,
+            libraryPage = libraryPage,
+            playlistName = playlistName,
+            playlistNames = store.playlistLibrary(guildId, requesterId).map { it.name },
+            notice = notice,
+            expiresAt = now + PLAYLIST_PANEL_TTL_MS
+        ).also { pendingPlaylistPanels[token] = it }
+    }
+
+    private fun updatePlaylistPanel(panel: PendingPlaylistPanel): PendingPlaylistPanel {
+        pendingPlaylistPanels[panel.token] = panel
+        return panel
+    }
+
+    private fun playlistLibraryPage(
+        panel: PendingPlaylistPanel,
+        page: Int,
+        notice: String? = null
+    ): PendingPlaylistPanel {
+        val playlists = store.playlistLibrary(panel.guildId, panel.requesterId)
+        val safePage = MusicPlaylistPanelPolicy.clampPage(
+            page,
+            playlists.size,
+            PLAYLIST_LIBRARY_PAGE_SIZE
+        )
+        return panel.copy(
+            screen = "library",
+            page = safePage,
+            libraryPage = safePage,
+            playlistName = null,
+            playlistNames = playlists.map { it.name },
+            notice = notice
+        )
+    }
+
+    private fun MessageBuilder.buildPlaylistPanel(panel: PendingPlaylistPanel) {
+        content = null
+        embeds = mutableListOf()
+        components = mutableListOf()
+        flags = MessageFlags(MessageFlag.IsComponentsV2)
+        when (panel.screen) {
+            "details" -> buildPlaylistDetailsPanel(panel)
+            "delete" -> buildPlaylistDeletePanel(panel)
+            else -> buildPlaylistLibraryPanel(panel)
+        }
+    }
+
+    private fun MessageBuilder.buildPlaylistLibraryPanel(panel: PendingPlaylistPanel) {
+        val playlists = store.playlistLibrary(panel.guildId, panel.requesterId)
+        val pageCount = MusicPlaylistPanelPolicy.pageCount(
+            playlists.size,
+            PLAYLIST_LIBRARY_PAGE_SIZE
+        )
+        val page = MusicPlaylistPanelPolicy.clampPage(
+            panel.page,
+            playlists.size,
+            PLAYLIST_LIBRARY_PAGE_SIZE
+        )
+        val start = page * PLAYLIST_LIBRARY_PAGE_SIZE
+        val visible = playlists.drop(start).take(PLAYLIST_LIBRARY_PAGE_SIZE)
+        container {
+            accentColor = Color(0x5865F2)
+            textDisplay(
+                "-# 🎵 KIRIN MUSIC • YOUR COLLECTION\n" +
+                    "## 💾 Playlist Library\n" +
+                    "**" + playlists.size + " Playlist" + (if (playlists.size == 1) "" else "s") + "** • " +
+                    "**" + playlists.sumOf { it.tracks.size } + " lagu tersimpan** • " +
+                    "Page " + (page + 1) + "/" + pageCount +
+                    (panel.notice?.takeIf { it.isNotBlank() }?.let { "\n-# ✅ " + safe(it).take(140) } ?: "")
+            )
+            if (visible.isEmpty()) {
+                textDisplay(
+                    "### Koleksi masih kosong\n" +
+                        "Belum ada playlist tersimpan. Gunakan **Create Playlist** untuk menyimpan lagu semasa bersama queue."
+                )
+            } else {
+                visible.forEachIndexed { index, playlist ->
+                    val first = playlist.tracks.firstOrNull()
+                    val duration = MusicPlaylistPanelPolicy.durationLabel(playlist.tracks)
+                    val cardText =
+                        "### " + safe(playlist.name).take(50) + "\n" +
+                            "-# " + playlist.tracks.size + " lagu • " + duration + "\n" +
+                            (first?.let {
+                                safe(it.title).take(80) + " • " + safe(it.author).take(60)
+                            } ?: "Belum ada lagu")
+                    val artwork = first?.thumbnail?.let(::validPanelUrl)
+                    if (artwork != null) {
+                        section {
+                            textDisplay(cardText)
+                            thumbnailAccessory {
+                                url = artwork
+                                description = "Artwork playlist " + safe(playlist.name).take(80)
+                            }
+                        }
+                    } else {
+                        textDisplay(cardText)
+                    }
+                    val absoluteIndex = start + index
+                    actionRow {
+                        interactionButton(
+                            ButtonStyle.Secondary,
+                            "music:playlist:open:" + panel.token + ":" + absoluteIndex
+                        ) {
+                            label = "Open"
+                        }
+                        interactionButton(
+                            ButtonStyle.Primary,
+                            "music:playlist:load:" + panel.token + ":" + absoluteIndex
+                        ) {
+                            label = "Load Queue"
+                        }
+                    }
+                }
+            }
+            actionRow {
+                interactionButton(
+                    ButtonStyle.Secondary,
+                    "music:playlist:library-prev:" + panel.token
+                ) {
+                    label = "Previous"
+                    disabled = page <= 0
+                }
+                interactionButton(
+                    ButtonStyle.Primary,
+                    "music:playlist:create:" + panel.token
+                ) {
+                    label = "Create Playlist"
+                }
+                interactionButton(
+                    ButtonStyle.Secondary,
+                    "music:playlist:library-next:" + panel.token
+                ) {
+                    label = "Next"
+                    disabled = page >= pageCount - 1
+                }
+            }
+        }
+    }
+
+    private fun MessageBuilder.buildPlaylistDetailsPanel(panel: PendingPlaylistPanel) {
+        val name = panel.playlistName ?: ""
+        val playlist = store.playlistLibrary(panel.guildId, panel.requesterId)
+            .firstOrNull { it.name.equals(name, ignoreCase = true) }
+        if (playlist == null) {
+            container {
+                accentColor = Color(0x5865F2)
+                textDisplay("❌ Playlist itu tidak dijumpai. Buka semula Playlist Library.")
+                actionRow {
+                    interactionButton(ButtonStyle.Secondary, "music:playlist:back:" + panel.token) {
+                        label = "Back to Library"
+                    }
+                }
+            }
+            return
+        }
+        val pageCount = MusicPlaylistPanelPolicy.pageCount(
+            playlist.tracks.size,
+            PLAYLIST_DETAILS_PAGE_SIZE
+        )
+        val page = MusicPlaylistPanelPolicy.clampPage(
+            panel.page,
+            playlist.tracks.size,
+            PLAYLIST_DETAILS_PAGE_SIZE
+        )
+        val start = page * PLAYLIST_DETAILS_PAGE_SIZE
+        val visible = playlist.tracks.drop(start).take(PLAYLIST_DETAILS_PAGE_SIZE)
+        container {
+            accentColor = Color(0x5865F2)
+            textDisplay("-# 🎵 KIRIN MUSIC • PLAYLIST DETAILS\n## 📀 Playlist Details")
+            val first = playlist.tracks.firstOrNull()
+            val summary =
+                "### " + safe(playlist.name).take(50) + "\n" +
+                    "-# " + playlist.tracks.size + " TRACKS • " +
+                    MusicPlaylistPanelPolicy.durationLabel(playlist.tracks) +
+                    (first?.let { "\n" + safe(it.title).take(80) + " • " + safe(it.author).take(60) } ?: "")
+            val artwork = first?.thumbnail?.let(::validPanelUrl)
+            if (artwork != null) {
+                section {
+                    textDisplay(summary)
+                    thumbnailAccessory {
+                        url = artwork
+                        description = "Artwork playlist " + safe(playlist.name).take(80)
+                    }
+                }
+            } else {
+                textDisplay(summary)
+            }
+
+            val lines = buildString {
+                append("### Track List")
+                if (visible.isEmpty()) {
+                    append("\nPlaylist ini belum mempunyai lagu.")
+                } else {
+                    visible.forEachIndexed { index, track ->
+                        val title = safe(track.title).take(100)
+                        val url = validPanelUrl(track.url)
+                        val linked = if (url != null) "[$title]($url)" else "**$title**"
+                        append("\n\n**")
+                            .append((start + index + 1).toString().padStart(2, '0'))
+                            .append(" · ")
+                            .append(linked)
+                            .append("**\n-# ")
+                            .append(safe(track.author).take(70))
+                            .append(" • ")
+                            .append(if (track.durationSeconds > 0) time(track.durationSeconds.toLong()) else "LIVE")
+                    }
+                }
+            }
+            textDisplay(lines)
+            val showing = if (playlist.tracks.isEmpty()) "0"
+                else (start + 1).toString() + "–" +
+                    minOf(start + PLAYLIST_DETAILS_PAGE_SIZE, playlist.tracks.size)
+            textDisplay(
+                "-# Showing " + showing + " of " + playlist.tracks.size +
+                    " tracks • Page " + (page + 1) + "/" + pageCount
+            )
+            panel.notice?.takeIf { it.isNotBlank() }?.let {
+                textDisplay("-# ✅ " + safe(it).take(160))
+            }
+            actionRow {
+                interactionButton(ButtonStyle.Primary, "music:playlist:play:" + panel.token) {
+                    label = "Play All"
+                }
+                interactionButton(ButtonStyle.Primary, "music:playlist:queue:" + panel.token) {
+                    label = "Add to Queue"
+                }
+            }
+            actionRow {
+                interactionButton(ButtonStyle.Secondary, "music:playlist:rename:" + panel.token) {
+                    label = "Rename"
+                }
+                interactionButton(ButtonStyle.Danger, "music:playlist:delete:" + panel.token) {
+                    label = "Delete Playlist"
+                }
+            }
+            actionRow {
+                interactionButton(ButtonStyle.Secondary, "music:playlist:details-prev:" + panel.token) {
+                    label = "Previous"
+                    disabled = page <= 0
+                }
+                interactionButton(ButtonStyle.Secondary, "music:playlist:back:" + panel.token) {
+                    label = "Library"
+                }
+                interactionButton(ButtonStyle.Secondary, "music:playlist:details-next:" + panel.token) {
+                    label = "Next"
+                    disabled = page >= pageCount - 1
+                }
+            }
+        }
+    }
+
+    private fun MessageBuilder.buildPlaylistDeletePanel(panel: PendingPlaylistPanel) {
+        val name = panel.playlistName.orEmpty()
+        content = null
+        embeds = mutableListOf()
+        components = mutableListOf()
+        flags = MessageFlags(MessageFlag.IsComponentsV2)
+        container {
+            accentColor = Color(0xED4245)
+            textDisplay(
+                "-# 🎵 KIRIN MUSIC • PLAYLIST LIBRARY\n## 🗑️ Delete Playlist?\n" +
+                    "Kau pasti mahu memadam **" + safe(name).take(50) + "**? " +
+                    "Semua lagu dalam playlist ini akan dibuang daripada simpanan. " +
+                    "Tindakan ini tidak boleh dibuat asal."
+            )
+            actionRow {
+                interactionButton(ButtonStyle.Danger, "music:playlist:confirm-delete:" + panel.token) {
+                    label = "Confirm Delete"
+                }
+                interactionButton(ButtonStyle.Secondary, "music:playlist:cancel-delete:" + panel.token) {
+                    label = "Keep Playlist"
+                }
+            }
+        }
+    }
+
+    private suspend fun handlePlaylistButton(event: GuildButtonInteractionCreateEvent): Boolean {
+        val interaction = event.interaction
+        val parts = interaction.componentId.split(':')
+        if (parts.size !in 4..5 || parts[0] != "music" || parts[1] != "playlist") {
+            interaction.respondEphemeral { content = "Butang Playlist Library tidak sah." }
+            return true
+        }
+        val action = parts[2]
+        val token = parts[3]
+        val panel = pendingPlaylistPanels[token]
+        val now = System.currentTimeMillis()
+        if (panel == null || panel.expiresAt <= now) {
+            pendingPlaylistPanels.remove(token)
+            interaction.respondEphemeral { content = "Panel playlist ini sudah tamat. Buka semula /playlist list." }
+            return true
+        }
+        if (panel.guildId != interaction.guildId.toString() ||
+            panel.requesterId != interaction.user.id.toString()
+        ) {
+            interaction.respondEphemeral { content = "Panel playlist ini dibuka oleh pengguna lain." }
+            return true
+        }
+
+        val requestedIndex = parts.getOrNull(4)?.toIntOrNull()
+        when (action) {
+            "library-prev", "library-next" -> {
+                val delta = if (action == "library-next") 1 else -1
+                val updated = playlistLibraryPage(panel, panel.page + delta)
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "open" -> {
+                if (panel.screen != "library" || requestedIndex == null || requestedIndex < 0) {
+                    interaction.respondEphemeral { content = "Pilihan playlist tidak sah." }
+                    return true
+                }
+                val selectedName = panel.playlistNames.getOrNull(requestedIndex)
+                val playlist = selectedName?.let { selected ->
+                    store.playlistLibrary(panel.guildId, panel.requesterId)
+                        .firstOrNull { it.name.equals(selected, ignoreCase = true) }
+                }
+                if (playlist == null) {
+                    interaction.respondEphemeral { content = "Playlist tidak dijumpai. Muat semula library." }
+                    return true
+                }
+                val updated = panel.copy(
+                    screen = "details",
+                    page = 0,
+                    libraryPage = panel.page,
+                    playlistName = playlist.name,
+                    notice = null
+                )
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "details-prev", "details-next" -> {
+                if (panel.screen != "details") {
+                    interaction.respondEphemeral { content = "Paparan butiran playlist sudah berubah." }
+                    return true
+                }
+                val delta = if (action == "details-next") 1 else -1
+                val tracks = panel.playlistName?.let {
+                    store.playlist(panel.guildId, panel.requesterId, it)
+                }.orEmpty()
+                val maxPage = (MusicPlaylistPanelPolicy.pageCount(
+                    tracks.size,
+                    PLAYLIST_DETAILS_PAGE_SIZE
+                ) - 1).coerceAtLeast(0)
+                val updated = panel.copy(page = (panel.page + delta).coerceIn(0, maxPage), notice = null)
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "back" -> {
+                val updated = panel.copy(
+                    screen = "library",
+                    page = panel.libraryPage,
+                    playlistName = null,
+                    notice = null
+                )
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "create", "rename" -> {
+                if (action == "rename") {
+                    val currentName = panel.playlistName
+                    if (panel.screen != "details" || currentName.isNullOrBlank() ||
+                        store.playlist(panel.guildId, panel.requesterId, currentName) == null
+                    ) {
+                        interaction.respondEphemeral { content = "Playlist itu tidak dijumpai." }
+                        return true
+                    }
+                }
+                interaction.modal(
+                    if (action == "create") "Create Playlist" else "Rename Playlist",
+                    "music:playlist:" + action + ":" + token
+                ) {
+                    label(if (action == "create") "Nama playlist" else "Nama baharu") {
+                        description = if (action == "create") {
+                            "Simpan lagu semasa dan queue sebagai playlist."
+                        } else {
+                            "Tukar nama tanpa mengubah lagu dalam playlist."
+                        }
+                        textInput(TextInputStyle.Short, "music:playlist:name") {
+                            placeholder = if (action == "create") "Contoh: My Playlist" else panel.playlistName.orEmpty()
+                            allowedLength = 1..50
+                            required = true
+                        }
+                    }
+                }
+                return true
+            }
+            "delete" -> {
+                if (panel.screen != "details" || panel.playlistName.isNullOrBlank()) {
+                    interaction.respondEphemeral { content = "Playlist itu tidak dijumpai." }
+                    return true
+                }
+                val updated = panel.copy(screen = "delete", notice = null)
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "cancel-delete" -> {
+                val updated = panel.copy(screen = "details", notice = null)
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "confirm-delete" -> {
+                val name = panel.playlistName
+                if (panel.screen != "delete" || name.isNullOrBlank()) {
+                    interaction.respondEphemeral { content = "Pengesahan padam tidak sah." }
+                    return true
+                }
+                val removed = store.deletePlaylist(panel.guildId, panel.requesterId, name)
+                val updated = playlistLibraryPage(
+                    panel,
+                    panel.libraryPage,
+                    if (removed) "Playlist " + name + " berjaya dipadam." else "Playlist tidak dijumpai."
+                )
+                updatePlaylistPanel(updated)
+                interaction.updateEphemeralMessage { buildPlaylistPanel(updated) }
+                return true
+            }
+            "load", "queue", "play" -> {
+                val name = if (action == "load") {
+                    if (panel.screen != "library" || requestedIndex == null || requestedIndex < 0) {
+                        interaction.respondEphemeral { content = "Pilihan playlist tidak sah." }
+                        return true
+                    }
+                    panel.playlistNames.getOrNull(requestedIndex)
+                } else {
+                    panel.playlistName
+                }
+                if (action != "load" && panel.screen != "details") {
+                    interaction.respondEphemeral { content = "Buka butiran playlist dahulu." }
+                    return true
+                }
+                if (name.isNullOrBlank()) {
+                    interaction.respondEphemeral { content = "Playlist itu tidak dijumpai." }
+                    return true
+                }
+                val tracks = store.playlist(panel.guildId, panel.requesterId, name).orEmpty()
+                if (tracks.isEmpty()) {
+                    interaction.respondEphemeral { content = "Playlist ini tiada lagu yang boleh dimainkan." }
+                    return true
+                }
+                val response = interaction.deferEphemeralResponse()
+                try {
+                    val player = connectForUser(
+                        event.kord,
+                        interaction.guildId,
+                        interaction.user.id,
+                        interaction.channelId
+                    )
+                    if (action == "play") {
+                        stopPlayer(player, keepVoice = true)
+                    }
+                    val accepted = enqueueMany(
+                        player,
+                        tracks.map { it.copy(requesterId = panel.requesterId, requestId = null) }
+                    )
+                    val verb = if (action == "play") {
+                        "mula dimainkan dan queue lama diganti"
+                    } else {
+                        "ditambah ke queue"
+                    }
+                    pendingPlaylistPanels.remove(panel.token)
+                    val updated = createPlaylistPanelSession(
+                        guildId = panel.guildId,
+                        requesterId = panel.requesterId,
+                        screen = if (action == "load") "library" else "details",
+                        page = panel.page,
+                        libraryPage = panel.libraryPage,
+                        playlistName = if (action == "load") null else name,
+                        notice = accepted.size.toString() + " lagu daripada " + name + " " + verb + "."
+                    )
+                    refreshPanel(player)
+                    response.respond { buildPlaylistPanel(updated) }
+                } catch (error: Exception) {
+                    response.respond {
+                        content = "❌ " + safe(error.message ?: "Tindakan playlist gagal.")
+                    }
+                }
+                return true
+            }
+            else -> {
+                interaction.respondEphemeral { content = "Tindakan Playlist Library tidak dikenali." }
+                return true
+            }
+        }
+    }
+
+    private suspend fun handlePlaylistModalSubmit(
+        event: GuildModalSubmitInteractionCreateEvent,
+        action: String,
+        token: String
+    ): Boolean {
+        val interaction = event.interaction
+        if (action !in setOf("create", "rename")) return false
+        val panel = pendingPlaylistPanels[token]
+        if (panel == null || panel.expiresAt <= System.currentTimeMillis()) {
+            pendingPlaylistPanels.remove(token)
+            interaction.respondEphemeral { content = "Borang playlist ini sudah tamat. Buka semula /playlist list." }
+            return true
+        }
+        if (panel.guildId != interaction.guildId.toString() ||
+            panel.requesterId != interaction.user.id.toString()
+        ) {
+            interaction.respondEphemeral { content = "Borang playlist ini bukan milik pengguna ini." }
+            return true
+        }
+        if ((action == "create" && panel.screen != "library") ||
+            (action == "rename" && (panel.screen != "details" || panel.playlistName.isNullOrBlank()))
+        ) {
+            interaction.respondEphemeral { content = "Paparan playlist sudah berubah. Buka semula tindakan itu." }
+            return true
+        }
+        val name = interaction.textInputs["music:playlist:name"]?.value?.trim().orEmpty()
+        if (name.length !in 1..50) {
+            interaction.respondEphemeral { content = "Nama playlist mesti 1–50 aksara." }
+            return true
+        }
+        try {
+            val updated = if (action == "create") {
+                val player = players[panel.guildId]
+                    ?: throw IllegalStateException("Tiada player muzik. Tambah lagu dahulu sebelum membuat playlist.")
+                val tracks = listOfNotNull(player.current) + player.queue.toList()
+                if (tracks.isEmpty()) {
+                    throw IllegalStateException("Tiada lagu dalam player untuk disimpan. Tambah lagu dahulu.")
+                }
+                store.savePlaylist(panel.guildId, panel.requesterId, name, tracks)
+                pendingPlaylistPanels.remove(panel.token)
+                createPlaylistPanelSession(
+                    panel.guildId,
+                    panel.requesterId,
+                    screen = "library",
+                    page = 0,
+                    notice = "Playlist " + name + " berjaya dibuat."
+                )
+            } else {
+                val oldName = panel.playlistName
+                    ?: throw IllegalStateException("Playlist asal tidak dijumpai.")
+                val renamed = store.renamePlaylist(panel.guildId, panel.requesterId, oldName, name)
+                pendingPlaylistPanels.remove(panel.token)
+                createPlaylistPanelSession(
+                    guildId = panel.guildId,
+                    requesterId = panel.requesterId,
+                    screen = "details",
+                    page = 0,
+                    libraryPage = panel.libraryPage,
+                    playlistName = renamed,
+                    notice = "Nama playlist ditukar kepada " + renamed + "."
+                )
+            }
+            updatePlaylistPanel(updated)
+            interaction.respondEphemeral { buildPlaylistPanel(updated) }
+        } catch (error: Exception) {
+            interaction.respondEphemeral {
+                content = "❌ " + safe(error.message ?: "Playlist gagal dikemas kini.")
+            }
+        }
+        return true
+    }
+
     private fun historyText(guildId: String): String {
         val tracks = store.history(guildId, 15)
         if (tracks.isEmpty()) return "Belum ada history lagu."
@@ -3740,5 +4339,9 @@ class MusicCommandPort(context: Context) {
         const val CHECKPOINT_MS = 30_000L
         const val SELECTION_TTL_MS = 5 * 60_000L
         const val LYRICS_TTL_MS = 15 * 60_000L
+        const val PLAYLIST_PANEL_TTL_MS = 15 * 60_000L
+        const val PLAYLIST_PANEL_MAX_SESSIONS = 500
+        const val PLAYLIST_LIBRARY_PAGE_SIZE = 4
+        const val PLAYLIST_DETAILS_PAGE_SIZE = 5
     }
 }

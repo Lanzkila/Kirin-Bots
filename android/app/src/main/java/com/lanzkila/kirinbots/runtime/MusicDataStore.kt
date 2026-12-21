@@ -7,6 +7,12 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 
+data class MusicPlaylist(
+    val name: String,
+    val savedAt: Long,
+    val tracks: List<MusicTrack>
+)
+
 data class MusicTrack(
     val id: String,
     val url: String,
@@ -250,6 +256,62 @@ class MusicDataStore(context: Context) {
                 tracks.optJSONObject(index)?.toTrack()?.let(::add)
             }
         }
+    }
+
+    fun renamePlaylist(
+        guildId: String,
+        userId: String,
+        oldName: String,
+        newName: String
+    ): String = synchronized(LOCK) {
+        val oldKey = normalizePlaylistName(oldName)
+        val root = readRoot()
+        val playlists = userPlaylists(guild(root, guildId), userId)
+        val existing = playlists.optJSONObject(oldKey)
+            ?: throw IllegalArgumentException("Playlist itu tidak dijumpai.")
+        val existingNames = buildList {
+            val keys = playlists.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                playlists.optJSONObject(key)?.optString("name")?.let(::add)
+            }
+        }
+        val displayName = MusicPlaylistPanelPolicy.validateRenameName(
+            newName,
+            oldName,
+            existingNames
+        )
+        val newKey = normalizePlaylistName(displayName)
+
+        // Copy the existing JSON object so tracks, savedAt and future extension
+        // fields remain intact when the display name is changed.
+        val renamed = JSONObject(existing.toString()).put("name", displayName)
+        if (oldKey != newKey) playlists.remove(oldKey)
+        playlists.put(newKey, renamed)
+        writeRoot(root)
+        displayName
+    }
+
+    fun playlistLibrary(guildId: String, userId: String): List<MusicPlaylist> = synchronized(LOCK) {
+        val playlists = userPlaylists(guild(readRoot(), guildId), userId)
+        val result = mutableListOf<MusicPlaylist>()
+        val iterator = playlists.keys()
+        while (iterator.hasNext()) {
+            val key = iterator.next()
+            val raw = playlists.optJSONObject(key) ?: continue
+            val tracks = raw.optJSONArray("tracks") ?: JSONArray()
+            val parsedTracks = buildList {
+                for (index in 0 until tracks.length()) {
+                    tracks.optJSONObject(index)?.toTrack()?.let(::add)
+                }
+            }
+            result += MusicPlaylist(
+                name = raw.optString("name").ifBlank { key },
+                savedAt = raw.optLong("savedAt"),
+                tracks = parsedTracks
+            )
+        }
+        result.sortedByDescending { it.savedAt }
     }
 
     fun deletePlaylist(guildId: String, userId: String, name: String): Boolean = synchronized(LOCK) {
