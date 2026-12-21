@@ -832,8 +832,7 @@ class MusicPanelManager:
                     name="Resume sesi terakhir",
                     value=(
                         f"{_duration(saved.get('position', 0))} • "
-                        f"{len(saved_queue) if isinstance(saved_queue, list) else 0} lagu dalam queue
-"
+                        f"{len(saved_queue) if isinstance(saved_queue, list) else 0} lagu dalam queue\n"
                         "Buka Menu → Resume sesi terakhir."
                     ),
                     inline=False,
