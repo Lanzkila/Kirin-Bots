@@ -96,12 +96,42 @@ class TelegramBridgeRuntime:
         embed.set_author(name="Telegram Bridge · TEST" if test else "Telegram Bridge · Late Notification" if late else "Telegram Bridge")
         if stamp>0:embed.timestamp=datetime.fromtimestamp(stamp,tz=timezone.utc)
         embed.set_footer(text="Telegram · 24 jam upstream / 48 jam pending");return embed
+    def link_view(self,url:str|None)->Any:
+        """Build the public-post action button used by the Node.js bridge."""
+        if not url:
+            return None
+        ui=getattr(self.discord,"ui",None)
+        view_type=getattr(ui,"View",None)
+        button_type=getattr(ui,"Button",None)
+        style=getattr(getattr(self.discord,"ButtonStyle",None),"link",None)
+        if not callable(view_type) or not callable(button_type) or style is None:
+            return None
+        view=view_type(timeout=180)
+        view.add_item(button_type(style=style,label="Buka di Telegram",url=url))
+        return view
+
+    async def _deliver_payload(self,channel:Any,payload:Mapping[str,Any],source:str)->Any:
+        body=dict(payload)
+        if self.notifications is None:
+            return await channel.send(**body)
+        try:
+            return await self.notifications.send_or_queue(channel,body,source)
+        except ValueError as error:
+            # Quiet Hours cannot serialize live callbacks. Keep the post clickable
+            # through its embed URL while queueing the non-interactive fallback.
+            if body.get("view") is None or "interaktif" not in str(error).lower():
+                raise
+            fallback=dict(body)
+            fallback.pop("view",None)
+            return await self.notifications.send_or_queue(channel,fallback,source)
     async def make_payload(self,item:Mapping[str,Any],bridge:Mapping[str,Any])->tuple[dict[str,Any],str|None]:
         message=item["message"];chat=message.get("chat",{});embed=self.make_embed(message);url=_post_url(chat,message.get("message_id"))
         if url:embed.url=url
         role=bridge.get("roleId")
         payload={"embed":embed,"allowed_mentions":{"parse":[],"roles":[str(role)] if role else []}}
         if role:payload["content"]=f"<@&{role}>"
+        view=self.link_view(url)
+        if view is not None:payload["view"]=view
         media=message.get("media")
         if isinstance(media,Mapping) and media.get("fileId"):
             try:
@@ -120,7 +150,7 @@ class TelegramBridgeRuntime:
             self.logger.warning("[Telegram] Discord destination missing for bridge %s",bridge["id"])
             await asyncio.to_thread(self.store.update_pending,str(item["id"]),remove=True);return
         payload,url=await self.make_payload(item,bridge)
-        result=await self.notifications.send_or_queue(channel,payload,"Telegram") if self.notifications else await channel.send(**payload)
+        result=await self._deliver_payload(channel,payload,"Telegram")
         message=item["message"];chat=message.get("chat",{})
         self.feed.record({"platform":"telegram","title":chat.get("title") or "Telegram","body":message.get("text") or "","source":chat.get("title") or "Telegram","url":url,"imageUrl":None,"publishedAt":int(message.get("date") or 0)*1000,"key":f"{item['updateId']}:{bridge['id']}","guildId":str(item["guildId"]),"channelId":str(bridge["discordChannelId"]),"status":"queued" if isinstance(result,Mapping) and result.get("queued") else "sent"})
         await asyncio.to_thread(self.store.mark_delivered,str(item["id"]))
