@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:51 MYT_
+_Generated: 21 Dec 2026 • 21:52 MYT_
+
+## 21 Dec 2026 • 21:51 MYT — `2f7f4f3`
+
+**docs(readme): add Node.js runtime badges and dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f7f4f3b7aac48533f01155d8c1281be80b4d266)
+
+- ✏️ Updated: `windows/README.md`
 
 ## 21 Dec 2026 • 21:51 MYT — `c2d0bda`
 
@@ -740,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8fe6c1870cd97db426009acfc1d97495fbe69761)
 
 - ✏️ Updated: `windows/src/notification-center.js`
-
-## 17 Dec 2026 • 19:49 MYT — `9349388`
-
-**feat(runtime): guard persistent data during backup restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9349388bd2fb553d843ffb41f870fc942332fda4)
-
-- ✏️ Updated: `windows/src/index.js`
 
 ---
 
