@@ -138,6 +138,12 @@ class MusicCommandPort(context: Context) {
         val expiresAt: Long
     )
 
+    private data class QueueTitleReveal(
+        val index: Int,
+        val track: MusicTrack,
+        val label: String
+    )
+
     private inner class Player(val guildId: String) {
         val queue = ConcurrentLinkedDeque<MusicTrack>()
         val frames = Channel<FramePacket>(100)
@@ -2192,6 +2198,54 @@ class MusicCommandPort(context: Context) {
         return true
     }
 
+    private suspend fun handleQueueTitleButton(event: GuildButtonInteractionCreateEvent): Boolean {
+        val interaction = event.interaction
+        val parts = interaction.componentId.split(':')
+        val queueIndex = parts.getOrNull(2)?.toIntOrNull()
+        val expectedFingerprint = parts.getOrNull(3)
+
+        if (parts.size != 4 || parts[0] != "music" || parts[1] != "queuetitle" ||
+            queueIndex == null || queueIndex < -1 || queueIndex >= MAX_QUEUE ||
+            expectedFingerprint == null || expectedFingerprint.length != 20 ||
+            expectedFingerprint.any { it !in '0'..'9' && it !in 'a'..'f' }
+        ) {
+            interaction.respondEphemeral { content = "Butang tajuk queue tidak sah." }
+            return true
+        }
+
+        val player = players[interaction.guildId.toString()]
+        if (player == null) {
+            interaction.respondEphemeral { content = "Sesi muzik sudah tamat. Buka /queue semula." }
+            return true
+        }
+
+        val track = if (queueIndex == -1) {
+            player.current
+        } else {
+            player.queue.toList().getOrNull(queueIndex)
+        }
+        if (track == null || MusicQueueTitlePolicy.fingerprint(track) != expectedFingerprint) {
+            interaction.respondEphemeral {
+                content = "Item queue ini sudah berubah. Jalankan /queue semula untuk melihat tajuk terkini."
+            }
+            return true
+        }
+
+        interaction.respondEphemeral {
+            embed {
+                color = currentPlayerAccent(player, store.settings(player.guildId))
+                title = "🎵 Tajuk penuh"
+                description = MusicQueueTitlePolicy.escapeMarkdown(track.title)
+                    .ifBlank { "Tajuk tidak tersedia." }
+                    .take(4000)
+                footer {
+                    text = "Kirin-Bots Android • Music Queue"
+                }
+            }
+        }
+        return true
+    }
+
     private suspend fun handleQueuePageButton(event: GuildButtonInteractionCreateEvent): Boolean {
         val interaction = event.interaction
         val requestedPage = interaction.componentId.substringAfterLast(':').toIntOrNull()
@@ -2216,6 +2270,7 @@ class MusicCommandPort(context: Context) {
     suspend fun handleButton(event: GuildButtonInteractionCreateEvent): Boolean {
         val interaction = event.interaction
         val componentId = interaction.componentId
+        if (componentId.startsWith("music:queuetitle:")) return handleQueueTitleButton(event)
         if (componentId.startsWith("music:queuepage:")) return handleQueuePageButton(event)
         if (componentId.startsWith("music:playlist:")) return handlePlaylistButton(event)
         if (componentId.startsWith("music:lyrics:")) return handleLyricsButton(event)
@@ -4189,15 +4244,55 @@ class MusicCommandPort(context: Context) {
 
     private fun dev.kord.rest.builder.message.MessageBuilder.queueCard(player: Player, requestedPage: Int = 0) {
         val settings = store.settings(player.guildId)
-        val totalPages = maxOf(1, (player.queue.size + QUEUE_PAGE_SIZE - 1) / QUEUE_PAGE_SIZE)
+        val queued = player.queue.toList()
+        val currentTrack = player.current
+        val totalPages = maxOf(1, (queued.size + QUEUE_PAGE_SIZE - 1) / QUEUE_PAGE_SIZE)
         val page = requestedPage.coerceIn(0, totalPages - 1)
+        val start = page * QUEUE_PAGE_SIZE
+        val pageTracks = queued.drop(start).take(QUEUE_PAGE_SIZE)
+
         content = null
         embeds = mutableListOf()
         embed {
             color = currentPlayerAccent(player, settings)
             title = "📜 Music Queue"
-            description = queueText(player, page).removePrefix("## 📜 Music Queue\n").take(4090)
+            description = queueText(player, page, queued, currentTrack)
+                .removePrefix("## 📜 Music Queue\n")
+                .take(4090)
         }
+
+        val titleButtons = mutableListOf<QueueTitleReveal>()
+        if (page == 0) {
+            currentTrack?.takeIf { MusicQueueTitlePolicy.needsReveal(it.title) }?.let { track ->
+                titleButtons += QueueTitleReveal(index = -1, track = track, label = "Now…")
+            }
+        }
+        pageTracks.forEachIndexed { index, track ->
+            if (MusicQueueTitlePolicy.needsReveal(track.title)) {
+                titleButtons += QueueTitleReveal(
+                    index = start + index,
+                    track = track,
+                    label = (start + index + 1).toString() + "…"
+                )
+            }
+        }
+
+        // Discord allows at most five action rows. Fifteen queue entries plus
+        // the current track require no more than four reveal rows and one page row.
+        titleButtons.chunked(5).forEach { rowButtons ->
+            actionRow {
+                rowButtons.forEach { button ->
+                    val fingerprint = MusicQueueTitlePolicy.fingerprint(button.track)
+                    interactionButton(
+                        ButtonStyle.Secondary,
+                        "music:queuetitle:" + button.index + ":" + fingerprint
+                    ) {
+                        label = button.label
+                    }
+                }
+            }
+        }
+
         if (totalPages > 1) {
             actionRow {
                 interactionButton(ButtonStyle.Secondary, "music:queuepage:" + (page - 1)) {
@@ -4222,21 +4317,26 @@ class MusicCommandPort(context: Context) {
         }
     }
 
-    private fun queueText(player: Player, page: Int = 0): String = buildString {
-        val queued = player.queue.toList()
+    private fun queueText(
+        player: Player,
+        page: Int,
+        queued: List<MusicTrack>,
+        currentTrack: MusicTrack?
+    ): String = buildString {
         val totalPages = maxOf(1, (queued.size + QUEUE_PAGE_SIZE - 1) / QUEUE_PAGE_SIZE)
         val safePage = page.coerceIn(0, totalPages - 1)
         val start = safePage * QUEUE_PAGE_SIZE
         append("## 📜 Music Queue\n")
         if (safePage == 0) {
-            player.current?.let {
+            currentTrack?.let {
                 val status = when {
                     player.playbackFailed -> "❌ Audio gagal diproses"
                     player.delivered.get() > 0L -> "▶️ Now Playing"
                     else -> "⏳ Menyediakan audio"
                 }
                 append("**").append(status).append(":** ")
-                    .append(safe(it.title).take(100)).append(" — ").append(safe(it.author).take(80)).append("\n")
+                    .append(MusicQueueTitlePolicy.escapeMarkdown(MusicQueueTitlePolicy.preview(it.title)))
+                    .append(" — ").append(safe(it.author).take(80)).append("\n")
             } ?: append(
                 if (player.playbackFailed || player.lastPlaybackError != null) {
                     "❌ Lagu terakhir gagal diproses: " + (player.lastPlaybackError ?: "Semak Console.") + "\n"
@@ -4248,8 +4348,9 @@ class MusicCommandPort(context: Context) {
         if (pageTracks.isEmpty()) append("\nQueue kosong.")
         else {
             pageTracks.forEachIndexed { index, track ->
-                append(start + index + 1).append(". **").append(safe(track.title).take(100)).append("** — ")
-                    .append(safe(track.author).take(80)).append("\n")
+                append(start + index + 1).append(". **")
+                    .append(MusicQueueTitlePolicy.escapeMarkdown(MusicQueueTitlePolicy.preview(track.title)))
+                    .append("** — ").append(safe(track.author).take(80)).append("\n")
             }
         }
         append("\n-# ").append(if (queued.isEmpty()) 0 else start + 1)
