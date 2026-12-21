@@ -328,12 +328,18 @@ class MusicQueueManager:
             await self._persist_locked(gid, state)
             return True
 
-    async def mark_buffering(self, guild_id: object) -> bool:
+    async def mark_buffering(
+        self, guild_id: object, *, position_seconds: object | None = None
+    ) -> bool:
         gid, state = self._state(guild_id)
         async with state.lock:
             if state.current is None:
                 return False
-            state.position_seconds = self._position(state)
+            state.position_seconds = (
+                self._position(state)
+                if position_seconds is None
+                else _seconds(position_seconds)
+            )
             state.started_monotonic = None
             state.paused = False
             state.playback_state = "buffering"

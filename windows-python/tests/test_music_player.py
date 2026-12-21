@@ -541,6 +541,55 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.guild.voice_client.is_paused())
 
 
+    async def test_live_session_restore_restarts_at_zero_without_stale_seek_offset(self):
+        self.store.save_last_session(self.guild.id, {
+            "voiceChannelId": "voice-1",
+            "textChannelId": "text-1",
+            "current": {
+                "url": "https://youtube.com/watch?v=live0000001",
+                "title": "Live Stream",
+                "duration": 0,
+            },
+            "queue": [],
+            "position": 47.5,
+            "paused": False,
+            "volume": 70,
+        })
+
+        await self.player.restore_last_session(
+            self.guild, member=self.author, text_channel_id="text-1"
+        )
+
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["current"]["title"], "Live Stream")
+        self.assertEqual(self.sources[-1].options["seek_seconds"], 0.0)
+        self.assertLess(snapshot["position"], 1.0)
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+    async def test_completed_vod_session_restores_from_zero_not_the_end_offset(self):
+        self.store.save_last_session(self.guild.id, {
+            "voiceChannelId": "voice-1",
+            "textChannelId": "text-1",
+            "current": {
+                "url": "https://youtube.com/watch?v=completed0001",
+                "title": "Completed Video",
+                "duration": 180,
+            },
+            "queue": [],
+            "position": 179.5,
+            "paused": False,
+            "volume": 70,
+        })
+
+        await self.player.restore_last_session(
+            self.guild, member=self.author, text_channel_id="text-1"
+        )
+
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(self.sources[-1].options["seek_seconds"], 0.0)
+        self.assertLess(snapshot["position"], 1.0)
+        self.assertTrue(self.guild.voice_client.is_playing())
+
     async def test_vote_skip_requires_distinct_human_votes_and_skips_at_half_threshold(self):
         self.settings["voteSkip"] = True
         second = SimpleNamespace(

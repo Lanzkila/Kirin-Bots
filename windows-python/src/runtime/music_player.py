@@ -25,6 +25,24 @@ class _PlaybackSlot:
     restart_positions: dict[int, float] = field(default_factory=dict)
 
 
+def _resume_position(track: Mapping[str, Any], position: object) -> float:
+    """Match Node.js resumePosition: live, unknown and completed media restart at zero."""
+    try:
+        duration = float(track.get("duration") or 0)
+        offset = float(position or 0)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    if (
+        not math.isfinite(duration)
+        or duration <= 0
+        or not math.isfinite(offset)
+        or offset < 0
+        or offset >= duration - 1
+    ):
+        return 0.0
+    return float(math.floor(offset))
+
+
 class DiscordMusicPlayer:
     """Own voice connections and audio-source lifecycle; queue state stays separate."""
 
@@ -658,11 +676,12 @@ class DiscordMusicPlayer:
                 slot.generation += 1
                 token = slot.generation
                 slot.preparing = True
-                position = snapshot["position"] if seek_seconds is None else max(0.0, float(seek_seconds))
+                raw_position = snapshot["position"] if seek_seconds is None else seek_seconds
+                position = _resume_position(track, raw_position)
 
             source = None
             try:
-                await self._queue.mark_buffering(gid)
+                await self._queue.mark_buffering(gid, position_seconds=position)
                 media_url = await self._ytdlp.fetch_audio_url(track["url"])
                 settings = self._settings_provider(gid)
                 if not isinstance(settings, Mapping):
