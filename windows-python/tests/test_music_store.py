@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,51 @@ class MusicStoreSettingsTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_sanitized_real_windows_music_json_fixture_round_trips_without_data_loss(self):
+        fixture_path = Path(__file__).parent / "fixtures" / "music-store-windows-legacy.json"
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        self.path.write_text(
+            json.dumps(fixture, ensure_ascii=False, indent=2) + "\\n",
+            encoding="utf-8",
+        )
+
+        guild_id, guild = next(iter(fixture["guilds"].items()))
+        user_id = next(iter(guild["stats"]["users"]))
+        before = self.store.read()
+        history_before = self.store.history(guild_id)
+        stats_before = before["guilds"][guild_id]["stats"]
+
+        self.assertEqual(len(history_before), 28)
+        self.assertTrue(all(isinstance(item.get("playedAt"), (int, float)) for item in history_before))
+        self.assertTrue(all(item["url"].startswith("https://media.example.invalid/") for item in history_before))
+        self.assertEqual(
+            set(history_before[0]),
+            {"url", "title", "duration", "thumbnail", "author", "source", "album", "year", "bitrate", "requester", "playedAt"},
+        )
+        self.assertEqual(self.store.settings(guild_id)["playerColorMode"], "rgb")
+
+        user_stats = self.store.user_stats(guild_id, user_id)
+        self.assertGreaterEqual(user_stats["requests"], 0)
+        self.assertGreaterEqual(user_stats["played"], 0)
+        self.assertGreaterEqual(user_stats["seconds"], 0)
+        self.assertEqual(
+            len(self.store.server_stats(guild_id)["topRequester"])
+            if self.store.server_stats(guild_id)["topRequester"] else 0,
+            2 if self.store.server_stats(guild_id)["topRequester"] else 0,
+        )
+
+        self.store.update_settings(guild_id, {"filter": "nightcore"})
+        after = self.store.read()
+        guild_after = after["guilds"][guild_id]
+
+        self.assertEqual(guild_after["settings"]["filter"], "nightcore")
+        self.assertEqual(guild_after["history"], history_before)
+        self.assertEqual(guild_after["stats"], stats_before)
+        self.assertEqual(guild_after["playlists"], guild["playlists"])
+        self.assertIsNone(guild_after["session"])
+        self.assertIsNone(guild_after["lastSession"])
+        self.assertEqual(set(after["users"]), set(fixture["users"]))
 
     def test_defaults_preserve_node_settings_contract(self):
         settings = self.store.settings("guild-1")
