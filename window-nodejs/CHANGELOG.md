@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 01:37 MYT_
 
+## 22 Dec 2026 • 01:37 MYT — `7241db0`
+
+**fix(music): show full queue title in compact embed**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7241db0ddf8eef91cd771bbe9ed5785ed1f16dea)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
 ## 22 Dec 2026 • 01:37 MYT — `c1d7e23`
 
 **fix(music): harden queue title action identity**  
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2612635dd783560bafa8bc7825deb4ef5a416b33)
 
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 15:45 MYT — `df00afe`
-
-**test(desktop): include live Presence rotation elements in UI checks [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df00afef3cc55268a71080da0d9e70386fe4e63b)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
