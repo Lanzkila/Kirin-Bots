@@ -172,6 +172,29 @@ async def _control_context(ctx: Any, store: Any) -> tuple[Any, Any, Mapping[str,
     return guild, member, settings
 
 
+async def _settings_control(
+    ctx: Any, store: Any
+) -> tuple[Any, Any, Mapping[str, Any]]:
+    """Validate DJ settings access using the same privileged roles as Node.js."""
+    guild = _guild(ctx)
+    member = _member(ctx)
+    if guild is None or member is None:
+        raise ValueError("Tetapan muzik hanya boleh digunakan dalam server.")
+    settings = await _guild_settings(store, guild.id)
+    if settings.get("djMode") is True:
+        role_id = str(settings.get("djRoleId") or "").strip()
+        roles = getattr(member, "roles", ()) or ()
+        has_dj_role = bool(role_id and any(_id(role) == role_id for role in roles))
+        permissions = getattr(member, "guild_permissions", None)
+        elevated = bool(
+            getattr(permissions, "manage_guild", False)
+            or getattr(permissions, "manage_messages", False)
+        )
+        if not has_dj_role and not elevated:
+            raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh ubah tetapan audio.")
+    return guild, member, settings
+
+
 async def _refresh_presence(presence: Any, *, request: str | None = None) -> None:
     if request:
         await presence.notify_chat_activity("music_request", request)
@@ -205,25 +228,6 @@ def register_music_commands(
         permissions = getattr(member, "guild_permissions", None)
         return bool(getattr(permissions, "manage_guild", False))
 
-    async def _settings_control(ctx: Any) -> tuple[Any, Any, Mapping[str, Any]]:
-        guild = _guild(ctx)
-        member = _member(ctx)
-        if guild is None or member is None:
-            raise ValueError("Tetapan muzik hanya boleh digunakan dalam server.")
-        settings = await _guild_settings(store, guild.id)
-        if settings.get("djMode") is True:
-            role_id = str(settings.get("djRoleId") or "").strip()
-            roles = getattr(member, "roles", ()) or ()
-            has_role = bool(role_id and any(_id(role) == role_id for role in roles))
-            permissions = getattr(member, "guild_permissions", None)
-            elevated = any(
-                getattr(permissions, name, False)
-                for name in ("manage_guild", "manage_messages")
-            )
-            if not has_role and not elevated:
-                raise PermissionError("DJ Mode aktif. Hanya DJ atau moderator boleh ubah tetapan audio.")
-        return guild, member, settings
-
     async def _save_settings(ctx: Any, patch: Mapping[str, Any]) -> Mapping[str, Any]:
         guild = _guild(ctx)
         if guild is None:
@@ -248,7 +252,7 @@ def register_music_commands(
         return guild
 
     async def _require_audio_control(ctx: Any) -> tuple[Any, Any, Mapping[str, Any]]:
-        return await _settings_control(ctx)
+        return await _settings_control(ctx, store)
 
     def _equalizer_preset(name: str) -> dict[str, int]:
         presets = {
