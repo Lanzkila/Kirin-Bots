@@ -2,7 +2,8 @@
 
 Both applications use the single workflow: `.github/workflows/release.yml`.
 
-## Current trigger mode
+<details>
+<summary>Current trigger mode</summary>
 
 - `workflow_dispatch` is enabled and exposes one platform selector: Android or Windows.
 - Push publishing is enabled on `main` for commits that change exactly one platform trigger file.
@@ -10,7 +11,10 @@ Both applications use the single workflow: `.github/workflows/release.yml`.
 - Windows publishing remains gated by `enabled: true` in `.github/triggers/windows-release.trigger`.
 - Keep release runs on the `main` branch.
 
-## Android APK
+</details>
+
+<details>
+<summary>Android APK</summary>
 
 The source of truth is `android/buildsrc/version.kt`.
 
@@ -21,7 +25,10 @@ The workflow resolves the Android release from published `vX.Y.Z` tags:
 - The matching release note `android/release notes/X.Y.Z.md` must exist before publishing.
 - Current Android publishing is Pre-release only. Stable promotion remains a deliberate manual action after device acceptance.
 
-## Windows desktop
+</details>
+
+<details>
+<summary>Windows desktop</summary>
 
 The Windows build uses the `desktop/` project:
 
@@ -31,9 +38,14 @@ The Windows build uses the `desktop/` project:
 - Windows trigger placeholder: `.github/triggers/windows-release.trigger`, currently `enabled: false`.
 - Windows releases remain manual and prerelease-only through the guarded workflow.
 
-## Duplicate protection
+</details>
+
+<details>
+<summary>Duplicate protection</summary>
 
 - A push may change only one platform trigger. A commit changing both trigger files fails validation instead of starting two platform releases.
 - Android and Windows tags are versioned independently.
 - The `workflow_dispatch` menu uses the same validation and version resolver.
 - Do not enable the Windows trigger as part of an Android release.
+
+</details>
