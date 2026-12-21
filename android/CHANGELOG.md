@@ -2,9 +2,19 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
+_Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 22:26 MYT_
+_Generated: 22 Dec 2026 • 00:44 MYT_
+
+## 22 Dec 2026 • 00:44 MYT — `0079ea8`
+
+**feat(android): redesign music playlist library panel**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0079ea870bbca7ef558b777c30d8d0cab39b6628)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicy.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicyTest.kt`
 
 ## 21 Dec 2026 • 22:02 MYT — `24cc63a`
 
@@ -749,13 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/832b0b107ac0aa683196bbe48b4e692b58460c75)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 18 Dec 2026 • 18:40 MYT — `26cad9f`
-
-**docs(android): track playback support and engine update separation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26cad9f5a967e5c47b237ebd9d107d9272378354)
-
-- ✏️ Updated: `android/docs/roadmap-next.txt`
 
 ---
 
