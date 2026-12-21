@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:32 MYT_
+_Generated: 21 Dec 2026 • 21:51 MYT_
+
+## 21 Dec 2026 • 21:51 MYT — `c2d0bda`
+
+**docs(readme): add runtime badges and dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2d0bda6b5e48ecab25ca98c00acc6b91d778227)
+
+- ✏️ Updated: `desktop/README.md`
 
 ## 21 Dec 2026 • 21:31 MYT — `6c41012`
 
@@ -740,13 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9349388bd2fb553d843ffb41f870fc942332fda4)
 
 - ✏️ Updated: `windows/src/index.js`
-
-## 17 Dec 2026 • 19:49 MYT — `6735b23`
-
-**fix(backup): allow creating new archive paths**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6735b23f4850aa420f78c62249432cbc30a3cde0)
-
-- ✏️ Updated: `windows/src/kirin-backup-cli.js`
 
 ---
 
