@@ -1,0 +1,34 @@
+name: Kirin-Bots Legacy Controller CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "android/legacy-server/**"
+  pull_request:
+    paths:
+      - "android/legacy-server/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: legacy-controller-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  legacy-controller:
+    name: Legacy hosted-controller tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+      - name: Install legacy controller dependencies
+        working-directory: android/legacy-server
+        run: npm install --ignore-scripts
+      - name: Run legacy controller tests
+        working-directory: android/legacy-server
+        run: npm test
