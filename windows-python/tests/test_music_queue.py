@@ -218,6 +218,26 @@ class MusicQueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(last_session["loop"])
         self.assertTrue(last_session["autoplay"])
 
+    async def test_stop_reset_clears_stale_pause_and_position_state(self):
+        await self.enqueue(tracks("stop-reset", 1))
+        await self.manager.mark_playing("guild-1")
+        await self.manager.pause("guild-1")
+        await self.manager.finish_current("guild-1", elapsed_seconds=35, skipped=True)
+
+        state = self.manager._state("guild-1")[1]
+        state.position_seconds = 35.0
+        state.paused = True
+        state.playback_state = "paused"
+
+        await self.manager.reset_after_stop("guild-1")
+        snapshot = await self.manager.snapshot("guild-1")
+
+        self.assertEqual(snapshot["state"], "idle")
+        self.assertEqual(snapshot["position"], 0.0)
+        self.assertFalse(snapshot["paused"])
+        self.assertFalse(snapshot["loop"])
+        self.assertFalse(snapshot["autoplay"])
+
     async def test_pause_resume_and_volume_checkpoint(self):
         await self.enqueue(tracks("song", 1))
         await self.manager.mark_playing("guild-1")

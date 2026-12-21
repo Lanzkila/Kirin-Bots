@@ -482,12 +482,18 @@ class MusicQueueManager:
         """Clear transient player state after stop without deleting stored music history."""
         gid, state = self._state(guild_id)
         async with state.lock:
+            if state.current is not None:
+                raise RuntimeError("Track aktif mesti dihentikan sebelum reset selepas Stop.")
             previous = (
                 copy.deepcopy(state.queue),
                 copy.deepcopy(state.history),
                 state.loop,
                 state.autoplay,
                 state.request_count,
+                state.position_seconds,
+                state.paused,
+                state.playback_state,
+                state.started_monotonic,
             )
             removed = len(state.queue)
             state.queue = []
@@ -495,6 +501,10 @@ class MusicQueueManager:
             state.loop = False
             state.autoplay = False
             state.request_count = 0
+            state.position_seconds = 0.0
+            state.paused = False
+            state.playback_state = "idle"
+            state.started_monotonic = None
             try:
                 await self._persist_locked(gid, state)
             except BaseException:
@@ -504,6 +514,10 @@ class MusicQueueManager:
                     state.loop,
                     state.autoplay,
                     state.request_count,
+                    state.position_seconds,
+                    state.paused,
+                    state.playback_state,
+                    state.started_monotonic,
                 ) = previous
                 raise
             return removed

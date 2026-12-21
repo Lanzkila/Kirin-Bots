@@ -1116,7 +1116,7 @@ class DiscordMusicPlayer:
             snapshot = await self._queue.snapshot(gid)
             if snapshot["current"] is None and not snapshot["queue"]:
                 has_audio = slot.source is not None or slot.preparing
-                if not has_audio and not disconnect:
+                if not has_audio and not disconnect and not self._connected(voice):
                     return False
             slot.generation += 1
             slot.preparing = False

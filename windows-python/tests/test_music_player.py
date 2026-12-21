@@ -753,6 +753,24 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
             release.set()
             await asyncio.gather(voice_task, queue_task, return_exceptions=True)
 
+    async def test_stop_on_empty_247_player_resets_modes_without_disconnect(self):
+        self.settings.update({"idleMinutes": 5, "twentyFourSeven": True})
+        await self.player.connect(self.guild, self.voice_channel)
+        await self.queue.set_loop(self.guild.id, True)
+        await self.queue.set_autoplay(self.guild.id, True)
+
+        stopped = await self.player.stop(self.guild, disconnect=False)
+
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertTrue(stopped)
+        self.assertTrue(self.guild.voice_client.is_connected())
+        self.assertEqual(snapshot["voiceChannelId"], "voice-1")
+        self.assertFalse(snapshot["loop"])
+        self.assertFalse(snapshot["autoplay"])
+        self.assertFalse(snapshot["paused"])
+        self.assertEqual(snapshot["position"], 0.0)
+        self.assertEqual(snapshot["state"], "idle")
+
     async def test_idle_disconnect_is_disabled_by_247_voice(self):
         self.settings.update({"idleMinutes": 5, "twentyFourSeven": True})
         await self.player.connect(self.guild, self.voice_channel)
