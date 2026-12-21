@@ -17,7 +17,7 @@ from config import Settings
 from core.level_rewards import level_from_xp, tier_for_xp, xp_required_for_level
 from .level_rewards import LevelRewardRuntime
 from storage.advanced_store import AdvancedStore
-from .rank_cards import load_discord_image, render_leaderboard_card, render_rank_card
+from .rank_card import load_discord_image, render_leaderboard_card, render_rank_card
 
 
 _SNOWFLAKE = re.compile(r"^\d{17,20}$")

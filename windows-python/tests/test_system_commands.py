@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timezone
 from types import SimpleNamespace
 
-from runtime.system_commands import (
+from runtime.system import (
     _health_label,
     _relative_timestamp,
     _status_embed,

@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from typing import Any, Callable
 
 from runtime.commands import _is_manage_guild, _respond
-from services.rss_feed import fetch_rss_items, normalize_public_feed_url
+from services.notification_feed import fetch_rss_items, normalize_public_feed_url
 
 POLL_SECONDS = 300.0
 CATCHUP_MS = 24 * 60 * 60 * 1000

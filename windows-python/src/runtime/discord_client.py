@@ -13,7 +13,7 @@ from core.prefix import DEFAULT_PREFIX, is_valid_prefix
 from runtime.music_player import DiscordMusicPlayer
 from runtime.music_queue import MusicQueueManager
 from runtime.music_panel import MusicPanelManager
-from runtime.notifications import NotificationRuntime, register_notification_commands
+from runtime.notification_center import NotificationRuntime, register_notification_commands
 from services.yt_dlp import YtDlpClient
 from services.music_lyrics import MusicLyricsService
 from storage.advanced_store import AdvancedStore
@@ -25,19 +25,19 @@ from .commands import handle_prefix_message, register_core_commands
 from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
-from .anime_integrations import register_anime_commands
+from .anilist import register_anime_commands
 from .anime_tools import register_anime_tools_commands
 from .publishers import register_publisher_commands
 from .auto_link_publisher import AutoLinkPublisher
-from .social_integrations import register_social_commands
+from .social import register_social_commands
 from .video import register_video_commands
 from .telegram_bridge import register_telegram_commands
 from .health_watch import register_healthwatch_commands
 from .help import register_help_command
-from .system_commands import register_system_commands
+from .system import register_system_commands
 from .error_log import ErrorLogRuntime
 from .legacy_notify import register_legacy_notify_commands
-from .admin_commands import register_admin_commands
+from .feature_commands import register_admin_commands
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore

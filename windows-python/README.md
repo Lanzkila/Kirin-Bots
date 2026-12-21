@@ -19,6 +19,10 @@ src/
 
 The four folders are Python packages. `config.py` and `runtime_lock.py` are top-level modules and are included in the built wheel.
 
+## Node.js module names
+
+The Python module filenames follow the Node.js feature names where a direct counterpart exists. See the [Node.js → Python module map](docs/node-python-module-map.md) for the full file-by-file index.
+
 ## Ported modules
 
 - **YouTube playlist core:** validates YouTube / YouTube Music finite playlist URLs, excludes generated Mix/radio lists, and normalizes flat-playlist metadata while preserving order and intentional duplicates.
@@ -40,9 +44,9 @@ The four folders are Python packages. `config.py` and `runtime_lock.py` are top-
 - **Music colors:** ports the immutable 14-color RGB palette, six-color legacy order, index rotation, HEX normalization and cancelled-queue accent color.
 - **Lyrics core:** ports Unicode-aware track/artist matching, LRCLIB record normalization, LiriQo candidate selection, Japanese provider preference, YouTube ID extraction, LRC timestamps and Discord-safe lyric pagination. Network lookup/cache adapters remain separate work.
 - **Level reward runtime:** `src/runtime/level_rewards.py` ports Discord role setup for all 20 tiers, adoption of the eight existing Rank E–SSS roles, Manage Roles and hierarchy checks, highest-tier-only assignment, preservation of unrelated roles, one-time non-pinging notices, per-member serialization, five-minute retry and a bounded ten-member recovery sweep. `/levelrewards` provides status/view/setup/channel/silent/pause controls. CI #50644577101 passed all eight Windows/Linux/Python 3.11–3.13/Pycord voice jobs; controlled live guild acceptance remains open.
-- **Config and owner console:** `src/runtime/admin_commands.py` ports `/config export/import`, `/changelog` and `/bot diagnostics|cleanup|cache|reload`. Config files retain the Node.js `kirin-bot-config` version-1 envelope, target the current guild, validate JSON/duplicate keys and omit credential-like fields; owner-only maintenance uses the existing FeatureStore/MusicStore.
+- **Config and owner console:** `src/runtime/feature_commands.py` ports `/config export/import`, `/changelog` and `/bot diagnostics|cleanup|cache|reload`. Config files retain the Node.js `kirin-bot-config` version-1 envelope, target the current guild, validate JSON/duplicate keys and omit credential-like fields; owner-only maintenance uses the existing FeatureStore/MusicStore.
 - **Error Log:** `src/runtime/error_log.py` sends unexpected Bridge command errors to each guild's configured Error Log channel, with duplicate throttling, bounded stack text and disabled mentions. Expected command-input and permission errors are excluded.
-- **System and profile commands:** `src/runtime/system_commands.py` ports `/status`, `/userinfo`, `/serverinfo` and `/avatar`; status uses OS-native resident-memory reporting and cached Health Watch results without blocking commands on fresh dependency probes.
+- **System and profile commands:** `src/runtime/system.py` ports `/status`, `/userinfo`, `/serverinfo` and `/avatar`; status uses OS-native resident-memory reporting and cached Health Watch results without blocking commands on fresh dependency probes.
 - **Interactive Help Center:** `src/runtime/help.py` ports the Node.js help panel with live Bridge command discovery, seven feature categories, six-entry pagination, owner-scoped controls, prefix-aware examples and private More Info. New top-level commands are automatically surfaced under Utility.
 - **Prefix message shortcut:** admins can change a guild prefix directly with `<prefix> ke <symbol>` (for example `~ ke !!`). The message adapter checks Manage Server, validates the 1–3-symbol prefix and persists through the existing advanced store before command dispatch.
 - **Prefix parser:** ports 1–3 symbol validation and escaped custom-prefix command parsing, including JavaScript-compatible UTF-16 length checks.

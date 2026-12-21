@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from runtime.social_integrations import (
+from runtime.social import (
     SocialIntegrationsRuntime,
     normalize_social_sources,
     unseen_social_items,

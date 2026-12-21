@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
-from runtime.admin_commands import (
+from runtime.feature_commands import (
     apply_config_payload,
     build_config_payload,
     parse_config_payload,

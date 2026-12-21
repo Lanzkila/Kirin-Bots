@@ -5,7 +5,7 @@ import logging
 import unittest
 from types import SimpleNamespace
 
-from runtime.anime_integrations import (
+from runtime.anilist import (
     AnimeIntegrationsRuntime,
     _embed_colour,
     normalize_anime_state,

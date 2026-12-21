@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from runtime.notifications import NotificationRuntime, _defer
+from runtime.notification_center import NotificationRuntime, _defer
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 
@@ -240,7 +240,7 @@ class NotificationRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_oversized_attachment_is_rejected_before_queue_write(self):
         with patch.object(self.store, "is_quiet", return_value=True):
-            with patch("runtime.notifications.MAX_ATTACHMENT_BYTES", 5):
+            with patch("runtime.notification_center.MAX_ATTACHMENT_BYTES", 5):
                 with self.assertRaisesRegex(ValueError, "melebihi had 25 MiB"):
                     await self.runtime.send_or_queue(
                         self.channel,

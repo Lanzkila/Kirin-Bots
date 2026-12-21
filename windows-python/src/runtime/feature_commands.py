@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from runtime.commands import _is_manage_guild
-from runtime.system_commands import _memory_mb
+from runtime.system import _memory_mb
 
 CONFIG_FORMAT = "kirin-bot-config"
 CONFIG_VERSION = 1

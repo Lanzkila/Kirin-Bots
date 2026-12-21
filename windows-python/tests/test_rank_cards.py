@@ -4,7 +4,7 @@ import importlib.util
 import io
 import unittest
 
-from runtime.rank_cards import rank_variant_for, render_leaderboard_card, render_rank_card
+from runtime.rank_card import rank_variant_for, render_leaderboard_card, render_rank_card
 
 
 @unittest.skipIf(importlib.util.find_spec("PIL") is None, "Install Pillow to test image rendering.")
