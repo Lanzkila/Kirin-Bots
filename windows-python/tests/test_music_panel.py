@@ -172,6 +172,20 @@ def panel_select(row):
     return next(item for item in row.children if isinstance(item, FakeSelect))
 
 
+def panel_text(container):
+    parts = []
+    for item in container.items:
+        if isinstance(item, FakeTextDisplay):
+            parts.append(item.content)
+        elif isinstance(item, FakeSection):
+            parts.extend(child.content for child in item.items if isinstance(child, FakeTextDisplay))
+    return "\n".join(parts)
+
+
+def panel_sections(container):
+    return [item for item in container.items if isinstance(item, FakeSection)]
+
+
 
 
 class FakeMessage:
@@ -562,13 +576,20 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         next_embed = owner.response.edit_message.await_args.kwargs["embed"]
         self.assertIn("Halaman 2/2", next_embed.footer)
 
-    async def test_queue_embed_uses_real_line_breaks(self):
+    async def test_queue_components_v2_matches_node_layout_and_uses_real_line_breaks(self):
         interaction = self.make_interaction()
         await self.manager._show_queue(interaction, self.snapshot, 0)
 
-        embed = interaction.response.send_message.await_args.kwargs["embed"]
-        self.assertIn("\n**1.**", embed.description)
-        self.assertNotIn("\\n", embed.description)
+        view = interaction.response.send_message.await_args.kwargs["view"]
+        container = panel_container(view)
+        content = panel_text(container)
+        self.assertIn("KIRIN MUSIC • PLAYBACK QUEUE", content)
+        self.assertIn("Anggaran masa:", content)
+        self.assertIn("SEDANG DIMAINKAN", content)
+        self.assertIn("Track B", content)
+        self.assertIn("\n-#", content)
+        self.assertNotIn("\\n", content)
+        self.assertEqual(len(panel_rows(container)), 1)
 
     async def test_long_queue_title_is_clamped_and_revealed_privately(self):
         full_title = "A" * 180
@@ -582,15 +603,17 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
 
         await self.manager._show_queue(opener, self.snapshot, 0)
 
-        payload = opener.response.send_message.await_args.kwargs
-        self.assertIn("A" * 55 + "…", payload["embed"].description)
-        self.assertNotIn(full_title, payload["embed"].description)
-        self.assertIsNotNone(payload["view"])
-
-        reveal_button = next(
-            item for item in payload["view"].children
-            if str(getattr(item, "custom_id", "")).startswith("kirin_music:queue_title:")
+        view = opener.response.send_message.await_args.kwargs["view"]
+        container = panel_container(view)
+        content = panel_text(container)
+        self.assertIn("A" * 55 + "…", content)
+        self.assertNotIn(full_title, content)
+        section = next(
+            item for item in panel_sections(container)
+            if isinstance(item.accessory, FakeButton)
+            and str(getattr(item.accessory, "custom_id", "")).startswith("kirin_music:queue_title:")
         )
+        reveal_button = section.accessory
         self.assertEqual(reveal_button.label, "…")
 
         reveal_interaction = self.make_interaction()
@@ -611,10 +634,11 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         }]
         opener = self.make_interaction()
         await self.manager._show_queue(opener, self.snapshot, 0)
-        view = opener.response.send_message.await_args.kwargs["view"]
+        container = panel_container(opener.response.send_message.await_args.kwargs["view"])
         reveal_button = next(
-            item for item in view.children
-            if str(getattr(item, "custom_id", "")).startswith("kirin_music:queue_title:")
+            item.accessory for item in panel_sections(container)
+            if isinstance(item.accessory, FakeButton)
+            and str(getattr(item.accessory, "custom_id", "")).startswith("kirin_music:queue_title:")
         )
 
         self.queue.value["queue"] = [{
@@ -680,7 +704,7 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         )
         self.manager.publish.assert_awaited_once_with(self.guild, channel)
 
-    async def test_send_queue_uses_real_line_breaks(self):
+    async def test_send_queue_uses_components_v2_for_application_and_prefix_contexts(self):
         context = SimpleNamespace(
             guild=self.guild,
             author=self.user,
@@ -689,27 +713,43 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         )
         await self.manager.send_queue(context)
 
-        embed = context.respond.await_args.kwargs["embed"]
-        self.assertIn("\n**1.**", embed.description)
-        self.assertNotIn("\\n", embed.description)
+        payload = context.respond.await_args.kwargs
+        self.assertTrue(payload["ephemeral"])
+        self.assertNotIn("embed", payload)
+        self.assertIn("KIRIN MUSIC • PLAYBACK QUEUE", panel_text(panel_container(payload["view"])))
 
-    async def test_queue_pagination_updates_the_original_ephemeral_message(self):
+        prefix_context = SimpleNamespace(
+            guild=self.guild,
+            author=self.user,
+            send=AsyncMock(),
+        )
+        await self.manager.send_queue(prefix_context)
+        prefix_payload = prefix_context.send.await_args.kwargs
+        self.assertNotIn("embed", prefix_payload)
+        self.assertIn("Music Queue", panel_text(panel_container(prefix_payload["view"])))
+
+    async def test_queue_pagination_refreshes_the_original_components_v2_message(self):
         self.snapshot["queue"] = [
             {"requestId": str(index), "title": f"Track {index}", "duration": 180}
             for index in range(12)
         ]
         owner = SimpleNamespace(user=self.user, guild=self.guild)
         view = self.manager._queue_view(owner, self.snapshot, 0)
+        container = panel_container(view)
+        row = panel_rows(container)[-1]
 
         interaction = self.make_interaction()
-        await view.children[1].callback(interaction)
+        await row.children[2].callback(interaction)
 
         interaction.response.edit_message.assert_awaited_once()
-        description = interaction.response.edit_message.await_args.kwargs["embed"].description
-        self.assertIn("Track 11", description)
-        self.assertIn("\n", description)
-        self.assertNotIn("\\n", description)
-
+        updated = interaction.response.edit_message.await_args.kwargs["view"]
+        content = panel_text(panel_container(updated))
+        self.assertIn("Track 11", content)
+        self.assertIn("Track 12", content)
+        self.assertIn("Halaman 2/2", content)
+        updated_row = panel_rows(panel_container(updated))[-1]
+        self.assertTrue(updated_row.children[2].disabled)
+        self.assertFalse(updated_row.children[1].disabled)
 
     def test_playlist_library_renders_paginated_artwork_cards_and_actions(self):
         self.manager._store.list_playlists = lambda _guild, _user: [
