@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:35 MYT_
+_Generated: 22 Dec 2026 • 01:37 MYT_
+
+## 22 Dec 2026 • 01:37 MYT — `b08da46`
+
+**docs(music): track Python queue title overflow parity**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b08da4640081a1442e0b5db36d6b3c2f30ceb92b)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 22 Dec 2026 • 01:37 MYT — `d62a955`
+
+**fix(music): bound full queue title embed content**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d62a955280a12cafb81e63bc326b9415315c8b8c)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 22 Dec 2026 • 01:35 MYT — `dc407d3`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38a523d8f0a6c470e859107470814c4dd149b36c)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 18:54 MYT — `3d9530a`
-
-**test(python): cover mapped watchlist list callback**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d9530ac190a0430d2da9c6733d489bc88aaa9c3)
-
-- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
-
-## 21 Dec 2026 • 18:54 MYT — `24c8c06`
-
-**fix(python): remove duplicate watchlist list subcommand**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24c8c06e0c6438211e4a3e05e98a42456f3d81a4)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
 
 ---
 
