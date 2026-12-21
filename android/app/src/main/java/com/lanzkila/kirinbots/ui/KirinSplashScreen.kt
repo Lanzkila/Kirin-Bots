@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import com.lanzkila.kirinbots.R
 import kotlinx.coroutines.delay
 import kotlin.random.Random
+import java.time.Year
 
 /**
  * Branded startup screen following the Compose splash layout used by KirinDL.
@@ -213,7 +214,7 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
         }
 
         Text(
-            text = "Kirin Bots • 2026",
+            text = "Kirin Bots • ${Year.now().value}",
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
             modifier =
