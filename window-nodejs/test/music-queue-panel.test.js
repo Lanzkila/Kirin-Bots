@@ -55,7 +55,7 @@ test('queue panel renders the current track, next tracks and safe V2 payload', (
   assert.match(content, /SEDANG DIMAINKAN/);
   assert.match(content, /Current Song/);
   assert.match(content, /Track 1/);
-  assert.match(content, /2:40 \\+ 1 tidak diketahui/);
+  assert.ok(content.includes('2:40 + 1 tidak diketahui'));
   assert.match(content, /Diminta oleh <@12345678901234567>/);
   assert.match(content, /4 dalam history/);
 });
@@ -70,7 +70,7 @@ test('queue pagination clamps to the last page and exposes refresh controls', ()
   const content = collectText(payload);
   const buttons = collectButtons(payload);
   assert.match(content, /11–12 daripada 12 lagu/);
-  assert.match(content, /Halaman 2\\/2/);
+  assert.ok(content.includes('Halaman 2/2'));
   assert.match(content, /Track 11/);
   assert.match(content, /Track 12/);
   assert.equal(buttons.length, 3);

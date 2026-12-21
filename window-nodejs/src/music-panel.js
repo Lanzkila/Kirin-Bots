@@ -183,6 +183,77 @@ function queuePayload(s, { page = 0, pageSize = 10, color = 0x5865F2, historyCou
   };
 }
 
+
+function queueReceiptPayload(track, {
+  status = 'queued',
+  position = 0,
+  playlist = null,
+  color = 0x5865F2,
+  controls = []
+} = {}) {
+  const cancelled = status === 'cancelled';
+  const playing = status === 'playing';
+  const accent = Number.isFinite(Number(color))
+    ? Math.max(0, Math.min(0xFFFFFF, Math.round(Number(color))))
+    : 0x5865F2;
+  const container = new ContainerBuilder().setAccentColor(accent);
+  const addText = content => container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
+
+  addText('-# 🎵 KIRIN MUSIC • REQUEST');
+  const heading = playlist
+    ? '📃 Playlist Added to Queue'
+    : cancelled
+      ? '❌ Request Dibatalkan'
+      : playing ? '▶️ Sedang Dimainkan' : '✅ Added to Queue';
+  addText('## ' + heading);
+
+  const sourceTitle = playlist?.title || track?.title || 'Tidak diketahui';
+  const title = text(sourceTitle, 120);
+  const targetUrl = webUrl(playlist?.url || track?.url);
+  const linkedTitle = targetUrl ? '[' + title + '](' + targetUrl + ')' : '**' + title + '**';
+  const coverUrl = webUrl(playlist?.thumbnail || track?.thumbnail);
+  const artist = playlist
+    ? Math.max(0, Math.floor(Number(playlist.count) || 0)) + ' lagu dalam playlist'
+    : text(track?.author || 'Tidak diketahui', 100);
+  const metadata = playlist
+    ? '-# Bermula dengan: ' + text(track?.title || 'Tidak diketahui', 100)
+    : '-# ' + duration(track?.duration) + ' • ' + text(track?.source || 'Music', 40);
+  const trackInfo = new TextDisplayBuilder().setContent('### ' + linkedTitle + '\n' + artist + '\n' + metadata);
+
+  if (coverUrl) {
+    container.addSectionComponents(new SectionBuilder()
+      .addTextDisplayComponents(trackInfo)
+      .setThumbnailAccessory(new ThumbnailBuilder()
+        .setURL(coverUrl)
+        .setDescription('Cover ' + String(sourceTitle).slice(0, 100))));
+  } else {
+    container.addTextDisplayComponents(trackInfo);
+  }
+
+  container.addSeparatorComponents(new SeparatorBuilder());
+  if (playlist) {
+    const count = Math.max(0, Math.floor(Number(playlist.count) || 0));
+    addText('**' + count + ' lagu** telah dimasukkan mengikut susunan asal playlist.');
+  } else {
+    const queuePosition = Number(position);
+    const positionText = cancelled
+      ? 'Dibatalkan'
+      : playing ? 'Sedang dimainkan'
+        : Number.isInteger(queuePosition) && queuePosition > 0
+          ? '#' + String(queuePosition).padStart(2, '0')
+          : 'Dalam queue';
+    const requester = queueRequester(track?.requester);
+    addText('-# QUEUE POSITION\n**' + positionText + '**\n-# REQUESTED BY\n' + requester);
+    if (controls.length) container.addActionRowComponents(...controls);
+  }
+
+  return {
+    flags: MessageFlags.IsComponentsV2,
+    components: [container.toJSON()],
+    allowedMentions: { parse: [] }
+  };
+}
+
 function playerMenuRow() {
   return new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId('music_idle_menu').setLabel('Menu').setEmoji('📖').setStyle(ButtonStyle.Secondary),
@@ -277,4 +348,4 @@ function panelKey(components) {
   return JSON.stringify(normalize(components));
 }
 
-module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload };
+module.exports = { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload };

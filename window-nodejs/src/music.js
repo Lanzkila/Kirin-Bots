@@ -24,7 +24,7 @@ const prefixManager = require('./prefix');
 const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
-const { panelPayload, panelKey, idleMenuPayload, queuePayload } = require('./music-panel');
+const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueReceiptPayload } = require('./music-panel');
 const { lookupLyrics, lyricsPages } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
@@ -737,34 +737,20 @@ function requestButtons(track, disabled = false) {
 function queueCard(track, gid, options = {}) {
   const s = gid ? state(gid) : null;
   const positionInQueue = s ? s.queue.findIndex(item => item === track) + 1 : 0;
-  const nowPlaying = s?.current === track;
-  const cancelled = options.status === 'cancelled';
   const playlist = options.playlist || null;
+  const cancelled = options.status === 'cancelled';
+  const playing = s?.current === track;
+  const controls = !playlist && options.requestControls
+    ? requestButtons(track, cancelled)
+    : [];
 
-  const embed = new EmbedBuilder()
-    .setColor(activePlayerColor(gid, cancelled))
-    .setAuthor({
-      name: playlist
-        ? '📃 Playlist Added to Queue'
-        : cancelled
-          ? '❌ Request Dibatalkan'
-          : nowPlaying ? '▶️ Now Playing' : '✅ Added to Queue'
-    })
-    .setTitle(short(playlist?.title || track.title, 256))
-    .setURL(playlist?.url || track.url)
-    .setDescription(playlist
-      ? '**' + playlist.count + ' lagu** dimasukkan mengikut susunan asal playlist.\n\n▶️ Bermula dengan: [' + short(track.title, 90) + '](' + track.url + ')'
-      : (track.author || 'Tidak diketahui') + ' • ' + (track.duration ? time(track.duration) : 'LIVE / Unknown')
-        + (!cancelled && !nowPlaying && positionInQueue ? '\nPosisi queue: **#' + positionInQueue + '**' : ''));
-
-  if (playlist?.thumbnail) embed.setThumbnail(playlist.thumbnail);
-  else if (track.thumbnail && !playlist) embed.setThumbnail(track.thumbnail);
-  if (playlist) embed.setFooter({ text: 'Semua lagu ditambah dalam susunan playlist asal.' });
-
-  return {
-    embeds: [embed],
-    components: !playlist && options.requestControls ? requestButtons(track, cancelled) : []
-  };
+  return queueReceiptPayload(track, {
+    status: cancelled ? 'cancelled' : playing ? 'playing' : 'queued',
+    position: positionInQueue,
+    playlist,
+    color: activePlayerColor(gid, cancelled),
+    controls
+  });
 }
 
 const QUEUE_PAGE_SIZE = 10;
@@ -780,7 +766,7 @@ function queueView(gid, requestedPage = 0) {
 }
 
 async function queuePageButton(i) {
-  const match = /^music_queue_(?:page|refresh):(\\d+)$/.exec(i.customId);
+  const match = /^music_queue_(?:page|refresh):(\d+)$/.exec(i.customId);
   if (!match) return false;
 
   if (i.message?.author?.id !== i.client.user.id) {
@@ -788,7 +774,7 @@ async function queuePageButton(i) {
     return true;
   }
 
-  await i.update(queueView(i.guildId, Number(match[1])));
+  await i.update({ content: null, embeds: [], ...queueView(i.guildId, Number(match[1])) });
   return true;
 }
 
@@ -1340,10 +1326,14 @@ async function requestButton(i) {
     refresh(i.guildId);
   }
 
-  await i.update(queueCard(found.track, i.guildId, {
-    requestControls: true,
-    status: 'cancelled'
-  })).catch(async () => {
+  await i.update({
+    content: null,
+    embeds: [],
+    ...queueCard(found.track, i.guildId, {
+      requestControls: true,
+      status: 'cancelled'
+    })
+  }).catch(async () => {
     await i.reply({
       content: '✅ Request lagu dibatalkan.',
       flags: MessageFlags.Ephemeral
@@ -2147,7 +2137,7 @@ async function modal(i) {
 }
 
 async function button(i) {
-  if (i.customId.startsWith('music_queue_page:')) return queuePageButton(i);
+  if (i.customId.startsWith('music_queue_page:') || i.customId.startsWith('music_queue_refresh:')) return queuePageButton(i);
   if (i.customId.startsWith('music_lyrics_')) return lyricsPageButton(i);
   if (i.customId.startsWith('music_req_')) return requestButton(i);
   if (i.customId === 'music_resume_session') {
