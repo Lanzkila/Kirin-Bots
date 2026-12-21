@@ -4,14 +4,33 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:52 MYT_
+_Generated: 21 Dec 2026 • 22:02 MYT_
 
-## 21 Dec 2026 • 21:51 MYT — `2f7f4f3`
+## 21 Dec 2026 • 22:02 MYT — `24cc63a`
 
-**docs(readme): add Node.js runtime badges and dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f7f4f3b7aac48533f01155d8c1281be80b4d266)
+**refactor: rename Windows bot folder to window-nodejs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24cc63a1028fd26e2da42883d2a2d693da9a6715)
 
-- ✏️ Updated: `windows/README.md`
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/scripts/prepare-runtime.mjs`
+- ➕ Added: `window-nodejs/.gitignore`
+- ➕ Added: `window-nodejs/ADULT.md`
+- ➕ Added: `window-nodejs/L4D2.md`
+- ➕ Added: `window-nodejs/README.md`
+- ➕ Added: `window-nodejs/data/.gitkeep`
+- ➕ Added: `window-nodejs/data/advanced.json`
+- ➕ Added: `window-nodejs/data/music.json`
+- ➕ Added: `window-nodejs/docs/roadmap.txt`
+- ➕ Added: `window-nodejs/notes/2026-12-21.md`
+- ➕ Added: `window-nodejs/package-lock.json`
+- ➕ Added: `window-nodejs/package.json`
+- ➕ Added: `window-nodejs/release notes/2.1.1.md`
+- ➕ Added: `window-nodejs/release notes/2.1.2.md`
+- ➕ Added: `window-nodejs/release notes/2.1.3.md`
+- ➕ Added: `window-nodejs/release notes/2.2.0.md`
+- ➕ Added: `window-nodejs/release notes/2.2.1.md`
 
 ## 21 Dec 2026 • 21:51 MYT — `c2d0bda`
 
@@ -19,55 +38,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2d0bda6b5e48ecab25ca98c00acc6b91d778227)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 21 Dec 2026 • 21:31 MYT — `6c41012`
-
-**docs(windows): remove incorrectly date-named release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c41012047f822bc583a44125ce42f69a88cba9a)
-
-- ➖ Deleted: `windows/release notes/2026-12-21.md`
-
-## 21 Dec 2026 • 21:31 MYT — `5816f74`
-
-**docs(windows): add version 2.2.2 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5816f741b720ffc0037800949eda37dd5f0f6260)
-
-- ➕ Added: `windows/release notes/2.2.2.md`
-
-## 21 Dec 2026 • 21:31 MYT — `682c51e`
-
-**docs(windows): add 2026-12-21 development release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/682c51e2d1bd8b767ba7a41a55f09efe5f41137a)
-
-- ➕ Added: `windows/release notes/2026-12-21.md`
-
-## 21 Dec 2026 • 21:29 MYT — `c3d0a88`
-
-**docs(windows): add daily notes for 2026-12-21**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c3d0a8810d709a40de171967a718a6384a6be7c9)
-
-- ➕ Added: `windows/notes/2026-12-21.md`
-
-## 21 Dec 2026 • 21:06 MYT — `3c24c90`
-
-**test(music): assert literal player spacing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c24c9063b18be70bcd60cb523b23f27fa108d13)
-
-- ✏️ Updated: `windows/test/music-panel.test.js`
-
-## 21 Dec 2026 • 21:06 MYT — `7b9a384`
-
-**test(music): cover player metadata spacing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b9a3848a26186d852769ba6064f93239324b789)
-
-- ➕ Added: `windows/test/music-panel.test.js`
-
-## 21 Dec 2026 • 21:05 MYT — `8a66c9f`
-
-**fix(music): add spacing to player metadata row**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8a66c9f48f725d176f739be571ebc4ffe987a3ad)
-
-- ✏️ Updated: `windows/src/music-panel.js`
 
 ## 20 Dec 2026 • 17:25 MYT — `2415d44`
 
@@ -126,8 +96,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ➕ Added: `desktop/release notes/0.1.11.md`
-- ✏️ Updated: `windows/docs/roadmap.txt`
-- ✏️ Updated: `windows/release notes/2.2.1.md`
 
 ## 19 Dec 2026 • 23:46 MYT — `e05e3ee`
 
@@ -160,49 +128,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 19 Dec 2026 • 23:30 MYT — `0e7e984`
-
-**docs(windows): record chat presence CI results**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0e7e9842c7590a31e59b7067341bb966ef53a011)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 19 Dec 2026 • 23:29 MYT — `07c371a`
-
-**fix(windows): expose chat state in presence status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07c371a7d5524b1a28d8214aa8a5598c50c0088b)
-
-- ✏️ Updated: `windows/src/presence.js`
-
-## 19 Dec 2026 • 23:28 MYT — `f48ac1b`
-
-**feat(windows): reflect chat activity in auto presence**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f48ac1ba048cdec8329767b4efc56062d47ddd00)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-- ✏️ Updated: `windows/src/index.js`
-- ✏️ Updated: `windows/src/presence.js`
-- ✏️ Updated: `windows/test/presence.test.js`
-
-## 19 Dec 2026 • 23:20 MYT — `58fe555`
-
-**docs(windows): track playlist queue acceptance**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58fe55554eea2f30845b286ad3ecedb90ce7ebc2)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 19 Dec 2026 • 23:19 MYT — `da695ba`
-
-**feat(windows): support YouTube Music playlist queues**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da695ba7149133d2ab3e1a14490909ecb2a7df19)
-
-- ✏️ Updated: `windows/package.json`
-- ✏️ Updated: `windows/src/index.js`
-- ➕ Added: `windows/src/music-playlist.js`
-- ✏️ Updated: `windows/src/music-store.js`
-- ✏️ Updated: `windows/src/music.js`
-- ➕ Added: `windows/test/music-playlist.test.js`
 
 ## 19 Dec 2026 • 13:17 MYT — `c01183a`
 
@@ -244,257 +169,12 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/ui/main.js`
 - ✏️ Updated: `desktop/ui/style.css`
 
-## 18 Dec 2026 • 14:19 MYT — `f1db973`
-
-**docs(windows): close storage audit note in 2.2.1**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f1db97344e0a0ff9a9fb3fa41b955d6b32296615)
-
-- ✏️ Updated: `windows/release notes/2.2.1.md`
-
-## 18 Dec 2026 • 14:19 MYT — `bf7c9c1`
-
-**docs(windows): refresh Presence CI reference**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf7c9c11c83636740bb7790a7380b34973fb8843)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 18 Dec 2026 • 14:17 MYT — `29f2b9a`
-
-**docs(windows): record latest Windows CI and legacy preservation coverage**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/29f2b9a336cd661a435b62358d34f1c37411c9cc)
-
-- ✏️ Updated: `windows/release notes/2.2.1.md`
-
-## 18 Dec 2026 • 14:17 MYT — `aeb10f7`
-
-**docs(windows): close persistent-store audit and refresh CI status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aeb10f7cc75bd54c0ced70420158674a557a320d)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 18 Dec 2026 • 14:14 MYT — `88a4a75`
-
-**test(backup): preserve newer settings during legacy ZIP restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/88a4a75a496e2e9591e67c42cfee77612726f850)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 18 Dec 2026 • 14:14 MYT — `f736d93`
-
-**fix(backup): detect actual portable settings in legacy ZIP**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f736d9391e63e1b13bb8178c2318e4e2a4cbf4bd)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:13 MYT — `3ea5012`
-
-**fix(backup): preserve target rewards absent from legacy snapshots**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ea50128ec4f55b5672ec8997a0f886d6a81dc52)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:12 MYT — `31b760d`
-
-**fix(backup): preserve target settings absent from legacy ZIPs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/31b760d6cb71143de66e072d19d2461172cc60cf)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:11 MYT — `fb9ed64`
-
-**test(backup): verify feed polling checkpoints stay local**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fb9ed64f6a01f06d493a737912860d32325913f4)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 18 Dec 2026 • 14:10 MYT — `46fd833`
-
-**fix(backup): keep feed polling checkpoints local**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/46fd8335e3a25873c2d0f693759b86c1372c6aba)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:10 MYT — `452e485`
-
-**docs(windows): add Discord Presence command guide**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/452e4858fa6c1083f3c0464392124c0c5e8c1c95)
-
-- ✏️ Updated: `windows/README.md`
-
-## 18 Dec 2026 • 14:09 MYT — `722d844`
-
-**refactor(backup): share the KirinBackup archive builder**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/722d844c9d8bb8745caf6c9d111f1b698d2f7c1f)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:08 MYT — `4fc12bb`
-
-**docs(windows): correct unreleased 2.2.1 development notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4fc12bbf97d4898e353ccf019dd5de4e024c3984)
-
-- ✏️ Updated: `windows/release notes/2.2.1.md`
-
-## 18 Dec 2026 • 14:07 MYT — `0e03e9a`
-
-**docs(windows): sync roadmap with ten-store backup and CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0e03e9a725ea759e9f6f9eb0e0204876f1b20826)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 18 Dec 2026 • 14:07 MYT — `20d206a`
-
-**docs(windows): document ten-store KirinBackup and legacy import**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20d206adc655a377d0d683068782312abcb7c31c)
-
-- ✏️ Updated: `windows/README.md`
-
-## 18 Dec 2026 • 14:05 MYT — `1eb7fb8`
-
-**test(backup): update ten-store coverage and social restore checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1eb7fb827e6ee2fc0d512a84945727bc7e8259de)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 18 Dec 2026 • 14:04 MYT — `a04f7cf`
-
-**fix(backup): restore social and presence preferences safely**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a04f7cf37ba8612edeada252b91c492139adf408)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:03 MYT — `f699336`
-
-**feat(backup): include safe Windows social subscriptions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f699336acd377e4b581a3778e694d1e2912bce76)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:02 MYT — `fff55e5`
-
-**fix(backup): validate legacy ZIP input type and size**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fff55e5b1ae2b93e8f010e8223a5572057aae9ee)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:01 MYT — `4e901bc`
-
-**test(backup): align restored XP expectation with source fixture**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e901bccca11211c38f2bdcc0781bc7093fc63ec)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 18 Dec 2026 • 14:01 MYT — `5dfdbcc`
-
-**fix(backup): normalize optional reward role source**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dfdbccd57d8e7ae306ef1fd9d57e1ccaa8d76cd)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:01 MYT — `96ecaee`
-
-**test(backup): assert decrypted payload exclusions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96ecaeed8882822f650a4ebbc2241f6a3f2c982f)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 18 Dec 2026 • 14:00 MYT — `f38edd2`
-
-**fix(backup): enable safe data root for legacy ZIP reader**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f38edd2d75bd1d177d7dd61dbfc7ed70a57538c9)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 14:00 MYT — `2b00091`
-
-**fix(backup): use snapshot stores in archive builder**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b000910346088f888ea97ede153fc44a58177ce)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 13:59 MYT — `0425525`
-
-**fix(backup): map leveling reward roles to Windows schema**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/04255255779d2a1a32696a8aa3fe2790a6a7782f)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 13:59 MYT — `fa6c6fd`
-
-**test(backup): cover Windows optional stores and legacy ZIP import**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa6c6fd3a9acbdc20625c60f14b96c9f36a746f3)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 18 Dec 2026 • 13:58 MYT — `0a0cba2`
-
-**fix(backup): correct CLI line endings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a0cba2e83e4ab607d8cc1653542f8eaa3dd51a6)
-
-- ✏️ Updated: `windows/src/kirin-backup-cli.js`
-
-## 18 Dec 2026 • 13:58 MYT — `ffe8785`
-
-**feat(backup): expose legacy ZIP conversion script**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ffe8785847d9c9dc5abb2379c1599d6e7f2bfcad)
-
-- ✏️ Updated: `windows/package.json`
-
-## 18 Dec 2026 • 13:58 MYT — `d0340f7`
-
-**feat(backup): add read-only legacy ZIP conversion command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0340f72365859f4991aff3d6c8b38b41588a267)
-
-- ✏️ Updated: `windows/src/kirin-backup-cli.js`
-
-## 18 Dec 2026 • 13:57 MYT — `ab63c60`
-
-**fix(backup): simplify legacy import path validation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab63c6068442edd2c050bf8870c2fd6f9e98fc6d)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 18 Dec 2026 • 13:57 MYT — `332d3b9`
-
-**feat(backup): extend Windows portable stores and legacy ZIP import**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/332d3b90ddf64b05d4d77dc0f1dbca76cba47c5a)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
 ## 17 Dec 2026 • 21:02 MYT — `50a912b`
 
 **docs(backup): sync platform roadmap with implementation and CI**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50a912b66e1346ee868e40663752b0dba0d81d36)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 17 Dec 2026 • 21:02 MYT — `6b99ed5`
-
-**docs(backup): sync platform roadmap with implementation and CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b99ed561905bf23dd2772baeffaff6b622fc2a6)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 17 Dec 2026 • 20:48 MYT — `af354b9`
-
-**docs(backup): clarify CLI create requires stopped bot**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/af354b9e66441c986fb811b54d38fed509c0b722)
-
-- ✏️ Updated: `windows/README.md`
-
-## 17 Dec 2026 • 20:47 MYT — `83954da`
-
-**test(backup): require stopped runtime for external KBU file export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83954dab65a88e25f43605d23a869c77b579ef88)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 17 Dec 2026 • 20:47 MYT — `0d341c1`
-
-**fix(backup): replace the full portable leveling reminder queue**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d341c1d70f2aade67c8bd5c2d47ab22e04cc508)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:47 MYT — `4b5d7bc`
 
@@ -503,89 +183,12 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
-## 17 Dec 2026 • 20:47 MYT — `894d5f9`
-
-**docs(backup): update Windows KBU integration roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/894d5f90ba9fc0f9a0896b5c20492277b3fe88ed)
-
-- ✏️ Updated: `windows/docs/roadmap.txt`
-
-## 17 Dec 2026 • 20:44 MYT — `ea037af`
-
-**test(backup): cover Android community music and reminder mapping**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea037af56de0600908a5675be61aaa0135407204)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 17 Dec 2026 • 20:43 MYT — `1c22604`
-
-**fix(backup): remove duplicate adapter declarations**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c2260412ba7265ac8b5d5f158342ed6b86c5f0b)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 17 Dec 2026 • 20:42 MYT — `a3f6606`
-
-**fix(backup): include Android music fields and leveling reminders**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3f66068ccfc159d837f97c3652df3a7fcef6796)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 17 Dec 2026 • 20:40 MYT — `12c2f4a`
-
-**fix(backup): map music history and leveling reminders across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12c2f4a0b8775d6b4d8db03f59933abe37b7cf3d)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 17 Dec 2026 • 20:10 MYT — `9303124`
-
-**test(backup): preserve unrelated user metadata on restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/93031246a9592250d73f86fa62110d7eb71f4114)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 17 Dec 2026 • 20:10 MYT — `548796c`
-
-**test(backup): verify Android-to-Windows portable data mapping**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/548796cc4429b2ca38bd334e37aa5bd724eaaec8)
-
-- ✏️ Updated: `windows/test/kirin-backup.test.js`
-
-## 17 Dec 2026 • 20:08 MYT — `269ff31`
-
-**docs(backup): fix KBU restore command syntax**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/269ff31fc06055e28642361d5ec5ecd5cce08eac)
-
-- ✏️ Updated: `windows/README.md`
-
-## 17 Dec 2026 • 20:08 MYT — `3260682`
-
-**docs(backup): document universal KBU Windows commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/32606824e55bffa4a25b6e05b9750525cb26e34f)
-
-- ✏️ Updated: `windows/README.md`
-
 ## 17 Dec 2026 • 20:07 MYT — `3d8083f`
 
 **fix(backup): correct Desktop restore button lint regex**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d8083f43e25d2d9a5e5a6aaf7b130c4bcf8fadd)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 17 Dec 2026 • 20:07 MYT — `7b77137`
-
-**fix(backup): correct Discord ID validation in restore adapters**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b77137bce13402c4c92d1eae55544f23e9f4762)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
-## 17 Dec 2026 • 20:05 MYT — `6c0048e`
-
-**fix(backup): replace full leveling and music stores safely**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c0048ee6155b40a542e06fa9c3a95aebd1083ec)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
 
 ## 17 Dec 2026 • 20:03 MYT — `14b0338`
 
@@ -614,13 +217,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de8ad248fb6c3587451c8c227b7f88e5f1fd67b9)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 17 Dec 2026 • 20:02 MYT — `b4de788`
-
-**docs(backup): describe KBU export receipt**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b4de78860352c89e21ea6134dd6451fe3204e725)
-
-- ✏️ Updated: `windows/src/notification-center.js`
 
 ## 17 Dec 2026 • 20:02 MYT — `8b68d22`
 
@@ -664,13 +260,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
-## 17 Dec 2026 • 19:59 MYT — `0f8446e`
-
-**fix(backup): accept Android watchlist payload shape**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f8446e5d19fec40c4d303c62691d1f18109e90a)
-
-- ✏️ Updated: `windows/src/kirin-backup.js`
-
 ## 17 Dec 2026 • 19:56 MYT — `cb1eba8`
 
 **feat(backup): add safe Desktop KBU restore and export**  
@@ -685,68 +274,507 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/scripts/prepare-runtime.mjs`
 
-## 17 Dec 2026 • 19:56 MYT — `a3ab169`
+## 16 Dec 2026 • 21:21 MYT — `14d1bb8`
 
-**fix(backup): map portable music tracks to Windows schema**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3ab1694a8726aaccb509c155ba48aaac21b87b3)
+**fix(desktop): correct version validation regex**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14d1bb88c03af989a20bd120b68c7823e2ebd21c)
 
-- ✏️ Updated: `windows/src/kirin-backup.js`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
-## 17 Dec 2026 • 19:55 MYT — `f26dbcb`
+## 16 Dec 2026 • 21:20 MYT — `dd9667c`
 
-**fix(backup): preserve portable music statistics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f26dbcb055dee8fa40f6b7242c82ec368980c0e1)
+**fix(desktop): unify Android logo and synchronize version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd9667c8baa099074a0fdb8947189fcb3d87de07)
 
-- ✏️ Updated: `windows/src/kirin-backup.js`
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/package.json`
+- ✏️ Updated: `desktop/release notes/0.1.9.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/Cargo.toml`
+- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
+- ➕ Added: `desktop/ui/assets/kirinbots-icon.svg`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
-## 17 Dec 2026 • 19:54 MYT — `f087a5b`
+## 16 Dec 2026 • 20:44 MYT — `20624be`
 
-**fix(backup): normalize community votes and ticket IDs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f087a5bcf85ee37c28182c379dc84235aa4eea74)
+**fix(desktop): sync displayed version and auto-install updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20624be9ef297ffe27f6e8104ef3f79aa6aff19c)
 
-- ✏️ Updated: `windows/src/kirin-backup.js`
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.9.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
-## 17 Dec 2026 • 19:50 MYT — `629951d`
+## 16 Dec 2026 • 20:36 MYT — `920ecb9`
 
-**test(backup): cover Windows KBU export and restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/629951d4602c96671bc691ff5ff0cc054e559021)
+**feat(desktop): support in-place app updates for published releases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/920ecb987c554afb29918ded83c7a541bf61f8ae)
 
-- ➕ Added: `windows/test/kirin-backup.test.js`
+- ✏️ Updated: `desktop/README.md`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ➕ Added: `desktop/release notes/0.1.9.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
-## 17 Dec 2026 • 19:49 MYT — `a1e0569`
+## 16 Dec 2026 • 19:50 MYT — `70ca804`
 
-**test(backup): include KBU modules in syntax check**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1e05697ff36ceb3ce823290314d2d299aa5c73e)
+**docs(desktop): record 0.1.8 release workflow result**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ca804c96a3d931af7fbbee1472c9282d74cc71)
 
-- ✏️ Updated: `windows/package.json`
+- ✏️ Updated: `desktop/release notes/0.1.8.md`
 
-## 17 Dec 2026 • 19:49 MYT — `08d40b2`
+## 16 Dec 2026 • 19:50 MYT — `98e2943`
 
-**fix(backup): retain dashboard legacy size helper**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08d40b229ed62bbe0adf4af26ad78dc1adb8637d)
+**docs(desktop): record successful 0.1.8 backup export release**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98e2943d7cd35f77fff51470e65eb04cf62e49c5)
 
-- ✏️ Updated: `windows/src/notification-center.js`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
-## 17 Dec 2026 • 19:49 MYT — `538cc6a`
+## 16 Dec 2026 • 19:50 MYT — `5ffe56b`
 
-**feat(backup): expose KBU writer through bot bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/538cc6a74ee59359778b119c4317d31b0fa6be36)
+**docs(desktop): point README to 0.1.8 backup export release**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ffe56b6a5562705bab3b6e71cfd1b4b165b1bbe)
 
-- ✏️ Updated: `windows/src/index.js`
+- ✏️ Updated: `desktop/README.md`
 
-## 17 Dec 2026 • 19:49 MYT — `6c1997e`
+## 16 Dec 2026 • 19:40 MYT — `3f17e64`
 
-**feat(backup): add Windows backup CLI scripts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c1997e63b72a90c8966ff6572163c434bdd1a26)
+**docs(desktop): record passing Windows backup tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f17e642d031adea1b0dec3284a5dccca5e8947a)
 
-- ✏️ Updated: `windows/package.json`
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
-## 17 Dec 2026 • 19:49 MYT — `8fe6c18`
+## 16 Dec 2026 • 19:39 MYT — `2293363`
 
-**feat(backup): publish universal KBU from bot command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8fe6c1870cd97db426009acfc1d97495fbe69761)
+**test(desktop): verify Tauri backup command registration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/229336398e6d2ab7603e7c0a6d8b8d7551dc3042)
 
-- ✏️ Updated: `windows/src/notification-center.js`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 19:39 MYT — `f2895bd`
+
+**fix(desktop): format backup module labels correctly**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2895bd4179e8265ad7b46f9e6f7bb9c61de7238)
+
+- ✏️ Updated: `desktop/ui/index.html`
+
+## 16 Dec 2026 • 19:39 MYT — `e044b19`
+
+**fix(desktop): clarify control bridge errors and timeout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e044b19653dbb2115fd9102759b685d99c8be99a)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 19:38 MYT — `02d05e2`
+
+**docs(desktop): add 0.1.8 backup export release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02d05e2d2e66b3d415a2b4899ccc8f5ca1d24d8d)
+
+- ➕ Added: `desktop/release notes/0.1.8.md`
+
+## 16 Dec 2026 • 19:38 MYT — `628ed92`
+
+**docs(desktop): track 0.1.8 backup export integration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/628ed9221cf1eb733959feeb1b435f6f0b82c6ad)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 19:38 MYT — `67257b4`
+
+**docs(desktop): document live CMD-compatible backup export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67257b4d0ecd4f35864992206cc5ba8c3dbecb6c)
+
+- ✏️ Updated: `desktop/README.md`
+
+## 16 Dec 2026 • 19:37 MYT — `2806e76`
+
+**test(desktop): verify live CMD backup bridge and restore lock**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2806e762eba50738048a790aeb7219a70bd6619b)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 19:37 MYT — `589f45a`
+
+**style(desktop): show connected Windows backup engine status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/589f45ac14beb81ce1550f60fdc767cb2a879478)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 19:37 MYT — `778bb29`
+
+**feat(desktop): enable live backup ZIP export from Desktop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/778bb295e8b59fc3de607cb9536e9cbffa488feb)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 19:37 MYT — `912e60c`
+
+**feat(desktop): connect backup page to Windows CMD ZIP export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912e60c6251d3dd8ecfc31377bc0ed49f964a1a1)
+
+- ✏️ Updated: `desktop/ui/index.html`
+
+## 16 Dec 2026 • 19:36 MYT — `fd5fac4`
+
+**test(desktop): verify backup control bridge requests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd5fac44669a238b1be7697868554aee4419be28)
+
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
+
+## 16 Dec 2026 • 19:36 MYT — `732441f`
+
+**feat(desktop): add native save dialog for CMD backup export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/732441f12c7e14c50ae1553e29a5bcbdb41dbf08)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 19:35 MYT — `f2d8cc4`
+
+**feat(desktop): route backup export through bot bridge**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d8cc4b88342ca1b556378fb4554bd83a715b01)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 16 Dec 2026 • 18:48 MYT — `e59579c`
+
+**docs(desktop): track 0.1.7 Backup workspace prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e59579c32b2c4e0da9fd6f680ebe4b4329170fd8)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 18:48 MYT — `9b3b586`
+
+**docs(desktop): document Backup and Restore workspace**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b586c19b4fc751267c135522f86a64fc17f48)
+
+- ✏️ Updated: `desktop/README.md`
+
+## 16 Dec 2026 • 18:48 MYT — `3827928`
+
+**docs(desktop): prepare 0.1.7 Backup workspace release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3827928ca559e0f4c42258d1e47b7304aad11cc8)
+
+- ➕ Added: `desktop/release notes/0.1.7.md`
+
+## 16 Dec 2026 • 18:29 MYT — `9187958`
+
+**Harden desktop backup UI checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/91879586cf8167cbb2e53569b227b2541be12eeb)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 18:28 MYT — `2d20272`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d202722620176dc3a86471aa01f01a194c89d5e)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 18:28 MYT — `6a98257`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a982575b97a952e9e05601ad7c5436e1773b0bd)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 18:28 MYT — `75a5c56`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75a5c569e8e9323fa04e88a3c58fdf31a95cf5ad)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 18:28 MYT — `24e9552`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24e95529ae2a8e802dc082819f48b4348b7a0aaa)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 18:28 MYT — `b0c55c5`
+
+**Add Windows Desktop backup workspace shell**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0c55c5782269d0f51a6641e1cfe8c92bfd9208a)
+
+- ✏️ Updated: `desktop/ui/index.html`
+
+## 16 Dec 2026 • 18:12 MYT — `2e5c0ad`
+
+**docs(backup): align platform roadmaps with raw core first**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e5c0adc185fb29249aaacdbf5b84b8ac0a04f8b)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:43 MYT — `97eff54`
+
+**docs: remove duplicate KirinBackup roadmap section**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eff54f4ec9c2791f5e970357e354531311a65e)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:43 MYT — `3e0aff8`
+
+**docs: restore roadmap heading layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0aff89c7d05b8bcb2d88589f5d4cb5a3de3026)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:42 MYT — `7f5c98a`
+
+**docs: keep roadmap title formatting intact**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f5c98ac7338d70821ec3bab69383b90303ec2a0)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:42 MYT — `8857266`
+
+**docs(desktop): record KirinBackup integration roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8857266de426dac9126790c5f6a0504725f5967b)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:39 MYT — `417595d`
+
+**docs: rename backup format to KirinBots.KirinBackup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/417595d570409cb883fccadb1e0070f72d2f4bd0)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 17:35 MYT — `f9edfb4`
+
+**docs: track universal backup across platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9edfb42a8b5dc72c59c3a8c6edea8c9ba31823d)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 16:13 MYT — `70ddb76`
+
+**docs(desktop): record v0.1.6 prerelease and CI completion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ddb76a9ef2e6049ac4b739e41a38de74c70917)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 16:13 MYT — `92532dd`
+
+**docs(desktop): point README to v0.1.6 prerelease**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92532dda02d2782a15b521542abead04636382e5)
+
+- ✏️ Updated: `desktop/README.md`
+
+## 16 Dec 2026 • 16:00 MYT — `ce8a676`
+
+**docs(desktop): record Presence integration and successful installer CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8a676cb63115a8e95ad72e08e763e18baed3d0)
+
+- ✏️ Updated: `desktop/release notes/0.1.6.md`
+
+## 16 Dec 2026 • 15:55 MYT — `4ce6fc2`
+
+**docs(desktop): record CI results and remaining Presence acceptance tests [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce6fc250ae145e1ef96713a6648a1e4b291fea2)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:52 MYT — `4a3f54a`
+
+**fix(desktop): clarify Auto interval apply action [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a3f54ab2b6507732ea1a0d3fedb84c701a054a7)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:52 MYT — `f271d0d`
+
+**fix(desktop): allow Auto mode to be disabled with an unsaved interval [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f271d0dd0a76995eed2c312edcdbda986f366a1a)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:50 MYT — `437c528`
+
+**fix(desktop): keep Enter key submission for Presence form [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/437c528d6128a4b7db798f12d159f768d1d0d5d0)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:50 MYT — `2e6c4f8`
+
+**fix(desktop): resolve Rust release asset borrows and log buffer warnings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e6c4f86869b95312b6809832f704de340ad25de)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 15:49 MYT — `4d26871`
+
+**fix(desktop): preserve unsaved Presence form edits [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d2687168f19954c9b997db5d8c550647140c368)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:46 MYT — `aecb577`
+
+**docs(desktop): document Presence control page [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aecb577e3256c3a584729b8978ac064a576ca9ac)
+
+- ✏️ Updated: `desktop/README.md`
+
+## 16 Dec 2026 • 15:46 MYT — `85effc0`
+
+**docs(desktop): track Presence integration and verification status [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85effc0227603d173a1c88ce1036f9cdc608f172)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:45 MYT — `a6c44d7`
+
+**fix(desktop): align local bridge request timeout [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6c44d77b3c80834073d1c43f885bbb3e3f7e6ca)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 16 Dec 2026 • 15:45 MYT — `5f03aff`
+
+**fix(desktop): harden Presence bridge process checks [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f03affa83a629fea3695ee0e56eb2be5c4673e1)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 15:45 MYT — `2612635`
+
+**style(desktop): add Presence rotation empty state [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2612635dd783560bafa8bc7825deb4ef5a416b33)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 15:45 MYT — `df00afe`
+
+**test(desktop): include live Presence rotation elements in UI checks [skip ci]**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df00afef3cc55268a71080da0d9e70386fe4e63b)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 15:45 MYT — `637a427`
+
+**feat(desktop): populate Presence rotation from live bot status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/637a42787172d9c7673813798c497cdb8f12330f)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:44 MYT — `68f1adc`
+
+**fix(desktop): render live Presence rotation instead of static entries**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68f1adc7446f7982b7b3372118f907f354fdc650)
+
+- ✏️ Updated: `desktop/ui/index.html`
+
+## 16 Dec 2026 • 15:44 MYT — `07df83e`
+
+**test(desktop): clean up bridge shutdown test timeout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07df83e04a16639db1a9b4227f5ba91835ca6fd9)
+
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
+
+## 16 Dec 2026 • 15:43 MYT — `b713563`
+
+**test(desktop): validate Presence navigation and UI bindings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b713563d78805ad7780cbdfeb388e63b3f79e9f0)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+
+## 16 Dec 2026 • 15:43 MYT — `b65a615`
+
+**test(desktop): include Presence bridge tests in desktop checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b65a61599afa6b4d7350f9367a75a9b48d9e6104)
+
+- ✏️ Updated: `desktop/package.json`
+
+## 16 Dec 2026 • 15:42 MYT — `8e503ab`
+
+**test(desktop): cover local Presence bridge commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e503abe0608ea2e445e979873c63b8b2fe07089)
+
+- ➕ Added: `desktop/test/desktop-control.test.cjs`
+
+## 16 Dec 2026 • 15:41 MYT — `fa037bd`
+
+**style(desktop): add Presence page panels and slide navigation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa037bdb50eb7e4537b7471cdfebf24fcc65109c)
+
+- ✏️ Updated: `desktop/ui/style.css`
+
+## 16 Dec 2026 • 15:41 MYT — `20cf725`
+
+**fix(desktop): bind Presence manual form submit handler**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20cf7257ef49d4527a6a3d4a15cca41a3f2c2a86)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:40 MYT — `70ed110`
+
+**feat(desktop): connect Presence page to live bot controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ed11082ab730be85089d0aa8fb8755ee06bcb3)
+
+- ✏️ Updated: `desktop/ui/main.js`
+
+## 16 Dec 2026 • 15:40 MYT — `9da1c79`
+
+**feat(desktop): add dedicated Presence page and navigation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9da1c7940e5e32b9b021e3afe1fec5bd58e6da02)
+
+- ✏️ Updated: `desktop/ui/index.html`
+
+## 16 Dec 2026 • 15:39 MYT — `e7b5aa9`
+
+**feat(desktop): add Tauri Presence control commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7b5aa90ff5f73971544f419c3fb61971e2ee4c1)
+
+- ✏️ Updated: `desktop/src-tauri/src/main.rs`
+
+## 16 Dec 2026 • 15:39 MYT — `ea72f77`
+
+**feat(desktop): extend local bridge with Presence commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea72f77c323b4204f4d90ca79816162f482ebd5d)
+
+- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
+
+## 16 Dec 2026 • 15:23 MYT — `2bcdfc9`
+
+**[skip ci] docs: split Presence roadmap across three platforms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2bcdfc9bb6f62a0a559d72fc16b966ece15633ba)
+
+- ➕ Added: `desktop/docs/roadmap.txt`
+
+## 16 Dec 2026 • 15:20 MYT — `ec228c2`
+
+**[skip ci] chore: move Windows desktop app to repository root**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec228c22e4a177c2607db4f089c686bd2790edb7)
+
+- ➕ Added: `desktop/.gitignore`
+- ➕ Added: `desktop/README.md`
+- ➕ Added: `desktop/package.json`
+- ➕ Added: `desktop/release notes/0.1.0.md`
+- ➕ Added: `desktop/release notes/0.1.1.md`
+- ➕ Added: `desktop/release notes/0.1.2.md`
+- ➕ Added: `desktop/release notes/0.1.3.md`
+- ➕ Added: `desktop/release notes/0.1.4.md`
+- ➕ Added: `desktop/release notes/0.1.5.md`
+- ➕ Added: `desktop/release notes/0.1.6.md`
+- ➕ Added: `desktop/runtime-template/desktop-control.cjs`
+- ➕ Added: `desktop/scripts/check-ui.mjs`
+- ➕ Added: `desktop/scripts/prepare-runtime.mjs`
+- ➕ Added: `desktop/src-tauri/Cargo.toml`
+- ➕ Added: `desktop/src-tauri/build.rs`
+- ➕ Added: `desktop/src-tauri/capabilities/default.json`
+- ➕ Added: `desktop/src-tauri/icons/icon.ico`
+- ➕ Added: `desktop/src-tauri/src/main.rs`
+- ➕ Added: `desktop/src-tauri/tauri.conf.json`
+- ➕ Added: `desktop/ui/index.html`
 
 ---
 
