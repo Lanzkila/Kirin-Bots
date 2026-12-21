@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:47 MYT_
+_Generated: 21 Dec 2026 • 14:49 MYT_
+
+## 21 Dec 2026 • 14:49 MYT — `9d82b7b`
+
+**test(python): verify MusicStore rollback with Windows data fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d82b7bc94fbc3ac6eab832cba53134faa7c0f86)
+
+- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ## 21 Dec 2026 • 14:47 MYT — `c94a806`
 
@@ -809,18 +816,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b78f6f97d8709332fc907e3d42da2be0835768c)
 
 - ✏️ Updated: `windows-python/tests/test_runtime_help.py`
-
-## 20 Dec 2026 • 21:41 MYT — `4cb949d`
-
-**feat(python): port interactive command help center**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4cb949d31f2a178e20f85af812d2eb8dcc5116a8)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ➕ Added: `windows-python/src/runtime/help.py`
-- ➕ Added: `windows-python/tests/test_runtime_help.py`
 
 ---
 
