@@ -2,9 +2,107 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Python Changelog**.
 
-_Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
+_Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 23:40 MYT_
+_Generated: 21 Dec 2026 • 13:29 MYT_
+
+## 21 Dec 2026 • 13:26 MYT — `196996b`
+
+**refactor(python): isolate direct music alias behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/196996ba33ec8a923eb386d5ef74f72528ed27c6)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+
+## 21 Dec 2026 • 13:25 MYT — `1fa8948`
+
+**fix(python): register favorite music prefix alias**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1fa8948ea4fa12f5df442e03eac8318fb0b7f95f)
+
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+
+## 21 Dec 2026 • 13:23 MYT — `45ac90e`
+
+**docs(python): record Node prefix alias parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/45ac90ef43042e9c79484b525f355453bcf6b5cf)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+
+## 21 Dec 2026 • 13:23 MYT — `5b138c0`
+
+**feat(python): port legacy video prefix alias**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5b138c0a32f315f3552f5513f8538c3e235d16e4)
+
+- ✏️ Updated: `windows-python/src/runtime/video.py`
+- ➕ Added: `windows-python/tests/test_video.py`
+
+## 21 Dec 2026 • 13:22 MYT — `5421f17`
+
+**feat(python): port anime prefix command aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5421f1717e1e49a545b0c41635dd3971b577fb04)
+
+- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
+- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
+
+## 21 Dec 2026 • 13:21 MYT — `2baae61`
+
+**fix(python): match direct-only prefix play behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2baae6183ca3747e8ecbd9dbb14435c7603d64bc)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+
+## 21 Dec 2026 • 13:17 MYT — `48003f0`
+
+**feat(python): port legacy music prefix shortcuts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48003f0191a0eea79f65dabe3e238b2165c33a1e)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
+- ✏️ Updated: `windows-python/tests/test_music_commands.py`
+
+## 21 Dec 2026 • 13:08 MYT — `11f3170`
+
+**test(python): verify bidirectional KirinBackup interoperability**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/11f3170b525d5691be890f27aa683a0bb86671c3)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ➕ Added: `windows-python/tests/test_backup_cross_runtime.py`
+
+## 21 Dec 2026 • 13:03 MYT — `8005a3e`
+
+**fix(python): match persistent backup size accounting**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8005a3eaea9fd231d50edcd06412653e7dd1f4ba)
+
+- ✏️ Updated: `windows-python/src/backup/windows_adapter.py`
+- ✏️ Updated: `windows-python/src/runtime/notifications.py`
+- ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
+
+## 21 Dec 2026 • 12:59 MYT — `7e0a823`
+
+**fix(python): make imported backup destination exclusive**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e0a823d83cf8b378a61885328f2a32f48be876b)
+
+- ✏️ Updated: `windows-python/src/backup/windows_adapter.py`
+- ✏️ Updated: `windows-python/tests/test_windows_backup_adapter.py`
+
+## 21 Dec 2026 • 12:55 MYT — `9ab0066`
+
+**feat(python): port standalone KirinBackup CLI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9ab00668c898c88a70ff6a750f2bf2a97e2b9d8a)
+
+- ✏️ Updated: `windows-python/README.md`
+- ✏️ Updated: `windows-python/docs/porting-matrix.md`
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/pyproject.toml`
+- ➕ Added: `windows-python/src/backup/cli.py`
+- ➕ Added: `windows-python/tests/test_backup_cli.py`
 
 ## 20 Dec 2026 • 23:40 MYT — `c10c20d`
 
@@ -765,113 +863,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 - ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 20 Dec 2026 • 11:09 MYT — `0751a87`
-
-**fix(windows-python): harden Music settings and complete commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0751a87db0357e8ddf8446df2ff19889faac265a)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/storage/music_store.py`
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 20 Dec 2026 • 11:08 MYT — `a384fb0`
-
-**feat(windows-python): complete major Music feature port**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a384fb0018d7b96784b465605b7b9dc21b85a85f)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-- ✏️ Updated: `windows-python/src/runtime/audio_source.py`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/storage/music_store.py`
-- ✏️ Updated: `windows-python/tests/test_audio_source.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-- ➕ Added: `windows-python/tests/test_music_store.py`
-
-## 20 Dec 2026 • 06:10 MYT — `f00dadb`
-
-**test(windows-python): stabilize session restore position assertion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f00dadb0451ab4f9ccc7299f4edcdd20e4f2de4a)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 20 Dec 2026 • 06:08 MYT — `69539ce`
-
-**docs(windows-python): record music runtime implementation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69539cec42d4bd07aaa66ab62d5cc09d6e9fd1c0)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 06:06 MYT — `f5b3e6e`
-
-**fix(windows-python): test safe music panel publishing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5b3e6e26f3a7a0197bd39567e0eb249ef061b97)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 20 Dec 2026 • 06:05 MYT — `3c658dc`
-
-**fix(windows-python): resolve saved voice channel during recovery**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c658dca5d431026cb860ba47b9551a26091142f)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-
-## 20 Dec 2026 • 06:03 MYT — `4929889`
-
-**feat(windows-python): complete interactive music runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4929889cba766ff8d59d4177ac716cf1851db401)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ➕ Added: `windows-python/src/runtime/music_panel.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ➕ Added: `windows-python/tests/test_music_panel.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 05:54 MYT — `c0a8ab5`
-
-**test(windows-python): allow playback position clock drift**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c0a8ab5caded90bba1b93e2e30c03c58ec105141)
-
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-
-## 20 Dec 2026 • 05:53 MYT — `8d77b22`
-
-**feat(windows-python): add music recovery and lyrics runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d77b22a93299d292bc894bffa08f81f0b850029)
-
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
-- ➕ Added: `windows-python/src/services/music_lyrics.py`
-- ➕ Added: `windows-python/tests/test_music_lyrics_service.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_queue.py`
-
-## 20 Dec 2026 • 05:47 MYT — `26da0d9`
-
-**docs(windows-python): prioritize complete major feature families**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26da0d9252bdb9947a171d9094228ab0b97dee23)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 05:42 MYT — `fba05f1`
-
-**docs(windows-python): track music autoplay completion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fba05f17066c3ccbc22d0b4fca4646ed8e333c1e)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
