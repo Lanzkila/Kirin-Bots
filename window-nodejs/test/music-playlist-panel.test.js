@@ -88,7 +88,7 @@ test('playlist library stays within Discord container and action-row limits at f
     nextId: 'music_playlist:page:cccccccccccccccc:0',
     createId: 'music_playlist:create:cccccccccccccccc'
   });
-  const container = payload.components[0].toJSON();
+  const container = payload.components[0];
   const rows = collectNodes(container.components).filter(node => node.type === 1);
   assert.ok(container.components.length <= 10);
   assert.equal(rows.length, 5);
@@ -106,7 +106,8 @@ test('playlist library shows an empty state and disables unavailable navigation'
   const buttons = collectButtons(payload);
 
   assert.match(content, /Koleksi masih kosong/);
-  assert.match(content, /Showing 0 of 0 playlists/);
+  assert.match(content, /0 Playlists/);
+  assert.match(content, /Page 1\/1/);
   assert.equal(buttons.length, 3);
   assert.equal(buttons[0].disabled, true);
   assert.equal(buttons[2].disabled, true);
