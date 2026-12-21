@@ -314,7 +314,11 @@ class CommunityRuntime:
 
         guild = self.bot.get_guild(int(guild_id)) if self.bot is not None else None
         if guild is None:
-            return True
+            self.logger.warning(
+                "[Community] Guild unavailable; retaining expired temporary role for retry: %s.",
+                guild_id,
+            )
+            return False
 
         member = guild.get_member(int(user_id))
         if member is None:
@@ -351,7 +355,11 @@ class CommunityRuntime:
 
         guild = self.bot.get_guild(int(guild_id)) if self.bot is not None else None
         if guild is None:
-            return True
+            self.logger.warning(
+                "[Community] Guild unavailable; retaining pending ticket deletion for retry: %s.",
+                guild_id,
+            )
+            return False
 
         channel = guild.get_channel(int(channel_id))
         if channel is None:
