@@ -6,6 +6,13 @@ _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
 _Generated: 21 Dec 2026 • 19:05 MYT_
 
+## 21 Dec 2026 • 19:05 MYT — `864b2f6`
+
+**test(python): verify grouped command limit and prefix compatibility**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/864b2f68c551eaff1b23c251e2cb9a035a388a76)
+
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+
 ## 21 Dec 2026 • 19:04 MYT — `b4ecd12`
 
 **test(python): cover grouped system commands and prefix aliases**  
@@ -790,13 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f4b8ea1110b8147d9822d8574ed8561df802600)
 
 - ➕ Added: `windows-python/tests/test_ytdlp_async.py`
-
-## 20 Dec 2026 • 22:47 MYT — `f6b87c0`
-
-**docs(python): document playlist queue metadata behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6b87c0946024e559f786de50f49e833f4a2f9af)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
 
 ---
 
