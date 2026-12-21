@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:51 MYT_
+_Generated: 21 Dec 2026 • 21:52 MYT_
+
+## 21 Dec 2026 • 21:52 MYT — `72a1b7b`
+
+**docs(python): show current recommended runtime patch**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72a1b7bf3a0126ee5a0c134f0d609402be734cfe)
+
+- ✏️ Updated: `windows-python/README.md`
 
 ## 21 Dec 2026 • 21:51 MYT — `f787c24`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9c02ec66aa006de23e1afdd1534d740e03bbdaa)
 
 - ✏️ Updated: `windows-python/pyproject.toml`
-
-## 21 Dec 2026 • 16:15 MYT — `114dca0`
-
-**test(python): update legacy notify mock module path**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/114dca0ee2d9bd04ebaf70ae74ab7d92fff75bc9)
-
-- ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
 
 ---
 
