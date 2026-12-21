@@ -4,7 +4,28 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 00:44 MYT_
+_Generated: 22 Dec 2026 • 00:54 MYT_
+
+## 22 Dec 2026 • 00:54 MYT — `dbd228c`
+
+**docs(android): record About page crash fix for 0.3.26**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbd228c296c1d83e80fc2e5eeeecc569436a6319)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 00:54 MYT — `f5ad0b3`
+
+**fix(android): prevent crash when opening About page**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5ad0b3e3d68da04b085ba8048627f136d91f815)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 22 Dec 2026 • 00:49 MYT — `61e5884`
+
+**docs(android): record music playlist library redesign**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61e58847fae793da3e09b222f8f8fb27af17c8da)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 00:44 MYT — `0079ea8`
 
@@ -738,27 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/71cac32995fbd0de1da2ccb01f3ab91cf10a36f0)
 
 - ➕ Added: `android/release notes/0.3.20.md`
-
-## 18 Dec 2026 • 18:58 MYT — `1edd1f4`
-
-**chore(android): prepare v0.3.20 prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1edd1f46a3a2b690eea59b4324870a0244ec4318)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 18 Dec 2026 • 18:41 MYT — `ab72fcd`
-
-**fix(android): link audio support to bundled engine versions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ab72fcd84fa36f2fbcc2af31b0192b800f9518a1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 18 Dec 2026 • 18:40 MYT — `832b0b1`
-
-**docs(android): update media engine roadmap status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/832b0b107ac0aa683196bbe48b4e692b58460c75)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
