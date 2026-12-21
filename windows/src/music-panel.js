@@ -118,14 +118,14 @@ function panelPayload(s, { phase, color = 0x5865F2, voteSkip = false, twentyFour
         .addTextDisplayComponents(info)
         .setThumbnailAccessory(new ThumbnailBuilder().setURL(thumbnail).setDescription(`Cover ${String(track.title || 'lagu').slice(0, 100)}`)));
       else container.addTextDisplayComponents(info);
-      addText(`-# 🕒 Tempoh lagu: **${duration(track.duration)}**\n-# 🔊 ${s.volume}% • 📜 ${s.queue.length} lagu • ${text(track.source || 'Music', 40)}`);
+      addText(`-# [🕒](https://discord.com/assets/741452e67010d534.svg) Tempoh lagu: **${duration(track.duration)}** • [🔊](https://discord.com/assets/6446faea65f88f9b.svg) ${s.volume}% • [📜](https://discord.com/assets/9b50a2e1be3cd515.svg) ${s.queue.length} lagu • ${text(track.source || 'Music', 40)}`);
       const modes = [s.loop && '🔁 Loop lagu', s.autoplay && '♾️ Autoplay'].filter(Boolean);
       if (modes.length) addText(`-# ${modes.join(' • ')}`);
     }
 
     const voiceStatus = phase === 'reconnecting' ? 'Menyambung semula'
       : !s.connection ? 'Terputus' : s.connection.state?.status === 'ready' ? 'Bersambung' : 'Menyambung';
-    addText(`🔈 ${voiceMention(s.voiceChannelId || s.lastVoiceChannelId)} • ${voiceStatus}`);
+    addText(`[🔈](https://discord.com/assets/3da910354aae5c93.svg) **${voiceMention(s.voiceChannelId || s.lastVoiceChannelId)}** • ${voiceStatus}`);
 
     if (!track && phase === 'empty') addText(`### Queue kosong\n${s.lastEnded ? 'Lagu sudah selesai. ' : ''}Buka **Menu** untuk tambah lagu atau pilih lagu tersimpan.`);
     if (!track && resumeAvailable) addText('-# ♻️ Sesi terakhir tersedia dalam **Menu → Resume sesi terakhir**.');
