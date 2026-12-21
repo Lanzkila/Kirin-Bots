@@ -11,6 +11,7 @@ Foundation and audit (WIP 2026-12-20)
 - [DONE] Port Presence activity validation, config normalization, chat activity mapping/durations and activity-priority selection as pure Python logic.
 - [DONE] Add isolated unit tests for both original core modules.
 - [DONE] Add an independent Python CI workflow for Python 3.11, 3.12 and 3.13.
+- [WIP] Expand the Python core CI matrix to Python 3.14 and latest stable Python 3.15.3 across Windows/Linux. Keep Pycord 2.8.1 voice validation on its documented Python range (3.12 and 3.14) and run 3.15.3 voice checks as non-blocking compatibility experiments until upstream support is explicit.
 - [DONE] Add a Python-only rolling one-month changelog workflow writing to `windows-python/CHANGELOG.md`.
 - [DONE] Keep Node.js CI and Windows changelog tracking separate from Python-only source changes.
 - [DONE] Add typed configuration and a restricted `.env` parser; exclude secrets from object representations and add `.env` ignore rules.
