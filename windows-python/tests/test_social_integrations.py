@@ -143,6 +143,26 @@ class FakeEmbed:
 class FakeDiscord:
     Embed = FakeEmbed
 
+    class ButtonStyle:
+        link = "link"
+        secondary = "secondary"
+
+    class ui:
+        class View:
+            def __init__(self, *, timeout=None):
+                self.timeout = timeout
+                self.children = []
+            def add_item(self, item):
+                self.children.append(item)
+
+        class Button:
+            def __init__(self, *, style, label, url=None, emoji=None):
+                self.style = style
+                self.label = label
+                self.url = url
+                self.emoji = emoji
+                self.callback = None
+
     class AllowedMentions:
         @staticmethod
         def none():
@@ -193,6 +213,9 @@ class SocialRuntimeTests(unittest.IsolatedAsyncioTestCase):
             all_sources = [source]
             await runtime._poll_source("123456789012345678", source, all_sources)
             self.assertEqual([item["embed"].kwargs["title"] for item in channel.sent], ["Older", "Newest"])
+            self.assertEqual([button.label for button in channel.sent[0]["view"].children], ["Tonton Video", "More Info"])
+            self.assertEqual(channel.sent[0]["view"].children[0].url, "https://youtube.com/watch?v=old")
+            self.assertTrue(callable(channel.sent[0]["view"].children[1].callback))
             self.assertEqual(source["lastKey"], "new")
             self.assertEqual(len(feed.list()), 2)
 
