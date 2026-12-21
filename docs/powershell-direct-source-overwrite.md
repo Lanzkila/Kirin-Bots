@@ -4,12 +4,13 @@ Gunakan template ini apabila pengguna meminta kemas kini fail source terus darip
 
 ## Peraturan wajib
 
-1. Kekalkan bentuk PowerShell asal pengguna: `$root`, `$paths`, carian `$target`, fail sementara `$temp`, `Invoke-WebRequest`, `node --check`, kemudian `Copy-Item` terus ke target.
+1. Kekalkan bentuk PowerShell asal pengguna: `$root`, `$paths`, carian `$target`, fail sementara `$temp`, `Invoke-WebRequest`, pemeriksaan sintaks, kemudian `Copy-Item` terus ke target.
 2. **Jangan cipta fail backup `.bak`.** Pengguna membuat ZIP projek sendiri sebelum overwrite apabila mahu salinan keselamatan.
 3. Jangan gunakan ZIP download, `git pull`, clone semula, reset, clean, atau padam folder.
 4. Jangan tambah sistem patch/rollback atau loop baharu jika pengguna hanya minta menyesuaikan template satu fail. Kekalkan template ringkas ini dan ubah hanya nama fail, path tempatan, serta URL Raw yang diperlukan.
 5. Semak sintaks fail sementara sebelum overwrite. Jika semakan gagal, buang fail sementara dan hentikan proses tanpa menyentuh fail asal.
-6. Untuk beberapa fail, gunakan blok yang sama bagi setiap fail; jangan tukar corak asas kepada updater lain tanpa diminta.
+6. Untuk beberapa fail, kekalkan corak overwrite yang telah dipersetujui. Jangan ubah corak asas kepada updater lain tanpa diminta.
+7. **Selepas semua fail berjaya di-overwrite, buka satu tetingkap PowerShell baharu di folder projek.** Letakkan arahan pembuka di penghujung skrip, selepas semua loop overwrite dan mesej kejayaan. Jangan letakkannya di dalam loop kerana ia akan membuka banyak tetingkap.
 
 ## Template asal — tanpa backup
 
@@ -51,6 +52,26 @@ Remove-Item $temp -Force
 Write-Host "Fail berjaya dikemas kini: $target"
 ```
 
+## Buka PowerShell selepas overwrite
+
+Untuk skrip yang mengemas kini beberapa fail, letakkan arahan ini **sekali sahaja di hujung skrip**, selepas semua fail selesai disalin dan mesej kejayaan dipaparkan:
+
+```powershell
+Start-Process powershell.exe -ArgumentList @(
+    "-NoExit",
+    "-Command",
+    "Set-Location -LiteralPath '$root'"
+)
+```
+
+Hasilnya, satu tetingkap PowerShell baharu akan terbuka dan kekal pada folder projek, contohnya:
+
+```powershell
+PS C:\Users\USER\Desktop\PG Bot>
+```
+
+Arahan ini hanya membuka PowerShell di folder projek. Ia **tidak** menjalankan `npm start`, tidak melancarkan bot, dan tidak membuka tetingkap berulang kali.
+
 ## Path source Node.js Kirin-Bots
 
 Untuk source Node.js dalam repo ini, folder dan URL sebenar ialah:
@@ -66,7 +87,6 @@ Oleh itu, apabila template digunakan untuk Kirin-Bots sendiri, sesuaikan dua pat
 - Tiada fail `.bak` dihasilkan.
 - Fail lain dan folder lain tidak disentuh.
 - Jika sintaks tidak lulus, fail asal kekal seperti sedia ada.
-
 
 ## Versi Python — tanpa backup
 
@@ -111,6 +131,8 @@ Remove-Item $temp -Force
 
 Write-Host "Fail Python berjaya dikemas kini: $target"
 ```
+
+Selepas proses overwrite Python selesai, gunakan arahan pembuka PowerShell yang sama di atas, sekali sahaja di hujung skrip.
 
 ## Path source Python Kirin-Bots
 
