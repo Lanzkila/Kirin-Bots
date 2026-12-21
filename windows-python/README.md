@@ -5,7 +5,7 @@ Status: **WIP — major Python ports are now wired for Music, Community/Moderati
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `windows/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `windows/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.14.x%20(Voice)-3776AB?logo=python&logoColor=white" alt="Recommended Python 3.14 series for Discord voice runtime">
+  <img src="https://img.shields.io/badge/Python-3.14.11%20(Voice)-3776AB?logo=python&logoColor=white" alt="Recommended Python 3.14.11 patch for Discord voice runtime">
   <img src="https://img.shields.io/badge/Core%20CI-3.11--3.15.3-3776AB?logo=python&logoColor=white" alt="Core test matrix Python 3.11 through 3.15.3">
 </p>
 
