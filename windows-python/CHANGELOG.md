@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 16:15 MYT_
+_Generated: 21 Dec 2026 • 16:16 MYT_
+
+## 21 Dec 2026 • 16:15 MYT — `114dca0`
+
+**test(python): update legacy notify mock module path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/114dca0ee2d9bd04ebaf70ae74ab7d92fff75bc9)
+
+- ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
 
 ## 21 Dec 2026 • 16:15 MYT — `1781b92`
 
@@ -790,13 +797,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98d5dd152022c92c2aba6fc039d70f95f1ebac7c)
 
 - ✏️ Updated: `windows-python/src/runtime/help.py`
-
-## 20 Dec 2026 • 22:35 MYT — `535660b`
-
-**test(python): cover Presence manager atomic Auto updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/535660bf2941d28b31a608e4f2c0d2d63f08d7cb)
-
-- ➕ Added: `windows-python/tests/test_presence_manager.py`
 
 ---
 
