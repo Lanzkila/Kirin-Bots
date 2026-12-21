@@ -189,8 +189,9 @@ class MusicStoreSettingsTests(unittest.TestCase):
 
         server = self.store.server_stats("guild-1")
         self.assertEqual(server["topRequester"][0], "user-1")
-        self.assertEqual(server["topTrack"], ["Song A", 2])
-        self.assertEqual(server["topArtist"], ["Artist A", 2])
+        # Node.js server-wide song/artist totals are incremented on playback, not request.
+        self.assertEqual(server["topTrack"], ["Song A", 1])
+        self.assertEqual(server["topArtist"], ["Artist A", 1])
 
     def test_session_snapshots_are_isolated_and_restore_fallback_is_preserved(self):
         session = {
