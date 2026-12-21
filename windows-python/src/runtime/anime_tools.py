@@ -104,15 +104,46 @@ def _source_view(discord: Any, requester_id: int, detail_embed: Any, links: list
         if safe_url:
             view.add_item(discord.ui.Button(label=label[:80], style=discord.ButtonStyle.link, url=safe_url))
     if detail_embed is not None:
-        button = discord.ui.Button(label="Maklumat", style=discord.ButtonStyle.secondary, emoji="ℹ️")
+        button = discord.ui.Button(style=discord.ButtonStyle.secondary, emoji="ℹ️", custom_id="anime_tools:info")
 
         async def show_details(interaction: Any) -> None:
-            await interaction.response.send_message(embed=detail_embed, ephemeral=True)
+            ui = getattr(discord, "ui", None)
+            modal_type = getattr(ui, "DesignerModal", None)
+            text_type = getattr(ui, "TextDisplay", None)
+            if callable(modal_type) and callable(text_type):
+                blocks = [f"### {_safe(getattr(detail_embed, 'title', None) or 'Maklumat Anime', 180)}"]
+                description = str(getattr(detail_embed, "description", "") or "")
+                if description: blocks.append(description[:1500])
+                for field in getattr(detail_embed, "fields", []) or []:
+                    blocks.append(f"**{_safe(field.name, 120)}**\n{_safe(field.value, 900)}")
+                url = _https(getattr(detail_embed, "url", None))
+                if url: blocks.append(f"-# [Sumber AniList]({url})\n-# Popup ini hanya boleh dilihat oleh pengguna yang membukanya.")
+                parts = []
+                remaining = 3900
+                for block in blocks[:5]:
+                    if remaining <= 0: break
+                    text = block[:remaining]
+                    parts.append(text_type(text))
+                    remaining -= len(text)
+                owner_id = str(getattr(getattr(interaction, "user", None), "id", ""))
+                class AnimeInfoModal(modal_type):
+                    async def on_submit(self, modal_interaction: Any) -> None:
+                        if str(getattr(getattr(modal_interaction, "user", None), "id", "")) != owner_id:
+                            await modal_interaction.response.send_message("❌ Popup ini bukan untuk pengguna ini.", ephemeral=True)
+                        else:
+                            await modal_interaction.response.defer()
+                await interaction.response.send_modal(AnimeInfoModal(
+                    *parts, title="Maklumat anime", custom_id=f"anime_tools:modal:{owner_id}", timeout=120
+                ))
+                return
+            await interaction.response.send_message(
+                embed=detail_embed, ephemeral=True,
+                allowed_mentions=discord.AllowedMentions.none(),
+            )
 
         button.callback = show_details
         view.add_item(button)
     return view if view.children else None
-
 
 async def _defer(ctx: Any) -> None:
     if bool(getattr(ctx, "is_app", False)):
