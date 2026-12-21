@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 19:40 MYT_
+_Generated: 21 Dec 2026 • 19:41 MYT_
+
+## 21 Dec 2026 • 19:41 MYT — `a7593c2`
+
+**fix(python): escape newline in idle music details**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7593c2be9c0a854825fedf14c543794c236235b)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 21 Dec 2026 • 19:40 MYT — `d4f6054`
 
@@ -779,14 +786,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f66747a14120112ad5b2387c5e9e3b0118da3d6)
 
 - ✏️ Updated: `windows-python/tests/test_anime_tools.py`
-
-## 20 Dec 2026 • 23:25 MYT — `4791973`
-
-**docs(python): mark manual publisher parity CI verified**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/479197369542c55646834a2c9899ec9c9352487c)
-
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
