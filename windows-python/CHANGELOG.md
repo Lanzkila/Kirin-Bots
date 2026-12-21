@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 00:35 MYT_
+_Generated: 22 Dec 2026 • 01:35 MYT_
+
+## 22 Dec 2026 • 01:35 MYT — `f22c004`
+
+**fix(music): clamp Python queue titles and add reveal buttons**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f22c004fd7aab47c1a1238ec1cc53b7fffec8010)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 22 Dec 2026 • 00:34 MYT — `5ef645e`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e13dea16db9b53bfe3d42245d0879c2e05171807)
 
 - ✏️ Updated: `windows-python/README.md`
-
-## 21 Dec 2026 • 16:42 MYT — `ebc7af3`
-
-**docs(python): track Python 3.15 compatibility work**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ebc7af35777694dd985964d8fd76a6e83006ffaf)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
