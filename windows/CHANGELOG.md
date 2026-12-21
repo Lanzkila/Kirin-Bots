@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **20 Nov 2026 — 20 Dec 2026** (rolling one-month window)_
+_Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 20 Dec 2026 • 17:25 MYT_
+_Generated: 21 Dec 2026 • 21:06 MYT_
+
+## 21 Dec 2026 • 21:06 MYT — `7b9a384`
+
+**test(music): cover player metadata spacing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b9a3848a26186d852769ba6064f93239324b789)
+
+- ➕ Added: `windows/test/music-panel.test.js`
+
+## 21 Dec 2026 • 21:05 MYT — `8a66c9f`
+
+**fix(music): add spacing to player metadata row**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8a66c9f48f725d176f739be571ebc4ffe987a3ad)
+
+- ✏️ Updated: `windows/src/music-panel.js`
 
 ## 20 Dec 2026 • 17:25 MYT — `2415d44`
 
@@ -733,35 +747,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14d1bb88c03af989a20bd120b68c7823e2ebd21c)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 21:20 MYT — `dd9667c`
-
-**fix(desktop): unify Android logo and synchronize version**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd9667c8baa099074a0fdb8947189fcb3d87de07)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ✏️ Updated: `desktop/release notes/0.1.9.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/Cargo.toml`
-- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
-- ➕ Added: `desktop/ui/assets/kirinbots-icon.svg`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 20:44 MYT — `20624be`
-
-**fix(desktop): sync displayed version and auto-install updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20624be9ef297ffe27f6e8104ef3f79aa6aff19c)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.9.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
