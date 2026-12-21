@@ -240,10 +240,58 @@ class SocialIntegrationsRuntime:
             channel = channel_getter(identifier) if callable(channel_getter) else None
         return channel if _text_channel(channel) else None
 
+    def _social_view(self, source: Mapping[str, Any], item: Mapping[str, Any]) -> Any:
+        """Build source and More Info controls for a delivered social card."""
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            return None
+        kind = str(source.get("type") or "").lower()
+        link = str(item.get("link") or source.get("url") or "")
+        if not link.startswith("https://"):
+            return None
+        labels = {"youtube": "Tonton Video", "twitch": "Tonton Live", "github": "Buka Release"}
+        names = {"youtube": "YouTube", "twitch": "Twitch", "github": "GitHub"}
+        view = view_type(timeout=180)
+        view.add_item(button_type(style=styles.link, label=labels.get(kind, "Buka Sumber"), url=link))
+        info = button_type(style=styles.secondary, label="More Info", emoji="ℹ️")
+
+        async def show_info(interaction: Any) -> None:
+            title = _short(item.get("title") or "Kemas kini baru", 240)
+            author = _short(item.get("author") or source.get("source"), 180)
+            description = _short(item.get("description") or "Tiada penerangan disediakan.", 1800)
+            embed = self.discord.Embed(
+                title=title, url=link, description=description,
+                colour={"youtube": 0xFF0000, "twitch": 0x9146FF, "github": 0x24292F}.get(kind, 0x5865F2),
+            )
+            embed.set_author(name=f"{names.get(kind, 'Social')} · More Info")
+            embed.add_field(name="Sumber", value=author or "Tidak tersedia", inline=False)
+            published = item.get("date")
+            if isinstance(published, int) and published > 0:
+                embed.add_field(name="Diterbitkan", value=f"<t:{published // 1000}:F>", inline=False)
+            embed.set_footer(text="Maklumat daripada sumber asal")
+            await interaction.response.send_message(
+                embed=embed, ephemeral=True, allowed_mentions=self.discord.AllowedMentions.none()
+            )
+
+        info.callback = show_info
+        view.add_item(info)
+        return view
     async def _deliver(self, channel: Any, payload: Mapping[str, Any]) -> Any:
-        if self.notifications is not None:
-            return await self.notifications.send_or_queue(channel, payload, "Social")
-        return await channel.send(**dict(payload))
+        body = dict(payload)
+        if self.notifications is None:
+            return await channel.send(**body)
+        try:
+            return await self.notifications.send_or_queue(channel, body, "Social")
+        except ValueError as error:
+            # Preserve Quiet Hours: queue a non-interactive copy if a live View cannot be restored.
+            if body.get("view") is None or "interaktif" not in str(error).lower():
+                raise
+            fallback = dict(body)
+            fallback.pop("view", None)
+            return await self.notifications.send_or_queue(channel, fallback, "Social")
 
     def _embed_payload(
         self,
@@ -288,6 +336,9 @@ class SocialIntegrationsRuntime:
         if channel is None:
             raise RuntimeError("Discord channel tujuan sumber sosial tidak dijumpai.")
         payload = self._embed_payload(source, item, test=test)
+        view = self._social_view(source, item)
+        if view is not None:
+            payload["view"] = view
         result = await self._deliver(channel, payload)
         if not test:
             self.feed_store.record({
