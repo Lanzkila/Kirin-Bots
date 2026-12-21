@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:41 MYT_
+_Generated: 21 Dec 2026 • 13:42 MYT_
+
+## 21 Dec 2026 • 13:42 MYT — `180f144`
+
+**docs(python): record Community FeatureStore CI coverage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/180f1445609eb9da892ca109ea7c7ed036147c8c)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 13:41 MYT — `0d75488`
 
@@ -840,16 +847,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 - ✏️ Updated: `windows-python/tests/test_anime_services.py`
-
-## 20 Dec 2026 • 11:31 MYT — `ddc7d30`
-
-**test(windows-python): harden AniList and MAL feed contracts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ddc7d30a26146fb61799fe0ad1a522751f4313c6)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_integrations.py`
-- ✏️ Updated: `windows-python/src/services/mal_news.py`
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-- ➕ Added: `windows-python/tests/test_anime_services.py`
 
 ---
 
