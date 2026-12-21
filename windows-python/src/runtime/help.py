@@ -81,7 +81,7 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
         "items": [
             (("suggest", "suggestconfig", "suggeststatus"), "Hantar dan urus suggestion."),
             (("ticket",), "Sediakan panel support dan tutup ticket."),
-            (("rolemenu", "temprole"), "Role menu dan temporary role."),
+            (("rolemenu", "moderation temprole"), "Role menu dan temporary role."),
             (("setup",), "Welcome, leave, log, auto-role dan channel server."),
         ],
         "examples": [
@@ -95,14 +95,14 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
         "label": "Moderation", "emoji": "🛡️",
         "description": "Amaran, sekatan, AutoMod dan rekod kes.",
         "items": [
-            (("warn", "warnings", "clearwarnings"), "Beri, semak dan kosongkan amaran."),
-            (("timeout", "kick", "ban", "unban"), "Urus sekatan dan akses ahli."),
-            (("purge", "lock", "unlock", "slowmode"), "Kawal mesej dan akses channel."),
-            (("case", "cases", "caseadmin", "automod"), "Urus rekod kes dan AutoMod."),
+            (("moderation warn", "moderation warnings", "moderation clearwarnings"), "Beri, semak dan kosongkan amaran."),
+            (("moderation timeout", "moderation kick", "moderation ban", "moderation unban"), "Urus sekatan dan akses ahli."),
+            (("moderation purge", "moderation lock", "moderation unlock", "moderation slowmode"), "Kawal mesej dan akses channel."),
+            (("moderation case", "moderation cases", "caseadmin", "automod"), "Urus rekod kes dan AutoMod."),
         ],
         "examples": [
-            ("/warn user:@Ahli reason:Spam", "Beri amaran berserta sebab."),
-            ("/warnings user:@Ahli", "Semak amaran ahli."),
+            ("/moderation warn user:@Ahli reason:Spam", "Beri amaran berserta sebab."),
+            ("/moderation warnings user:@Ahli", "Semak amaran ahli."),
             ("/automod", "Lihat tetapan AutoMod."),
         ],
         "guide": "Tindakan mengikuti permission dan hierarki role. Bot memerlukan permission Discord yang sepadan.",
@@ -114,6 +114,7 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
             (("help", "ping", "prefix"), "Pusat bantuan, latency dan prefix."),
             (("rank", "leaderboard", "serverstats"), "Lihat level, XP dan statistik server."),
             (("reminder", "ai", "setaichannel"), "Reminder dan Gemini AI."),
+            (("system status", "system userinfo", "system serverinfo", "system avatar"), "Status bot, profil pengguna dan maklumat server."),
         ],
         "examples": [
             ("/help", "Buka pusat bantuan Kirin."),
