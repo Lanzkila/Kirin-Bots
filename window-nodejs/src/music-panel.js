@@ -199,13 +199,15 @@ function queueReceiptPayload(track, {
   const container = new ContainerBuilder().setAccentColor(accent);
   const addText = content => container.addTextDisplayComponents(new TextDisplayBuilder().setContent(content));
 
-  addText('-# 🎵 KIRIN MUSIC • REQUEST');
+  addText(playing && !playlist
+    ? '-# 🎵 KIRIN MUSIC\n-# NOW PLAYING • 🟢 PLAYING'
+    : '-# 🎵 KIRIN MUSIC • REQUEST');
   const heading = playlist
     ? '📃 Playlist Added to Queue'
     : cancelled
       ? '❌ Request Dibatalkan'
       : playing ? '▶️ Sedang Dimainkan' : '✅ Added to Queue';
-  addText('## ' + heading);
+  if (!playing || playlist) addText('## ' + heading);
 
   const sourceTitle = playlist?.title || track?.title || 'Tidak diketahui';
   const title = text(sourceTitle, 120);
@@ -219,6 +221,37 @@ function queueReceiptPayload(track, {
     ? '-# Bermula dengan: ' + text(track?.title || 'Tidak diketahui', 100)
     : '-# ' + duration(track?.duration) + ' • ' + text(track?.source || 'Music', 40);
   const trackInfo = new TextDisplayBuilder().setContent('### ' + linkedTitle + '\n' + artist + '\n' + metadata);
+
+  // The Now Playing receipt has its own layout; queued and cancelled receipts stay unchanged.
+  if (playing && !playlist) {
+    const nowPlayingMeta = new TextDisplayBuilder().setContent(
+      '### ' + linkedTitle + '\n' + artist + '\n-# 🕒 ' + duration(track?.duration)
+        + ' • ' + text(track?.source || 'Music', 40)
+        + (targetUrl ? '\n[↗ Buka lagu asal](' + targetUrl + ')' : '')
+    );
+
+    if (coverUrl) {
+      container.addSectionComponents(new SectionBuilder()
+        .addTextDisplayComponents(nowPlayingMeta)
+        .setThumbnailAccessory(new ThumbnailBuilder()
+          .setURL(coverUrl)
+          .setDescription('Cover ' + String(sourceTitle).slice(0, 100))));
+    } else {
+      container.addTextDisplayComponents(nowPlayingMeta);
+    }
+
+    container.addSeparatorComponents(new SeparatorBuilder());
+    addText('-# REQUESTED BY\n**' + queueRequester(track?.requester) + '**');
+    container.addSeparatorComponents(new SeparatorBuilder());
+    addText('-# KIRIN MUSIC PLAYER • ▶️ Sedang Dimainkan');
+
+    if (controls.length) container.addActionRowComponents(...controls);
+    return {
+      flags: MessageFlags.IsComponentsV2,
+      components: [container.toJSON()],
+      allowedMentions: { parse: [] }
+    };
+  }
 
   if (coverUrl) {
     container.addSectionComponents(new SectionBuilder()

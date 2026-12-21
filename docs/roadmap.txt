@@ -7,3 +7,4 @@ GitHub Actions Workflow Reliability
 - [DONE] Pass CI run #76: actionlint, Windows bot syntax/tests, and legacy hosted-controller tests all succeeded.
 - [WIP] Run a controlled workflow_dispatch release build for Android and Windows; the release workflow remains manual-only while automatic push publishing is paused.
 - [WIP] Add individual transparent Android, Desktop, Node.js, and Python logos with labels to the Android splash screen; validate vector resources and the Android build.
+- [WIP] Rework the Node.js Now Playing request receipt card only; preserve Added to Queue and Request Cancelled layouts and controls.

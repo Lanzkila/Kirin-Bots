@@ -77,6 +77,30 @@ test('Add to Queue card shows title, artist, duration, position, requester and c
   assert.equal(buttons[1].custom_id, 'music_req_delete_request123_12345678901234567');
 });
 
+test('Now Playing receipt uses the premium layout and preserves request controls', () => {
+  const payload = queueReceiptPayload(baseTrack, {
+    status: 'playing',
+    controls: requestControls()
+  });
+  const content = collectText(payload);
+  const buttons = collectButtons(payload);
+
+  assert.equal(payload.flags, MessageFlags.IsComponentsV2);
+  assert.deepEqual(payload.allowedMentions, { parse: [] });
+  assert.match(content, /KIRIN MUSIC/);
+  assert.match(content, /NOW PLAYING/);
+  assert.match(content, /PLAYING/);
+  assert.match(content, /Song Title/);
+  assert.match(content, /Artist Name/);
+  assert.match(content, /3:45/);
+  assert.match(content, /YouTube/);
+  assert.match(content, /Buka lagu asal/);
+  assert.match(content, /REQUESTED BY/);
+  assert.ok(content.includes('<@12345678901234567>'));
+  assert.match(content, /KIRIN MUSIC PLAYER/);
+  assert.equal(buttons.length, 2);
+});
+
 test('playing and cancelled states replace queue position without changing request metadata', () => {
   const playing = collectText(queueReceiptPayload(baseTrack, { status: 'playing' }));
   assert.match(playing, /Sedang Dimainkan/);
