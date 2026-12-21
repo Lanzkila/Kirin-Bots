@@ -382,6 +382,8 @@ def register_music_commands(
             await _defer(ctx)
             result = await player.request(ctx, query)
             if result.get("kind") == "select":
+                if getattr(ctx, "_kirin_direct_play", False):
+                    raise ValueError("Carian ini mempunyai beberapa pilihan. Gunakan play atau ps untuk memilih lagu.")
                 tracks = result.get("tracks") or []
                 if discord_module is None or not tracks:
                     raise RuntimeError("Carian memerlukan komponen pilihan lagu Discord.")
@@ -1210,7 +1212,19 @@ def register_music_commands(
     @bot.bridge_command(name="p", description="Alias pendek /play")
     @bridge.bridge_option("query", str, description="Nama lagu atau URL terus", min_length=1, max_length=512)
     async def music_alias_play(ctx: Any, query: str) -> None:
-        await music_play(ctx, query)
+        existed = hasattr(ctx, "_kirin_direct_play")
+        previous = getattr(ctx, "_kirin_direct_play", False)
+        setattr(ctx, "_kirin_direct_play", not bool(getattr(ctx, "is_app", False)))
+        try:
+            await music_play(ctx, query)
+        finally:
+            if existed:
+                setattr(ctx, "_kirin_direct_play", previous)
+            else:
+                try:
+                    delattr(ctx, "_kirin_direct_play")
+                except AttributeError:
+                    pass
 
     @bot.bridge_command(name="u", description="Alias pendek /pause")
     async def music_alias_pause(ctx: Any) -> None:
