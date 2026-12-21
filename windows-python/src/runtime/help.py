@@ -263,6 +263,7 @@ def _info_embed(discord: Any, categories: Mapping[str, Any], category: str, pref
 
 
 def _create_help_view(discord: Any, *, owner_id: object, guild_id: object, prefix: str, categories: Mapping[str, Any], logger: logging.Logger) -> Any:
+    """Create the Node-compatible Help panel with Menu and More Info actions."""
     ui = discord.ui
 
     class HelpPanelView(ui.View):
@@ -280,34 +281,17 @@ def _create_help_view(discord: Any, *, owner_id: object, guild_id: object, prefi
 
         def _rebuild(self) -> None:
             self.clear_items()
-            options = [ui.SelectOption(label="Semua kategori", value="home", emoji="📖", default=self.category == "home")]
-            for key, item in categories.items():
-                _, _, page_count = _category_state(key, 0, categories=categories)
-                options.append(ui.SelectOption(
-                    label=_safe_text(item["label"], 80), value=key, emoji=item["emoji"],
-                    description=_safe_text(f"{page_count} halaman · {item['description']}", 95),
-                    default=key == self.category,
-                ))
-            selector = ui.Select(
-                placeholder="Pilih kategori command", min_values=1, max_values=1,
-                options=options[:25], custom_id=f"kirin_help:category:{self.owner_id}", row=0,
+            menu = ui.Button(
+                label="Menu", emoji="📖", style=discord.ButtonStyle.secondary,
+                custom_id=f"kirin_help:menu:{self.owner_id}", row=0,
             )
-            selector.callback = self._select_category
-            self.add_item(selector)
-
-            current, page, pages = self._state()
-            if current != "home" and pages > 1:
-                previous = ui.Button(label="Sebelumnya", emoji="◀️", style=discord.ButtonStyle.secondary,
-                                     custom_id=f"kirin_help:previous:{self.owner_id}", row=1, disabled=page <= 0)
-                following = ui.Button(label="Seterusnya", emoji="▶️", style=discord.ButtonStyle.secondary,
-                                      custom_id=f"kirin_help:next:{self.owner_id}", row=1, disabled=page + 1 >= pages)
-                previous.callback = self._previous
-                following.callback = self._next
-                self.add_item(previous)
-                self.add_item(following)
-            info = ui.Button(label="More Info", emoji="ℹ️", style=discord.ButtonStyle.primary,
-                             custom_id=f"kirin_help:info:{self.owner_id}", row=1)
+            info = ui.Button(
+                label="More Info", emoji="ℹ️", style=discord.ButtonStyle.secondary,
+                custom_id=f"kirin_help:info:{self.owner_id}", row=0,
+            )
+            menu.callback = self._open_menu
             info.callback = self._more_info
+            self.add_item(menu)
             self.add_item(info)
 
         async def interaction_check(self, interaction: Any) -> bool:
@@ -318,44 +302,106 @@ def _create_help_view(discord: Any, *, owner_id: object, guild_id: object, prefi
                 return True
             await interaction.response.send_message(
                 "❌ Menu Help ini milik pengguna yang membukanya.",
-                ephemeral=True,
-                allowed_mentions=discord.AllowedMentions.none(),
+                ephemeral=True, allowed_mentions=discord.AllowedMentions.none(),
             )
             return False
 
-        async def _select_category(self, interaction: Any) -> None:
-            data = getattr(interaction, "data", None) or {}
-            values = data.get("values", ()) if isinstance(data, Mapping) else ()
-            selected = str(values[0]) if values else "home"
-            self.category = selected if selected in categories else "home"
-            self.page = 0
-            self._rebuild()
-            await interaction.response.edit_message(
-                embed=_help_embed(discord, categories, self.category, self.page, prefix),
-                view=self,
+        async def _open_menu(self, interaction: Any) -> None:
+            options = [ui.SelectOption(
+                label="Semua kategori", value="home:0", emoji="📖", default=self.category == "home"
+            )]
+            for key, item in categories.items():
+                _, _, page_count = _category_state(key, 0, categories=categories)
+                selected_page = self.page if key == self.category else 0
+                selected_page = min(selected_page, page_count - 1)
+                options.append(ui.SelectOption(
+                    label=_safe_text(item["label"], 80), value=f"{key}:{selected_page}",
+                    emoji=item["emoji"],
+                    description=_safe_text(f"{page_count} halaman · {item['description']}", 95),
+                    default=key == self.category,
+                ))
+            current, page, pages = self._state()
+            if current != "home" and page > 0:
+                options.append(ui.SelectOption(
+                    label="Halaman sebelumnya", value=f"{current}:{page - 1}", emoji="◀️",
+                    description=f"{categories[current]['label']} · Halaman {page}/{pages}",
+                ))
+            if current != "home" and page + 1 < pages:
+                options.append(ui.SelectOption(
+                    label="Halaman seterusnya", value=f"{current}:{page + 1}", emoji="▶️",
+                    description=f"{categories[current]['label']} · Halaman {page + 2}/{pages}",
+                ))
+            selector = ui.Select(
+                placeholder="Pilih kategori atau halaman", min_values=1, max_values=1,
+                options=options[:25],
             )
 
-        async def _change_page(self, interaction: Any, delta: int) -> None:
-            _, page, _ = self._state()
-            self.page = page + delta
-            self._rebuild()
-            await interaction.response.edit_message(
-                embed=_help_embed(discord, categories, self.category, self.page, prefix),
-                view=self,
-            )
+            class HelpMenuModal(ui.DesignerModal):
+                def __init__(self) -> None:
+                    super().__init__(
+                        ui.Label(
+                            label="Kategori dan halaman", item=selector,
+                            description="Pilih kategori atau tukar halaman kategori semasa.",
+                        ),
+                        title="Menu command", custom_id=f"kirin_help:choose:{self_view.owner_id}",
+                        timeout=120,
+                    )
 
-        async def _previous(self, interaction: Any) -> None:
-            await self._change_page(interaction, -1)
+                async def on_submit(self, modal_interaction: Any) -> None:
+                    if str(getattr(modal_interaction.user, "id", "")) != self_view.owner_id:
+                        await modal_interaction.response.send_message("❌ Menu ini bukan untuk kamu.", ephemeral=True)
+                        return
+                    selected = str((getattr(selector, "values", []) or ["home:0"])[0])
+                    try:
+                        selected_category, raw_page = selected.split(":", 1)
+                        requested_page = int(raw_page)
+                    except (ValueError, TypeError):
+                        await modal_interaction.response.send_message("❌ Pilihan menu tidak sah.", ephemeral=True)
+                        return
+                    if selected_category != "home" and selected_category not in categories:
+                        await modal_interaction.response.send_message("❌ Kategori ini tidak tersedia.", ephemeral=True)
+                        return
+                    normalized, page_number, _ = _category_state(
+                        selected_category, requested_page, categories=categories
+                    )
+                    if page_number != requested_page:
+                        await modal_interaction.response.send_message("❌ Halaman ini tidak tersedia.", ephemeral=True)
+                        return
+                    self_view.category = normalized
+                    self_view.page = page_number
+                    self_view._rebuild()
+                    await modal_interaction.response.edit_message(
+                        embed=_help_embed(discord, categories, self_view.category, self_view.page, prefix),
+                        view=self_view,
+                    )
 
-        async def _next(self, interaction: Any) -> None:
-            await self._change_page(interaction, 1)
+            self_view = self
+            await interaction.response.send_modal(HelpMenuModal())
 
         async def _more_info(self, interaction: Any) -> None:
-            await interaction.response.send_message(
-                embed=_info_embed(discord, categories, self.category, prefix),
-                ephemeral=True,
-                allowed_mentions=discord.AllowedMentions.none(),
-            )
+            current, page, _ = self._state()
+            embed = _info_embed(discord, categories, current, prefix)
+            blocks = [f"### {embed.title or 'Panduan command'}", str(embed.description or "")]
+            for field in getattr(embed, "fields", []):
+                blocks.append(f"**{field.name}**\n{field.value}")
+            blocks.append(f"**Prefix server** · {_safe_text(prefix, 32) or DEFAULT_PREFIX}")
+            body = "\n\n".join(blocks)[:3900]
+
+            class HelpInfoModal(ui.DesignerModal):
+                def __init__(self) -> None:
+                    super().__init__(
+                        ui.TextDisplay(body), title="Panduan command",
+                        custom_id=f"kirin_help:modal:{self_view.owner_id}", timeout=120,
+                    )
+
+                async def on_submit(self, modal_interaction: Any) -> None:
+                    if str(getattr(modal_interaction.user, "id", "")) != self_view.owner_id:
+                        await modal_interaction.response.send_message("❌ Popup ini bukan untuk kamu.", ephemeral=True)
+                        return
+                    await modal_interaction.response.defer()
+
+            self_view = self
+            await interaction.response.send_modal(HelpInfoModal())
 
         async def on_timeout(self) -> None:
             for child in self.children:
@@ -368,8 +414,6 @@ def _create_help_view(discord: Any, *, owner_id: object, guild_id: object, prefi
                     logger.debug("Help panel tamat tempoh sebelum dapat dikemas kini.", exc_info=True)
 
     return HelpPanelView()
-
-
 def register_help_command(bot: Any, store: Any, logger: logging.Logger, *, discord_module: Any) -> None:
     """Register Help as both a slash command and the configured-prefix command."""
 
