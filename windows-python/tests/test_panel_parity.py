@@ -215,6 +215,23 @@ class NonMusicPanelParityTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(container.items[-1], FakeActionRow)
         self.assertEqual([item.label for item in container.items[-1].children], ["AniList", "MAL", "Ikuti", "More Info"])
         self.assertTrue(callable(container.items[-1].children[-1].callback))
+    def test_level_rewards_designer_panel_wraps_actions_in_v2_container(self):
+        runtime = LevelRewardRuntime.__new__(LevelRewardRuntime)
+        runtime.discord = FakeV2Discord
+        runtime.logger = logging.getLogger("test.level-rewards.v2")
+        legacy = FakeView(timeout=300)
+        legacy.add_item(FakeButton(label="Sebelum"))
+        embed = SimpleNamespace(
+            title="Ganjaran level", description="### Tier\nLevel 10",
+            fields=[], footer=SimpleNamespace(text="20 tier · Halaman 1/4"),
+        )
+        panel = runtime._designer_panel(embed, legacy)
+        self.assertTrue(panel.components_v2)
+        container = panel.children[0]
+        self.assertIsInstance(container, FakeContainer)
+        self.assertIsInstance(container.items[0], FakeTextDisplay)
+        self.assertIsInstance(container.items[-1], FakeActionRow)
+        self.assertEqual(container.items[-1].children[0].label, "Sebelum")
     def test_level_reward_panels_have_pagination_and_admin_actions(self):
         runtime = LevelRewardRuntime.__new__(LevelRewardRuntime)
         runtime.discord = FakeDiscord
