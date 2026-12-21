@@ -562,12 +562,7 @@ class AdvancedRuntime:
             details.add_field(name="🎖️ Tier", value=_short(tier.name if tier else "Belum ada", 100), inline=True)
             if callable(modal_type) and callable(text_type):
                 display_name = _short(display_name, 100)
-                modal = modal_type(
-                    text_type(f"### {display_name}\nLevel **{level:,}** · Rank **{('#' + str(rank)) if rank else '—'}** · Tier **{_short(tier.name if tier else 'Belum ada', 80)}**"),
-                    text_type(f"**Chat XP** · {int(_number(data.get('chatXp'))):,}\n**Voice XP** · {int(_number(data.get('voiceXp'))):,}\n**Jumlah XP** · {xp:,}"),
-                    text_type(f"**Menuju Level {level + 1}** · {percent}%\n{current:,} / {needed:,} XP\n**Baki** · {max(0, next_xp - xp):,} XP"),
-                    title="Maklumat Rank", custom_id=f"rank_panel:close:{owner_id}", timeout=120,
-                )
+
                 class RankInfoModal(modal_type):
                     async def on_submit(self, modal_interaction: Any) -> None:
                         if str(getattr(modal_interaction.user, "id", "")) != owner_id:
@@ -654,11 +649,11 @@ class AdvancedRuntime:
                     card = self._rank_embed(guild, selected_user, selected_member, selected_data, selected_rank)
                     file = None
                 new_ctx = SimpleNamespace(author=interaction2.user, guild=guild)
-                await interaction2.followup.send(
-                    embed=card, file=file,
-                    view=self._rank_controls(new_ctx, selected_user, selected_member, selected_data, selected_rank),
-                    ephemeral=True
-                )
+                controls = self._rank_controls(new_ctx, selected_user, selected_member, selected_data, selected_rank, include_image=file is not None)
+                if getattr(controls, "components_v2", False):
+                    await interaction2.followup.send(view=controls, file=file, ephemeral=True)
+                else:
+                    await interaction2.followup.send(embed=card, file=file, view=controls, ephemeral=True)
 
             if callable(modal_type) and callable(getattr(ui, "Label", None)):
                 class RankMenuModal(modal_type):
