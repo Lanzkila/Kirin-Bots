@@ -354,6 +354,13 @@ class DiscordMusicPlayer:
             settings = {}
         if automatic and settings.get("twentyFourSeven") is not True:
             raise PermissionError("Auto-restore memerlukan mod 24/7 aktif.")
+        if not automatic:
+            request_channel_id = str(settings.get("requestChannelId") or "").strip()
+            current_text_channel_id = str(text_channel_id or "").strip()
+            if request_channel_id and current_text_channel_id != request_channel_id:
+                raise PermissionError(
+                    f"Pemulihan sesi hanya dibenarkan dalam saluran <#{request_channel_id}>."
+                )
 
         voice_id = str(saved.get("voiceChannelId") or "").strip()
         getter = getattr(guild, "get_channel", None)

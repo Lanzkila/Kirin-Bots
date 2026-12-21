@@ -581,6 +581,59 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.guild.voice_client.is_paused())
 
 
+    async def test_manual_session_restore_obeys_request_channel_policy(self):
+        self.settings["requestChannelId"] = "music-room"
+        self.store.save_last_session(self.guild.id, {
+            "voiceChannelId": "voice-1",
+            "textChannelId": "music-room",
+            "current": make_tracks(1)[0],
+            "queue": [],
+            "position": 0,
+            "paused": False,
+            "volume": 70,
+        })
+
+        with self.assertRaisesRegex(PermissionError, "music-room"):
+            await self.player.restore_last_session(
+                self.guild,
+                member=self.author,
+                text_channel_id="general",
+            )
+
+        self.assertIsNone(self.guild.voice_client)
+        restored = await self.player.restore_last_session(
+            self.guild,
+            member=self.author,
+            text_channel_id="music-room",
+        )
+        self.assertEqual(restored["current"]["title"], "Track 0")
+        self.assertTrue(self.guild.voice_client.is_playing())
+
+    async def test_automatic_247_restore_bypasses_manual_request_channel_guard(self):
+        self.settings.update({
+            "requestChannelId": "music-room",
+            "twentyFourSeven": True,
+        })
+        self.store.save_last_session(self.guild.id, {
+            "voiceChannelId": "voice-1",
+            "textChannelId": "music-room",
+            "current": make_tracks(1)[0],
+            "queue": [],
+            "position": 0,
+            "paused": False,
+            "volume": 70,
+        })
+
+        restored = await self.player.restore_last_session(
+            self.guild,
+            member=None,
+            text_channel_id="startup",
+            automatic=True,
+        )
+
+        self.assertEqual(restored["current"]["title"], "Track 0")
+        self.assertTrue(self.guild.voice_client.is_playing())
+
     async def test_live_session_restore_restarts_at_zero_without_stale_seek_offset(self):
         self.store.save_last_session(self.guild.id, {
             "voiceChannelId": "voice-1",
