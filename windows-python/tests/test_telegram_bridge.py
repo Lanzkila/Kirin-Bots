@@ -121,6 +121,23 @@ class FakeEmbed:
 class FakeDiscord:
     Embed = FakeEmbed
 
+    class ButtonStyle:
+        link = "link"
+
+    class ui:
+        class View:
+            def __init__(self, *, timeout=None):
+                self.timeout = timeout
+                self.children = []
+            def add_item(self, item):
+                self.children.append(item)
+
+        class Button:
+            def __init__(self, *, style, label, url):
+                self.style = style
+                self.label = label
+                self.url = url
+
 
 class FakeChannel:
     def __init__(self):
@@ -179,6 +196,8 @@ class TelegramRuntimeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(channel.sent), 1)
             self.assertEqual(channel.sent[0]["files"][0]["attachment"], b"image-bytes")
             self.assertTrue(channel.sent[0]["embed"].image["url"].startswith("attachment://"))
+            self.assertEqual(channel.sent[0]["view"].children[0].label, "Buka di Telegram")
+            self.assertEqual(channel.sent[0]["view"].children[0].url, "https://t.me/KirinUpdates/6")
             self.assertEqual(store.pending(), [])
             self.assertEqual(feed.list()[0]["platform"], "telegram")
 
