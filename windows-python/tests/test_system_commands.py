@@ -104,6 +104,7 @@ class FakeBot:
     def add_command(self, command):
         self.prefix_commands[command.name] = command
 
+
 class SystemCommandTests(unittest.TestCase):
     def test_uptime_format_is_bounded_and_readable(self):
         self.assertEqual(_uptime_text(90061), "1h 1j 1m")
