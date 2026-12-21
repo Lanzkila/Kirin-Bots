@@ -66,3 +66,57 @@ Oleh itu, apabila template digunakan untuk Kirin-Bots sendiri, sesuaikan dua pat
 - Tiada fail `.bak` dihasilkan.
 - Fail lain dan folder lain tidak disentuh.
 - Jika sintaks tidak lulus, fail asal kekal seperti sedia ada.
+
+
+## Versi Python — tanpa backup
+
+Gunakan corak PowerShell yang sama untuk source Python. Pemeriksaan sintaks dibuat menggunakan Python AST supaya fail sementara tidak menghasilkan folder `__pycache__` dalam projek.
+
+Contoh ini mengemas kini satu fail Python pada satu masa. Untuk modul dalam subfolder, masukkan laluan relatif penuh pada kedua-dua entri `$paths` dan URL Raw.
+
+```powershell
+$root = "C:\Users\USER\Desktop\PG Bot"
+
+$paths = @(
+    (Join-Path $root "windows-python\src\nama-fail.py"),
+    (Join-Path $root "src\nama-fail.py")
+)
+
+$target = $paths | Where-Object {
+    Test-Path -LiteralPath $_
+} | Select-Object -First 1
+
+if (-not $target) {
+    throw "nama-fail.py tidak dijumpai. Folder PG Bot tidak diubah."
+}
+
+$temp = Join-Path $env:TEMP "kirin-nama-fail.py"
+
+# Ambil fail terbaru dari GitHub main
+Invoke-WebRequest `
+    -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/nama-fail.py" `
+    -OutFile $temp
+
+# Semak sintaks Python sebelum overwrite
+py -3.14 -c "import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))" $temp
+
+if ($LASTEXITCODE -ne 0) {
+    Remove-Item $temp -Force
+    throw "Semakan sintaks gagal. Fail asal tidak diubah."
+}
+
+# Overwrite fail sedia ada tanpa backup
+Copy-Item $temp $target -Force
+Remove-Item $temp -Force
+
+Write-Host "Fail Python berjaya dikemas kini: $target"
+```
+
+## Path source Python Kirin-Bots
+
+- Folder PC: `windows-python\src\nama-fail.py`
+- GitHub Raw: `https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/nama-fail.py`
+- Gunakan `py -3.14` untuk semakan sintaks, selaras dengan versi Python yang disyorkan dalam README Python.
+- Untuk fail dalam subfolder, contohnya `runtime\music.py`, gunakan `windows-python\src\runtime\music.py` pada PC dan `windows-python/src/runtime/music.py` pada URL Raw.
+
+Fail Python yang ditimpa ialah fail versi baru. Tiada fail `.bak`, tiada ZIP, dan tiada folder projek lain disentuh.
