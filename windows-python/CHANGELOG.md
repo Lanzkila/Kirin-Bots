@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:20 MYT_
+_Generated: 21 Dec 2026 • 14:21 MYT_
+
+## 21 Dec 2026 • 14:21 MYT — `86696b8`
+
+**test(python): compare portable music session track fields**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/86696b878b32020e96925badeaa6bfb9bc31deb2)
+
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:20 MYT — `183f1d4`
 
@@ -841,15 +848,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 - ✏️ Updated: `windows-python/src/runtime/telegram_bridge.py`
 - ✏️ Updated: `windows-python/tests/test_discord_client.py`
-
-## 20 Dec 2026 • 11:51 MYT — `90ab409`
-
-**feat(windows-python): port Telegram bridge runtime and storage**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90ab409e9b58a30e17ced1bb5b71664cbf7ac818)
-
-- ➕ Added: `windows-python/src/runtime/telegram_bridge.py`
-- ➕ Added: `windows-python/src/services/telegram_api.py`
-- ➕ Added: `windows-python/src/storage/telegram_store.py`
 
 ---
 
