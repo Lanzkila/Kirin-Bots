@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 21:38 MYT_
+_Generated: 21 Dec 2026 • 21:51 MYT_
+
+## 21 Dec 2026 • 21:51 MYT — `f787c24`
+
+**docs(readme): add runtime badges and dropdown sections**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f787c2405efe59917f5de7778336b6383e40bf67)
+
+- ✏️ Updated: `windows-python/README.md`
 
 ## 21 Dec 2026 • 21:38 MYT — `b382ab4`
 
@@ -697,14 +704,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 **test(python): update legacy notify mock module path**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/114dca0ee2d9bd04ebaf70ae74ab7d92fff75bc9)
 
-- ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
-
-## 21 Dec 2026 • 16:15 MYT — `1781b92`
-
-**test(python): fix renamed imports and Community retry fixtures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1781b92e985dd6fcdd162c6468ce38c732a0dffe)
-
-- ✏️ Updated: `windows-python/tests/test_community.py`
 - ✏️ Updated: `windows-python/tests/test_legacy_notify.py`
 
 ---
