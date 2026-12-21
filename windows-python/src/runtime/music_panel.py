@@ -11,6 +11,8 @@ from services.music_lyrics import MusicLyricsService
 
 
 QUEUE_PAGE_SIZE = 10
+QUEUE_TITLE_PREVIEW_LIMIT = 56
+QUEUE_INDEX_EMOJIS = ("1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟")
 TRACK_PICKER_PAGE_SIZE = 25
 VIEW_TIMEOUT = 180.0
 PLAYLIST_LIBRARY_PAGE_SIZE = 4
@@ -57,6 +59,14 @@ def _progress(position: object, duration: object) -> str:
         known_duration = 0.0
     total = _duration(duration) if known_duration > 0 else "LIVE"
     return f"{at} / {total}"
+
+
+def _queue_track_identity(track: Mapping[str, Any]) -> tuple[str, str, str]:
+    return (
+        str(track.get("requestId") or ""),
+        str(track.get("url") or ""),
+        str(track.get("title") or ""),
+    )
 
 
 class MusicPanelManager:
@@ -896,9 +906,9 @@ class MusicPanelManager:
         lines: list[str] = []
         current = snapshot.get("current")
         if page == 0 and isinstance(current, Mapping):
-            lines.append(f"▶️ **Sedang:** {_short(current.get('title'), 100)}")
+            lines.append(f"▶️ **Sedang:** {_short(current.get('title'), QUEUE_TITLE_PREVIEW_LIMIT)}")
         for index, track in enumerate(waiting[start:start + QUEUE_PAGE_SIZE], start + 1):
-            lines.append(f"**{index}.** {_short(track.get('title'), 100)} · {_duration(track.get('duration'))}")
+            lines.append(f"**{index}.** {_short(track.get('title'), QUEUE_TITLE_PREVIEW_LIMIT)} · {_duration(track.get('duration'))}")
         if not lines:
             lines.append("Queue kosong.")
         embed = self._discord.Embed(
@@ -907,55 +917,124 @@ class MusicPanelManager:
             colour=0x5865F2,
         )
         embed.set_footer(text=f"{len(waiting)} lagu menunggu · Halaman {page + 1}/{pages}")
-        view = self._queue_view(interaction, snapshot, page) if pages > 1 else None
+        has_long_title = any(
+            len(" ".join(str(track.get("title") or "").split())) > QUEUE_TITLE_PREVIEW_LIMIT
+            for track in waiting[start:start + QUEUE_PAGE_SIZE]
+            if isinstance(track, Mapping)
+        )
+        view = self._queue_view(interaction, snapshot, page) if pages > 1 or has_long_title else None
         await self._respond(interaction, embed=embed, view=view)
 
     def _queue_view(self, owner: Any, snapshot: Mapping[str, Any], page: int) -> Any:
         waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
         pages = max(1, (len(waiting) + QUEUE_PAGE_SIZE - 1) // QUEUE_PAGE_SIZE)
+        page = max(0, min(pages - 1, int(page)))
+        start = page * QUEUE_PAGE_SIZE
+        visible = waiting[start:start + QUEUE_PAGE_SIZE]
         view = self._view()
-        previous = self._discord.ui.Button(
-            label="Sebelumnya", emoji="◀️", style=self._discord.ButtonStyle.secondary,
-            custom_id=f"kirin_music:queue_prev:{page}", disabled=page <= 0,
-        )
-        following = self._discord.ui.Button(
-            label="Seterusnya", emoji="▶️", style=self._discord.ButtonStyle.secondary,
-            custom_id=f"kirin_music:queue_next:{page}", disabled=page >= pages - 1,
-        )
+        style = self._discord.ButtonStyle
 
-        async def move(interaction: Any, delta: int) -> None:
+        async def reveal_title(
+            interaction: Any,
+            absolute_index: int,
+            expected_identity: tuple[str, str, str],
+        ) -> None:
             if _id(interaction.user) != _id(owner.user):
                 await self._respond(interaction, "Paparan queue ini dibuka oleh pengguna lain.")
                 return
-            new_page = max(0, min(pages - 1, page + delta))
+
             latest = await self._queue.snapshot(_id(owner.guild))
             latest_waiting = latest.get("queue") if isinstance(latest.get("queue"), list) else []
-            latest_pages = max(1, (len(latest_waiting) + QUEUE_PAGE_SIZE - 1) // QUEUE_PAGE_SIZE)
-            new_page = min(new_page, latest_pages - 1)
-            start = new_page * QUEUE_PAGE_SIZE
-            lines: list[str] = []
-            current = latest.get("current")
-            if new_page == 0 and isinstance(current, Mapping):
-                lines.append(f"▶️ **Sedang:** {_short(current.get('title'), 100)}")
-            for index, track in enumerate(latest_waiting[start:start + QUEUE_PAGE_SIZE], start + 1):
-                lines.append(f"**{index}.** {_short(track.get('title'), 100)} · {_duration(track.get('duration'))}")
-            if not lines:
-                lines.append("Queue kosong.")
-            updated = self._discord.Embed(
-                title="📜 Kirin Music Queue",
-                description="\n".join(lines),
+            selected = latest_waiting[absolute_index] if 0 <= absolute_index < len(latest_waiting) else None
+            if not isinstance(selected, Mapping) or _queue_track_identity(selected) != expected_identity:
+                await self._respond(interaction, "Lagu dalam queue sudah berubah. Buka semula queue dan cuba lagi.")
+                return
+
+            full_title = self._markdown(selected.get("title") or "Tidak diketahui", 4000)
+            embed = self._discord.Embed(
+                title="Tajuk penuh",
+                description=full_title,
                 colour=0x5865F2,
             )
-            updated.set_footer(text=f"{len(latest_waiting)} lagu menunggu · Halaman {new_page + 1}/{latest_pages}")
-            await interaction.response.edit_message(
-                embed=updated,
-                view=self._queue_view(owner, latest, new_page) if latest_pages > 1 else None,
+            await self._respond(interaction, embed=embed)
+
+        for local_index, track in enumerate(visible):
+            if not isinstance(track, Mapping):
+                continue
+            raw_title = " ".join(str(track.get("title") or "Tidak diketahui").split())
+            if len(raw_title) <= QUEUE_TITLE_PREVIEW_LIMIT:
+                continue
+
+            absolute_index = start + local_index
+            expected_identity = _queue_track_identity(track)
+            button = self._discord.ui.Button(
+                label="…",
+                emoji=QUEUE_INDEX_EMOJIS[local_index],
+                style=style.secondary,
+                custom_id=f"kirin_music:queue_title:{absolute_index}",
+                row=local_index // 5,
             )
 
-        previous.callback = lambda interaction: move(interaction, -1)
-        following.callback = lambda interaction: move(interaction, 1)
-        view.add_item(previous)
-        view.add_item(following)
+            async def title_action(
+                interaction: Any,
+                index: int = absolute_index,
+                identity: tuple[str, str, str] = expected_identity,
+            ) -> None:
+                await reveal_title(interaction, index, identity)
+
+            button.callback = title_action
+            view.add_item(button)
+
+        if pages > 1:
+            previous = self._discord.ui.Button(
+                label="Sebelumnya", emoji="◀️", style=style.secondary,
+                custom_id=f"kirin_music:queue_prev:{page}", disabled=page <= 0, row=2,
+            )
+            following = self._discord.ui.Button(
+                label="Seterusnya", emoji="▶️", style=style.secondary,
+                custom_id=f"kirin_music:queue_next:{page}", disabled=page >= pages - 1, row=2,
+            )
+
+            async def move(interaction: Any, delta: int) -> None:
+                if _id(interaction.user) != _id(owner.user):
+                    await self._respond(interaction, "Paparan queue ini dibuka oleh pengguna lain.")
+                    return
+                new_page = max(0, min(pages - 1, page + delta))
+                latest = await self._queue.snapshot(_id(owner.guild))
+                latest_waiting = latest.get("queue") if isinstance(latest.get("queue"), list) else []
+                latest_pages = max(1, (len(latest_waiting) + QUEUE_PAGE_SIZE - 1) // QUEUE_PAGE_SIZE)
+                new_page = min(new_page, latest_pages - 1)
+                new_start = new_page * QUEUE_PAGE_SIZE
+                lines: list[str] = []
+                current = latest.get("current")
+                if new_page == 0 and isinstance(current, Mapping):
+                    lines.append(f"▶️ **Sedang:** {_short(current.get('title'), QUEUE_TITLE_PREVIEW_LIMIT)}")
+                for index, track in enumerate(latest_waiting[new_start:new_start + QUEUE_PAGE_SIZE], new_start + 1):
+                    lines.append(f"**{index}.** {_short(track.get('title'), QUEUE_TITLE_PREVIEW_LIMIT)} · {_duration(track.get('duration'))}")
+                if not lines:
+                    lines.append("Queue kosong.")
+                updated = self._discord.Embed(
+                    title="📜 Kirin Music Queue",
+                    description="\n".join(lines),
+                    colour=0x5865F2,
+                )
+                updated.set_footer(text=f"{len(latest_waiting)} lagu menunggu · Halaman {new_page + 1}/{latest_pages}")
+                visible_latest = latest_waiting[new_start:new_start + QUEUE_PAGE_SIZE]
+                has_long_title = any(
+                    len(" ".join(str(track.get("title") or "").split())) > QUEUE_TITLE_PREVIEW_LIMIT
+                    for track in visible_latest
+                    if isinstance(track, Mapping)
+                )
+                await interaction.response.edit_message(
+                    embed=updated,
+                    view=self._queue_view(owner, latest, new_page) if latest_pages > 1 or has_long_title else None,
+                )
+
+            previous.callback = lambda interaction: move(interaction, -1)
+            following.callback = lambda interaction: move(interaction, 1)
+            view.add_item(previous)
+            view.add_item(following)
+
         return view
 
     async def _show_track_picker(
@@ -1972,9 +2051,9 @@ class MusicPanelManager:
         lines = []
         current = snapshot.get("current")
         if isinstance(current, Mapping):
-            lines.append(f"▶️ **Sedang:** {_short(current.get('title'), 100)}")
+            lines.append(f"▶️ **Sedang:** {_short(current.get('title'), QUEUE_TITLE_PREVIEW_LIMIT)}")
         for index, track in enumerate(waiting[:QUEUE_PAGE_SIZE], 1):
-            lines.append(f"**{index}.** {_short(track.get('title'), 100)} · {_duration(track.get('duration'))}")
+            lines.append(f"**{index}.** {_short(track.get('title'), QUEUE_TITLE_PREVIEW_LIMIT)} · {_duration(track.get('duration'))}")
         if not lines:
             lines.append("Queue kosong.")
         embed = self._discord.Embed(
@@ -1985,7 +2064,12 @@ class MusicPanelManager:
         embed.set_footer(text=f"{len(waiting)} lagu menunggu · Halaman 1/{pages}")
         member = getattr(context, "author", None) or getattr(context, "user", None)
         owner = type("QueueOwner", (), {"user": member, "guild": guild})()
-        view = self._queue_view(owner, snapshot, 0) if pages > 1 else None
+        has_long_title = any(
+            len(" ".join(str(track.get("title") or "").split())) > QUEUE_TITLE_PREVIEW_LIMIT
+            for track in waiting[:QUEUE_PAGE_SIZE]
+            if isinstance(track, Mapping)
+        )
+        view = self._queue_view(owner, snapshot, 0) if pages > 1 or has_long_title else None
         respond = getattr(context, "respond", None)
         if callable(respond):
             kwargs = {"embed": embed, "view": view}
