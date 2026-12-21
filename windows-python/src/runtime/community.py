@@ -6,6 +6,7 @@ import logging
 import re
 import time
 from collections import deque
+from collections.abc import Mapping
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
