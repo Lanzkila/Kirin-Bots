@@ -4,21 +4,105 @@ Gunakan template ini apabila pengguna meminta kemas kini fail source terus darip
 
 ## Peraturan wajib
 
-1. Kekalkan bentuk PowerShell asal pengguna: `$root`, `$paths`, carian `$target`, fail sementara `$temp`, `Invoke-WebRequest`, pemeriksaan sintaks, kemudian `Copy-Item` terus ke target.
+1. Kekalkan corak PowerShell pengguna: `$root`, senarai `$files`, carian `$target`, fail sementara `$temp`, `Invoke-WebRequest`, semakan sintaks, kemudian `Copy-Item` terus ke target.
 2. **Jangan cipta fail backup `.bak`.** Pengguna membuat ZIP projek sendiri sebelum overwrite apabila mahu salinan keselamatan.
 3. Jangan gunakan ZIP download, `git pull`, clone semula, reset, clean, atau padam folder.
-4. Jangan tambah sistem patch/rollback atau loop baharu jika pengguna hanya minta menyesuaikan template satu fail. Kekalkan template ringkas ini dan ubah hanya nama fail, path tempatan, serta URL Raw yang diperlukan.
-5. Semak sintaks fail sementara sebelum overwrite. Jika semakan gagal, buang fail sementara dan hentikan proses tanpa menyentuh fail asal.
-6. Untuk beberapa fail, kekalkan corak overwrite yang telah dipersetujui. Jangan ubah corak asas kepada updater lain tanpa diminta.
-7. **Selepas semua fail berjaya di-overwrite, buka satu tetingkap PowerShell baharu di folder projek.** Letakkan arahan pembuka di penghujung skrip, selepas semua loop overwrite dan mesej kejayaan. Jangan letakkannya di dalam loop kerana ia akan membuka banyak tetingkap.
+4. Untuk beberapa fail, kekalkan satu skrip lengkap: semak dan muat turun semua fail, overwrite fail, paparkan mesej selesai, kemudian buka PowerShell baharu di folder projek.
+5. Arahan `Start-Process` mesti berada sekali sahaja di penghujung skrip, di luar semua loop. Jangan asingkan ia sebagai skrip kedua atau letakkannya di dalam loop.
+6. Semak sintaks setiap fail sementara sebelum overwrite. Jika semakan gagal, fail asal tidak disentuh.
 
-## Template asal — tanpa backup
+## Template Node.js — empat fail dalam satu skrip
+
+Contoh ini dikemas kini berdasarkan empat fail Music Kirin-Bots. Untuk set fail lain, ubah senarai `$files` sahaja. URL Raw menggunakan source Node.js sebenar dalam repo.
+
+```powershell
+$root = "C:\Users\USER\Desktop\PG Bot"
+
+$files = @(
+    "music-panel.js",
+    "music.js",
+    "music-store.js",
+    "index.js"
+)
+
+$updates = @()
+
+foreach ($name in $files) {
+
+    $paths = @(
+        (Join-Path $root "window-nodejs\src\$name"),
+        (Join-Path $root "windows\src\$name"),
+        (Join-Path $root "src\$name")
+    )
+
+    $target = $paths | Where-Object {
+        Test-Path -LiteralPath $_
+    } | Select-Object -First 1
+
+    if (-not $target) {
+        throw "$name tidak dijumpai. Folder PG Bot tidak diubah."
+    }
+
+    $temp = Join-Path $env:TEMP "kirin-$name"
+
+    # Ambil fail terbaru dari GitHub main
+    Invoke-WebRequest `
+        -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/window-nodejs/src/$name" `
+        -OutFile $temp
+
+    # Semak sintaks sebelum overwrite
+    node --check $temp
+
+    if ($LASTEXITCODE -ne 0) {
+        Remove-Item $temp -Force -ErrorAction SilentlyContinue
+        throw "Semakan sintaks $name gagal. Fail asal tidak diubah."
+    }
+
+    $updates += [PSCustomObject]@{
+        Name   = $name
+        Target = $target
+        Temp   = $temp
+    }
+
+    Write-Host "LULUS: $name" -ForegroundColor Green
+}
+
+# Overwrite semua fail tanpa menghasilkan backup .bak
+foreach ($update in $updates) {
+
+    Copy-Item $update.Temp $update.Target -Force
+    Remove-Item $update.Temp -Force
+
+    Write-Host "Fail berjaya dikemas kini: $($update.Target)" -ForegroundColor Green
+}
+
+Write-Host "`nSEMUA 4 FAIL MUSIC BERJAYA DIKEMAS KINI!" -ForegroundColor Green
+
+# Buka PowerShell baharu di folder projek selepas semua overwrite selesai
+Start-Process powershell.exe -ArgumentList @(
+    "-NoExit",
+    "-Command",
+    "Set-Location -LiteralPath '$root'"
+)
+```
+
+Selepas skrip selesai, satu tetingkap PowerShell baharu terbuka dan kekal pada:
+
+```powershell
+PS C:\Users\USER\Desktop\PG Bot>
+```
+
+Arahan ini hanya membuka PowerShell di folder projek. Ia tidak menjalankan `npm start` atau melancarkan bot. Tetingkap dibuka sekali sahaja selepas semua fail selesai dikemas kini.
+
+## Template satu fail — tanpa backup
+
+Jika hanya satu fail perlu dikemas kini, gunakan corak ringkas ini. Untuk Kirin-Bots, gunakan path source `window-nodejs\src` pada PC dan `window-nodejs/src` pada URL Raw.
 
 ```powershell
 $root = "C:\Users\USER\Desktop\PG Bot"
 
 $paths = @(
-    (Join-Path $root "windows\src\nama-fail.js"),
+    (Join-Path $root "window-nodejs\src\nama-fail.js"),
     (Join-Path $root "src\nama-fail.js")
 )
 
@@ -32,12 +116,10 @@ if (-not $target) {
 
 $temp = Join-Path $env:TEMP "kirin-nama-fail.js"
 
-# Ambil fail terbaru dari GitHub main
 Invoke-WebRequest `
-    -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows/src/nama-fail.js" `
+    -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/window-nodejs/src/nama-fail.js" `
     -OutFile $temp
 
-# Semak sintaks sebelum overwrite
 node --check $temp
 
 if ($LASTEXITCODE -ne 0) {
@@ -45,54 +127,15 @@ if ($LASTEXITCODE -ne 0) {
     throw "Semakan sintaks gagal. Fail asal tidak diubah."
 }
 
-# Overwrite fail sedia ada tanpa backup
 Copy-Item $temp $target -Force
 Remove-Item $temp -Force
 
 Write-Host "Fail berjaya dikemas kini: $target"
 ```
 
-## Buka PowerShell selepas overwrite
-
-Untuk skrip yang mengemas kini beberapa fail, letakkan arahan ini **sekali sahaja di hujung skrip**, selepas semua fail selesai disalin dan mesej kejayaan dipaparkan:
-
-```powershell
-Start-Process powershell.exe -ArgumentList @(
-    "-NoExit",
-    "-Command",
-    "Set-Location -LiteralPath '$root'"
-)
-```
-
-Hasilnya, satu tetingkap PowerShell baharu akan terbuka dan kekal pada folder projek, contohnya:
-
-```powershell
-PS C:\Users\USER\Desktop\PG Bot>
-```
-
-Arahan ini hanya membuka PowerShell di folder projek. Ia **tidak** menjalankan `npm start`, tidak melancarkan bot, dan tidak membuka tetingkap berulang kali.
-
-## Path source Node.js Kirin-Bots
-
-Untuk source Node.js dalam repo ini, folder dan URL sebenar ialah:
-
-- Folder PC: `window-nodejs\src\nama-fail.js`
-- GitHub Raw: `https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/window-nodejs/src/nama-fail.js`
-
-Oleh itu, apabila template digunakan untuk Kirin-Bots sendiri, sesuaikan dua path itu kepada `window-nodejs\src` dan `window-nodejs/src`. Path `windows\src` dalam template umum hanya digunakan untuk projek yang memang mempunyai susunan folder tersebut.
-
-## Kesan overwrite
-
-- Fail `.js` ialah versi baru dan akan digunakan oleh aplikasi.
-- Tiada fail `.bak` dihasilkan.
-- Fail lain dan folder lain tidak disentuh.
-- Jika sintaks tidak lulus, fail asal kekal seperti sedia ada.
-
 ## Versi Python — tanpa backup
 
-Gunakan corak PowerShell yang sama untuk source Python. Pemeriksaan sintaks dibuat menggunakan Python AST supaya fail sementara tidak menghasilkan folder `__pycache__` dalam projek.
-
-Contoh ini mengemas kini satu fail Python pada satu masa. Untuk modul dalam subfolder, masukkan laluan relatif penuh pada kedua-dua entri `$paths` dan URL Raw.
+Gunakan pemeriksaan Python AST supaya fail sementara tidak menghasilkan folder `__pycache__` dalam projek.
 
 ```powershell
 $root = "C:\Users\USER\Desktop\PG Bot"
@@ -112,12 +155,10 @@ if (-not $target) {
 
 $temp = Join-Path $env:TEMP "kirin-nama-fail.py"
 
-# Ambil fail terbaru dari GitHub main
 Invoke-WebRequest `
     -Uri "https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/nama-fail.py" `
     -OutFile $temp
 
-# Semak sintaks Python sebelum overwrite
 py -3.14 -c "import ast, pathlib, sys; ast.parse(pathlib.Path(sys.argv[1]).read_text(encoding='utf-8'))" $temp
 
 if ($LASTEXITCODE -ne 0) {
@@ -125,20 +166,25 @@ if ($LASTEXITCODE -ne 0) {
     throw "Semakan sintaks gagal. Fail asal tidak diubah."
 }
 
-# Overwrite fail sedia ada tanpa backup
 Copy-Item $temp $target -Force
 Remove-Item $temp -Force
 
 Write-Host "Fail Python berjaya dikemas kini: $target"
 ```
 
-Selepas proses overwrite Python selesai, gunakan arahan pembuka PowerShell yang sama di atas, sekali sahaja di hujung skrip.
+Untuk skrip Python yang mengemas kini beberapa fail, gunakan corak satu skrip yang sama seperti template Node.js: masukkan fail Python dalam senarai, jalankan semakan AST bagi setiap fail sebelum overwrite, dan letakkan arahan `Start-Process` sekali sahaja di penghujung skrip.
 
-## Path source Python Kirin-Bots
+## Path source Kirin-Bots
 
-- Folder PC: `windows-python\src\nama-fail.py`
-- GitHub Raw: `https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/nama-fail.py`
-- Gunakan `py -3.14` untuk semakan sintaks, selaras dengan versi Python yang disyorkan dalam README Python.
-- Untuk fail dalam subfolder, contohnya `runtime\music.py`, gunakan `windows-python\src\runtime\music.py` pada PC dan `windows-python/src/runtime/music.py` pada URL Raw.
+- Node.js PC: `window-nodejs\src\nama-fail.js`
+- Node.js Raw: `https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/window-nodejs/src/nama-fail.js`
+- Python PC: `windows-python\src\nama-fail.py`
+- Python Raw: `https://raw.githubusercontent.com/Lanzkila/Kirin-Bots/main/windows-python/src/nama-fail.py`
+- Untuk fail dalam subfolder, masukkan laluan relatif penuh pada path PC dan URL Raw.
 
-Fail Python yang ditimpa ialah fail versi baru. Tiada fail `.bak`, tiada ZIP, dan tiada folder projek lain disentuh.
+## Kesan overwrite
+
+- Fail source diganti dengan versi terkini daripada GitHub main.
+- Tiada fail `.bak` dihasilkan.
+- Fail lain dan folder lain tidak disentuh.
+- Jika semakan sintaks gagal, fail asal kekal seperti sedia ada.
