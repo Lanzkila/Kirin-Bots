@@ -409,4 +409,4 @@ def register_help_command(bot: Any, store: Any, logger: logging.Logger, *, disco
             logger.exception("[Help] Gagal menghantar pusat bantuan.")
             raise
 
-    logger.info("Registered interactive Help Center with %d Bridge commands.", len(_registered_commands(bot)))
+    logger.info("Registered interactive Help Center with %d Bridge commands, including nested subcommands.", len(_registered_commands(bot)))
