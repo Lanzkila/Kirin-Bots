@@ -14,6 +14,7 @@ dependencies = ["tzdata>=2024.1"]
 
 [project.scripts]
 kirin-bots = "runtime.cli:main"
+kirin-backup = "backup.cli:main"
 
 [project.optional-dependencies]
 discord = [
