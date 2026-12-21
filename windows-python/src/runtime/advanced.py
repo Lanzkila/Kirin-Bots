@@ -871,7 +871,10 @@ class AdvancedRuntime:
             except Exception:
                 self.logger.exception("[Advanced] Rank card image render gagal; paparan teks digunakan.")
                 controls = self._rank_controls(ctx, target, member, profile, rank_position, include_image=False)
-                await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position), view=controls)
+                if getattr(controls, "components_v2", False):
+                    await _respond(ctx, "", ephemeral=False, view=controls)
+                else:
+                    await _respond(ctx, "", ephemeral=False, embed=self._rank_embed(ctx.guild, target, member, profile, rank_position), view=controls)
 
         @bot.bridge_command(name="leaderboard", description="Top level server")
         async def leaderboard(ctx: Any) -> None:
