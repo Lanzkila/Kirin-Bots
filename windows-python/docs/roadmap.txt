@@ -2,6 +2,7 @@ Kirin Bots — Windows Python Port Roadmap
 ========================================
 
 Foundation and audit (WIP 2026-12-20)
+- [WIP] Fix Discord Slash Command bulk-sync rejection caused by duplicate `/watchlist list` registration; add a registration regression test and confirm command serialization in CI.
 - [DONE] Create an isolated root-level `windows-python/` project without changing the existing `windows/` Node.js source or `desktop/` runtime.
 - [DONE] Remove the extra `src/kirin_bot/` wrapper and place the Python modules directly under `src/`, matching the `windows/src/` layout boundary.
 - [DONE] Update Python imports, `.env` / data-root resolution, setuptools metadata and tests for the flattened source root.
