@@ -8,7 +8,14 @@ Native Android implementation of Kirin Bots, adapted from the Kotlin runtime and
 
 The app uses the shared transparent Kirin Bots mascot logo shown above. The canonical PNG master and cross-platform asset notes are in the repository-level [branding](../branding/README.md); Android launcher-safe and monochrome variants are stored in `app/src/main/res/drawable-nodpi/`.
 
-## Architecture
+<p align="center">
+  <img src="https://img.shields.io/badge/Android-API%2026%2B-3DDC84?logo=android&logoColor=white" alt="Minimum Android API 26 or newer">
+  <img src="https://img.shields.io/badge/Target%20SDK-36-3DDC84?logo=android&logoColor=white" alt="Android target SDK 36">
+  <img src="https://img.shields.io/badge/JDK-17-ED8B00?logo=openjdk&logoColor=white" alt="JDK 17 build toolchain">
+</p>
+
+<details>
+<summary>Architecture</summary>
 
 - Kotlin + Jetpack Compose interface.
 - Kord handles the Discord Gateway and REST API.
@@ -18,7 +25,10 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 - The Android project is isolated inside this directory. The Windows Node.js bot remains under `../windows/` and is not bundled into this app.
 - Music lyrics panel uses LiriQo's multi-provider gateway (Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu and KuGou), with LRCLIB as an independent fallback. Japanese-script metadata prioritizes PetitLyrics; other sources are tried for Malay, Indonesian and English songs. The panel displays provider attribution, supports plain/timestamped LRC lyrics, pagination and in-memory caching. Coverage depends on each song's upstream catalog.
 
-## Platform configuration
+</details>
+
+<details>
+<summary>Platform configuration</summary>
 
 - Minimum Android: API 26 (Android 8.0).
 - Compile SDK: API 37.
@@ -29,7 +39,10 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 - Native yt-dlp/FFmpeg runtime pack: `io.github.junkfood02.youtubedl-android:0.18.1`; updates use `YoutubeDL.updateYoutubeDL()`.
 - FFmpegKit 8.1.9 is source-built for all four ABIs for the complete five-APK package; DAVE JNI is built for the same ABI set.
 
-## Project layout
+</details>
+
+<details>
+<summary>Project layout</summary>
 
 - `app/src/main/java/com/lanzkila/kirinbots/ui/` — Compose screens, state and theme.
 - `app/src/main/java/com/lanzkila/kirinbots/runtime/` — Discord bot lifecycle, commands, data stores and integrations.
@@ -39,7 +52,10 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 - `tools/build-dave-android.sh` — Android libdave JNI build helper for the selected ABI set.
 - `tools/build-ffmpeg-android.sh` — builds and checks the four-ABI LGPL FFmpegKit AAR.
 
-## Current state
+</details>
+
+<details>
+<summary>Current state</summary>
 
 The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current prepared source version is `0.3.24` (version code 51, PRE_RELEASE channel). It is not a published release until the unified App Release workflow completes.
 
@@ -47,7 +63,10 @@ The push verification workflow runs unit tests and assembles debug APKs for vali
 
 A successful source transfer or unit-test run is not proof of live Discord functionality. Physical-device tests, bot login, foreground-service lifecycle, voice/audio playback, media codec coverage and controlled-server acceptance tests are still required before treating every feature as production-ready.
 
-## Application updates
+</details>
+
+<details>
+<summary>Application updates</summary>
 
 Open **Settings → Advanced & About → About → App Updates** to manage application update checks.
 
@@ -62,11 +81,17 @@ Open **Settings → Advanced & About → About → App Updates** to manage appli
 
 The release workflow attaches `SHA256SUMS-ANDROID.txt` with the APK assets. On Android 8 and newer, allow Kirin Bots to request package installs once; Android still asks the user to confirm each installation.
 
-## Changelog
+</details>
+
+<details>
+<summary>Changelog</summary>
 
 See [Android Changelog](CHANGELOG.md) for the automatically generated history of changes from the last month.
 
-## Build and release tools
+</details>
+
+<details>
+<summary>Build and release tools</summary>
 
 Fastlane is pinned in the Android workspace Gemfile. To stage the complete five-APK set (Universal, armeabi-v7a, arm64-v8a, x86 and x86_64), install Ruby 3.3, Bundler, Java 17, Python 3.11, Android SDK 35 and 37.0, NDK 27.2.12479018, CMake 3.31.0, Ninja and the FFmpeg source-build prerequisites. The FFmpeg source build runs on Linux/macOS; on Windows use WSL2 Ubuntu. Run from this directory:
 
@@ -82,6 +107,11 @@ GitHub Actions keeps source verification separate from packaging and publishing.
 
 Before a release, update buildsrc/version.kt and create the matching release notes/<version>.md file. See [Android Changelog](CHANGELOG.md) for the last-month history.
 
-## Legacy hosted controller
+</details>
+
+<details>
+<summary>Legacy hosted controller</summary>
 
 The old BotsApp hosted API prototype is retained separately in [legacy-server](legacy-server/README.md) for reference and tests. It is not a dependency of the current Android app. The Android runtime is local and does not require a VPS, Docker service or remote manager API.
+
+</details>
