@@ -4,7 +4,16 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:57 MYT_
+_Generated: 21 Dec 2026 • 15:00 MYT_
+
+## 21 Dec 2026 • 14:59 MYT — `fceccd3`
+
+**fix(python): let Pycord select libopus instead of stream copy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fceccd3b9e3b2a9921983ac5abd4fa77afb58458)
+
+- ✏️ Updated: `windows-python/src/runtime/audio_source.py`
+- ✏️ Updated: `windows-python/tests/test_audio_source.py`
+- ✏️ Updated: `windows-python/tests/test_audio_source_integration.py`
 
 ## 21 Dec 2026 • 14:57 MYT — `4b1a6cb`
 
@@ -800,13 +809,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8241037bb48e17ee49d474d4ea59144a4ec4b6be)
 
 - ✏️ Updated: `windows-python/tests/test_error_log.py`
-
-## 20 Dec 2026 • 21:47 MYT — `a13862b`
-
-**fix(python): declare Win32 process memory API signatures**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a13862b4d584f40e85fc51c3768da81faaed1d76)
-
-- ✏️ Updated: `windows-python/src/runtime/system_commands.py`
 
 ---
 
