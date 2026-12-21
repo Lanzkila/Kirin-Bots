@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:42 MYT_
+_Generated: 21 Dec 2026 • 14:46 MYT_
+
+## 21 Dec 2026 • 14:46 MYT — `a8518fc`
+
+**test(python): wait for stable Music playback state before Presence assertions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8518fcdc39f5c9bab72f638bb370387c458b98c)
+
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ## 21 Dec 2026 • 14:42 MYT — `a0c2a14`
 
@@ -816,13 +823,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
 - ✏️ Updated: `windows-python/src/runtime/rank_cards.py`
 - ✏️ Updated: `windows-python/tests/test_rank_cards.py`
-
-## 20 Dec 2026 • 12:30 MYT — `8cb077a`
-
-**Update Python dependency contract for Pillow rank cards**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8cb077a623b6b00a5547ba1d2deedce7251b7eef)
-
-- ✏️ Updated: `windows-python/tests/test_dependency_contract.py`
 
 ---
 
