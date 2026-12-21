@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 01:33 MYT_
 
+## 22 Dec 2026 • 01:33 MYT — `6144c1f`
+
+**fix(music): reveal full queue titles privately**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6144c1f5e9910294e187405054dbfa33ae2f1361)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
 ## 22 Dec 2026 • 01:32 MYT — `f3040b4`
 
 **fix(music): clamp long queue titles and add reveal actions**  
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b65a61599afa6b4d7350f9367a75a9b48d9e6104)
 
 - ✏️ Updated: `desktop/package.json`
-
-## 16 Dec 2026 • 15:42 MYT — `8e503ab`
-
-**test(desktop): cover local Presence bridge commands**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8e503abe0608ea2e445e979873c63b8b2fe07089)
-
-- ➕ Added: `desktop/test/desktop-control.test.cjs`
 
 ---
 
