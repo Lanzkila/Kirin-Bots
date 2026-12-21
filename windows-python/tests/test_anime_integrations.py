@@ -55,6 +55,28 @@ class FakeDiscord:
         def set_thumbnail(self, **kwargs): self.thumbnail = kwargs
         def set_footer(self, **kwargs): self.footer = kwargs
 
+    class ButtonStyle:
+        link = "link"
+        primary = "primary"
+        secondary = "secondary"
+
+    class ui:
+        class View:
+            def __init__(self, *, timeout=None):
+                self.timeout = timeout
+                self.children = []
+            def add_item(self, item):
+                self.children.append(item)
+
+        class Button:
+            def __init__(self, *, style, label, url=None, emoji=None, custom_id=None):
+                self.style = style
+                self.label = label
+                self.url = url
+                self.emoji = emoji
+                self.custom_id = custom_id
+                self.callback = None
+
     class AllowedMentions:
         @staticmethod
         def none(): return "none"
@@ -201,6 +223,8 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
         state = self.store.guild(self.guild.id)["anime"]
         self.assertIn("55", state["sent"])
         self.assertEqual(self.channel.sent[0]["allowed_mentions"], "none")
+        self.assertEqual([button.label for button in self.channel.sent[0]["view"].children], ["AniList", "MAL", "Ikuti", "More Info"])
+        self.assertTrue(callable(self.channel.sent[0]["view"].children[-1].callback))
 
     async def test_anilist_personal_subscription_uses_user_ping_and_unique_checkpoint(self):
         self.store.update_guild_fields(self.guild.id, {
@@ -222,6 +246,8 @@ class AnimePollingTests(unittest.IsolatedAsyncioTestCase):
         await self.runtime._poll_anilist_guild(str(self.guild.id), [schedule], 1_800_000_000_000)
         self.assertEqual(len(self.channel.sent), 1)
         self.assertEqual(self.channel.sent[0]["content"], "<@123456789012345679>")
+        self.assertEqual(self.channel.sent[0]["view"].children[-2].label, "Berhenti ikut")
+        self.assertEqual(self.channel.sent[0]["view"].children[-1].label, "More Info")
         self.assertEqual(
             self.channel.sent[0]["allowed_mentions"].kwargs["users"],
             True,
