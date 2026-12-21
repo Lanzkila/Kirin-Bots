@@ -241,7 +241,7 @@ class SocialIntegrationsRuntime:
         return channel if _text_channel(channel) else None
 
     @staticmethod
-    def _is_components_v2(self, view: Any) -> bool:
+    def _is_components_v2(view: Any) -> bool:
         checker = getattr(view, "is_components_v2", None)
         if callable(checker):
             return bool(checker())
