@@ -728,7 +728,7 @@ class AnimeIntegrationsRuntime:
         if content: fallback["content"] = content
         if view is not None and getattr(view, "components_v2", False):
             try:
-                await channel.send(view=view, allowed_mentions=allowed)
+                await channel.send(content=content, view=view, allowed_mentions=allowed)
             except ValueError as error:
                 if "interaktif" not in str(error).lower(): raise
                 # Quiet Hours queues the metadata-only embed because live DesignerView callbacks cannot be restored.
