@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { MessageFlags } = require('discord.js');
-const { queuePayload } = require('../src/music-panel');
+const { queuePayload, queueTrackToken } = require('../src/music-panel');
 
 function collectNodes(value, output = []) {
   if (Array.isArray(value)) {
@@ -58,6 +58,41 @@ test('queue panel renders the current track, next tracks and safe V2 payload', (
   assert.ok(content.includes('2:40 + 1 tidak diketahui'));
   assert.match(content, /Diminta oleh <@12345678901234567>/);
   assert.match(content, /4 dalam history/);
+});
+
+test('long queue titles are clamped with an ellipsis and expose a private full-title action', () => {
+  const fullTitle = 'A'.repeat(180);
+  const queuedTrack = track(1, { title: fullTitle });
+  const payload = queuePayload({
+    current: null,
+    queue: [queuedTrack],
+    history: []
+  });
+
+  const content = collectText(payload);
+  const titleButton = collectButtons(payload).find(button =>
+    button.custom_id.startsWith('music_queue_title:')
+  );
+
+  assert.ok(titleButton, 'long title should have a compact reveal button');
+  assert.equal(titleButton.label, '…');
+  assert.equal(titleButton.custom_id, 'music_queue_title:' + queueTrackToken(queuedTrack, 0));
+  assert.ok(content.includes('A'.repeat(55) + '…'));
+  assert.ok(!content.includes('A'.repeat(57)));
+  assert.ok(!content.includes(fullTitle));
+});
+
+test('short queue titles do not add unnecessary full-title buttons', () => {
+  const payload = queuePayload({
+    current: null,
+    queue: [track(1, { title: 'Short video title' })],
+    history: []
+  });
+
+  assert.equal(
+    collectButtons(payload).filter(button => button.custom_id.startsWith('music_queue_title:')).length,
+    0
+  );
 });
 
 test('queue pagination clamps to the last page and exposes refresh controls', () => {
