@@ -4,15 +4,17 @@ on:
   push:
     branches: [ main ]
     paths:
-      - 'windows-python/**'
-      - '!windows-python/CHANGELOG.md'
-      - '.github/workflows/windows-python.yml'
+      - 'windows-python/src/**'
+      - 'windows-python/tests/**'
+      - 'windows-python/pyproject.toml'
+      - 'windows-python/.env.example'
   pull_request:
     branches: [ main ]
     paths:
-      - 'windows-python/**'
-      - '!windows-python/CHANGELOG.md'
-      - '.github/workflows/windows-python.yml'
+      - 'windows-python/src/**'
+      - 'windows-python/tests/**'
+      - 'windows-python/pyproject.toml'
+      - 'windows-python/.env.example'
   workflow_dispatch:
 
 permissions:
