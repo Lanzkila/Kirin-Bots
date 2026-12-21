@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:10 MYT_
+_Generated: 22 Dec 2026 • 01:15 MYT_
+
+## 22 Dec 2026 • 01:15 MYT — `69fdb6f`
+
+**Document Android playlist menu route**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69fdb6f61bc62dc463bd3353d12afc4eec5ccfa4)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 01:15 MYT — `6848840`
+
+**Fix player playlist menu route**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6848840390227f628726e3971682dbdefd6356bc)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 22 Dec 2026 • 01:10 MYT — `c5924bc`
 
@@ -745,20 +759,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd28f0aeb48c48e732ed62de1cf7c89f84764d7e)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/MusicPlaybackTrace.kt`
-
-## 18 Dec 2026 • 19:47 MYT — `974de9e`
-
-**Retain previous FFmpeg callback form as comment**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/974de9eb6d0ca6f6e90337aaec8fdc47007c2bb8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 18 Dec 2026 • 19:44 MYT — `6983c15`
-
-**Track Phase 0 timing instrumentation progress**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6983c15fe7adacfdf235a917c371cf888d0c7d3a)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
 ---
 
