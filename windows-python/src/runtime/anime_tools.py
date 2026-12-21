@@ -433,9 +433,6 @@ class AnimeToolsRuntime:
             else:
                 await _respond(ctx, content="❌ Anime itu tiada dalam watchlist.", ephemeral=True)
 
-        @watchlist.command(name="list", description="Lihat watchlist sendiri")
-        async def watchlist_list(ctx: Any) -> None:
-            await _respond(ctx, embed=await self._watchlist_embed(int(ctx.author.id)), ephemeral=True)
 
 
 def register_anime_tools_commands(
