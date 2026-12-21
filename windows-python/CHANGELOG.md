@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 13:30 MYT_
+_Generated: 21 Dec 2026 • 13:32 MYT_
+
+## 21 Dec 2026 • 13:32 MYT — `33fcfa8`
+
+**docs(python): close tested Node prefix alias parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/33fcfa8f007e5194f835d3f0b07eeab504d7c0d9)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ## 21 Dec 2026 • 13:30 MYT — `a28f72f`
 
@@ -848,17 +855,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/README.md`
 - ✏️ Updated: `windows-python/src/config.py`
 - ➕ Added: `windows-python/tests/test_config.py`
-
-## 20 Dec 2026 • 11:15 MYT — `d130eff`
-
-**feat(windows-python): add Music request moderation controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d130eff09c6d5729d903fe5c01c80d3f54937996)
-
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_player.py`
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
-- ✏️ Updated: `windows-python/tests/test_music_player.py`
 
 ---
 
