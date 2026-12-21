@@ -4,7 +4,14 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 16:42 MYT_
+_Generated: 21 Dec 2026 • 16:43 MYT_
+
+## 21 Dec 2026 • 16:42 MYT — `e13dea1`
+
+**docs(python): clarify Python core matrix target**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e13dea16db9b53bfe3d42245d0879c2e05171807)
+
+- ✏️ Updated: `windows-python/README.md`
 
 ## 21 Dec 2026 • 16:42 MYT — `ebc7af3`
 
@@ -788,13 +795,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(python): mark atomic Presence Auto port verified**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3864f7953fe509937d35d6594334afe0b4e3a16f)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 20 Dec 2026 • 22:37 MYT — `573efc2`
-
-**docs(python): track atomic Presence Auto verification**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/573efc2c0c38dd4ef6eb068f10d80099d9187271)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 
