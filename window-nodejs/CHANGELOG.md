@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:39 MYT_
+_Generated: 22 Dec 2026 • 01:40 MYT_
+
+## 22 Dec 2026 • 01:39 MYT — `8f83ed2`
+
+**docs(music): record queue title CI verification**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8f83ed23b3a638a1bbb842281c03d69cf7f7c353)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 22 Dec 2026 • 01:39 MYT — `8d25fb1`
 
@@ -787,13 +794,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85effc0227603d173a1c88ce1036f9cdc608f172)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:45 MYT — `a6c44d7`
-
-**fix(desktop): align local bridge request timeout [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6c44d77b3c80834073d1c43f885bbb3e3f7e6ca)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
 
 ---
 
