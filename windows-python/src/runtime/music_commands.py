@@ -190,12 +190,19 @@ def _music_receipt_view(
 
 def _music_receipt_position(snapshot: Mapping[str, Any], track: Mapping[str, Any]) -> tuple[str, int]:
     current = snapshot.get("current")
-    target = _queue_track_identity(track)
-    if isinstance(current, Mapping) and _queue_track_identity(current) == target:
+    def identity(item: Mapping[str, Any]) -> tuple[str, str, str]:
+        return (
+            str(item.get("requestId") or ""),
+            str(item.get("url") or ""),
+            str(item.get("title") or ""),
+        )
+
+    target = identity(track)
+    if isinstance(current, Mapping) and identity(current) == target:
         return "playing", 0
     waiting = snapshot.get("queue") if isinstance(snapshot.get("queue"), list) else []
     for index, queued in enumerate(waiting, 1):
-        if isinstance(queued, Mapping) and _queue_track_identity(queued) == target:
+        if isinstance(queued, Mapping) and identity(queued) == target:
             return "queued", index
     return "queued", 0
 
