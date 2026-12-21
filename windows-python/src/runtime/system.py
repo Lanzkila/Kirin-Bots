@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from core.prefix import DEFAULT_PREFIX
+from .bridge_helpers import grouped_bridge_command
 
 
 def _safe(value: object, limit: int = 300) -> str:
@@ -201,14 +202,27 @@ def register_system_commands(
     """Register Node-compatible system and profile command equivalents."""
     discord = discord_module
 
-    @bot.bridge_command(name="status", description="Semak status dan dependency utama bot")
+    @bot.bridge_group(
+        name="system",
+        description="Status bot dan maklumat Discord",
+        invoke_without_command=True,
+    )
+    @bridge.map_to("help")
+    async def system(ctx: Any) -> None:
+        await ctx.respond(
+            "Gunakan /system status, /system userinfo, /system serverinfo atau /system avatar."
+        )
+
+    def system_command(name: str, description: str):
+        return grouped_bridge_command(bot, system, name=name, description=description)
+    @system_command(name="status", description="Semak status dan dependency utama bot")
     async def status(ctx: Any) -> None:
         if getattr(ctx, "guild", None) is None:
             await ctx.respond("❌ Command ini hanya boleh digunakan dalam server.")
             return
         await _send(ctx, discord, embed=_status_embed(bot, discord), ephemeral=True)
 
-    @bot.bridge_command(name="userinfo", description="Maklumat pengguna")
+    @system_command(name="userinfo", description="Maklumat pengguna")
     @bridge.bridge_option("user", discord.User, description="Kosong = diri sendiri", required=False)
     async def userinfo(ctx: Any, user: Any = None) -> None:
         guild = getattr(ctx, "guild", None)
@@ -227,7 +241,7 @@ def register_system_commands(
         embed.add_field(name="Masuk server", value=_relative_timestamp(getattr(member, "joined_at", None)), inline=True)
         await _send(ctx, discord, embed=embed, ephemeral=False)
 
-    @bot.bridge_command(name="serverinfo", description="Maklumat server")
+    @system_command(name="serverinfo", description="Maklumat server")
     async def serverinfo(ctx: Any) -> None:
         guild = getattr(ctx, "guild", None)
         if guild is None:
@@ -242,7 +256,7 @@ def register_system_commands(
         embed.add_field(name="Dibuat", value=_relative_timestamp(getattr(guild, "created_at", None)), inline=True)
         await _send(ctx, discord, embed=embed, ephemeral=False)
 
-    @bot.bridge_command(name="avatar", description="Lihat gambar profil ahli Discord")
+    @system_command(name="avatar", description="Lihat gambar profil ahli Discord")
     @bridge.bridge_option("user", discord.User, description="Ahli pilihan; kosong untuk diri sendiri", required=False)
     async def avatar(ctx: Any, user: Any = None) -> None:
         target = user or ctx.author
