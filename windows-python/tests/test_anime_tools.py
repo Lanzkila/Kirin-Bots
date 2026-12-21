@@ -275,7 +275,8 @@ class AnimeToolsRuntimeTests(unittest.IsolatedAsyncioTestCase):
             fields["Karya popular"],
         )
         self.assertEqual(view.timeout, 1200)
-        self.assertEqual([button.label for button in view.children], ["AniList", "Maklumat"])
+        self.assertEqual(view.children[0].label, "AniList")
+        self.assertEqual(view.children[1].emoji, "ℹ️")
 
         response = SimpleNamespace(send_message=AsyncMock())
         await view.children[1].callback(SimpleNamespace(response=response))
@@ -371,7 +372,8 @@ class AnimeToolsRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(embed.title, "Frieren")
         self.assertEqual(embed.url, "https://myanimelist.net/anime/52991")
-        self.assertEqual([button.label for button in view.children], ["MyAnimeList", "Maklumat"])
+        self.assertEqual(view.children[0].label, "MyAnimeList")
+        self.assertEqual(view.children[1].emoji, "ℹ️")
 
     async def test_watchlist_embed_is_private_data_scoped_to_one_user(self):
         self.store.items[55] = {
