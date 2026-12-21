@@ -11,6 +11,7 @@ from typing import Any
 
 from storage.feature_store import FeatureStore
 from storage.settings_warning_store import SettingsWarningStore
+from .bridge_helpers import grouped_bridge_command
 
 _AUTOMOD_INVITE = re.compile(r"(?:discord\.gg|discord(?:app)?\.com/invite)/[A-Za-z0-9-]+", re.IGNORECASE)
 _SNOWFLAKE = re.compile(r"^\d{17,20}$")
@@ -966,7 +967,24 @@ class CommunityRuntime:
                 return
             await self._close_ticket(ctx.guild, ctx.channel, None, ctx=ctx)
 
-        @bot.bridge_command(name="case", description="Lihat moderation case")
+        @bot.bridge_group(
+            name="moderation",
+            description="Lihat dan urus tindakan moderasi server",
+            invoke_without_command=True,
+        )
+        @bridge.map_to("help")
+        async def moderation(ctx: Any) -> None:
+            await _respond(
+                ctx,
+                "Gunakan subcommand moderation untuk melihat case, memberi amaran, "
+                "mengurus ahli dan mengawal channel.",
+            )
+
+        def moderation_command(name: str, description: str):
+            return grouped_bridge_command(
+                bot, moderation, name=name, description=description
+            )
+        @moderation_command(name="case", description="Lihat moderation case")
         @bridge.bridge_option("id", int, description="Case ID", min_value=1)
         async def case(ctx: Any, id: int) -> None:
             if not _has(ctx.author, "moderate_members"):
@@ -984,7 +1002,7 @@ class CommunityRuntime:
             embed.timestamp = _timestamp(item.get("at"))
             await _respond(ctx, "", embed=embed)
 
-        @bot.bridge_command(name="cases", description="Lihat moderation cases seorang user")
+        @moderation_command(name="cases", description="Lihat moderation cases seorang user")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         async def cases(ctx: Any, user: Any) -> None:
             if not _has(ctx.author, "moderate_members"):
@@ -1043,7 +1061,7 @@ class CommunityRuntime:
             command = automod.command(name=key, description=f"Tetapkan AutoMod {key}")
             command(bridge.bridge_option("state", str, description="ON atau OFF", choices=["on", "off"])(toggle))
 
-        @bot.bridge_command(name="temprole", description="Beri role sementara")
+        @moderation_command(name="temprole", description="Beri role sementara")
         @bridge.bridge_option("user", discord.Member, description="Pengguna")
         @bridge.bridge_option("role", discord.Role, description="Role sementara")
         @bridge.bridge_option("minutes", int, description="Tempoh dalam minit", min_value=1, max_value=525600)
@@ -1144,7 +1162,7 @@ class CommunityRuntime:
             await asyncio.to_thread(self.settings_store.update_settings, ctx.guild.id, patch)
             await _respond(ctx, "✅ Tetapan server berjaya disimpan.")
 
-        @bot.bridge_command(name="warn", description="Beri amaran kepada ahli")
+        @moderation_command(name="warn", description="Beri amaran kepada ahli")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         @bridge.bridge_option("reason", str, description="Sebab tindakan", required=False)
         async def warn(ctx: Any, user: Any, reason: str = "Tiada sebab diberikan") -> None:
@@ -1162,7 +1180,7 @@ class CommunityRuntime:
             await self._record_case(ctx, "WARN", user.id, reason)
             await _respond(ctx, f"✅ {_text(user, 100)} diberi amaran. Jumlah: {len(warnings)}.")
 
-        @bot.bridge_command(name="warnings", description="Lihat semua amaran ahli")
+        @moderation_command(name="warnings", description="Lihat semua amaran ahli")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         async def warnings(ctx: Any, user: Any) -> None:
             if not _has(ctx.author, "moderate_members"):
@@ -1181,7 +1199,7 @@ class CommunityRuntime:
             )
             await _respond(ctx, "", embed=embed)
 
-        @bot.bridge_command(name="clearwarnings", description="Padam semua amaran ahli")
+        @moderation_command(name="clearwarnings", description="Padam semua amaran ahli")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         async def clearwarnings(ctx: Any, user: Any) -> None:
             if not _has(ctx.author, "moderate_members"):
@@ -1191,7 +1209,7 @@ class CommunityRuntime:
             await self._record_case(ctx, "CLEAR_WARNINGS", user.id, "Semua warnings dipadam")
             await _respond(ctx, f"✅ Semua amaran {_text(user, 100)} dipadam.")
 
-        @bot.bridge_command(name="timeout", description="Sekat ahli daripada berinteraksi sementara")
+        @moderation_command(name="timeout", description="Sekat ahli daripada berinteraksi sementara")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         @bridge.bridge_option("minutes", int, description="Tempoh 1–40320 minit", min_value=1, max_value=40320)
         @bridge.bridge_option("reason", str, description="Sebab tindakan", required=False)
@@ -1210,7 +1228,7 @@ class CommunityRuntime:
             await self._record_case(ctx, "TIMEOUT", user.id, reason, minutes=minutes)
             await _respond(ctx, f"✅ {_text(user, 100)} diberi timeout selama {minutes} minit.")
 
-        @bot.bridge_command(name="kick", description="Keluarkan ahli daripada server")
+        @moderation_command(name="kick", description="Keluarkan ahli daripada server")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         @bridge.bridge_option("reason", str, description="Sebab tindakan", required=False)
         async def kick(ctx: Any, user: Any, reason: str = "Tiada sebab diberikan") -> None:
@@ -1228,7 +1246,7 @@ class CommunityRuntime:
             await self._record_case(ctx, "KICK", user.id, reason)
             await _respond(ctx, f"✅ {_text(user, 100)} telah dikeluarkan.")
 
-        @bot.bridge_command(name="ban", description="Sekat ahli daripada masuk server")
+        @moderation_command(name="ban", description="Sekat ahli daripada masuk server")
         @bridge.bridge_option("user", discord.User, description="Pengguna sasaran")
         @bridge.bridge_option("reason", str, description="Sebab tindakan", required=False)
         async def ban(ctx: Any, user: Any, reason: str = "Tiada sebab diberikan") -> None:
@@ -1246,7 +1264,7 @@ class CommunityRuntime:
             await self._record_case(ctx, "BAN", user.id, reason)
             await _respond(ctx, f"✅ {_text(user, 100)} telah diban.")
 
-        @bot.bridge_command(name="unban", description="Buka sekatan ahli melalui User ID")
+        @moderation_command(name="unban", description="Buka sekatan ahli melalui User ID")
         @bridge.bridge_option("user_id", str, description="Discord User ID")
         @bridge.bridge_option("reason", str, description="Sebab tindakan", required=False)
         async def unban(ctx: Any, user_id: str, reason: str = "Tiada sebab diberikan") -> None:
@@ -1260,7 +1278,7 @@ class CommunityRuntime:
             await self._record_case(ctx, "UNBAN", user_id, reason)
             await _respond(ctx, f"✅ Ban untuk ID {user_id} dibuka.")
 
-        @bot.bridge_command(name="purge", description="Padam beberapa mesej terkini")
+        @moderation_command(name="purge", description="Padam beberapa mesej terkini")
         @bridge.bridge_option("amount", int, description="1–100 mesej", min_value=1, max_value=100)
         async def purge(ctx: Any, amount: int) -> None:
             if not _has(ctx.author, "manage_messages"):
@@ -1269,7 +1287,7 @@ class CommunityRuntime:
             deleted = await ctx.channel.purge(limit=amount, bulk=True)
             await _respond(ctx, f"✅ {len(deleted)} mesej dipadam.")
 
-        @bot.bridge_command(name="lock", description="Kunci channel daripada mesej baru")
+        @moderation_command(name="lock", description="Kunci channel daripada mesej baru")
         async def lock(ctx: Any) -> None:
             if not _has(ctx.author, "manage_channels"):
                 await _respond(ctx, "❌ Command ini memerlukan permission Manage Channels.")
@@ -1277,7 +1295,7 @@ class CommunityRuntime:
             await ctx.channel.set_permissions(ctx.guild.default_role, send_messages=False)
             await _respond(ctx, "✅ Channel dikunci.")
 
-        @bot.bridge_command(name="unlock", description="Buka semula channel yang dikunci")
+        @moderation_command(name="unlock", description="Buka semula channel yang dikunci")
         async def unlock(ctx: Any) -> None:
             if not _has(ctx.author, "manage_channels"):
                 await _respond(ctx, "❌ Command ini memerlukan permission Manage Channels.")
@@ -1285,7 +1303,7 @@ class CommunityRuntime:
             await ctx.channel.set_permissions(ctx.guild.default_role, send_messages=None)
             await _respond(ctx, "✅ Channel dibuka semula.")
 
-        @bot.bridge_command(name="slowmode", description="Tetapkan jarak masa antara mesej")
+        @moderation_command(name="slowmode", description="Tetapkan jarak masa antara mesej")
         @bridge.bridge_option("seconds", int, description="0 untuk tutup, maksimum 21600", min_value=0, max_value=21600)
         async def slowmode(ctx: Any, seconds: int) -> None:
             if not _has(ctx.author, "manage_channels"):
