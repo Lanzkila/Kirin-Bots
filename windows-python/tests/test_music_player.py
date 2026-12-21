@@ -357,16 +357,26 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
 
         await self._finish_current()
 
-        async def wait_for_presence_refresh():
+        async def wait_for_presence_and_playing_state():
             deadline = asyncio.get_running_loop().time() + 3.0
             while asyncio.get_running_loop().time() < deadline:
-                if presence_refresh.await_count >= 1:
-                    return
+                snapshot = self.queue.presence_snapshot_cached()
+                if (
+                    presence_refresh.await_count >= 1
+                    and snapshot["state"] == "playing"
+                    and snapshot["title"] == "Track 1"
+                ):
+                    return snapshot
                 await asyncio.sleep(0.01)
-            raise AssertionError("Automatic Music advance mesti refresh Discord Presence.")
+            raise AssertionError(
+                "Presence mesti refresh selepas Track 1 benar-benar berstatus playing."
+            )
 
-        await asyncio.wait_for(wait_for_presence_refresh(), timeout=3.2)
-        snapshot = self.queue.presence_snapshot_cached()
+        snapshot = await asyncio.wait_for(
+            wait_for_presence_and_playing_state(),
+            timeout=3.2,
+        )
+        self.assertGreaterEqual(presence_refresh.await_count, 1)
         self.assertEqual(snapshot["state"], "playing")
         self.assertEqual(snapshot["title"], "Track 1")
 
