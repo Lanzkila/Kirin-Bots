@@ -430,7 +430,7 @@ class AnimeIntegrationsRuntime:
         await self._save_state(guild_id, "anime", state)
 
     @staticmethod
-    def _is_components_v2(self, view: Any) -> bool:
+    def _is_components_v2(view: Any) -> bool:
         checker = getattr(view, "is_components_v2", None)
         if callable(checker):
             return bool(checker())
