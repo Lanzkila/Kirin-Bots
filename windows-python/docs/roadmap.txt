@@ -1,4 +1,4 @@
-- [WIP] Match Node.js long-title queue handling: keep queued video titles within a 56-character preview ending in an ellipsis, show a small `…` action only when necessary, and display the full title privately after owner and stale-item validation. Python CI and live Discord UI acceptance remain required.
+- [WIP] Match Node.js long-title queue handling: keep queued video titles within a 56-character preview ending in an ellipsis, show a small `…` action only when necessary, and display the full title privately after owner and stale-item validation. Python CI [#50859904894](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50859904894) passed across the configured Windows/Linux and Python-version matrix. Live Discord UI acceptance remains required.
 Kirin Bots — Windows Python Port Roadmap
 ========================================
 
