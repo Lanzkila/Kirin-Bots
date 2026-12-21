@@ -4,7 +4,17 @@
 
 _Period: **21 Nov 2026 — 21 Dec 2026** (rolling one-month window)_
 
-_Generated: 21 Dec 2026 • 14:11 MYT_
+_Generated: 21 Dec 2026 • 14:14 MYT_
+
+## 21 Dec 2026 • 14:13 MYT — `4c3363f`
+
+**fix(python): stop empty 24/7 player without leaving stale modes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c3363f4f94d4b8fb769f52bebaaf6881e789073)
+
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/runtime/music_queue.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
+- ✏️ Updated: `windows-python/tests/test_music_queue.py`
 
 ## 21 Dec 2026 • 14:11 MYT — `78f6f72`
 
@@ -841,14 +851,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/.env.example`
 - ✏️ Updated: `windows-python/tests/test_config.py`
 - ✏️ Updated: `windows-python/tests/test_social_services.py`
-
-## 20 Dec 2026 • 11:42 MYT — `d2ff82a`
-
-**feat(windows-python): register Social runtime with Gateway**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2ff82a74308c6b2399974e464a22ea067a672b2)
-
-- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
-- ✏️ Updated: `windows-python/tests/test_discord_client.py`
 
 ---
 
