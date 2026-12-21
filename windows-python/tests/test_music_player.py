@@ -267,6 +267,10 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(moved.channel.id, "voice-2")
         self.assertEqual(len(self.guild.voice_state_updates), 2)
         self.assertTrue(all(item["self_deaf"] for item in self.guild.voice_state_updates))
+        self.assertEqual(
+            (await self.queue.snapshot(self.guild.id))["voiceChannelId"],
+            "voice-2",
+        )
 
     async def test_pause_resume_and_skip_move_to_next_track(self):
         await self.player.enqueue_tracks(self.context, make_tracks(2))
@@ -678,6 +682,76 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertFalse(self.guild.voice_client.is_connected())
         self.assertNotIn("guild-1", self.player._idle_tasks)
+
+    async def test_connect_stores_voice_and_text_context_without_an_active_queue(self):
+        await self.player.connect(self.guild, self.voice_channel, text_channel_id="text-1")
+
+        snapshot = await self.queue.snapshot(self.guild.id)
+        self.assertEqual(snapshot["voiceChannelId"], "voice-1")
+        self.assertEqual(snapshot["textChannelId"], "text-1")
+        self.assertIsNone(snapshot["current"])
+        self.assertEqual(snapshot["queue"], [])
+
+    async def test_voice_empty_event_disconnects_idle_join_after_timeout(self):
+        self.settings.update({"idleMinutes": 5, "twentyFourSeven": False})
+        self.author.guild = self.guild
+        await self.player.connect(self.guild, self.voice_channel, text_channel_id="text-1")
+        self.voice_channel.members = []
+
+        original_sleep = asyncio.sleep
+
+        async def immediate_sleep(_delay):
+            await original_sleep(0)
+
+        from unittest.mock import patch
+        with patch("runtime.music_player.asyncio.sleep", new=immediate_sleep):
+            await self.player.on_voice_state_update(
+                self.author,
+                SimpleNamespace(channel=self.voice_channel),
+                SimpleNamespace(channel=None),
+            )
+            task = self.player._idle_tasks["guild-1"]
+            await task
+
+        self.assertFalse(self.guild.voice_client.is_connected())
+        self.assertIsNone((await self.queue.snapshot(self.guild.id))["voiceChannelId"])
+        self.assertNotIn("guild-1", self.player._idle_tasks)
+
+    async def test_returning_human_restarts_queue_idle_timer_when_queue_is_empty(self):
+        self.settings.update({"idleMinutes": 5, "twentyFourSeven": False})
+        self.author.guild = self.guild
+        await self.player.connect(self.guild, self.voice_channel, text_channel_id="text-1")
+        release = asyncio.Event()
+
+        async def held_sleep(_delay):
+            await release.wait()
+
+        from unittest.mock import patch
+        with patch("runtime.music_player.asyncio.sleep", new=held_sleep):
+            self.voice_channel.members = []
+            await self.player.on_voice_state_update(
+                self.author,
+                SimpleNamespace(channel=self.voice_channel),
+                SimpleNamespace(channel=None),
+            )
+            voice_task = self.player._idle_tasks["guild-1"]
+            self.assertEqual(self.player._idle_reasons["guild-1"], "voice")
+
+            self.voice_channel.members = [self.author]
+            await self.player.on_voice_state_update(
+                self.author,
+                SimpleNamespace(channel=None),
+                SimpleNamespace(channel=self.voice_channel),
+            )
+            queue_task = self.player._idle_tasks["guild-1"]
+
+            self.assertIsNot(queue_task, voice_task)
+            self.assertGreater(voice_task.cancelling(), 0)
+            self.assertEqual(self.player._idle_reasons["guild-1"], "queue")
+
+            self.player._cancel_idle("guild-1")
+            release.set()
+            await asyncio.gather(voice_task, queue_task, return_exceptions=True)
 
     async def test_idle_disconnect_is_disabled_by_247_voice(self):
         self.settings.update({"idleMinutes": 5, "twentyFourSeven": True})

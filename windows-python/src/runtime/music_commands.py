@@ -359,7 +359,7 @@ def register_music_commands(
     async def music_join(ctx: Any) -> None:
         try:
             guild, _member, channel, _settings = await _request_context(ctx, store)
-            await player.connect(guild, channel)
+            await player.connect(guild, channel, text_channel_id=getattr(getattr(ctx, "channel", None), "id", None))
             schedule_idle = getattr(player, "on_settings_changed", None)
             if callable(schedule_idle):
                 await schedule_idle(guild)

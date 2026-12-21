@@ -524,7 +524,10 @@ class DiscordMusicPlayer:
             ]
             if humans:
                 self._voice_empty[gid] = False
-                if self._idle_reasons.get(gid) == "voice":
+                if snapshot.get("current") is None and not snapshot.get("queue"):
+                    # Node resets the queue-idle timer when a human returns to an empty player.
+                    self._schedule_idle_disconnect(guild, reason="queue")
+                else:
                     self._cancel_idle(gid)
             else:
                 self._voice_empty[gid] = True
@@ -537,12 +540,20 @@ class DiscordMusicPlayer:
         expected = str(snapshot.get("voiceChannelId") or "")
         actual_channel = getattr(after, "channel", None)
         actual = str(getattr(actual_channel, "id", "")) if actual_channel is not None else ""
-        if actual != expected:
+        if actual and actual != expected:
+            await self._queue.set_voice_context(gid, actual)
+            self._cancel_idle(gid)
+            self._voice_empty[gid] = False
+            self._schedule_panel_refresh(gid)
+        elif not actual and snapshot.get("current") is not None:
             await self._queue.mark_reconnecting(gid, True)
             self._schedule_recovery(guild)
         elif actual:
             self._cancel_idle(gid)
             self._voice_empty[gid] = False
+        else:
+            self._cancel_idle(gid)
+            await self._queue.set_voice_context(gid, None)
 
     async def on_gateway_resumed(self) -> None:
         for guild in tuple(self._guild_refs.values()):
@@ -550,7 +561,9 @@ class DiscordMusicPlayer:
             if not self._connected(voice):
                 self._schedule_recovery(guild)
 
-    async def connect(self, guild: Any, channel: Any) -> Any:
+    async def connect(
+        self, guild: Any, channel: Any, *, text_channel_id: object = None
+    ) -> Any:
         """Connect to or move the guild's existing Pycord VoiceClient."""
         if guild is None or channel is None:
             raise ValueError("Guild dan voice channel diperlukan.")
@@ -585,6 +598,9 @@ class DiscordMusicPlayer:
         # Pycord's VoiceChannel.connect() only accepts timeout/reconnect/cls.
         # Self-deafen is a separate Guild voice-state operation.
         await guild.change_voice_state(channel=channel, self_deaf=True)
+        await self._queue.set_voice_context(
+            gid, channel.id, text_channel_id=text_channel_id
+        )
         return voice
 
     async def enqueue_tracks(self, context: Any, tracks: Sequence[object]) -> list[dict[str, Any]]:
@@ -596,7 +612,10 @@ class DiscordMusicPlayer:
             raise ValueError("Masuk voice channel dahulu.")
 
         self._cancel_idle(guild.id)
-        await self.connect(guild, channel)
+        await self.connect(
+            guild, channel,
+            text_channel_id=getattr(getattr(context, "channel", None), "id", None),
+        )
         queued = await self._queue.enqueue_tracks(
             guild.id,
             getattr(member, "id", None),
@@ -1112,8 +1131,10 @@ class DiscordMusicPlayer:
         snapshot = await self._queue.snapshot(gid)
         if snapshot["current"] is not None:
             await self._queue.finish_current(gid, skipped=True)
-        if disconnect and self._connected(voice):
-            await voice.disconnect(force=True)
+        if disconnect:
+            if self._connected(voice):
+                await voice.disconnect(force=True)
+            await self._queue.set_voice_context(gid, None)
         self._schedule_panel_refresh(gid)
         return True
 

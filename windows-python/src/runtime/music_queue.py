@@ -195,6 +195,24 @@ class MusicQueueManager:
         state.started_monotonic = None
         return _copy_track(state.current)
 
+    async def set_voice_context(
+        self,
+        guild_id: object,
+        voice_channel_id: object | None,
+        *,
+        text_channel_id: object = None,
+    ) -> None:
+        """Track the connected voice/text channels even while the queue is empty."""
+        voice_id = str(voice_channel_id).strip() if voice_channel_id is not None else ""
+        text_id = str(text_channel_id).strip() if text_channel_id is not None else None
+        gid, state = self._state(guild_id)
+        async with state.lock:
+            await self._ensure_loaded(gid, state)
+            state.voice_channel_id = voice_id or None
+            if text_id:
+                state.text_channel_id = text_id
+            await self._persist_locked(gid, state)
+
     async def enqueue_tracks(
         self,
         guild_id: object,
