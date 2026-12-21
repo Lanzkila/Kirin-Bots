@@ -4100,7 +4100,7 @@ class MusicCommandPort(context: Context) {
                 if (tracks.isEmpty()) {
                     throw IllegalStateException("Tiada lagu dalam player untuk disimpan. Tambah lagu dahulu.")
                 }
-                store.savePlaylist(panel.guildId, panel.requesterId, name, tracks)
+                store.createPlaylist(panel.guildId, panel.requesterId, name, tracks)
                 pendingPlaylistPanels.remove(panel.token)
                 createPlaylistPanelSession(
                     panel.guildId,
