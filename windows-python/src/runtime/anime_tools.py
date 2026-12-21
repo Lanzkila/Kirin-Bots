@@ -104,7 +104,7 @@ def _source_view(discord: Any, requester_id: int, detail_embed: Any, links: list
         if safe_url:
             view.add_item(discord.ui.Button(label=label[:80], style=discord.ButtonStyle.link, url=safe_url))
     if detail_embed is not None:
-        button = discord.ui.Button(style=discord.ButtonStyle.secondary, emoji="ℹ️", custom_id="anime_tools:info")
+        button = discord.ui.Button(label="More Info", style=discord.ButtonStyle.secondary, emoji="ℹ️", custom_id="anime_tools:info")
 
         async def show_details(interaction: Any) -> None:
             ui = getattr(discord, "ui", None)
