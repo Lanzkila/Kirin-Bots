@@ -450,17 +450,21 @@ const desktopHeaderActionsWired = (() => {
   const rightStart = header.indexOf('<div class="topbar-right">');
   const status = statusStart >= 0 && rightStart > statusStart ? header.slice(statusStart, rightStart) : '';
   const right = rightStart >= 0 ? header.slice(rightStart) : '';
+  const refreshPosition = status.indexOf('id="presence-refresh"');
   const resetPosition = status.indexOf('id="settings-reset-box"');
   const chipPosition = status.indexOf('id="bot-status-chip"');
   return statusStart >= 0
-    && resetPosition >= 0
+    && refreshPosition >= 0
+    && resetPosition > refreshPosition
     && chipPosition > resetPosition
     && rightStart >= 0
+    && !right.includes('id="presence-refresh"')
     && !right.includes('id="settings-reset-box"')
     && status.includes('id="reset-settings-preferences"')
-    && style.includes('.topbar-status-center { grid-column: 2; justify-self: center; position: relative;')
-    && style.includes('.topbar-settings-reset-box { position: absolute; top: 50%; right: calc(100% + 12px);')
-    && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'");
+    && style.includes('.topbar-settings-reset-box,\\n.topbar-presence-refresh { position: absolute; top: 50%; right: calc(100% + 12px);')
+    && style.includes('.topbar-settings-reset-box, .topbar-presence-refresh { position: static; transform: none; }')
+    && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'")
+    && js.includes("elements.presenceRefresh.hidden = viewName !== 'presence'");
 })();
 const backupSafetyNoteSpaced = /\.backup-action-card \.panel-footnote\s*\{[^}]*margin:\s*18px 0 0;[^}]*padding:\s*12px 14px;[^}]*border:\s*1px solid var\(--stroke\);/.test(style);
 const mediaToolsSvgIconRestored = (() => {

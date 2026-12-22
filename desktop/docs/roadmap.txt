@@ -1,3 +1,9 @@
+Desktop Presence Refresh header position — WIP (2026-12-22)
+- [WIP] Move Presence Refresh into the centered bot-status group, on the left side before the status chip; do not center the Refresh button by itself or leave it on the far right.
+- [DONE] Share the same left-of-status slot between Presence Refresh and Settings Reset; their existing page-specific visibility rules keep them mutually exclusive.
+- [WIP] Preserve compact-width behavior by placing the active action inline beside status on narrow headers.
+- [TODO] Pass the Desktop UI contract and Windows CI, then inspect Settings and Presence headers at desktop and compact widths.
+
 Desktop Settings Reset header position — WIP (2026-12-22)
 - [WIP] Move the boxed Reset added preferences action into the centered bot-status header group, immediately to the left of the status chip; keep it visible only on Settings.
 - [WIP] Keep the bot status chip centered independently of the Reset control and preserve the Presence Refresh / Desktop version controls on the right.
