@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 18:44 MYT_
+_Generated: 22 Dec 2026 • 18:53 MYT_
+
+## 22 Dec 2026 • 18:53 MYT — `1253806`
+
+**release(desktop): arm Windows v0.1.13 prerelease**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1253806e9254f3ea5a5b9073192fb2ef28c96f32)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
 
 ## 22 Dec 2026 • 18:44 MYT — `8f74cac`
 
@@ -871,13 +878,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d8cc4b88342ca1b556378fb4554bd83a715b01)
 
 - ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 16 Dec 2026 • 18:48 MYT — `e59579c`
-
-**docs(desktop): track 0.1.7 Backup workspace prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e59579c32b2c4e0da9fd6f680ebe4b4329170fd8)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
