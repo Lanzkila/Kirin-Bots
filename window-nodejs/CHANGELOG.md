@@ -4,7 +4,21 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:44 MYT_
+_Generated: 23 Dec 2026 • 00:45 MYT_
+
+## 23 Dec 2026 • 00:45 MYT — `96640a3`
+
+**test(youtube): guard live fallback wording**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96640a36adecf18b64049a64141e959c2cde477c)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 23 Dec 2026 • 00:45 MYT — `a9022f7`
+
+**fix(youtube): correct live preview permission fallback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a9022f7966b857af0c94556a647e3529ee07c3aa)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 23 Dec 2026 • 00:44 MYT — `dae866e`
 
@@ -820,25 +834,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `window-nodejs/test/music-queue-panel.test.js`
 - ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
-
-## 21 Dec 2026 • 22:50 MYT — `198d1d5`
-
-**feat(music): rework Node.js queue and request panels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/198d1d5e453760463674086fcc9621e9ae4e6dfb)
-
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
-- ✏️ Updated: `window-nodejs/src/music.js`
-- ✏️ Updated: `window-nodejs/test/music-queue-panel.test.js`
-- ➕ Added: `window-nodejs/test/music-queue-receipt.test.js`
-
-## 21 Dec 2026 • 22:38 MYT — `622dfcc`
-
-**feat(music): rework Node.js queue panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/622dfccf0b6231a705e96954ba557bd1dd4f3e0e)
-
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
-- ✏️ Updated: `window-nodejs/src/music.js`
-- ➕ Added: `window-nodejs/test/music-queue-panel.test.js`
 
 ---
 
