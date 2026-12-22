@@ -4,7 +4,35 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 23:35 MYT_
+_Generated: 22 Dec 2026 • 23:39 MYT_
+
+## 22 Dec 2026 • 23:39 MYT — `cb660a7`
+
+**Docs: track YouTube Live link routing and acceptance**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb660a76379948f96a00e2a09b107995d3f95f7f)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 22 Dec 2026 • 23:39 MYT — `4df50fe`
+
+**Docs: explain YouTube Live link preview behavior**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4df50feae916a8ff603be35b9d15b47a40174f29)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+
+## 22 Dec 2026 • 23:39 MYT — `51dd70a`
+
+**Test: cover explicit and detected YouTube Live routing**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51dd70a13c13700a41df15f9d69f2210b36b431e)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 22 Dec 2026 • 23:39 MYT — `f4e17f8`
+
+**Feat: post YouTube Live links with Discord previews**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f4e17f8439a53e1dfcdb8730e9559531c0b716ed)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 22 Dec 2026 • 23:35 MYT — `296d9d3`
 
@@ -842,39 +870,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fcc367a662df5c76487fcba92f8b7c28a0775e95)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 19 Dec 2026 • 11:51 MYT — `b75585c`
-
-**feat(desktop): detect local media engines and check stable updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b75585ce297b90ec0897b3863e649ef25256caf3)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 17 Dec 2026 • 21:02 MYT — `50a912b`
-
-**docs(backup): sync platform roadmap with implementation and CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50a912b66e1346ee868e40663752b0dba0d81d36)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 17 Dec 2026 • 20:47 MYT — `4b5d7bc`
-
-**docs(backup): add Desktop KBU implementation roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b5d7bc67bbe8ac459f37958a02afc8b26302b38)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 17 Dec 2026 • 20:07 MYT — `3d8083f`
-
-**fix(backup): correct Desktop restore button lint regex**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d8083f43e25d2d9a5e5a6aaf7b130c4bcf8fadd)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
