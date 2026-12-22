@@ -466,7 +466,7 @@ const desktopHeaderActionsWired = (() => {
     && !right.includes('id="presence-refresh"')
     && !right.includes('id="settings-reset-box"')
     && status.includes('id="reset-settings-preferences"')
-    && /\\.topbar-settings-reset-box,\\s*\\.topbar-presence-refresh\\s*\\{[^}]*position:\\s*absolute;[^}]*right:\\s*calc\\(100%\\s*\\+\\s*12px\\);/.test(style)
+    && /\.topbar-settings-reset-box,\s*\.topbar-presence-refresh\s*\{[^}]*position:\s*absolute;[^}]*right:\s*calc\(100%\s*\+\s*12px\);/.test(style)
     && style.includes('.topbar-settings-reset-box, .topbar-presence-refresh { position: static; transform: none; }')
     && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'")
     && js.includes("elements.presenceRefresh.hidden = viewName !== 'presence'");
