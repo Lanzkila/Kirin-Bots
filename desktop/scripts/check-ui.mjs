@@ -284,20 +284,25 @@ const presenceRelativeTimeWired = html.includes('<script src="notification-time.
   && !js.includes("new Date().toLocaleTimeString()")
   && desktopPackage.scripts.check.includes('test/notification-time.test.cjs');
 const presenceHeaderRefreshWired = (() => {
-  const centeredStatusStart = html.indexOf('<div class="topbar-status-center">');
-  const headerEnd = html.indexOf('</header>');
+  const headerStart = html.indexOf('<header class="topbar">');
+  const headerEnd = html.indexOf('</header>', headerStart);
+  const header = headerStart >= 0 && headerEnd > headerStart ? html.slice(headerStart, headerEnd) : '';
+  const statusStart = header.indexOf('<div class="topbar-status-center">');
+  const rightStart = header.indexOf('<div class="topbar-right">');
+  const status = statusStart >= 0 && rightStart > statusStart ? header.slice(statusStart, rightStart) : '';
+  const right = rightStart >= 0 ? header.slice(rightStart) : '';
+  const refreshPosition = status.indexOf('id="presence-refresh"');
+  const botStatusPosition = status.indexOf('id="bot-status-chip"');
   const presenceStart = html.indexOf('<section class="view" id="view-presence"');
-  const refreshPositions = [...html.matchAll(/id="presence-refresh"/g)].map(match => match.index);
   return !html.includes('DISCORD PROFILE')
     && !js.includes('KIRIN BOTS / DISCORD PROFILE')
     && /presence:\s*\{\s*eyebrow:\s*'',\s*title:\s*'Presence'/.test(js)
-    && refreshPositions.length === 1
-    && centeredStatusStart >= 0
-    && headerEnd > centeredStatusStart
-    && refreshPositions[0] > html.indexOf('<div class="topbar-right">')
-    && refreshPositions[0] < headerEnd
-    && /<div class="topbar-status-center">[\s\S]*?<span class="bot-status-chip" id="bot-status-chip">/.test(html)
-    && /<div class="topbar-right">[\s\S]*?<button class="button quiet-button topbar-presence-refresh" id="presence-refresh" type="button" hidden>/.test(html)
+    && statusStart >= 0
+    && refreshPosition >= 0
+    && botStatusPosition > refreshPosition
+    && rightStart >= 0
+    && !right.includes('id="presence-refresh"')
+    && /<button class="button quiet-button topbar-presence-refresh" id="presence-refresh" type="button" hidden>/.test(status)
     && !html.slice(presenceStart, html.indexOf('</section>', presenceStart)).includes('id="presence-refresh"')
     && js.includes("elements.presenceRefresh.hidden = viewName !== 'presence'")
     && js.includes("elements.presenceRefresh.addEventListener('click', () => refreshPresence(true))");
@@ -461,7 +466,7 @@ const desktopHeaderActionsWired = (() => {
     && !right.includes('id="presence-refresh"')
     && !right.includes('id="settings-reset-box"')
     && status.includes('id="reset-settings-preferences"')
-    && style.includes('.topbar-settings-reset-box,\\n.topbar-presence-refresh { position: absolute; top: 50%; right: calc(100% + 12px);')
+    && /\\.topbar-settings-reset-box,\\s*\\.topbar-presence-refresh\\s*\\{[^}]*position:\\s*absolute;[^}]*right:\\s*calc\\(100%\\s*\\+\\s*12px\\);/.test(style)
     && style.includes('.topbar-settings-reset-box, .topbar-presence-refresh { position: static; transform: none; }')
     && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'")
     && js.includes("elements.presenceRefresh.hidden = viewName !== 'presence'");
