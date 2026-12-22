@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:42 MYT_
+_Generated: 22 Dec 2026 • 17:44 MYT_
+
+## 22 Dec 2026 • 17:44 MYT — `d3e6bc2`
+
+**docs(desktop): consolidate 0.1.13 release notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d3e6bc2566f5b83bcf8d586d17abd58901f87ab1)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
 
 ## 22 Dec 2026 • 17:41 MYT — `c40e805`
 
@@ -866,13 +873,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/91879586cf8167cbb2e53569b227b2541be12eeb)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 18:28 MYT — `2d20272`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d202722620176dc3a86471aa01f01a194c89d5e)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
