@@ -1,8 +1,9 @@
-Android 0.3.26 — GitHub Release notes synchronization (WIP 2026-12-22)
-- [WIP] Use each versioned Android Markdown release-notes file as the source of truth for its matching existing GitHub Release description.
-- [WIP] Automatically synchronize notes after a file update and provide a manual version input for repair.
-- [WIP] Verify that only the Release description changes; release ID, tag, title, status and every APK/checksum asset must remain unchanged.
-- Scope: documentation/release metadata only. Do not build APKs, upload assets, create tags or increment versions.
+Android 0.3.26 — GitHub Release notes synchronization (DONE 2026-12-22)
+- [DONE] Use each versioned Android Markdown release-notes file as the source of truth for its matching existing GitHub Release description.
+- [DONE] Synchronize notes automatically when a versioned Android notes file changes and provide a manual version input for repair.
+- [DONE] Sync `android/release notes/0.3.26.md` to the existing `v0.3.26` Release; normalized Markdown body comparison passed in workflow run [#2](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51038272871).
+- [DONE] Verify that only the Release description changed; release ID, tag, title, draft/prerelease state and all six APK/checksum assets remained unchanged.
+- Scope: documentation/release metadata only. No APK build/upload, new tag/Release or version increment.
 
 Android 0.3.26 — Universal same-version APK replacement (DONE 2026-12-22)
 - [DONE] Replace the version-specific Android APK replacement workflow with a universal workflow driven by .github/triggers/android-replace-apk.trigger.
