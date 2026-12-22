@@ -28,6 +28,13 @@ Prefix command (replace \`~\` with the server's configured prefix):
 
 The upload limit defaults to 20 MiB. Set \`KIRIN_YOUTUBE_MAX_UPLOAD_BYTES\` in \`.env\` to a value from 1 MiB through 24 MiB. The bot needs View Channel, Send Messages and Attach Files in the destination channel. yt-dlp must be installed and available through PATH or \`YTDLP_PATH\`.
 
+## YouTube Live links
+
+- A direct `https://www.youtube.com/live/VIDEO_ID` URL is handled as a live-link request. The bot posts the canonical YouTube watch URL in the destination text channel so Discord can generate its normal link preview.
+- A regular watch URL is also recognized as live when yt-dlp metadata explicitly reports `is_live`. In that case the bot posts the link instead of trying to create a short MP4 attachment.
+- Link previews require the bot's `Embed Links` permission and depend on Discord/YouTube preview availability. Members can still open the YouTube link if a preview is not shown.
+- This sends a link and lets Discord render its preview; it does not make the bot broadcast video frames as a Discord Go Live stream.
+
 ## Expected limitations
 
 - An owner-disabled embed, age/account restriction, private/deleted video or unavailable oEmbed check stops the process. The bot does not bypass those restrictions.
