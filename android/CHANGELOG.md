@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:51 MYT_
+_Generated: 22 Dec 2026 • 17:55 MYT_
+
+## 22 Dec 2026 • 17:55 MYT — `12006e3`
+
+**fix(android): simplify About media engines information**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12006e307b8b9ef7f36e783d8795bdac3bb95888)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 17:51 MYT — `435cda8`
 
@@ -759,13 +768,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34583e635ee4bc6bbdb02fde1f5ece674c231786)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 19 Dec 2026 • 01:22 MYT — `5c0267e`
-
-**docs(android): record v0.3.21 test candidate**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c0267e76aadc16cb91ed404d241ec207483c238)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
 ---
 
