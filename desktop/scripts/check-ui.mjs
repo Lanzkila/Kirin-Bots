@@ -245,6 +245,14 @@ const notificationRelativeTimeWired = html.includes('<script src="notification-t
   && js.includes('Dikemas Kini : ')
   && js.includes('notificationAgeTimer = setInterval')
   && js.includes('clearInterval(notificationAgeTimer)');
+const presenceRelativeTimeWired = html.includes('<script src="notification-time.js"></script>')
+  && js.includes('function updatePresenceLoadState()')
+  && js.includes('notificationTime.formatRelativeTime(presenceLastUpdatedAt)')
+  && js.includes("setPresenceLoadState('Live Presence loaded')")
+  && js.includes("setPresenceLoadState('Saved and applied')")
+  && js.includes("if (!document.getElementById('view-presence').hidden) updatePresenceLoadState();")
+  && !js.includes("new Date().toLocaleTimeString()")
+  && desktopPackage.scripts.check.includes('test/notification-time.test.cjs');
 const presenceHeaderRefreshWired = (() => {
   const topbarStart = html.indexOf('<div class="topbar-status-actions">');
   const presenceStart = html.indexOf('<section class="view" id="view-presence"');
@@ -394,6 +402,7 @@ if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must la
 if (!notificationsHeaderWired) failures.push('Notifications must remove SOCIAL INBOX while retaining its title and description.');
 if (!notificationRefreshPositioned) failures.push('Notifications Refresh must sit beside the recent-event count and last-updated status.');
 if (!notificationRelativeTimeWired) failures.push('Notifications must use the live seconds-to-years relative-time formatter.');
+if (!presenceRelativeTimeWired) failures.push('Presence load and save states must use the shared live relative-time formatter and its regression tests.');
 if (!presenceHeaderRefreshWired) failures.push('Presence must remove DISCORD PROFILE and show its working Refresh control beside the global bot status chip only while the Presence tab is active.');
 if (!runtimeConsoleHeaderWired) failures.push('Runtime Console must use the DIAGNOSTICS / Runtime console header and live output subtitle.');
 if (!consoleControlsPositioned) failures.push('Copy logs and Refresh logs must be beside Process output inside the console panel, not in the page header.');

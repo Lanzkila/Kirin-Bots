@@ -177,6 +177,8 @@ let presenceBusy = false;
 let presenceManualDirty = false;
 let presenceIntervalDirty = false;
 let presenceStatus = null;
+let presenceLastUpdatedAt = 0;
+let presenceLastUpdatedMessage = '';
 let backupBusy = false;
 let pendingBackupRestore = null;
 let appUpdateTimer = null;
@@ -930,6 +932,24 @@ function renderPresenceRotation(entries) {
   elements.presenceRotationList.append(fragment);
 }
 
+function updatePresenceLoadState() {
+  if (!presenceLastUpdatedAt || !presenceLastUpdatedMessage) return;
+  elements.presenceLoadState.textContent = presenceLastUpdatedMessage + ' · ' +
+    notificationTime.formatRelativeTime(presenceLastUpdatedAt);
+}
+
+function setPresenceLoadState(message) {
+  presenceLastUpdatedAt = Date.now();
+  presenceLastUpdatedMessage = message;
+  updatePresenceLoadState();
+}
+
+function clearPresenceLoadState(message) {
+  presenceLastUpdatedAt = 0;
+  presenceLastUpdatedMessage = '';
+  elements.presenceLoadState.textContent = message;
+}
+
 function renderPresence() {
   const snapshot = presenceStatus || {};
   const effective = snapshot.effective || snapshot.manual || {};
@@ -982,9 +1002,9 @@ function renderPresence() {
   }
 
   if (!processRunning) {
-    elements.presenceLoadState.textContent = 'Start the bot to load and change live Discord Presence.';
+    clearPresenceLoadState('Start the bot to load and change live Discord Presence.');
   } else if (!ready) {
-    elements.presenceLoadState.textContent = 'Waiting for the Discord client to become ready…';
+    clearPresenceLoadState('Waiting for the Discord client to become ready…');
   }
   updatePresenceButtons();
 }
@@ -1010,12 +1030,12 @@ async function refreshPresence(showErrors = false) {
     presenceStatus = snapshot && typeof snapshot === 'object' ? snapshot : null;
     renderPresence();
     if (presenceStatus?.running) {
-      elements.presenceLoadState.textContent = 'Live Presence loaded · ' + new Date().toLocaleTimeString();
+      setPresenceLoadState('Live Presence loaded');
     }
   } catch (error) {
     presenceStatus = null;
     renderPresence();
-    elements.presenceLoadState.textContent = 'Presence unavailable: ' + String(error).slice(0, 180);
+    clearPresenceLoadState('Presence unavailable: ' + String(error).slice(0, 180));
     if (showErrors) toast('Could not read Discord Presence: ' + error);
   } finally {
     presenceInFlight = false;
@@ -1041,10 +1061,10 @@ async function runPresenceCommand(command, payload, successMessage) {
       presenceIntervalDirty = false;
     }
     renderPresence();
-    elements.presenceLoadState.textContent = 'Saved and applied · ' + new Date().toLocaleTimeString();
+    setPresenceLoadState('Saved and applied');
     toast(successMessage);
   } catch (error) {
-    elements.presenceLoadState.textContent = 'Presence update failed: ' + String(error).slice(0, 180);
+    clearPresenceLoadState('Presence update failed: ' + String(error).slice(0, 180));
     toast('Could not update Presence: ' + error);
   } finally {
     presenceBusy = false;
@@ -1535,6 +1555,7 @@ if (!invoke) {
   }, 15000);
   notificationAgeTimer = setInterval(() => {
     if (!document.getElementById('view-notifications').hidden) updateNotificationLoadState();
+    if (!document.getElementById('view-presence').hidden) updatePresenceLoadState();
   }, 1000);
   presenceTimer = setInterval(() => {
     if (!document.getElementById('view-presence').hidden) refreshPresence();

@@ -1,3 +1,12 @@
+Desktop Presence — relative load age (WIP 2026-12-22)
+- [DONE] Replace the wall-clock timestamp on Live Presence loaded with the existing seconds-to-years relative-time format.
+- [DONE] Apply the same relative-age display to Saved and applied after manual or Auto Presence changes.
+- [DONE] Reuse the existing Notifications formatter and one-second age timer; do not add another polling interval.
+- [DONE] Clear the relative-age state when the bot is offline, Discord is connecting, or a Presence request fails.
+- [DONE] Add deterministic unit coverage for seconds, minutes, hours, days, weeks, months, years and invalid timestamps.
+- [WIP] Run Desktop JavaScript/UI checks, formatter tests, controller tests, Windows bot tests, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Inspect the relative status age on the installed Windows Desktop app and confirm refresh/save states continue updating correctly.
+
 Desktop Automatic rotation — interval input cleanup (WIP 2026-12-22)
 - [DONE] Hide Chromium/WebKit number spinner arrows on the Idle rotation interval field.
 - [DONE] Disable Firefox number-field spinner styling with textfield appearance.
