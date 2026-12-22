@@ -18,19 +18,19 @@ concurrency:
 jobs:
   replace:
     name: Build, verify and replace existing Android APK assets
-    if: \${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:
-      ANDROID_SIGNING_PASSWORD: \${{ secrets.ANDROID_SIGNING_PASSWORD }}
+      ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
       ANDROID_SIGNING_KEY_ALIAS: kirinbots
-      GITHUB_REPOSITORY: \${{ github.repository }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
 
     steps:
       - name: Check out trigger configuration
         uses: actions/checkout@v5
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 1
 
       - name: Read and validate replacement trigger
@@ -123,7 +123,7 @@ jobs:
       - name: Confirm the configured Android source verification passed
         if: steps.config.outputs.enabled == 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -159,7 +159,7 @@ jobs:
         if: steps.config.outputs.enabled == 'true'
         uses: actions/checkout@v5
         with:
-          ref: \${{ steps.config.outputs.source_sha }}
+          ref: ${{ steps.config.outputs.source_sha }}
           fetch-depth: 1
 
       - name: Verify version metadata and release notes
@@ -217,7 +217,7 @@ jobs:
       - name: Configure persistent Android release signing key
         if: steps.config.outputs.enabled == 'true'
         env:
-          ANDROID_SIGNING_KEYSTORE_BASE64: \${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
         shell: bash
         run: |
           set -euo pipefail
@@ -268,7 +268,7 @@ jobs:
           path: |
             android/app/libs/ffmpeg-kit-full-4abi.aar
             android/app/libs/ffmpeg-kit-full-4abi.aar.version
-          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-gnutls-https-v3-\${{ hashFiles('android/tools/build-ffmpeg-android.sh') }}
+          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-gnutls-https-v3-${{ hashFiles('android/tools/build-ffmpeg-android.sh') }}
 
       - name: Install FFmpeg build dependencies
         if: steps.config.outputs.enabled == 'true' && steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
@@ -400,7 +400,7 @@ jobs:
       - name: Replace assets on the existing release only
         if: steps.config.outputs.enabled == 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -441,7 +441,7 @@ jobs:
             APK_FILES+=("release-assets/android/KirinBots-$RELEASE_VERSION-$ABI.apk")
           done
           gh release upload "$RELEASE_TAG" \
-            "\${APK_FILES[@]}" \
+            "${APK_FILES[@]}" \
             release-assets/android/SHA256SUMS-ANDROID.txt \
             --clobber
 
@@ -502,7 +502,7 @@ jobs:
         if: steps.config.outputs.enabled == 'true'
         shell: bash
         run: |
-          NOTES_URL="https://github.com/$GITHUB_REPOSITORY/blob/main/\${NOTES_PATH// /%20}"
+          NOTES_URL="https://github.com/$GITHUB_REPOSITORY/blob/main/${NOTES_PATH// /%20}"
           VERSION_URL="https://github.com/$GITHUB_REPOSITORY/blob/main/android/buildsrc/version.kt"
           RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
           SOURCE_URL="https://github.com/$GITHUB_REPOSITORY/commit/$SOURCE_SHA"
@@ -513,7 +513,7 @@ jobs:
             echo "- Version code: $RELEASE_VERSION_CODE"
             echo "- Release notes: [$NOTES_PATH]($NOTES_URL)"
             echo "- Version metadata: [android/buildsrc/version.kt]($VERSION_URL)"
-            echo "- Verified source: [\${SOURCE_SHA:0:12}]($SOURCE_URL)"
+            echo "- Verified source: [${SOURCE_SHA:0:12}]($SOURCE_URL)"
             echo "- Android source CI: [run #$SOURCE_CI_RUN_ID]($CI_URL)"
             echo "- Replaced: five ABI APKs and SHA256SUMS-ANDROID.txt"
             echo "- Existing tag, release ID, title, notes and release status: preserved"
