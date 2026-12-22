@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:10 MYT_
+_Generated: 22 Dec 2026 • 16:12 MYT_
+
+## 22 Dec 2026 • 16:11 MYT — `3e22fe8`
+
+**docs(desktop): record overview header in 0.1.13 notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e22fe838edbf25fd62f812d43688db2431d3350)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
 
 ## 22 Dec 2026 • 16:10 MYT — `4c74f2e`
 
@@ -793,13 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e6c4f86869b95312b6809832f704de340ad25de)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 15:49 MYT — `4d26871`
-
-**fix(desktop): preserve unsaved Presence form edits [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d2687168f19954c9b997db5d8c550647140c368)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
