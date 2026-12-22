@@ -4,7 +4,35 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 22:51 MYT_
+_Generated: 22 Dec 2026 • 22:56 MYT_
+
+## 22 Dec 2026 • 22:56 MYT — `7242565`
+
+**Simplify: accept direct YouTube URL in prefix and slash commands**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/724256527933bf262bb938e205d2dadf70edd0b2)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+
+## 22 Dec 2026 • 22:56 MYT — `0d3ee2f`
+
+**Simplify: remove confirmation option from /yt command**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d3ee2fbcb65ea7fa9854bd587ddc343bcfe22a9)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+
+## 22 Dec 2026 • 22:56 MYT — `a689c29`
+
+**Test: remove obsolete confirmation requirement from YouTube upload**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a689c29342549af4b0c04caa6fc60e5cbbc555f9)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 22 Dec 2026 • 22:56 MYT — `34aad5d`
+
+**Simplify: remove upload confirmation gate from YouTube command**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34aad5da63de704c78b7a6e6d1ac9e8945f64026)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 22 Dec 2026 • 22:51 MYT — `75105ce`
 
@@ -847,34 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bfda1807cf15caa26c8cc9c1ed49d5ce22c219ce)
 
 - ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
-
-## 17 Dec 2026 • 20:02 MYT — `cb093d9`
-
-**feat(backup): add Desktop KBU preview and confirmed restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb093d9d5033c568f12351d3dcd771ee2b61ebae)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 17 Dec 2026 • 20:02 MYT — `ed09608`
-
-**feat(backup): redesign Desktop Backup and Restore for KBU**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed09608fb312d66f8c63512652d4f0bf691bdeb0)
-
-- ✏️ Updated: `desktop/ui/index.html`
-
-## 17 Dec 2026 • 20:00 MYT — `a8f8766`
-
-**feat(backup): add Desktop KBU preview and verified restore**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8f8766e0154bd3afa87d56bd75e0be3a31fc9bd)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 17 Dec 2026 • 19:56 MYT — `cb1eba8`
-
-**feat(backup): add safe Desktop KBU restore and export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb1eba8bbb536996eb80bc2aaae155c9628d29b6)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
