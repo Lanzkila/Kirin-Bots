@@ -1242,11 +1242,6 @@ private fun CommandsPage(scrollState: ScrollState) {
             }
         }
     }
-    Text(
-        "Welcome/leave dan auto-role memerlukan Server Members Intent. Leveling menggunakan cooldown chat 60 saat dan 5 XP bagi setiap minit voice penuh. Notifications menggunakan Quiet Hours dan retry queue 48 jam. Music player menggunakan yt-dlp, FFmpeg Opus dan Kord Voice; sesi/settings disimpan dalam music-data.json.",
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
-    )
 }
 
 @Composable
