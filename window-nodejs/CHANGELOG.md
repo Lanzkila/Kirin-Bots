@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:03 MYT_
+_Generated: 23 Dec 2026 • 01:05 MYT_
+
+## 23 Dec 2026 • 01:05 MYT — `2237f8e`
+
+**test(youtube): verify separate native preview and live panel messages**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2237f8e939205991ba5d8883f76875c7405d7385)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 01:03 MYT — `f2d66ad`
 
@@ -824,14 +831,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b5beb40d5847b6126b73dca269ef83921671d03)
 
 - ✏️ Updated: `window-nodejs/src/music-panel.js`
-- ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
-
-## 21 Dec 2026 • 22:52 MYT — `bf11473`
-
-**fix(music): upgrade search receipts to components v2**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf11473c1933ae59b504e5ba095b5cfba990cdf3)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
 - ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
 
 ---
