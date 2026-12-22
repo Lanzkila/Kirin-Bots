@@ -1,0 +1,238 @@
+name: Kirin Bots Windows Desktop Release
+
+run-name: Kirin Bots Desktop overwrite — desktop-v0.1.13
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/windows-release.trigger"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kirin-bots-desktop-release
+  cancel-in-progress: false
+
+jobs:
+  build-and-overwrite:
+    name: Build and overwrite Desktop v0.1.13
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: \${{ github.token }}
+      RELEASE_TAG: desktop-v0.1.13
+      RELEASE_VERSION: 0.1.13
+      RELEASE_TITLE: Kirin Bots Desktop v0.1.13
+      RELEASE_NOTES_PATH: desktop/release notes/0.1.13.md
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Validate Desktop-only overwrite target
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ($env:GITHUB_REF -ne "refs/heads/main") {
+            throw "Desktop release overwrite must run from main."
+          }
+
+          $triggerPath = ".github/triggers/windows-release.trigger"
+          if (-not (Test-Path $triggerPath)) {
+            throw "The Windows release trigger file is missing."
+          }
+
+          $trigger = Get-Content -Raw $triggerPath
+          $requiredTriggerLines = @(
+            "enabled: true",
+            "platform: Windows",
+            "next_expected_release: desktop-v0.1.13",
+            "required_release_notes: desktop/release notes/0.1.13.md"
+          )
+          foreach ($line in $requiredTriggerLines) {
+            if ($trigger -notmatch [regex]::Escape($line)) {
+              throw "Windows Desktop trigger is not armed for the required 0.1.13 overwrite: $line"
+            }
+          }
+
+          if (-not (Test-Path $env:RELEASE_NOTES_PATH)) {
+            throw "Required Desktop release notes are missing."
+          }
+
+          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Existing desktop-v0.1.13 release was not found. This workflow never creates a new release."
+          }
+          $release = $releaseJson | ConvertFrom-Json
+          if ($release.tag_name -ne $env:RELEASE_TAG -or $release.draft -or -not $release.prerelease) {
+            throw "The existing target must be the published Desktop v0.1.13 pre-release."
+          }
+
+          $assetNames = @($release.assets | ForEach-Object { $_.name })
+          foreach ($assetName in @("Kirin-Bots-Desktop-Setup.exe", "SHA256SUMS-WINDOWS.txt")) {
+            if ($assetNames -notcontains $assetName) {
+              throw "The existing release is missing the asset that must be overwritten: $assetName"
+            }
+          }
+
+          Write-Host "Validated existing release ID $($release.id); only its Desktop installer and checksum will be replaced."
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Stage Desktop version 0.1.13 for this build
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = $env:RELEASE_VERSION
+
+          foreach ($path in @("desktop/package.json", "desktop/src-tauri/tauri.conf.json")) {
+            $data = Get-Content -Raw $path | ConvertFrom-Json
+            $data.version = $version
+            $data | ConvertTo-Json -Depth 100 | Set-Content -Path $path -Encoding utf8NoBOM
+          }
+
+          $cargoPath = "desktop/src-tauri/Cargo.toml"
+          $cargo = Get-Content -Raw $cargoPath
+          $cargoMatch = [regex]::Match($cargo, '(?m)^version[ \t]*=[ \t]*"[^"]+"')
+          if (-not $cargoMatch.Success) {
+            throw "Could not locate the Cargo package version."
+          }
+          $cargoVersionLine = "version = " + [char]34 + $version + [char]34
+          $updatedCargo = $cargo.Substring(0, $cargoMatch.Index) + $cargoVersionLine + $cargo.Substring($cargoMatch.Index + $cargoMatch.Length)
+          Set-Content -Path $cargoPath -Value $updatedCargo -Encoding utf8NoBOM
+
+          $packageVersion = (Get-Content -Raw "desktop/package.json" | ConvertFrom-Json).version
+          $tauriVersion = (Get-Content -Raw "desktop/src-tauri/tauri.conf.json" | ConvertFrom-Json).version
+          $cargoVersion = [regex]::Match((Get-Content -Raw $cargoPath), '(?m)^version[ \t]*=[ \t]*"([^"]+)"').Groups[1].Value
+          if ($packageVersion -ne $version -or $tauriVersion -ne $version -or $cargoVersion -ne $version) {
+            throw "Desktop package.json, Tauri and Cargo versions are not synchronized to $version."
+          }
+          Write-Host "Staged matching Desktop version $version."
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: window-nodejs/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install existing Windows bot production dependencies
+        working-directory: window-nodejs
+        run: npm ci --omit=dev
+
+      - name: Run existing Windows bot tests
+        working-directory: window-nodejs
+        run: npm test
+
+      - name: Check Desktop JavaScript, UI contracts and unit tests
+        working-directory: desktop
+        run: npm run check
+
+      - name: Prepare the existing bot runtime and Windows icons
+        working-directory: desktop
+        run: npm run prepare:runtime
+
+      - name: Test the Rust Desktop controller
+        working-directory: desktop/src-tauri
+        run: cargo test
+
+      - name: Install pinned Tauri CLI
+        working-directory: desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Generate multi-resolution Windows application icons
+        working-directory: desktop
+        run: npm exec --no -- tauri icon ui/assets/kirinbots-app-icon.png --output src-tauri/icons
+
+      - name: Build the Windows x64 NSIS installer
+        working-directory: desktop
+        run: npm exec --no -- tauri build
+
+      - name: Verify installer and generate SHA-256 manifest
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installerDirectory = "desktop/src-tauri/target/release/bundle/nsis"
+          $installers = @(Get-ChildItem $installerDirectory -Filter "*.exe" -File)
+          if ($installers.Count -ne 1) {
+            throw "Expected exactly one NSIS installer, found $($installers.Count)."
+          }
+
+          $assetDirectory = "release-assets/windows"
+          New-Item -ItemType Directory -Force -Path $assetDirectory | Out-Null
+          $installerPath = Join-Path $assetDirectory "Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installers[0].FullName $installerPath -Force
+
+          $hash = (Get-FileHash $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifestPath = Join-Path $assetDirectory "SHA256SUMS-WINDOWS.txt"
+          "$hash  Kirin-Bots-Desktop-Setup.exe" |
+            Set-Content -Path $manifestPath -Encoding ascii
+
+          if ((Get-Item $installerPath).Length -le 0 -or (Get-Item $manifestPath).Length -le 0) {
+            throw "Staged Desktop release assets are empty."
+          }
+          Write-Host "Verified local installer SHA-256: $hash"
+
+      - name: Overwrite existing Desktop v0.1.13 release assets directly
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installerPath = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          $manifestPath = "release-assets/windows/SHA256SUMS-WINDOWS.txt"
+          if (-not (Test-Path $installerPath) -or -not (Test-Path $manifestPath)) {
+            throw "The verified Desktop installer or checksum manifest is missing."
+          }
+
+          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Existing Desktop release disappeared before overwrite."
+          }
+          $release = $releaseJson | ConvertFrom-Json
+
+          gh release upload $env:RELEASE_TAG $installerPath $manifestPath --clobber
+          if ($LASTEXITCODE -ne 0) {
+            throw "GitHub Release asset overwrite failed."
+          }
+
+          gh release edit $env:RELEASE_TAG --title $env:RELEASE_TITLE --notes-file $env:RELEASE_NOTES_PATH
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not update the existing Desktop release notes."
+          }
+
+          gh api --method PATCH "repos/$env:GITHUB_REPOSITORY/releases/$($release.id)" -F prerelease=true -F draft=false
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not preserve the existing Desktop pre-release state."
+          }
+
+          $publishedJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not verify the updated Desktop release."
+          }
+          $published = $publishedJson | ConvertFrom-Json
+          $expectedFiles = @{
+            "Kirin-Bots-Desktop-Setup.exe" = $installerPath
+            "SHA256SUMS-WINDOWS.txt" = $manifestPath
+          }
+
+          foreach ($name in $expectedFiles.Keys) {
+            $remote = $published.assets | Where-Object { $_.name -eq $name } | Select-Object -First 1
+            if (-not $remote) {
+              throw "Updated release is missing asset $name."
+            }
+            $localSize = (Get-Item $expectedFiles[$name]).Length
+            if ([int64]$remote.size -ne [int64]$localSize) {
+              throw "Uploaded asset size does not match local file: $name"
+            }
+          }
+
+          if ($published.tag_name -ne $env:RELEASE_TAG -or $published.draft -or -not $published.prerelease) {
+            throw "Release metadata verification failed after overwrite."
+          }
+          Write-Host "Successfully overwrote the existing Desktop release: $env:RELEASE_TAG"
