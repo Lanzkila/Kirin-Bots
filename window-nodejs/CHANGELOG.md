@@ -4,7 +4,22 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:08 MYT_
+_Generated: 22 Dec 2026 • 17:17 MYT_
+
+## 22 Dec 2026 • 17:17 MYT — `cb91125`
+
+**feat(desktop): expand settings category parity**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb91125a10e2e3db8c941e339a8693718fc18441)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/package.json`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ➕ Added: `desktop/test/settings-preferences.test.cjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ➕ Added: `desktop/ui/settings-preferences.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 17:08 MYT — `4a400e5`
 
@@ -836,13 +851,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: remove duplicate KirinBackup roadmap section**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eff54f4ec9c2791f5e970357e354531311a65e)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:43 MYT — `3e0aff8`
-
-**docs: restore roadmap heading layout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0aff89c7d05b8bcb2d88589f5d4cb5a3de3026)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
