@@ -4,7 +4,19 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:38 MYT_
+_Generated: 22 Dec 2026 • 17:42 MYT_
+
+## 22 Dec 2026 • 17:41 MYT — `c40e805`
+
+**fix(desktop): randomize navigation highlight on tab change**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c40e805b1700a22aa55f80c07bc3b957a6f87410)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/test/navigation-color.test.cjs`
+- ✏️ Updated: `desktop/ui/main.js`
+- ✏️ Updated: `desktop/ui/navigation-color.js`
 
 ## 22 Dec 2026 • 17:38 MYT — `8bf6604`
 
@@ -861,13 +873,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d202722620176dc3a86471aa01f01a194c89d5e)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 18:28 MYT — `6a98257`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a982575b97a952e9e05601ad7c5436e1773b0bd)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
