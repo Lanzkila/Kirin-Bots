@@ -147,7 +147,6 @@ fun AdditionalSettingsPage(
         }
     }
 
-    val title = additionalSettingsTitle(pageKey)
     val specs = additionalSettingsFor(pageKey)
 
     Column(
@@ -157,13 +156,6 @@ fun AdditionalSettingsPage(
             .padding(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(title.uppercase(), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            additionalSettingsDescription(pageKey),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-
         when (pageKey) {
             "STORAGE" -> {
                 SettingsInfoPanel(
@@ -396,12 +388,6 @@ fun AdditionalSettingsPage(
         }
 
         if (specs.isNotEmpty()) {
-            Text(
-                "PREFERENCES",
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = FontWeight.SemiBold
-            )
             specs.forEach { spec ->
                 PreferenceSettingRow(
                     spec = spec,
@@ -411,13 +397,6 @@ fun AdditionalSettingsPage(
             }
         }
 
-        if (pageKey !in setOf("STORAGE", "BACKUP", "NOTIFICATIONS", "PRIVACY")) {
-            SettingsInfoPanel(
-                title = "Preference status",
-                value = "Saved on this device",
-                detail = "These selections are stored locally. Runtime integration is still pending for options that are not already supported by the current bot and media commands; changing them does not claim to alter those runtime behaviors yet."
-            )
-        }
     }
 
     if (showClearCacheDialog) {
@@ -569,34 +548,6 @@ private fun readKirinBackupDocument(context: Context, uri: Uri): ByteArray {
         require(total > 0L) { "The selected backup is empty." }
         return output.toByteArray()
     }
-}
-
-private fun additionalSettingsTitle(pageKey: String): String = when (pageKey) {
-    "GENERAL" -> "General Settings"
-    "LANGUAGE" -> "Language"
-    "NOTIFICATIONS" -> "Notifications"
-    // "MEDIA_PREFERENCES" -> "Media Preferences" // Disabled: no active route.
-    "STORAGE" -> "Storage & Cache"
-    "NETWORK" -> "Network Settings"
-    "PERFORMANCE" -> "Performance Settings"
-    "PRIVACY" -> "Privacy & Security"
-    "BACKUP" -> "Backup & Restore"
-    "ADVANCED" -> "Advanced Settings"
-    else -> "Settings"
-}
-
-private fun additionalSettingsDescription(pageKey: String): String = when (pageKey) {
-    "GENERAL" -> "Set your preferred startup and runtime behavior."
-    "LANGUAGE" -> "Choose the language preference to use when the app's translations are connected."
-    "NOTIFICATIONS" -> "Manage Android notification permission and choose the event types you want to receive when those event notifications are supported."
-    // "MEDIA_PREFERENCES" -> "Choose default media quality, formats and download behavior for compatible commands." // Disabled: not wired to server playback.
-    "STORAGE" -> "Review temporary app cache and clear it without touching persistent bot data."
-    "NETWORK" -> "Set preferred connection limits and data usage behavior for compatible network tasks."
-    "PERFORMANCE" -> "Save device performance preferences for compatible background and media tasks."
-    "PRIVACY" -> "Review credential protection and local privacy preferences."
-    "BACKUP" -> "Manage device-local snapshots and review the planned universal .kbu backup format."
-    "ADVANCED" -> "Configure diagnostics preferences and reset the added settings without touching credentials."
-    else -> "Configure KirinBots preferences."
 }
 
 private fun additionalSettingsFor(pageKey: String): List<AppSettingSpec> = when (pageKey) {
