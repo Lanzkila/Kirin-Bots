@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:49 MYT_
+_Generated: 22 Dec 2026 • 16:52 MYT_
+
+## 22 Dec 2026 • 16:52 MYT — `8354f47`
+
+**ui(desktop): hide rotation interval spinners**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8354f473bb3c47aab149024fbe62d8f735ffb037)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:49 MYT — `214015c`
 
@@ -821,13 +831,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: rename backup format to KirinBots.KirinBackup**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/417595d570409cb883fccadb1e0070f72d2f4bd0)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:35 MYT — `f9edfb4`
-
-**docs: track universal backup across platforms**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9edfb42a8b5dc72c59c3a8c6edea8c9ba31823d)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
