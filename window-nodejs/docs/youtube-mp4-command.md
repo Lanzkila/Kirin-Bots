@@ -16,7 +16,6 @@ Prefix command (replace \`~\` with the server's configured prefix):
 ~yt https://youtu.be/VIDEO_ID
 \`\`\`
 
-The confirmation flag means the requester owns the video or has permission to redistribute it as a Discord attachment. The bot refuses the upload when confirmation is absent.
 
 ## Processing
 
