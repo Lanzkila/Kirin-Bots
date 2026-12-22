@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 22:49 MYT_
+_Generated: 22 Dec 2026 • 22:50 MYT_
+
+## 22 Dec 2026 • 22:49 MYT — `adbea78`
+
+**Fix: parse yt rights confirmation flag in prefix command**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/adbea7876842158c0733a770613e0bf021a006ae)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
 
 ## 22 Dec 2026 • 22:49 MYT — `0f3947c`
 
@@ -879,19 +886,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/README.md`
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ✏️ Updated: `desktop/release notes/0.1.9.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 20:36 MYT — `920ecb9`
-
-**feat(desktop): support in-place app updates for published releases**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/920ecb987c554afb29918ded83c7a541bf61f8ae)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ➕ Added: `desktop/release notes/0.1.9.md`
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
 - ✏️ Updated: `desktop/ui/index.html`
