@@ -572,7 +572,9 @@ test('sendToChannel memampatkan MP4 asal yang melebihi had dan mengekalkan panel
 test('formatResult menerangkan preview asli YouTube Live dan fallback permission Embed Links', () => {
   assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: true }), /preview asli Discord/);
   assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: true }), /player preview dalam channel/);
-  assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: false }), /permission Embed Links/);
+  const fallback = formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: false });
+  assert.match(fallback, /permission Embed Links/);
+  assert.doesNotMatch(fallback, /butang Tonton Live/);
 });
 
 test('formatResult menerangkan kejayaan sebagai attachment, bukan jaminan playback', () => {
