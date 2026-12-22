@@ -26,9 +26,17 @@ class AndroidRememberLastPageContractTests(unittest.TestCase):
         )
         self.assertIn("RememberLastPage(context.applicationContext)", screen)
         self.assertIn("RememberLastPage.KEY_CURRENT_PAGE", screen)
+        self.assertIn("RememberLastPage.KEY_PAGE_BEFORE_SETTINGS", screen)
+        self.assertIn("RememberLastPage.KEY_PAGE_BEFORE_PRESENCE", screen)
         self.assertIn("RememberLastPage.KEY_SETTINGS_DESTINATION", screen)
+        self.assertIn("RememberLastPage.KEY_SETTINGS_PARENT", screen)
+        self.assertIn("RememberLastPage.KEY_ENGINE_UPDATES_SECTION", screen)
         self.assertIn("rememberSaveable", screen)
         self.assertNotIn("Remember Last Page", screen)
+        self.assertNotIn("RememberLastPage", screen.replace(
+            "RememberLastPage.", "RememberLastPage"
+        ).replace("RememberLastPage(context.applicationContext)", "")
+          .replace("RememberLastPage.KEY_", ""))
         self.assertNotIn("Auto Focus", screen)
 
     def test_engine_updates_remembers_its_last_open_section_without_autofocus(self):
