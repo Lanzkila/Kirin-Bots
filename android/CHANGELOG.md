@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:06 MYT_
+_Generated: 22 Dec 2026 • 15:09 MYT_
+
+## 22 Dec 2026 • 15:09 MYT — `4c0960e`
+
+**Document Android Settings page cleanup in 0.3.26 notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c0960e3f47df8ef6c130fbc9a050369d41ea03f)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 15:09 MYT — `aa5d29e`
+
+**Remove redundant Settings page intro text**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aa5d29ec4ba96cfa386ad335475ce811c9a23092)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 22 Dec 2026 • 15:06 MYT — `d09734d`
 
@@ -749,20 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6258009aee3f8ccece2ea2ac54a7af25b4e9c1ae)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 18 Dec 2026 • 19:55 MYT — `a3d6668`
-
-**Add low-latency FFmpegKit named-pipe streaming path**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a3d66688575051e61758e3514b124db84257733e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 19:55 MYT — `d424c6a`
-
-**Simplify incremental Ogg parser rejection tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d424c6a704e5aebf681da8466d3e34a29d41365f)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/OggOpusStreamParserTest.kt`
 
 ---
 
