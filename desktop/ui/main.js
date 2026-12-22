@@ -120,9 +120,9 @@ const views = Array.from(document.querySelectorAll('[data-view]'));
 const navButtons = Array.from(document.querySelectorAll('[data-view-target]'));
 const pageDetails = {
   overview: {
-    eyebrow: 'KIRIN BOTS / WORKSPACE',
-    title: 'Overview',
-    subtitle: 'Your bot, its runtime and activity in one place.'
+    eyebrow: 'CONTROL CENTER',
+    title: 'Welcome back',
+    subtitle: 'Manage your Discord bot without opening a terminal.'
   },
   console: {
     eyebrow: 'KIRIN BOTS / DIAGNOSTICS',
