@@ -2,6 +2,7 @@
 # This workflow replaces only the existing NSIS installer and SHA-256 manifest.
 # It never creates a tag/release, edits release notes, changes release metadata, or touches Android.
 # Source verification: Windows Desktop CI #254 passed for the exact source SHA below.
+# Parser validation retry after the workflow-only PowerShell interpolation correction.
 # Set ENABLED=true only when ready to rebuild and overwrite these two existing Desktop assets.
 ENABLED=false
 RELEASE_VERSION=0.1.13
