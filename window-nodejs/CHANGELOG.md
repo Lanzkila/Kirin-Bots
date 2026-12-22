@@ -6,6 +6,13 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 00:13 MYT_
 
+## 23 Dec 2026 • 00:13 MYT — `902a4ec`
+
+**fix(youtube): keep attachment result wording test-compatible**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/902a4ec7a45464fdabadcbaeae1c2ead6b17d791)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+
 ## 23 Dec 2026 • 00:13 MYT — `d246a40`
 
 **feat(youtube): add non-live MP4 video panel**  
@@ -860,16 +867,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ➕ Added: `desktop/release notes/0.1.11.md`
-
-## 19 Dec 2026 • 23:46 MYT — `e05e3ee`
-
-**fix(desktop): remove hard-coded footer year**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e05e3eeff5afcdb59d95b28168c469c5e260fe01)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
