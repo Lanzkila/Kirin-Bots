@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:42 MYT_
+_Generated: 22 Dec 2026 • 20:45 MYT_
+
+## 22 Dec 2026 • 20:45 MYT — `9b5cc4c`
+
+**docs(desktop): update 0.1.13 release notes for layout fixes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b5cc4ce13ea60b7b7633bb3f47736601a9ad65d)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
 
 ## 22 Dec 2026 • 20:42 MYT — `617d7b5`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e044b19653dbb2115fd9102759b685d99c8be99a)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 19:38 MYT — `02d05e2`
-
-**docs(desktop): add 0.1.8 backup export release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02d05e2d2e66b3d415a2b4899ccc8f5ca1d24d8d)
-
-- ➕ Added: `desktop/release notes/0.1.8.md`
 
 ---
 
