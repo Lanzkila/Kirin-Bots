@@ -3,7 +3,7 @@
 # Set ENABLED=true only after the exact Android source CI run is green.
 # Smoke-tested with ENABLED=false; this default must never build or upload APKs.
 # The workflow replaces existing APK/checksum assets only; it never creates a release or tag.
-ENABLED=true
+ENABLED=false
 RELEASE_VERSION=0.3.26
 RELEASE_VERSION_CODE=53
 RELEASE_TAG=v0.3.26
