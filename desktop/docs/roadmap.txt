@@ -6,6 +6,13 @@ Root README platform badges — automatic release-note synchronization (DONE 202
 - [DONE] Add regression tests for semantic ordering, nested-note exclusion, Python fallback, badge rendering and README marker preservation.
 - [TODO] Confirm the badge automation updates after the next release-note file is added.
 
+Desktop NSIS installer and uninstaller mascot icons — WIP (2026-12-22)
+- [DONE] Replace the generic NSIS wizard icon with the same generated Kirin Bots mascot ICO used by the Desktop application.
+- [DONE] Set both NSIS installerIcon and uninstallerIcon so Windows uninstall metadata and tools such as Revo Uninstaller receive the branded uninstaller icon.
+- [DONE] Extend the Desktop static UI contract to require both NSIS icon settings and the pinned Tauri CLI version that supports uninstallerIcon.
+- [WIP] Run the complete Windows Desktop CI, including UI contract checks, Rust tests and NSIS installer packaging.
+- [TODO] Inspect the installer wizard icon and the installed uninstaller entry/icon in Windows and Revo Uninstaller on a physical PC.
+
 Desktop navigation — random RGB selected-tab highlight (WIP 2026-12-22)
 - [DONE] Pick one vivid random RGB-spectrum color when navigation changes to a different view; do not animate or continuously cycle the color between clicks.
 - [DONE] Keep the selected color steady until another tab is chosen; clicking the already active tab does not generate a new color.

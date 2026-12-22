@@ -44,6 +44,10 @@ const desktopVersionsSynced = versionPattern.test(desktopPackage.version)
   && tauriConfig.version === cargoVersion;
 const windowsIconConfigured = Array.isArray(tauriConfig.bundle?.icon)
   && tauriConfig.bundle.icon.includes('icons/icon.ico');
+const nsisInstallerBrandingWired = tauriConfig.bundle?.windows?.nsis?.installerIcon === 'icons/icon.ico'
+  && tauriConfig.bundle?.windows?.nsis?.uninstallerIcon === 'icons/icon.ico'
+  && windowsWorkflow.includes('@tauri-apps/cli@2.12.6')
+  && releaseWorkflow.includes('@tauri-apps/cli@2.12.6');
 const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-icon.png --output src-tauri/icons';
 const iconGenerationWired = windowsWorkflow.includes(iconGenerationCommand)
   && releaseWorkflow.includes(iconGenerationCommand);
@@ -478,6 +482,7 @@ if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge mu
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
 if (!windowsIconConfigured) failures.push('Tauri must bundle icons/icon.ico for Windows executables and shortcuts.');
+if (!nsisInstallerBrandingWired) failures.push('NSIS installer and uninstaller must both use the shared Kirin Bots icons/icon.ico with a Tauri CLI version that supports uninstallerIcon.');
 if (!iconGenerationWired) failures.push('Windows CI and release workflow must generate icons from the shared Android logo before building.');
 if (!sharedMascotBranding) failures.push('Desktop and Android must use the same transparent Kirin Bots mascot PNG, with valid Android launcher and monochrome variants.');
 
@@ -487,6 +492,6 @@ if (failures.length) {
 } else {
   console.log(
     'Desktop UI check passed (' + ids.length + ' unique IDs, ' +
-    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, shared transparent mascot branding, year-aware copyright footer and Windows self-update wiring).' 
+    references.length + ' DOM references, playlist runtime packaging, chat-aware Presence, universal backup preview/restore, version sync, shared transparent mascot branding, NSIS installer/uninstaller mascot icons, year-aware copyright footer and Windows self-update wiring).' 
   );
 }
