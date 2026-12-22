@@ -1,3 +1,13 @@
+Android 0.3.26 — unified system splash and branded intro (WIP 2026-12-22)
+- [DONE] Replace the blue launch background with day/night-aware neutral colors matching the opening Compose splash palette.
+- [DONE] Reuse the splash background resource for the legacy window background, Android 12+ system splash and status bar.
+- [DONE] Keep the Android 12+ system splash icon transparent/empty so only the full mascot-and-text Compose screen acts as the branded intro.
+- [DONE] Render the Compose intro in System appearance and restore the user's saved app theme when the dashboard appears.
+- [DONE] Add Android source regression tests for splash colors, theme hand-off, full intro content and the absence of a duplicate system logo.
+- [WIP] Pass Android source verification, unit tests and all configured debug APK builds.
+- [TODO] Inspect the launch transition on physical Android 12+ and pre-Android 12 devices in System, Light and Dark app preferences.
+- Scope: Android splash only. Keep version 0.3.26 / version code 53 unchanged; no release is published by this change.
+
 Android 0.3.26 — Discord Music Panel formatting parity (PRE_RELEASE preparation 2026-12-21)
 - [DONE] Match Android duration, volume, queue and voice rows with the linked Discord SVG icons and spacing used by the Windows Node.js and Python panels.
 - [DONE] Add safe fallbacks for LIVE tracks, missing source labels, blank voice-channel labels/status and clamp queue counts to non-negative values.

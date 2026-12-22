@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import com.lanzkila.kirinbots.ui.BotManagerScreen
 import com.lanzkila.kirinbots.ui.BotManagerViewModel
 import com.lanzkila.kirinbots.ui.KirinSplashScreen
+import com.lanzkila.kirinbots.ui.theme.AppThemeMode
 import com.lanzkila.kirinbots.ui.theme.KirinBotsTheme
 
 class MainActivity : ComponentActivity() {
@@ -41,7 +42,11 @@ class MainActivity : ComponentActivity() {
 //                 }
 //             }
             var showSplash by rememberSaveable { mutableStateOf(true) }
-            KirinBotsTheme(themeMode = manager.themeMode) {
+            // The operating-system splash uses the device appearance. Keep the first
+            // Compose frame on that same palette, then apply the saved app theme to the dashboard.
+            KirinBotsTheme(
+                themeMode = if (showSplash) AppThemeMode.SYSTEM else manager.themeMode
+            ) {
                 if (showSplash) {
                     KirinSplashScreen(onFinished = { showSplash = false })
                 } else {

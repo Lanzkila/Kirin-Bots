@@ -1,0 +1,126 @@
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+
+
+def read_android(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def parse_android_xml(path):
+    return ET.fromstring(read_android(path))
+
+
+def resource_value(path, resource_name):
+    root = parse_android_xml(path)
+    element = root.find(f"./color[@name='{resource_name}']")
+    if element is None or not element.text:
+        raise AssertionError(f"Missing color resource {resource_name!r} in {path}")
+    return element.text.strip()
+
+
+class AndroidSplashSourceTests(unittest.TestCase):
+    def test_splash_background_matches_light_and_dark_compose_palettes(self):
+        self.assertEqual(
+            "#F8F7FC",
+            resource_value(
+                "android/app/src/main/res/values/kirinbots_icon_colors.xml",
+                "kirinbots_splash_background",
+            ),
+        )
+        self.assertEqual(
+            "#101116",
+            resource_value(
+                "android/app/src/main/res/values-night/kirinbots_icon_colors.xml",
+                "kirinbots_splash_background",
+            ),
+        )
+
+        # The adaptive launcher icon keeps its existing background; only the splash changes.
+        self.assertEqual(
+            "#0B1028",
+            resource_value(
+                "android/app/src/main/res/values/kirinbots_icon_colors.xml",
+                "kirinbots_icon_background",
+            ),
+        )
+
+    def test_legacy_window_and_status_bar_share_the_splash_resource(self):
+        styles = parse_android_xml("android/app/src/main/res/values/styles.xml")
+        theme = styles.find("./style[@name='KirinBots.Theme']")
+        self.assertIsNotNone(theme)
+
+        values = {
+            item.get("name"): (item.text or "").strip()
+            for item in theme.findall("./item")
+        }
+        self.assertEqual("@color/kirinbots_splash_background", values.get("android:statusBarColor"))
+        self.assertEqual("@drawable/kirinbots_splash_background", values.get("android:windowBackground"))
+
+        drawable = parse_android_xml(
+            "android/app/src/main/res/drawable/kirinbots_splash_background.xml"
+        )
+        solid = drawable.find("./solid")
+        self.assertIsNotNone(solid)
+        self.assertEqual("@color/kirinbots_splash_background", solid.get(ANDROID_NS + "color"))
+
+    def test_android_12_system_splash_uses_shared_background_without_a_second_logo(self):
+        styles = parse_android_xml("android/app/src/main/res/values-v31/styles.xml")
+        splash = styles.find("./style[@name='KirinBots.SplashTheme']")
+        self.assertIsNotNone(splash)
+
+        values = {
+            item.get("name"): (item.text or "").strip()
+            for item in splash.findall("./item")
+        }
+        self.assertEqual("@color/kirinbots_splash_background", values.get("android:windowSplashScreenBackground"))
+        self.assertEqual("@drawable/kirinbots_splash_empty", values.get("android:windowSplashScreenAnimatedIcon"))
+        self.assertEqual("@android:color/transparent", values.get("android:windowSplashScreenIconBackgroundColor"))
+        self.assertEqual("0", values.get("android:windowSplashScreenAnimationDuration"))
+
+    def test_compose_intro_uses_system_theme_then_restores_saved_dashboard_theme(self):
+        manifest = parse_android_xml("android/app/src/main/AndroidManifest.xml")
+        application = manifest.find("./application")
+        self.assertIsNotNone(application)
+        self.assertEqual(
+            "@style/KirinBots.SplashTheme",
+            application.get(ANDROID_NS + "theme"),
+        )
+
+        activity = read_android(
+            "android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt"
+        )
+        self.assertIn(
+            "KirinBotsTheme(\n                themeMode = if (showSplash) AppThemeMode.SYSTEM else manager.themeMode\n            )",
+            activity,
+        )
+        self.assertIn("KirinSplashScreen(onFinished = { showSplash = false })", activity)
+        self.assertIn("BotManagerScreen(manager)", activity)
+
+    def test_full_mascot_and_platform_intro_is_preserved(self):
+        splash = read_android(
+            "android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt"
+        )
+        required_content = (
+            "R.drawable.kirinbots_brand",
+            "DISCORD BOT MANAGER",
+            'PlatformLabel(R.drawable.platform_android, "Android")',
+            'PlatformLabel(R.drawable.platform_desktop, "Desktop")',
+            'PlatformLabel(R.drawable.platform_nodejs, "Node.js")',
+            'PlatformLabel(R.drawable.platform_python, "Python")',
+            "Manage your bots in one place",
+            "Kirin Bots • ",
+        )
+        for value in required_content:
+            with self.subTest(value=value):
+                self.assertIn(value, splash)
+
+        self.assertNotIn("#0B1028", splash)
+
+
+if __name__ == "__main__":
+    unittest.main()
