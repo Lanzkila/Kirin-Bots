@@ -4,7 +4,17 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:36 MYT_
+_Generated: 23 Dec 2026 • 00:37 MYT_
+
+## 23 Dec 2026 • 00:37 MYT — `ba7b210`
+
+**fix(youtube): leave headroom below Discord upload limit**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba7b210b4bb58374a1de9bf7dd12fbb48999dcc2)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 00:35 MYT — `3646cc7`
 
@@ -857,17 +867,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➖ Deleted: `desktop/ui/assets/kirinbots-icon.svg`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 20 Dec 2026 • 02:22 MYT — `48fb448`
-
-**chore(release): prepare Android 0.3.23 and Desktop 0.1.12**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48fb448c8d91b36a383a70dcec7216003716de43)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ➕ Added: `desktop/release notes/0.1.12.md`
-- ✏️ Updated: `desktop/src-tauri/Cargo.toml`
-- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
 
 ---
 
