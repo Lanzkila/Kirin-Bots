@@ -391,7 +391,16 @@ async function inspectYouTube(input, options = {}) {
     };
   }
 
-  const maxBytes = options.maxBytes ?? parseUploadLimit();
+  let maxBytes;
+  try {
+    maxBytes = options.maxBytes ?? parseUploadLimit();
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_UPLOAD_LIMIT',
+      reason: error.message
+    };
+  }
+
   const precheck = await checkEmbeddability(parsed, {
     fetchImpl: options.fetchImpl,
     timeoutMs: options.precheckTimeoutMs
