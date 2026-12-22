@@ -66,7 +66,7 @@ jobs:
             $key = $parts[0].Trim()
             $value = $parts[1].Trim()
             if ($key -notin $allowed) {
-              throw "Unknown Desktop trigger key at line $lineNumber: $key"
+              throw "Unknown Desktop trigger key at line ${lineNumber}: $key"
             }
             if ($values.ContainsKey($key) -or -not $value) {
               throw "Duplicate or empty Desktop trigger value: $key"
