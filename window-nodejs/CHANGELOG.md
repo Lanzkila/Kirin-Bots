@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:05 MYT_
+_Generated: 22 Dec 2026 • 16:10 MYT_
+
+## 22 Dec 2026 • 16:10 MYT — `4c74f2e`
+
+**ui(desktop): refresh overview welcome header**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c74f2e1a89095c742c80249cfc429c9cf1ecf95)
+
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 22 Dec 2026 • 16:04 MYT — `eb4aa58`
 
@@ -793,13 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d2687168f19954c9b997db5d8c550647140c368)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:46 MYT — `aecb577`
-
-**docs(desktop): document Presence control page [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aecb577e3256c3a584729b8978ac064a576ca9ac)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
