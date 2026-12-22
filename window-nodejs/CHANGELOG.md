@@ -4,7 +4,18 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:55 MYT_
+_Generated: 22 Dec 2026 • 17:07 MYT_
+
+## 22 Dec 2026 • 17:06 MYT — `96e8f0c`
+
+**ui(desktop): structure media-aware presence preview**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96e8f0c9452b98cffa769ec192f182d68fbfff81)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:55 MYT — `9bd8603`
 
@@ -829,13 +840,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: keep roadmap title formatting intact**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f5c98ac7338d70821ec3bab69383b90303ec2a0)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `8857266`
-
-**docs(desktop): record KirinBackup integration roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8857266de426dac9126790c5f6a0504725f5967b)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
