@@ -474,6 +474,36 @@ test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan previe
   assert.equal(panel.files, undefined);
 });
 
+test('sendToChannel mengekalkan mesej preview jika penghantaran panel status gagal', async () => {
+  const channel = channelMock();
+  let sendCount = 0;
+  const originalSend = channel.value.send;
+  channel.value.send = async payload => {
+    sendCount += 1;
+    if (sendCount === 2) throw new Error('Discord panel request failed');
+    return originalSend(payload);
+  };
+
+  const result = await sendToChannel(
+    channel.value,
+    'https://www.youtube.com/live/' + VIDEO_ID,
+    {
+      spawnImpl: fakeSpawn({
+        title: 'Kirin Fallback Live',
+        is_live: true,
+        live_status: 'is_live'
+      })
+    }
+  );
+
+  assert.equal(result.status, 'LIVE_PREVIEW_SENT');
+  assert.equal(result.previewAllowed, true);
+  assert.equal(sendCount, 2);
+  assert.equal(channel.getPayloads().length, 1);
+  assert.equal(channel.getPayloads()[0].content, 'https://www.youtube.com/live/' + VIDEO_ID);
+  assert.match(result.reason, /panel metadata gagal dihantar/);
+});
+
 test('sendToChannel menghantar MP4 sebagai attachment Discord selepas semakan lulus', async () => {
   const channel = channelMock();
   const bytes = mp4Buffer('inline-attachment');
