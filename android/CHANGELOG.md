@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 14:59 MYT_
+_Generated: 22 Dec 2026 • 15:01 MYT_
+
+## 22 Dec 2026 • 15:01 MYT — `3de1399`
+
+**Remove remaining Android Commands explanatory paragraph**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3de1399dac403a6e24965ae59f23e0004a180d48)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 22 Dec 2026 • 14:59 MYT — `1215ce2`
 
@@ -756,13 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51dc54d0ecdee3033e21799a32c877dd9c8fb32b)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
-
-## 18 Dec 2026 • 19:50 MYT — `1e08fe3`
-
-**Track TLS runtime diagnostics work**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e08fe33b8672496f027da2dbc2ae847cec3632b)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
 ---
 
