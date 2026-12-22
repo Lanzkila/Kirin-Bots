@@ -17,6 +17,7 @@ on:
       - "desktop/**"
       - "window-nodejs/src/**"
       - "window-nodejs/test/**"
+      - "window-nodejs/tests/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
       - ".github/workflows/windows-desktop.yml"
