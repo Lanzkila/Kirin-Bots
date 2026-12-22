@@ -1010,7 +1010,6 @@ function createLivePanelPayload(parsed, metadata = {}, options = {}) {
     });
   }
 
-  const previewUrl = 'https://www.youtube.com/live/' + parsed.videoId;
   const components = options.includeRefresh === false
     ? []
     : [{
@@ -1024,7 +1023,6 @@ function createLivePanelPayload(parsed, metadata = {}, options = {}) {
     }];
 
   return {
-    content: '📺 **' + state.label + ' · ' + title + '**\n' + previewUrl,
     embeds: [{
       color: state.color,
       title,
@@ -1209,31 +1207,59 @@ async function sendLiveLinkToChannel(channel, parsed, options = {}) {
   const metadata = options.metadata || {};
   const title = safeMessageContent(options.title || metadata.title || 'YouTube Live');
   const embedAllowed = access.embedLinksAllowed !== false;
-  const panel = createLivePanelPayload(parsed, metadata, { includeRefresh: embedAllowed });
-  const payload = embedAllowed
-    ? panel
-    : {
-      content: panel.content || ('📺 YouTube Live: ' + title + '\nhttps://www.youtube.com/live/' + parsed.videoId),
-      allowedMentions: { parse: [] }
-    };
+  const previewUrl = 'https://www.youtube.com/live/' + parsed.videoId;
 
   try {
-    const sent = await channel.send(payload);
-    return {
-      status: 'LIVE_PANEL_SENT',
-      videoId: parsed.videoId,
-      watchUrl: parsed.canonicalUrl,
-      title,
-      liveState: resolveLiveState(metadata).key,
-      messageId: sent && sent.id || null,
-      previewAllowed: embedAllowed
-    };
+    const previewMessage = await channel.send({
+      content: previewUrl,
+      allowedMentions: { parse: [] }
+    });
+
+    if (!embedAllowed) {
+      return {
+        status: 'LIVE_PREVIEW_SENT',
+        videoId: parsed.videoId,
+        watchUrl: parsed.canonicalUrl,
+        title,
+        previewMessageId: previewMessage && previewMessage.id || null,
+        liveState: resolveLiveState(metadata).key,
+        previewAllowed: false
+      };
+    }
+
+    try {
+      const panel = createLivePanelPayload(parsed, metadata);
+      const panelMessage = await channel.send(panel);
+      return {
+        status: 'LIVE_PANEL_SENT',
+        videoId: parsed.videoId,
+        watchUrl: parsed.canonicalUrl,
+        title,
+        liveState: resolveLiveState(metadata).key,
+        previewMessageId: previewMessage && previewMessage.id || null,
+        panelMessageId: panelMessage && panelMessage.id || null,
+        messageId: panelMessage && panelMessage.id || null,
+        previewAllowed: true
+      };
+    } catch (error) {
+      return {
+        status: 'LIVE_PREVIEW_SENT',
+        videoId: parsed.videoId,
+        watchUrl: parsed.canonicalUrl,
+        title,
+        previewMessageId: previewMessage && previewMessage.id || null,
+        liveState: resolveLiveState(metadata).key,
+        previewAllowed: true,
+        reason: 'Preview asal berjaya dihantar tetapi panel metadata gagal dihantar: ' +
+          String(error && error.message || error).slice(0, 320)
+      };
+    }
   } catch (error) {
     return {
       status: 'DISCORD_SEND_FAILED',
       videoId: parsed.videoId,
       watchUrl: parsed.canonicalUrl,
-      reason: 'Discord gagal menghantar panel YouTube Live: ' +
+      reason: 'Discord gagal menghantar pautan preview YouTube Live: ' +
         String(error && error.message || error).slice(0, 420)
     };
   }
@@ -1426,11 +1452,15 @@ async function sendToChannel(channel, input, options = {}) {
 }
 
 function formatResult(result) {
-  if (result.status === 'LIVE_PANEL_SENT') {
+  if (result.status === 'LIVE_PREVIEW_SENT') {
+    const panelError = result.reason ? ' ' + result.reason : '';
     if (result.previewAllowed === false) {
-      return '✅ Pautan YouTube Live sudah dihantar. Bot tiada permission Embed Links, jadi panel metadata dan preview inline Discord mungkin tidak dipaparkan.';
+      return '✅ Pautan YouTube Live dihantar sebagai mesej berasingan. Bot tiada permission Embed Links, jadi panel status tidak dihantar.' + panelError;
     }
-    return '✅ Panel YouTube Live dihantar bersama pautan preview asli Discord. Mainkan video melalui player preview dalam channel; gunakan REFRESH untuk mengemas kini status.';
+    return '✅ Preview YouTube Live dihantar secara berasingan. Panel status gagal dihantar.' + panelError;
+  }
+  if (result.status === 'LIVE_PANEL_SENT') {
+    return '✅ Preview YouTube Live dan panel status dihantar sebagai dua mesej berasingan. Cuba player pada preview asal; gunakan REFRESH pada panel untuk mengemas kini status.';
   }
   if (result.status === 'ATTACHMENT_SENT') {
     const panelText = result.panel === false
