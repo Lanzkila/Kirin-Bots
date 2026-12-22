@@ -1070,7 +1070,7 @@ test('downloadWithYtDlp memuat turun format MP4 melalui yt-dlp dan mengesahkan f
 
 test('downloadWithYtDlp reports max-filesize and rejects invalid format IDs', async () => {
   await assert.rejects(
-    () => downloadWithYtDlp(WATCH_URL, candidate(), {
+    () => downloadWithYtDlp(WATCH_URL, candidate({ formatId: '18' }), {
       maxBytes: MAX_BYTES,
       spawnImpl: fakeYtDlpDownloadSpawn(Buffer.alloc(0), {
         code: 1,
@@ -1107,5 +1107,5 @@ test('sendToChannel retries an expired CDN media URL through yt-dlp and sends a 
   assert.equal(result.status, 'ATTACHMENT_SENT');
   assert.equal(result.compressed, false);
   assert.deepEqual(channel.getPayload().files[0].attachment, mp4Buffer('cdn-403-fallback'));
-  assert.equal(channel.getPayload().embeds[0].author.name, 'KIRIN VIDEO PLAYER');
+  assert.equal(channel.getPayload().embeds[0].title, 'Kirin YouTube Test');
 });
