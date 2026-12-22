@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:06 MYT_
+_Generated: 23 Dec 2026 • 02:07 MYT_
+
+## 23 Dec 2026 • 02:07 MYT — `8c9fe82`
+
+**docs(video): record native YouTube preview CI validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c9fe825a10b78ba7f36e998ea9736d03250b0f0)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 23 Dec 2026 • 02:06 MYT — `94f6244`
 
@@ -836,13 +843,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ➕ Added: `desktop/ui/app-update-policy.js`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 22 Dec 2026 • 01:39 MYT — `8f83ed2`
-
-**docs(music): record queue title CI verification**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8f83ed23b3a638a1bbb842281c03d69cf7f7c353)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
