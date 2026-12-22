@@ -4,7 +4,18 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:12 MYT_
+_Generated: 22 Dec 2026 • 16:19 MYT_
+
+## 22 Dec 2026 • 16:19 MYT — `6e0a8f2`
+
+**fix(desktop): remove duplicate sidebar edition label**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e0a8f26102b66a3569aecf426e68e2664598cc5)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:11 MYT — `3e22fe8`
 
@@ -793,13 +804,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/437c528d6128a4b7db798f12d159f768d1d0d5d0)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:50 MYT — `2e6c4f8`
-
-**fix(desktop): resolve Rust release asset borrows and log buffer warnings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e6c4f86869b95312b6809832f704de340ad25de)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
