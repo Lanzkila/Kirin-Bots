@@ -828,7 +828,7 @@ async function downloadWithYtDlp(canonicalUrl, candidate, options = {}) {
   const spawnImpl = options.spawnImpl || spawn;
   const executable = String(options.ytdlpPath || process.env.YTDLP_PATH || 'yt-dlp').trim();
 
-  if (!formatId || formatId.length > 64 || !/^[A-Za-z0-9._+-]+$/.test(formatId)) {
+  if (!formatId || formatId.length > 64 || !/^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$/.test(formatId)) {
     throw new YouTubeError('INVALID_FORMAT_ID', 'ID format MP4 yt-dlp tidak sah.');
   }
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {

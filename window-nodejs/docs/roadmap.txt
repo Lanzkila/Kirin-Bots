@@ -102,12 +102,13 @@ YouTube Live dedicated panel (Windows NodeJS)
 - Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js`, `/video` and the YouTube MP4 attachment panel are unchanged; no Android or Python port.
 
 YouTube Video Player — Windows NodeJS
-- [DONE] Restore `/yt link` and `~yt` to the original MP4 attachment flow: the command accepts one YouTube URL and posts a verified MP4 file for Discord's native in-channel video player.
+- [WIP] Restore `/yt link` and `~yt` to the original MP4 attachment flow: the command accepts one YouTube URL and posts a verified MP4 file for Discord's native in-channel video player. Awaiting the updated CI run.
 - [DONE] Keep the KIRIN VIDEO PLAYER metadata panel with title, channel, duration, selected resolution, TONTON VIDEO and REFRESH actions alongside the MP4 attachment.
-- [DONE] When a temporary googlevideo CDN URL is rejected or expires, retry the selected progressive format through yt-dlp's own downloader; enforce MP4 signature, size and timeout checks before sending.
+- [WIP] When a temporary googlevideo CDN URL is rejected or expires, retry the selected progressive format through yt-dlp's own downloader; enforce MP4 signature, size and timeout checks before sending.
 - [DONE] Keep the existing bounded FFmpeg compression fallback for sources larger than the Discord upload target.
 - [DONE] Keep direct, upcoming and archived YouTube Live URLs on the existing KIRIN LIVE PLAYER flow.
 - [DONE] Keep `src/video.js`, `/video`, Music Player, Android and Python outside this implementation.
+- [WIP] Add regression coverage for the direct yt-dlp retry and Discord MP4 attachment path; await Windows Node.js and Desktop CI.
 - [TODO] Verify the supplied/real YouTube URL through `/yt` in a controlled Discord channel on Windows and Android, including the CDN-403 retry and final native attachment player.
 - Scope: Windows NodeJS only (`window-nodejs/`). No Activity hosting, GitHub Pages or Cloudflare setup is required.
 
