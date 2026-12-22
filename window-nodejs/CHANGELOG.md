@@ -4,7 +4,15 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:48 MYT_
+_Generated: 22 Dec 2026 • 16:49 MYT_
+
+## 22 Dec 2026 • 16:49 MYT — `214015c`
+
+**fix(desktop): harden Presence dropdown checks**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/214015ccdae81e95ac224f9c39bdbee1c958deaa)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 22 Dec 2026 • 16:48 MYT — `5b1c12b`
 
@@ -820,13 +828,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: track universal backup across platforms**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9edfb42a8b5dc72c59c3a8c6edea8c9ba31823d)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 16:13 MYT — `70ddb76`
-
-**docs(desktop): record v0.1.6 prerelease and CI completion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ddb76a9ef2e6049ac4b739e41a38de74c70917)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
