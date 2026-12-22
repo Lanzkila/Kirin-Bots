@@ -148,12 +148,13 @@ test('parseUploadLimit menggunakan default dan mengehadkan konfigurasi kepada 1â
   assert.throws(() => parseUploadLimit(String(25 * 1024 * 1024)), /1 MiB hingga 24 MiB/);
 });
 
-test('checkEmbeddability mengenal pasti video yang embedding-nya disekat', async () => {
+test('checkEmbeddability tidak menganggap HTTP 401 sebagai bukti sekatan embedding', async () => {
   const parsed = parseYouTubeUrl(WATCH_URL);
   const result = await checkEmbeddability(parsed, {
     fetchImpl: async () => oembedResponse(401)
   });
-  assert.equal(result.status, 'EMBEDDING_RESTRICTED');
+  assert.equal(result.status, 'PRECHECK_UNAVAILABLE');
+  assert.match(result.reason, /tidak membuktikan embedding disekat/i);
 });
 
 test('checkEmbeddability menghentikan akses 403 tanpa menganggap ia sekatan embedding pasti', async () => {
@@ -200,7 +201,7 @@ test('selectProgressiveMp4 menolak semua calon jika saiz diketahui melebihi had'
   ], MAX_BYTES), null);
 });
 
-test('inspectYouTube menghentikan yt-dlp apabila semakan embedding gagal', async () => {
+test('inspectYouTube menghentikan proses apabila HTTP 401 gagal mengesahkan akses', async () => {
   let extractionStarted = false;
   const result = await inspectYouTube(WATCH_URL, {
     fetchImpl: async () => oembedResponse(401),
@@ -209,7 +210,8 @@ test('inspectYouTube menghentikan yt-dlp apabila semakan embedding gagal', async
       throw new Error('yt-dlp tidak patut dijalankan');
     }
   });
-  assert.equal(result.status, 'EMBEDDING_RESTRICTED');
+  assert.equal(result.status, 'PRECHECK_UNAVAILABLE');
+  assert.match(result.reason, /tidak membuktikan embedding disekat/i);
   assert.equal(extractionStarted, false);
 });
 
@@ -327,7 +329,7 @@ test('sendToChannel menghantar MP4 sebagai attachment Discord selepas semakan lu
   assert.deepEqual(payload.files[0].attachment, bytes);
 });
 
-test('sendToChannel tidak menghantar jika embedding disekat', async () => {
+test('sendToChannel tidak menghantar apabila HTTP 401 gagal mengesahkan akses', async () => {
   const channel = channelMock();
   let extractionStarted = false;
   let sent = false;
@@ -341,7 +343,8 @@ test('sendToChannel tidak menghantar jika embedding disekat', async () => {
     }
   });
 
-  assert.equal(result.status, 'EMBEDDING_RESTRICTED');
+  assert.equal(result.status, 'PRECHECK_UNAVAILABLE');
+  assert.match(result.reason, /tidak membuktikan embedding disekat/i);
   assert.equal(extractionStarted, false);
   assert.equal(sent, false);
 });
