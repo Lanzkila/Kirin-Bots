@@ -1,87 +1,88 @@
 Windows source 2.2.1 — playlist queues and chat-aware Presence release notes (WIP 2026-12-19)
-- [DONE] Extend the existing unreleased 2.2.1.md development note with playlist queue and chat-aware Auto Presence changes.
+- [DONE] Extend the existing unreleased `2.2.1.md` development note with playlist queue and chat-aware Auto Presence changes.
 - [DONE] Record playlist CI #149 (59 tests passed) and Presence CI #150 (61 tests passed).
 - [TODO] Complete live yt-dlp/Discord playlist playback and Chat Activity Presence acceptance before publishing or tagging 2.2.1.
-- Scope: window-nodejs/ source version only. Do not bump the package version or create a release until release approval.
+- Scope: `window-nodejs/` source version only. Do not bump the package version or create a release until release approval.
 
 Kirin Bots — Windows NodeJS Bot Source Roadmap
 =================================================
 
 Universal KirinBackup (.kbu) — Windows NodeJS integration (WIP 2026-12-18)
 - [DONE] Use the root backup reference core for the manifest, archive, path validation and SHA-256 handling.
-- [DONE] Implement five shared core stores (bot, community, leveling, music, anime_watchlist) and five optional Windows extension stores (server_integrations, social_subscriptions, telegram_bridges, notification_preferences, presence_preferences).
-- [DONE] Keep all portable exports behind explicit field allowlists; exclude credentials, .env, active Music/Voice sessions, feed cursors, Telegram/notification queues, attachments, caches and runtime state.
-- [DONE] Add CLI backup:create, backup:inspect, backup:restore and backup:import commands. Create/Restore/Import require the bot runtime to be stopped.
-- [DONE] Add Windows legacy ZIP v1 conversion into .kbu; accept only its known manifest and allowlisted JSON stores, ignore non-JSON payloads and never overwrite an existing destination.
+- [DONE] Implement five shared core stores (`bot`, `community`, `leveling`, `music`, `anime_watchlist`) and five optional Windows extension stores (`server_integrations`, `social_subscriptions`, `telegram_bridges`, `notification_preferences`, `presence_preferences`).
+- [DONE] Keep all portable exports behind explicit field allowlists; exclude credentials, `.env`, active Music/Voice sessions, feed cursors, Telegram/notification queues, attachments, caches and runtime state.
+- [DONE] Add CLI `backup:create`, `backup:inspect`, `backup:restore` and `backup:import` commands. Create/Restore/Import require the bot runtime to be stopped.
+- [DONE] Add Windows legacy ZIP v1 conversion into `.kbu`; accept only its known manifest and allowlisted JSON stores, ignore non-JSON payloads and never overwrite an existing destination.
 - [DONE] Create pre-restore safety snapshots, stage validation, atomically replace affected JSON stores and roll back applied files when a write fails.
 - [DONE] Map Android-native watchlists, community records, music playlists/history, leveling reminders and role rewards into Windows data structures.
 - [DONE] Preserve target-local Telegram cursors/queues, notification history/attachments, polling checkpoints and Presence runtime during optional-store restore.
-- [DONE] Pass Windows syntax checks and the complete bot test suite, including ten-store create/inspect/restore, legacy ZIP conversion and older-archive preservation regression tests, in CI run #50238414084.
-- [DONE] Complete the Windows persistent-store inventory: store.js owns settings.json/warnings.json; feature-store.js owns features.json; advanced-store.js owns advanced.json (leveling, integrations, social/feed config); music-store.js owns music.json; telegram-bridge.js owns telegram.json; notification-center.js owns Quiet Hours plus local queues/attachments; notification-feed.js owns local event history; presence.js owns presence.json; runtime-lock.js owns a temporary process lock.
+- [DONE] Pass Windows NodeJS syntax checks and the complete bot test suite, including ten-store create/inspect/restore, legacy ZIP conversion and older-archive preservation regression tests, in [CI run #50238414084](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50238414084).
+- [DONE] Complete the Windows persistent-store inventory: `store.js` owns `settings.json`/`warnings.json`; `feature-store.js` owns `features.json`; `advanced-store.js` owns `advanced.json` (leveling, integrations, social/feed config); `music-store.js` owns `music.json`; `telegram-bridge.js` owns `telegram.json`; `notification-center.js` owns Quiet Hours plus local queues/attachments; `notification-feed.js` owns local event history; `presence.js` owns `presence.json`; `runtime-lock.js` owns a temporary process lock.
 - [DONE] Classify portable configuration separately from local event history, retry/delivery queues, attachment files, feed cursors, active sessions and temporary runtime files. The non-portable items are explicitly excluded rather than silently omitted.
 - [TODO] Re-audit this inventory whenever a new Windows feature introduces persistent storage; add a new portable store only with an explicit schema, field allowlist and restore tests.
-- [TODO] Add immutable cross-platform .kbu fixtures and verify Windows-created → Android restore and Android-created → Windows restore.
+- [TODO] Add immutable cross-platform `.kbu` fixtures and verify Windows-created → Android restore and Android-created → Windows restore.
 - [TODO] Test real Windows restore/rollback with an existing user data profile.
-- Scope: the Windows adapter currently writes ten reviewed stores. Five Windows-specific optional stores may be skipped by the current Android reader until their native mappings are implemented.
+- Scope: the Windows adapter currently writes ten reviewed stores. Five Windows-specific optional stores may be skipped by the current Android reader until its native mappings are implemented.
 
 Legacy Windows ZIP migration
-- [DONE] Retain the legacy Windows ZIP v1 reader as a read-only migration input; do not keep it as the current /backup output format.
-- [DONE] Convert only allowlisted JSON files to a new .kbu; attachments, logs, temporary data, credentials and all unrecognized payloads remain excluded.
+- [DONE] Retain the legacy Windows ZIP v1 reader as a read-only migration input; do not keep it as the current `/backup` output format.
+- [DONE] Convert only allowlisted JSON files to a new `.kbu`; attachments, logs, temporary data, credentials and all unrecognized payloads remain excluded.
 - [DONE] Reject traversal/absolute ZIP paths, unexpected root entries, mismatched manifest file counts and oversized archives.
-- [DONE] Add npm run backup:import and require an explicit new destination; never overwrite the source or an existing output.
+- [DONE] Add `npm run backup:import` and require an explicit new destination; never overwrite the source or an existing output.
 - [TODO] Add read-only legacy Android ZIP import after its original manifest and schema fixtures are audited.
 
 Discord Presence / Activity
-- [DONE] Add the server-only /presence command group with set, auto, status and reset; preserve existing slash command definitions and deployment flow.
-- [DONE] Restrict configuration changes to BOT_OWNER_ID or the Discord application/team owner.
+- [DONE] Add the server-only `/presence` command group with `set`, `auto`, `status` and `reset`; preserve existing slash command definitions and deployment flow.
+- [DONE] Restrict configuration changes to `BOT_OWNER_ID` or the Discord application/team owner.
 - [DONE] Validate activity type/text and Auto interval (30–3600 seconds); unsupported Custom Status is not exposed for bot accounts.
-- [DONE] Persist global Presence settings atomically in window-nodejs/data/presence.json; do not store credentials or the bot token there.
+- [DONE] Persist global Presence settings atomically in `window-nodejs/data/presence.json`; do not store credentials or the bot token there.
 - [DONE] Implement Manual mode, status inspection and idle Auto rotation with one unref'd timer, serialized Gateway updates and clean shutdown.
 - [DONE] Drive Auto overrides from real Music/Voice state: Listening to the playing track, Music Paused, Music Loading and Voice Connection reconnecting.
-- [DONE] Detect Discord GuildMessageTyping and posted guild messages as temporary Auto Presence states; detect song search requests from slash /p and /play, prefix play commands and the player Add modal.
+- [DONE] Detect Discord GuildMessageTyping and posted guild messages as temporary Auto Presence states; detect song search requests from slash `/p` and `/play`, prefix play commands and the player Add modal.
 - [DONE] Keep Manual Presence unchanged, prioritise Voice reconnect and Music playback over normal chat activity, and briefly surface a requested song title before the normal Music state takes over.
-- [DONE] Pass Windows syntax validation, all 61 Node tests (0 failures), legacy hosted-controller tests and actionlint in Windows CI #150.
+- [DONE] Pass Windows syntax validation, all 61 Node tests (0 failures), legacy hosted-controller tests and actionlint in [CI run #150](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50505065321).
 - [DONE] Restore Presence on initial Ready, ShardReady and ShardResume; skip identical activity updates.
 - [DONE] Pass validation, persistence, authorization, rotation, runtime override, reset and shutdown tests in Windows CI #50238414084.
-- [TODO] Deploy the updated /presence command with npm run deploy to the intended Discord application/server and verify live global activity changes on a controlled server.
-- [TODO] Verify real Discord typing, message and /p /play activity transitions in a controlled server; automated tests use a mock Gateway client.
+- [TODO] Deploy the updated `/presence` command with `npm run deploy` to the intended Discord application/server and verify live global activity changes on a controlled server.
+- [TODO] Verify real Discord typing, message and `/p` / `/play` activity transitions in a controlled server; automated tests use a mock Gateway client.
 
 Queue title overflow
-- [WIP] Keep long queued video titles within a compact 56-character preview ending in an ellipsis, with a small private full-title action; preserve the existing queue panel layout and reject stale reveal actions. Regression tests cover long unbroken titles and short-title no-op behavior. Node.js source CI #50859878053 passed syntax validation and the full test suite.
+- [WIP] Keep long queued video titles within a compact 56-character preview ending in an ellipsis, with a small private full-title action; preserve the existing queue panel layout and reject stale reveal actions. Regression tests cover long unbroken titles and short-title no-op behavior. Node.js source CI [#50859878053](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50859878053) passed syntax validation and the full test suite.
 - [TODO] Verify the ellipsis accessory and private full-title response in a live Discord client on desktop and mobile. Discord custom buttons do not expose arbitrary hover tooltips; reveal is click/tap.
-- Scope: window-nodejs/ only. Desktop inherits this queue implementation.
+- Scope: `window-nodejs/` only. Desktop inherits this queue implementation.
 
 YouTube / YouTube Music playlist queue
 - [DONE] Detect finite YouTube and YouTube Music playlist URLs separately from existing single-video URLs; generated Mix/radio lists stay outside playlist expansion.
 - [DONE] Resolve playlist metadata with yt-dlp flat-playlist mode, normalize entries into individual playable video URLs, preserve the original order and intentional duplicates, and skip deleted/private/unresolvable entries without reordering the remaining tracks.
 - [DONE] Add all resolved tracks through one queue operation; update per-track requester statistics in a single store write and persist the session without changing the single-song playback path.
-- [DONE] Show playlist title and track count in the request receipt; add paginated /queue output so every queued track can be inspected across pages.
-- [DONE] Pass Windows syntax checks and the full Node test suite (59 passed, 0 failed) in Windows CI #149.
+- [DONE] Show playlist title and track count in the request receipt; add paginated `/queue` output so every queued track can be inspected across pages.
+- [DONE] Pass Windows syntax checks and the full Node test suite (59 passed, 0 failed) in [CI run #149](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50504102842).
 - [TODO] Verify real YouTube Music playlist extraction and ordered playback in a controlled Discord voice channel; CI uses metadata fixtures and does not replace a live yt-dlp/Discord playback test.
-- Scope: Windows NodeJS bot source only (window-nodejs/). Android-native music and other platform components remain unchanged until separately requested.
+- Scope: Windows NodeJS bot source only (`window-nodejs/`). Android-native music and other platform components remain unchanged until separately requested.
 
 Source ownership and integration
-- The source of truth for the original Windows bot is window-nodejs/src/, with dependencies and scripts in window-nodejs/package.json and window-nodejs/package-lock.json.
-- Windows Desktop under root desktop/ packages this source and delegates backup operations to this same adapter; it must not maintain a copied or separate bot implementation.
+- The source of truth for the original Windows bot is `window-nodejs/src/`, with dependencies and scripts in `window-nodejs/package.json` and `window-nodejs/package-lock.json`.
+- Windows Desktop under root `desktop/` packages this source and delegates backup operations to this same adapter; it must not maintain a copied or separate bot implementation.
 - Android has a Kotlin/Kord-native implementation and a separate roadmap; it does not execute this NodeJS source.
 
 Release and acceptance gates
-- Source package and lockfile remain at version 2.2.0; 2.2.1 is an unreleased development target only.
+- Source package and lockfile remain at version `2.2.0`; `2.2.1` is an unreleased development target only.
 - Do not tag, publish or bump the Windows version until the owner authorizes a release and the remaining acceptance checks pass.
-- Keep live Discord /presence, Windows physical restore/rollback and cross-platform .kbu round-trip acceptance open until actually tested.
+- Keep live Discord `/presence`, Windows physical restore/rollback and cross-platform `.kbu` round-trip acceptance open until actually tested.
 - Mark tasks DONE only after automated tests pass; mark live features DONE only after controlled real-server/device verification.
 
+
 YouTube direct playback experiment — WIP (2026-12-22)
-- [DONE] Create a standalone experiment under src/experiments/; keep it separate from src/video.js, src/index.js, the existing video command, and Music/Voice runtime.
+- [DONE] Create a standalone experiment under `src/experiments/`; keep it separate from `src/video.js`, `src/index.js`, the existing video command, and Music/Voice runtime.
 - [DONE] Add a pre-extraction YouTube oEmbed check; stop when embedding/access status is denied or cannot be verified. Do not implement a bypass for owner-disabled embedding.
 - [DONE] Inspect only progressive HTTP(S) MP4 formats containing audio and video in one URL; exclude HLS/DASH, split streams and DRM formats.
 - [DONE] Add isolated unit tests for URL parsing, embedding gate, extraction stop conditions, format selection, live HLS and restriction classification.
 - [DONE] Document manual CLI usage and explain that a found URL is only a candidate, not confirmed Discord playback.
-- [DONE] Pass Node.js CI run #51072208755 on experiment/youtube-playback-lab: syntax checks and all 88 tests passed (0 failed).
-- [DONE] Test one exact Love Live! video URL (SMdvkRe_vJs); extraction returned CANDIDATE_READY and the media URL played in a browser, but Discord opened it in a new tab rather than inline.
-- [TODO] Test a confirmed owner-embedding-restricted URL and verify the experiment stops without extracting or downloading its media.
-- [TODO] Manually verify the candidate URL on Discord desktop and Android; URL extraction alone is not playback acceptance.
-- Scope: isolated experiment only. Do not wire it into video.js or the bot until separately reviewed and accepted.
+- [DONE] Pass Node.js CI run #51072208755 on `experiment/youtube-playback-lab`: syntax checks and all 88 tests passed (0 failed).
+- [TODO] Run the experiment against one exact video URL from the Love Live! channel and record the real YouTube response; the channel URL alone is not a test video.
+- [TODO] If a candidate is produced for an embeddable video, manually test it in Discord desktop and Android; do not mark playback accepted based on extraction alone.
+- Scope: isolated experiment only. Do not wire it into `video.js` or the bot until separately reviewed and accepted.
+
 
 YouTube Discord attachment upload experiment — WIP (2026-12-22)
 - [DONE] Add a separate CLI/module that reuses the playback precheck and progressive MP4 candidate; keep the existing video.js, index.js, video command and Music/Voice runtime untouched.
