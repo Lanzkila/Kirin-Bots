@@ -16,7 +16,7 @@ class AndroidRememberLastPageContractTests(unittest.TestCase):
         )
         self.assertIn("getSharedPreferences", source)
         self.assertIn("RememberLastPagePolicy.restore", source)
-        self.assertIn("savedValue in allowedValues", source)
+        self.assertIn("it.isNotBlank() && it in allowedValues", source)
         self.assertIn("KEY_CURRENT_PAGE", source)
         self.assertIn("KEY_SETTINGS_DESTINATION", source)
 
