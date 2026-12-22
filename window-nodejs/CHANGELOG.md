@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:36 MYT_
+_Generated: 22 Dec 2026 • 20:37 MYT_
+
+## 22 Dec 2026 • 20:36 MYT — `4df2d23`
+
+**test(desktop): verify reset control left of bot status**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4df2d23caa85ddb69dea9e99705be4f8f003ad99)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 20:35 MYT — `dffe53e`
 
@@ -886,13 +893,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2806e762eba50738048a790aeb7219a70bd6619b)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 19:37 MYT — `589f45a`
-
-**style(desktop): show connected Windows backup engine status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/589f45ac14beb81ce1550f60fdc767cb2a879478)
-
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
