@@ -310,6 +310,26 @@ test('inspectYouTube melaporkan live HLS tanpa MP4 progresif', async () => {
   assert.equal(result.title, 'Kirin Live');
 });
 
+test('inspectYouTube mengesan status upcoming dan arkib live sebelum memilih MP4', async () => {
+  const cases = [
+    { title: 'Kirin Upcoming', is_upcoming: true, live_status: 'is_upcoming' },
+    { title: 'Kirin Live Archive', was_live: true, live_status: 'was_live' }
+  ];
+
+  for (const metadataValue of cases) {
+    const result = await inspectYouTube(WATCH_URL, {
+      fetchImpl: async () => oembedResponse(),
+      spawnImpl: fakeSpawn({
+        ...metadataValue,
+        formats: [candidate({ format_id: '18', height: 360, filesize: 500 })]
+      })
+    });
+    assert.equal(result.status, 'LIVE_STREAM_DETECTED');
+    assert.equal(result.title, metadataValue.title);
+    assert.equal(result.liveStatus, metadataValue.live_status);
+  }
+});
+
 
 test('inspectYouTube memilih pemampatan apabila semua MP4 progresif melebihi had attachment', async () => {
   const result = await inspectYouTube(WATCH_URL, {
@@ -412,15 +432,16 @@ test('sendToChannel menghantar panel khas untuk URL /live/ tanpa memerlukan Atta
   assert.equal(fetchCalls, 0);
 
   const payload = channel.getPayload();
-  assert.equal(payload.content, undefined);
+  assert.match(payload.content, /https:\/\/www\.youtube\.com\/live\//);
   assert.equal(payload.embeds.length, 1);
   assert.equal(payload.embeds[0].title, 'Kirin Random Live');
+  assert.equal(payload.embeds[0].url, undefined);
   assert.equal(payload.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
   assert.match(payload.embeds[0].fields.find(field => field.name === 'PENONTON').value, /1,234/);
-  assert.equal(payload.components[0].components[0].label, 'TONTON LIVE');
-  assert.equal(payload.components[0].components[0].url, WATCH_URL);
-  assert.equal(payload.components[0].components[1].label, 'REFRESH');
-  assert.equal(payload.components[0].components[1].custom_id, 'kirin:ytlive:refresh:' + VIDEO_ID);
+  assert.equal(payload.components[0].components.length, 1);
+  assert.equal(payload.components[0].components[0].label, 'REFRESH');
+  assert.equal(payload.components[0].components[0].custom_id, 'kirin:ytlive:refresh:' + VIDEO_ID);
+  assert.equal(payload.components[0].components[0].url, undefined);
   assert.deepEqual(payload.allowedMentions, { parse: [] });
   assert.equal(payload.files, undefined);
 });
@@ -440,7 +461,9 @@ test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan previe
   assert.equal(result.status, 'LIVE_PANEL_SENT');
   assert.equal(result.title, 'Kirin Random Live');
   assert.equal(channel.getPayload().embeds[0].title, 'Kirin Random Live');
-  assert.equal(channel.getPayload().components[0].components[0].url, WATCH_URL);
+  assert.match(channel.getPayload().content, /https:\/\/www\.youtube\.com\/live\//);
+  assert.equal(channel.getPayload().embeds[0].url, undefined);
+  assert.equal(channel.getPayload().components[0].components[0].label, 'REFRESH');
   assert.equal(channel.getPayload().files, undefined);
 });
 
@@ -562,7 +585,7 @@ test('formatResult menerangkan kejayaan sebagai attachment, bukan jaminan playba
 });
 
 
-test('createLivePanelPayload memaparkan status LIVE, UPCOMING, ENDED dan nilai metadata yang tiada dengan betul', () => {
+test('createLivePanelPayload mengekalkan preview asli dan memilih thumbnail resolusi tertinggi', () => {
   const parsed = parseYouTubeUrl('https://www.youtube.com/live/' + VIDEO_ID);
   const live = createLivePanelPayload(parsed, {
     title: 'Kirin Live',
@@ -570,11 +593,21 @@ test('createLivePanelPayload memaparkan status LIVE, UPCOMING, ENDED dan nilai m
     is_live: true,
     concurrent_view_count: 2500,
     duration: 125,
-    thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg'
+    thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/default.jpg',
+    thumbnails: [
+      { url: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg', width: 480, height: 360 },
+      { url: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg', width: 1280, height: 720 }
+    ]
   });
   assert.equal(live.embeds[0].fields.find(field => field.name === 'STATUS').value, '🔴 LIVE NOW');
   assert.equal(live.embeds[0].fields.find(field => field.name === 'PENONTON').value, '2,500');
   assert.equal(live.embeds[0].fields.find(field => field.name === 'DURASI').value, '2:05');
+  assert.match(live.content, /https:\/\/www\.youtube\.com\/live\//);
+  assert.equal(live.embeds[0].url, undefined);
+  assert.equal(live.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
+  assert.equal(live.components[0].components.length, 1);
+  assert.equal(live.components[0].components[0].label, 'REFRESH');
+  assert.equal(live.components[0].components[0].url, undefined);
 
   const upcoming = createLivePanelPayload(parsed, {
     live_status: 'is_upcoming',
@@ -607,8 +640,8 @@ test('panel Live menggunakan fallback pautan apabila Embed Links tiada', async (
   assert.equal(result.previewAllowed, false);
   assert.equal(payload.embeds, undefined);
   assert.match(payload.content, /Kirin Live/);
-  assert.equal(payload.components[0].components.length, 1);
-  assert.equal(payload.components[0].components[0].url, WATCH_URL);
+  assert.match(payload.content, /https:\/\/www\.youtube\.com\/live\//);
+  assert.equal(payload.components, undefined);
 });
 
 test('panel Live kekal boleh dihantar apabila metadata yt-dlp tidak tersedia', async () => {
