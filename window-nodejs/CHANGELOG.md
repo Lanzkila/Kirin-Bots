@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:33 MYT_
+_Generated: 22 Dec 2026 • 20:36 MYT_
+
+## 22 Dec 2026 • 20:35 MYT — `dffe53e`
+
+**fix(desktop): place settings reset beside centered bot status**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dffe53ef02d596cb446b831e9c7d2f094713be3d)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 20:32 MYT — `3a3d9bc`
 
@@ -883,13 +893,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/589f45ac14beb81ce1550f60fdc767cb2a879478)
 
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 19:37 MYT — `778bb29`
-
-**feat(desktop): enable live backup ZIP export from Desktop**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/778bb295e8b59fc3de607cb9536e9cbffa488feb)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
