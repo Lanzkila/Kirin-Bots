@@ -4,7 +4,19 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:33 MYT_
+_Generated: 22 Dec 2026 • 16:37 MYT_
+
+## 22 Dec 2026 • 16:37 MYT — `da3c841`
+
+**ui(desktop): move Presence refresh into header**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da3c8410a7e8e8e797b5700e2fac7a93e0d35c07)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:33 MYT — `2ee1bff`
 
@@ -809,13 +821,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8a676cb63115a8e95ad72e08e763e18baed3d0)
 
 - ✏️ Updated: `desktop/release notes/0.1.6.md`
-
-## 16 Dec 2026 • 15:55 MYT — `4ce6fc2`
-
-**docs(desktop): record CI results and remaining Presence acceptance tests [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce6fc250ae145e1ef96713a6648a1e4b291fea2)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
