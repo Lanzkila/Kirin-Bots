@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:27 MYT_
+_Generated: 22 Dec 2026 • 15:31 MYT_
+
+## 22 Dec 2026 • 15:31 MYT — `a62d6e0`
+
+**feat(android): auto-focus expanded Settings engine sections**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a62d6e0a3ca812ee863f7f8bed48a63def85ce17)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 22 Dec 2026 • 15:27 MYT — `9b8a401`
+
+**docs(android): record About and Media engines layout in 0.3.26**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b8a4015f678638897df9db84ae8c0f4ad06506b)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 15:26 MYT — `783c5b3`
 
@@ -747,20 +761,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Disable legacy file polling stream and retain it as line comments**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0978ee0a8c911a991e2e49910cd0d6d4f8650c7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:02 MYT — `be2ffcc`
-
-**Record named-pipe streaming implementation progress**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be2ffcc349395f80de984e5fb461de04a9cb4f68)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 20:02 MYT — `4ce1a71`
-
-**Remove redundant safe-call from pipe completion callback**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce1a71281549c568db79aa52c4debb8d54cbda1)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
 
