@@ -70,3 +70,15 @@ Release and acceptance gates
 - Do not tag, publish or bump the Windows version until the owner authorizes a release and the remaining acceptance checks pass.
 - Keep live Discord `/presence`, Windows physical restore/rollback and cross-platform `.kbu` round-trip acceptance open until actually tested.
 - Mark tasks DONE only after automated tests pass; mark live features DONE only after controlled real-server/device verification.
+
+
+YouTube direct playback experiment — WIP (2026-12-22)
+- [DONE] Create a standalone experiment under `src/experiments/`; keep it separate from `src/video.js`, `src/index.js`, the existing video command, and Music/Voice runtime.
+- [DONE] Add a pre-extraction YouTube oEmbed check; stop when embedding/access status is denied or cannot be verified. Do not implement a bypass for owner-disabled embedding.
+- [DONE] Inspect only progressive HTTP(S) MP4 formats containing audio and video in one URL; exclude HLS/DASH, split streams and DRM formats.
+- [DONE] Add isolated unit tests for URL parsing, embedding gate, extraction stop conditions, format selection, live HLS and restriction classification.
+- [DONE] Document manual CLI usage and explain that a found URL is only a candidate, not confirmed Discord playback.
+- [WIP] Run the new tests and complete Node.js checks in CI on `experiment/youtube-playback-lab`.
+- [TODO] Run the experiment against one exact video URL from the Love Live! channel and record the real YouTube response; the channel URL alone is not a test video.
+- [TODO] If a candidate is produced for an embeddable video, manually test it in Discord desktop and Android; do not mark playback accepted based on extraction alone.
+- Scope: isolated experiment only. Do not wire it into `video.js` or the bot until separately reviewed and accepted.
