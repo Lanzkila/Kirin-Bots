@@ -4,7 +4,35 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:33 MYT_
+_Generated: 22 Dec 2026 • 15:40 MYT_
+
+## 22 Dec 2026 • 15:40 MYT — `d860f06`
+
+**fix(android): refresh runtime event list from app bar**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d860f0624e6f5a7bd256aa0f1ba82e357a17a70b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
+
+## 22 Dec 2026 • 15:40 MYT — `e9628e9`
+
+**ui(android): simplify notifications feed and use app refresh**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9628e9c66d1d16a770a0158ca5c54906e742905)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
+
+## 22 Dec 2026 • 15:40 MYT — `866cfc1`
+
+**feat(android): scope app refresh to Home Console and Notifications**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/866cfc17e91c847845639e26eaf037921c4fafdd)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 22 Dec 2026 • 15:33 MYT — `6ce3305`
+
+**docs(android): document focus behavior across Settings menus**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6ce3305655bf98c2b3228d408a591338204f7968)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 15:33 MYT — `02757f7`
 
@@ -733,34 +761,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Update roadmap with current TLS and FIFO error handling status**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f61a70dc3df1a71dc84e660cad7f18b782a3f31b)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 20:09 MYT — `1938dfe`
-
-**Handle named-pipe poll errors without busy looping**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1938dfe6caf4b5eb497bf9da5cfb7259dafd935f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:08 MYT — `feae2be`
-
-**Clean trailing whitespace in retained FFmpeg stream code**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/feae2be4f100cae847f8459ec2a02c4676f642cb)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:07 MYT — `1a29b1d`
-
-**Clarify progressive music task label**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a29b1d0db1fea225eda12dec8389bf9d1d74931)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:05 MYT — `ea2cc67`
-
-**Record pipe polling, cancellation and parser test progress**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ea2cc67386d5f2749d6d8636aba2b5a5e9d86bca)
 
 - ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
