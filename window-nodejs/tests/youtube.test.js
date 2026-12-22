@@ -23,7 +23,13 @@ const {
   createYouTubeVideoPanelPayload,
   refreshLivePanel,
   refreshYouTubeVideoPanel,
-  formatResult
+  formatResult,
+  VIDEO_ACTIVITY_LAUNCH_PREFIX,
+  createVideoActivityPanelPayload,
+  prepareVideoPlayerRequest,
+  sendPlayerToChannel,
+  launchVideoActivity,
+  formatPlayerResult
 } = require('../src/youtube');
 
 const VIDEO_ID = 'abcdefghijk';
@@ -889,5 +895,145 @@ test('transcodeMp4ForDiscord menolak durasi tidak diketahui tanpa memulakan FFmp
     error => error.code === 'TRANSCODE_METADATA_MISSING'
   );
   assert.equal(invoked, false);
+});
+
+
+
+test('createVideoActivityPanelPayload membina panel video 16:9 dengan butang pelancaran Activity', () => {
+  const panel = createVideoActivityPanelPayload(parseYouTubeUrl(WATCH_URL), {
+    title: 'Kirin Activity Test',
+    uploader: 'Kirin Channel',
+    description: 'Video test player.',
+    duration: 605,
+    formats: [{ height: 1080 }, { height: 720 }],
+    thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg'
+  });
+
+  assert.equal(panel.embeds[0].author.name, 'KIRIN VIDEO PLAYER');
+  assert.equal(panel.embeds[0].title, 'Kirin Activity Test');
+  assert.equal(panel.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
+  assert.equal(panel.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '1080p');
+  assert.equal(panel.components[0].components[0].label, 'BUKA KIRIN VIDEO PLAYER');
+  assert.equal(panel.components[0].components[0].custom_id, VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID);
+  assert.equal(panel.components[0].components[1].url, WATCH_URL);
+  assert.equal(panel.files, undefined);
+});
+
+test('prepareVideoPlayerRequest menggunakan metadata sahaja tanpa memuat turun MP4', async () => {
+  const result = await prepareVideoPlayerRequest(WATCH_URL, {
+    spawnImpl: fakeSpawn({
+      title: 'Kirin Direct Player',
+      uploader: 'Kirin',
+      duration: 90,
+      formats: []
+    })
+  });
+
+  assert.equal(result.status, 'VIDEO_PLAYER_READY');
+  assert.equal(result.videoId, VIDEO_ID);
+  assert.equal(result.payload.files, undefined);
+  assert.equal(result.payload.components[0].components[0].custom_id, VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID);
+  assert.equal(result.metadataAvailable, true);
+});
+
+test('sendPlayerToChannel menghantar panel Activity dan tidak memuat naik MP4', async () => {
+  const channel = channelMock();
+  const result = await sendPlayerToChannel(channel.value, WATCH_URL, {
+    spawnImpl: fakeSpawn({
+      title: 'Kirin Activity Player',
+      uploader: 'Kirin Channel',
+      duration: 180,
+      formats: []
+    })
+  });
+
+  assert.equal(result.status, 'PLAYER_PANEL_SENT');
+  assert.equal(result.activityButton, true);
+  const payload = channel.getPayload();
+  assert.equal(payload.embeds[0].title, 'Kirin Activity Player');
+  assert.equal(payload.files, undefined);
+  assert.equal(payload.components[0].components[0].custom_id, VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID);
+  assert.match(formatPlayerResult(result), /paparan video 16:9/);
+});
+
+test('sendPlayerToChannel mengekalkan laluan Live untuk URL /live dan status live dalam /watch', async () => {
+  const directLiveChannel = channelMock();
+  const directLive = await sendPlayerToChannel(
+    directLiveChannel.value,
+    'https://www.youtube.com/live/' + VIDEO_ID,
+    { spawnImpl: fakeSpawn({ title: 'Kirin Direct Live', is_live: true, live_status: 'is_live' }) }
+  );
+  assert.equal(directLive.status, 'LIVE_PANEL_SENT');
+  assert.equal(directLiveChannel.getPayloads().length, 2);
+
+  const detectedLiveChannel = channelMock();
+  const detectedLive = await sendPlayerToChannel(detectedLiveChannel.value, WATCH_URL, {
+    spawnImpl: fakeSpawn({ title: 'Kirin Watch Live', is_live: true, live_status: 'is_live' })
+  });
+  assert.equal(detectedLive.status, 'LIVE_PANEL_SENT');
+  assert.equal(detectedLiveChannel.getPayloads().length, 2);
+});
+
+test('sendPlayerToChannel menggunakan teks dan butang apabila permission Embed Links tiada', async () => {
+  const channel = channelMock();
+  channel.value.permissionsFor = () => ({
+    has: permission => permission !== 'EmbedLinks'
+  });
+  const result = await sendPlayerToChannel(channel.value, WATCH_URL, {
+    spawnImpl: fakeSpawn({ title: 'Kirin Text Fallback', uploader: 'Kirin' })
+  });
+
+  assert.equal(result.status, 'PLAYER_PANEL_SENT');
+  assert.equal(channel.getPayload().embeds, undefined);
+  assert.match(channel.getPayload().content, /KIRIN VIDEO PLAYER/);
+  assert.equal(channel.getPayload().components[0].components[0].custom_id, VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID);
+});
+
+test('launchVideoActivity melancarkan Activity melalui interaksi butang dengan custom ID sah', async () => {
+  let called = false;
+  let options = null;
+  const result = await launchVideoActivity({
+    customId: VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID,
+    async launchActivity(value) {
+      called = true;
+      options = value;
+    }
+  });
+
+  assert.equal(result.status, 'ACTIVITY_LAUNCHED');
+  assert.equal(result.videoId, VIDEO_ID);
+  assert.equal(called, true);
+  assert.deepEqual(options, { withResponse: true });
+});
+
+test('launchVideoActivity menolak custom ID tidak sah dan melaporkan Activity belum diaktifkan', async () => {
+  let called = false;
+  const invalid = await launchVideoActivity({
+    customId: 'kirin:ytplayer:launch:bad',
+    async launchActivity() { called = true; }
+  });
+  assert.equal(invalid.status, 'INVALID_ACTIVITY_LAUNCH');
+  assert.equal(called, false);
+
+  const unavailable = await launchVideoActivity({
+    customId: VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID
+  });
+  assert.equal(unavailable.status, 'ACTIVITY_UNAVAILABLE');
+
+  const failed = await launchVideoActivity({
+    customId: VIDEO_ACTIVITY_LAUNCH_PREFIX + VIDEO_ID,
+    async launchActivity() { throw new Error('Activity disabled'); }
+  });
+  assert.equal(failed.status, 'ACTIVITY_LAUNCH_FAILED');
+  assert.match(formatPlayerResult(failed), /URL Mapping/);
+});
+
+test('prepareVideoPlayerRequest tidak menyekat player biasa jika yt-dlp metadata gagal', async () => {
+  const result = await prepareVideoPlayerRequest(WATCH_URL, {
+    spawnImpl: fakeSpawn(null, { code: 1, stderr: 'metadata temporarily unavailable' })
+  });
+  assert.equal(result.status, 'VIDEO_PLAYER_READY');
+  assert.equal(result.metadataAvailable, false);
+  assert.match(result.payload.embeds[0].description, /Metadata tidak dapat dibaca/);
 });
 

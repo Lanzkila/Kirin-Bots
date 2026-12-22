@@ -26,6 +26,8 @@ const LIVE_PANEL_FOOTER = 'Kirin-Bots · YouTube Live';
 const LIVE_PANEL_REFRESH_PREFIX = 'kirin:ytlive:refresh:';
 const VIDEO_PANEL_FOOTER = 'Kirin-Bots · YouTube Video';
 const VIDEO_PANEL_REFRESH_PREFIX = 'kirin:ytvideo:refresh:';
+const VIDEO_ACTIVITY_FOOTER = 'Kirin-Bots · Video Player Activity';
+const VIDEO_ACTIVITY_LAUNCH_PREFIX = 'kirin:ytplayer:launch:';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',
@@ -1305,6 +1307,236 @@ async function refreshLivePanel(interaction, options = {}) {
   };
 }
 
+
+
+function hasLiveLifecycle(metadata = {}) {
+  const status = String(metadata.live_status || '').toLowerCase();
+  return metadata.is_live === true ||
+    metadata.is_upcoming === true ||
+    metadata.was_live === true ||
+    ['is_live', 'is_upcoming', 'was_live', 'post_live', 'is_post_live', 'ended'].includes(status);
+}
+
+function highestVideoResolution(metadata = {}) {
+  const heights = [];
+  const directHeight = Number(metadata.height);
+  if (Number.isFinite(directHeight) && directHeight > 0) heights.push(directHeight);
+
+  if (Array.isArray(metadata.formats)) {
+    for (const format of metadata.formats) {
+      const height = Number(format && format.height);
+      if (Number.isFinite(height) && height > 0) heights.push(height);
+    }
+  }
+
+  return heights.length ? Math.max(...heights) : null;
+}
+
+function createVideoActivityPanelPayload(parsed, metadata = {}) {
+  const title = safeMessageContent(metadata.title || 'YouTube Video').slice(0, 256);
+  const channel = safeMessageContent(
+    metadata.channel || metadata.uploader || metadata.creator || 'Channel YouTube'
+  ).slice(0, 256);
+  const description = metadata._lookupError
+    ? 'Metadata tidak dapat dibaca sekarang. Player tetap akan cuba membuka video YouTube asal.'
+    : safeMessageContent(metadata.description ||
+      'Tekan BUKA KIRIN VIDEO PLAYER untuk membuka video dalam paparan Activity yang lebih besar.')
+      .slice(0, 900);
+  const duration = formatLiveDuration(metadata.duration) || 'Tidak tersedia';
+  const height = highestVideoResolution(metadata);
+  const resolution = height ? height + 'p' : 'Auto';
+
+  return {
+    embeds: [{
+      color: 0x5865F2,
+      author: { name: 'KIRIN VIDEO PLAYER' },
+      title,
+      description,
+      image: { url: liveThumbnail(metadata, parsed.videoId) },
+      fields: [
+        { name: 'CHANNEL', value: channel, inline: true },
+        { name: 'DURASI', value: duration, inline: true },
+        { name: 'RESOLUSI', value: resolution, inline: true },
+        { name: 'PLAYER', value: 'Discord Activity · paparan video 16:9', inline: false }
+      ],
+      footer: { text: VIDEO_ACTIVITY_FOOTER }
+    }],
+    components: [{
+      type: 1,
+      components: [
+        {
+          type: 2,
+          style: 1,
+          label: 'BUKA KIRIN VIDEO PLAYER',
+          custom_id: VIDEO_ACTIVITY_LAUNCH_PREFIX + parsed.videoId
+        },
+        {
+          type: 2,
+          style: 5,
+          label: 'BUKA YOUTUBE',
+          url: 'https://www.youtube.com/watch?v=' + parsed.videoId
+        }
+      ]
+    }],
+    allowedMentions: { parse: [] }
+  };
+}
+
+async function prepareVideoPlayerRequest(input, options = {}) {
+  let parsed;
+  try {
+    parsed = parseYouTubeUrl(input);
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_YOUTUBE_URL',
+      reason: error.message
+    };
+  }
+
+  const metadata = await readLiveMetadata(parsed, {
+    ...options,
+    liveMetadataTimeoutMs: options.metadataTimeoutMs || YTDLP_TIMEOUT_MS
+  });
+
+  if (isYouTubeLiveUrl(input) || hasLiveLifecycle(metadata)) {
+    return {
+      status: 'LIVE_STREAM_DETECTED',
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      parsed,
+      metadata
+    };
+  }
+
+  return {
+    status: 'VIDEO_PLAYER_READY',
+    videoId: parsed.videoId,
+    watchUrl: parsed.canonicalUrl,
+    parsed,
+    metadata,
+    payload: createVideoActivityPanelPayload(parsed, metadata),
+    metadataAvailable: !metadata._lookupError
+  };
+}
+
+async function sendPlayerToChannel(channel, input, options = {}) {
+  let access;
+  try {
+    access = checkChannelAccess(channel, { requireAttachments: false });
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_CHANNEL',
+      reason: error.message
+    };
+  }
+
+  const prepared = await prepareVideoPlayerRequest(input, options);
+  if (prepared.status !== 'VIDEO_PLAYER_READY' &&
+      prepared.status !== 'LIVE_STREAM_DETECTED') {
+    return prepared;
+  }
+
+  if (prepared.status === 'LIVE_STREAM_DETECTED') {
+    return sendLiveLinkToChannel(channel, prepared.parsed, {
+      metadata: prepared.metadata
+    });
+  }
+
+  let payload = prepared.payload;
+  if (access.embedLinksAllowed === false) {
+    const embed = payload.embeds[0];
+    payload = {
+      content: [
+        '**KIRIN VIDEO PLAYER**',
+        '**' + embed.title + '**',
+        embed.fields.find(field => field.name === 'CHANNEL').value,
+        prepared.watchUrl
+      ].join('\n'),
+      components: payload.components,
+      allowedMentions: { parse: [] }
+    };
+  }
+
+  try {
+    const sent = await channel.send(payload);
+    return {
+      status: 'PLAYER_PANEL_SENT',
+      videoId: prepared.videoId,
+      title: safeMessageContent(prepared.metadata.title || 'YouTube Video'),
+      messageId: sent && sent.id || null,
+      metadataAvailable: prepared.metadataAvailable,
+      activityButton: true
+    };
+  } catch (error) {
+    return {
+      status: 'PLAYER_PANEL_SEND_FAILED',
+      videoId: prepared.videoId,
+      reason: String(error && error.message || error).slice(0, 400)
+    };
+  }
+}
+
+async function launchVideoActivity(interaction) {
+  const customId = String(interaction && interaction.customId || '');
+  const match = /^kirin:ytplayer:launch:([A-Za-z0-9_-]{11})$/.exec(customId);
+  if (!match) {
+    return {
+      status: 'INVALID_ACTIVITY_LAUNCH',
+      reason: 'ID pelancaran Video Player tidak sah.'
+    };
+  }
+
+  if (!interaction || typeof interaction.launchActivity !== 'function') {
+    return {
+      status: 'ACTIVITY_UNAVAILABLE',
+      reason: 'Discord.js atau interaksi ini tidak menyokong pelancaran Activity.'
+    };
+  }
+
+  try {
+    await interaction.launchActivity({ withResponse: true });
+    return {
+      status: 'ACTIVITY_LAUNCHED',
+      videoId: match[1]
+    };
+  } catch (error) {
+    return {
+      status: 'ACTIVITY_LAUNCH_FAILED',
+      videoId: match[1],
+      reason: String(error && error.message || error).slice(0, 400)
+    };
+  }
+}
+
+function formatPlayerResult(result) {
+  if (result.status === 'LIVE_PANEL_SENT' || result.status === 'LIVE_PREVIEW_SENT') {
+    return formatResult(result);
+  }
+  if (result.status === 'PLAYER_PANEL_SENT') {
+    const metadataText = result.metadataAvailable
+      ? 'Metadata video berjaya dibaca.'
+      : 'Metadata belum tersedia; player akan cuba memuatkan video asal.';
+    return '✅ Panel **KIRIN VIDEO PLAYER** dihantar. Tekan **BUKA KIRIN VIDEO PLAYER** untuk membuka paparan video 16:9 dalam Discord Activity. ' +
+      metadataText;
+  }
+
+  const messages = {
+    INVALID_YOUTUBE_URL: 'Pautan YouTube tidak sah.',
+    INVALID_VIDEO_ID: 'Pautan mesti menuju kepada satu video YouTube.',
+    MISSING_CHANNEL_PERMISSIONS: 'Bot memerlukan permission View Channel dan Send Messages.',
+    INVALID_CHANNEL: 'Channel ini tidak menyokong penghantaran panel video.',
+    PLAYER_PANEL_SEND_FAILED: 'Discord gagal menghantar panel Video Player.',
+    INVALID_ACTIVITY_LAUNCH: 'Butang pelancaran Video Player tidak sah.',
+    ACTIVITY_UNAVAILABLE: 'Discord Activity belum tersedia pada interaksi ini.',
+    ACTIVITY_LAUNCH_FAILED: 'Discord tidak dapat membuka Kirin Video Player Activity. Semak tetapan Activities dan URL Mapping di Developer Portal.'
+  };
+  const heading = messages[result.status] ||
+    'Video Player tidak dapat dibuka (' + String(result.status || 'UNKNOWN') + ').';
+  return '❌ ' + heading +
+    (result.reason ? '\nSebab: ' + String(result.reason).slice(0, 400) : '');
+}
+
+
 async function sendToChannel(channel, input, options = {}) {
   let parsed;
   try {
@@ -1509,6 +1741,7 @@ function formatResult(result) {
 
 module.exports = {
   YouTubeError,
+  VIDEO_ACTIVITY_LAUNCH_PREFIX,
   parseYouTubeUrl,
   isYouTubeLiveUrl,
   parseUploadLimit,
@@ -1529,6 +1762,11 @@ module.exports = {
   formatLiveDuration,
   createLivePanelPayload,
   createYouTubeVideoPanelPayload,
+  createVideoActivityPanelPayload,
+  prepareVideoPlayerRequest,
+  sendPlayerToChannel,
+  launchVideoActivity,
+  formatPlayerResult,
   sendLiveLinkToChannel,
   refreshLivePanel,
   refreshYouTubeVideoPanel,

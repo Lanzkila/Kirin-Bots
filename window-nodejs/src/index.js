@@ -346,8 +346,8 @@ client.on(Events.MessageCreate, async message => {
       if (!link) {
         return message.reply(`❌ Gunakan \`${prefix}yt <URL_YOUTUBE>\`.`);
       }
-      const result = await youtube.sendToChannel(message.channel, link);
-      await message.reply(youtube.formatResult(result));
+      const result = await youtube.sendPlayerToChannel(message.channel, link);
+      await message.reply(youtube.formatPlayerResult(result));
       return;
     }
 
@@ -598,6 +598,23 @@ client.on(Events.InteractionCreate, async interaction => {
       return;
     }
   }
+  if (interaction.isButton() &&
+      interaction.customId.startsWith(youtube.VIDEO_ACTIVITY_LAUNCH_PREFIX)) {
+    const result = await youtube.launchVideoActivity(interaction);
+    if (result.status !== 'ACTIVITY_LAUNCHED') {
+      const payload = {
+        content: youtube.formatPlayerResult(result),
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      };
+      if (interaction.deferred || interaction.replied) {
+        await interaction.followUp(payload).catch(() => {});
+      } else {
+        await interaction.reply(payload).catch(() => {});
+      }
+    }
+    return;
+  }
   if (interaction.isButton() && interaction.inGuild() &&
       interaction.customId.startsWith('kirin:ytvideo:refresh:')) {
     try {
@@ -702,11 +719,11 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (name === 'yt') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const result = await youtube.sendToChannel(
+      const result = await youtube.sendPlayerToChannel(
         interaction.channel,
         interaction.options.getString('link', true)
       );
-      await interaction.editReply(youtube.formatResult(result));
+      await interaction.editReply(youtube.formatPlayerResult(result));
       return;
     }
 
