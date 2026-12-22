@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:22 MYT_
+_Generated: 22 Dec 2026 • 16:25 MYT_
+
+## 22 Dec 2026 • 16:24 MYT — `b84818d`
+
+**ui(desktop): move log controls beside process output**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b84818dd1f203fdc16cd399e09633082eb4ae4c2)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:21 MYT — `b2c5652`
 
@@ -797,13 +807,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(desktop): clarify Auto interval apply action [skip ci]**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a3f54ab2b6507732ea1a0d3fedb84c701a054a7)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:52 MYT — `f271d0d`
-
-**fix(desktop): allow Auto mode to be disabled with an unsaved interval [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f271d0dd0a76995eed2c312edcdbda986f366a1a)
 
 - ✏️ Updated: `desktop/ui/main.js`
 
