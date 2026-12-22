@@ -7,13 +7,13 @@ The Windows Node.js bot has a separate \`/yt\` command for posting a YouTube vid
 Slash command:
 
 \`\`\`
-/yt link:<YouTube video URL> confirm_rights:true
+/yt link:<YouTube video URL>
 \`\`\`
 
 Prefix command (replace \`~\` with the server's configured prefix):
 
 \`\`\`
-~yt https://youtu.be/VIDEO_ID --confirm-rights
+~yt https://youtu.be/VIDEO_ID
 \`\`\`
 
 The confirmation flag means the requester owns the video or has permission to redistribute it as a Discord attachment. The bot refuses the upload when confirmation is absent.
