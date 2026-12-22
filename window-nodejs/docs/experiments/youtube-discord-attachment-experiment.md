@@ -30,7 +30,7 @@ Dari folder window-nodejs/:
 
 ### 1. Uji fail MP4 yang sudah ada
 
-Gunakan fail discord-video-test.mp4 yang dimuat turun dan kau sudah sahkan boleh dimainkan dalam Discord. Mod ini membaca fail tempatan yang kau pilih lalu menghantarnya sebagai attachment; ia **tidak** menjalankan yt-dlp atau mengambil semula video dari YouTube.
+Gunakan fail discord-video-test.mp4 yang dimuat turun dan kau sudah sahkan boleh dimainkan dalam Discord. Mod ini membaca fail tempatan yang kau pilih lalu menghantarnya sebagai attachment; ia **tidak** menjalankan yt-dlp atau mengambil semula video dari YouTube. Mod --file juga tidak memerlukan fail youtube-playback-experiment.js berada di sebelahnya.
 
     node src/experiments/youtube-discord-attachment-experiment.js --file "C:\\Users\\USER\\Downloads\\discord-video-test.mp4" CHANNEL_ID --confirm-rights
 
