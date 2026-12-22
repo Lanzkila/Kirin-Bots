@@ -5,7 +5,7 @@ Desktop Settings — Android category parity (WIP 2026-12-22)
 - [DONE] Add validated local preference storage with defaults, recovery from corrupt data, and a reset limited to added preferences.
 - [DONE] Implement System default / Light / Dark theme selection; clearly label other Android-mirrored options as saved-only when not connected to Desktop runtime behavior.
 - [DONE] Add preference-store regression tests and static UI contracts for category navigation and feature placement.
-- [WIP] Run the Desktop JavaScript/UI test suite, shared Windows bot tests, runtime preparation, Rust controller tests and Windows x64 NSIS installer build in CI.
+- [WIP] Re-run the Desktop JavaScript/UI test suite after removing the duplicated trailing UI-checker block; then complete shared Windows bot tests, runtime preparation, Rust controller tests and the Windows x64 NSIS installer build in CI.
 - [TODO] Verify every Settings page, light/dark/system theme, persisted preferences and save/sync actions in the installed Windows Desktop app.
 - [TODO] Only connect saved-only options to runtime behavior after each preference receives a defined Windows implementation and regression tests.
 
