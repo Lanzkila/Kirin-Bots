@@ -1,4 +1,17 @@
-Android 0.3.26 — system bars, app-theme splash and remembered navigation (WIP 2026-12-22)\n- [WIP] Enable edge-to-edge system bars and derive status/navigation icon contrast from the resolved in-app System / Light / Dark theme.\n- [WIP] Apply the saved app theme to the Compose splash from its first frame and set the startup window background to the same resolved app palette.\n- [WIP] Shorten the branded intro hold from 1.75 seconds to 1.15 seconds after subtitle reveal, matching KirinDL timing while preserving the full mascot/platform content.\n- [WIP] Remove the Engine Updates Settings accordion auto-focus scroll and remember the last top-level page, Settings subpage, parent route and expanded Engine Updates section in private app preferences.\n- [WIP] Keep RememberLastPage as internal navigation behavior only; do not add an item, switch or preference control to Settings.\n- [TODO] Pass splash/navigation source-contract tests, RememberLastPage Kotlin unit tests, all Android unit tests and all five debug APK/native ABI checks.\n- [TODO] Verify status bar appearance in Light/Dark/System, splash theme and duration, and last page restoration after a cold app restart on a physical Android device.\n\nAndroid 0.3.26 — GitHub Release notes synchronization (DONE 2026-12-22)
+Android 0.3.26 — system bars, app-theme splash and RememberLastPage (DONE 2026-12-22)
+- [DONE] Enable edge-to-edge status/navigation bars and derive clock/date/system icon contrast from the active in-app System / Light / Dark theme, including live theme changes.
+- [DONE] Resolve the saved app theme before the first Compose splash frame and use its palette for the startup window and branded intro.
+- [DONE] Shorten the final branded intro hold from 1.75 seconds to 1.15 seconds after the intro content appears, matching the KirinDL timing.
+- [DONE] Remove the Settings > Engine Updates accordion auto-focus scroll and persist its last expanded section internally.
+- [DONE] Add private RememberLastPage persistence for the last main tab, Settings destination, previous Settings/Presence routes and last Engine Updates section. Validate restored values and provide safe fallbacks; do not expose a RememberLastPage setting or toggle.
+- [DONE] Pass Android source verification [#358](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51044287687), including source-contract tests, Kotlin unit tests, five debug APK builds and DAVE/FFmpeg native ABI checks.
+- [DONE] Build/sign and verify the five release APK variants; replace them and SHA256SUMS-ANDROID.txt on the existing [v0.3.26 Release](https://github.com/Lanzkila/Kirin-Bots/releases/tag/v0.3.26) using workflow [#3](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51045675920).
+- [DONE] Preserve Release ID 492454909, tag, title, notes, draft/prerelease status and unrelated assets; keep version 0.3.26 / version code 53 and reset the replacement trigger to ENABLED=false.
+- [TODO] Verify status bar appearance in Light/Dark/System, splash duration/theme and last-page restoration after a cold app restart on a physical Android device.
+- Scope: Android only. No version increment or new GitHub Release.
+
+
+Android 0.3.26 — GitHub Release notes synchronization (DONE 2026-12-22)
 - [DONE] Use each versioned Android Markdown release-notes file as the source of truth for its matching existing GitHub Release description.
 - [DONE] Synchronize notes automatically when a versioned Android notes file changes and provide a manual version input for repair.
 - [DONE] Sync `android/release notes/0.3.26.md` to the existing `v0.3.26` Release; normalized Markdown body comparison passed in workflow run [#2](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51038272871).
