@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:44 MYT_
+_Generated: 22 Dec 2026 • 15:50 MYT_
+
+## 22 Dec 2026 • 15:49 MYT — `6a840cb`
+
+**ui(android): center notification relative update time**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a840cb1b9999d0e182f099c273be1090dc2d218)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
 
 ## 22 Dec 2026 • 15:43 MYT — `ecfa82f`
 
@@ -756,13 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
 - ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 - ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
-
-## 18 Dec 2026 • 20:32 MYT — `1bb432f`
-
-**docs(android): record successful music streaming CI build**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1bb432f9f6c05519a49d9b95b37c1a31e8dfeb84)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
 ---
 
