@@ -1824,12 +1824,6 @@ private fun SettingsLandingPage(
             .padding(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("PREFERENCES", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Manage KirinBots", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-        Text(
-            "Settings are grouped by task. Open a section to see its options.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
         groups.forEach { (groupTitle, destinations) ->
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text(
