@@ -1,0 +1,724 @@
+'use strict';
+
+const { spawn } = require('node:child_process');
+const { Readable, Transform } = require('node:stream');
+const { pipeline } = require('node:stream/promises');
+
+const OEMBED_ENDPOINT = 'https://www.youtube.com/oembed';
+const OEMBED_TIMEOUT_MS = 12_000;
+const YTDLP_TIMEOUT_MS = 45_000;
+const DOWNLOAD_TIMEOUT_MS = 45_000;
+const DEFAULT_MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+const MIN_MAX_UPLOAD_BYTES = 1024 * 1024;
+const MAX_CONFIGURED_UPLOAD_BYTES = 24 * 1024 * 1024;
+const MAX_REDIRECTS = 3;
+const MAX_STDOUT_BYTES = 8 * 1024 * 1024;
+const MAX_STDERR_BYTES = 64 * 1024;
+const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtu.be'
+]);
+
+class YouTubeError extends Error {
+  constructor(code, message) {
+    super(message);
+    this.name = 'YouTubeError';
+    this.code = code;
+  }
+}
+
+function parseYouTubeUrl(input) {
+  let url;
+  try {
+    url = new URL(String(input || '').trim());
+  } catch {
+    throw new YouTubeError('INVALID_YOUTUBE_URL', 'Masukkan pautan video YouTube yang sah.');
+  }
+
+  const hostname = url.hostname.toLowerCase();
+  if (url.protocol !== 'https:' || !YOUTUBE_HOSTS.has(hostname) ||
+      url.username || url.password || url.port) {
+    throw new YouTubeError('INVALID_YOUTUBE_URL', 'Command /yt hanya menerima pautan HTTPS YouTube.');
+  }
+
+  const segments = url.pathname.split('/').filter(Boolean);
+  let videoId = '';
+
+  if (hostname === 'youtu.be') {
+    videoId = segments[0] || '';
+  } else if (url.pathname === '/watch' || url.pathname === '/watch/') {
+    videoId = url.searchParams.get('v') || '';
+  } else if (['live', 'shorts', 'embed', 'v'].includes(segments[0])) {
+    videoId = segments[1] || '';
+  }
+
+  if (!VIDEO_ID_PATTERN.test(videoId)) {
+    throw new YouTubeError('INVALID_VIDEO_ID', 'Pautan mesti menuju kepada satu video, bukan channel atau playlist.');
+  }
+
+  return {
+    videoId,
+    canonicalUrl: 'https://www.youtube.com/watch?v=' + videoId
+  };
+}
+
+function parseUploadLimit(value = process.env.KIRIN_YOUTUBE_MAX_UPLOAD_BYTES) {
+  if (value == null || value === '') return DEFAULT_MAX_UPLOAD_BYTES;
+  const limit = Number(value);
+  if (!Number.isSafeInteger(limit) ||
+      limit < MIN_MAX_UPLOAD_BYTES ||
+      limit > MAX_CONFIGURED_UPLOAD_BYTES) {
+    throw new YouTubeError(
+      'INVALID_UPLOAD_LIMIT',
+      'KIRIN_YOUTUBE_MAX_UPLOAD_BYTES mesti antara 1 MiB hingga 24 MiB.'
+    );
+  }
+  return limit;
+}
+
+function timeoutSignal(timeoutMs) {
+  return AbortSignal.timeout(timeoutMs);
+}
+
+async function checkEmbeddability(parsed, options = {}) {
+  if (!parsed || !VIDEO_ID_PATTERN.test(String(parsed.videoId || '')) ||
+      typeof parsed.canonicalUrl !== 'string') {
+    return {
+      status: 'PRECHECK_FAILED',
+      reason: 'Maklumat video untuk semakan embedding tidak sah.'
+    };
+  }
+
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  if (typeof fetchImpl !== 'function') {
+    return {
+      status: 'PRECHECK_UNAVAILABLE',
+      reason: 'Fetch API Node.js tidak tersedia.'
+    };
+  }
+
+  const endpoint = new URL(OEMBED_ENDPOINT);
+  endpoint.searchParams.set('url', parsed.canonicalUrl);
+  endpoint.searchParams.set('format', 'json');
+
+  let response;
+  try {
+    response = await fetchImpl(endpoint, {
+      method: 'GET',
+      headers: { accept: 'application/json' },
+      signal: timeoutSignal(options.timeoutMs || OEMBED_TIMEOUT_MS)
+    });
+  } catch (error) {
+    return {
+      status: 'PRECHECK_UNAVAILABLE',
+      reason: 'Semakan YouTube gagal: ' + String(error && error.message || error).slice(0, 240)
+    };
+  }
+
+  if (response.status === 401) {
+    return {
+      status: 'EMBEDDING_RESTRICTED',
+      reason: 'YouTube menolak oEmbed (HTTP 401). Pemilik mungkin menyekat embedding; proses dihentikan.'
+    };
+  }
+  if (response.status === 403) {
+    return {
+      status: 'ACCESS_RESTRICTED',
+      reason: 'YouTube menolak akses oEmbed (HTTP 403). Puncanya tidak dapat disahkan; proses dihentikan.'
+    };
+  }
+  if (response.status === 404) {
+    return {
+      status: 'VIDEO_UNAVAILABLE',
+      reason: 'Video tidak tersedia menurut YouTube.'
+    };
+  }
+  if (!response.ok) {
+    return {
+      status: response.status === 429 || response.status >= 500
+        ? 'PRECHECK_UNAVAILABLE'
+        : 'PRECHECK_FAILED',
+      reason: 'YouTube oEmbed memulangkan HTTP ' + response.status + '.'
+    };
+  }
+
+  let metadata;
+  try {
+    metadata = await response.json();
+  } catch {
+    return {
+      status: 'PRECHECK_FAILED',
+      reason: 'Respons oEmbed YouTube bukan JSON yang sah.'
+    };
+  }
+
+  if (!metadata || typeof metadata !== 'object' ||
+      typeof metadata.title !== 'string' ||
+      !metadata.title.trim()) {
+    return {
+      status: 'PRECHECK_FAILED',
+      reason: 'YouTube tidak memulangkan metadata video yang sah.'
+    };
+  }
+
+  return {
+    status: 'EMBEDDING_ALLOWED',
+    title: metadata.title.trim().slice(0, 300),
+    author: typeof metadata.author_name === 'string'
+      ? metadata.author_name.trim().slice(0, 160)
+      : null
+  };
+}
+
+function validateMediaUrl(value) {
+  let url;
+  try {
+    url = new URL(String(value || ''));
+  } catch {
+    throw new YouTubeError('INVALID_MEDIA_URL', 'URL media tidak sah.');
+  }
+
+  const host = url.hostname.toLowerCase();
+  if (url.protocol !== 'https:' ||
+      !/(^|\.)googlevideo\.com$/.test(host) ||
+      url.username || url.password || url.port) {
+    throw new YouTubeError(
+      'INVALID_MEDIA_URL',
+      'Sumber media mesti HTTPS daripada googlevideo.com.'
+    );
+  }
+  return url;
+}
+
+function progressiveFormats(formats) {
+  if (!Array.isArray(formats)) return [];
+
+  return formats.filter(format => {
+    if (!format || typeof format !== 'object') return false;
+    const protocol = String(format.protocol || '').toLowerCase();
+    const extension = String(format.ext || '').toLowerCase();
+    const audioCodec = String(format.acodec || '').toLowerCase();
+    const videoCodec = String(format.vcodec || '').toLowerCase();
+
+    if (extension !== 'mp4' ||
+        protocol !== 'https' ||
+        !audioCodec || audioCodec === 'none' ||
+        !videoCodec || videoCodec === 'none' ||
+        format.has_drm === true) {
+      return false;
+    }
+
+    try {
+      validateMediaUrl(format.url);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+function formatSize(format) {
+  const exact = Number(format.filesize);
+  if (Number.isSafeInteger(exact) && exact > 0) return exact;
+  const approximate = Number(format.filesize_approx);
+  if (Number.isSafeInteger(approximate) && approximate > 0) return approximate;
+  return null;
+}
+
+function selectProgressiveMp4(formats, maxBytes = DEFAULT_MAX_UPLOAD_BYTES) {
+  const eligible = progressiveFormats(formats);
+  if (eligible.length === 0) return null;
+
+  const fits = eligible.filter(format => {
+    const size = formatSize(format);
+    return size == null || size <= maxBytes;
+  });
+
+  if (fits.length === 0) return null;
+
+  fits.sort((a, b) => {
+    const heightDifference = (Number(b.height) || 0) - (Number(a.height) || 0);
+    if (heightDifference !== 0) return heightDifference;
+    const fpsDifference = (Number(b.fps) || 0) - (Number(a.fps) || 0);
+    if (fpsDifference !== 0) return fpsDifference;
+    return (formatSize(a) || Number.MAX_SAFE_INTEGER) -
+      (formatSize(b) || Number.MAX_SAFE_INTEGER);
+  });
+
+  const selected = fits[0];
+  return {
+    formatId: String(selected.format_id || ''),
+    url: selected.url,
+    videoCodec: String(selected.vcodec),
+    audioCodec: String(selected.acodec),
+    height: Number.isFinite(Number(selected.height)) ? Number(selected.height) : null,
+    filesize: formatSize(selected)
+  };
+}
+
+function runYtDlp(canonicalUrl, options = {}) {
+  const spawnImpl = options.spawnImpl || spawn;
+  const executable = String(options.ytdlpPath || process.env.YTDLP_PATH || 'yt-dlp').trim();
+  const timeoutMs = options.timeoutMs || YTDLP_TIMEOUT_MS;
+  const args = [
+    '--js-runtimes', 'node',
+    '--ignore-config',
+    '--no-warnings',
+    '--no-progress',
+    '--no-call-home',
+    '--no-playlist',
+    '--skip-download',
+    '--dump-single-json',
+    '--socket-timeout', '15',
+    canonicalUrl
+  ];
+
+  return new Promise((resolve, reject) => {
+    let child;
+    let settled = false;
+    let stdout = '';
+    let stderr = '';
+    let stdoutBytes = 0;
+    let stderrBytes = 0;
+    let timer;
+
+    const finish = (error, value) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      if (error) reject(error);
+      else resolve(value);
+    };
+
+    try {
+      child = spawnImpl(executable, args, {
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true
+      });
+    } catch (error) {
+      finish(new YouTubeError(
+        'EXTRACTION_FAILED',
+        'yt-dlp tidak dapat dimulakan: ' + String(error && error.message || error).slice(0, 240)
+      ));
+      return;
+    }
+
+    if (!child || !child.stdout || !child.stderr ||
+        typeof child.on !== 'function') {
+      finish(new YouTubeError('EXTRACTION_FAILED', 'Proses yt-dlp tidak menghasilkan pipe output yang sah.'));
+      if (child && typeof child.kill === 'function') child.kill();
+      return;
+    }
+
+    child.stdout.on('data', chunk => {
+      if (settled) return;
+      const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      stdoutBytes += data.length;
+      if (stdoutBytes > MAX_STDOUT_BYTES) {
+        if (typeof child.kill === 'function') child.kill();
+        finish(new YouTubeError('EXTRACTION_OUTPUT_TOO_LARGE', 'Output metadata yt-dlp melebihi had.'));
+        return;
+      }
+      stdout += data.toString('utf8');
+    });
+
+    child.stderr.on('data', chunk => {
+      if (settled) return;
+      const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      const remaining = MAX_STDERR_BYTES - stderrBytes;
+      if (remaining <= 0) return;
+      const limited = data.subarray(0, remaining);
+      stderr += limited.toString('utf8');
+      stderrBytes += limited.length;
+    });
+
+    child.on('error', error => {
+      finish(new YouTubeError(
+        'EXTRACTION_FAILED',
+        'yt-dlp gagal dijalankan: ' + String(error && error.message || error).slice(0, 240)
+      ));
+    });
+
+    child.on('close', code => {
+      if (settled) return;
+      if (code !== 0) {
+        const detail = stderr.trim() || 'yt-dlp keluar dengan kod ' + code + '.';
+        if (/playback on other websites has been disabled|embedding.*disabled|embed.*disabled/i.test(detail)) {
+          finish(new YouTubeError('EMBEDDING_RESTRICTED', 'Pemilik video menyekat playback di laman luar.'));
+        } else if (/private video|video unavailable|has been removed/i.test(detail)) {
+          finish(new YouTubeError('VIDEO_UNAVAILABLE', 'yt-dlp melaporkan video tidak tersedia.'));
+        } else if (/sign in to confirm|login required|members.only|members-only/i.test(detail)) {
+          finish(new YouTubeError('ACCESS_RESTRICTED', 'Video memerlukan akses akaun atau keahlian. Bot tidak akan cuba log masuk.'));
+        } else {
+          finish(new YouTubeError('EXTRACTION_FAILED', 'yt-dlp gagal membaca video: ' + detail.slice(0, 420)));
+        }
+        return;
+      }
+
+      try {
+        const metadata = JSON.parse(stdout.trim());
+        if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+          throw new Error('Metadata bukan objek JSON.');
+        }
+        finish(null, metadata);
+      } catch (error) {
+        finish(new YouTubeError(
+          'EXTRACTION_FAILED',
+          'Output metadata yt-dlp tidak sah: ' + String(error && error.message || error).slice(0, 160)
+        ));
+      }
+    });
+
+    timer = setTimeout(() => {
+      if (typeof child.kill === 'function') child.kill();
+      finish(new YouTubeError('EXTRACTION_TIMEOUT', 'Pemeriksaan yt-dlp melebihi had masa.'));
+    }, timeoutMs);
+  });
+}
+
+async function inspectYouTube(input, options = {}) {
+  let parsed;
+  try {
+    parsed = parseYouTubeUrl(input);
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_YOUTUBE_URL',
+      reason: error.message
+    };
+  }
+
+  const maxBytes = options.maxBytes ?? parseUploadLimit();
+  const precheck = await checkEmbeddability(parsed, {
+    fetchImpl: options.fetchImpl,
+    timeoutMs: options.precheckTimeoutMs
+  });
+
+  if (precheck.status !== 'EMBEDDING_ALLOWED') {
+    return {
+      status: precheck.status,
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      reason: precheck.reason
+    };
+  }
+
+  let metadata;
+  try {
+    metadata = await runYtDlp(parsed.canonicalUrl, {
+      spawnImpl: options.spawnImpl,
+      ytdlpPath: options.ytdlpPath,
+      timeoutMs: options.extractionTimeoutMs
+    });
+  } catch (error) {
+    return {
+      status: error.code || 'EXTRACTION_FAILED',
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      title: precheck.title,
+      reason: error.message
+    };
+  }
+
+  const candidates = progressiveFormats(metadata.formats);
+  const candidate = selectProgressiveMp4(metadata.formats, maxBytes);
+  const title = typeof metadata.title === 'string' && metadata.title.trim()
+    ? metadata.title.trim().slice(0, 300)
+    : precheck.title;
+
+  if (!candidate) {
+    const allKnownTooLarge = candidates.length > 0 &&
+      candidates.every(format => formatSize(format) != null && formatSize(format) > maxBytes);
+    return {
+      status: allKnownTooLarge ? 'FILE_TOO_LARGE' : 'NO_DISCORD_FRIENDLY_MP4',
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      title,
+      liveStatus: metadata.live_status || (metadata.is_live ? 'is_live' : null),
+      reason: allKnownTooLarge
+        ? 'Semua MP4 progresif melebihi had attachment semasa (' + maxBytes + ' bait).'
+        : metadata.is_live || metadata.live_status === 'is_live'
+          ? 'Live stream tidak menyediakan satu MP4 progresif dengan audio dan video.'
+          : 'Tiada MP4 progresif yang sesuai dengan audio dan video dalam satu fail.'
+    };
+  }
+
+  return {
+    status: 'CANDIDATE_READY',
+    videoId: parsed.videoId,
+    watchUrl: parsed.canonicalUrl,
+    title,
+    author: precheck.author,
+    candidate
+  };
+}
+
+async function cancelBody(response) {
+  if (response && response.body && typeof response.body.cancel === 'function') {
+    await response.body.cancel().catch(() => {});
+  }
+}
+
+async function readLimitedMp4(response, maxBytes) {
+  const contentType = String(response.headers?.get?.('content-type') || '').toLowerCase();
+  if (contentType && !contentType.includes('video/mp4') &&
+      !contentType.includes('application/octet-stream')) {
+    await cancelBody(response);
+    throw new YouTubeError('INVALID_MEDIA_TYPE', 'CDN tidak memulangkan kandungan MP4.');
+  }
+
+  const contentLengthHeader = response.headers?.get?.('content-length');
+  const contentLength = contentLengthHeader == null ? null : Number(contentLengthHeader);
+  if (contentLength != null && Number.isFinite(contentLength) && contentLength > maxBytes) {
+    await cancelBody(response);
+    throw new YouTubeError('FILE_TOO_LARGE', 'MP4 melebihi had attachment ' + maxBytes + ' bait.');
+  }
+  if (!response.body) {
+    throw new YouTubeError('EMPTY_MEDIA', 'Respons media tidak mempunyai kandungan.');
+  }
+
+  const chunks = [];
+  let totalBytes = 0;
+  const limiter = new Transform({
+    transform(chunk, encoding, callback) {
+      const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk, encoding);
+      totalBytes += data.length;
+      if (totalBytes > maxBytes) {
+        callback(new YouTubeError('FILE_TOO_LARGE', 'MP4 melebihi had attachment ' + maxBytes + ' bait.'));
+        return;
+      }
+      chunks.push(data);
+      callback();
+    }
+  });
+
+  try {
+    await pipeline(Readable.fromWeb(response.body), limiter);
+  } catch (error) {
+    if (error && error.code === 'FILE_TOO_LARGE') throw error;
+    throw new YouTubeError(
+      'MEDIA_DOWNLOAD_FAILED',
+      'Aliran muat turun MP4 terhenti: ' + String(error && error.message || error).slice(0, 220)
+    );
+  }
+
+  const buffer = Buffer.concat(chunks, totalBytes);
+  if (buffer.length < 12 || buffer.toString('ascii', 4, 8) !== 'ftyp') {
+    throw new YouTubeError('INVALID_MP4', 'Data yang diterima bukan fail MP4 yang sah.');
+  }
+  return { buffer, bytes: totalBytes };
+}
+
+async function downloadProgressiveMp4(candidate, options = {}) {
+  const fetchImpl = options.fetchImpl || globalThis.fetch;
+  const maxBytes = options.maxBytes ?? DEFAULT_MAX_UPLOAD_BYTES;
+  const timeoutMs = options.timeoutMs || DOWNLOAD_TIMEOUT_MS;
+  if (typeof fetchImpl !== 'function') {
+    throw new YouTubeError('MEDIA_DOWNLOAD_FAILED', 'Fetch API Node.js tidak tersedia.');
+  }
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new YouTubeError('INVALID_UPLOAD_LIMIT', 'Had muat turun tidak sah.');
+  }
+
+  let currentUrl = validateMediaUrl(candidate && candidate.url);
+  for (let redirectCount = 0; redirectCount <= MAX_REDIRECTS; redirectCount += 1) {
+    let response;
+    try {
+      response = await fetchImpl(currentUrl, {
+        method: 'GET',
+        redirect: 'manual',
+        headers: { accept: 'video/mp4, application/octet-stream;q=0.9' },
+        signal: timeoutSignal(timeoutMs)
+      });
+    } catch (error) {
+      throw new YouTubeError(
+        'MEDIA_DOWNLOAD_FAILED',
+        'Muat turun media gagal: ' + String(error && error.message || error).slice(0, 220)
+      );
+    }
+
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers?.get?.('location');
+      await cancelBody(response);
+      if (!location || redirectCount === MAX_REDIRECTS) {
+        throw new YouTubeError('MEDIA_REDIRECT_FAILED', 'Redirect media tidak sah atau melebihi had.');
+      }
+      try {
+        currentUrl = validateMediaUrl(new URL(location, currentUrl).href);
+      } catch (error) {
+        throw new YouTubeError('MEDIA_REDIRECT_BLOCKED', error.message || 'Redirect media ditolak.');
+      }
+      continue;
+    }
+
+    if (!response.ok) {
+      await cancelBody(response);
+      throw new YouTubeError(
+        'MEDIA_DOWNLOAD_FAILED',
+        'CDN media menolak muat turun (HTTP ' + response.status + '). URL sementara mungkin tamat tempoh.'
+      );
+    }
+    return readLimitedMp4(response, maxBytes);
+  }
+
+  throw new YouTubeError('MEDIA_REDIRECT_FAILED', 'Had redirect media dicapai.');
+}
+
+function safeFilename(title) {
+  const base = String(title || 'youtube-video')
+    .normalize('NFKC')
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^\.+/, '')
+    .trim()
+    .replace(/\.mp4$/i, '')
+    .slice(0, 90) || 'youtube-video';
+  return base + '.mp4';
+}
+
+function safeMessageContent(title) {
+  return String(title || 'Video YouTube')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 1800) || 'Video YouTube';
+}
+
+function checkChannelAccess(channel) {
+  if (!channel || typeof channel.send !== 'function') {
+    throw new YouTubeError('INVALID_CHANNEL', 'Channel ini tidak menyokong penghantaran attachment.');
+  }
+
+  if (typeof channel.isTextBased === 'function' && !channel.isTextBased()) {
+    throw new YouTubeError('INVALID_CHANNEL', 'Command /yt hanya boleh digunakan dalam text channel.');
+  }
+
+  const botMember = channel.guild?.members?.me;
+  if (typeof channel.permissionsFor === 'function' && botMember) {
+    const permissions = channel.permissionsFor(botMember);
+    if (!permissions || !permissions.has('ViewChannel') ||
+        !permissions.has('SendMessages') || !permissions.has('AttachFiles')) {
+      throw new YouTubeError(
+        'MISSING_CHANNEL_PERMISSIONS',
+        'Bot memerlukan permission View Channel, Send Messages dan Attach Files.'
+      );
+    }
+  }
+}
+
+async function sendToChannel(channel, input, options = {}) {
+  if (options.rightsConfirmed !== true) {
+    return {
+      status: 'RIGHTS_CONFIRMATION_REQUIRED',
+      reason: 'Sahkan bahawa kau memiliki video itu atau mendapat kebenaran untuk memuat naiknya semula.'
+    };
+  }
+
+  let maxBytes;
+  try {
+    maxBytes = options.maxBytes ?? parseUploadLimit();
+    checkChannelAccess(channel);
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_CONFIGURATION',
+      reason: error.message
+    };
+  }
+
+  const inspectOptions = {
+    fetchImpl: options.fetchImpl,
+    spawnImpl: options.spawnImpl,
+    ytdlpPath: options.ytdlpPath,
+    maxBytes,
+    precheckTimeoutMs: options.precheckTimeoutMs,
+    extractionTimeoutMs: options.extractionTimeoutMs
+  };
+
+  const inspected = await inspectYouTube(input, inspectOptions);
+  if (inspected.status !== 'CANDIDATE_READY') return inspected;
+
+  try {
+    const media = await downloadProgressiveMp4(inspected.candidate, {
+      fetchImpl: options.fetchImpl,
+      maxBytes,
+      timeoutMs: options.downloadTimeoutMs
+    });
+    const filename = safeFilename(inspected.title);
+    const sent = await channel.send({
+      content: safeMessageContent(inspected.title),
+      files: [{
+        attachment: media.buffer,
+        name: filename,
+        description: 'Video YouTube'
+      }],
+      allowedMentions: { parse: [] }
+    });
+
+    return {
+      status: 'ATTACHMENT_SENT',
+      title: inspected.title,
+      videoId: inspected.videoId,
+      messageId: sent && sent.id || null,
+      filename,
+      bytes: media.bytes
+    };
+  } catch (error) {
+    return {
+      status: error.code || 'DISCORD_SEND_FAILED',
+      title: inspected.title,
+      videoId: inspected.videoId,
+      reason: String(error.message || error).slice(0, 500)
+    };
+  }
+}
+
+function formatResult(result) {
+  if (result.status === 'ATTACHMENT_SENT') {
+    return '✅ Video **' + safeMessageContent(result.title) +
+      '** dihantar sebagai attachment MP4. Discord telah menerima fail; semak paparan player dalam channel.';
+  }
+  const messages = {
+    RIGHTS_CONFIRMATION_REQUIRED: 'Sahkan hak/kebenaran upload sebelum menggunakan command ini.',
+    EMBEDDING_RESTRICTED: 'Video ini menyekat embedding luar. Tiada cubaan memintas sekatan dibuat.',
+    ACCESS_RESTRICTED: 'Akses video disekat atau memerlukan akaun. Bot tidak akan cuba log masuk.',
+    VIDEO_UNAVAILABLE: 'Video tidak tersedia atau telah dipadam.',
+    NO_DISCORD_FRIENDLY_MP4: 'Tiada MP4 progresif dengan audio dan video dalam satu fail.',
+    FILE_TOO_LARGE: 'Saiz MP4 melebihi had attachment Discord yang ditetapkan.',
+    INVALID_YOUTUBE_URL: 'Pautan YouTube tidak sah.',
+    INVALID_VIDEO_ID: 'Pautan mesti menuju kepada satu video YouTube.',
+    PRECHECK_UNAVAILABLE: 'Semakan YouTube tidak dapat disahkan. Cuba semula kemudian.',
+    PRECHECK_FAILED: 'Semakan YouTube gagal. Proses dihentikan.',
+    EXTRACTION_FAILED: 'yt-dlp gagal membaca video. Semak pemasangan atau versi yt-dlp.',
+    EXTRACTION_TIMEOUT: 'Pemeriksaan yt-dlp mengambil masa terlalu lama.',
+    MEDIA_DOWNLOAD_FAILED: 'CDN gagal menghantar MP4 atau URL sementara telah tamat tempoh.',
+    MEDIA_REDIRECT_BLOCKED: 'Redirect media ke host yang tidak dibenarkan telah ditolak.',
+    INVALID_MP4: 'Data yang diterima bukan fail MP4 yang sah.',
+    INVALID_MEDIA_TYPE: 'Sumber media bukan MP4.',
+    MISSING_CHANNEL_PERMISSIONS: 'Bot tiada permission untuk menghantar attachment dalam channel ini.',
+    DISCORD_SEND_FAILED: 'Discord gagal menerima attachment.'
+  };
+  const heading = messages[result.status] || 'Video tidak dapat dihantar (' + result.status + ').';
+  return '❌ ' + heading + (result.reason ? '\nSebab: ' + String(result.reason).slice(0, 400) : '');
+}
+
+module.exports = {
+  YouTubeError,
+  parseYouTubeUrl,
+  parseUploadLimit,
+  checkEmbeddability,
+  validateMediaUrl,
+  progressiveFormats,
+  selectProgressiveMp4,
+  runYtDlp,
+  inspectYouTube,
+  downloadProgressiveMp4,
+  safeFilename,
+  safeMessageContent,
+  checkChannelAccess,
+  sendToChannel,
+  formatResult
+};
