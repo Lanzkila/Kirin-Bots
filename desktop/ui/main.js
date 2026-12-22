@@ -105,7 +105,6 @@ const elements = {
   updateDialogStatus: document.getElementById('update-dialog-status'),
   installAppUpdate: document.getElementById('install-app-update'),
   closeUpdateDialog: document.getElementById('close-update-dialog'),
-  desktopSidebarVersion: document.getElementById('desktop-sidebar-version'),
   desktopHeaderVersion: document.getElementById('desktop-header-version'),
   footerYear: document.getElementById('footer-year')
 };
@@ -189,10 +188,8 @@ async function refreshDesktopAppVersion() {
     if (typeof version !== 'string' || !/^[0-9]+[.][0-9]+[.][0-9]+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
       throw new Error('The desktop executable returned an invalid version.');
     }
-    elements.desktopSidebarVersion.textContent = version;
     elements.desktopHeaderVersion.textContent = version;
   } catch (error) {
-    elements.desktopSidebarVersion.textContent = 'Unknown';
     elements.desktopHeaderVersion.textContent = 'Unknown';
     setAppUpdateStatus('Could not read installed app version: ' + String(error?.message || error).slice(0, 140));
   }

@@ -216,13 +216,13 @@ const desktopChatPresenceUiWired = js.includes("chat: 'CHAT ACTIVITY'")
   && js.includes("message: 'Discord message'")
   && js.includes("music_request: 'Music request'")
   && html.includes('/p, /play and Music Player requests');
-const versionLabelsWired = html.includes('id="desktop-sidebar-version"')
+const versionLabelsWired = !html.includes('id="desktop-sidebar-version"')
+  && !html.includes('DESKTOP EDITION')
   && html.includes('id="desktop-header-version"')
-  && !html.includes('<span>0.1.6</span>')
-  && !html.includes('<strong>0.1.6</strong>')
+  && !js.includes('desktopSidebarVersion')
   && js.includes("invoke('get_desktop_app_version')")
-  && js.includes('elements.desktopSidebarVersion.textContent = version')
   && js.includes('elements.desktopHeaderVersion.textContent = version')
+  && js.includes("elements.desktopHeaderVersion.textContent = 'Unknown'")
   && tauriSource.includes('fn get_desktop_app_version')
   && tauriSource.includes('get_desktop_app_version,');
 const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
@@ -275,7 +275,7 @@ if (!sharedBotRuntime) failures.push('Desktop must package the shared Windows bo
 if (!playlistRuntimeWired) failures.push('YouTube / YouTube Music playlist support or its regression test is missing from the Desktop-bundled bot runtime.');
 if (!chatPresenceRuntimeWired) failures.push('Discord chat and music-request Presence events or their regression tests are missing from the Desktop-bundled bot runtime.');
 if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must label typing, chat messages and music-request activity.');
-if (!versionLabelsWired) failures.push('Sidebar and header version labels must read the installed Tauri application version instead of a hard-coded number.');
+if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');
 if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');
