@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 23:40 MYT_
+_Generated: 22 Dec 2026 • 23:41 MYT_
+
+## 22 Dec 2026 • 23:41 MYT — `1c4c841`
+
+**Test: assert actual newline in live channel message**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c4c841f655fc154334ad314a1363187faaba6a1)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 22 Dec 2026 • 23:40 MYT — `4dc7eb5`
 
@@ -863,13 +870,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 19 Dec 2026 • 13:17 MYT — `c01183a`
-
-**release(desktop): add v0.1.10 release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c01183a09711f5c2256cd722153ddb8104480107)
-
-- ➕ Added: `desktop/release notes/0.1.10.md`
 
 ---
 
