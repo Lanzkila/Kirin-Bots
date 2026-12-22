@@ -3,9 +3,10 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, releaseWorkflow] = await Promise.all([
+const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, releaseWorkflow] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
+  readFile(resolve(root, 'ui/navigation-color.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/src/index.js'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/src/music.js'), 'utf8'),
@@ -126,6 +127,16 @@ const missingCommands = [
 ].filter(command => !js.includes(command));
 const missingNavigation = !/data-view-target=["']presence["']/.test(html)
   || !/data-view=["']presence["']/.test(html);
+const navigationColorWired = html.includes('<script src="navigation-color.js"></script>')
+  && js.includes('window.KirinNavigationColor?.createHueCycle(265, 47)')
+  && js.includes('if (activeViewName !== viewName)')
+  && js.includes('const rgb = navColorCycle?.next();')
+  && js.includes("document.documentElement.style.setProperty('--nav-active-rgb', rgb.join(', '))")
+  && navigationColorSource.includes('function createHueCycle')
+  && navigationColorSource.includes('function hueToRgb')
+  && style.includes('--nav-active-rgb: 160, 146, 255;')
+  && style.includes('rgba(var(--nav-active-rgb), .2)')
+  && style.includes('rgb(var(--nav-active-rgb))');
 const mediaEngineIds = [
   'ffmpeg-engine-status',
   'ffmpeg-engine-installed',
@@ -435,6 +446,7 @@ if (missing.length) failures.push('JavaScript references missing HTML IDs: ' + m
 if (missingPresenceIds.length) failures.push('Missing Presence UI IDs: ' + missingPresenceIds.join(', '));
 if (missingCommands.length) failures.push('Missing Tauri Presence command bindings: ' + missingCommands.join(', '));
 if (missingNavigation) failures.push('Presence navigation or full-page view is missing.');
+if (!navigationColorWired) failures.push('Selected navigation tabs must cycle RGB highlight colors only when switching to a different view, with dark/light and compact indicators using the shared color.');
 if (missingMediaEngineIds.length) failures.push('Missing media engine UI IDs: ' + missingMediaEngineIds.join(', '));
 if (!mediaEngineWired) failures.push('Desktop media-engine discovery and Stable update comparison are not fully wired.');
 if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));

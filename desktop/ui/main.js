@@ -168,6 +168,8 @@ if (elements.footerYear) {
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
 const navButtons = Array.from(document.querySelectorAll('[data-view-target]'));
+const navColorCycle = window.KirinNavigationColor?.createHueCycle(265, 47) || null;
+let activeViewName = navButtons.find(button => button.classList.contains('is-active'))?.dataset.viewTarget || 'overview';
 const pageDetails = {
   overview: {
     eyebrow: 'CONTROL CENTER',
@@ -380,6 +382,12 @@ function toast(message) {
 function setActiveView(viewName) {
   const details = pageDetails[viewName];
   if (!details) return;
+
+  if (activeViewName !== viewName) {
+    const rgb = navColorCycle?.next();
+    if (rgb) document.documentElement.style.setProperty('--nav-active-rgb', rgb.join(', '));
+    activeViewName = viewName;
+  }
 
   for (const view of views) {
     const active = view.dataset.view === viewName;
