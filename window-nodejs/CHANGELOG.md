@@ -6,6 +6,13 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 00:44 MYT_
 
+## 23 Dec 2026 • 00:44 MYT — `dae866e`
+
+**test(youtube): assert native live preview response**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dae866eb26c9c624096d60944e73199ecaa61697)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
 ## 23 Dec 2026 • 00:44 MYT — `3e040ec`
 
 **docs(roadmap): track restored native YouTube Live preview**  
@@ -832,32 +839,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `window-nodejs/src/music-panel.js`
 - ✏️ Updated: `window-nodejs/src/music.js`
 - ➕ Added: `window-nodejs/test/music-queue-panel.test.js`
-
-## 21 Dec 2026 • 22:02 MYT — `24cc63a`
-
-**refactor: rename Windows bot folder to window-nodejs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24cc63a1028fd26e2da42883d2a2d693da9a6715)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/scripts/prepare-runtime.mjs`
-- ➕ Added: `window-nodejs/.gitignore`
-- ➕ Added: `window-nodejs/ADULT.md`
-- ➕ Added: `window-nodejs/L4D2.md`
-- ➕ Added: `window-nodejs/README.md`
-- ➕ Added: `window-nodejs/data/.gitkeep`
-- ➕ Added: `window-nodejs/data/advanced.json`
-- ➕ Added: `window-nodejs/data/music.json`
-- ➕ Added: `window-nodejs/docs/roadmap.txt`
-- ➕ Added: `window-nodejs/notes/2026-12-21.md`
-- ➕ Added: `window-nodejs/package-lock.json`
-- ➕ Added: `window-nodejs/package.json`
-- ➕ Added: `window-nodejs/release notes/2.1.1.md`
-- ➕ Added: `window-nodejs/release notes/2.1.2.md`
-- ➕ Added: `window-nodejs/release notes/2.1.3.md`
-- ➕ Added: `window-nodejs/release notes/2.2.0.md`
-- ➕ Added: `window-nodejs/release notes/2.2.1.md`
 
 ---
 
