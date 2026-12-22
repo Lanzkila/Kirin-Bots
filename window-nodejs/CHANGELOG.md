@@ -4,7 +4,20 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:40 MYT_
+_Generated: 22 Dec 2026 • 16:05 MYT_
+
+## 22 Dec 2026 • 16:04 MYT — `eb4aa58`
+
+**fix(desktop): keep manual app update checks from installing**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb4aa586ed2897789e1749c0ee5b2e519e4ab166)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
+- ➕ Added: `desktop/ui/app-update-policy.js`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 22 Dec 2026 • 01:39 MYT — `8f83ed2`
 
@@ -787,13 +800,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aecb577e3256c3a584729b8978ac064a576ca9ac)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 15:46 MYT — `85effc0`
-
-**docs(desktop): track Presence integration and verification status [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85effc0227603d173a1c88ce1036f9cdc608f172)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
