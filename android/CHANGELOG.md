@@ -4,7 +4,35 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:01 MYT_
+_Generated: 22 Dec 2026 • 15:06 MYT_
+
+## 22 Dec 2026 • 15:06 MYT — `d09734d`
+
+**Point 0.3.26 notes to latest Android verification**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d09734d46c4534f546660b9643d73743e44b2a7b)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 15:06 MYT — `5d94ef1`
+
+**Document spaced Kirin Bots dashboard branding**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d94ef1a988ee13c3ea4624823afa17efd320f4d)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 15:06 MYT — `3e0953f`
+
+**Add spacing to Android dashboard Kirin Bots branding**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0953f08fa42413a3aff2c2cb93b16122b8d313)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 22 Dec 2026 • 15:03 MYT — `34faf0b`
+
+**Document Android Commands page cleanup in 0.3.26 notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34faf0b7981cd0b79d9152125609c37528e5d2a7)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 15:01 MYT — `3de1399`
 
@@ -735,34 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d424c6a704e5aebf681da8466d3e34a29d41365f)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/OggOpusStreamParserTest.kt`
-
-## 18 Dec 2026 • 19:55 MYT — `efbbc3d`
-
-**Test incremental Ogg Opus stream parsing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/efbbc3d447f5acfc97c8807d9a55b193269791c7)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/media/OggOpusStreamParserTest.kt`
-
-## 18 Dec 2026 • 19:54 MYT — `98fdfbd`
-
-**Add bounded incremental Ogg stream parser**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98fdfbd3a7fa8c374e6d61f95d4f76eb1b1e1bac)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/media/OggOpusStreamParser.kt`
-
-## 18 Dec 2026 • 19:51 MYT — `16418c4`
-
-**Document legacy-code preservation and TLS validation status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16418c45738c5090a4d38387eb62602231720917)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 19:51 MYT — `51dc54d`
-
-**Retain previous HTTPS support declarations as comments**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51dc54d0ecdee3033e21799a32c877dd9c8fb32b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
 
 ---
 
