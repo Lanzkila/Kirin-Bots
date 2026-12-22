@@ -1,3 +1,11 @@
+Root README platform badges — automatic release-note synchronization (DONE 2026-12-22)
+- [DONE] Replace the four hard-coded mascot-footer badges with version values discovered from platform release-note filenames.
+- [DONE] Automatically select the highest semantic version from Android, Desktop and Node.js release notes; ignore nested legacy Android BotsApp notes.
+- [DONE] Use the Windows Python package version as a fallback until its own versioned release notes are added, then automatically prefer those notes.
+- [DONE] Add a GitHub Actions workflow triggered by platform release-note changes, with a manual dispatch option.
+- [DONE] Add regression tests for semantic ordering, nested-note exclusion, Python fallback, badge rendering and README marker preservation.
+- [TODO] Confirm the badge automation updates after the next release-note file is added.
+
 Desktop navigation — random RGB selected-tab highlight (WIP 2026-12-22)
 - [DONE] Pick one vivid random RGB-spectrum color when navigation changes to a different view; do not animate or continuously cycle the color between clicks.
 - [DONE] Keep the selected color steady until another tab is chosen; clicking the already active tab does not generate a new color.

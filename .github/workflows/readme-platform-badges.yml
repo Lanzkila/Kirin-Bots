@@ -1,0 +1,78 @@
+name: Sync Root README Platform Badges
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android/release notes/**"
+      - "desktop/release notes/**"
+      - "window-nodejs/release notes/**"
+      - "windows-python/release notes/**"
+      - "windows-python/pyproject.toml"
+      - ".github/scripts/update_readme_platform_badges.py"
+      - ".github/scripts/test_update_readme_platform_badges.py"
+      - ".github/workflows/readme-platform-badges.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kirin-bots-root-readme-platform-badges
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update version badges below the root mascot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Test badge version discovery and README rendering
+        run: python3 -m unittest discover -s .github/scripts -p 'test_update_readme_platform_badges.py' -v
+
+      - name: Generate root README platform badges from release notes
+        run: python3 .github/scripts/update_readme_platform_badges.py
+
+      - name: Commit and push README changes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config --local user.email 'action@github.com'
+          git config --local user.name 'Kirin-Bot'
+          git add README.md
+          if git diff --cached --quiet; then
+            echo 'Root README platform badges are already current.'
+            exit 0
+          fi
+
+          git commit -m 'docs(readme): sync platform badges with release notes'
+
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then
+              git rebase --abort || true
+              echo '::error::README badge commit could not be safely rebased onto main.'
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo 'Root README platform badges updated successfully.'
+              exit 0
+            fi
+            echo "::warning::README badge push attempt $attempt failed; retrying."
+            sleep 3
+          done
+
+          echo '::error::README badge push failed after three attempts.'
+          exit 1

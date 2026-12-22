@@ -3,13 +3,15 @@
 
   <p><strong>Four platforms: Android · Windows Desktop · Windows Node.js · Windows Python</strong></p>
 
+  <!-- PLATFORM_VERSION_BADGES_START -->
   <p>
-    <a href="android/README.md"><img src="https://img.shields.io/badge/Android-0.3.26-3DDC84?logo=android&logoColor=white" alt="Android version 0.3.26"></a>
-    <a href="desktop/README.md"><img src="https://img.shields.io/badge/Windows%20Desktop-0.1.12-0078D4?logo=windows&logoColor=white" alt="Windows Desktop version 0.1.12"></a>
-    <a href="window-nodejs/README.md"><img src="https://img.shields.io/badge/Windows%20Node.js-2.2.0-339933?logo=nodedotjs&logoColor=white" alt="Windows Node.js version 2.2.0"></a>
-    <a href="windows-python/README.md"><img src="https://img.shields.io/badge/Windows%20Python-0.1.0-3776AB?logo=python&logoColor=white" alt="Windows Python package version 0.1.0"></a>
+    <a href="android/README.md"><img src="https://img.shields.io/static/v1?label=Android&message=0.3.26&color=3DDC84&logo=android&logoColor=white" alt="Android latest notes version 0.3.26"></a>
+    <a href="desktop/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Desktop&message=0.1.13&color=0078D4&logo=windows&logoColor=white" alt="Windows Desktop latest notes version 0.1.13"></a>
+    <a href="window-nodejs/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Node.js&message=2.2.2&color=339933&logo=nodedotjs&logoColor=white" alt="Windows Node.js latest notes version 2.2.2"></a>
+    <a href="windows-python/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Python&message=0.1.0&color=3776AB&logo=python&logoColor=white" alt="Windows Python latest notes version 0.1.0"></a>
   </p>
-  <sub>Badges show the current source/package version for each platform; release status is managed separately per platform.</sub>
+  <!-- PLATFORM_VERSION_BADGES_END -->
+  <sub>Badges follow the newest versioned release notes for each platform. Windows Python uses its package version until versioned release notes are added. A badge does not mean that a planned version has been published.</sub>
 </div>
 
 # Kirin Bots
