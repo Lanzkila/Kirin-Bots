@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:57 MYT_
+_Generated: 22 Dec 2026 • 20:59 MYT_
+
+## 22 Dec 2026 • 20:59 MYT — `897d4fc`
+
+**fix(desktop): validate dedicated desktop release workflows**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/897d4fcac5799450a129d117c4cff0f8071dd8ab)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 20:57 MYT — `e3af24a`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/229336398e6d2ab7603e7c0a6d8b8d7551dc3042)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 19:39 MYT — `f2895bd`
-
-**fix(desktop): format backup module labels correctly**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2895bd4179e8265ad7b46f9e6f7bb9c61de7238)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
