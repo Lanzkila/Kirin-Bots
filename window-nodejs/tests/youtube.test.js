@@ -3,16 +3,20 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { EventEmitter } = require('node:events');
-const { Readable } = require('node:stream');
+const { Readable, Writable } = require('node:stream');
+const fs = require('node:fs/promises');
 const {
   parseYouTubeUrl,
   isYouTubeLiveUrl,
   parseUploadLimit,
+  parseSourceLimit,
   checkEmbeddability,
   progressiveFormats,
   selectProgressiveMp4,
+  selectCompressionSource,
   inspectYouTube,
   downloadProgressiveMp4,
+  transcodeMp4ForDiscord,
   safeFilename,
   sendToChannel,
   createLivePanelPayload,
@@ -153,6 +157,26 @@ test('parseYouTubeUrl menolak host luar, HTTP, playlist dan ID tidak sah', () =>
   assert.throws(() => parseYouTubeUrl('https://www.youtube.com/watch?v=short'), /satu video/);
 });
 
+test('parseSourceLimit menggunakan default dan mengehadkan sumber kepada 16–512 MiB', () => {
+  assert.equal(parseSourceLimit(''), 256 * 1024 * 1024);
+  assert.equal(parseSourceLimit(String(128 * 1024 * 1024)), 128 * 1024 * 1024);
+  assert.throws(() => parseSourceLimit('1024'), /16 MiB hingga 512 MiB/);
+  assert.throws(() => parseSourceLimit(String(513 * 1024 * 1024)), /16 MiB hingga 512 MiB/);
+});
+
+test('selectCompressionSource memilih sumber MP4 progresif terkecil dalam had pemprosesan', () => {
+  const chosen = selectCompressionSource([
+    candidate({ format_id: '22', height: 720, filesize: 8 * 1024 * 1024 }),
+    candidate({ format_id: '18', height: 360, filesize: 35 * 1024 * 1024 }),
+    candidate({ format_id: '37', height: 1080, filesize: 80 * 1024 * 1024 })
+  ], 64 * 1024 * 1024);
+  assert.equal(chosen.formatId, '18');
+  assert.equal(chosen.height, 360);
+  assert.equal(selectCompressionSource([
+    candidate({ filesize: 80 * 1024 * 1024 })
+  ], 64 * 1024 * 1024), null);
+});
+
 test('parseUploadLimit menggunakan default dan mengehadkan konfigurasi kepada 1–24 MiB', () => {
   assert.equal(parseUploadLimit(''), 20 * 1024 * 1024);
   assert.equal(parseUploadLimit(String(5 * 1024 * 1024)), 5 * 1024 * 1024);
@@ -284,6 +308,26 @@ test('inspectYouTube melaporkan live HLS tanpa MP4 progresif', async () => {
   assert.equal(result.status, 'LIVE_STREAM_DETECTED');
   assert.equal(result.liveStatus, 'is_live');
   assert.equal(result.title, 'Kirin Live');
+});
+
+
+test('inspectYouTube memilih pemampatan apabila semua MP4 progresif melebihi had attachment', async () => {
+  const result = await inspectYouTube(WATCH_URL, {
+    maxBytes: MAX_BYTES,
+    maxSourceBytes: 64 * 1024 * 1024,
+    fetchImpl: async () => oembedResponse(),
+    spawnImpl: fakeSpawn({
+      ...metadata([
+        candidate({ format_id: '18', height: 360, filesize: 4 * 1024 * 1024 }),
+        candidate({ format_id: '22', height: 720, filesize: 12 * 1024 * 1024 })
+      ]),
+      duration: 300,
+      thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg'
+    })
+  });
+  assert.equal(result.status, 'COMPRESS_REQUIRED');
+  assert.equal(result.compressionCandidate.formatId, '18');
+  assert.equal(result.videoMetadata.duration, 300);
 });
 
 test('downloadProgressiveMp4 menerima MP4 dan membaca saiz sebenar', async () => {
@@ -460,6 +504,46 @@ test('sendToChannel melaporkan permission Attach Files yang tiada', async () => 
   const result = await sendToChannel(channel.value, WATCH_URL, {
   });
   assert.equal(result.status, 'MISSING_CHANNEL_PERMISSIONS');
+});
+
+
+test('sendToChannel memampatkan MP4 asal yang melebihi had dan mengekalkan panel YouTube Video', async () => {
+  const channel = channelMock();
+  const sourceBytes = mp4Buffer('original-source-video');
+  const ffmpegSpawnImpl = (_executable, args) => {
+    const child = new EventEmitter();
+    child.stdin = new Writable({ write(chunk, encoding, callback) { callback(); } });
+    child.stderr = new EventEmitter();
+    child.kill = () => {};
+    process.nextTick(async () => {
+      await fs.writeFile(args[args.length - 1], mp4Buffer('compressed-video'));
+      child.emit('close', 0, null);
+    });
+    return child;
+  };
+  let fetchCalls = 0;
+  const result = await sendToChannel(channel.value, WATCH_URL, {
+    maxBytes: MAX_BYTES,
+    maxSourceBytes: 64 * 1024 * 1024,
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      return fetchCalls === 1 ? oembedResponse() : mediaResponse(sourceBytes);
+    },
+    spawnImpl: fakeSpawn({
+      ...metadata([candidate({ filesize: 4 * 1024 * 1024, height: 360 })]),
+      duration: 120,
+      thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg'
+    }),
+    ffmpegSpawnImpl
+  });
+  const payload = channel.getPayload();
+  assert.equal(result.status, 'ATTACHMENT_SENT');
+  assert.equal(result.compressed, true);
+  assert.equal(result.panel, true);
+  assert.ok(result.bytes <= MAX_BYTES);
+  assert.deepEqual(payload.files[0].attachment, mp4Buffer('compressed-video'));
+  assert.equal(payload.embeds[0].fields.find(field => field.name === 'FORMAT').value, 'MP4');
+  assert.equal(payload.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '360p');
 });
 
 test('formatResult menerangkan panel YouTube Live dan fallback permission Embed Links', () => {
@@ -677,5 +761,48 @@ test('refreshYouTubeVideoPanel menolak panel yang bukan milik bot', async () => 
     message: { author: { id: 'another-user' }, embeds: [], edit() {} }
   });
   assert.equal(invalid.status, 'INVALID_VIDEO_PANEL');
+});
+
+
+test('transcodeMp4ForDiscord menjalankan FFmpeg dan memulangkan MP4 yang muat dalam had', async () => {
+  let invoked = false;
+  const ffmpegSpawnImpl = (_executable, args, spawnOptions) => {
+    invoked = true;
+    assert.ok(args.includes('libx264'));
+    assert.ok(args.includes('+faststart'));
+    assert.equal(spawnOptions.stdio[0], 'pipe');
+    const child = new EventEmitter();
+    child.stdin = new Writable({ write(chunk, encoding, callback) { callback(); } });
+    child.stderr = new EventEmitter();
+    child.kill = () => {};
+    process.nextTick(async () => {
+      await fs.writeFile(args[args.length - 1], mp4Buffer('compressed-output'));
+      child.emit('close', 0, null);
+    });
+    return child;
+  };
+  const result = await transcodeMp4ForDiscord(mp4Buffer('large-original'), {
+    maxBytes: MAX_BYTES,
+    duration: 300,
+    sourceHeight: 720,
+    spawnImpl: ffmpegSpawnImpl
+  });
+  assert.equal(invoked, true);
+  assert.equal(result.compressed, true);
+  assert.ok(result.bytes <= MAX_BYTES);
+  assert.equal(result.height, 426);
+  assert.equal(result.buffer.toString('ascii', 4, 8), 'ftyp');
+});
+
+test('transcodeMp4ForDiscord menolak durasi tidak diketahui tanpa memulakan FFmpeg', async () => {
+  let invoked = false;
+  await assert.rejects(
+    () => transcodeMp4ForDiscord(mp4Buffer(), {
+      maxBytes: MAX_BYTES,
+      spawnImpl: () => { invoked = true; }
+    }),
+    error => error.code === 'TRANSCODE_METADATA_MISSING'
+  );
+  assert.equal(invoked, false);
 });
 

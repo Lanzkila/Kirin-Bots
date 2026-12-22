@@ -1,6 +1,9 @@
 'use strict';
 
 const { spawn } = require('node:child_process');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 
@@ -8,6 +11,10 @@ const OEMBED_ENDPOINT = 'https://www.youtube.com/oembed';
 const OEMBED_TIMEOUT_MS = 12_000;
 const YTDLP_TIMEOUT_MS = 45_000;
 const DOWNLOAD_TIMEOUT_MS = 45_000;
+const TRANSCODE_TIMEOUT_MS = 180_000;
+const DEFAULT_MAX_SOURCE_BYTES = 256 * 1024 * 1024;
+const MIN_MAX_SOURCE_BYTES = 16 * 1024 * 1024;
+const MAX_CONFIGURED_SOURCE_BYTES = 512 * 1024 * 1024;
 const DEFAULT_MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 const MIN_MAX_UPLOAD_BYTES = 1024 * 1024;
 const MAX_CONFIGURED_UPLOAD_BYTES = 24 * 1024 * 1024;
@@ -80,6 +87,20 @@ function isYouTubeLiveUrl(input) {
   } catch {
     return false;
   }
+}
+
+function parseSourceLimit(value = process.env.KIRIN_YOUTUBE_MAX_SOURCE_BYTES) {
+  if (value == null || value === '') return DEFAULT_MAX_SOURCE_BYTES;
+  const limit = Number(value);
+  if (!Number.isSafeInteger(limit) ||
+      limit < MIN_MAX_SOURCE_BYTES ||
+      limit > MAX_CONFIGURED_SOURCE_BYTES) {
+    throw new YouTubeError(
+      'INVALID_SOURCE_LIMIT',
+      'KIRIN_YOUTUBE_MAX_SOURCE_BYTES mesti antara 16 MiB hingga 512 MiB.'
+    );
+  }
+  return limit;
 }
 
 function parseUploadLimit(value = process.env.KIRIN_YOUTUBE_MAX_UPLOAD_BYTES) {
@@ -266,6 +287,32 @@ function selectProgressiveMp4(formats, maxBytes = DEFAULT_MAX_UPLOAD_BYTES) {
   });
 
   const selected = fits[0];
+  return {
+    formatId: String(selected.format_id || ''),
+    url: selected.url,
+    videoCodec: String(selected.vcodec),
+    audioCodec: String(selected.acodec),
+    height: Number.isFinite(Number(selected.height)) ? Number(selected.height) : null,
+    filesize: formatSize(selected)
+  };
+}
+
+function selectCompressionSource(formats, maxSourceBytes = DEFAULT_MAX_SOURCE_BYTES) {
+  const eligible = progressiveFormats(formats).filter(format => {
+    const size = formatSize(format);
+    return size == null || size <= maxSourceBytes;
+  });
+  if (eligible.length === 0) return null;
+
+  eligible.sort((a, b) => {
+    const heightDifference = (Number(a.height) || Number.MAX_SAFE_INTEGER) -
+      (Number(b.height) || Number.MAX_SAFE_INTEGER);
+    if (heightDifference !== 0) return heightDifference;
+    return (formatSize(a) || Number.MAX_SAFE_INTEGER) -
+      (formatSize(b) || Number.MAX_SAFE_INTEGER);
+  });
+
+  const selected = eligible[0];
   return {
     formatId: String(selected.format_id || ''),
     url: selected.url,
@@ -480,10 +527,33 @@ async function inspectYouTube(input, options = {}) {
 
   const candidates = progressiveFormats(metadata.formats);
   const candidate = selectProgressiveMp4(metadata.formats, maxBytes);
+  const maxSourceBytes = options.maxSourceBytes ?? DEFAULT_MAX_SOURCE_BYTES;
+  const compressionCandidate = candidate || selectCompressionSource(metadata.formats, maxSourceBytes);
+  const videoMetadata = {
+    title,
+    channel: metadata.channel || metadata.uploader || metadata.creator || precheck.author || null,
+    description: metadata.description || null,
+    thumbnail: metadata.thumbnail || null,
+    thumbnails: metadata.thumbnails || null,
+    duration: metadata.duration ?? null,
+    height: (candidate || compressionCandidate)?.height ?? null
+  };
 
   if (!candidate) {
     const allKnownTooLarge = candidates.length > 0 &&
       candidates.every(format => formatSize(format) != null && formatSize(format) > maxBytes);
+    if (allKnownTooLarge && compressionCandidate) {
+      return {
+        status: 'COMPRESS_REQUIRED',
+        videoId: parsed.videoId,
+        watchUrl: parsed.canonicalUrl,
+        title,
+        author: precheck.author,
+        compressionCandidate,
+        videoMetadata,
+        reason: 'Semua MP4 progresif melebihi had attachment; video akan dimampatkan menggunakan FFmpeg.'
+      };
+    }
     return {
       status: allKnownTooLarge ? 'FILE_TOO_LARGE' : 'NO_DISCORD_FRIENDLY_MP4',
       videoId: parsed.videoId,
@@ -491,7 +561,7 @@ async function inspectYouTube(input, options = {}) {
       title,
       liveStatus: metadata.live_status || (metadata.is_live ? 'is_live' : null),
       reason: allKnownTooLarge
-        ? 'Semua MP4 progresif melebihi had attachment semasa (' + maxBytes + ' bait).'
+        ? 'Semua MP4 progresif melebihi had attachment dan saiz sumber melebihi had pemprosesan ' + maxSourceBytes + ' bait.'
         : metadata.is_live || metadata.live_status === 'is_live'
           ? 'Live stream tidak menyediakan satu MP4 progresif dengan audio dan video.'
           : 'Tiada MP4 progresif yang sesuai dengan audio dan video dalam satu fail.'
@@ -505,15 +575,8 @@ async function inspectYouTube(input, options = {}) {
     title,
     author: precheck.author,
     candidate,
-    videoMetadata: {
-      title,
-      channel: metadata.channel || metadata.uploader || metadata.creator || precheck.author || null,
-      description: metadata.description || null,
-      thumbnail: metadata.thumbnail || null,
-      thumbnails: metadata.thumbnails || null,
-      duration: metadata.duration ?? null,
-      height: candidate.height
-    }
+    compressionCandidate,
+    videoMetadata
   };
 }
 
@@ -571,6 +634,165 @@ async function readLimitedMp4(response, maxBytes) {
     throw new YouTubeError('INVALID_MP4', 'Data yang diterima bukan fail MP4 yang sah.');
   }
   return { buffer, bytes: totalBytes };
+}
+
+
+async function runFfmpegEncode(inputBuffer, outputPath, videoKbps, maxWidth, options = {}) {
+  const spawnImpl = options.spawnImpl || spawn;
+  const executable = String(options.ffmpegPath || process.env.FFMPEG_PATH || 'ffmpeg').trim();
+  const audioKbps = options.audioKbps || 48;
+  const args = [
+    '-hide_banner',
+    '-loglevel', 'error',
+    '-y',
+    '-i', 'pipe:0',
+    '-map', '0:v:0',
+    '-map', '0:a:0?',
+    '-sn',
+    '-dn',
+    '-vf', "scale='min(" + maxWidth + ",iw)':-2",
+    '-c:v', 'libx264',
+    '-preset', 'veryfast',
+    '-b:v', videoKbps + 'k',
+    '-maxrate', videoKbps + 'k',
+    '-bufsize', Math.max(videoKbps * 2, 128) + 'k',
+    '-pix_fmt', 'yuv420p',
+    '-c:a', 'aac',
+    '-b:a', audioKbps + 'k',
+    '-ar', '44100',
+    '-ac', '2',
+    '-movflags', '+faststart',
+    '-f', 'mp4',
+    outputPath
+  ];
+
+  let child;
+  try {
+    child = spawnImpl(executable, args, {
+      stdio: ['pipe', 'ignore', 'pipe'],
+      windowsHide: true
+    });
+  } catch (error) {
+    throw new YouTubeError('FFMPEG_NOT_AVAILABLE',
+      'FFmpeg tidak dapat dimulakan: ' + String(error && error.message || error).slice(0, 200));
+  }
+
+  if (!child || !child.stdin || !child.stderr || typeof child.on !== 'function') {
+    if (child && typeof child.kill === 'function') child.kill();
+    throw new YouTubeError('TRANSCODE_FAILED', 'Proses FFmpeg tidak menyediakan pipe input/output yang sah.');
+  }
+
+  let stderr = '';
+  let processError = null;
+  child.stderr.on('data', chunk => {
+    const value = Buffer.isBuffer(chunk) ? chunk.toString('utf8') : String(chunk);
+    stderr = (stderr + value).slice(-MAX_STDERR_BYTES);
+  });
+
+  const closed = new Promise((resolve, reject) => {
+    child.once('error', error => {
+      processError = error;
+      reject(new YouTubeError(
+        error && error.code === 'ENOENT' ? 'FFMPEG_NOT_AVAILABLE' : 'TRANSCODE_FAILED',
+        'FFmpeg gagal dijalankan: ' + String(error && error.message || error).slice(0, 220)
+      ));
+    });
+    child.once('close', (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new YouTubeError(
+        'TRANSCODE_FAILED',
+        'FFmpeg gagal mengekod MP4 (exit ' + code + (signal ? ', ' + signal : '') + '). ' +
+          stderr.trim().slice(-260)
+      ));
+    });
+  });
+
+  let timeout;
+  const timeoutPromise = new Promise((_, reject) => {
+    timeout = setTimeout(() => {
+      if (typeof child.kill === 'function') child.kill();
+      reject(new YouTubeError('TRANSCODE_TIMEOUT', 'Pemampatan video melebihi had masa.'));
+    }, options.timeoutMs || TRANSCODE_TIMEOUT_MS);
+  });
+
+  try {
+    await pipeline(Readable.from([inputBuffer]), child.stdin);
+    await Promise.race([closed, timeoutPromise]);
+  } catch (error) {
+    if (typeof child.kill === 'function') child.kill();
+    if (processError && processError.code === 'ENOENT') {
+      throw new YouTubeError('FFMPEG_NOT_AVAILABLE', 'FFmpeg tidak ditemui. Pasang FFmpeg atau tetapkan FFMPEG_PATH.');
+    }
+    if (error && error.code === 'EPIPE') {
+      throw new YouTubeError('TRANSCODE_FAILED', 'FFmpeg menutup input terlalu awal. ' + stderr.trim().slice(-220));
+    }
+    if (error && error.code) throw error;
+    throw new YouTubeError('TRANSCODE_FAILED',
+      'Aliran input FFmpeg gagal: ' + String(error && error.message || error).slice(0, 220));
+  } finally {
+    if (timeout) clearTimeout(timeout);
+  }
+}
+
+async function transcodeMp4ForDiscord(inputBuffer, options = {}) {
+  const maxBytes = options.maxBytes ?? DEFAULT_MAX_UPLOAD_BYTES;
+  const duration = Number(options.duration);
+  if (!Buffer.isBuffer(inputBuffer) || inputBuffer.length < 12 ||
+      inputBuffer.toString('ascii', 4, 8) !== 'ftyp') {
+    throw new YouTubeError('INVALID_MP4', 'Sumber pemampatan bukan MP4 yang sah.');
+  }
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new YouTubeError('INVALID_UPLOAD_LIMIT', 'Had output pemampatan tidak sah.');
+  }
+  if (!Number.isFinite(duration) || duration <= 0) {
+    throw new YouTubeError('TRANSCODE_METADATA_MISSING', 'Durasi video tidak tersedia untuk mengira bitrate output.');
+  }
+
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-youtube-'));
+  const outputPath = path.join(directory, 'youtube-compressed.mp4');
+  const audioKbps = 48;
+  const targetKbps = Math.floor((maxBytes * 8 * 0.86) / (duration * 1000));
+  const baseVideoKbps = Math.max(48, targetKbps - audioKbps);
+  const attempts = [1, 0.84, 0.68, 0.54];
+
+  try {
+    for (const factor of attempts) {
+      await fs.rm(outputPath, { force: true });
+      const videoKbps = Math.max(40, Math.floor(baseVideoKbps * factor));
+      const maxWidth = videoKbps < 160 ? 426
+        : videoKbps < 280 ? 640
+          : videoKbps < 560 ? 854 : 1280;
+
+      await runFfmpegEncode(inputBuffer, outputPath, videoKbps, maxWidth, {
+        spawnImpl: options.spawnImpl,
+        ffmpegPath: options.ffmpegPath,
+        audioKbps: videoKbps < 100 ? 32 : audioKbps,
+        timeoutMs: options.timeoutMs
+      });
+
+      const stat = await fs.stat(outputPath).catch(() => null);
+      if (!stat || !stat.isFile() || stat.size < 12) {
+        throw new YouTubeError('TRANSCODE_FAILED', 'FFmpeg tidak menghasilkan fail output MP4 yang sah.');
+      }
+      if (stat.size > maxBytes) continue;
+
+      const buffer = await fs.readFile(outputPath);
+      if (buffer.toString('ascii', 4, 8) !== 'ftyp') {
+        throw new YouTubeError('INVALID_MP4', 'Output FFmpeg bukan MP4 yang sah.');
+      }
+      return {
+        buffer,
+        bytes: buffer.length,
+        compressed: true,
+        height: Math.min(Number(options.sourceHeight) || maxWidth, maxWidth)
+      };
+    }
+
+    throw new YouTubeError('TRANSCODE_TARGET_NOT_MET',
+      'Video masih melebihi had selepas empat percubaan pemampatan. Had semasa ' + maxBytes + ' bait.');
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 async function downloadProgressiveMp4(candidate, options = {}) {
@@ -1035,9 +1257,11 @@ async function sendToChannel(channel, input, options = {}) {
   }
 
   let maxBytes;
+  let maxSourceBytes;
   let access;
   try {
     maxBytes = options.maxBytes ?? parseUploadLimit();
+    maxSourceBytes = options.maxSourceBytes ?? parseSourceLimit();
     access = checkChannelAccess(channel);
   } catch (error) {
     return {
@@ -1051,6 +1275,7 @@ async function sendToChannel(channel, input, options = {}) {
     spawnImpl: options.spawnImpl,
     ytdlpPath: options.ytdlpPath,
     maxBytes,
+    maxSourceBytes,
     precheckTimeoutMs: options.precheckTimeoutMs,
     extractionTimeoutMs: options.extractionTimeoutMs
   };
@@ -1062,14 +1287,52 @@ async function sendToChannel(channel, input, options = {}) {
       metadata: inspected.liveMetadata || { title: inspected.title, live_status: inspected.liveStatus }
     });
   }
-  if (inspected.status !== 'CANDIDATE_READY') return inspected;
+  if (!['CANDIDATE_READY', 'COMPRESS_REQUIRED'].includes(inspected.status)) return inspected;
 
   try {
-    const media = await downloadProgressiveMp4(inspected.candidate, {
-      fetchImpl: options.fetchImpl,
-      maxBytes,
-      timeoutMs: options.downloadTimeoutMs
-    });
+    let media;
+    let selectedCandidate = inspected.candidate || inspected.compressionCandidate;
+    let wasCompressed = inspected.status === 'COMPRESS_REQUIRED';
+
+    if (!wasCompressed) {
+      try {
+        media = await downloadProgressiveMp4(selectedCandidate, {
+          fetchImpl: options.fetchImpl,
+          maxBytes,
+          timeoutMs: options.downloadTimeoutMs
+        });
+      } catch (error) {
+        if (!error || error.code !== 'FILE_TOO_LARGE') throw error;
+        wasCompressed = true;
+        selectedCandidate = inspected.compressionCandidate || selectedCandidate;
+      }
+    }
+
+    if (wasCompressed) {
+      let original;
+      try {
+        original = await downloadProgressiveMp4(selectedCandidate, {
+          fetchImpl: options.fetchImpl,
+          maxBytes: maxSourceBytes,
+          timeoutMs: options.sourceDownloadTimeoutMs || options.downloadTimeoutMs
+        });
+      } catch (error) {
+        if (error && error.code === 'FILE_TOO_LARGE') {
+          throw new YouTubeError('SOURCE_FILE_TOO_LARGE',
+            'Sumber MP4 melebihi had pemprosesan ' + maxSourceBytes + ' bait.');
+        }
+        throw error;
+      }
+      media = await transcodeMp4ForDiscord(original.buffer, {
+        maxBytes,
+        duration: inspected.videoMetadata && inspected.videoMetadata.duration,
+        sourceHeight: selectedCandidate && selectedCandidate.height,
+        ffmpegPath: options.ffmpegPath,
+        spawnImpl: options.ffmpegSpawnImpl,
+        timeoutMs: options.transcodeTimeoutMs
+      });
+    }
+
     const filename = safeFilename(inspected.title);
     const parsedVideo = {
       videoId: inspected.videoId,
@@ -1079,7 +1342,7 @@ async function sendToChannel(channel, input, options = {}) {
     const panel = createYouTubeVideoPanelPayload(
       parsedVideo,
       inspected.videoMetadata || { title: inspected.title, author: inspected.author },
-      inspected.candidate,
+      { ...(selectedCandidate || {}), height: media.height || (selectedCandidate && selectedCandidate.height) },
       { includeRefresh: embedAllowed }
     );
     const files = [{
@@ -1107,6 +1370,7 @@ async function sendToChannel(channel, input, options = {}) {
       messageId: sent && sent.id || null,
       filename,
       bytes: media.bytes,
+      compressed: Boolean(media.compressed),
       panel: embedAllowed,
       previewAllowed: embedAllowed
     };
@@ -1131,8 +1395,11 @@ function formatResult(result) {
     const panelText = result.panel === false
       ? 'Panel metadata tidak dipaparkan kerana permission Embed Links tiada.'
       : 'Panel YouTube Video turut dipaparkan.';
+    const compressionText = result.compressed
+      ? ' Video dimampatkan semula menggunakan FFmpeg.'
+      : '';
     return '✅ Video **' + safeMessageContent(result.title) +
-      '** dihantar sebagai attachment MP4. ' + panelText + ' semak paparan player dalam channel.';
+      '** dihantar sebagai attachment MP4. ' + panelText + compressionText + ' semak paparan player dalam channel.';
   }
   const messages = {
     EMBEDDING_RESTRICTED: 'Video ini menyekat embedding luar. Tiada cubaan memintas sekatan dibuat.',
@@ -1140,6 +1407,11 @@ function formatResult(result) {
     VIDEO_UNAVAILABLE: 'Video tidak tersedia atau telah dipadam.',
     NO_DISCORD_FRIENDLY_MP4: 'Tiada MP4 progresif dengan audio dan video dalam satu fail.',
     FILE_TOO_LARGE: 'Saiz MP4 melebihi had attachment Discord yang ditetapkan.',
+    SOURCE_FILE_TOO_LARGE: 'Fail sumber YouTube melebihi had pemprosesan yang dikonfigurasi.',
+    FFMPEG_NOT_AVAILABLE: 'FFmpeg tidak ditemui. Pasang FFmpeg atau tetapkan FFMPEG_PATH untuk pemampatan automatik.',
+    TRANSCODE_METADATA_MISSING: 'Durasi video tiada; pemampatan automatik tidak dapat mengira bitrate dengan selamat.',
+    TRANSCODE_TIMEOUT: 'Pemampatan video mengambil masa terlalu lama dan dihentikan.',
+    TRANSCODE_TARGET_NOT_MET: 'Video masih melebihi had selepas pemampatan; tiada attachment dihantar.',
     INVALID_YOUTUBE_URL: 'Pautan YouTube tidak sah.',
     INVALID_VIDEO_ID: 'Pautan mesti menuju kepada satu video YouTube.',
     PRECHECK_UNAVAILABLE: 'Semakan YouTube tidak dapat disahkan. Cuba semula kemudian.',
@@ -1162,13 +1434,16 @@ module.exports = {
   parseYouTubeUrl,
   isYouTubeLiveUrl,
   parseUploadLimit,
+  parseSourceLimit,
   checkEmbeddability,
   validateMediaUrl,
   progressiveFormats,
   selectProgressiveMp4,
+  selectCompressionSource,
   runYtDlp,
   inspectYouTube,
   downloadProgressiveMp4,
+  transcodeMp4ForDiscord,
   safeFilename,
   safeMessageContent,
   checkChannelAccess,

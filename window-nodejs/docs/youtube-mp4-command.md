@@ -27,7 +27,7 @@ Prefix command (replace \`~\` with the server's configured prefix):
 6. Send the MP4 through the bot's existing Discord client as a channel attachment. When `Embed Links` is available, the same message also contains a separate YouTube Video panel with a large thumbnail, title, channel, duration, MP4 resolution and **TONTON VIDEO** / **REFRESH** buttons.
 7. The native Discord attachment player remains the actual uploaded MP4. The panel's TONTON VIDEO button opens the original YouTube page; REFRESH updates panel metadata without replacing the attached MP4.
 
-The upload limit defaults to 20 MiB. Set \`KIRIN_YOUTUBE_MAX_UPLOAD_BYTES\` in \`.env\` to a value from 1 MiB through 24 MiB. The bot needs View Channel, Send Messages and Attach Files in the destination channel. yt-dlp must be installed and available through PATH or \`YTDLP_PATH\`.
+The upload limit defaults to 20 MiB. Set `KIRIN_YOUTUBE_MAX_UPLOAD_BYTES` in `.env` to a value from 1 MiB through 24 MiB. If every progressive MP4 exceeds that limit, the bot selects the smallest progressive source within a bounded source cap and re-encodes it to H.264/AAC with FFmpeg. The source cap defaults to 256 MiB; configure `KIRIN_YOUTUBE_MAX_SOURCE_BYTES` from 16 MiB through 512 MiB. Install FFmpeg in PATH or set `FFMPEG_PATH`. The bot needs View Channel, Send Messages and Attach Files in the destination channel. yt-dlp must be installed and available through PATH or `YTDLP_PATH`.
 
 ## YouTube Live panel
 
@@ -42,7 +42,7 @@ The upload limit defaults to 20 MiB. Set \`KIRIN_YOUTUBE_MAX_UPLOAD_BYTES\` in \
 ## Expected limitations
 
 - An owner-disabled embed, age/account restriction, private/deleted video or unavailable oEmbed check stops the process. The bot does not bypass those restrictions.
-- Many high-resolution or long videos exceed the Discord attachment size limit. The command selects a progressive MP4 that fits when yt-dlp reports its size; otherwise it stops without uploading.
+- Many high-resolution or long videos exceed the Discord attachment size limit. The command first selects a progressive MP4 that fits; if none fits, it attempts bounded FFmpeg compression. Very long videos may still exceed the target or need a shorter clip.
 - A successful \`ATTACHMENT_SENT\` response means Discord accepted the message and file. Verify actual inline playback in the Discord clients being used; it is not guaranteed by extraction alone.
 - When `Embed Links` is missing, the bot still sends the MP4 attachment with a plain title and a YouTube link button, but the metadata panel is omitted.
 - This command is separate from \`src/video.js\`, the existing \`/video\` command, music playback and voice state.
