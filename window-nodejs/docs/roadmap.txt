@@ -86,7 +86,7 @@ YouTube direct playback experiment — WIP (2026-12-22)
 
 YouTube Discord attachment upload experiment — WIP (2026-12-22)
 - [DONE] Add a separate CLI/module that reuses the playback precheck and progressive MP4 candidate; keep the existing video.js, index.js, video command and Music/Voice runtime untouched.
-- [DONE] Download only from HTTPS googlevideo.com hosts; validate redirects, MIME type, MP4 signature, stream size and timeout before upload.
+- [DONE] Download only from HTTPS googlevideo.com hosts; validate redirects, MIME type, MP4 signature, stream size and timeout before upload (default 20 MiB; configurable 1–24 MiB).
 - [DONE] Upload the MP4 as a Discord message attachment through the HTTP API; do not open a second Gateway session or post the temporary CDN URL as the media.
 - [DONE] Require explicit --confirm-rights before downloading/re-uploading, and stop when the original embedding precheck does not return CANDIDATE_READY.
 - [DONE] Add isolated automated coverage for channel validation, configured size limits, host/redirect restrictions, stream caps, MP4 checks, multipart payload, Discord errors, rights confirmation and end-to-end orchestration (16 focused tests pass locally).
