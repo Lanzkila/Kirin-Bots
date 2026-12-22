@@ -28,12 +28,15 @@ Prefix command (replace \`~\` with the server's configured prefix):
 
 The upload limit defaults to 20 MiB. Set \`KIRIN_YOUTUBE_MAX_UPLOAD_BYTES\` in \`.env\` to a value from 1 MiB through 24 MiB. The bot needs View Channel, Send Messages and Attach Files in the destination channel. yt-dlp must be installed and available through PATH or \`YTDLP_PATH\`.
 
-## YouTube Live links
+## YouTube Live panel
 
-- A direct `https://www.youtube.com/live/VIDEO_ID` URL is handled as a live-link request. The bot posts the canonical YouTube watch URL in the destination text channel so Discord can generate its normal link preview.
-- A regular watch URL is also recognized as live when yt-dlp metadata explicitly reports `is_live`. In that case the bot posts the link instead of trying to create a short MP4 attachment.
-- Link previews require the bot's `Embed Links` permission and depend on Discord/YouTube preview availability. Members can still open the YouTube link if a preview is not shown.
-- This sends a link and lets Discord render its preview; it does not make the bot broadcast video frames as a Discord Go Live stream.
+- A direct `https://www.youtube.com/live/VIDEO_ID` URL is handled separately from MP4 uploads. The bot performs a metadata-only yt-dlp lookup and posts a dedicated Discord embed panel.
+- A regular watch URL is also routed to the same panel when yt-dlp explicitly reports `is_live`.
+- The panel uses a large 16:9 YouTube thumbnail, title, channel, live state, concurrent viewer count (when exposed by YouTube), duration and scheduled start time (when available).
+- **TONTON LIVE** opens the canonical YouTube watch URL. **REFRESH** re-reads metadata and updates the existing panel; it does not create another message.
+- The panel identifies LIVE, UPCOMING, ENDED, NOT LIVE and UNKNOWN states without guessing when YouTube metadata is missing. If metadata lookup fails, the panel still provides the watch link and a refresh control.
+- The bot needs `View Channel`, `Send Messages` and `Embed Links` to render the full panel. Without `Embed Links`, it sends a plain link with a TONTON LIVE button.
+- This is a Discord information panel with a thumbnail and YouTube link, not a bot-broadcast video player or Discord Go Live stream.
 
 ## Expected limitations
 

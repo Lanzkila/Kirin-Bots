@@ -15,6 +15,8 @@ const {
   downloadProgressiveMp4,
   safeFilename,
   sendToChannel,
+  createLivePanelPayload,
+  refreshLivePanel,
   formatResult
 } = require('../src/youtube');
 
@@ -335,32 +337,44 @@ test('safeFilename membersihkan aksara path dan nama fail', () => {
   assert.equal(safeFilename(''), 'youtube-video.mp4');
 });
 
-test('sendToChannel menghantar pautan /live/ ke channel tanpa muat turun MP4 atau AttachFiles', async () => {
+test('sendToChannel menghantar panel khas untuk URL /live/ tanpa memerlukan AttachFiles atau oEmbed', async () => {
   const channel = channelMock();
   channel.value.permissionsFor = () => ({
     has: permission => permission !== 'AttachFiles'
   });
   let fetchCalls = 0;
-  let extractionStarted = false;
   const result = await sendToChannel(
     channel.value,
     'https://www.youtube.com/live/' + VIDEO_ID + '?si=random',
     {
       fetchImpl: async () => { fetchCalls += 1; throw new Error('oEmbed tidak patut dipanggil'); },
-      spawnImpl: () => { extractionStarted = true; throw new Error('yt-dlp tidak patut dipanggil'); }
+      spawnImpl: fakeSpawn({
+        title: 'Kirin Random Live',
+        channel: 'Kirin Live Channel',
+        is_live: true,
+        live_status: 'is_live',
+        concurrent_view_count: 1234,
+        duration: 3661,
+        thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg'
+      })
     }
   );
 
-  assert.equal(result.status, 'LIVE_LINK_SENT');
+  assert.equal(result.status, 'LIVE_PANEL_SENT');
   assert.equal(result.watchUrl, WATCH_URL);
   assert.equal(result.previewAllowed, true);
   assert.equal(fetchCalls, 0);
-  assert.equal(extractionStarted, false);
 
   const payload = channel.getPayload();
-  assert.match(payload.content, /Pautan YouTube Live/);
-  assert.equal(payload.content.split('\n').length, 2);
-  assert.match(payload.content, new RegExp(VIDEO_ID));
+  assert.equal(payload.content, undefined);
+  assert.equal(payload.embeds.length, 1);
+  assert.equal(payload.embeds[0].title, 'Kirin Random Live');
+  assert.equal(payload.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
+  assert.match(payload.embeds[0].fields.find(field => field.name === 'PENONTON').value, /1,234/);
+  assert.equal(payload.components[0].components[0].label, 'TONTON LIVE');
+  assert.equal(payload.components[0].components[0].url, WATCH_URL);
+  assert.equal(payload.components[0].components[1].label, 'REFRESH');
+  assert.equal(payload.components[0].components[1].custom_id, 'kirin:ytlive:refresh:' + VIDEO_ID);
   assert.deepEqual(payload.allowedMentions, { parse: [] });
   assert.equal(payload.files, undefined);
 });
@@ -377,9 +391,10 @@ test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan previe
     })
   });
 
-  assert.equal(result.status, 'LIVE_LINK_SENT');
+  assert.equal(result.status, 'LIVE_PANEL_SENT');
   assert.equal(result.title, 'Kirin Random Live');
-  assert.equal(channel.getPayload().content.includes(WATCH_URL), true);
+  assert.equal(channel.getPayload().embeds[0].title, 'Kirin Random Live');
+  assert.equal(channel.getPayload().components[0].components[0].url, WATCH_URL);
   assert.equal(channel.getPayload().files, undefined);
 });
 
@@ -437,9 +452,9 @@ test('sendToChannel melaporkan permission Attach Files yang tiada', async () => 
   assert.equal(result.status, 'MISSING_CHANNEL_PERMISSIONS');
 });
 
-test('formatResult menerangkan penghantaran pautan live dan had preview Discord', () => {
-  assert.match(formatResult({ status: 'LIVE_LINK_SENT', previewAllowed: true }), /Discord akan cuba memaparkan preview/);
-  assert.match(formatResult({ status: 'LIVE_LINK_SENT', previewAllowed: false }), /permission Embed Links/);
+test('formatResult menerangkan panel YouTube Live dan fallback permission Embed Links', () => {
+  assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: true }), /Panel khas YouTube Live/);
+  assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: false }), /permission Embed Links/);
 });
 
 test('formatResult menerangkan kejayaan sebagai attachment, bukan jaminan playback', () => {
@@ -450,5 +465,102 @@ test('formatResult menerangkan kejayaan sebagai attachment, bukan jaminan playba
   });
   assert.match(text, /attachment MP4/);
   assert.match(text, /semak paparan player/);
+});
+
+
+test('createLivePanelPayload memaparkan status LIVE, UPCOMING, ENDED dan nilai metadata yang tiada dengan betul', () => {
+  const parsed = parseYouTubeUrl('https://www.youtube.com/live/' + VIDEO_ID);
+  const live = createLivePanelPayload(parsed, {
+    title: 'Kirin Live',
+    channel: 'Kirin Channel',
+    is_live: true,
+    concurrent_view_count: 2500,
+    duration: 125,
+    thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg'
+  });
+  assert.equal(live.embeds[0].fields.find(field => field.name === 'STATUS').value, '🔴 LIVE NOW');
+  assert.equal(live.embeds[0].fields.find(field => field.name === 'PENONTON').value, '2,500');
+  assert.equal(live.embeds[0].fields.find(field => field.name === 'DURASI').value, '2:05');
+
+  const upcoming = createLivePanelPayload(parsed, {
+    live_status: 'is_upcoming',
+    release_timestamp: 1790000000
+  });
+  assert.equal(upcoming.embeds[0].fields.find(field => field.name === 'STATUS').value, '🟡 AKAN BERMULA');
+  assert.ok(upcoming.embeds[0].fields.some(field => field.name === 'MULA'));
+
+  const ended = createLivePanelPayload(parsed, { live_status: 'was_live' });
+  assert.equal(ended.embeds[0].fields.find(field => field.name === 'STATUS').value, '⚪ SIARAN TAMAT');
+
+  const unknown = createLivePanelPayload(parsed, {});
+  assert.equal(unknown.embeds[0].fields.find(field => field.name === 'PENONTON').value, '—');
+  assert.equal(unknown.embeds[0].fields.find(field => field.name === 'DURASI').value, 'Tidak tersedia');
+
+  const unsafe = createLivePanelPayload(parsed, { thumbnail: 'https://example.com/track.png' });
+  assert.equal(unsafe.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
+});
+
+test('panel Live menggunakan fallback pautan apabila Embed Links tiada', async () => {
+  const channel = channelMock();
+  channel.value.permissionsFor = () => ({
+    has: permission => permission !== 'EmbedLinks'
+  });
+  const result = await sendToChannel(channel.value, 'https://www.youtube.com/live/' + VIDEO_ID, {
+    spawnImpl: fakeSpawn({ title: 'Kirin Live', is_live: true, live_status: 'is_live' })
+  });
+  const payload = channel.getPayload();
+  assert.equal(result.status, 'LIVE_PANEL_SENT');
+  assert.equal(result.previewAllowed, false);
+  assert.equal(payload.embeds, undefined);
+  assert.match(payload.content, /Kirin Live/);
+  assert.equal(payload.components[0].components.length, 1);
+  assert.equal(payload.components[0].components[0].url, WATCH_URL);
+});
+
+test('panel Live kekal boleh dihantar apabila metadata yt-dlp tidak tersedia', async () => {
+  const channel = channelMock();
+  const result = await sendToChannel(channel.value, 'https://www.youtube.com/live/' + VIDEO_ID, {
+    spawnImpl: fakeSpawn(null, { code: 1, stderr: 'metadata unavailable' })
+  });
+  assert.equal(result.status, 'LIVE_PANEL_SENT');
+  assert.equal(result.liveState, 'UNKNOWN');
+  assert.match(channel.getPayload().embeds[0].description, /Metadata siaran belum dapat dibaca/);
+});
+
+test('refreshLivePanel menyemak metadata dan mengemas kini mesej panel milik bot', async () => {
+  let editedPayload = null;
+  let deferred = false;
+  const interaction = {
+    customId: 'kirin:ytlive:refresh:' + VIDEO_ID,
+    client: { user: { id: 'bot-user-id' } },
+    message: {
+      author: { id: 'bot-user-id' },
+      embeds: [{ footer: { text: 'Kirin-Bots · YouTube Live' } }],
+      async edit(payload) { editedPayload = payload; }
+    },
+    async deferUpdate() { deferred = true; }
+  };
+  const result = await refreshLivePanel(interaction, {
+    spawnImpl: fakeSpawn({
+      title: 'Refreshed Kirin Live',
+      live_status: 'is_upcoming',
+      is_upcoming: true
+    })
+  });
+  assert.equal(deferred, true);
+  assert.equal(result.status, 'LIVE_PANEL_REFRESHED');
+  assert.equal(editedPayload.embeds[0].title, 'Refreshed Kirin Live');
+  assert.equal(editedPayload.embeds[0].fields.find(field => field.name === 'STATUS').value, '🟡 AKAN BERMULA');
+});
+
+test('refreshLivePanel menolak custom ID tidak sah dan mesej bukan milik bot', async () => {
+  const invalidId = await refreshLivePanel({ customId: 'invalid' });
+  assert.equal(invalidId.status, 'INVALID_LIVE_PANEL');
+  const invalidMessage = await refreshLivePanel({
+    customId: 'kirin:ytlive:refresh:' + VIDEO_ID,
+    client: { user: { id: 'bot-user-id' } },
+    message: { author: { id: 'different-user' }, embeds: [], edit() {} }
+  });
+  assert.equal(invalidMessage.status, 'INVALID_LIVE_PANEL');
 });
 

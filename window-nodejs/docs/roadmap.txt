@@ -87,3 +87,12 @@ YouTube MP4 attachment command — Windows NodeJS main integration (WIP 2026-12-
 - [TODO] Verify an active YouTube Live preview/player in a controlled Discord channel on desktop and Android; posting the link does not prove that Discord exposes an inline live player.
 - [TODO] Verify a live authorized MP4 attachment in the controlled Discord test channel and confirm inline playback on desktop and Android.
 - Scope: Windows NodeJS source only (`window-nodejs/`). No Android changes and no modification to the existing video command.
+
+YouTube Live dedicated panel (Windows NodeJS)
+- [DONE] Replace the plain /live link post with a dedicated Discord embed panel using a large 16:9 YouTube thumbnail, title, channel, state, concurrent viewer count and duration where metadata is available.
+- [DONE] Support LIVE, UPCOMING, ENDED, NOT LIVE and UNKNOWN without fabricating viewer counts or guessing a video's current state.
+- [DONE] Add a TONTON LIVE link button and a working REFRESH button that reloads yt-dlp metadata and edits the existing panel message.
+- [DONE] Retain a safe link-only fallback when Embed Links permission is missing; live panels do not require Attach Files.
+- [DONE] Add automated coverage for live panel payloads, status mapping, thumbnail host validation, refresh authorization and message updates.
+- [TODO] Verify an active live stream, an upcoming stream and an ended stream in a controlled Discord channel on desktop and Android. Automated fixtures do not prove real YouTube metadata/thumbnail availability.
+- Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js` and `/video` are unchanged; no Android or Python port.

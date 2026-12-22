@@ -14,6 +14,9 @@ const MAX_CONFIGURED_UPLOAD_BYTES = 24 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const MAX_STDOUT_BYTES = 8 * 1024 * 1024;
 const MAX_STDERR_BYTES = 64 * 1024;
+const LIVE_METADATA_TIMEOUT_MS = 25_000;
+const LIVE_PANEL_FOOTER = 'Kirin-Bots · YouTube Live';
+const LIVE_PANEL_REFRESH_PREFIX = 'kirin:ytlive:refresh:';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',
@@ -455,7 +458,21 @@ async function inspectYouTube(input, options = {}) {
       watchUrl: parsed.canonicalUrl,
       title,
       liveStatus: liveStatus || 'is_live',
-      reason: 'Siaran live dikesan. Pautan akan dihantar ke channel supaya Discord boleh menghasilkan preview.'
+      liveMetadata: {
+        title,
+        channel: metadata.channel || metadata.uploader || metadata.creator || null,
+        description: metadata.description || null,
+        thumbnail: metadata.thumbnail || null,
+        thumbnails: metadata.thumbnails || null,
+        is_live: metadata.is_live === true,
+        is_upcoming: metadata.is_upcoming === true,
+        was_live: metadata.was_live === true,
+        live_status: liveStatus || 'is_live',
+        concurrent_view_count: metadata.concurrent_view_count ?? null,
+        duration: metadata.duration ?? null,
+        release_timestamp: metadata.release_timestamp ?? null
+      },
+      reason: 'Siaran live dikesan dan dihantar menggunakan panel khas YouTube Live.'
     };
   }
 
@@ -621,6 +638,146 @@ function safeMessageContent(title) {
     .slice(0, 1800) || 'Video YouTube';
 }
 
+
+function resolveLiveState(metadata = {}) {
+  const status = String(metadata.live_status || '').toLowerCase();
+  if (metadata.is_live === true || status === 'is_live') {
+    return { key: 'LIVE', label: '🔴 LIVE NOW', color: 0xED4245, buttonLabel: 'TONTON LIVE' };
+  }
+  if (metadata.is_upcoming === true || status === 'is_upcoming') {
+    return { key: 'UPCOMING', label: '🟡 AKAN BERMULA', color: 0xF1C40F, buttonLabel: 'LIHAT JADUAL' };
+  }
+  if (metadata.was_live === true || ['was_live', 'post_live', 'is_post_live', 'ended'].includes(status)) {
+    return { key: 'ENDED', label: '⚪ SIARAN TAMAT', color: 0x747F8D, buttonLabel: 'TONTON SIARAN' };
+  }
+  if (metadata.is_live === false || status === 'not_live') {
+    return { key: 'NOT_LIVE', label: 'BUKAN SIARAN LIVE', color: 0x5865F2, buttonLabel: 'BUKA YOUTUBE' };
+  }
+  return { key: 'UNKNOWN', label: 'STATUS TIDAK DIKETAHUI', color: 0x747F8D, buttonLabel: 'BUKA YOUTUBE' };
+}
+
+function formatViewerCount(value) {
+  if (value == null || value === '') return 'Tidak tersedia';
+  const count = Number(value);
+  if (!Number.isSafeInteger(count) || count < 0) return 'Tidak tersedia';
+  return new Intl.NumberFormat('en-US').format(count);
+}
+
+function formatLiveDuration(value) {
+  if (value == null || value === '') return null;
+  const seconds = Number(value);
+  if (!Number.isFinite(seconds) || seconds < 0) return null;
+  const total = Math.floor(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const remaining = total % 60;
+  return hours > 0
+    ? hours + ':' + String(minutes).padStart(2, '0') + ':' + String(remaining).padStart(2, '0')
+    : minutes + ':' + String(remaining).padStart(2, '0');
+}
+
+function liveThumbnail(metadata, videoId) {
+  const candidates = [
+    metadata.thumbnail,
+    ...(Array.isArray(metadata.thumbnails) ? metadata.thumbnails.slice().reverse().map(item => item && item.url) : [])
+  ];
+  for (const candidate of candidates) {
+    try {
+      const url = new URL(String(candidate || ''));
+      if (url.protocol === 'https:' &&
+          (url.hostname === 'i.ytimg.com' || url.hostname === 'img.youtube.com') &&
+          !url.username && !url.password && !url.port) {
+        return url.href;
+      }
+    } catch {
+      // Ignore invalid thumbnail candidates and use YouTube's standard thumbnail host.
+    }
+  }
+  return 'https://i.ytimg.com/vi/' + videoId + '/maxresdefault.jpg';
+}
+
+function createLivePanelPayload(parsed, metadata = {}, options = {}) {
+  const state = resolveLiveState(metadata);
+  const title = safeMessageContent(metadata.title || 'YouTube Live').slice(0, 256);
+  const channel = safeMessageContent(metadata.channel || metadata.uploader || metadata.creator || 'Channel YouTube').slice(0, 256);
+  const description = metadata._lookupError
+    ? 'Metadata siaran belum dapat dibaca. Pautan YouTube masih tersedia; tekan REFRESH untuk mencuba semula.'
+    : safeMessageContent(metadata.description || (
+      state.key === 'LIVE' ? 'Siaran langsung sedang berlangsung.' :
+      state.key === 'UPCOMING' ? 'Siaran langsung belum bermula.' :
+      state.key === 'ENDED' ? 'Siaran langsung ini telah tamat.' :
+      'Status siaran belum dapat dipastikan.'
+    )).slice(0, 900);
+  const duration = formatLiveDuration(metadata.duration) ||
+    (state.key === 'LIVE' ? 'Sedang berlangsung' :
+      state.key === 'UPCOMING' ? 'Belum bermula' : 'Tidak tersedia');
+  const viewerValue = state.key === 'LIVE'
+    ? formatViewerCount(metadata.concurrent_view_count)
+    : '—';
+
+  const fields = [
+    { name: 'STATUS', value: state.label, inline: true },
+    { name: 'PENONTON', value: viewerValue, inline: true },
+    { name: 'DURASI', value: duration, inline: true },
+    { name: 'CHANNEL', value: channel, inline: false }
+  ];
+
+  const releaseTimestamp = Number(metadata.release_timestamp);
+  if (state.key === 'UPCOMING' && Number.isFinite(releaseTimestamp) && releaseTimestamp > 0) {
+    fields.push({
+      name: 'MULA',
+      value: '<t:' + Math.floor(releaseTimestamp) + ':R>',
+      inline: true
+    });
+  }
+
+  const components = [{
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 5,
+        label: state.buttonLabel,
+        url: parsed.canonicalUrl
+      },
+      ...(options.includeRefresh === false ? [] : [{
+        type: 2,
+        style: 2,
+        label: 'REFRESH',
+        custom_id: LIVE_PANEL_REFRESH_PREFIX + parsed.videoId
+      }])
+    ]
+  }];
+
+  return {
+    embeds: [{
+      color: state.color,
+      title,
+      url: parsed.canonicalUrl,
+      description,
+      image: { url: liveThumbnail(metadata, parsed.videoId) },
+      fields,
+      footer: { text: LIVE_PANEL_FOOTER }
+    }],
+    components,
+    allowedMentions: { parse: [] }
+  };
+}
+
+async function readLiveMetadata(parsed, options = {}) {
+  try {
+    return await runYtDlp(parsed.canonicalUrl, {
+      spawnImpl: options.spawnImpl,
+      ytdlpPath: options.ytdlpPath,
+      timeoutMs: options.liveMetadataTimeoutMs || LIVE_METADATA_TIMEOUT_MS
+    });
+  } catch (error) {
+    return {
+      _lookupError: String(error && error.message || error).slice(0, 220)
+    };
+  }
+}
+
 function checkChannelAccess(channel, options = {}) {
   if (!channel || typeof channel.send !== 'function') {
     throw new YouTubeError('INVALID_CHANNEL', 'Channel ini tidak menyokong penghantaran mesej.');
@@ -664,32 +821,71 @@ async function sendLiveLinkToChannel(channel, parsed, options = {}) {
     };
   }
 
-  const label = options.title
-    ? '📺 YouTube Live: ' + safeMessageContent(options.title)
-    : '📺 Pautan YouTube Live';
+  const metadata = options.metadata || {};
+  const title = safeMessageContent(options.title || metadata.title || 'YouTube Live');
+  const embedAllowed = access.embedLinksAllowed !== false;
+  const panel = createLivePanelPayload(parsed, metadata, { includeRefresh: embedAllowed });
+  const payload = embedAllowed
+    ? panel
+    : {
+      content: '📺 YouTube Live: ' + title + '\n' + parsed.canonicalUrl,
+      components: panel.components,
+      allowedMentions: { parse: [] }
+    };
 
   try {
-    const sent = await channel.send({
-      content: label + '\n' + parsed.canonicalUrl,
-      allowedMentions: { parse: [] }
-    });
+    const sent = await channel.send(payload);
     return {
-      status: 'LIVE_LINK_SENT',
+      status: 'LIVE_PANEL_SENT',
       videoId: parsed.videoId,
       watchUrl: parsed.canonicalUrl,
-      title: options.title || null,
+      title,
+      liveState: resolveLiveState(metadata).key,
       messageId: sent && sent.id || null,
-      previewAllowed: access.embedLinksAllowed
+      previewAllowed: embedAllowed
     };
   } catch (error) {
     return {
       status: 'DISCORD_SEND_FAILED',
       videoId: parsed.videoId,
       watchUrl: parsed.canonicalUrl,
-      reason: 'Discord gagal menghantar pautan live: ' +
+      reason: 'Discord gagal menghantar panel YouTube Live: ' +
         String(error && error.message || error).slice(0, 420)
     };
   }
+}
+
+async function refreshLivePanel(interaction, options = {}) {
+  const customId = String(interaction && interaction.customId || '');
+  const match = /^kirin:ytlive:refresh:([A-Za-z0-9_-]{11})$/.exec(customId);
+  if (!match) {
+    return { status: 'INVALID_LIVE_PANEL', reason: 'ID refresh panel tidak sah.' };
+  }
+
+  const message = interaction.message;
+  const botUserId = interaction.client && interaction.client.user && interaction.client.user.id;
+  const messageAuthorId = message && message.author && message.author.id;
+  const footerMatches = Array.isArray(message && message.embeds) &&
+    message.embeds.some(embed => embed && embed.footer && embed.footer.text === LIVE_PANEL_FOOTER);
+  if (!message || !botUserId || messageAuthorId !== botUserId || !footerMatches ||
+      typeof message.edit !== 'function') {
+    return { status: 'INVALID_LIVE_PANEL', reason: 'Mesej ini bukan panel YouTube Live milik bot.' };
+  }
+
+  const parsed = {
+    videoId: match[1],
+    canonicalUrl: 'https://www.youtube.com/watch?v=' + match[1]
+  };
+
+  await interaction.deferUpdate();
+  const metadata = await readLiveMetadata(parsed, options);
+  await message.edit(createLivePanelPayload(parsed, metadata));
+  return {
+    status: 'LIVE_PANEL_REFRESHED',
+    videoId: parsed.videoId,
+    liveState: resolveLiveState(metadata).key,
+    metadataAvailable: !metadata._lookupError
+  };
 }
 
 async function sendToChannel(channel, input, options = {}) {
@@ -704,7 +900,16 @@ async function sendToChannel(channel, input, options = {}) {
   }
 
   if (isYouTubeLiveUrl(input)) {
-    return sendLiveLinkToChannel(channel, parsed);
+    try {
+      checkChannelAccess(channel, { requireAttachments: false });
+    } catch (error) {
+      return {
+        status: error.code || 'INVALID_CHANNEL',
+        reason: error.message
+      };
+    }
+    const metadata = await readLiveMetadata(parsed, options);
+    return sendLiveLinkToChannel(channel, parsed, { metadata });
   }
 
   let maxBytes;
@@ -729,7 +934,10 @@ async function sendToChannel(channel, input, options = {}) {
 
   const inspected = await inspectYouTube(parsed.canonicalUrl, inspectOptions);
   if (inspected.status === 'LIVE_STREAM_DETECTED') {
-    return sendLiveLinkToChannel(channel, parsed, { title: inspected.title });
+    return sendLiveLinkToChannel(channel, parsed, {
+      title: inspected.title,
+      metadata: inspected.liveMetadata || { title: inspected.title, live_status: inspected.liveStatus }
+    });
   }
   if (inspected.status !== 'CANDIDATE_READY') return inspected;
 
@@ -769,11 +977,11 @@ async function sendToChannel(channel, input, options = {}) {
 }
 
 function formatResult(result) {
-  if (result.status === 'LIVE_LINK_SENT') {
+  if (result.status === 'LIVE_PANEL_SENT') {
     if (result.previewAllowed === false) {
-      return '✅ Pautan YouTube Live sudah dihantar ke channel. Bot memerlukan permission Embed Links untuk memaparkan preview; ahli masih boleh membuka pautan tersebut.';
+      return '✅ Pautan YouTube Live sudah dihantar. Bot tiada permission Embed Links, jadi panel thumbnail tidak dapat dipaparkan; butang Tonton Live masih tersedia.';
     }
-    return '✅ Pautan YouTube Live sudah dihantar ke channel. Discord akan cuba memaparkan preview; jika player tidak muncul, buka pautan untuk menonton di YouTube.';
+    return '✅ Panel khas YouTube Live sudah dihantar ke channel. Gunakan butang Tonton Live untuk membuka siaran atau REFRESH untuk menyemak semula status.';
   }
   if (result.status === 'ATTACHMENT_SENT') {
     return '✅ Video **' + safeMessageContent(result.title) +
@@ -817,7 +1025,11 @@ module.exports = {
   safeFilename,
   safeMessageContent,
   checkChannelAccess,
+  resolveLiveState,
+  formatLiveDuration,
+  createLivePanelPayload,
   sendLiveLinkToChannel,
+  refreshLivePanel,
   sendToChannel,
   formatResult
 };
