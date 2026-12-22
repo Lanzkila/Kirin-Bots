@@ -81,5 +81,9 @@ YouTube MP4 attachment command — Windows NodeJS main integration (WIP 2026-12-
 - [DONE] Add focused automated tests for URL parsing, oEmbed restrictions, candidate selection, size caps, CDN redirects and attachment upload.
 - [DONE] Add `docs/youtube-mp4-command.md` with command usage, permissions, configuration and expected limitations.
 - [WIP] Pass main-branch Windows Node.js CI and Windows Desktop CI after the new command integration.
-- [TODO] Verify a live authorized video upload in the controlled Discord test channel and confirm inline playback on desktop and Android.
+- [DONE] Detect explicit YouTube `/live/` URLs and post the canonical watch link to the target text channel without downloading the livestream as an MP4 attachment.
+- [DONE] Detect active livestream metadata on regular watch URLs and route it to the same Discord link-preview path instead of rejecting HLS/DASH as a missing MP4.
+- [DONE] Separate live-link permissions from attachment permissions; live links need View Channel and Send Messages, while preview generation also depends on Embed Links.
+- [TODO] Verify an active YouTube Live preview/player in a controlled Discord channel on desktop and Android; posting the link does not prove that Discord exposes an inline live player.
+- [TODO] Verify a live authorized MP4 attachment in the controlled Discord test channel and confirm inline playback on desktop and Android.
 - Scope: Windows NodeJS source only (`window-nodejs/`). No Android changes and no modification to the existing video command.
