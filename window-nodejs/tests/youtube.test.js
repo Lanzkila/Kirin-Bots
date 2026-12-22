@@ -111,7 +111,7 @@ function channelMock() {
       permissionsFor: () => ({ has: () => true }),
       async send(value) {
         payloads.push(value);
-        return { id: String(987654321098765432n + BigInt(payloads.length)) };
+        return { id: '987654321098765432' };
       }
     },
     getPayload: () => payloads[payloads.length - 1] || null,
@@ -576,11 +576,15 @@ test('sendToChannel memampatkan MP4 asal yang melebihi had dan mengekalkan panel
   assert.equal(payload.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '240p');
 });
 
-test('formatResult menerangkan preview asli YouTube Live dan fallback permission Embed Links', () => {
-  assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: true }), /preview asli Discord/);
-  assert.match(formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: true }), /player preview dalam channel/);
-  const fallback = formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: false });
+test('formatResult menerangkan preview dan panel Live yang dihantar berasingan', () => {
+  const success = formatResult({ status: 'LIVE_PANEL_SENT', previewAllowed: true });
+  assert.match(success, /dua mesej berasingan/);
+  assert.match(success, /preview asal/);
+  assert.match(success, /REFRESH/);
+
+  const fallback = formatResult({ status: 'LIVE_PREVIEW_SENT', previewAllowed: false });
   assert.match(fallback, /permission Embed Links/);
+  assert.match(fallback, /mesej berasingan/);
   assert.doesNotMatch(fallback, /butang Tonton Live/);
 });
 
@@ -612,7 +616,8 @@ test('createLivePanelPayload mengekalkan preview asli dan memilih thumbnail reso
   assert.equal(live.embeds[0].fields.find(field => field.name === 'STATUS').value, '🔴 LIVE NOW');
   assert.equal(live.embeds[0].fields.find(field => field.name === 'PENONTON').value, '2,500');
   assert.equal(live.embeds[0].fields.find(field => field.name === 'DURASI').value, '2:05');
-  assert.match(live.content, /https:\/\/www\.youtube\.com\/live\//);
+  assert.equal(live.content, undefined);
+  assert.equal(live.embeds[0].author.name, 'KIRIN LIVE PLAYER');
   assert.equal(live.embeds[0].url, undefined);
   assert.equal(live.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
   assert.equal(live.components[0].components.length, 1);
