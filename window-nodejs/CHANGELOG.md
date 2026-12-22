@@ -4,7 +4,15 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:34 MYT_
+_Generated: 23 Dec 2026 • 00:36 MYT_
+
+## 23 Dec 2026 • 00:35 MYT — `3646cc7`
+
+**fix(youtube): report actual compressed MP4 resolution**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3646cc71cd7e074d16536749f933ede5f4feb0aa)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 00:34 MYT — `1f88bb7`
 
@@ -860,15 +868,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `desktop/release notes/0.1.12.md`
 - ✏️ Updated: `desktop/src-tauri/Cargo.toml`
 - ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
-
-## 20 Dec 2026 • 02:16 MYT — `3f6f4c1`
-
-**fix(desktop): align settings cards and space backup status badge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f6f4c10e4da0879afca34631cdcbe5aff8e8c30)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
