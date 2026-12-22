@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 22:48 MYT_
+_Generated: 22 Dec 2026 • 22:49 MYT_
+
+## 22 Dec 2026 • 22:49 MYT — `ba3a54f`
+
+**Feat: register separate /yt YouTube attachment command**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba3a54fdcd96c9a35722877097d277b02012e3a1)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+
+## 22 Dec 2026 • 22:49 MYT — `de0edaa`
+
+**Test: cover new YouTube MP4 upload command**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de0edaa4c938e461cbc80bcc1943ccc18adc0c1b)
+
+- ➕ Added: `window-nodejs/tests/youtube.test.js`
 
 ## 22 Dec 2026 • 22:48 MYT — `ec09959`
 
@@ -882,20 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ca804c96a3d931af7fbbee1472c9282d74cc71)
 
 - ✏️ Updated: `desktop/release notes/0.1.8.md`
-
-## 16 Dec 2026 • 19:50 MYT — `98e2943`
-
-**docs(desktop): record successful 0.1.8 backup export release**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/98e2943d7cd35f77fff51470e65eb04cf62e49c5)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:50 MYT — `5ffe56b`
-
-**docs(desktop): point README to 0.1.8 backup export release**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ffe56b6a5562705bab3b6e71cfd1b4b165b1bbe)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
