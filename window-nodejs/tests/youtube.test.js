@@ -444,10 +444,12 @@ test('sendToChannel menghantar panel khas untuk URL /live/ tanpa memerlukan Atta
   assert.equal(panel.embeds[0].title, 'Kirin Random Live');
   assert.equal(panel.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
   assert.match(panel.embeds[0].fields.find(field => field.name === 'PENONTON').value, /1,234/);
-  assert.equal(panel.components[0].components.length, 1);
-  assert.equal(panel.components[0].components[0].label, 'REFRESH');
-  assert.equal(panel.components[0].components[0].custom_id, 'kirin:ytlive:refresh:' + VIDEO_ID);
-  assert.equal(panel.components[0].components[0].url, undefined);
+  assert.equal(panel.components[0].components.length, 2);
+  assert.equal(panel.components[0].components[0].label, 'TONTON LIVE');
+  assert.equal(panel.components[0].components[0].url, 'https://www.youtube.com/live/' + VIDEO_ID);
+  assert.equal(panel.components[0].components[1].label, 'REFRESH');
+  assert.equal(panel.components[0].components[1].custom_id, 'kirin:ytlive:refresh:' + VIDEO_ID);
+  assert.equal(panel.components[0].components[1].url, undefined);
   assert.deepEqual(panel.allowedMentions, { parse: [] });
   assert.equal(panel.files, undefined);
 });
@@ -470,7 +472,8 @@ test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan previe
   assert.equal(preview.content, 'https://www.youtube.com/live/' + VIDEO_ID);
   assert.equal(preview.embeds, undefined);
   assert.equal(panel.embeds[0].title, 'Kirin Random Live');
-  assert.equal(panel.components[0].components[0].label, 'REFRESH');
+  assert.equal(panel.components[0].components[0].label, 'TONTON LIVE');
+  assert.equal(panel.components[0].components[1].label, 'REFRESH');
   assert.equal(panel.files, undefined);
 });
 
@@ -650,9 +653,11 @@ test('createLivePanelPayload mengekalkan preview asli dan memilih thumbnail reso
   assert.equal(live.embeds[0].author.name, 'KIRIN LIVE PLAYER');
   assert.equal(live.embeds[0].url, undefined);
   assert.equal(live.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
-  assert.equal(live.components[0].components.length, 1);
-  assert.equal(live.components[0].components[0].label, 'REFRESH');
-  assert.equal(live.components[0].components[0].url, undefined);
+  assert.equal(live.components[0].components.length, 2);
+  assert.equal(live.components[0].components[0].label, 'TONTON LIVE');
+  assert.equal(live.components[0].components[0].url, 'https://www.youtube.com/live/' + VIDEO_ID);
+  assert.equal(live.components[0].components[1].label, 'REFRESH');
+  assert.equal(live.components[0].components[1].url, undefined);
 
   const upcoming = createLivePanelPayload(parsed, {
     live_status: 'is_upcoming',
