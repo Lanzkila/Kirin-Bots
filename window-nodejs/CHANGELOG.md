@@ -6,6 +6,20 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 01:06 MYT_
 
+## 23 Dec 2026 • 01:06 MYT — `70ab824`
+
+**docs(roadmap): record separate live preview and Kirin panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ab824626bed95947d97515282f4106b93c7bdf)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 23 Dec 2026 • 01:06 MYT — `0a6f8d9`
+
+**docs(youtube): document separate native preview and live player panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a6f8d92a46349be4446248124bdc0bbbd4f6a46)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+
 ## 23 Dec 2026 • 01:06 MYT — `3ac4164`
 
 **test(youtube): assert Kirin Live Player panel header**  
@@ -807,23 +821,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 **test(music): correct playlist panel assertions**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/41215c2edf1fb1b34c837a2c9bc51d48a01863d5)
 
-- ✏️ Updated: `window-nodejs/test/music-playlist-panel.test.js`
-
-## 21 Dec 2026 • 23:31 MYT — `0c31207`
-
-**fix(music): preserve playlist library navigation context**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c31207b948aa79dbc38cafc410513d7407abd66)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
-
-## 21 Dec 2026 • 23:30 MYT — `314cc67`
-
-**fix(music): harden playlist panel interactions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/314cc67c1d9cbfc67718079a93e5911d8fab19fc)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
-- ✏️ Updated: `window-nodejs/src/music.js`
 - ✏️ Updated: `window-nodejs/test/music-playlist-panel.test.js`
 
 ---
