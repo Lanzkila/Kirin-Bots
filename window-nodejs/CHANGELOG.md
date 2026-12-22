@@ -4,7 +4,20 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 18:53 MYT_
+_Generated: 22 Dec 2026 • 20:01 MYT_
+
+## 22 Dec 2026 • 20:00 MYT — `b71da13`
+
+**fix(desktop): repair settings layout and Windows icon scale**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b71da1393293da023adf0d54193e4e41ddbc9d27)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/package.json`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ➕ Added: `desktop/scripts/prepare-icons.ps1`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 18:53 MYT — `1253806`
 
@@ -871,13 +884,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/732441f12c7e14c50ae1553e29a5bcbdb41dbf08)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 16 Dec 2026 • 19:35 MYT — `f2d8cc4`
-
-**feat(desktop): route backup export through bot bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d8cc4b88342ca1b556378fb4554bd83a715b01)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
 
 ---
 
