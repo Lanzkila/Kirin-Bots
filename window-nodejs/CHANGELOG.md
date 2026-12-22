@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:01 MYT_
+_Generated: 22 Dec 2026 • 20:03 MYT_
+
+## 22 Dec 2026 • 20:03 MYT — `a27a6dd`
+
+**test(desktop): assert notifications use the global page header**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a27a6ddf77c13f395adc0c5115ca60e818672d85)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 20:00 MYT — `b71da13`
 
@@ -877,13 +884,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd5fac44669a238b1be7697868554aee4419be28)
 
 - ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-
-## 16 Dec 2026 • 19:36 MYT — `732441f`
-
-**feat(desktop): add native save dialog for CMD backup export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/732441f12c7e14c50ae1553e29a5bcbdb41dbf08)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
