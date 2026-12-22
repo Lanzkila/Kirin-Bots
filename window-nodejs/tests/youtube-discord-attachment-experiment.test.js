@@ -66,11 +66,11 @@ test('parseChannelId menerima ID Discord 18 digit dan menolak input lain', () =>
   assert.throws(() => parseChannelId('123'), /Channel ID/);
 });
 
-test('parseUploadLimit menggunakan default dan menghadkan konfigurasi kepada 1–100 MiB', () => {
+test('parseUploadLimit menggunakan default dan menghadkan konfigurasi kepada 1–24 MiB', () => {
   assert.equal(parseUploadLimit(''), 20 * 1024 * 1024);
   assert.equal(parseUploadLimit(String(5 * 1024 * 1024)), 5 * 1024 * 1024);
   assert.throws(() => parseUploadLimit('500'), /antara 1 MiB/);
-  assert.throws(() => parseUploadLimit(String(101 * 1024 * 1024)), /antara 1 MiB/);
+  assert.throws(() => parseUploadLimit(String(25 * 1024 * 1024)), /antara 1 MiB/);
 });
 
 test('validateMediaUrl hanya menerima HTTPS googlevideo.com dan subdomainnya', () => {
@@ -155,7 +155,8 @@ test('sendMp4Attachment menghantar multipart attachment dengan token bot dan nam
   assert.ok(request.init.body instanceof FormData);
   const payload = JSON.parse(request.init.body.get('payload_json'));
   assert.match(payload.content, /Kirin Test Video/);
-  assert.equal(payload.flags, 4);
+  assert.equal(payload.flags, undefined);
+  assert.equal(payload.content, 'Kirin Test Video');
   assert.deepEqual(payload.allowed_mentions, { parse: [] });
   const file = request.init.body.get('files[0]');
   assert.equal(file.name, 'Kirin Test Video.mp4');
