@@ -4,7 +4,28 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 22:56 MYT_
+_Generated: 22 Dec 2026 • 22:57 MYT_
+
+## 22 Dec 2026 • 22:57 MYT — `3545f54`
+
+**Docs: remove confirmation flag from YouTube command roadmap**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3545f5425aa01295af6983f57ae5090beb816014)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 22 Dec 2026 • 22:57 MYT — `5f60b05`
+
+**Docs: simplify YouTube MP4 command syntax**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f60b05b3e0b6bb7249e2ca4b521d23cf3af7e93)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+
+## 22 Dec 2026 • 22:57 MYT — `a11f006`
+
+**Test: remove unused YouTube confirmation option**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a11f006279ff723f39594a82da4c6e4b0e50a4e9)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 22 Dec 2026 • 22:56 MYT — `7242565`
 
@@ -854,27 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de8ad248fb6c3587451c8c227b7f88e5f1fd67b9)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 17 Dec 2026 • 20:02 MYT — `8b68d22`
-
-**test(backup): validate KBU preview and restore wiring**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b68d22d87a2c7a668a56a7e5a3644e5cf9fbee6)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 17 Dec 2026 • 20:02 MYT — `05b9214`
-
-**test(backup): cover universal KBU Desktop bridge**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05b9214d8fdd604e7131d54ee9e4fa039e0a16ba)
-
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-
-## 17 Dec 2026 • 20:02 MYT — `bfda180`
-
-**fix(backup): update Desktop bridge engine error**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bfda1807cf15caa26c8cc9c1ed49d5ce22c219ce)
-
-- ✏️ Updated: `desktop/runtime-template/desktop-control.cjs`
 
 ---
 
