@@ -178,7 +178,7 @@ test('selectCompressionSource memilih sumber MP4 progresif terkecil dalam had pe
 });
 
 test('parseUploadLimit menggunakan default dan mengehadkan konfigurasi kepada 1–24 MiB', () => {
-  assert.equal(parseUploadLimit(''), 20 * 1024 * 1024);
+  assert.equal(parseUploadLimit(''), 19_000_000);
   assert.equal(parseUploadLimit(String(5 * 1024 * 1024)), 5 * 1024 * 1024);
   assert.throws(() => parseUploadLimit('500'), /1 MiB hingga 24 MiB/);
   assert.throws(() => parseUploadLimit(String(25 * 1024 * 1024)), /1 MiB hingga 24 MiB/);

@@ -108,7 +108,7 @@ YouTube MP4 dedicated video panel (Windows NodeJS)
 
 YouTube MP4 automatic size fallback (Windows NodeJS)
 - [DONE] Detect when all progressive MP4 formats exceed the configured Discord attachment limit and select the smallest progressive source within a bounded source-download cap.
-- [DONE] Add an FFmpeg H.264/AAC transcode fallback with bitrate retries, execution timeout, temporary-directory cleanup and strict output-size verification.
+- [DONE] Add an FFmpeg H.264/AAC transcode fallback with bitrate retries, a 19,000,000-byte default target below Discord's free 20 MB limit, an execution timeout, temporary-directory cleanup and strict output-size verification.
 - [DONE] Preserve the existing YouTube MP4 panel and native Discord attachment; send only the verified compressed MP4 and report failures without a partial upload.
 - [DONE] Add tests for source selection, source-size limits, metadata-triggered compression, FFmpeg output validation and end-to-end attachment-plus-panel fallback.
 - [TODO] Verify using the supplied URL `https://www.youtube.com/watch?v=czyIJV6ShQg` on Windows with yt-dlp and FFmpeg installed. Automated tests use mocked metadata/CDN/FFmpeg and do not verify the remote video itself.
