@@ -598,23 +598,6 @@ client.on(Events.InteractionCreate, async interaction => {
       return;
     }
   }
-  if (interaction.isButton() &&
-      interaction.customId.startsWith(youtube.VIDEO_ACTIVITY_LAUNCH_PREFIX)) {
-    const result = await youtube.launchVideoActivity(interaction);
-    if (result.status !== 'ACTIVITY_LAUNCHED') {
-      const payload = {
-        content: youtube.formatPlayerResult(result),
-        flags: MessageFlags.Ephemeral,
-        allowedMentions: { parse: [] }
-      };
-      if (interaction.deferred || interaction.replied) {
-        await interaction.followUp(payload).catch(() => {});
-      } else {
-        await interaction.reply(payload).catch(() => {});
-      }
-    }
-    return;
-  }
   if (interaction.isButton() && interaction.inGuild() &&
       interaction.customId.startsWith('kirin:ytvideo:refresh:')) {
     try {

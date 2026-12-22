@@ -101,16 +101,14 @@ YouTube Live dedicated panel (Windows NodeJS)
 - [TODO] Verify the native YouTube player preview and separate KIRIN LIVE PLAYER panel for active, upcoming and ended streams in a controlled Discord channel on desktop and Android. Discord link unfurl and inline playback cannot be certified by mocked tests.
 - Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js`, `/video` and the YouTube MP4 attachment panel are unchanged; no Android or Python port.
 
-YouTube Video Player Activity — Windows NodeJS
-- [DONE] Rework `/yt link` and `~yt` to prepare YouTube metadata and send a Kirin Video Player Activity launch panel instead of downloading or uploading progressive MP4 files.
-- [DONE] Build a separate responsive 16:9 Activity interface with YouTube's official IFrame Player controls for play/pause, volume, playback position, quality and fullscreen.
-- [DONE] Keep direct `/live/` links and detected active/upcoming/archived live broadcasts on the existing two-message YouTube Live preview and status-panel flow.
+YouTube Video Player — Windows NodeJS
+- [DONE] Rework `/yt link` and `~yt` to send the canonical YouTube URL as a standalone Discord message so Discord can create its native video preview/player.
+- [DONE] Add a separate KIRIN VIDEO PLAYER metadata panel with title, channel, duration, source resolution information and a direct YouTube link.
+- [DONE] Keep active, upcoming and archived YouTube Live streams on the existing two-message KIRIN LIVE PLAYER flow.
 - [DONE] Keep `src/video.js`, `/video`, Music Player, Android and Python outside this implementation.
-- [DONE] Add syntax/unit coverage for metadata-only preparation, no-MP4 panel payloads, Live routing, missing Embed Links fallback and Activity launch failure handling. Node CI #51126633910 passed 129/129 tests.
-- [DONE] Add a GitHub Pages workflow and Activity setup guide; use the current Embedded App SDK 2.5.0 through the Discord URL Mapping proxy.
-- [TODO] Enable GitHub Pages for this repository using Settings → Pages → Build and deployment → Source: GitHub Actions; configure the Activity URL mappings and set the public Application ID in `window-nodejs/activity/config.js`.
-- [TODO] Verify Activity launch and YouTube playback in a real Discord client on desktop and mobile. Mocked tests do not certify Developer Portal settings, autoplay, YouTube embed eligibility or real CDN playback.
-- Scope: Windows NodeJS only. The old MP4 upload helpers remain available for compatibility with old panel messages but are no longer called by `/yt` or `~yt`.
+- [WIP] Automated tests cover metadata-only preparation, preview-first message ordering, Embed Links fallback, panel-send failure and Live routing. Real inline playback still requires a Discord client test.
+- [DONE] Remove the Activity frontend, Application ID placeholder, URL Mapping instructions and GitHub Pages workflow; `/yt` no longer requires an external hosting service.
+- Scope: Windows NodeJS only (`window-nodejs/`). Legacy MP4 helpers remain for compatibility but are not called by `/yt` or `~yt`.
 
 YouTube MP4 dedicated video panel (Windows NodeJS)
 - [DONE] Add a non-live YouTube Video embed panel with a large 16:9 thumbnail, title, channel, duration, MP4 label and selected progressive resolution.
