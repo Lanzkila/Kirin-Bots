@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:44 MYT_
+_Generated: 22 Dec 2026 • 17:46 MYT_
+
+## 22 Dec 2026 • 17:45 MYT — `bc1257b`
+
+**fix(desktop): align RGB navigation UI checker**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bc1257b661af20efb64d59185f42803ae7c7d7b7)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 17:44 MYT — `d3e6bc2`
 
@@ -866,13 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3827928ca559e0f4c42258d1e47b7304aad11cc8)
 
 - ➕ Added: `desktop/release notes/0.1.7.md`
-
-## 16 Dec 2026 • 18:29 MYT — `9187958`
-
-**Harden desktop backup UI checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/91879586cf8167cbb2e53569b227b2541be12eeb)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
