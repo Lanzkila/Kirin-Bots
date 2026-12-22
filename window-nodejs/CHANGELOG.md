@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:07 MYT_
+_Generated: 22 Dec 2026 • 17:08 MYT_
+
+## 22 Dec 2026 • 17:08 MYT — `4a400e5`
+
+**ui(desktop): reveal presence cover artwork**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a400e5655ac7c0be22981dd843c08ba0fe39fd5)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 17:06 MYT — `96e8f0c`
 
@@ -833,13 +843,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs: restore roadmap heading layout**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0aff89c7d05b8bcb2d88589f5d4cb5a3de3026)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:42 MYT — `7f5c98a`
-
-**docs: keep roadmap title formatting intact**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f5c98ac7338d70821ec3bab69383b90303ec2a0)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
