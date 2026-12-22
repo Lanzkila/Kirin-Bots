@@ -14,6 +14,7 @@ const malNews = require('./mal-news');
 const social = require('./social');
 const telegramBridge = require('./telegram-bridge');
 const video = require('./video');
+const youtube = require('./youtube');
 const prefixManager = require('./prefix');
 const system = require('./system');
 const help = require('./help');
@@ -197,7 +198,7 @@ client.on(Events.MessageCreate, async message => {
     j:'join', join:'join', p:'playdirect', play:'playselect', ps:'playselect', pl:'playlist', u:'pause', pause:'pause', r:'resume', resume:'resume',
     k:'skip', skip:'skip', s:'stop', stop:'stop', q:'queue', queue:'queue', l:'loop', loop:'loop',
     n:'nowplaying', nowplaying:'nowplaying', b:'back', back:'back', shuffle:'shuffle', autoplay:'autoplay',
-    v:'volume', volume:'volume', video:'video', vid:'video', history:'history', hist:'history',
+    v:'volume', volume:'volume', video:'video', vid:'video', yt:'youtube', youtube:'youtube', history:'history', hist:'history',
     fav:'favorites', favorite:'favorites', favorites:'favorites', playlist:'playlist', dj:'dj',
     status:'status', animecompare:'animecompare', compare:'animecompare', help:'help',
     voteskip:'voteskip', mystats:'mystats', musicstats:'musicstats', mstats:'musicstats', character:'character', char:'character', seiyuu:'seiyuu',
@@ -337,6 +338,21 @@ client.on(Events.MessageCreate, async message => {
       await message.reply(music.queueCard(track, message.guildId, { requestControls: true }));
       const panel = await message.reply(music.view(message.guildId));
       music.attach(message.guildId, panel);
+      return;
+    }
+
+    if (name === 'youtube') {
+      const raw = String(match[2] || '').trim();
+      const rightsConfirmed = /(?:^|\\s)--confirm-rights(?:\\s|$)/i.test(raw);
+      const link = raw.replace(/(?:^|\\s)--confirm-rights(?:\\s|$)/ig, ' ').trim();
+      if (!link) {
+        return message.reply(`❌ Gunakan \`${prefix}yt <URL_YOUTUBE> --confirm-rights\`.`);
+      }
+      if (!rightsConfirmed) {
+        return message.reply('❌ Sahkan hak/kebenaran dahulu dengan menambah `--confirm-rights` pada command.');
+      }
+      const result = await youtube.sendToChannel(message.channel, link, { rightsConfirmed: true });
+      await message.reply(youtube.formatResult(result));
       return;
     }
 
@@ -637,6 +653,19 @@ client.on(Events.InteractionCreate, async interaction => {
       music.attach(interaction.guildId, panel);
       return;
     }
+    if (name === 'yt') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const result = await youtube.sendToChannel(
+        interaction.channel,
+        interaction.options.getString('link', true),
+        {
+          rightsConfirmed: interaction.options.getBoolean('confirm_rights', true)
+        }
+      );
+      await interaction.editReply(youtube.formatResult(result));
+      return;
+    }
+
     if (name === 'video') {
       await interaction.deferReply();
       const result = await video.fromLink(interaction.options.getString('link', true));
