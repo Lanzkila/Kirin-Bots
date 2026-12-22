@@ -4,7 +4,28 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:41 MYT_
+_Generated: 22 Dec 2026 • 15:44 MYT_
+
+## 22 Dec 2026 • 15:43 MYT — `ecfa82f`
+
+**docs(android): keep Social summary card in notifications**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ecfa82f909552d7013e979eea71dc3f13557b46c)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 15:43 MYT — `50eba32`
+
+**ui(android): keep Social platform summary in notifications**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50eba32292782718f45b071196895bafafb76c56)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
+
+## 22 Dec 2026 • 15:41 MYT — `ad94cfc`
+
+**docs(android): record Notifications refresh and layout cleanup**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad94cfcfa1fd634686543664507e7ba879ae6113)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 15:40 MYT — `d860f06`
 
@@ -740,27 +761,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(android): record successful music streaming CI build**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1bb432f9f6c05519a49d9b95b37c1a31e8dfeb84)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 20:21 MYT — `501b8e3`
-
-**Fix FFmpeg pipe KDoc syntax**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/501b8e3da523ad35e339429be40eb65504105160)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:18 MYT — `a7b124b`
-
-**Fix nullable FFmpeg pipe monitor callback**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7b124b85b04980b88adca30aacaf7211f17706f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:09 MYT — `f61a70d`
-
-**Update roadmap with current TLS and FIFO error handling status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f61a70dc3df1a71dc84e660cad7f18b782a3f31b)
 
 - ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
 
