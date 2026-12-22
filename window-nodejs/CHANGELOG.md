@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 22:58 MYT_
+_Generated: 22 Dec 2026 • 23:35 MYT_
+
+## 22 Dec 2026 • 23:35 MYT — `296d9d3`
+
+**Test: verify ambiguous YouTube oEmbed 401 handling**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/296d9d3c9431980d8b06ea760c46ca1403c09fdb)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 22 Dec 2026 • 23:35 MYT — `72e48c9`
+
+**Fix: classify YouTube oEmbed 401 as unverified access**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72e48c98ebff2768e8604baad02f11a9e1bfdb35)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 22 Dec 2026 • 22:57 MYT — `cb30694`
 
@@ -861,20 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d8083f43e25d2d9a5e5a6aaf7b130c4bcf8fadd)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 17 Dec 2026 • 20:03 MYT — `14b0338`
-
-**fix(backup): correct Desktop KBU UI validation regex**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14b03388bd19896bf7a375208973933d081835de)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 17 Dec 2026 • 20:03 MYT — `cfc626c`
-
-**fix(backup): run Desktop KBU export with stopped bot**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cfc626c95c9ef266a0da1ba951c3ff7e15174197)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
