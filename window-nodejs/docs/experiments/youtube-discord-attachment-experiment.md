@@ -39,7 +39,7 @@ Channel ID ialah ID numerik Discord, bukan nama channel atau mention #channel.
 ## Had saiz dan kawalan rangkaian
 
 - Default muat naik: 20 MiB.
-- Pilihan konfigurasi: KIRIN_EXPERIMENT_MAX_UPLOAD_BYTES, julat 1 MiB hingga 100 MiB.
+- Pilihan konfigurasi: KIRIN_EXPERIMENT_MAX_UPLOAD_BYTES, julat 1 MiB hingga 24 MiB. Had ini mengekalkan request di bawah had Create Message 25 MiB.
 - Kandungan dihadkan ketika streaming; Content-Length diperiksa lebih awal jika tersedia.
 - Data disimpan dalam memori setakat had tersebut sahaja; tiada fail sementara ditinggalkan di disk.
 - URL media mesti HTTPS dan host googlevideo.com; redirect maksimum tiga hop dan setiap destinasi disahkan semula.
