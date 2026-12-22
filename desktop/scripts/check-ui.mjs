@@ -442,11 +442,27 @@ const settingsSectionsFourMenu = (() => {
   const groups = [...html.slice(start, end).matchAll(/<section class="settings-category-group">([\s\S]*?)<\/section>/g)];
   return groups.length === 3 && groups.every(([, group]) => (group.match(/data-settings-open=/g) || []).length === 4);
 })();
-const desktopHeaderActionsWired = html.includes('<div class="topbar-status-center">')
-  && html.includes('<div class="topbar-settings-reset-box" id="settings-reset-box" hidden>')
-  && html.includes('id="reset-settings-preferences"')
-  && html.indexOf('id="reset-settings-preferences"') < html.indexOf('</header>')
-  && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'");
+const desktopHeaderActionsWired = (() => {
+  const headerStart = html.indexOf('<header class="topbar">');
+  const headerEnd = html.indexOf('</header>', headerStart);
+  const statusStart = html.indexOf('<div class="topbar-status-center">', headerStart);
+  const statusEnd = html.indexOf('</div>', statusStart);
+  const header = headerStart >= 0 && headerEnd > headerStart ? html.slice(headerStart, headerEnd) : '';
+  const status = statusStart >= 0 && statusEnd > statusStart ? html.slice(statusStart, statusEnd) : '';
+  const rightStart = header.indexOf('<div class="topbar-right">');
+  const right = rightStart >= 0 ? header.slice(rightStart) : '';
+  const resetPosition = status.indexOf('id="settings-reset-box"');
+  const chipPosition = status.indexOf('id="bot-status-chip"');
+  return statusStart >= 0
+    && resetPosition >= 0
+    && chipPosition > resetPosition
+    && rightStart >= 0
+    && !right.includes('id="settings-reset-box"')
+    && status.includes('id="reset-settings-preferences"')
+    && /\.topbar-status-center\\s*\\{[^}]*position:\\s*relative;/.test(style)
+    && /\.topbar-settings-reset-box\\s*\\{[^}]*position:\\s*absolute;[^}]*right:\\s*calc\\(100% \\+ 12px\\);/.test(style)
+    && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'");
+})();
 const backupSafetyNoteSpaced = /\.backup-action-card \.panel-footnote\s*\{[^}]*margin:\s*18px 0 0;[^}]*padding:\s*12px 14px;[^}]*border:\s*1px solid var\(--stroke\);/.test(style);
 const mediaToolsSvgIconRestored = (() => {
   const start = html.indexOf('<section class="settings-subpage" data-settings-page="media"');
