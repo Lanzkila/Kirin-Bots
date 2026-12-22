@@ -4,7 +4,7 @@ Android 0.3.26 — system bars, app-theme splash and RememberLastPage (DONE 2026
 - [DONE] Shorten the final branded intro hold from 1.75 seconds to 1.15 seconds after the intro content appears, matching the KirinDL timing.
 - [DONE] Remove the Settings > Engine Updates accordion auto-focus scroll and persist its last expanded section internally.
 - [DONE] Add private RememberLastPage persistence for the last main tab, Settings destination, previous Settings/Presence routes and last Engine Updates section. Validate restored values and provide safe fallbacks; do not expose a RememberLastPage setting or toggle.
-- [DONE] Pass Android source verification [#358](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51044287687), including source-contract tests, Kotlin unit tests, five debug APK builds and DAVE/FFmpeg native ABI checks.
+- [DONE] Pass Android source verification [#361](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51044287687), including source-contract tests, Kotlin unit tests, five debug APK builds and DAVE/FFmpeg native ABI checks.
 - [DONE] Build/sign and verify the five release APK variants; replace them and SHA256SUMS-ANDROID.txt on the existing [v0.3.26 Release](https://github.com/Lanzkila/Kirin-Bots/releases/tag/v0.3.26) using workflow [#3](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51045675920).
 - [DONE] Preserve Release ID 492454909, tag, title, notes, draft/prerelease status and unrelated assets; keep version 0.3.26 / version code 53 and reset the replacement trigger to ENABLED=false.
 - [TODO] Verify status bar appearance in Light/Dark/System, splash duration/theme and last-page restoration after a cold app restart on a physical Android device.
