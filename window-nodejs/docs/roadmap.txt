@@ -90,7 +90,9 @@ YouTube Discord attachment upload experiment — WIP (2026-12-22)
 - [DONE] Upload the MP4 as a Discord message attachment through the HTTP API; do not open a second Gateway session or post the temporary CDN URL as the media.
 - [DONE] Require explicit --confirm-rights before downloading/re-uploading, and stop when the original embedding precheck does not return CANDIDATE_READY.
 - [DONE] Add a local MP4 fixture mode so the earlier discord-video-test.mp4 can be uploaded directly without a YouTube extraction step.
-- [DONE] Add isolated automated coverage for channel validation, configured size limits, host/redirect restrictions, local-file validation, stream caps, MP4 checks, multipart payload, Discord errors, rights confirmation and both upload paths (22 focused tests defined).
+- [DONE] Lazy-load the YouTube playback module only for the YouTube URL path, allowing --file mode to run independently.
+- [DONE] Add a regression test that copies only the attachment module into an isolated directory (without youtube-playback-experiment.js) and completes the mocked local upload.
+- [DONE] Add isolated automated coverage for channel validation, configured size limits, host/redirect restrictions, local-file validation, stream caps, MP4 checks, multipart payload, Discord errors, rights confirmation and both upload paths (23 focused tests defined).
 - [DONE] Document CLI usage, required .env values, channel permissions, size limits and status codes.
 - [TODO] Pass Node.js source CI and Windows Desktop CI on this updated branch, including the local MP4 fixture mode.
 - [TODO] Run a live attachment upload using an authorized video in a controlled Discord test channel and verify inline playback on desktop and Android.
