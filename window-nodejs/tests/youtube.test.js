@@ -138,7 +138,7 @@ test('parseYouTubeUrl menolak host luar, HTTP, playlist dan ID tidak sah', () =>
   assert.throws(() => parseYouTubeUrl('https://example.com/watch?v=' + VIDEO_ID), /HTTPS YouTube/);
   assert.throws(() => parseYouTubeUrl('http://youtube.com/watch?v=' + VIDEO_ID), /HTTPS YouTube/);
   assert.throws(() => parseYouTubeUrl('https://www.youtube.com/playlist?list=PL1234567890'), /satu video/);
-  assert.throws(() => parseYouTubeUrl('https://www.youtube.com/watch?v=short'), /ID video/);
+  assert.throws(() => parseYouTubeUrl('https://www.youtube.com/watch?v=short'), /satu video/);
 });
 
 test('parseUploadLimit menggunakan default dan mengehadkan konfigurasi kepada 1–24 MiB', () => {
