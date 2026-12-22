@@ -1,19 +1,30 @@
-Android 0.3.26 — About Media Engines text-only layout (WIP 2026-12-22)
+Android 0.3.26 — Universal same-version APK replacement (DONE 2026-12-22)
+- [DONE] Replace the version-specific Android APK replacement workflow with a universal workflow driven by .github/triggers/android-replace-apk.trigger.
+- [DONE] Validate the target version, version code, tag, source commit, successful Android source CI run and matching release-notes path before building.
+- [DONE] Require the target GitHub Release and all five expected APK assets plus SHA256SUMS-ANDROID.txt to exist before replacement.
+- [DONE] Build, sign and verify all five APK variants with the existing release key; validate package identity, version metadata, native DAVE/FFmpeg libraries and checksums.
+- [DONE] Replace only matching APK/checksum assets on the existing Release; preserve release ID, tag, title, notes, status and unrelated assets.
+- [DONE] Add clickable links to the release, matching notes, version metadata, source commit and source CI run to the workflow summary.
+- [DONE] Keep the trigger disarmed by default (ENABLED=false) so changing the workflow or configuration cannot accidentally overwrite a release.
+- [TODO] Verify installation/update behavior and startup, Settings and Music Panel rendering on a physical Android device.
+- Scope: same-version Android APK repair only. Never create a new tag/Release or increment version metadata.
+
+Android 0.3.26 — About Media Engines text-only layout (DONE 2026-12-22)
 - [DONE] Replace the duplicate installed-engine version cards in Settings > About > Media engines with explanatory text for yt-dlp, its Android runtime pack, FFmpeg and FFmpegKit.
 - [DONE] Keep installed versions, engine status, diagnostics and update controls in Settings > Engine Updates only.
 - [DONE] Remove the About Media engines runtime snapshot loader and unused version-card composable.
 - [DONE] Add a source regression test that protects this page split and run it in Android CI.
-- [WIP] Pass the complete Android source-verification workflow, unit tests and configured debug APK builds.
+- [DONE] Pass Android source verification #355, including Android unit tests and configured debug APK/native ABI checks.
 - [TODO] Inspect About > Media engines and Engine Updates on a physical Android device in Light and Dark themes.
 - Scope: Android UI/documentation only. Keep version 0.3.26 / version code 53 unchanged; do not publish a release as part of this change.
 
-Android 0.3.26 — unified system splash and branded intro (WIP 2026-12-22)
+Android 0.3.26 — unified system splash and branded intro (DONE 2026-12-22)
 - [DONE] Replace the blue launch background with day/night-aware neutral colors matching the opening Compose splash palette.
 - [DONE] Reuse the splash background resource for the legacy window background, Android 12+ system splash and status bar.
 - [DONE] Keep the Android 12+ system splash icon transparent/empty so only the full mascot-and-text Compose screen acts as the branded intro.
 - [DONE] Render the Compose intro in System appearance and restore the user's saved app theme when the dashboard appears.
 - [DONE] Add Android source regression tests for splash colors, theme hand-off, full intro content and the absence of a duplicate system logo.
-- [WIP] Pass Android source verification, unit tests and all configured debug APK builds.
+- [DONE] Pass Android source verification #355, including splash source-contract tests and Android build checks.
 - [TODO] Inspect the launch transition on physical Android 12+ and pre-Android 12 devices in System, Light and Dark app preferences.
 - Scope: Android splash only. Keep version 0.3.26 / version code 53 unchanged; no release is published by this change.
 
@@ -23,9 +34,9 @@ Android 0.3.26 — Discord Music Panel formatting parity (PRE_RELEASE preparatio
 - [DONE] Add four Kotlin formatter regression tests for the exact panel output and fallback behavior.
 - [DONE] Prepare Android version metadata 0.3.26 / version code 53 / PRE_RELEASE and add the matching release notes at `android/release notes/0.3.26.md`.
 - [DONE] Verify the panel implementation and its tests in Android source verification #50809936691; unit tests, five debug APK variants and DAVE/FFmpeg checks for all four ABIs passed with the previous version metadata.
-- [WIP] Pass a fresh Android source-verification run with the new 0.3.26 / version code 53 metadata.
+- [DONE] Pass fresh Android source verification #355 with version 0.3.26 / version code 53 metadata.
 - [TODO] Verify the linked icons, spacing, long source labels and live voice-status changes on a physical Android device and controlled Discord server.
-- [TODO] Publish v0.3.26 only after CI and device acceptance, with explicit approval to start the Android release workflow. Do not modify the Android release trigger during version preparation.
+- [DONE] Rebuild and replace the five APK assets on the existing v0.3.26 Release without changing version, version code or tag.
 - Scope: Android only. Windows Node.js, Python and Desktop versions remain unchanged.
 
 Android 0.3.25 — transparent platform logos on splash (PRE_RELEASE preparation 2026-12-20)

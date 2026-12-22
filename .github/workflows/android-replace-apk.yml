@@ -1,0 +1,522 @@
+name: Replace APKs on Existing Android Releases
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/android-replace-apk.trigger"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: kirin-bots-android-existing-release-apk-replacement
+  cancel-in-progress: false
+
+jobs:
+  replace:
+    name: Build, verify and replace existing Android APK assets
+    if: \${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      ANDROID_SIGNING_PASSWORD: \${{ secrets.ANDROID_SIGNING_PASSWORD }}
+      ANDROID_SIGNING_KEY_ALIAS: kirinbots
+      GITHUB_REPOSITORY: \${{ github.repository }}
+
+    steps:
+      - name: Check out trigger configuration
+        uses: actions/checkout@v5
+        with:
+          ref: \${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Read and validate replacement trigger
+        id: config
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          trigger = Path(".github/triggers/android-replace-apk.trigger")
+          if not trigger.is_file():
+              raise SystemExit("Android APK replacement trigger file is missing.")
+
+          values = {}
+          allowed = {
+              "ENABLED",
+              "RELEASE_VERSION",
+              "RELEASE_VERSION_CODE",
+              "RELEASE_TAG",
+              "SOURCE_SHA",
+              "SOURCE_CI_RUN_ID",
+              "NOTES_PATH",
+          }
+          for line_number, raw_line in enumerate(
+              trigger.read_text(encoding="utf-8").splitlines(), start=1
+          ):
+              line = raw_line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              if "=" not in line:
+                  raise SystemExit(f"Invalid trigger syntax at line {line_number}.")
+              key, value = (part.strip() for part in line.split("=", 1))
+              if key not in allowed:
+                  raise SystemExit(f"Unknown trigger key at line {line_number}: {key}")
+              if key in values or not value:
+                  raise SystemExit(f"Duplicate or empty trigger value: {key}")
+              values[key] = value
+
+          required = allowed
+          missing = sorted(required - values.keys())
+          if missing:
+              raise SystemExit("Missing trigger values: " + ", ".join(missing))
+
+          version = values["RELEASE_VERSION"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?", version):
+              raise SystemExit("RELEASE_VERSION must be a valid Android release version.")
+          if not re.fullmatch(r"[1-9][0-9]*", values["RELEASE_VERSION_CODE"]):
+              raise SystemExit("RELEASE_VERSION_CODE must be a positive integer.")
+          if values["RELEASE_TAG"] != f"v{version}":
+              raise SystemExit("RELEASE_TAG must match v + RELEASE_VERSION.")
+          if not re.fullmatch(r"[0-9a-f]{40}", values["SOURCE_SHA"]):
+              raise SystemExit("SOURCE_SHA must be a full lowercase 40-character commit SHA.")
+          if not re.fullmatch(r"[1-9][0-9]*", values["SOURCE_CI_RUN_ID"]):
+              raise SystemExit("SOURCE_CI_RUN_ID must be a positive workflow run ID.")
+          if values["NOTES_PATH"] != f"android/release notes/{version}.md":
+              raise SystemExit("NOTES_PATH must point to the matching Android release notes.")
+
+          enabled = values["ENABLED"].lower()
+          if enabled not in {"true", "false"}:
+              raise SystemExit("ENABLED must be true or false.")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"enabled={enabled}\n")
+              output.write(f"source_sha={values['SOURCE_SHA']}\n")
+              output.write(f"ci_run_id={values['SOURCE_CI_RUN_ID']}\n")
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              for key, value in values.items():
+                  env.write(f"{key}={value}\n")
+
+          print(
+              f"Replacement trigger validated: {version} "
+              f"(versionCode {values['RELEASE_VERSION_CODE']}, "
+              f"tag {values['RELEASE_TAG']}, enabled={enabled})."
+          )
+          PY
+
+      - name: Report disabled replacement trigger
+        if: steps.config.outputs.enabled == 'false'
+        run: |
+          {
+            echo "### Android APK replacement is not armed"
+            echo "- No APK build or release asset was changed."
+            echo "- Set ENABLED=true in .github/triggers/android-replace-apk.trigger when preparing a verified repair."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Confirm the configured Android source verification passed
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_CI_RUN_ID" > "$RUNNER_TEMP/android-source-verification.json"
+          python3 - "$RUNNER_TEMP/android-source-verification.json" <<'PY'
+          import json
+          import os
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              run = json.load(stream)
+
+          expected = {
+              "status": "completed",
+              "conclusion": "success",
+              "head_branch": "main",
+              "head_sha": os.environ["SOURCE_SHA"],
+              "path": ".github/workflows/android.yml",
+          }
+          for key, value in expected.items():
+              if run.get(key) != value:
+                  raise SystemExit(
+                      f"Configured Android source CI mismatch: {key} "
+                      f"expected {value!r}, received {run.get(key)!r}."
+                  )
+          print(
+              f"Verified successful Android source CI run "
+              f"#{os.environ['SOURCE_CI_RUN_ID']} for {os.environ['SOURCE_SHA']}."
+          )
+          PY
+
+      - name: Check out the exact CI-verified Android source
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: \${{ steps.config.outputs.source_sha }}
+          fetch-depth: 1
+
+      - name: Verify version metadata and release notes
+        if: steps.config.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version_file = Path("android/buildsrc/version.kt")
+          notes_file = Path(os.environ["NOTES_PATH"])
+          if not version_file.is_file():
+              raise SystemExit("Android version source is missing.")
+          if not notes_file.is_file():
+              raise SystemExit(f"Matching release notes are missing: {notes_file}")
+
+          source = version_file.read_text(encoding="utf-8")
+          expected = {
+              "VERSION_NAME": os.environ["RELEASE_VERSION"],
+              "VERSION_CODE": os.environ["RELEASE_VERSION_CODE"],
+          }
+          for key, value in expected.items():
+              match = re.search(
+                  rf'(?m)^\s*const val {key}\s*=\s*"?([A-Za-z0-9._-]+)"?',
+                  source,
+              )
+              if not match or match.group(1) != value:
+                  raise SystemExit(f"{key} does not match the requested replacement target.")
+
+          notes = notes_file.read_text(encoding="utf-8")
+          if not notes.lstrip().startswith(f"# Kirin Bots Android {os.environ['RELEASE_VERSION']}"):
+              raise SystemExit("Release notes title does not match the replacement version.")
+          print(
+              f"Verified version {os.environ['RELEASE_VERSION']} / "
+              f"versionCode {os.environ['RELEASE_VERSION_CODE']} and matching notes."
+          )
+          PY
+
+      - name: Set up JDK 17
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.11
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Configure persistent Android release signing key
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: \${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$ANDROID_SIGNING_PASSWORD" || -z "$ANDROID_SIGNING_KEYSTORE_BASE64" ]]; then
+            echo "::error::Missing Android release signing secrets."
+            exit 1
+          fi
+          KEYSTORE_PATH="$GITHUB_WORKSPACE/android/signing/kirin-bots-upload.jks"
+          mkdir -p "$(dirname "$KEYSTORE_PATH")"
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH"
+          keytool -list -keystore "$KEYSTORE_PATH" \
+            -storepass "$ANDROID_SIGNING_PASSWORD" \
+            -alias "$ANDROID_SIGNING_KEY_ALIAS" >/dev/null
+          echo "ANDROID_SIGNING_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Set up Ruby and Fastlane
+        if: steps.config.outputs.enabled == 'true'
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: android
+
+      - name: Set up Android SDK, NDK and CMake
+        if: steps.config.outputs.enabled == 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: platform-tools
+
+      - name: Install pinned Android SDK components
+        if: steps.config.outputs.enabled == 'true'
+        run: |
+          sdkmanager \
+            "platforms;android-37.0" \
+            "platforms;android-35" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.31.0"
+
+      - name: Cache all-ABI FFmpegKit AAR
+        if: steps.config.outputs.enabled == 'true'
+        id: ffmpeg-aar-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            android/app/libs/ffmpeg-kit-full-4abi.aar
+            android/app/libs/ffmpeg-kit-full-4abi.aar.version
+          key: kirinbots-ffmpegkit-8.1.9-ndk-r27c-gnutls-https-v3-\${{ hashFiles('android/tools/build-ffmpeg-android.sh') }}
+
+      - name: Install FFmpeg build dependencies
+        if: steps.config.outputs.enabled == 'true' && steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y autoconf automake libtool pkg-config curl git \
+            build-essential yasm nasm gperf texinfo bison ragel python3 python3-pip \
+            unzip zip wget meson ninja-build doxygen cmake autogen autopoint \
+            groff gtk-doc-tools libtasn1-bin
+
+      - name: Build and verify FFmpegKit for all four ABIs
+        if: steps.config.outputs.enabled == 'true' && steps.ffmpeg-aar-cache.outputs.cache-hit != 'true'
+        working-directory: android
+        run: bash tools/build-ffmpeg-android.sh
+
+      - name: Install Ninja for native DAVE build
+        if: steps.config.outputs.enabled == 'true' && steps.ffmpeg-aar-cache.outputs.cache-hit == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build
+
+      - name: Add Android CMake to PATH
+        if: steps.config.outputs.enabled == 'true'
+        run: echo "$ANDROID_HOME/cmake/3.31.0/bin" >> "$GITHUB_PATH"
+
+      - name: Set up Gradle
+        if: steps.config.outputs.enabled == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.6.0"
+
+      - name: Generate Gradle wrapper
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: android
+        run: gradle wrapper --gradle-version 9.6.0 --distribution-type bin
+
+      - name: Build five Android APK variants
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: android
+        run: bundle exec fastlane android build_apks
+
+      - name: Stage five version-matched APKs
+        if: steps.config.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-assets/android
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK="android/dist/apk/KirinBots-$RELEASE_VERSION-$ABI.apk"
+            test -s "$APK"
+            cp "$APK" release-assets/android/
+          done
+          test -s android/dist/apk/SHA256SUMS.txt
+          cp android/dist/apk/SHA256SUMS.txt release-assets/android/SHA256SUMS-ANDROID.txt
+
+      - name: Sign all APKs with the existing release key
+        if: steps.config.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -x "$APKSIGNER"
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK="release-assets/android/KirinBots-$RELEASE_VERSION-$ABI.apk"
+            SIGNED="$APK.signed"
+            "$APKSIGNER" sign --ks "$ANDROID_SIGNING_KEYSTORE_PATH" \
+              --ks-key-alias "$ANDROID_SIGNING_KEY_ALIAS" \
+              --ks-pass env:ANDROID_SIGNING_PASSWORD \
+              --key-pass env:ANDROID_SIGNING_PASSWORD \
+              --v4-signing-enabled false --out "$SIGNED" "$APK"
+            "$APKSIGNER" verify --verbose "$SIGNED"
+            mv -f "$SIGNED" "$APK"
+            rm -f "$SIGNED.idsig" "$APK.idsig"
+          done
+          (cd release-assets/android && sha256sum ./*.apk > SHA256SUMS-ANDROID.txt)
+
+      - name: Verify APK signatures, package identity, version and ABIs
+        if: steps.config.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          AAPT="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name aapt -print | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -type f -name apksigner -print | sort -V | tail -n 1)"
+          EXPECTED_PACKAGE="com.lanzkila.kirinbots"
+          EXPECTED_CERT="$(keytool -exportcert -keystore "$ANDROID_SIGNING_KEYSTORE_PATH" -storepass "$ANDROID_SIGNING_PASSWORD" -alias "$ANDROID_SIGNING_KEY_ALIAS" | sha256sum | awk '{print $1}')"
+          test -x "$AAPT"
+          test -x "$APKSIGNER"
+          [[ "$EXPECTED_CERT" =~ ^[a-f0-9]{64}$ ]]
+          (cd release-assets/android && sha256sum -c SHA256SUMS-ANDROID.txt)
+
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK="release-assets/android/KirinBots-$RELEASE_VERSION-$ABI.apk"
+            "$APKSIGNER" verify --verbose "$APK"
+            CERT_OUTPUT="$("$APKSIGNER" verify --print-certs "$APK" 2>&1)"
+            APK_CERT="$(sed -nE 's/^.*certificate SHA-256 digest:[[:space:]]*//p' <<< "$CERT_OUTPUT" | head -n 1 | tr -d ':[:space:]' | tr '[:upper:]' '[:lower:]')"
+            [[ "$APK_CERT" == "$EXPECTED_CERT" ]]
+
+            BADGING="$("$AAPT" dump badging "$APK")"
+            PACKAGE_LINE="$(printf '%s\n' "$BADGING" | grep -m1 '^package: ')"
+            APK_PACKAGE="$(awk -F"'" '{print $2}' <<< "$PACKAGE_LINE")"
+            APK_VERSION_CODE="$(awk -F"'" '{print $4}' <<< "$PACKAGE_LINE")"
+            APK_VERSION_NAME="$(awk -F"'" '{print $6}' <<< "$PACKAGE_LINE")"
+            [[ "$APK_PACKAGE" == "$EXPECTED_PACKAGE" ]]
+            [[ "$APK_VERSION_CODE" == "$RELEASE_VERSION_CODE" ]]
+            [[ "$APK_VERSION_NAME" == "$RELEASE_VERSION" ]]
+            echo "Verified $ABI: $APK_VERSION_NAME ($APK_VERSION_CODE)"
+          done
+
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          apk_dir = Path("release-assets/android")
+          abis = {"armeabi-v7a", "arm64-v8a", "x86", "x86_64"}
+          version = os.environ["RELEASE_VERSION"]
+          for variant in ("universal", *sorted(abis)):
+              supported = abis if variant == "universal" else {variant}
+              required = {f"lib/{abi}/libdave-jvm.so" for abi in supported}
+              required |= {f"lib/{abi}/libavcodec.so" for abi in supported}
+              apk = apk_dir / f"KirinBots-{version}-{variant}.apk"
+              with ZipFile(apk) as archive:
+                  missing = sorted(required - set(archive.namelist()))
+              if missing:
+                  raise SystemExit(
+                      f"{variant} missing native libraries: " + ", ".join(missing)
+                  )
+          print("Verified DAVE and FFmpeg native libraries in all five APK variants.")
+          PY
+
+      - name: Replace assets on the existing release only
+        if: steps.config.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: \${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release-before.json"
+          python3 - "$RUNNER_TEMP/release-before.json" <<'PY'
+          import json
+          import os
+          import sys
+
+          version = os.environ["RELEASE_VERSION"]
+          expected = {
+              f"KirinBots-{version}-universal.apk",
+              f"KirinBots-{version}-armeabi-v7a.apk",
+              f"KirinBots-{version}-arm64-v8a.apk",
+              f"KirinBots-{version}-x86.apk",
+              f"KirinBots-{version}-x86_64.apk",
+              "SHA256SUMS-ANDROID.txt",
+          }
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              release = json.load(stream)
+
+          actual = {asset["name"] for asset in release.get("assets", [])}
+          if release.get("tag_name") != os.environ["RELEASE_TAG"] or release.get("draft"):
+              raise SystemExit("The configured target must be an existing published GitHub Release.")
+          missing = sorted(expected - actual)
+          if missing:
+              raise SystemExit(
+                  "The existing release is missing expected APK assets: " + ", ".join(missing)
+              )
+          print(
+              f"Confirmed existing release {release['tag_name']} "
+              f"with all {len(expected)} replaceable APK/checksum assets."
+          )
+          PY
+
+          APK_FILES=()
+          for ABI in universal armeabi-v7a arm64-v8a x86 x86_64; do
+            APK_FILES+=("release-assets/android/KirinBots-$RELEASE_VERSION-$ABI.apk")
+          done
+          gh release upload "$RELEASE_TAG" \
+            "\${APK_FILES[@]}" \
+            release-assets/android/SHA256SUMS-ANDROID.txt \
+            --clobber
+
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" > "$RUNNER_TEMP/release-after.json"
+          python3 - "$RUNNER_TEMP/release-before.json" "$RUNNER_TEMP/release-after.json" <<'PY'
+          import json
+          import os
+          import sys
+
+          version = os.environ["RELEASE_VERSION"]
+          target_names = {
+              f"KirinBots-{version}-universal.apk",
+              f"KirinBots-{version}-armeabi-v7a.apk",
+              f"KirinBots-{version}-arm64-v8a.apk",
+              f"KirinBots-{version}-x86.apk",
+              f"KirinBots-{version}-x86_64.apk",
+              "SHA256SUMS-ANDROID.txt",
+          }
+
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              before = json.load(stream)
+          with open(sys.argv[2], encoding="utf-8") as stream:
+              after = json.load(stream)
+
+          for field in ("id", "tag_name", "name", "body", "draft", "prerelease", "target_commitish", "created_at"):
+              if before.get(field) != after.get(field):
+                  raise SystemExit(f"Release metadata unexpectedly changed: {field}")
+
+          before_assets = {asset["name"]: asset for asset in before.get("assets", [])}
+          after_assets = {asset["name"]: asset for asset in after.get("assets", [])}
+          if not target_names.issubset(after_assets):
+              raise SystemExit("One or more replacement APK/checksum assets are missing afterward.")
+
+          for name in target_names:
+              if before_assets[name]["id"] == after_assets[name]["id"]:
+                  raise SystemExit(f"The existing release asset was not replaced: {name}")
+
+          before_other = {
+              name: (asset["id"], asset.get("digest"), asset["size"])
+              for name, asset in before_assets.items()
+              if name not in target_names
+          }
+          after_other = {
+              name: (asset["id"], asset.get("digest"), asset["size"])
+              for name, asset in after_assets.items()
+              if name not in target_names
+          }
+          if before_other != after_other:
+              raise SystemExit("An unrelated asset on the existing release was changed.")
+
+          print(
+              "Verified the existing Release/tag/notes metadata is unchanged, "
+              "all six APK/checksum assets were replaced, and unrelated assets were preserved."
+          )
+          PY
+
+      - name: Publish replacement summary with version and notes links
+        if: steps.config.outputs.enabled == 'true'
+        shell: bash
+        run: |
+          NOTES_URL="https://github.com/$GITHUB_REPOSITORY/blob/main/\${NOTES_PATH// /%20}"
+          VERSION_URL="https://github.com/$GITHUB_REPOSITORY/blob/main/android/buildsrc/version.kt"
+          RELEASE_URL="https://github.com/$GITHUB_REPOSITORY/releases/tag/$RELEASE_TAG"
+          SOURCE_URL="https://github.com/$GITHUB_REPOSITORY/commit/$SOURCE_SHA"
+          CI_URL="https://github.com/$GITHUB_REPOSITORY/actions/runs/$SOURCE_CI_RUN_ID"
+          {
+            echo "### Existing Android release APKs replaced"
+            echo "- Version: [$RELEASE_VERSION]($RELEASE_URL)"
+            echo "- Version code: $RELEASE_VERSION_CODE"
+            echo "- Release notes: [$NOTES_PATH]($NOTES_URL)"
+            echo "- Version metadata: [android/buildsrc/version.kt]($VERSION_URL)"
+            echo "- Verified source: [\${SOURCE_SHA:0:12}]($SOURCE_URL)"
+            echo "- Android source CI: [run #$SOURCE_CI_RUN_ID]($CI_URL)"
+            echo "- Replaced: five ABI APKs and SHA256SUMS-ANDROID.txt"
+            echo "- Existing tag, release ID, title, notes and release status: preserved"
+            echo "- New tag/release/version bump: none"
+            echo "- APKs uploaded as Actions artifacts: no"
+          } >> "$GITHUB_STEP_SUMMARY"
