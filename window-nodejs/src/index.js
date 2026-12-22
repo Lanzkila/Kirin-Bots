@@ -343,8 +343,8 @@ client.on(Events.MessageCreate, async message => {
 
     if (name === 'youtube') {
       const raw = String(match[2] || '').trim();
-      const rightsConfirmed = /(?:^|\\s)--confirm-rights(?:\\s|$)/i.test(raw);
-      const link = raw.replace(/(?:^|\\s)--confirm-rights(?:\\s|$)/ig, ' ').trim();
+      const rightsConfirmed = /(?:^|\s)--confirm-rights(?:\s|$)/i.test(raw);
+      const link = raw.replace(/(?:^|\s)--confirm-rights(?:\s|$)/ig, ' ').trim();
       if (!link) {
         return message.reply(`❌ Gunakan \`${prefix}yt <URL_YOUTUBE> --confirm-rights\`.`);
       }
