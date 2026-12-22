@@ -4,7 +4,18 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:03 MYT_
+_Generated: 22 Dec 2026 • 20:22 MYT_
+
+## 22 Dec 2026 • 20:22 MYT — `2391b9f`
+
+**fix(desktop): restore native SVG media settings icon**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2391b9f14bc260e1cc2209b866fccd0a94efdb44)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 20:03 MYT — `a27a6dd`
 
@@ -877,13 +888,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912e60c6251d3dd8ecfc31377bc0ed49f964a1a1)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 19:36 MYT — `fd5fac4`
-
-**test(desktop): verify backup control bridge requests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd5fac44669a238b1be7697868554aee4419be28)
-
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
 
 ---
 
