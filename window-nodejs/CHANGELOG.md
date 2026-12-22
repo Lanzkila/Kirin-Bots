@@ -4,7 +4,21 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:05 MYT_
+_Generated: 23 Dec 2026 • 01:06 MYT_
+
+## 23 Dec 2026 • 01:06 MYT — `3ac4164`
+
+**test(youtube): assert Kirin Live Player panel header**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ac41647d4e83488541918c3a2749623885a1dbf)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 23 Dec 2026 • 01:06 MYT — `8eb7198`
+
+**feat(youtube): style live status panel like Kirin Live Player mockup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eb719845a4c0e2493d5efc37922236c0d54f97d)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 23 Dec 2026 • 01:05 MYT — `2237f8e`
 
@@ -811,27 +825,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `window-nodejs/src/music-panel.js`
 - ✏️ Updated: `window-nodejs/src/music.js`
 - ✏️ Updated: `window-nodejs/test/music-playlist-panel.test.js`
-
-## 21 Dec 2026 • 23:27 MYT — `24d882d`
-
-**feat(music): add interactive playlist library panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24d882d17de8b2546e657ae3c37b9001fc730bc9)
-
-- ✏️ Updated: `window-nodejs/package.json`
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-- ✏️ Updated: `window-nodejs/src/index.js`
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
-- ✏️ Updated: `window-nodejs/src/music-store.js`
-- ✏️ Updated: `window-nodejs/src/music.js`
-- ➕ Added: `window-nodejs/test/music-playlist-panel.test.js`
-
-## 21 Dec 2026 • 23:12 MYT — `7b5beb4`
-
-**feat(music): redesign Now Playing receipt card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b5beb40d5847b6126b73dca269ef83921671d03)
-
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
-- ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
 
 ---
 
