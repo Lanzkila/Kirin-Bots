@@ -312,13 +312,41 @@ The original bot engine remains separate from this application.</pre>
               </div>
               <p class="panel-description">Choose the activity type and text shown while Auto mode is disabled.</p>
               <form id="presence-manual-form" class="presence-form">
-                <label for="presence-manual-type">Activity type</label>
-                <select id="presence-manual-type" name="activityType">
-                  <option value="playing">Playing</option>
-                  <option value="listening">Listening</option>
-                  <option value="watching">Watching</option>
-                  <option value="competing">Competing</option>
-                </select>
+                <label for="presence-type-trigger" id="presence-manual-type-label">Activity type</label>
+                <div class="presence-type-dropdown" id="presence-type-dropdown">
+                  <select id="presence-manual-type" name="activityType" class="presence-select-native" tabindex="-1" aria-hidden="true">
+                    <option value="playing">Playing</option>
+                    <option value="listening">Listening</option>
+                    <option value="watching">Watching</option>
+                    <option value="competing">Competing</option>
+                  </select>
+                  <button class="presence-select-trigger" id="presence-type-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="presence-type-menu" aria-labelledby="presence-manual-type-label presence-type-value" disabled>
+                    <span class="presence-select-value" id="presence-type-value">Playing</span>
+                    <svg class="presence-select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+                  </button>
+                  <div class="presence-select-menu" id="presence-type-menu" role="listbox" aria-labelledby="presence-manual-type-label" hidden>
+                    <div class="presence-select-option" id="presence-type-playing" role="option" data-value="playing" aria-selected="true" tabindex="0">
+                      <span class="presence-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 8h10a4 4 0 0 1 3.8 5.2l-1 3a2 2 0 0 1-3.3.8L14.7 15H9.3l-1.8 2a2 2 0 0 1-3.3-.8l-1-3A4 4 0 0 1 7 8Z"/><path d="M8 10.5v3m-1.5-1.5h3M16.5 11.2h.01M18 13h.01"/></svg></span>
+                      <span class="presence-option-copy"><strong>Playing</strong><small>Show a game or activity</small></span>
+                      <span class="presence-option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+                    </div>
+                    <div class="presence-select-option" id="presence-type-listening" role="option" data-value="listening" aria-selected="false" tabindex="-1">
+                      <span class="presence-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v1"/><path d="M3 13h3v6H5a2 2 0 0 1-2-2v-4Zm18 0h-3v6h1a2 2 0 0 0 2-2v-4Z"/></svg></span>
+                      <span class="presence-option-copy"><strong>Listening</strong><small>Show music or audio</small></span>
+                      <span class="presence-option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+                    </div>
+                    <div class="presence-select-option" id="presence-type-watching" role="option" data-value="watching" aria-selected="false" tabindex="-1">
+                      <span class="presence-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="m10 9 5 2.5-5 2.5V9Zm-3 13h10m-5-4v4"/></svg></span>
+                      <span class="presence-option-copy"><strong>Watching</strong><small>Show a video or stream</small></span>
+                      <span class="presence-option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+                    </div>
+                    <div class="presence-select-option" id="presence-type-competing" role="option" data-value="competing" aria-selected="false" tabindex="-1">
+                      <span class="presence-option-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 0v5m-4 3h8m-7-3h6l1 3H8l1-3Z"/></svg></span>
+                      <span class="presence-option-copy"><strong>Competing</strong><small>Show a competitive event</small></span>
+                      <span class="presence-option-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span>
+                    </div>
+                  </div>
+                </div>
                 <label for="presence-manual-text">Activity text</label>
                 <input id="presence-manual-text" name="text" type="text" maxlength="128" autocomplete="off" spellcheck="false" value="/help" placeholder="Enter activity text">
                 <div class="presence-input-footer">

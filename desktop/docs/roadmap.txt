@@ -1,3 +1,12 @@
+Desktop Presence Activity type dropdown — WIP (2026-12-22)
+- [DONE] Replace the classic native popup UI with a themed custom activity-type menu and four descriptive, icon-backed options.
+- [DONE] Keep the original native select as the form-value source so Manual Presence continues sending the same activityType values.
+- [DONE] Synchronize selected state with live Presence snapshots and preserve existing dirty-state handling.
+- [DONE] Add keyboard navigation (Arrow keys, Home/End, Enter/Space, Escape), outside-click closing and disabled-state handling.
+- [DONE] Increase trigger right padding and chevron spacing; add a UI contract check for markup, behavior and menu styling.
+- [WIP] Run Desktop JavaScript/UI checks, controller tests, Windows bot tests, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Inspect dropdown opening, selection, keyboard navigation and popup placement in the installed Windows Desktop app on a physical PC.
+
 Desktop Presence panels — equal 50/50 layout (WIP 2026-12-22)
 - [DONE] Give LIVE PREVIEW and MANUAL MODE equal-width grid columns (50/50) on desktop.
 - [DONE] Stretch both outer panels to the same height and let the inner live preview card fill the remaining vertical space.

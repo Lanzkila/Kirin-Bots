@@ -98,6 +98,15 @@ const presenceIds = [
   'presence-rotation-list',
   'presence-manual-form',
   'presence-manual-type',
+  'presence-type-dropdown',
+  'presence-type-trigger',
+  'presence-type-value',
+  'presence-type-menu',
+  'presence-type-playing',
+  'presence-type-listening',
+  'presence-type-watching',
+  'presence-type-competing',
+  'presence-manual-type-label',
   'presence-manual-text',
   'presence-manual-count',
   'presence-save-manual',
@@ -274,6 +283,37 @@ const versionLabelsWired = !html.includes('id="desktop-sidebar-version"')
   && js.includes("elements.desktopHeaderVersion.textContent = 'Unknown'")
   && tauriSource.includes('fn get_desktop_app_version')
   && tauriSource.includes('get_desktop_app_version,');
+const presenceActivityTypeDropdownWired = (() => {
+  const nativeSelect = html.match(/<select id="presence-manual-type" name="activityType" class="presence-select-native" tabindex="-1" aria-hidden="true">[\\s\\S]*?<\\/select>/)?.[0] || '';
+  const trigger = html.match(/<button class="presence-select-trigger" id="presence-type-trigger"[\\s\\S]*?<\\/button>/)?.[0] || '';
+  const menuStart = html.indexOf('<div class="presence-select-menu" id="presence-type-menu"');
+  const menuEnd = html.indexOf('</div>', menuStart);
+  const menu = menuStart >= 0 ? html.slice(menuStart, html.indexOf('                </div>', menuStart) + 22) : '';
+  const optionValues = [...html.matchAll(/role="option" data-value="([^"]+)"/g)].map(match => match[1]);
+  return /name="activityType"/.test(nativeSelect)
+    && /aria-hidden="true"/.test(nativeSelect)
+    && /aria-haspopup="listbox"/.test(trigger)
+    && /aria-controls="presence-type-menu"/.test(trigger)
+    && menu.includes('role="listbox"')
+    && ['playing', 'listening', 'watching', 'competing'].every(value => optionValues.includes(value))
+    && js.includes('function syncPresenceActivityTypeMenu()')
+    && js.includes('function setPresenceTypeMenuOpen(')
+    && js.includes('function focusPresenceTypeOption(')
+    && js.includes('function selectPresenceActivityType(')
+    && js.includes("elements.presenceTypeMenu.addEventListener('keydown'")
+    && js.includes("elements.presenceTypeTrigger.addEventListener('keydown'")
+    && js.includes("document.addEventListener('pointerdown'")
+    && js.includes("elements.presenceManualType.dispatchEvent(new Event('change', { bubbles: true }))")
+    && js.includes('elements.presenceTypeTrigger.disabled = disabled')
+    && cssArrowHasSpacing(style);
+})();
+function cssArrowHasSpacing(value) {
+  return /\.presence-select-trigger\s*\{[^}]*padding:\s*0 15px 0 12px;/.test(value)
+    && /\.presence-select-chevron\s*\{[^}]*width:\s*16px;[^}]*flex:\s*0 0 16px;/.test(value)
+    && /\.presence-select-menu\s*\{[^}]*top:\s*calc\(100% \+ 8px\);/.test(value)
+    && /\.presence-select-option\s*\{[^}]*min-height:\s*51px;/.test(value);
+}
+
 const presencePanelsEqualSizing = (() => {
   const grid = style.match(/\.presence-layout\s*\{([^}]*)\}/)?.[1] || '';
   const preview = style.match(/\.presence-preview-panel\s*\{([^}]*)\}/)?.[1] || '';
@@ -346,6 +386,7 @@ if (!runtimeConsoleHeaderWired) failures.push('Runtime Console must use the DIAG
 if (!consoleControlsPositioned) failures.push('Copy logs and Refresh logs must be beside Process output inside the console panel, not in the page header.');
 if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');
 if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
+if (!presenceActivityTypeDropdownWired) failures.push('Presence Activity type must use the accessible themed custom listbox, preserve the native form value, support keyboard/outside close, and keep the chevron spaced from the edge.');
 if (!presencePanelsEqualSizing) failures.push('Presence LIVE PREVIEW and MANUAL MODE panels must use equal 50/50 columns and stretch to the same height, with a single-column responsive layout.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');

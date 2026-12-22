@@ -70,6 +70,10 @@ const elements = {
   presenceRotationList: document.getElementById('presence-rotation-list'),
   presenceManualForm: document.getElementById('presence-manual-form'),
   presenceManualType: document.getElementById('presence-manual-type'),
+  presenceTypeDropdown: document.getElementById('presence-type-dropdown'),
+  presenceTypeTrigger: document.getElementById('presence-type-trigger'),
+  presenceTypeValue: document.getElementById('presence-type-value'),
+  presenceTypeMenu: document.getElementById('presence-type-menu'),
   presenceManualText: document.getElementById('presence-manual-text'),
   presenceManualCount: document.getElementById('presence-manual-count'),
   presenceSaveManual: document.getElementById('presence-save-manual'),
@@ -809,10 +813,67 @@ async function refreshStatus() {
 }
 
 
+function getPresenceTypeOptions() {
+  return Array.from(elements.presenceTypeMenu.querySelectorAll('[role="option"]'));
+}
+
+function syncPresenceActivityTypeMenu() {
+  const options = getPresenceTypeOptions();
+  const selected = options.find(option => option.dataset.value === elements.presenceManualType.value);
+  if (!selected) return;
+
+  const selectedLabel = selected.querySelector('.presence-option-copy strong');
+  elements.presenceTypeValue.textContent = selectedLabel?.textContent || selected.dataset.value;
+  for (const option of options) {
+    const isSelected = option === selected;
+    option.setAttribute('aria-selected', String(isSelected));
+    option.tabIndex = isSelected ? 0 : -1;
+  }
+}
+
+function setPresenceTypeMenuOpen(open, focusCurrent = false, restoreTrigger = false) {
+  if (open && elements.presenceTypeTrigger.disabled) return;
+
+  elements.presenceTypeMenu.hidden = !open;
+  elements.presenceTypeTrigger.setAttribute('aria-expanded', String(open));
+  elements.presenceTypeTrigger.classList.toggle('is-open', open);
+
+  if (open && focusCurrent) {
+    const options = getPresenceTypeOptions();
+    const selected = options.find(option => option.dataset.value === elements.presenceManualType.value);
+    (selected || options[0])?.focus();
+  } else if (!open && restoreTrigger) {
+    elements.presenceTypeTrigger.focus();
+  }
+}
+
+function focusPresenceTypeOption(index) {
+  const options = getPresenceTypeOptions();
+  if (!options.length) return;
+
+  const nextIndex = (index + options.length) % options.length;
+  for (let optionIndex = 0; optionIndex < options.length; optionIndex += 1) {
+    options[optionIndex].tabIndex = optionIndex === nextIndex ? 0 : -1;
+  }
+  options[nextIndex].focus();
+}
+
+function selectPresenceActivityType(value) {
+  const isSupported = getPresenceTypeOptions().some(option => option.dataset.value === value);
+  if (!isSupported || elements.presenceManualType.disabled) return;
+
+  elements.presenceManualType.value = value;
+  syncPresenceActivityTypeMenu();
+  elements.presenceManualType.dispatchEvent(new Event('change', { bubbles: true }));
+  setPresenceTypeMenuOpen(false, false, true);
+}
+
 function updatePresenceButtons() {
   const ready = Boolean(lastStatus?.running && presenceStatus?.running);
   const disabled = !ready || actionBusy || presenceBusy;
   elements.presenceManualType.disabled = disabled;
+  elements.presenceTypeTrigger.disabled = disabled;
+  if (disabled && !elements.presenceTypeMenu.hidden) setPresenceTypeMenuOpen(false);
   elements.presenceManualText.disabled = disabled;
   elements.presenceInterval.disabled = disabled;
   elements.presenceSaveManual.disabled = disabled;
@@ -910,6 +971,7 @@ function renderPresence() {
 
   if (!presenceManualDirty) {
     if (manual.type) elements.presenceManualType.value = manual.type;
+    syncPresenceActivityTypeMenu();
     if (typeof manual.text === 'string') {
       elements.presenceManualText.value = manual.text;
       updatePresenceTextCount();
@@ -995,8 +1057,76 @@ for (const button of navButtons) {
 }
 
 
+syncPresenceActivityTypeMenu();
+
+elements.presenceTypeTrigger.addEventListener('click', () => {
+  const shouldOpen = elements.presenceTypeMenu.hidden;
+  setPresenceTypeMenuOpen(shouldOpen, shouldOpen);
+});
+
+elements.presenceTypeTrigger.addEventListener('keydown', event => {
+  if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
+    event.preventDefault();
+    setPresenceTypeMenuOpen(true, true);
+  } else if (event.key === 'Escape' && !elements.presenceTypeMenu.hidden) {
+    event.preventDefault();
+    setPresenceTypeMenuOpen(false, false, true);
+  }
+});
+
+elements.presenceTypeMenu.addEventListener('click', event => {
+  const option = event.target.closest('[role="option"]');
+  if (!option || !elements.presenceTypeMenu.contains(option)) return;
+  selectPresenceActivityType(option.dataset.value);
+});
+
+elements.presenceTypeMenu.addEventListener('keydown', event => {
+  const options = getPresenceTypeOptions();
+  const activeIndex = options.indexOf(document.activeElement);
+
+  switch (event.key) {
+    case 'ArrowDown':
+      event.preventDefault();
+      focusPresenceTypeOption(activeIndex + 1);
+      break;
+    case 'ArrowUp':
+      event.preventDefault();
+      focusPresenceTypeOption(activeIndex - 1);
+      break;
+    case 'Home':
+      event.preventDefault();
+      focusPresenceTypeOption(0);
+      break;
+    case 'End':
+      event.preventDefault();
+      focusPresenceTypeOption(options.length - 1);
+      break;
+    case 'Enter':
+    case ' ':
+      event.preventDefault();
+      if (activeIndex >= 0) selectPresenceActivityType(options[activeIndex].dataset.value);
+      break;
+    case 'Escape':
+      event.preventDefault();
+      setPresenceTypeMenuOpen(false, false, true);
+      break;
+    case 'Tab':
+      setPresenceTypeMenuOpen(false);
+      break;
+    default:
+      break;
+  }
+});
+
+document.addEventListener('pointerdown', event => {
+  if (!elements.presenceTypeDropdown.contains(event.target)) {
+    setPresenceTypeMenuOpen(false);
+  }
+});
+
 elements.presenceManualType.addEventListener('change', () => {
   presenceManualDirty = true;
+  syncPresenceActivityTypeMenu();
 });
 elements.presenceManualText.addEventListener('input', () => {
   presenceManualDirty = true;

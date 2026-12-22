@@ -784,6 +784,167 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .presence-form select:focus { border-color: rgba(154,140,255,.6); outline: 2px solid rgba(154,140,255,.14); }
 .presence-form input:disabled,
 .presence-form select:disabled { opacity: .48; cursor: not-allowed; }
+.presence-type-dropdown {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.presence-form .presence-select-native {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  pointer-events: none;
+}
+.presence-select-trigger {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 15px 0 12px;
+  border: 1px solid var(--stroke-strong);
+  border-radius: 9px;
+  color: #e8edfc;
+  background: linear-gradient(145deg, rgba(13,21,39,.94), rgba(8,14,27,.78));
+  text-align: left;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.presence-select-trigger:hover:not(:disabled),
+.presence-select-trigger.is-open {
+  border-color: rgba(154,140,255,.55);
+  background: linear-gradient(145deg, rgba(24,31,57,.98), rgba(10,17,32,.94));
+}
+.presence-select-trigger:focus-visible {
+  outline: 2px solid rgba(154,140,255,.22);
+  outline-offset: 2px;
+  border-color: rgba(154,140,255,.7);
+}
+.presence-select-trigger:disabled { opacity: .48; cursor: not-allowed; }
+.presence-select-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.presence-select-chevron {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin-left: auto;
+  color: #9daaca;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease, color .18s ease;
+}
+.presence-select-trigger.is-open .presence-select-chevron {
+  color: #c6bdff;
+  transform: rotate(180deg);
+}
+.presence-select-menu {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  right: 0;
+  left: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 252px;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid rgba(160,151,225,.24);
+  border-radius: 12px;
+  background: rgba(13,21,39,.98);
+  box-shadow: 0 18px 42px rgba(0,0,0,.42), inset 0 1px rgba(255,255,255,.035);
+  backdrop-filter: blur(18px);
+}
+.presence-select-option {
+  width: 100%;
+  min-width: 0;
+  min-height: 51px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #dce5f8;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .14s ease, background .14s ease;
+}
+.presence-select-option:hover,
+.presence-select-option:focus-visible {
+  outline: none;
+  border-color: rgba(154,140,255,.2);
+  background: rgba(139,124,255,.1);
+}
+.presence-select-option[aria-selected="true"] {
+  border-color: rgba(154,140,255,.24);
+  background: linear-gradient(100deg, rgba(139,124,255,.15), rgba(139,124,255,.055));
+}
+.presence-select-option:focus-visible {
+  outline: 2px solid rgba(154,140,255,.55);
+  outline-offset: 1px;
+}
+.presence-option-icon {
+  width: 33px;
+  height: 33px;
+  flex: 0 0 33px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(153,140,255,.16);
+  border-radius: 9px;
+  color: #bcb2ff;
+  background: rgba(139,124,255,.09);
+}
+.presence-option-icon svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.presence-option-copy { min-width: 0; display: grid; gap: 3px; }
+.presence-option-copy strong { color: #e8edfc; font-size: 10px; font-weight: 750; }
+.presence-option-copy small { color: var(--muted); font-size: 8px; line-height: 1.35; }
+.presence-option-check {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  color: #bdb3ff;
+  opacity: 0;
+  transform: scale(.8);
+  transition: opacity .14s ease, transform .14s ease;
+}
+.presence-option-check svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.presence-select-option[aria-selected="true"] .presence-option-check {
+  opacity: 1;
+  transform: scale(1);
+}
 .presence-input-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: -3px; color: var(--muted-2); font-size: 8px; }
 .presence-input-footer .is-over-limit { color: var(--red); }
 .presence-form .button { width: 100%; margin-top: 5px; }
