@@ -1,6 +1,8 @@
 'use strict';
 
 const { spawn } = require('node:child_process');
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
 const EMBED_TIMEOUT_MS = 8000;
 const EXTRACT_TIMEOUT_MS = 25000;
