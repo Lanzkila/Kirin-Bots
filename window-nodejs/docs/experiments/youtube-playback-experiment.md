@@ -1,6 +1,6 @@
 # YouTube Playback Experiment
 
-Eksperimen ini diasingkan daripada \`src/video.js\`. Ia bukan sebahagian daripada command atau runtime bot utama dan tidak mengubah kad video yang sedang digunakan.
+Eksperimen ini diasingkan daripada `src/video.js`. Ia bukan sebahagian daripada command atau runtime bot utama dan tidak mengubah kad video yang sedang digunakan.
 
 ## Tujuan
 
@@ -11,18 +11,18 @@ Eksperimen ini **tidak memintas** tetapan embedding pemilik video. Jika YouTube 
 ## Keperluan
 
 - Node.js 22.12 atau lebih baharu.
-- \`yt-dlp\` tersedia melalui PATH, atau executable ditetapkan melalui \`YTDLP_PATH\`.
+- `yt-dlp` tersedia melalui PATH, atau executable ditetapkan melalui `YTDLP_PATH`.
 - Sambungan internet.
 
 ## Jalankan
 
-Dari folder \`window-nodejs/\`:
+Dari folder `window-nodejs/`:
 
-\`\`\`powershell
+```powershell
 node src/experiments/youtube-playback-experiment.js "https://www.youtube.com/watch?v=VIDEO_ID"
-\`\`\`
+```
 
-Masukkan URL video tunggal: \`watch\`, \`youtu.be\`, \`live\`, \`shorts\` atau \`embed\`. Pautan channel dan playlist tidak diterima.
+Masukkan URL video tunggal: `watch`, `youtu.be`, `live`, `shorts` atau `embed`. Pautan channel dan playlist tidak diterima.
 
 ## Aliran eksperimen
 
@@ -38,18 +38,18 @@ Masukkan URL video tunggal: \`watch\`, \`youtu.be\`, \`live\`, \`shorts\` atau \
 
 ## Tafsiran status
 
-- \`EMBEDDING_RESTRICTED\`: oEmbed HTTP 401 atau extractor menyatakan larangan embedding secara jelas.
-- \`ACCESS_RESTRICTED\`: oEmbed HTTP 403; sebab tepat tidak disimpulkan.
-- \`PRECHECK_UNAVAILABLE\` / \`PRECHECK_FAILED\`: semakan tidak dapat disahkan, jadi extraction tidak diteruskan.
-- \`CANDIDATE_READY\`: calon MP4 ditemukan; **belum membuktikan** Discord berjaya memaparkan pemain.
-- \`NO_DISCORD_FRIENDLY_MP4\`: tiada MP4 progresif gabungan audio/video; lazim untuk live HLS/DASH.
-- \`EXTRACTION_FAILED\`: yt-dlp gagal membaca maklumat/format selepas semakan awal.
+- `EMBEDDING_RESTRICTED`: oEmbed HTTP 401 atau extractor menyatakan larangan embedding secara jelas.
+- `ACCESS_RESTRICTED`: oEmbed HTTP 403; sebab tepat tidak disimpulkan.
+- `PRECHECK_UNAVAILABLE` / `PRECHECK_FAILED`: semakan tidak dapat disahkan, jadi extraction tidak diteruskan.
+- `CANDIDATE_READY`: calon MP4 ditemukan; **belum membuktikan** Discord berjaya memaparkan pemain.
+- `NO_DISCORD_FRIENDLY_MP4`: tiada MP4 progresif gabungan audio/video; lazim untuk live HLS/DASH.
+- `EXTRACTION_FAILED`: yt-dlp gagal membaca maklumat/format selepas semakan awal.
 
 HTTP 200 daripada oEmbed hanya saringan awal, bukan jaminan mutlak playback. Polisi kandungan, tuntutan pihak ketiga, keperluan header, URL CDN bertempoh dan sokongan format Discord masih boleh menyebabkan playback gagal. URL calon mungkin tamat tempoh.
 
 ## Pengasingan
 
-- Tidak mengubah \`src/video.js\`, \`src/index.js\`, command video, \`package.json\` atau sistem muzik.
+- Tidak mengubah `src/video.js`, `src/index.js`, command video, `package.json` atau sistem muzik.
 - Modul tidak diimport oleh bot utama dan tidak menghantar mesej Discord.
 - Tiada muat turun fail video, cookies, login, proxy atau client alternatif.
 - Video yang embedding-nya disekat tidak diteruskan untuk mendapatkan URL media.
