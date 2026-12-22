@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('node:path');
+const fs = require('node:fs');
 const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
@@ -176,6 +177,44 @@ async function downloadProgressiveMp4(candidate, options = {}) {
   throw new ExperimentError('MEDIA_REDIRECT_FAILED', 'Had redirect media dicapai.');
 }
 
+async function loadLocalMp4(filePath, options = {}) {
+  const maxBytes = options.maxBytes ?? DEFAULT_MAX_UPLOAD_BYTES;
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new ExperimentError('INVALID_UPLOAD_LIMIT', 'Had muat naik mesti nombor bait positif.');
+  }
+
+  const resolvedPath = path.resolve(String(filePath || '').trim());
+  if (!String(filePath || '').trim()) {
+    throw new ExperimentError('INVALID_FILE_PATH', 'Path fail MP4 tempatan diperlukan.');
+  }
+
+  let stat;
+  try {
+    stat = await fs.promises.stat(resolvedPath);
+  } catch {
+    throw new ExperimentError('FILE_NOT_FOUND', 'Fail MP4 tempatan tidak ditemui atau tidak boleh dibaca.');
+  }
+  if (!stat.isFile()) {
+    throw new ExperimentError('INVALID_FILE', 'Path yang diberi bukan fail biasa.');
+  }
+  if (stat.size > maxBytes) {
+    throw new ExperimentError('FILE_TOO_LARGE', 'Fail melebihi had attachment ' + maxBytes + ' bait.');
+  }
+
+  const stream = fs.createReadStream(resolvedPath);
+  return readLimitedMp4({
+    headers: {
+      get(name) {
+        const normalized = String(name).toLowerCase();
+        if (normalized === 'content-type') return 'video/mp4';
+        if (normalized === 'content-length') return String(stat.size);
+        return null;
+      }
+    },
+    body: Readable.toWeb(stream)
+  }, maxBytes);
+}
+
 function safeFilename(title) {
   const base = String(title || 'youtube-video')
     .normalize('NFKC')
@@ -249,6 +288,59 @@ async function sendMp4Attachment({ channelId, token, title, media }, options = {
     filename,
     bytes: media.bytes || media.buffer.length
   };
+}
+
+async function uploadLocalMp4(filePath, channelId, options = {}) {
+  if (options.confirmRights !== true) {
+    return {
+      status: 'RIGHTS_CONFIRMATION_REQUIRED',
+      reason: 'Sahkan bahawa kau mempunyai hak atau kebenaran untuk menghantar fail ini ke Discord.'
+    };
+  }
+
+  let validChannelId;
+  let token;
+  let maxBytes;
+  try {
+    validChannelId = parseChannelId(channelId);
+    token = String(options.token || process.env.DISCORD_TOKEN || '').trim();
+    if (!token) throw new ExperimentError('MISSING_DISCORD_TOKEN', 'DISCORD_TOKEN belum diisi dalam .env.');
+    maxBytes = options.maxBytes ?? parseUploadLimit();
+  } catch (error) {
+    return {
+      status: error && error.code || 'INVALID_CONFIGURATION',
+      reason: String(error && error.message || error).slice(0, 500)
+    };
+  }
+
+  try {
+    const media = await loadLocalMp4(filePath, { maxBytes });
+    const title = options.title || path.basename(String(filePath), path.extname(String(filePath)));
+    const sent = await sendMp4Attachment({
+      channelId: validChannelId,
+      token,
+      title,
+      media
+    }, {
+      fetchImpl: options.fetchImpl,
+      timeoutMs: options.discordTimeoutMs || DISCORD_TIMEOUT_MS
+    });
+
+    return {
+      status: 'ATTACHMENT_SENT',
+      title,
+      channelId: sent.channelId,
+      messageId: sent.messageId,
+      filename: sent.filename,
+      bytes: sent.bytes,
+      source: 'local-file'
+    };
+  } catch (error) {
+    return {
+      status: error && error.code || 'EXPERIMENT_FAILED',
+      reason: String(error && error.message || error).slice(0, 600)
+    };
+  }
 }
 
 async function inspectAndSend(input, channelId, options = {}) {
@@ -341,16 +433,22 @@ function printResult(result) {
 async function main(argv = process.argv.slice(2)) {
   const confirmRights = argv.includes('--confirm-rights');
   const args = argv.filter(argument => argument !== '--confirm-rights');
-  if (!confirmRights || args.length !== 2) {
+  let result;
+
+  if (args[0] === '--file' && args.length === 3) {
+    result = await uploadLocalMp4(args[1], args[2], { confirmRights: confirmRights });
+  } else if (args.length === 2) {
+    result = await inspectAndSend(args[0], args[1], { confirmRights: confirmRights });
+  } else {
     process.stderr.write(
-      'Guna: node src/experiments/youtube-discord-attachment-experiment.js --confirm-rights <URL-YouTube> <CHANNEL_ID>\n' +
-      'Flag --confirm-rights mengesahkan kau memiliki video atau mempunyai izin untuk memuat naik semula kandungannya.\n'
+      'YouTube: node src/experiments/youtube-discord-attachment-experiment.js <URL-YouTube> <CHANNEL_ID> --confirm-rights\n' +
+      'Fail tempatan: node src/experiments/youtube-discord-attachment-experiment.js --file <PATH_MP4> <CHANNEL_ID> --confirm-rights\n' +
+      'Flag --confirm-rights mengesahkan hak/kebenaran menghantar kandungan sebagai attachment Discord.\n'
     );
     process.exitCode = 2;
     return;
   }
 
-  const result = await inspectAndSend(args[0], args[1], { confirmRights: true });
   process.stdout.write(printResult(result) + '\n');
   if (result.status !== 'ATTACHMENT_SENT') process.exitCode = 1;
 }
@@ -369,10 +467,12 @@ module.exports = {
   validateMediaUrl,
   validateCandidate,
   readLimitedMp4,
+  loadLocalMp4,
   downloadProgressiveMp4,
   safeFilename,
   safeMessageContent,
   sendMp4Attachment,
+  uploadLocalMp4,
   inspectAndSend,
   printResult
 };
