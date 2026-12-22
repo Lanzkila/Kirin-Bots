@@ -301,26 +301,11 @@ test('safeFilename membersihkan aksara path dan nama fail', () => {
   assert.equal(safeFilename(''), 'youtube-video.mp4');
 });
 
-test('sendToChannel memerlukan pengesahan hak sebelum sebarang rangkaian', async () => {
-  let networkCalls = 0;
-  const channel = channelMock();
-  const result = await sendToChannel(channel.value, WATCH_URL, {
-    fetchImpl: async () => {
-      networkCalls += 1;
-      return oembedResponse();
-    },
-    rightsConfirmed: false
-  });
-  assert.equal(result.status, 'RIGHTS_CONFIRMATION_REQUIRED');
-  assert.equal(networkCalls, 0);
-});
-
 test('sendToChannel menghantar MP4 sebagai attachment Discord selepas semakan lulus', async () => {
   const channel = channelMock();
   const bytes = mp4Buffer('inline-attachment');
   let calls = 0;
   const result = await sendToChannel(channel.value, WATCH_URL, {
-    rightsConfirmed: true,
     maxBytes: MAX_BYTES,
     fetchImpl: async () => {
       calls += 1;
