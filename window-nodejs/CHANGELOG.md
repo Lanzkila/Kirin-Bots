@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:17 MYT_
+_Generated: 22 Dec 2026 • 17:20 MYT_
+
+## 22 Dec 2026 • 17:20 MYT — `d4366b0`
+
+**fix(desktop): remove duplicate UI checker tail**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4366b04ed43e2b33cb23eb4689812f363084243)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 17:17 MYT — `cb91125`
 
@@ -844,13 +853,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(backup): align platform roadmaps with raw core first**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e5c0adc185fb29249aaacdbf5b84b8ac0a04f8b)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:43 MYT — `97eff54`
-
-**docs: remove duplicate KirinBackup roadmap section**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/97eff54f4ec9c2791f5e970357e354531311a65e)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
