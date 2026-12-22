@@ -1,49 +1,47 @@
-# YouTube MP4 upload command
+# YouTube Video Player — Windows NodeJS
 
-The Windows Node.js bot has a separate \`/yt\` command for posting a YouTube video as a Discord MP4 attachment. It does not replace or modify the existing \`/video\` command.
+The `/yt` slash command and `~yt` prefix command open the Kirin Video Player Activity for ordinary YouTube videos. The Activity uses YouTube's official IFrame Player in a large responsive 16:9 layout inside Discord. It does not upload an MP4 attachment and does not download temporary `googlevideo` CDN URLs.
 
 ## Commands
 
 Slash command:
 
-\`\`\`
+```text
 /yt link:<YouTube video URL>
-\`\`\`
+```
 
-Prefix command (replace \`~\` with the server's configured prefix):
+Prefix command:
 
-\`\`\`
+```text
 ~yt https://youtu.be/VIDEO_ID
-\`\`\`
+```
 
+The bot posts a KIRIN VIDEO PLAYER panel. Press **BUKA KIRIN VIDEO PLAYER** to launch the Activity. The panel has a separate **BUKA YOUTUBE** fallback. The YouTube player itself provides play/pause, seek, volume, quality and fullscreen controls.
 
-## Processing
+## Setup
 
-1. Accept one HTTPS YouTube video URL (watch, youtu.be, live, shorts or embed). Channel and playlist URLs are rejected.
-2. Check YouTube oEmbed first. Stop when access is denied, unavailable or cannot be verified.
-3. Run yt-dlp in metadata-only mode. Do not use cookies, account login, proxies or alternate player clients.
-4. Select one progressive HTTPS MP4 from googlevideo.com containing both audio and video. HLS/DASH and split audio/video streams are excluded.
-5. Download with bounded redirects, MIME and MP4 signature checks, a 45-second timeout and a strict byte limit.
-6. Send the MP4 through the bot's existing Discord client as a channel attachment. When `Embed Links` is available, the same message also contains a separate YouTube Video panel with a large thumbnail, title, channel, duration, MP4 resolution and **TONTON VIDEO** / **REFRESH** buttons.
-7. The native Discord attachment player remains the actual uploaded MP4. The panel's TONTON VIDEO button opens the original YouTube page; REFRESH updates panel metadata without replacing the attached MP4.
+1. In `window-nodejs/activity/config.js`, replace the Application ID placeholder with the public `CLIENT_ID` used by the bot. Never put a Bot Token or Client Secret in this file.
+2. In repository Settings → Pages, set Build and deployment source to GitHub Actions.
+3. Run or re-run the **Kirin Video Player Activity Pages** workflow. The site root is `https://lanzkila.github.io/Kirin-Bots/`.
+4. In the same Discord application, enable Activities.
+5. Add these Discord Activities URL mappings:
+   - `/` → `lanzkila.github.io/Kirin-Bots`
+   - `/discord-sdk` → `cdn.jsdelivr.net`
+   - `/youtube` → `www.youtube.com`
+6. Restart the bot and test `/yt link:` in a channel where it can view and send messages.
 
-The safe upload target defaults to 19,000,000 bytes (19 MB), leaving headroom below Discord's 20 MB free upload limit. Set `KIRIN_YOUTUBE_MAX_UPLOAD_BYTES` in `.env` to a value from 1 MiB through 24 MiB only when the destination channel supports that larger file size. If every progressive MP4 exceeds that limit, the bot selects the smallest progressive source within a bounded source cap and re-encodes it to H.264/AAC with FFmpeg. The source cap defaults to 256 MiB; configure `KIRIN_YOUTUBE_MAX_SOURCE_BYTES` from 16 MiB through 512 MiB. Install FFmpeg in PATH or set `FFMPEG_PATH`. The bot needs View Channel, Send Messages and Attach Files in the destination channel. yt-dlp must be installed and available through PATH or `YTDLP_PATH`.
+## Live and existing video commands
 
-## YouTube Live panel
+- Direct YouTube `/live/` URLs and regular watch URLs detected as active/upcoming/archived live streams continue through the existing KIRIN LIVE PLAYER flow. It still sends the clean native YouTube URL first and the separate status panel second.
+- `/video` and `src/video.js` are unchanged.
+- Music Player remains audio-only and is not connected to this Video Player Activity.
+- Legacy MP4 download/FFmpeg helpers and refresh handlers remain in `src/youtube.js` for compatibility with older panel messages. They are not used by `/yt` or `~yt` now.
 
-- A direct `https://www.youtube.com/live/VIDEO_ID` URL is handled separately from MP4 uploads. A regular `/watch` URL is also routed to the Live flow when yt-dlp identifies an active, upcoming or archived live broadcast.
-- The bot posts two separate Discord messages in order: first the clean `https://www.youtube.com/live/VIDEO_ID` URL by itself for Discord's native YouTube preview/player; second the Kirin status panel. Keeping the URL message separate prevents the metadata embed from replacing or suppressing the native player preview.
-- The status panel follows the **KIRIN LIVE PLAYER** layout: prominent 16:9 high-resolution thumbnail, video title, channel, LIVE/UPCOMING/ENDED state, concurrent viewer count, duration and scheduled start time where available.
-- The panel has **TONTON LIVE** and **REFRESH** buttons. TONTON LIVE is an optional external YouTube link; the separate first message remains the native Discord preview for in-channel playback. REFRESH re-reads yt-dlp metadata and edits only the existing status-panel message, leaving the preview message untouched.
-- The panel identifies LIVE, UPCOMING, ENDED, NOT LIVE and UNKNOWN states without inventing viewer counts or guessing when metadata is missing. If metadata lookup fails, the native preview URL is still posted and the status panel displays an unknown-state explanation.
-- The bot needs `View Channel` and `Send Messages` to post the preview; `Embed Links` is needed for the panel and for Discord to generate the inline preview. Without `Embed Links`, the bot sends only the native URL message.
-- Discord controls preview/player dimensions. The bot can send a separate large 16:9 status panel, but cannot force the native player to exceed the client's available width or guarantee playback for every YouTube stream.
-- This is a Discord-native YouTube link preview plus a separate Kirin metadata panel, not a bot-broadcast video player or Discord Go Live stream.
+## Limitations
 
-## Expected limitations
-
-- An owner-disabled embed, age/account restriction, private/deleted video or unavailable oEmbed check stops the process. The bot does not bypass those restrictions.
-- Many high-resolution or long videos exceed the Discord attachment size limit. The command first selects a progressive MP4 that fits; if none fits, it attempts bounded FFmpeg compression. Very long videos may still exceed the target or need a shorter clip.
-- A successful \`ATTACHMENT_SENT\` response means Discord accepted the message and file. Verify actual inline playback in the Discord clients being used; it is not guaranteed by extraction alone.
-- When `Embed Links` is missing, the bot still sends the MP4 attachment with a plain title and a YouTube link button, but the metadata panel is omitted.
-- This command is separate from \`src/video.js\`, the existing \`/video\` command, music playback and voice state.
+- GitHub Pages must be enabled once by a repository administrator; the initial Pages workflow currently fails when the Pages site has not been created.
+- Activity launch requires Activities enabled and a correct URL Mapping in Discord Developer Portal.
+- YouTube playback may be blocked for private, age-restricted, deleted or embedding-disabled videos. No restrictions are bypassed.
+- Autoplay may be blocked by the Discord/browser client; use the YouTube Play button if required.
+- The official YouTube IFrame Player controls resolution selection according to the source and client. Kirin does not transcode or upload the video in this mode.
+- Real Discord playback on desktop and mobile remains an acceptance test; successful CI does not prove external YouTube playback.
