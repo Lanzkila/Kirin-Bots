@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:37 MYT_
+_Generated: 22 Dec 2026 • 20:40 MYT_
+
+## 22 Dec 2026 • 20:40 MYT — `d18a6f6`
+
+**fix(desktop): place presence refresh left of bot status**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d18a6f6fe753f7f255d233f23715c1a6480f98e0)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 20:36 MYT — `4df2d23`
 
@@ -886,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67257b4d0ecd4f35864992206cc5ba8c3dbecb6c)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 19:37 MYT — `2806e76`
-
-**test(desktop): verify live CMD backup bridge and restore lock**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2806e762eba50738048a790aeb7219a70bd6619b)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
