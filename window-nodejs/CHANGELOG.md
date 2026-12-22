@@ -6,6 +6,20 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 01:08 MYT_
 
+## 23 Dec 2026 • 01:08 MYT — `6170ee3`
+
+**docs(roadmap): clarify live panel controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6170ee390d311bab57b8662b963b1bb5216dcf8c)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 23 Dec 2026 • 01:08 MYT — `7c5a3fa`
+
+**docs(youtube): clarify live panel buttons and native preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c5a3fa63d2b0571944e82bff7f75d10c6c17bcd)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+
 ## 23 Dec 2026 • 01:08 MYT — `53ad5f4`
 
 **test(youtube): verify full live panel action buttons**  
@@ -808,20 +822,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/22a7d6efe34aa3877e33fa75701bcfcf5a633f71)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 22 Dec 2026 • 01:33 MYT — `5d4e7a9`
-
-**docs(music): note Node.js queue title overflow fix**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d4e7a9389f6776592947bb0200770a2da762762)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 22 Dec 2026 • 01:33 MYT — `4c2ba78`
-
-**test(music): cover long queue title overflow**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c2ba7821185496d1ef8db95c7dfebcba4028b80)
-
-- ✏️ Updated: `window-nodejs/test/music-queue-panel.test.js`
 
 ---
 
