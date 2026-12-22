@@ -434,7 +434,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                             )
                             Spacer(Modifier.width(8.dp))
                             Column {
-                                Text("KirinBots", fontWeight = FontWeight.Bold)
+                                Text("Kirin Bots", fontWeight = FontWeight.Bold)
                                 Text(
                                     "ONE LOCAL DISCORD BOT",
                                     style = MaterialTheme.typography.labelSmall,
@@ -803,7 +803,7 @@ private fun DashboardPage(
         ) {
             Spacer(Modifier.height(14.dp))
             Text(
-                "KirinBots",
+                "Kirin Bots",
                 style = MaterialTheme.typography.headlineLarge,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.onBackground
