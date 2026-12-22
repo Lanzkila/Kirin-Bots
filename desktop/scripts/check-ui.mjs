@@ -384,7 +384,7 @@ const presencePreviewTrackLayoutWired = (() => {
     && /\.presence-effective-text\s*\{[\s\S]*?-webkit-line-clamp:\s*2;/.test(style)
     && /\.presence-preview-track-meta\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/.test(style)
     && /\.presence-preview-progress\s*\{[^}]*overflow:\s*hidden;/.test(style)
-    && /\\.presence-preview-card\\s+\\[hidden\\]\\s*\\{[^}]*display:\\s*none !important;[^}]*\\}/.test(style);
+    && /[.]presence-preview-card\s+\[hidden\]\s*\{[^}]*display:\s*none !important;[^}]*\}/.test(style);
 })();
 
 const desktopSettingsParityWired = [
@@ -413,9 +413,9 @@ const yearAwareFooterWired = html.includes('<footer class="app-footer" aria-labe
   && js.includes('const currentYear = new Date().getFullYear()')
   && js.includes('elements.footerYear.textContent = String(currentYear)')
   && js.includes('elements.footerYear.dateTime = String(currentYear)')
-  && /\\.workspace\\s*\\{[^}]*display:\\s*flex;[^}]*flex-direction:\\s*column;[^}]*min-height:\\s*100vh;/.test(style)
-  && /\\.main-content\\s*\\{[^}]*flex:\\s*1;[^}]*display:\\s*flex;[^}]*flex-direction:\\s*column;/.test(style)
-  && /\\.app-footer\\s*\\{[^}]*margin-top:\\s*auto;[^}]*justify-content:\\s*center;[^}]*text-align:\\s*center;/.test(style);
+  && /[.]workspace\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*min-height:\s*100vh;/.test(style)
+  && /[.]main-content\s*\{[^}]*flex:\s*1;[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/.test(style)
+  && /[.]app-footer\s*\{(?=[^}]*justify-content:\s*center;)(?=[^}]*margin-top:\s*auto;)(?=[^}]*text-align:\s*center;)[^}]*\}/.test(style);
 
 const updaterWired = html.includes('Automatic app updates')
   && js.includes("invoke('check_app_update')")

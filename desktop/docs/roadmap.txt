@@ -249,4 +249,5 @@ Desktop multi-platform builds — PROPOSAL ONLY (not scheduled)
 - Scope: planning note only. Do not change source code, Tauri targets, release workflows, CI matrices, installers or runtime packaging until separately approved.
 - [DONE] Expand compressed rules throughout `desktop/ui/style.css` into consistent multi-line blocks; verify the CSS token sequence is unchanged apart from optional trailing declaration semicolons.
 - [WIP] Run Desktop CI after the stylesheet formatting cleanup; keep Windows installed-app visual verification open until completed.
-- [DONE] Update copyright-footer and Presence preview static CSS assertions to tolerate expanded multi-line selector blocks without weakening the required declarations.
+- [WIP] Update copyright-footer and Presence preview static CSS assertions to tolerate expanded multi-line selector blocks; verify the new assertions in Desktop CI.
+- [DONE] Rewrite footer and Presence preview assertions to check required CSS declarations across expanded multi-line selector blocks; locally validate all four selector checks against the current stylesheet.
