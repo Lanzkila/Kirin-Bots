@@ -358,6 +358,7 @@ test('sendToChannel menghantar pautan /live/ ke channel tanpa muat turun MP4 ata
 
   const payload = channel.getPayload();
   assert.match(payload.content, /Pautan YouTube Live/);
+  assert.equal(payload.content.split('\\n').length, 2);
   assert.match(payload.content, new RegExp(VIDEO_ID));
   assert.deepEqual(payload.allowedMentions, { parse: [] });
   assert.equal(payload.files, undefined);
