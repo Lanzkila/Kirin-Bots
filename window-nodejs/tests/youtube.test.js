@@ -6,6 +6,7 @@ const { EventEmitter } = require('node:events');
 const { Readable } = require('node:stream');
 const {
   parseYouTubeUrl,
+  isYouTubeLiveUrl,
   parseUploadLimit,
   checkEmbeddability,
   progressiveFormats,
@@ -134,6 +135,13 @@ test('parseYouTubeUrl menerima pautan watch, youtu.be, live, shorts dan embed', 
   }
 });
 
+test('isYouTubeLiveUrl mengenal pasti laluan /live/ tanpa tersalah anggap video biasa', () => {
+  assert.equal(isYouTubeLiveUrl('https://www.youtube.com/live/' + VIDEO_ID + '?si=live'), true);
+  assert.equal(isYouTubeLiveUrl(WATCH_URL), false);
+  assert.equal(isYouTubeLiveUrl('https://youtu.be/' + VIDEO_ID), false);
+  assert.equal(isYouTubeLiveUrl('https://example.com/live/' + VIDEO_ID), false);
+});
+
 test('parseYouTubeUrl menolak host luar, HTTP, playlist dan ID tidak sah', () => {
   assert.throws(() => parseYouTubeUrl('https://example.com/watch?v=' + VIDEO_ID), /HTTPS YouTube/);
   assert.throws(() => parseYouTubeUrl('http://youtube.com/watch?v=' + VIDEO_ID), /HTTPS YouTube/);
@@ -228,6 +236,29 @@ test('inspectYouTube menghasilkan calon MP4 selepas oEmbed dan metadata lulus', 
   assert.equal(result.title, 'Kirin YouTube Test');
 });
 
+test('inspectYouTube mengesan siaran live daripada metadata yt-dlp untuk URL watch biasa', async () => {
+  const result = await inspectYouTube(WATCH_URL, {
+    fetchImpl: async () => oembedResponse(),
+    spawnImpl: fakeSpawn({
+      title: 'Kirin Random Live',
+      is_live: true,
+      live_status: 'is_live',
+      formats: [{
+        format_id: 'hls',
+        ext: 'mp4',
+        protocol: 'm3u8_native',
+        url: 'https://rr.googlevideo.com/live.m3u8',
+        acodec: 'aac',
+        vcodec: 'h264',
+        height: 1080
+      }]
+    })
+  });
+  assert.equal(result.status, 'LIVE_STREAM_DETECTED');
+  assert.equal(result.title, 'Kirin Random Live');
+  assert.equal(result.watchUrl, WATCH_URL);
+});
+
 test('inspectYouTube melaporkan live HLS tanpa MP4 progresif', async () => {
   const result = await inspectYouTube(WATCH_URL, {
     fetchImpl: async () => oembedResponse(),
@@ -303,6 +334,53 @@ test('safeFilename membersihkan aksara path dan nama fail', () => {
   assert.equal(safeFilename(''), 'youtube-video.mp4');
 });
 
+test('sendToChannel menghantar pautan /live/ ke channel tanpa muat turun MP4 atau AttachFiles', async () => {
+  const channel = channelMock();
+  channel.value.permissionsFor = () => ({
+    has: permission => permission !== 'AttachFiles'
+  });
+  let fetchCalls = 0;
+  let extractionStarted = false;
+  const result = await sendToChannel(
+    channel.value,
+    'https://www.youtube.com/live/' + VIDEO_ID + '?si=random',
+    {
+      fetchImpl: async () => { fetchCalls += 1; throw new Error('oEmbed tidak patut dipanggil'); },
+      spawnImpl: () => { extractionStarted = true; throw new Error('yt-dlp tidak patut dipanggil'); }
+    }
+  );
+
+  assert.equal(result.status, 'LIVE_LINK_SENT');
+  assert.equal(result.watchUrl, WATCH_URL);
+  assert.equal(result.previewAllowed, true);
+  assert.equal(fetchCalls, 0);
+  assert.equal(extractionStarted, false);
+
+  const payload = channel.getPayload();
+  assert.match(payload.content, /Pautan YouTube Live/);
+  assert.match(payload.content, new RegExp(VIDEO_ID));
+  assert.deepEqual(payload.allowedMentions, { parse: [] });
+  assert.equal(payload.files, undefined);
+});
+
+test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan preview Discord', async () => {
+  const channel = channelMock();
+  const result = await sendToChannel(channel.value, WATCH_URL, {
+    fetchImpl: async () => oembedResponse(),
+    spawnImpl: fakeSpawn({
+      title: 'Kirin Random Live',
+      is_live: true,
+      live_status: 'is_live',
+      formats: []
+    })
+  });
+
+  assert.equal(result.status, 'LIVE_LINK_SENT');
+  assert.equal(result.title, 'Kirin Random Live');
+  assert.equal(channel.getPayload().content.includes(WATCH_URL), true);
+  assert.equal(channel.getPayload().files, undefined);
+});
+
 test('sendToChannel menghantar MP4 sebagai attachment Discord selepas semakan lulus', async () => {
   const channel = channelMock();
   const bytes = mp4Buffer('inline-attachment');
@@ -355,6 +433,11 @@ test('sendToChannel melaporkan permission Attach Files yang tiada', async () => 
   const result = await sendToChannel(channel.value, WATCH_URL, {
   });
   assert.equal(result.status, 'MISSING_CHANNEL_PERMISSIONS');
+});
+
+test('formatResult menerangkan penghantaran pautan live dan had preview Discord', () => {
+  assert.match(formatResult({ status: 'LIVE_LINK_SENT', previewAllowed: true }), /Discord akan cuba memaparkan preview/);
+  assert.match(formatResult({ status: 'LIVE_LINK_SENT', previewAllowed: false }), /permission Embed Links/);
 });
 
 test('formatResult menerangkan kejayaan sebagai attachment, bukan jaminan playback', () => {
