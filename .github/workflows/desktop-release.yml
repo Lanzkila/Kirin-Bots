@@ -23,7 +23,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 120
     env:
-      GH_TOKEN: \${{ github.token }}
+      GH_TOKEN: ${{ github.token }}
       RELEASE_TAG: desktop-v0.1.13
       RELEASE_VERSION: 0.1.13
       RELEASE_TITLE: Kirin Bots Desktop v0.1.13
