@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:43 MYT_
+_Generated: 23 Dec 2026 • 00:44 MYT_
+
+## 23 Dec 2026 • 00:43 MYT — `89e915b`
+
+**test(youtube): verify native live previews and lifecycle routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89e915bb648eada0c062a72370f8c45631c7a5bb)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 00:43 MYT — `9b3b9ad`
 
@@ -852,14 +859,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ➕ Added: `desktop/release notes/0.1.13.md`
-
-## 20 Dec 2026 • 16:26 MYT — `a651a41`
-
-**fix(branding): repair mascot PNG integrity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a651a4140f1cd8b89dd6913071e710c01663cdf4)
-
-- ✏️ Updated: `desktop/ui/assets/kirinbots-brand.png`
-- ✏️ Updated: `desktop/ui/assets/kirinbots-icon.png`
 
 ---
 
