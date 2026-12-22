@@ -1428,7 +1428,7 @@ async function sendToChannel(channel, input, options = {}) {
 function formatResult(result) {
   if (result.status === 'LIVE_PANEL_SENT') {
     if (result.previewAllowed === false) {
-      return '✅ Pautan YouTube Live sudah dihantar. Bot tiada permission Embed Links, jadi panel thumbnail tidak dapat dipaparkan; butang Tonton Live masih tersedia.';
+      return '✅ Pautan YouTube Live sudah dihantar. Bot tiada permission Embed Links, jadi panel metadata dan preview inline Discord mungkin tidak dipaparkan.';
     }
     return '✅ Panel YouTube Live dihantar bersama pautan preview asli Discord. Mainkan video melalui player preview dalam channel; gunakan REFRESH untuk mengemas kini status.';
   }
