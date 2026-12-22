@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 23:39 MYT_
+_Generated: 22 Dec 2026 • 23:40 MYT_
+
+## 22 Dec 2026 • 23:39 MYT — `9f4ebb6`
+
+**Test: assert clean YouTube Live link message layout**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f4ebb6886737c104ba9aa669fe463fe97f2a063)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 22 Dec 2026 • 23:39 MYT — `0c57030`
+
+**Fix: format YouTube Live channel link as separate line**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c57030e94751b4f760719b4fac22da4348b5eae)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 22 Dec 2026 • 23:39 MYT — `cb660a7`
 
@@ -856,20 +870,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3919ea5696ec4e6156134d1286558b272a558d8f)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 19 Dec 2026 • 12:17 MYT — `5dcdac7`
-
-**fix(ci): repair Android coroutine scope and Desktop async join**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dcdac7bbe9f43bb77032dd24604cb8a0dd94600)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 19 Dec 2026 • 11:52 MYT — `fcc367a`
-
-**fix(desktop): harden media engine scan and version tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fcc367a662df5c76487fcba92f8b7c28a0775e95)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
