@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:59 MYT_
+_Generated: 22 Dec 2026 • 21:10 MYT_
+
+## 22 Dec 2026 • 21:10 MYT — `eccc3f6`
+
+**docs(desktop): mark existing-release installer replacement done**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eccc3f611d25ec6a6668c50d12222a05747f82c3)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ## 22 Dec 2026 • 20:59 MYT — `897d4fc`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f17e642d031adea1b0dec3284a5dccca5e8947a)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:39 MYT — `2293363`
-
-**test(desktop): verify Tauri backup command registration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/229336398e6d2ab7603e7c0a6d8b8d7551dc3042)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
