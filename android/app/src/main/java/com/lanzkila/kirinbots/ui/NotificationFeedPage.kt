@@ -23,13 +23,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.OpenInNew
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -40,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,10 +52,10 @@ import androidx.compose.ui.unit.dp
 import com.lanzkila.kirinbots.runtime.UnifiedNotificationDataStore
 import com.lanzkila.kirinbots.runtime.UnifiedNotificationEntry
 import com.lanzkila.kirinbots.runtime.UnifiedNotificationPolicy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -80,43 +76,35 @@ private val notificationFilters = listOf(
 )
 
 @Composable
-fun NotificationFeedPage(modifier: Modifier = Modifier) {
+fun NotificationFeedPage(
+    refreshSignal: Int = 0,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val store = remember(context) { UnifiedNotificationDataStore(context.applicationContext) }
-    val scope = rememberCoroutineScope()
     var notifications by remember { mutableStateOf(emptyList<UnifiedNotificationEntry>()) }
     var selectedFilter by remember { mutableStateOf("all") }
-    var isRefreshing by remember { mutableStateOf(false) }
     var lastUpdatedAt by remember { mutableStateOf<Long?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
 
-    fun refresh() {
-        if (isRefreshing) return
-        scope.launch {
-            isRefreshing = true
+    LaunchedEffect(store, refreshSignal) {
+        suspend fun loadNotifications() {
             try {
                 notifications = withContext(Dispatchers.IO) { store.list() }
                 lastUpdatedAt = System.currentTimeMillis()
                 loadError = null
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 loadError = error.message ?: "Notification history could not be loaded."
-            } finally {
-                isRefreshing = false
             }
         }
-    }
 
-    LaunchedEffect(store) {
+        loadNotifications()
         while (isActive) {
-            try {
-                notifications = withContext(Dispatchers.IO) { store.list() }
-                lastUpdatedAt = System.currentTimeMillis()
-                loadError = null
-            } catch (error: Exception) {
-                loadError = error.message ?: "Notification history could not be loaded."
-            }
             delay(15_000L)
+            loadNotifications()
         }
     }
 
@@ -133,47 +121,6 @@ fun NotificationFeedPage(modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        item(key = "header") {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("SOCIAL INBOX", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                    Text("Notifications", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("YouTube, Twitch, GitHub dan Telegram dalam satu senarai.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                IconButton(onClick = ::refresh, enabled = !isRefreshing) {
-                    if (isRefreshing) CircularProgressIndicator(modifier = Modifier.size(21.dp), strokeWidth = 2.dp)
-                    else Icon(Icons.Default.Refresh, contentDescription = "Refresh notifications")
-                }
-            }
-        }
-
-        item(key = "summary") {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-            ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.Bottom) {
-                        Text(notifications.size.toString(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(8.dp))
-                        Text("recent events", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlatformCount("YT", "YouTube", notifications.count { it.platform == "youtube" }, Modifier.weight(1f))
-                        PlatformCount("TW", "Twitch", notifications.count { it.platform == "twitch" }, Modifier.weight(1f))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlatformCount("GH", "GitHub", notifications.count { it.platform == "github" }, Modifier.weight(1f))
-                        PlatformCount("TG", "Telegram", notifications.count { it.platform == "telegram" }, Modifier.weight(1f))
-                    }
-                }
-            }
-        }
-
         item(key = "filters") {
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(notificationFilters, key = { it.id }) { filter ->
@@ -231,16 +178,6 @@ fun NotificationFeedPage(modifier: Modifier = Modifier) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-    }
-}
-
-@Composable
-private fun PlatformCount(abbreviation: String, label: String, count: Int, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, color = MaterialTheme.colorScheme.surface, shape = RoundedCornerShape(10.dp)) {
-        Column(modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(abbreviation + " · " + label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(count.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
         }
     }
 }
