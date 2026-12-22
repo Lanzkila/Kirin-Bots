@@ -4,7 +4,19 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:07 MYT_
+_Generated: 23 Dec 2026 • 02:23 MYT_
+
+## 23 Dec 2026 • 02:23 MYT — `23caa64`
+
+**fix(youtube): restore in-Discord MP4 player flow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/23caa64e1ff95abc0b211cbe1d145a6daec9b19e)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 02:07 MYT — `8c9fe82`
 
@@ -829,19 +841,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 **ui(desktop): refresh overview welcome header**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c74f2e1a89095c742c80249cfc429c9cf1ecf95)
 
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 22 Dec 2026 • 16:04 MYT — `eb4aa58`
-
-**fix(desktop): keep manual app update checks from installing**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb4aa586ed2897789e1749c0ee5b2e519e4ab166)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-- ➕ Added: `desktop/ui/app-update-policy.js`
-- ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
 
 ---
