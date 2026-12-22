@@ -1987,74 +1987,55 @@ private fun AboutSettingsPage(
 
 @Composable
 private fun MediaEnginesPage(modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    var runtime by remember { mutableStateOf<EngineRuntimeSnapshot?>(null) }
-    var loading by remember { mutableStateOf(true) }
-    var loadError by remember { mutableStateOf<String?>(null) }
-
-    LaunchedEffect(context) {
-        loading = true
-        loadError = null
-        try {
-            runtime = readEngineRuntimeSnapshot(context)
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            loadError = error.message ?: "Could not read the installed media engine versions."
-        } finally {
-            loading = false
-        }
-    }
-
     SettingsPageContent(modifier) {
         Text(
-            "INSTALLED MEDIA ENGINES",
+            "MEDIA ENGINES",
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             fontWeight = FontWeight.SemiBold
         )
-        if (loading) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                Text(" Reading installed engine versions…", style = MaterialTheme.typography.bodySmall)
-            }
-        }
-        runtime?.let { snapshot ->
-            EngineInfoCard(
-                "yt-dlp",
-                snapshot.ytDlpVersion,
-                "Resolves supported online media sources, reads media metadata and selects available audio or video streams."
-            )
-            EngineInfoCard(
-                "yt-dlp Android runtime pack",
-                snapshot.youtubedlRuntimeVersion,
-                "Android runtime package that hosts the native yt-dlp integration. It also contains a separate FFmpeg helper used by that runtime."
-            )
-            EngineInfoCard(
-                "FFmpeg",
-                snapshot.ffmpegVersion,
-                "Processes and converts media streams. The Android music pipeline uses FFmpegKit to prepare audio as Opus frames for Discord Voice."
-            )
-            EngineInfoCard(
-                "FFmpegKit package",
-                snapshot.ffmpegPackageVersion,
-                "Bundled native Android library that provides the FFmpeg execution API. Its package version is managed with the app build."
-            )
-            SettingsInfoCard("Supported device ABIs", snapshot.supportedAbis)
-            SettingsInfoCard(
-                "Playback flow",
-                "yt-dlp resolves the source stream, then FFmpegKit processes the audio for Discord Voice. The FFmpeg helper inside the yt-dlp runtime pack is separate from the FFmpegKit package."
-            )
-        }
-        loadError?.let {
-            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
-        }
+        MediaEngineDescription(
+            "yt-dlp",
+            "Resolves supported online media sources, reads media metadata and selects available audio or video streams."
+        )
+        MediaEngineDescription(
+            "yt-dlp Android runtime pack",
+            "Hosts the Android yt-dlp integration and provides a separate FFmpeg helper for that runtime."
+        )
+        MediaEngineDescription(
+            "FFmpeg",
+            "Processes and converts media streams. The Discord music pipeline uses it to prepare audio as Opus frames."
+        )
+        MediaEngineDescription(
+            "FFmpegKit",
+            "Provides the FFmpeg execution API used by Android for media processing and Discord Voice audio preparation."
+        )
         Text(
-            "The versions above are read from the installed Android runtime. Engine diagnostics and update controls remain under Settings > Engine Updates.",
+            "For Discord music, yt-dlp resolves the source stream and FFmpegKit processes the audio before Opus frames are sent through Discord Voice.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            "Installed versions, engine status, diagnostics and update controls are available under Settings > Engine Updates.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun MediaEngineDescription(
+    name: String,
+    description: String
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            name,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold
+        )
+        Text(
+            description,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -3121,17 +3102,6 @@ private fun SettingsInfoCard(title: String, detail: String) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(title, fontWeight = FontWeight.SemiBold)
             Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-}
-
-@Composable
-private fun EngineInfoCard(title: String, version: String, detail: String) {
-    Card(modifier = Modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-            Text("Version $version", color = MaterialTheme.colorScheme.secondary, fontWeight = FontWeight.SemiBold)
-            Text(detail, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
