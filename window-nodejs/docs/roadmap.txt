@@ -78,6 +78,8 @@ YouTube direct playback experiment — WIP (2026-12-22)
 - [DONE] Inspect only progressive HTTP(S) MP4 formats containing audio and video in one URL; exclude HLS/DASH, split streams and DRM formats.
 - [DONE] Add isolated unit tests for URL parsing, embedding gate, extraction stop conditions, format selection, live HLS and restriction classification.
 - [DONE] Document manual CLI usage and explain that a found URL is only a candidate, not confirmed Discord playback.
+- [DONE] Restore `youtube-playback-experiment.js` with strict YouTube URL parsing, oEmbed precheck, metadata-only yt-dlp inspection, progressive MP4 selection, bounded output and timeout handling; keep owner-disabled embedding blocked.
+- [DONE] Re-run Node.js CI #225 after restoring the missing source module: 111 tests passed, 0 failed.
 - [DONE] Pass Node.js CI run #51072208755 on `experiment/youtube-playback-lab`: syntax checks and all 88 tests passed (0 failed).
 - [TODO] Run the experiment against one exact video URL from the Love Live! channel and record the real YouTube response; the channel URL alone is not a test video.
 - [TODO] If a candidate is produced for an embeddable video, manually test it in Discord desktop and Android; do not mark playback accepted based on extraction alone.
@@ -94,6 +96,7 @@ YouTube Discord attachment upload experiment — WIP (2026-12-22)
 - [DONE] Add a regression test that copies only the attachment module into an isolated directory (without youtube-playback-experiment.js) and completes the mocked local upload.
 - [DONE] Add isolated automated coverage for channel validation, configured size limits, host/redirect restrictions, local-file validation, stream caps, MP4 checks, multipart payload, Discord errors, rights confirmation and both upload paths (23 focused tests defined).
 - [DONE] Document CLI usage, required .env values, channel permissions, size limits and status codes.
-- [TODO] Pass Node.js source CI and Windows Desktop CI on this updated branch, including the local MP4 fixture mode.
+- [DONE] Pass Node.js CI #225 on the restored source, including the attachment and playback suites: 111 tests passed, 0 failed.
+- [WIP] Complete Windows Desktop CI #277; bot tests, JavaScript validation and bundle preparation passed, with Rust controller tests and installer build still running.
 - [TODO] Run a live attachment upload using an authorized video in a controlled Discord test channel and verify inline playback on desktop and Android.
 - Scope: experimental only. No package scripts/dependencies, main bot commands, runtime integration or stable source changes.
