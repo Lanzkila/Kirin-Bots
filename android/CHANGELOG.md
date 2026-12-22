@@ -4,7 +4,28 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:12 MYT_
+_Generated: 22 Dec 2026 • 15:27 MYT_
+
+## 22 Dec 2026 • 15:26 MYT — `783c5b3`
+
+**feat(android): reorganize About and add media engines detail page**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/783c5b3c6d58fb08c40d0ccfffdd824ab79852ce)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+
+## 22 Dec 2026 • 15:16 MYT — `912743f`
+
+**docs(android): clarify Language settings cleanup in 0.3.26 notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912743f681bd39c82d9c6e34f7a86d8b87523c86)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 15:12 MYT — `f6fe2fc`
+
+**Document Android Settings layout cleanup in 0.3.26 notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6fe2fc0b5cc9985794e820a8c115a041472ed9d)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 15:12 MYT — `8bab803`
 
@@ -740,27 +761,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Remove redundant safe-call from pipe completion callback**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce1a71281549c568db79aa52c4debb8d54cbda1)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 20:00 MYT — `023a6f2`
-
-**Use poll-based FIFO reads instead of active 5ms polling**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/023a6f23478d95c97532aa79710b6e7c768c6a8c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 19:59 MYT — `25b9213`
-
-**Fix FFmpeg pipe task lifecycle and cancellation scope**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25b92135689ecd8a3baccd69a93983c3cc996427)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 19:59 MYT — `916e66d`
-
-**Reduce Ogg page latency and make pipe cleanup idempotent**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/916e66de95f6bfe506bb5b561deec481a08141ad)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
 
