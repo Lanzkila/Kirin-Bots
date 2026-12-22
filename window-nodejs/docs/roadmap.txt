@@ -92,7 +92,8 @@ YouTube Live dedicated panel (Windows NodeJS)
 - [DONE] Send two separate Discord messages in order: a clean YouTube /live URL by itself for the native Discord preview/player, followed by the Kirin Live status panel.
 - [DONE] Style the status embed as KIRIN LIVE PLAYER with a large 16:9 thumbnail, video title, channel, LIVE/UPCOMING/ENDED state, concurrent viewer count, duration and scheduled start time when metadata is available.
 - [DONE] Keep the panel separate from the raw preview URL; do not replace native playback with an embed URL or an external TONTON LIVE button.
-- [DONE] Keep REFRESH on the status panel only. Refresh edits the existing panel message without touching the native preview message.
+- [DONE] Add TONTON LIVE (optional external YouTube shortcut) and REFRESH (metadata update) actions to the status panel; native Discord playback remains available on the separate first message.
+- [DONE] Keep REFRESH edits scoped to the existing panel message without touching the native preview message.
 - [DONE] Select the highest-resolution valid YouTube thumbnail returned by yt-dlp, with a max-resolution YouTube thumbnail fallback.
 - [DONE] Route active, upcoming and archived live lifecycle metadata from regular /watch URLs to the Live flow before MP4 selection.
 - [DONE] If Embed Links is missing, post only the native URL message and report that the status panel cannot be shown; live messages do not require Attach Files.
