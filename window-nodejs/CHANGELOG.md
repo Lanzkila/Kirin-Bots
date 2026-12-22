@@ -6,6 +6,20 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 01:08 MYT_
 
+## 23 Dec 2026 • 01:08 MYT — `53ad5f4`
+
+**test(youtube): verify full live panel action buttons**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/53ad5f46d2ec2beb64c58fda1864a9ec1f5f73b8)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 23 Dec 2026 • 01:08 MYT — `e4c3ae8`
+
+**feat(youtube): restore full live panel action row**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4c3ae85071cb8dacd0c35780cfd5dcc1cb74f55)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+
 ## 23 Dec 2026 • 01:07 MYT — `38e58b4`
 
 **test(youtube): preserve native preview when panel send fails**  
@@ -808,20 +822,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c2ba7821185496d1ef8db95c7dfebcba4028b80)
 
 - ✏️ Updated: `window-nodejs/test/music-queue-panel.test.js`
-
-## 22 Dec 2026 • 01:33 MYT — `6144c1f`
-
-**fix(music): reveal full queue titles privately**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6144c1f5e9910294e187405054dbfa33ae2f1361)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
-
-## 22 Dec 2026 • 01:32 MYT — `f3040b4`
-
-**fix(music): clamp long queue titles and add reveal actions**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3040b44e01e6fe093a24e8584b7a81a347da831)
-
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
 
 ---
 
