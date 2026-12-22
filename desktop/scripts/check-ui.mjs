@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, iconPreparationScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, releaseWorkflow] = await Promise.all([
+const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, iconPreparationScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, desktopReleaseWorkflow, desktopReplacementWorkflow] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'ui/navigation-color.js'), 'utf8'),
@@ -34,7 +34,8 @@ const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist,
   readFile(resolve(root, '../android/app/src/main/res/drawable/kirinbots_notification.xml'), 'utf8'),
   readFile(resolve(root, '../android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt'), 'utf8'),
   readFile(resolve(root, '../.github/workflows/windows-desktop.yml'), 'utf8'),
-  readFile(resolve(root, '../.github/workflows/release.yml'), 'utf8')
+  readFile(resolve(root, '../.github/workflows/desktop-release.yml'), 'utf8'),
+  readFile(resolve(root, '../.github/workflows/desktop-replace-installer.yml'), 'utf8')
 ]);
 const tauriConfig = JSON.parse(tauriConfigText);
 const desktopPackage = JSON.parse(desktopPackageText);
@@ -48,10 +49,12 @@ const windowsIconConfigured = Array.isArray(tauriConfig.bundle?.icon)
 const nsisInstallerBrandingWired = tauriConfig.bundle?.windows?.nsis?.installerIcon === 'icons/icon.ico'
   && tauriConfig.bundle?.windows?.nsis?.uninstallerIcon === 'icons/icon.ico'
   && windowsWorkflow.includes('@tauri-apps/cli@2.12.6')
-  && releaseWorkflow.includes('@tauri-apps/cli@2.12.6');
+  && desktopReleaseWorkflow.includes('@tauri-apps/cli@2.12.6')
+  && desktopReplacementWorkflow.includes('@tauri-apps/cli@2.12.6');
 const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-app-icon.png --output src-tauri/icons';
 const iconGenerationWired = windowsWorkflow.includes(iconGenerationCommand)
-  && releaseWorkflow.includes(iconGenerationCommand);
+  && desktopReleaseWorkflow.includes(iconGenerationCommand)
+  && desktopReplacementWorkflow.includes(iconGenerationCommand);
 const iconPreparationWired = iconPreparationScript.includes('kirinbots-brand.png')
   && iconPreparationScript.includes('kirinbots-app-icon.png')
   && iconPreparationScript.includes('$source.Height * 0.75')
