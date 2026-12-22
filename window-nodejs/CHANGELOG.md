@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:46 MYT_
+_Generated: 22 Dec 2026 • 18:27 MYT_
+
+## 22 Dec 2026 • 18:27 MYT — `e7c1f01`
+
+**docs(readme): sync platform badges with release notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7c1f01dfc238b26371756d7dab6a64e4c1c3aec)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ## 22 Dec 2026 • 17:45 MYT — `bc1257b`
 
@@ -868,13 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b586c19b4fc751267c135522f86a64fc17f48)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 18:48 MYT — `3827928`
-
-**docs(desktop): prepare 0.1.7 Backup workspace release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3827928ca559e0f4c42258d1e47b7304aad11cc8)
-
-- ➕ Added: `desktop/release notes/0.1.7.md`
 
 ---
 
