@@ -620,13 +620,6 @@ function checkChannelAccess(channel) {
 }
 
 async function sendToChannel(channel, input, options = {}) {
-  if (options.rightsConfirmed !== true) {
-    return {
-      status: 'RIGHTS_CONFIRMATION_REQUIRED',
-      reason: 'Sahkan bahawa kau memiliki video itu atau mendapat kebenaran untuk memuat naiknya semula.'
-    };
-  }
-
   let maxBytes;
   try {
     maxBytes = options.maxBytes ?? parseUploadLimit();
@@ -691,7 +684,6 @@ function formatResult(result) {
       '** dihantar sebagai attachment MP4. Discord telah menerima fail; semak paparan player dalam channel.';
   }
   const messages = {
-    RIGHTS_CONFIRMATION_REQUIRED: 'Sahkan hak/kebenaran upload sebelum menggunakan command ini.',
     EMBEDDING_RESTRICTED: 'Video ini menyekat embedding luar. Tiada cubaan memintas sekatan dibuat.',
     ACCESS_RESTRICTED: 'Akses video disekat atau memerlukan akaun. Bot tidak akan cuba log masuk.',
     VIDEO_UNAVAILABLE: 'Video tidak tersedia atau telah dipadam.',
