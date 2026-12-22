@@ -1132,7 +1132,7 @@ function formatResult(result) {
       ? 'Panel metadata tidak dipaparkan kerana permission Embed Links tiada.'
       : 'Panel YouTube Video turut dipaparkan.';
     return '✅ Video **' + safeMessageContent(result.title) +
-      '** dihantar sebagai attachment MP4. ' + panelText + ' Semak paparan player dalam channel.';
+      '** dihantar sebagai attachment MP4. ' + panelText + ' semak paparan player dalam channel.';
   }
   const messages = {
     EMBEDDING_RESTRICTED: 'Video ini menyekat embedding luar. Tiada cubaan memintas sekatan dibuat.',
