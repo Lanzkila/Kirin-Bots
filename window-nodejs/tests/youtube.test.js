@@ -1053,7 +1053,7 @@ test('downloadWithYtDlp memuat turun format MP4 melalui yt-dlp dan mengesahkan f
     return fakeYtDlpDownloadSpawn(mp4Buffer('fresh-ytdlp-download'))(executable, args, spawnOptions);
   };
 
-  const result = await downloadWithYtDlp(WATCH_URL, candidate(), {
+  const result = await downloadWithYtDlp(WATCH_URL, candidate({ formatId: '18' }), {
     maxBytes: MAX_BYTES,
     spawnImpl
   });
