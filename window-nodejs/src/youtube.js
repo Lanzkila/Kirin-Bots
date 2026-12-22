@@ -670,7 +670,7 @@ async function sendLiveLinkToChannel(channel, parsed, options = {}) {
 
   try {
     const sent = await channel.send({
-      content: label + '\\n' + parsed.canonicalUrl,
+      content: label + '\n' + parsed.canonicalUrl,
       allowedMentions: { parse: [] }
     });
     return {
