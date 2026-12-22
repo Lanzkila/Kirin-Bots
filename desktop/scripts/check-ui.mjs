@@ -248,10 +248,17 @@ const desktopChatPresenceUiWired = js.includes("chat: 'CHAT ACTIVITY'")
   && js.includes("message: 'Discord message'")
   && js.includes("music_request: 'Music request'")
   && html.includes('/p, /play and Music Player requests');
-const notificationsHeaderWired = !html.includes('SOCIAL INBOX')
-  && !js.includes('KIRIN BOTS / SOCIAL INBOX')
-  && /notifications:\s*\{\s*eyebrow:\s*'',\s*title:\s*'Notifications',\s*subtitle:\s*'One timeline for YouTube, Twitch, GitHub and Telegram\.'\s*\}/.test(js)
-  && /notification-page-heading[\s\S]*?<h2>Notifications<\/h2>[\s\S]*?One timeline for YouTube, Twitch, GitHub and Telegram updates received by this bot\./.test(html);
+const notificationsHeaderWired = (() => {
+  const sectionStart = html.indexOf('<section class="view" id="view-notifications"');
+  const toolbarStart = html.indexOf('<div class="notification-toolbar">', sectionStart);
+  if (sectionStart < 0 || toolbarStart < 0) return false;
+  const pageBody = html.slice(sectionStart, toolbarStart);
+  return !html.includes('SOCIAL INBOX')
+    && !js.includes('KIRIN BOTS / SOCIAL INBOX')
+    && /notifications:\s*\{\s*eyebrow:\s*'',\s*title:\s*'Notifications',\s*subtitle:\s*'One timeline for YouTube, Twitch, GitHub and Telegram\.'\s*\}/.test(js)
+    && !pageBody.includes('notification-page-heading')
+    && !/<h2>\s*Notifications\s*<\/h2>/.test(pageBody);
+})();
 const notificationRefreshPositioned = (() => {
   const sectionStart = html.indexOf('<section class="view" id="view-notifications"');
   const toolbarStart = html.indexOf('<div class="notification-toolbar">', sectionStart);
