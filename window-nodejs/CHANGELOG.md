@@ -4,7 +4,18 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:41 MYT_
+_Generated: 23 Dec 2026 • 01:44 MYT_
+
+## 23 Dec 2026 • 01:43 MYT — `cdc935c`
+
+**feat(video): add Kirin Discord Activity player UI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cdc935c6fe3141792173950e3b55d06f001f0695)
+
+- ➕ Added: `window-nodejs/activity/README.md`
+- ➕ Added: `window-nodejs/activity/app.js`
+- ➕ Added: `window-nodejs/activity/config.js`
+- ➕ Added: `window-nodejs/activity/index.html`
+- ➕ Added: `window-nodejs/activity/styles.css`
 
 ## 23 Dec 2026 • 01:41 MYT — `0efd0b4`
 
@@ -817,13 +828,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **fix(music): harden queue title action identity**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1d7e23f3bff5b1b13defc35c7e881df3bce8df0)
-
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
-
-## 22 Dec 2026 • 01:34 MYT — `381fe72`
-
-**fix(music): normalize queue title preview rows**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/381fe72ebecca822c44b115cef6770c8d43176aa)
 
 - ✏️ Updated: `window-nodejs/src/music-panel.js`
 
