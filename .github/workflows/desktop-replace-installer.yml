@@ -1,0 +1,495 @@
+name: Replace Desktop Installer on Existing Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/desktop-replace-installer.trigger"
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: kirin-bots-desktop-existing-release-installer-replacement
+  cancel-in-progress: false
+
+jobs:
+  replace:
+    name: Build, verify and replace the existing Desktop installer
+    if: ${{ github.ref == 'refs/heads/main' && github.event_name == 'push' }}
+    runs-on: windows-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+
+    steps:
+      - name: Check out trigger configuration
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 1
+
+      - name: Read and validate Desktop replacement trigger
+        id: config
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $triggerPath = ".github/triggers/desktop-replace-installer.trigger"
+          if (-not (Test-Path $triggerPath)) {
+            throw "Desktop installer replacement trigger is missing."
+          }
+
+          $allowed = @(
+            "ENABLED",
+            "RELEASE_VERSION",
+            "RELEASE_TAG",
+            "SOURCE_SHA",
+            "SOURCE_CI_RUN_ID",
+            "NOTES_PATH"
+          )
+          $values = @{}
+          $lineNumber = 0
+          foreach ($rawLine in Get-Content $triggerPath) {
+            $lineNumber++
+            $line = $rawLine.Trim()
+            if (-not $line -or $line.StartsWith("#")) {
+              continue
+            }
+            if ($line -notmatch "=") {
+              throw "Invalid trigger syntax at line $lineNumber."
+            }
+
+            $parts = $line.Split("=", 2)
+            $key = $parts[0].Trim()
+            $value = $parts[1].Trim()
+            if ($key -notin $allowed) {
+              throw "Unknown Desktop trigger key at line $lineNumber: $key"
+            }
+            if ($values.ContainsKey($key) -or -not $value) {
+              throw "Duplicate or empty Desktop trigger value: $key"
+            }
+            $values[$key] = $value
+          }
+
+          $missing = @($allowed | Where-Object { -not $values.ContainsKey($_) })
+          if ($missing.Count -gt 0) {
+            throw "Missing trigger values: $($missing -join ', ')"
+          }
+
+          if ($values["RELEASE_VERSION"] -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$') {
+            throw "RELEASE_VERSION must be a valid Desktop semantic version."
+          }
+          if ($values["RELEASE_TAG"] -ne "desktop-v$($values['RELEASE_VERSION'])") {
+            throw "RELEASE_TAG must match desktop-v + RELEASE_VERSION."
+          }
+          if ($values["SOURCE_SHA"] -notmatch '^[0-9a-f]{40}$') {
+            throw "SOURCE_SHA must be a full lowercase 40-character commit SHA."
+          }
+          if ($values["SOURCE_CI_RUN_ID"] -notmatch '^[1-9][0-9]*$') {
+            throw "SOURCE_CI_RUN_ID must be a positive workflow run ID."
+          }
+          if ($values["NOTES_PATH"] -ne "desktop/release notes/$($values['RELEASE_VERSION']).md") {
+            throw "NOTES_PATH must point to the matching Desktop release notes."
+          }
+
+          $enabled = $values["ENABLED"].ToLowerInvariant()
+          if ($enabled -notin @("true", "false")) {
+            throw "ENABLED must be true or false."
+          }
+
+          "enabled=$enabled" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "source_sha=$($values['SOURCE_SHA'])" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "ci_run_id=$($values['SOURCE_CI_RUN_ID'])" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+
+          foreach ($key in $allowed) {
+            "$key=$($values[$key])" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          }
+
+          Write-Host "Validated Desktop $($values['RELEASE_VERSION']) replacement target (enabled=$enabled)."
+
+      - name: Report disabled replacement trigger
+        if: steps.config.outputs.enabled == 'false'
+        shell: pwsh
+        run: |
+          @(
+            "### Desktop installer replacement is not armed"
+            "- No Desktop build was started."
+            "- No GitHub Release or asset was changed."
+            "- Set ENABLED=true in .github/triggers/desktop-replace-installer.trigger only after confirming the source Desktop CI run is green."
+          ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+
+      - name: Confirm the exact Desktop source CI passed
+        if: steps.config.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $runJson = gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:SOURCE_CI_RUN_ID"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not read the configured Desktop source CI run."
+          }
+          $run = $runJson | ConvertFrom-Json
+
+          $expected = @{
+            status = "completed"
+            conclusion = "success"
+            head_branch = "main"
+            head_sha = $env:SOURCE_SHA
+            path = ".github/workflows/windows-desktop.yml"
+            event = "push"
+          }
+          foreach ($key in $expected.Keys) {
+            if ($run.$key -ne $expected[$key]) {
+              throw "Desktop source CI mismatch for $key. Expected '$($expected[$key])', received '$($run.$key)'."
+            }
+          }
+          Write-Host "Verified successful Windows Desktop CI run #$env:SOURCE_CI_RUN_ID for $env:SOURCE_SHA."
+
+      - name: Confirm the existing Desktop release and replacement assets
+        if: steps.config.outputs.enabled == 'true'
+        id: release-preflight
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The configured existing Desktop release was not found. This workflow never creates a release or tag."
+          }
+          $release = $releaseJson | ConvertFrom-Json
+          if ($release.tag_name -ne $env:RELEASE_TAG -or $release.draft -or -not $release.prerelease) {
+            throw "The target must be the existing published Desktop pre-release."
+          }
+
+          foreach ($assetName in @("Kirin-Bots-Desktop-Setup.exe", "SHA256SUMS-WINDOWS.txt")) {
+            $matches = @($release.assets | Where-Object { $_.name -eq $assetName })
+            if ($matches.Count -ne 1) {
+              throw "Expected exactly one existing '$assetName' asset; found $($matches.Count)."
+            }
+          }
+
+          "release_id=$($release.id)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Confirmed existing Desktop release ID $($release.id). Only its installer and checksum assets may be replaced."
+
+      - name: Check out the exact CI-verified Desktop source
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ steps.config.outputs.source_sha }}
+          fetch-depth: 1
+
+      - name: Set up Python 3.11
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Stage and verify Desktop version in the build workspace
+        if: steps.config.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          @'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["RELEASE_VERSION"]
+          package_path = Path("desktop/package.json")
+          tauri_path = Path("desktop/src-tauri/tauri.conf.json")
+          cargo_path = Path("desktop/src-tauri/Cargo.toml")
+          notes_path = Path(os.environ["NOTES_PATH"])
+
+          for path in (package_path, tauri_path, cargo_path, notes_path):
+              if not path.is_file():
+                  raise SystemExit(f"Required Desktop source file is missing: {path}")
+
+          package = json.loads(package_path.read_text(encoding="utf-8"))
+          tauri = json.loads(tauri_path.read_text(encoding="utf-8"))
+          package["version"] = version
+          tauri["version"] = version
+          package_path.write_text(json.dumps(package, indent=2) + "\n", encoding="utf-8")
+          tauri_path.write_text(json.dumps(tauri, indent=2) + "\n", encoding="utf-8")
+
+          cargo = cargo_path.read_text(encoding="utf-8")
+          package_section = re.search(r"(?ms)^\[package\]\s*\n(.*?)(?=^\[|\Z)", cargo)
+          if not package_section:
+              raise SystemExit("Cargo.toml [package] section is missing.")
+          section = package_section.group(1)
+          updated_section, count = re.subn(
+              r'(?m)^(version\s*=\s*)"[^"]+"',
+              lambda match: match.group(1) + '"' + version + '"',
+              section,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Could not stage the Cargo package version.")
+          cargo = cargo[:package_section.start(1)] + updated_section + cargo[package_section.end(1):]
+          cargo_path.write_text(cargo, encoding="utf-8")
+
+          staged_package = json.loads(package_path.read_text(encoding="utf-8"))
+          staged_tauri = json.loads(tauri_path.read_text(encoding="utf-8"))
+          staged_cargo = cargo_path.read_text(encoding="utf-8")
+          cargo_version = re.search(
+              r'(?ms)^\[package\]\s*\n.*?^version\s*=\s*"([^"]+)"',
+              staged_cargo,
+          )
+          if (
+              staged_package.get("version") != version
+              or staged_tauri.get("version") != version
+              or not cargo_version
+              or cargo_version.group(1) != version
+          ):
+              raise SystemExit("Desktop npm, Tauri and Cargo versions are not synchronized.")
+
+          notes = notes_path.read_text(encoding="utf-8")
+          expected_heading = f"# Kirin Bots Desktop {version}"
+          if not notes.lstrip().startswith(expected_heading):
+              raise SystemExit(f"Desktop release notes must begin with '{expected_heading}'.")
+
+          if staged_tauri.get("identifier") != "com.lanzkila.kirinbots.desktop":
+              raise SystemExit("The Desktop application identifier changed unexpectedly.")
+          if staged_tauri.get("productName") != "Kirin Bots":
+              raise SystemExit("The Desktop product name changed unexpectedly.")
+
+          print(f"Verified Desktop version {version}, app identity and matching release notes.")
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) {
+            throw "Desktop version staging or validation failed."
+          }
+
+      - name: Set up Node.js
+        if: steps.config.outputs.enabled == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version: "24.17.0"
+          cache: npm
+          cache-dependency-path: window-nodejs/package-lock.json
+
+      - name: Set up Rust
+        if: steps.config.outputs.enabled == 'true'
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install existing Windows bot production dependencies
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: window-nodejs
+        run: npm ci --omit=dev
+
+      - name: Run existing Windows bot tests
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: window-nodejs
+        run: npm test
+
+      - name: Check Desktop JavaScript, UI contracts and unit tests
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: desktop
+        run: npm run check
+
+      - name: Prepare the existing bot runtime and Windows icons
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: desktop
+        run: npm run prepare:runtime
+
+      - name: Test the Rust Desktop controller
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: desktop/src-tauri
+        run: cargo test
+
+      - name: Install the pinned Tauri CLI
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: desktop
+        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
+
+      - name: Generate multi-resolution Windows application icons
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: desktop
+        run: npm exec --no -- tauri icon ui/assets/kirinbots-app-icon.png --output src-tauri/icons
+
+      - name: Build the Windows x64 NSIS installer
+        if: steps.config.outputs.enabled == 'true'
+        working-directory: desktop
+        run: npm exec --no -- tauri build
+
+      - name: Verify installer and generate SHA-256 manifest
+        if: steps.config.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installerDirectory = "desktop/src-tauri/target/release/bundle/nsis"
+          if (-not (Test-Path $installerDirectory)) {
+            throw "The Tauri NSIS output directory is missing."
+          }
+          $installers = @(Get-ChildItem $installerDirectory -Filter "*.exe" -File)
+          if ($installers.Count -ne 1) {
+            throw "Expected exactly one Windows NSIS installer, found $($installers.Count)."
+          }
+
+          $assetDirectory = "release-assets/windows"
+          New-Item -ItemType Directory -Force -Path $assetDirectory | Out-Null
+          $installerPath = Join-Path $assetDirectory "Kirin-Bots-Desktop-Setup.exe"
+          Copy-Item $installers[0].FullName $installerPath -Force
+
+          $hash = (Get-FileHash $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $manifestPath = Join-Path $assetDirectory "SHA256SUMS-WINDOWS.txt"
+          "$hash  Kirin-Bots-Desktop-Setup.exe" |
+            Set-Content -Path $manifestPath -Encoding ascii
+
+          if ((Get-Item $installerPath).Length -le 0 -or (Get-Item $manifestPath).Length -le 0) {
+            throw "The staged Desktop installer or SHA-256 manifest is empty."
+          }
+          Write-Host "Verified local installer SHA-256: $hash"
+
+      - name: Replace assets on the existing Desktop release only
+        if: steps.config.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installerPath = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          $manifestPath = "release-assets/windows/SHA256SUMS-WINDOWS.txt"
+          if (-not (Test-Path $installerPath) -or -not (Test-Path $manifestPath)) {
+            throw "The verified Desktop installer or checksum manifest is missing."
+          }
+
+          $beforeJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The existing Desktop release disappeared before replacement."
+          }
+          $before = $beforeJson | ConvertFrom-Json
+          if ([string]$before.id -ne "${{ steps.release-preflight.outputs.release_id }}") {
+            throw "The target release changed after preflight; refusing to overwrite."
+          }
+          if ($before.tag_name -ne $env:RELEASE_TAG -or $before.draft -or -not $before.prerelease) {
+            throw "The target is no longer the expected published Desktop pre-release."
+          }
+
+          foreach ($assetName in @("Kirin-Bots-Desktop-Setup.exe", "SHA256SUMS-WINDOWS.txt")) {
+            $matches = @($before.assets | Where-Object { $_.name -eq $assetName })
+            if ($matches.Count -ne 1) {
+              throw "Expected exactly one existing '$assetName' asset immediately before replacement."
+            }
+          }
+
+          $beforePath = Join-Path $env:RUNNER_TEMP "desktop-release-before.json"
+          $beforeJson | Set-Content -Path $beforePath -Encoding utf8
+
+          gh release upload $env:RELEASE_TAG $installerPath $manifestPath --clobber
+          if ($LASTEXITCODE -ne 0) {
+            throw "GitHub Release asset replacement failed."
+          }
+
+          $afterJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Could not read the existing Desktop release after replacement."
+          }
+          $afterPath = Join-Path $env:RUNNER_TEMP "desktop-release-after.json"
+          $afterJson | Set-Content -Path $afterPath -Encoding utf8
+
+          @'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          before_path = Path(os.environ["RUNNER_TEMP"]) / "desktop-release-before.json"
+          after_path = Path(os.environ["RUNNER_TEMP"]) / "desktop-release-after.json"
+          installer_path = Path("release-assets/windows/Kirin-Bots-Desktop-Setup.exe")
+          manifest_path = Path("release-assets/windows/SHA256SUMS-WINDOWS.txt")
+
+          before = json.loads(before_path.read_text(encoding="utf-8-sig"))
+          after = json.loads(after_path.read_text(encoding="utf-8-sig"))
+          fields = (
+              "id",
+              "tag_name",
+              "name",
+              "body",
+              "draft",
+              "prerelease",
+              "target_commitish",
+              "created_at",
+              "published_at",
+          )
+          for field in fields:
+              if before.get(field) != after.get(field):
+                  raise SystemExit(f"Existing release metadata unexpectedly changed: {field}")
+
+          target_names = {
+              "Kirin-Bots-Desktop-Setup.exe",
+              "SHA256SUMS-WINDOWS.txt",
+          }
+          before_assets = {asset["name"]: asset for asset in before.get("assets", [])}
+          after_assets = {asset["name"]: asset for asset in after.get("assets", [])}
+          if set(before_assets) != set(after_assets):
+              raise SystemExit("The replacement added or removed an unrelated release asset.")
+          if not target_names.issubset(after_assets):
+              raise SystemExit("One or more expected Desktop replacement assets are missing.")
+
+          expected_local = {
+              "Kirin-Bots-Desktop-Setup.exe": installer_path,
+              "SHA256SUMS-WINDOWS.txt": manifest_path,
+          }
+          for name, path in expected_local.items():
+              old_asset = before_assets.get(name)
+              new_asset = after_assets.get(name)
+              if not old_asset or not new_asset:
+                  raise SystemExit(f"Missing pre-existing or replacement asset: {name}")
+              if old_asset["id"] == new_asset["id"]:
+                  raise SystemExit(f"Existing release asset was not replaced: {name}")
+              if new_asset.get("state") != "uploaded":
+                  raise SystemExit(f"Replacement asset is not uploaded: {name}")
+
+              local_size = path.stat().st_size
+              local_digest = "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
+              if int(new_asset["size"]) != local_size:
+                  raise SystemExit(f"Uploaded asset size differs from the verified local file: {name}")
+              if new_asset.get("digest") != local_digest:
+                  raise SystemExit(f"Uploaded asset SHA-256 differs from the verified local file: {name}")
+
+          unrelated_before = {
+              name: (asset["id"], asset.get("size"), asset.get("digest"), asset.get("state"))
+              for name, asset in before_assets.items()
+              if name not in target_names
+          }
+          unrelated_after = {
+              name: (asset["id"], asset.get("size"), asset.get("digest"), asset.get("state"))
+              for name, asset in after_assets.items()
+              if name not in target_names
+          }
+          if unrelated_before != unrelated_after:
+              raise SystemExit("An unrelated asset on the existing Desktop release was modified.")
+
+          if after.get("tag_name") != os.environ["RELEASE_TAG"] or after.get("draft") or not after.get("prerelease"):
+              raise SystemExit("The existing Desktop release is no longer the expected published pre-release.")
+
+          print(
+              f"Verified existing release {after['tag_name']}: only the installer and SHA-256 "
+              "assets were replaced. Release ID, tag, title, notes, prerelease state and "
+              "all unrelated assets remain unchanged."
+          )
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) {
+            throw "Post-upload Desktop release verification failed."
+          }
+
+      - name: Publish Desktop replacement summary
+        if: steps.config.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          $releaseUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/tag/$env:RELEASE_TAG"
+          $notesUrl = "https://github.com/$env:GITHUB_REPOSITORY/blob/main/$($env:NOTES_PATH -replace ' ', '%20')"
+          $sourceUrl = "https://github.com/$env:GITHUB_REPOSITORY/commit/$env:SOURCE_SHA"
+          $ciUrl = "https://github.com/$env:GITHUB_REPOSITORY/actions/runs/$env:SOURCE_CI_RUN_ID"
+          @(
+            "### Existing Desktop release installer replaced"
+            "- Version: [$env:RELEASE_VERSION]($releaseUrl)"
+            "- Release notes: [$env:NOTES_PATH]($notesUrl)"
+            "- Verified source: [$($env:SOURCE_SHA.Substring(0, 12))]($sourceUrl)"
+            "- Windows Desktop CI: [run #$env:SOURCE_CI_RUN_ID]($ciUrl)"
+            "- Replaced assets: Kirin-Bots-Desktop-Setup.exe and SHA256SUMS-WINDOWS.txt"
+            "- Existing release ID, tag, title, notes and prerelease state: preserved"
+            "- Unrelated release assets: preserved"
+            "- New tag/release/version bump: none"
+            "- Android files, APKs and Android release assets: untouched"
+            "- Installer uploaded as a GitHub Actions artifact: no"
+          ) | Add-Content -Path $env:GITHUB_STEP_SUMMARY
