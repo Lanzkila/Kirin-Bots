@@ -1,0 +1,173 @@
+name: Sync Android Release Notes
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "android/release notes/*.md"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Android version whose existing GitHub Release description should be synchronized
+        required: true
+        default: "0.3.26"
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-notes-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Resolve changed Android release notes
+        id: targets
+        shell: bash
+        env:
+          EVENT_BEFORE: ${{ github.event.before }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          versions=()
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            versions+=("$INPUT_VERSION")
+          else
+            if [[ "$EVENT_BEFORE" =~ ^0{40}$ ]]; then
+              mapfile -t changed_notes < <(
+                git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" -- 'android/release notes/*.md'
+              )
+            else
+              mapfile -t changed_notes < <(
+                git diff --diff-filter=AM --name-only "$EVENT_BEFORE" "$GITHUB_SHA" -- 'android/release notes/*.md'
+              )
+            fi
+
+            for path in "${changed_notes[@]}"; do
+              if [[ "$path" =~ ^android/release\ notes/([0-9]+\.[0-9]+\.[0-9]+)\.md$ ]]; then
+                versions+=("${BASH_REMATCH[1]}")
+              else
+                echo "::error::Unexpected Android release-notes path: $path"
+                exit 1
+              fi
+            done
+          fi
+
+          if (("${#versions[@]}" == 0)); then
+            echo "No versioned Android release-notes file changed."
+            echo "versions=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          for version in "${versions[@]}"; do
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+              echo "::error::Invalid Android release version: $version"
+              exit 1
+            }
+            notes="android/release notes/$version.md"
+            test -s "$notes"
+            grep -Fqx "# Kirin Bots Android $version" "$notes"
+          done
+
+          unique_versions="$(printf '%s\n' "${versions[@]}" | sort -Vu)"
+          {
+            echo "versions<<EOF"
+            printf '%s\n' "$unique_versions"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Synchronize existing GitHub Release descriptions
+        if: steps.targets.outputs.versions != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSIONS: ${{ steps.targets.outputs.versions }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t versions <<< "$RELEASE_VERSIONS"
+
+          for version in "${versions[@]}"; do
+            notes="android/release notes/$version.md"
+            tag="v$version"
+            before="$RUNNER_TEMP/release-before-$version.json"
+            after="$RUNNER_TEMP/release-after-$version.json"
+
+            if ! gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$before"; then
+              echo "::notice::No existing GitHub Release for $tag; skipped without creating a release."
+              continue
+            fi
+
+            python3 - "$before" "$tag" <<'PY'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as stream:
+              release = json.load(stream)
+          if release.get("tag_name") != sys.argv[2]:
+              raise SystemExit("The GitHub Release tag does not match the notes filename.")
+          if release.get("draft"):
+              raise SystemExit("Refusing to synchronize a draft release.")
+          print(f"Validated existing published release {release['tag_name']} (ID {release['id']}).")
+          PY
+
+            gh release edit "$tag" --notes-file "$notes" --repo "$GITHUB_REPOSITORY"
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > "$after"
+
+            python3 - "$notes" "$before" "$after" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          notes_path = Path(sys.argv[1])
+          expected_body = notes_path.read_text(encoding="utf-8").replace("\r\n", "\n").rstrip("\n")
+          with open(sys.argv[2], encoding="utf-8") as stream:
+              before = json.load(stream)
+          with open(sys.argv[3], encoding="utf-8") as stream:
+              after = json.load(stream)
+
+          for field in (
+              "id", "tag_name", "name", "draft", "prerelease",
+              "target_commitish", "created_at", "published_at",
+          ):
+              if before.get(field) != after.get(field):
+                  raise SystemExit(f"Release metadata unexpectedly changed: {field}")
+
+          actual_body = (after.get("body") or "").replace("\r\n", "\n").rstrip("\n")
+          if actual_body != expected_body:
+              raise SystemExit("GitHub Release description does not match the versioned Markdown file.")
+
+          def assets(release):
+              return {
+                  item["name"]: (item["id"], item.get("digest"), item["size"])
+                  for item in release.get("assets", [])
+              }
+
+          if assets(before) != assets(after):
+              raise SystemExit("Release assets changed while synchronizing notes.")
+
+          print(
+              f"Verified {after['tag_name']}: description matches {notes_path}; "
+              "release metadata and all assets are unchanged."
+          )
+          PY
+
+            {
+              echo "### Android release notes synchronized"
+              echo "- Release: https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag"
+              echo "- Source: [$notes](https://github.com/$GITHUB_REPOSITORY/blob/main/${notes// /%20})"
+              echo "- Only the existing Release description was updated."
+              echo "- Release ID, tag, title, status and APK/checksum assets: unchanged."
+            } >> "$GITHUB_STEP_SUMMARY"
+          done
