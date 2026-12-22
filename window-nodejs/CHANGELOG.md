@@ -6,6 +6,20 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 22:57 MYT_
 
+## 22 Dec 2026 • 22:57 MYT — `cb30694`
+
+**Docs: remove obsolete upload confirmation description**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb30694b9cee96176d3f953c7aacef3f87b5dc2e)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+
+## 22 Dec 2026 • 22:57 MYT — `e337ce1`
+
+**Test: remove obsolete YouTube rights confirmation argument**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e337ce1f4d49aa8cb5195d08fb608da4cd0c573c)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
 ## 22 Dec 2026 • 22:57 MYT — `3545f54`
 
 **Docs: remove confirmation flag from YouTube command roadmap**  
@@ -861,20 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cfc626c95c9ef266a0da1ba951c3ff7e15174197)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 17 Dec 2026 • 20:03 MYT — `f191155`
-
-**test(backup): verify Desktop KBU preview restore and stopped-state gating**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f1911551ddffd20b272829519c58c50f85f38c9c)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 17 Dec 2026 • 20:03 MYT — `de8ad24`
-
-**fix(backup): wire Desktop restore status note**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de8ad248fb6c3587451c8c227b7f88e5f1fd67b9)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
