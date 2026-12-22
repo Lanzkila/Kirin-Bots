@@ -193,6 +193,7 @@ private enum class SettingsDestination(
 fun BotManagerScreen(manager: BotManagerViewModel) {
     val context = LocalContext.current
     var page by remember { mutableStateOf(Page.HOME) }
+    var notificationRefreshSignal by remember { mutableStateOf(0) }
     var pageBeforeSettings by remember { mutableStateOf(Page.HOME) }
     var pageBeforePresence by remember { mutableStateOf(Page.HOME) }
     var presenceDirection by remember { mutableStateOf(1) }
@@ -405,6 +406,13 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
         page = pageBeforePresence
     }
 
+    fun refreshCurrentTab() {
+        manager.refresh()
+        if (page == Page.NOTIFICATIONS) {
+            notificationRefreshSignal += 1
+        }
+    }
+
     BackHandler(enabled = page == Page.SETTINGS || page == Page.PRESENCE) {
         if (page == Page.PRESENCE) leavePresence() else leaveSettings()
     }
@@ -457,8 +465,10 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         IconButton(modifier = Modifier, onClick = ::openPresence) {
                             Icon(Icons.Default.GraphicEq, contentDescription = "Open Presence")
                         }
-                        IconButton(modifier = Modifier, onClick = { manager.refresh() }) {
-                            Icon(Icons.Default.Refresh, contentDescription = "Refresh status")
+                        if (page == Page.HOME || page == Page.CONSOLE || page == Page.NOTIFICATIONS) {
+                            IconButton(modifier = Modifier, onClick = ::refreshCurrentTab) {
+                                Icon(Icons.Default.Refresh, contentDescription = "Refresh current tab")
+                            }
                         }
                         IconButton(modifier = Modifier, onClick = ::openSettings) {
                             Icon(Icons.Default.Settings, contentDescription = "Open settings")
@@ -569,6 +579,7 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
             }
         } else if (contentPage == Page.NOTIFICATIONS) {
             NotificationFeedPage(
+                refreshSignal = notificationRefreshSignal,
                 modifier = Modifier.fillMaxSize().padding(padding)
             )
         } else if (contentPage == Page.HOME) {
