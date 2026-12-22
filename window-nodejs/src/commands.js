@@ -136,6 +136,7 @@ const commands = [
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan DJ')),
   new SlashCommandBuilder().setName('play').setDescription('Main atau queue music-only YouTube').addStringOption(o => o.setName('query').setDescription('Nama lagu atau URL terus').setRequired(true)),
   new SlashCommandBuilder().setName('video').setDescription('Tonton video daripada link pelbagai sumber').addStringOption(o => o.setName('link').setDescription('Link video daripada sumber yang disokong yt-dlp').setRequired(true)),
+  new SlashCommandBuilder().setName('yt').setDescription('Hantar video YouTube sebagai attachment MP4').addStringOption(o => o.setName('link').setDescription('Pautan satu video YouTube').setRequired(true)).addBooleanOption(o => o.setName('confirm_rights').setDescription('Saya memiliki atau mendapat kebenaran memuat naik video ini').setRequired(true)),
   new SlashCommandBuilder().setName('join').setDescription('Masukkan bot ke voice channel'),
   new SlashCommandBuilder().setName('pause').setDescription('Pause muzik'),
   new SlashCommandBuilder().setName('resume').setDescription('Sambung muzik'),
