@@ -3,6 +3,7 @@ Desktop navigation — random RGB selected-tab highlight (WIP 2026-12-22)
 - [DONE] Keep the selected color steady until another tab is chosen; clicking the already active tab does not generate a new color.
 - [DONE] Apply the same RGB accent to dark mode, light mode, icons, borders, glow and the compact-screen active indicator.
 - [DONE] Add bounded retry/fallback behavior and deterministic unit tests for random color selection.
+- [DONE] Fix the static UI contract to validate the random color picker variable used by the navigation handler, not the removed sequential-cycle variable.
 - [WIP] Run the complete Windows Desktop CI, including UI checks, bot/controller tests, Rust tests and installer packaging.
 - [TODO] Verify repeated navigation across all tabs in the installed Windows app under System, Light and Dark themes.
 
