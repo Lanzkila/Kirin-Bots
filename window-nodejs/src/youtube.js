@@ -66,6 +66,17 @@ function parseYouTubeUrl(input) {
   };
 }
 
+function isYouTubeLiveUrl(input) {
+  try {
+    parseYouTubeUrl(input);
+    const url = new URL(String(input || '').trim());
+    const segments = url.pathname.split('/').filter(Boolean);
+    return url.hostname !== 'youtu.be' && segments[0] === 'live';
+  } catch {
+    return false;
+  }
+}
+
 function parseUploadLimit(value = process.env.KIRIN_YOUTUBE_MAX_UPLOAD_BYTES) {
   if (value == null || value === '') return DEFAULT_MAX_UPLOAD_BYTES;
   const limit = Number(value);
@@ -432,11 +443,24 @@ async function inspectYouTube(input, options = {}) {
     };
   }
 
-  const candidates = progressiveFormats(metadata.formats);
-  const candidate = selectProgressiveMp4(metadata.formats, maxBytes);
   const title = typeof metadata.title === 'string' && metadata.title.trim()
     ? metadata.title.trim().slice(0, 300)
     : precheck.title;
+  const liveStatus = String(metadata.live_status || '').toLowerCase();
+
+  if (metadata.is_live === true || liveStatus === 'is_live') {
+    return {
+      status: 'LIVE_STREAM_DETECTED',
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      title,
+      liveStatus: liveStatus || 'is_live',
+      reason: 'Siaran live dikesan. Pautan akan dihantar ke channel supaya Discord boleh menghasilkan preview.'
+    };
+  }
+
+  const candidates = progressiveFormats(metadata.formats);
+  const candidate = selectProgressiveMp4(metadata.formats, maxBytes);
 
   if (!candidate) {
     const allKnownTooLarge = candidates.length > 0 &&
@@ -597,9 +621,9 @@ function safeMessageContent(title) {
     .slice(0, 1800) || 'Video YouTube';
 }
 
-function checkChannelAccess(channel) {
+function checkChannelAccess(channel, options = {}) {
   if (!channel || typeof channel.send !== 'function') {
-    throw new YouTubeError('INVALID_CHANNEL', 'Channel ini tidak menyokong penghantaran attachment.');
+    throw new YouTubeError('INVALID_CHANNEL', 'Channel ini tidak menyokong penghantaran mesej.');
   }
 
   if (typeof channel.isTextBased === 'function' && !channel.isTextBased()) {
@@ -609,17 +633,80 @@ function checkChannelAccess(channel) {
   const botMember = channel.guild?.members?.me;
   if (typeof channel.permissionsFor === 'function' && botMember) {
     const permissions = channel.permissionsFor(botMember);
-    if (!permissions || !permissions.has('ViewChannel') ||
-        !permissions.has('SendMessages') || !permissions.has('AttachFiles')) {
+    const required = ['ViewChannel', 'SendMessages'];
+    if (options.requireAttachments !== false) required.push('AttachFiles');
+
+    if (!permissions || typeof permissions.has !== 'function' ||
+        required.some(permission => !permissions.has(permission))) {
+      const missing = options.requireAttachments === false
+        ? 'View Channel dan Send Messages'
+        : 'View Channel, Send Messages dan Attach Files';
       throw new YouTubeError(
         'MISSING_CHANNEL_PERMISSIONS',
-        'Bot memerlukan permission View Channel, Send Messages dan Attach Files.'
+        'Bot memerlukan permission ' + missing + '.'
       );
     }
+
+    return { embedLinksAllowed: permissions.has('EmbedLinks') };
+  }
+
+  return { embedLinksAllowed: null };
+}
+
+async function sendLiveLinkToChannel(channel, parsed, options = {}) {
+  let access;
+  try {
+    access = checkChannelAccess(channel, { requireAttachments: false });
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_CHANNEL',
+      reason: error.message
+    };
+  }
+
+  const label = options.title
+    ? '📺 YouTube Live: ' + safeMessageContent(options.title)
+    : '📺 Pautan YouTube Live';
+
+  try {
+    const sent = await channel.send({
+      content: label + '\\n' + parsed.canonicalUrl,
+      allowedMentions: { parse: [] }
+    });
+    return {
+      status: 'LIVE_LINK_SENT',
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      title: options.title || null,
+      messageId: sent && sent.id || null,
+      previewAllowed: access.embedLinksAllowed
+    };
+  } catch (error) {
+    return {
+      status: 'DISCORD_SEND_FAILED',
+      videoId: parsed.videoId,
+      watchUrl: parsed.canonicalUrl,
+      reason: 'Discord gagal menghantar pautan live: ' +
+        String(error && error.message || error).slice(0, 420)
+    };
   }
 }
 
 async function sendToChannel(channel, input, options = {}) {
+  let parsed;
+  try {
+    parsed = parseYouTubeUrl(input);
+  } catch (error) {
+    return {
+      status: error.code || 'INVALID_YOUTUBE_URL',
+      reason: error.message
+    };
+  }
+
+  if (isYouTubeLiveUrl(input)) {
+    return sendLiveLinkToChannel(channel, parsed);
+  }
+
   let maxBytes;
   try {
     maxBytes = options.maxBytes ?? parseUploadLimit();
@@ -640,7 +727,10 @@ async function sendToChannel(channel, input, options = {}) {
     extractionTimeoutMs: options.extractionTimeoutMs
   };
 
-  const inspected = await inspectYouTube(input, inspectOptions);
+  const inspected = await inspectYouTube(parsed.canonicalUrl, inspectOptions);
+  if (inspected.status === 'LIVE_STREAM_DETECTED') {
+    return sendLiveLinkToChannel(channel, parsed, { title: inspected.title });
+  }
   if (inspected.status !== 'CANDIDATE_READY') return inspected;
 
   try {
@@ -679,6 +769,12 @@ async function sendToChannel(channel, input, options = {}) {
 }
 
 function formatResult(result) {
+  if (result.status === 'LIVE_LINK_SENT') {
+    if (result.previewAllowed === false) {
+      return '✅ Pautan YouTube Live sudah dihantar ke channel. Bot memerlukan permission Embed Links untuk memaparkan preview; ahli masih boleh membuka pautan tersebut.';
+    }
+    return '✅ Pautan YouTube Live sudah dihantar ke channel. Discord akan cuba memaparkan preview; jika player tidak muncul, buka pautan untuk menonton di YouTube.';
+  }
   if (result.status === 'ATTACHMENT_SENT') {
     return '✅ Video **' + safeMessageContent(result.title) +
       '** dihantar sebagai attachment MP4. Discord telah menerima fail; semak paparan player dalam channel.';
@@ -709,6 +805,7 @@ function formatResult(result) {
 module.exports = {
   YouTubeError,
   parseYouTubeUrl,
+  isYouTubeLiveUrl,
   parseUploadLimit,
   checkEmbeddability,
   validateMediaUrl,
@@ -720,6 +817,7 @@ module.exports = {
   safeFilename,
   safeMessageContent,
   checkChannelAccess,
+  sendLiveLinkToChannel,
   sendToChannel,
   formatResult
 };
