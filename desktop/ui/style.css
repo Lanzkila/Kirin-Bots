@@ -731,8 +731,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: .48;
-  filter: saturate(.86);
+  opacity: .68;
+  filter: saturate(1.04) contrast(1.04);
 }
 .presence-preview-overlay {
   position: absolute;
@@ -740,8 +740,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   z-index: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(10,15,29,.91) 0%, rgba(10,15,29,.78) 56%, rgba(10,15,29,.68) 100%),
-    linear-gradient(0deg, rgba(10,15,29,.9) 0%, rgba(10,15,29,.12) 100%);
+    linear-gradient(90deg, rgba(10,15,29,.54) 0%, rgba(10,15,29,.30) 56%, rgba(10,15,29,.24) 100%),
+    linear-gradient(0deg, rgba(10,15,29,.56) 0%, rgba(10,15,29,.06) 72%);
 }
 .presence-preview-content {
   position: relative;

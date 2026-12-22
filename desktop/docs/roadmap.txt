@@ -3,7 +3,7 @@ Desktop Presence — non-overlapping media preview layout (WIP 2026-12-22)
 - [DONE] Preserve the existing effective activity type, title and source labels and their DOM IDs.
 - [DONE] Add optional Artist and Album slots with safe truncation so long metadata cannot overlap adjacent content.
 - [DONE] Reserve playback progress, elapsed/total duration and audio-source rows without displaying placeholder or fabricated values.
-- [DONE] Prepare a full-card thumbnail layer with a dark contrast overlay; keep the image hidden until a real thumbnail URL is connected.
+- [DONE] Prepare a full-card cover thumbnail with visible transparency and a reduced dark overlay; keep the image hidden until a real thumbnail URL is connected.
 - [DONE] Add static UI contracts for card structure, hidden optional fields, artwork layering, title clamping and responsive layout.
 - [WIP] Run Desktop JavaScript/UI checks, Windows bot tests, controller tests, Rust tests and the Windows x64 NSIS installer build in CI.
 - [TODO] Connect the optional card fields to the shared music runtime metadata (thumbnail, artist, album, duration, source and playback position) without changing existing Presence priority or Discord activity text.
