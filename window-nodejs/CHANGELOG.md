@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 22:49 MYT_
 
+## 22 Dec 2026 • 22:49 MYT — `0f3947c`
+
+**Feat: wire separate /yt and prefix yt handler**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f3947cb82115acf40be28d5053470ef02bb9709)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+
 ## 22 Dec 2026 • 22:49 MYT — `ba3a54f`
 
 **Feat: register separate /yt YouTube attachment command**  
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 19:50 MYT — `70ca804`
-
-**docs(desktop): record 0.1.8 release workflow result**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ca804c96a3d931af7fbbee1472c9282d74cc71)
-
-- ✏️ Updated: `desktop/release notes/0.1.8.md`
 
 ---
 
