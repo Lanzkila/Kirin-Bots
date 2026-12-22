@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:40 MYT_
+_Generated: 22 Dec 2026 • 20:41 MYT_
+
+## 22 Dec 2026 • 20:41 MYT — `9661a95`
+
+**test(desktop): assert refresh is left of bot status**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9661a951c333fb8905dbf4c875adbd3f58a83d12)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 20:40 MYT — `d18a6f6`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/628ed9221cf1eb733959feeb1b435f6f0b82c6ad)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 19:38 MYT — `67257b4`
-
-**docs(desktop): document live CMD-compatible backup export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/67257b4d0ecd4f35864992206cc5ba8c3dbecb6c)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
