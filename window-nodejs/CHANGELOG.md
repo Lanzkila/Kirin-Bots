@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:23 MYT_
+_Generated: 22 Dec 2026 • 17:26 MYT_
+
+## 22 Dec 2026 • 17:26 MYT — `9e9cb69`
+
+**fix(desktop): make UI checks formatting independent**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9e9cb691317f6fb02860e54b4d8b81bceb25d4ba)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 17:23 MYT — `6888f8f`
 
@@ -850,13 +859,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24e95529ae2a8e802dc082819f48b4348b7a0aaa)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 18:28 MYT — `b0c55c5`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0c55c5782269d0f51a6641e1cfe8c92bfd9208a)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
