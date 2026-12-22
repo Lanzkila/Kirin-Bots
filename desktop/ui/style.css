@@ -88,10 +88,10 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .brand-mark {
-  width: 43px;
-  height: 43px;
+  width: 49px;
+  height: 49px;
   display: block;
-  flex: 0 0 43px;
+  flex: 0 0 49px;
   overflow: hidden;
   border-radius: 13px;
   background: #0b1028;
@@ -251,15 +251,23 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .topbar {
-  min-height: 116px;
-  display: flex;
+  min-height: 110px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 25px clamp(22px, 4vw, 54px) 23px;
+  gap: 14px;
+  padding: 22px clamp(22px, 4vw, 54px);
   border-bottom: 1px solid rgba(172,190,229,.075);
   background: rgba(11, 16, 32, .26);
 }
+
+.topbar-heading { grid-column: 1; min-width: 0; }
+.topbar-status-center { grid-column: 2; justify-self: center; display: flex; align-items: center; }
+.topbar-right { grid-column: 3; justify-self: end; min-width: 0; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.topbar-settings-reset-box { display: flex; align-items: center; padding: 4px; border: 1px solid var(--stroke-strong); border-radius: 10px; background: rgba(255,255,255,.035); }
+.topbar-settings-reset-box[hidden], .topbar-presence-refresh[hidden] { display: none !important; }
+.topbar-reset-button { min-height: 30px; padding: 0 9px; gap: 7px; font-size: 9px; white-space: nowrap; }
+.topbar-reset-button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .topbar-heading .eyebrow {
   margin: 0 0 8px;
@@ -279,22 +287,11 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   font-size: 11px;
 }
 
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.topbar-status-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .topbar-presence-refresh {
   min-height: 31px;
   padding: 0 11px;
   font-size: 10px;
+  white-space: nowrap;
 }
 
 .bot-status-chip, .version-chip {
@@ -667,8 +664,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .panel-icon, .secure-icon {
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   display: grid;
   place-items: center;
   border: 1px solid rgba(153,139,255,.14);
@@ -677,9 +674,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   background: rgba(139,124,255,.075);
 }
 
+.panel-icon, .secure-icon {
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: .35px;
+}
+
 .panel-icon svg, .secure-icon svg {
-  width: 17px;
-  height: 17px;
+  width: 21px;
+  height: 21px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6;
@@ -1321,11 +1324,18 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 @media (max-width: 620px) {
   .topbar {
-    min-height: 94px;
-    align-items: flex-start;
-    padding-top: 19px;
-    padding-bottom: 17px;
+    min-height: 106px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px 12px;
+    padding-top: 15px;
+    padding-bottom: 14px;
   }
+  .topbar-heading { grid-column: 1; grid-row: 1; }
+  .topbar-status-center { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  .topbar-right { grid-column: 2; grid-row: 1; align-items: center; flex-direction: row; gap: 6px; }
+  .topbar-settings-reset-box { padding: 2px; }
+  .topbar-reset-button { min-height: 26px; padding: 0 6px; font-size: 8px; }
   .topbar h1 {
     font-size: 21px;
   }
@@ -1334,17 +1344,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
     font-size: 9px;
   }
   .topbar-right {
-    flex-direction: column;
-    align-items: flex-end;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
     gap: 6px;
   }
   .bot-status-chip, .version-chip {
     min-height: 26px;
     padding: 0 8px;
     font-size: 8px;
-  }
-  .topbar-status-actions {
-    gap: 5px;
   }
   .topbar-presence-refresh {
     min-height: 26px;
@@ -1561,13 +1569,19 @@ button:focus-visible, input:focus-visible, a:focus-visible {
     font-size: 13px;
   }
   .panel-icon, .secure-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
   }
   .panel-icon svg, .secure-icon svg {
-    width: 15px;
-    height: 15px;
+    width: 19px;
+    height: 19px;
+  }
+  .media-paths-panel .panel-icon {
+    width: 41px;
+    height: 41px;
+    min-width: 41px;
+    font-size: 10px;
   }
   .component-list {
     margin-top: 8px;
@@ -2344,7 +2358,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   gap: 9px 12px;
 }
@@ -2358,15 +2372,17 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .presence-preview-main {
   min-width: 0;
-  display: grid;
-  grid-template-columns: 48px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 15px;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
 }
 
 .presence-preview-orb {
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   margin: 0;
@@ -2378,8 +2394,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .presence-preview-orb svg {
-  width: 25px;
-  height: 25px;
+  width: 28px;
+  height: 28px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
@@ -2388,8 +2404,11 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .presence-preview-copy {
+  width: 100%;
   min-width: 0;
-  text-align: left;
+  display: grid;
+  justify-items: center;
+  text-align: center;
 }
 
 .presence-effective-type {
@@ -2402,8 +2421,10 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .presence-effective-text {
   display: -webkit-box;
+  width: 100%;
   max-width: 100%;
-  margin: 0;
+  margin: 0 auto;
+  text-align: center;
   overflow: hidden;
   color: #f2f1ff;
   font-size: clamp(18px, 2.1vw, 25px);
@@ -2432,9 +2453,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .presence-preview-bottom {
+  width: 100%;
   min-width: 0;
   display: grid;
+  justify-items: center;
   gap: 13px;
+  text-align: center;
 }
 
 .presence-preview-track-meta {
@@ -2447,7 +2471,9 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .presence-preview-meta-item {
   min-width: 0;
   display: grid;
+  justify-items: center;
   gap: 4px;
+  text-align: center;
 }
 
 .presence-preview-meta-item > span {
@@ -2459,7 +2485,9 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .presence-preview-meta-item > strong {
   display: block;
+  width: 100%;
   min-width: 0;
+  text-align: center;
   overflow: hidden;
   color: #eef1ff;
   font-size: 10px;
@@ -2470,9 +2498,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .presence-preview-playback {
+  width: 100%;
+  max-width: 440px;
   min-width: 0;
   display: grid;
   gap: 7px;
+  margin-inline: auto;
 }
 
 .presence-preview-progress {
@@ -2495,7 +2526,7 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   min-width: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px 14px;
   flex-wrap: wrap;
 }
@@ -3181,7 +3212,14 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .backup-action-card .panel-footnote {
-  margin: 9px 0 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+  line-height: 1.55;
 }
 
 .backup-history-panel {
@@ -3432,12 +3470,12 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 /* Settings navigation and Android-parity preference controls */
 .settings-landing {
   display: grid;
-  gap: 22px;
+  gap: 14px;
 }
 
 .settings-category-group {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .settings-category-group>h3 {
@@ -3456,13 +3494,13 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .settings-category-card {
   min-width: 0;
-  min-height: 78px;
+  min-height: 68px;
   display: flex;
   align-items: center;
   gap: 13px;
-  padding: 13px 15px;
+  padding: 10px 12px;
   border: 1px solid var(--stroke);
-  border-radius: 13px;
+  border-radius: 12px;
   color: var(--text);
   background: linear-gradient(145deg,var(--surface-raised),var(--surface));
   text-align: left;
@@ -3476,10 +3514,10 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 .settings-category-icon {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   display: grid;
-  flex: 0 0 38px;
+  flex: 0 0 34px;
   place-items: center;
   border: 1px solid rgba(154,140,255,.2);
   border-radius: 11px;
@@ -3570,11 +3608,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   color: var(--muted);
   font-size: 9px;
   line-height: 1.5;
-}
-
-.settings-reset-button {
-  margin-top: 8px;
-  color: var(--muted);
 }
 
 .settings-preferences-panel {
@@ -3899,6 +3932,9 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   background: #fff;
   border-color: var(--stroke);
 }
+
+:root[data-theme="light"] .topbar-settings-reset-box { background: rgba(255,255,255,.92); border-color: var(--stroke); }
+:root[data-theme="light"] .backup-action-card .panel-footnote { color: #625f6b; background: #f5f3fa; border-color: var(--stroke); }
 
 :root[data-theme="light"] .settings-category-icon {
   color: #5941a8;

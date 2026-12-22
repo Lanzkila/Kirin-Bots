@@ -1,3 +1,14 @@
+Desktop UI layout and PC icon legibility — WIP (2026-12-22)
+- [DONE] Remove page-level headings that duplicated the global top-bar title on Runtime Console, Notifications, Presence, Backup & Restore and Settings; keep the Overview body heading distinct from its global page title.
+- [DONE] Reorganize the 12 Settings destinations into three compact sections with exactly four menus each: General, System & Media, and Security & About.
+- [DONE] Move the bot status chip to the true horizontal center of the Desktop header; place Presence Refresh and the boxed Reset added preferences action in the right-side header area, each shown only on its relevant page.
+- [DONE] Center the complete Current Discord activity preview, including activity text, music title, artist, album, source and playback metadata.
+- [DONE] Separate the Backup and Restore stop-bot safety notes from their buttons using dedicated padded note boxes.
+- [DONE] Enlarge the media EXE badge and other panel icon glyphs so labels remain legible.
+- [DONE] Generate a dedicated 512x512 mascot-first icon crop from the canonical transparent artwork; use it for the Desktop brand mark/favicon and regenerate multi-resolution Windows executable, shortcut, NSIS installer and uninstaller icons from it while retaining full wordmark artwork for large surfaces.
+- [WIP] Run the complete Windows Desktop CI: Node bot tests, Desktop UI contracts, runtime/icon preparation, Rust tests and Windows x64 NSIS packaging.
+- [TODO] Inspect the installed application, taskbar, shortcut, Setup wizard and Revo Uninstaller icon on a physical Windows PC at normal and high-DPI scaling; verify the redesigned Settings and Presence layouts at narrow and full window widths.
+
 Root README platform badges — automatic release-note synchronization (DONE 2026-12-22)
 - [DONE] Replace the four hard-coded mascot-footer badges with version values discovered from platform release-note filenames.
 - [DONE] Automatically select the highest semantic version from Android, Desktop and Node.js release notes; ignore nested legacy Android BotsApp notes.

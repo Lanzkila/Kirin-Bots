@@ -67,7 +67,7 @@ jobs:
 
       - name: Generate Windows application icons from the shared transparent mascot PNG
         working-directory: desktop
-        run: npm exec --no -- tauri icon ui/assets/kirinbots-icon.png --output src-tauri/icons
+        run: npm exec --no -- tauri icon ui/assets/kirinbots-app-icon.png --output src-tauri/icons
 
       - name: Build Windows installer for CI verification
         working-directory: desktop

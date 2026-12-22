@@ -11,6 +11,7 @@ const elements = {
   pageEyebrow: document.getElementById('page-eyebrow'),
   pageTitle: document.getElementById('page-title'),
   pageSubtitle: document.getElementById('page-subtitle'),
+  settingsResetBox: document.getElementById('settings-reset-box'),
   botStatusChip: document.getElementById('bot-status-chip'),
   botStatusDot: document.getElementById('bot-status-dot'),
   botStatusLabel: document.getElementById('bot-status-label'),
@@ -173,8 +174,8 @@ let activeViewName = navButtons.find(button => button.classList.contains('is-act
 const pageDetails = {
   overview: {
     eyebrow: 'CONTROL CENTER',
-    title: 'Welcome back',
-    subtitle: 'Manage your Discord bot without opening a terminal.'
+    title: 'Overview',
+    subtitle: 'Bot status, runtime health and recent activity.'
   },
   console: {
     eyebrow: 'DIAGNOSTICS',
@@ -194,7 +195,7 @@ const pageDetails = {
   backup: {
     eyebrow: 'KIRIN BOTS / DATA MANAGEMENT',
     title: 'Backup & Restore',
-    subtitle: 'Export the existing Windows CMD backup ZIP from the running bot.'
+    subtitle: 'Manage validated .kbu snapshots from the shared Windows bot runtime.'
   },
   settings: {
     eyebrow: 'KIRIN BOTS / PREFERENCES',
@@ -403,9 +404,11 @@ function setActiveView(viewName) {
   }
 
   elements.pageEyebrow.textContent = details.eyebrow;
+  elements.pageEyebrow.hidden = !details.eyebrow;
   elements.pageTitle.textContent = details.title;
   elements.pageSubtitle.textContent = details.subtitle;
   elements.presenceRefresh.hidden = viewName !== 'presence';
+  elements.settingsResetBox.hidden = viewName !== 'settings';
   if (viewName === 'notifications') refreshNotifications();
   if (viewName === 'presence') refreshPresence();
 }

@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, releaseWorkflow] = await Promise.all([
+const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist, botPresence, playlistTest, presenceTest, runtimeScript, iconPreparationScript, backupSource, tauriSource, tauriConfigText, desktopPackageText, cargoSource, style, desktopIconPng, desktopBrandPng, canonicalBrandPng, androidBrandPng, androidLauncherPng, androidMonochromePng, androidLogoXml, androidForegroundXml, androidMonochromeXml, androidNotificationXml, androidScreen, windowsWorkflow, releaseWorkflow] = await Promise.all([
   readFile(resolve(root, 'ui/index.html'), 'utf8'),
   readFile(resolve(root, 'ui/main.js'), 'utf8'),
   readFile(resolve(root, 'ui/navigation-color.js'), 'utf8'),
@@ -15,6 +15,7 @@ const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist,
   readFile(resolve(root, '../window-nodejs/test/music-playlist.test.js'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/test/presence.test.js'), 'utf8'),
   readFile(resolve(root, 'scripts/prepare-runtime.mjs'), 'utf8'),
+  readFile(resolve(root, 'scripts/prepare-icons.ps1'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/src/kirin-backup.js'), 'utf8'),
   readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
   readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
@@ -48,9 +49,16 @@ const nsisInstallerBrandingWired = tauriConfig.bundle?.windows?.nsis?.installerI
   && tauriConfig.bundle?.windows?.nsis?.uninstallerIcon === 'icons/icon.ico'
   && windowsWorkflow.includes('@tauri-apps/cli@2.12.6')
   && releaseWorkflow.includes('@tauri-apps/cli@2.12.6');
-const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-icon.png --output src-tauri/icons';
+const iconGenerationCommand = 'tauri icon ui/assets/kirinbots-app-icon.png --output src-tauri/icons';
 const iconGenerationWired = windowsWorkflow.includes(iconGenerationCommand)
   && releaseWorkflow.includes(iconGenerationCommand);
+const iconPreparationWired = iconPreparationScript.includes('kirinbots-brand.png')
+  && iconPreparationScript.includes('kirinbots-app-icon.png')
+  && iconPreparationScript.includes('$source.Height * 0.75')
+  && iconPreparationScript.includes('Bitmap]::new(512, 512')
+  && desktopPackage.scripts['prepare:runtime'].includes('scripts/prepare-icons.ps1')
+  && desktopPackage.scripts.dev.includes('npm run prepare:runtime')
+  && desktopPackage.scripts.build.includes('npm run prepare:runtime');
 const isTransparentSquarePng = (buffer) => Buffer.isBuffer(buffer)
   && buffer.length > 64
   && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
@@ -66,8 +74,8 @@ const sharedMascotBranding = isTransparentSquarePng(desktopIconPng)
   && desktopIconPng.equals(canonicalBrandPng)
   && desktopBrandPng.equals(canonicalBrandPng)
   && androidBrandPng.equals(canonicalBrandPng)
-  && html.includes('<link rel="icon" type="image/png" href="assets/kirinbots-icon.png">')
-  && html.includes('<img src="assets/kirinbots-icon.png" alt="">')
+  && html.includes('<link rel="icon" type="image/png" href="assets/kirinbots-app-icon.png">')
+  && html.includes('<img src="assets/kirinbots-app-icon.png" alt="">')
   && html.includes('<img class="hero-mark" src="assets/kirinbots-brand.png" alt="" aria-hidden="true">')
   && style.includes('.brand-mark img')
   && style.includes('object-fit: contain;')
@@ -269,17 +277,20 @@ const presenceRelativeTimeWired = html.includes('<script src="notification-time.
   && !js.includes("new Date().toLocaleTimeString()")
   && desktopPackage.scripts.check.includes('test/notification-time.test.cjs');
 const presenceHeaderRefreshWired = (() => {
-  const topbarStart = html.indexOf('<div class="topbar-status-actions">');
+  const centeredStatusStart = html.indexOf('<div class="topbar-status-center">');
+  const headerEnd = html.indexOf('</header>');
   const presenceStart = html.indexOf('<section class="view" id="view-presence"');
   const refreshPositions = [...html.matchAll(/id="presence-refresh"/g)].map(match => match.index);
   return !html.includes('DISCORD PROFILE')
     && !js.includes('KIRIN BOTS / DISCORD PROFILE')
     && /presence:\s*\{\s*eyebrow:\s*'',\s*title:\s*'Presence'/.test(js)
     && refreshPositions.length === 1
-    && topbarStart >= 0
-    && refreshPositions[0] > topbarStart
-    && refreshPositions[0] < html.indexOf('</div>', topbarStart)
-    && /<span class="bot-status-chip" id="bot-status-chip">[\s\S]*?<button class="button quiet-button topbar-presence-refresh" id="presence-refresh" type="button" hidden>/.test(html)
+    && centeredStatusStart >= 0
+    && headerEnd > centeredStatusStart
+    && refreshPositions[0] > html.indexOf('<div class="topbar-right">')
+    && refreshPositions[0] < headerEnd
+    && /<div class="topbar-status-center">[\s\S]*?<span class="bot-status-chip" id="bot-status-chip">/.test(html)
+    && /<div class="topbar-right">[\s\S]*?<button class="button quiet-button topbar-presence-refresh" id="presence-refresh" type="button" hidden>/.test(html)
     && !html.slice(presenceStart, html.indexOf('</section>', presenceStart)).includes('id="presence-refresh"')
     && js.includes("elements.presenceRefresh.hidden = viewName !== 'presence'")
     && js.includes("elements.presenceRefresh.addEventListener('click', () => refreshPresence(true))");
@@ -395,7 +406,10 @@ const presencePreviewTrackLayoutWired = (() => {
     && /\.presence-preview-overlay\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*rgba\(10,15,29,\.54\)/.test(style)
     && !/\.presence-preview-overlay\s*\{[^}]*rgba\(10,15,29,\.9[0-9]?\)/.test(style)
     && /\.presence-preview-content\s*\{[^}]*position:\s*relative;[^}]*z-index:\s*1;[^}]*min-width:\s*0;/.test(style)
-    && /\.presence-preview-main\s*\{[^}]*grid-template-columns:\s*48px minmax\(0, 1fr\);/.test(style)
+    && /\.presence-preview-main\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*align-items:\s*center;/.test(style)
+    && /\.presence-preview-copy\s*\{[^}]*text-align:\s*center;/.test(style)
+    && /\.presence-effective-text\s*\{[\s\S]*?text-align:\s*center;/.test(style)
+    && /\.presence-preview-meta-item\s*\{[^}]*text-align:\s*center;/.test(style)
     && /\.presence-effective-text\s*\{[\s\S]*?-webkit-line-clamp:\s*2;/.test(style)
     && /\.presence-preview-track-meta\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/.test(style)
     && /\.presence-preview-progress\s*\{[^}]*overflow:\s*hidden;/.test(style)
@@ -414,6 +428,20 @@ const desktopSettingsParityWired = [
 &&desktopPackage.scripts.check.includes('test/settings-preferences.test.cjs')
 &&style.includes('.settings-category-grid')&&style.includes('.settings-pref-row')&&style.includes(':root[data-theme="light"]')&&style.includes('.settings-theme-options')
 &&!html.slice(html.indexOf('<section class="view" id="view-settings"'),html.indexOf('<footer class="app-footer"')).includes('data-settings-open="backup"');
+const settingsSectionsFourMenu = (() => {
+  const start = html.indexOf('<div class="settings-landing" id="settings-landing">');
+  const end = html.indexOf('<div class="settings-pages" id="settings-pages" hidden>', start);
+  if (start < 0 || end < 0) return false;
+  const groups = [...html.slice(start, end).matchAll(/<section class="settings-category-group">([\s\S]*?)<\/section>/g)];
+  return groups.length === 3 && groups.every(([, group]) => (group.match(/data-settings-open=/g) || []).length === 4);
+})();
+const desktopHeaderActionsWired = html.includes('<div class="topbar-status-center">')
+  && html.includes('<div class="topbar-settings-reset-box" id="settings-reset-box" hidden>')
+  && html.includes('id="reset-settings-preferences"')
+  && html.indexOf('id="reset-settings-preferences"') < html.indexOf('</header>')
+  && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'");
+const backupSafetyNoteSpaced = /\.backup-action-card \.panel-footnote\s*\{[^}]*margin:\s*18px 0 0;[^}]*padding:\s*12px 14px;[^}]*border:\s*1px solid var\(--stroke\);/.test(style);
+const mediaExeIconLegible = /\.media-paths-panel \.panel-icon\s*\{[^}]*width:\s*41px;[^}]*height:\s*41px;[^}]*font-size:\s*10px;/.test(style);
 const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
   && /\.credential-panel, \.data-panel\s*\{[^}]*min-height:\s*270px;/.test(style);
 const backupEngineBadgeSpacing = /\.backup-engine-status\s*\{[^}]*min-height:\s*24px;[^}]*padding:\s*0 10px;/.test(style)
@@ -478,12 +506,16 @@ if (!presencePanelsEqualSizing) failures.push('Presence LIVE PREVIEW and MANUAL 
 if (!presencePreviewTrackLayoutWired) failures.push('Presence preview must reserve separate, non-overlapping slots for artwork, activity text, artist/album metadata and playback progress; optional media fields must stay hidden until real metadata is available.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
 if (!desktopSettingsParityWired) failures.push('Desktop Settings must expose the Android-aligned category pages, locally persisted preferences, theme controls and tested navigation without adding Backup & Restore to the settings landing page.');
+if (!settingsSectionsFourMenu) failures.push('Settings must contain three compact groups with four submenu cards each.');
+if (!desktopHeaderActionsWired) failures.push('Header must center bot status and show the boxed Settings reset control only on Settings.');
+if (!backupSafetyNoteSpaced) failures.push('Backup and Restore safety notes must be separated in padded boxes.');
+if (!mediaExeIconLegible) failures.push('Media EXE icon must remain legible at compact screen sizes.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
 if (!windowsIconConfigured) failures.push('Tauri must bundle icons/icon.ico for Windows executables and shortcuts.');
 if (!nsisInstallerBrandingWired) failures.push('NSIS installer and uninstaller must both use the shared Kirin Bots icons/icon.ico with a Tauri CLI version that supports uninstallerIcon.');
-if (!iconGenerationWired) failures.push('Windows CI and release workflow must generate icons from the shared Android logo before building.');
+if (!iconGenerationWired || !iconPreparationWired) failures.push('CI and release builds must prepare a large mascot-first icon before generating Windows executable, shortcut, installer and uninstaller icon sizes.');
 if (!sharedMascotBranding) failures.push('Desktop and Android must use the same transparent Kirin Bots mascot PNG, with valid Android launcher and monochrome variants.');
 
 if (failures.length) {
