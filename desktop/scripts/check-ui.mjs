@@ -445,11 +445,10 @@ const settingsSectionsFourMenu = (() => {
 const desktopHeaderActionsWired = (() => {
   const headerStart = html.indexOf('<header class="topbar">');
   const headerEnd = html.indexOf('</header>', headerStart);
-  const statusStart = html.indexOf('<div class="topbar-status-center">', headerStart);
-  const statusEnd = html.indexOf('</div>', statusStart);
   const header = headerStart >= 0 && headerEnd > headerStart ? html.slice(headerStart, headerEnd) : '';
-  const status = statusStart >= 0 && statusEnd > statusStart ? html.slice(statusStart, statusEnd) : '';
+  const statusStart = header.indexOf('<div class="topbar-status-center">');
   const rightStart = header.indexOf('<div class="topbar-right">');
+  const status = statusStart >= 0 && rightStart > statusStart ? header.slice(statusStart, rightStart) : '';
   const right = rightStart >= 0 ? header.slice(rightStart) : '';
   const resetPosition = status.indexOf('id="settings-reset-box"');
   const chipPosition = status.indexOf('id="bot-status-chip"');
@@ -459,8 +458,8 @@ const desktopHeaderActionsWired = (() => {
     && rightStart >= 0
     && !right.includes('id="settings-reset-box"')
     && status.includes('id="reset-settings-preferences"')
-    && /\.topbar-status-center\\s*\\{[^}]*position:\\s*relative;/.test(style)
-    && /\.topbar-settings-reset-box\\s*\\{[^}]*position:\\s*absolute;[^}]*right:\\s*calc\\(100% \\+ 12px\\);/.test(style)
+    && style.includes('.topbar-status-center { grid-column: 2; justify-self: center; position: relative;')
+    && style.includes('.topbar-settings-reset-box { position: absolute; top: 50%; right: calc(100% + 12px);')
     && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'");
 })();
 const backupSafetyNoteSpaced = /\.backup-action-card \.panel-footnote\s*\{[^}]*margin:\s*18px 0 0;[^}]*padding:\s*12px 14px;[^}]*border:\s*1px solid var\(--stroke\);/.test(style);
