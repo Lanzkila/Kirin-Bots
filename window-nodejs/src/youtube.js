@@ -1500,7 +1500,7 @@ function formatPlayerResult(result) {
       ? 'Panel metadata tambahan tidak dapat dihantar.'
       : 'Permission Embed Links tiada, jadi Discord mungkin hanya memaparkan pautan tanpa player preview.';
     return '✅ Pautan YouTube dihantar ke channel. ' + permissionText +
-      (result.reason ? '\\nSebab: ' + String(result.reason).slice(0, 320) : '');
+      (result.reason ? '\nSebab: ' + String(result.reason).slice(0, 320) : '');
   }
 
   const messages = {
@@ -1513,7 +1513,7 @@ function formatPlayerResult(result) {
   const heading = messages[result.status] ||
     'Video Player tidak dapat dibuka (' + String(result.status || 'UNKNOWN') + ').';
   return '❌ ' + heading +
-    (result.reason ? '\\nSebab: ' + String(result.reason).slice(0, 400) : '');
+    (result.reason ? '\nSebab: ' + String(result.reason).slice(0, 400) : '');
 }
 
 async function sendToChannel(channel, input, options = {}) {
