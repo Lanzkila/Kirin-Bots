@@ -6,6 +6,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { test } = require('node:test');
 const appUpdatePolicy = require('../ui/app-update-policy.js');
+const notificationTime = require('../ui/notification-time.js');
 
 const bridgePath = path.resolve(__dirname, '..', 'runtime-template', 'desktop-control.cjs');
 const API_NAME = '__KIRIN_DESKTOP_PRESENCE_CONTROL__';
@@ -19,6 +20,32 @@ test('manual Check now never starts an automatic installer', () => {
 test('scheduled checks install automatically only when the preference is enabled', () => {
   assert.equal(appUpdatePolicy.shouldInstallAutomatically(false, true), true);
   assert.equal(appUpdatePolicy.shouldInstallAutomatically(false, false), false);
+});
+
+test('notification refresh age uses the requested seconds-to-years labels', () => {
+  const now = Date.UTC(2026, 0, 1);
+  const cases = [
+    [0, '1s ago'],
+    [1, '1s ago'],
+    [59, '59s ago'],
+    [60, '1 Minute Ago'],
+    [120, '2 Minutes Ago'],
+    [3600, '1 Hour Ago'],
+    [86400, '1 Day Ago'],
+    [7 * 86400, '1 Week Ago'],
+    [30 * 86400, '1 Month Ago'],
+    [365 * 86400, '1 Year Ago']
+  ];
+
+  for (const [elapsedSeconds, expected] of cases) {
+    assert.equal(notificationTime.formatRelativeTime(now - elapsedSeconds * 1000, now), expected);
+  }
+});
+
+test('notification refresh age handles invalid timestamps safely', () => {
+  assert.equal(notificationTime.formatRelativeTime(0, Date.now()), 'Time unavailable');
+  assert.equal(notificationTime.formatRelativeTime(Number.NaN, Date.now()), 'Time unavailable');
+  assert.equal(notificationTime.formatRelativeTime(Date.now(), Number.NaN), 'Time unavailable');
 });
 
 async function getFreePort() {

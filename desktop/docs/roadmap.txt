@@ -1,3 +1,10 @@
+Desktop Notifications header and relative refresh age (WIP 2026-12-22)
+- [DONE] Remove the redundant SOCIAL INBOX label while keeping the Notifications title and description.
+- [DONE] Move Refresh beside the recent-event count and last-updated status; preserve the existing notification read command and automatic refresh behavior.
+- [DONE] Add a tested relative-time formatter for seconds, minutes, hours, days, weeks, months and years, with automatic age updates while the Notifications tab is open.
+- [WIP] Run Desktop JavaScript/UI checks, Desktop controller tests, Windows bot tests, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Inspect the Notifications layout and refresh behavior in the installed Windows Desktop app on a physical PC.
+
 Desktop App Updates — Check now crash fix (WIP 2026-12-22)
 - [DONE] Trace the Settings > App Updates > Check now path from the UI to the Tauri updater command.
 - [DONE] Identify that manual Check now inherited the automatic-update preference and could immediately start installation; the installer intentionally exits the app after scheduling replacement, making the manual check appear to crash.

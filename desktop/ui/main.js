@@ -2,6 +2,7 @@
 
 const invoke = window.__TAURI__?.core?.invoke;
 const appUpdatePolicy = window.KirinAppUpdatePolicy;
+const notificationTime = window.KirinNotificationTime;
 const elements = {
   pageEyebrow: document.getElementById('page-eyebrow'),
   pageTitle: document.getElementById('page-title'),
@@ -129,7 +130,7 @@ const pageDetails = {
     subtitle: 'Live output from the existing Kirin Bots process.'
   },
   notifications: {
-    eyebrow: 'KIRIN BOTS / SOCIAL INBOX',
+    eyebrow: '',
     title: 'Notifications',
     subtitle: 'One timeline for YouTube, Twitch, GitHub and Telegram.'
   },
@@ -160,9 +161,12 @@ let latestLogContent = '';
 let statusErrorVisible = false;
 let lastStatus = null;
 let notificationsInFlight = false;
+let notificationRefreshFailed = false;
+let notificationLastRefreshedAt = 0;
 let notificationItems = [];
 let notificationFilter = 'all';
 let notificationsTimer = null;
+let notificationAgeTimer = null;
 let presenceTimer = null;
 let presenceInFlight = false;
 let presenceBusy = false;
@@ -635,18 +639,33 @@ function renderNotifications() {
   for (const item of visible) fragment.append(createNotificationCard(item));
   elements.notificationList.append(fragment);
 }
+function updateNotificationLoadState() {
+  if (!notificationLastRefreshedAt || notificationsInFlight || notificationRefreshFailed) return;
+
+  const count = notificationItems.filter(item => notificationPlatforms.includes(item.platform)).length;
+  const countLabel = count + ' recent event' + (count === 1 ? '' : 's');
+  const updatedLabel = 'Dikemas Kini : ' + notificationTime.formatRelativeTime(notificationLastRefreshedAt);
+  elements.notificationLoadState.textContent = countLabel + ' · ' + updatedLabel;
+}
+
 async function refreshNotifications() {
   if (!invoke || notificationsInFlight) return;
   notificationsInFlight = true;
+  notificationRefreshFailed = false;
   elements.notificationLoadState.textContent = 'Refreshing…';
+
   try {
     const result = await invoke('bot_read_notifications');
     notificationItems = Array.isArray(result) ? result : [];
     renderNotifications();
-    elements.notificationLoadState.textContent = notificationItems.length + ' recent event' + (notificationItems.length === 1 ? '' : 's') + ' · refreshed ' + new Date().toLocaleTimeString();
+    notificationLastRefreshedAt = Date.now();
   } catch (error) {
+    notificationRefreshFailed = true;
     elements.notificationLoadState.textContent = 'Could not load notifications: ' + String(error).slice(0, 160);
-  } finally { notificationsInFlight = false; }
+  } finally {
+    notificationsInFlight = false;
+    if (!notificationRefreshFailed) updateNotificationLoadState();
+  }
 }
 for (const filter of document.querySelectorAll('[data-notification-filter]')) {
   filter.addEventListener('click', () => {
@@ -1381,6 +1400,9 @@ if (!invoke) {
   notificationsTimer = setInterval(() => {
     if (!document.getElementById('view-notifications').hidden) refreshNotifications();
   }, 15000);
+  notificationAgeTimer = setInterval(() => {
+    if (!document.getElementById('view-notifications').hidden) updateNotificationLoadState();
+  }, 1000);
   presenceTimer = setInterval(() => {
     if (!document.getElementById('view-presence').hidden) refreshPresence();
   }, 5000);
@@ -1391,6 +1413,7 @@ window.addEventListener('beforeunload', () => {
   clearInterval(statusTimer);
   clearInterval(logTimer);
   clearInterval(notificationsTimer);
+  clearInterval(notificationAgeTimer);
   clearInterval(presenceTimer);
   clearInterval(appUpdateTimer);
 });

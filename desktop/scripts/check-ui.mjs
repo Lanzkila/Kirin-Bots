@@ -216,6 +216,26 @@ const desktopChatPresenceUiWired = js.includes("chat: 'CHAT ACTIVITY'")
   && js.includes("message: 'Discord message'")
   && js.includes("music_request: 'Music request'")
   && html.includes('/p, /play and Music Player requests');
+const notificationsHeaderWired = !html.includes('SOCIAL INBOX')
+  && !js.includes('KIRIN BOTS / SOCIAL INBOX')
+  && /notifications:\s*\{\s*eyebrow:\s*'',\s*title:\s*'Notifications',\s*subtitle:\s*'One timeline for YouTube, Twitch, GitHub and Telegram\.'\s*\}/.test(js)
+  && /notification-page-heading[\s\S]*?<h2>Notifications<\/h2>[\s\S]*?One timeline for YouTube, Twitch, GitHub and Telegram updates received by this bot\./.test(html);
+const notificationRefreshPositioned = (() => {
+  const sectionStart = html.indexOf('<section class="view" id="view-notifications"');
+  const toolbarStart = html.indexOf('<div class="notification-toolbar">', sectionStart);
+  const listStart = html.indexOf('<div class="notification-list"', toolbarStart);
+  if (sectionStart < 0 || toolbarStart < 0 || listStart < 0) return false;
+
+  const pageHeading = html.slice(sectionStart, toolbarStart);
+  const toolbar = html.slice(toolbarStart, listStart);
+  return !pageHeading.includes('id="refresh-notifications"')
+    && /<div class="notification-toolbar-status">[\s\S]*?id="notification-load-state"[\s\S]*?id="refresh-notifications"/.test(toolbar);
+})();
+const notificationRelativeTimeWired = html.includes('<script src="notification-time.js"></script>')
+  && js.includes('notificationTime.formatRelativeTime(notificationLastRefreshedAt)')
+  && js.includes('Dikemas Kini : ')
+  && js.includes('notificationAgeTimer = setInterval')
+  && js.includes('clearInterval(notificationAgeTimer)');
 const runtimeConsoleHeaderWired = /console:\s*\{\s*eyebrow:\s*'DIAGNOSTICS',\s*title:\s*'Runtime console',\s*subtitle:\s*'Live output from the existing Kirin Bots process\.'\s*\}/.test(js);
 const consoleControlsPositioned = (() => {
   const sectionStart = html.indexOf('<section class="view" id="view-console"');
@@ -288,6 +308,9 @@ if (!sharedBotRuntime) failures.push('Desktop must package the shared Windows bo
 if (!playlistRuntimeWired) failures.push('YouTube / YouTube Music playlist support or its regression test is missing from the Desktop-bundled bot runtime.');
 if (!chatPresenceRuntimeWired) failures.push('Discord chat and music-request Presence events or their regression tests are missing from the Desktop-bundled bot runtime.');
 if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must label typing, chat messages and music-request activity.');
+if (!notificationsHeaderWired) failures.push('Notifications must remove SOCIAL INBOX while retaining its title and description.');
+if (!notificationRefreshPositioned) failures.push('Notifications Refresh must sit beside the recent-event count and last-updated status.');
+if (!notificationRelativeTimeWired) failures.push('Notifications must use the live seconds-to-years relative-time formatter.');
 if (!runtimeConsoleHeaderWired) failures.push('Runtime Console must use the DIAGNOSTICS / Runtime console header and live output subtitle.');
 if (!consoleControlsPositioned) failures.push('Copy logs and Refresh logs must be beside Process output inside the console panel, not in the page header.');
 if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');
