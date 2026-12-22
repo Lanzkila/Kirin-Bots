@@ -1,3 +1,12 @@
+Desktop existing release installer replacement — WIP (2026-12-22)
+- [DONE] Add a dedicated Windows Desktop replacement workflow modeled on the existing Android APK replacement workflow; keep it separate from the Android pipeline.
+- [DONE] Add an independent Desktop trigger configured for the existing `desktop-v0.1.13` pre-release and the exact green Windows Desktop CI source commit.
+- [DONE] Restrict replacement to the pre-existing `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS-WINDOWS.txt` assets; preserve release ID, tag, title, notes, prerelease status and all unrelated assets.
+- [DONE] Keep the trigger disabled by default until workflow lint and no-upload trigger validation pass.
+- [WIP] Validate the trigger parser and full replacement workflow with Windows GitHub Actions.
+- [TODO] Enable the verified trigger and rebuild the Desktop installer from the exact green source CI commit; replace the two existing assets only.
+- [TODO] Confirm the installer and checksum digest on the existing `desktop-v0.1.13` release; verify Android files and assets remain untouched.
+
 Desktop Presence Refresh header position — WIP (2026-12-22)
 - [WIP] Move Presence Refresh into the centered bot-status group, on the left side before the status chip; do not center the Refresh button by itself or leave it on the far right.
 - [DONE] Share the same left-of-status slot between Presence Refresh and Settings Reset; their existing page-specific visibility rules keep them mutually exclusive.
