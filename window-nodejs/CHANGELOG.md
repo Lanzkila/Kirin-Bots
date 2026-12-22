@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:41 MYT_
+_Generated: 22 Dec 2026 • 20:42 MYT_
+
+## 22 Dec 2026 • 20:42 MYT — `617d7b5`
+
+**test(desktop): fix header positioning contract regex**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/617d7b5677beae56902e9b21d7d174fd13ae8f26)
+
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 20:41 MYT — `9661a95`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02d05e2d2e66b3d415a2b4899ccc8f5ca1d24d8d)
 
 - ➕ Added: `desktop/release notes/0.1.8.md`
-
-## 16 Dec 2026 • 19:38 MYT — `628ed92`
-
-**docs(desktop): track 0.1.8 backup export integration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/628ed9221cf1eb733959feeb1b435f6f0b82c6ad)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
