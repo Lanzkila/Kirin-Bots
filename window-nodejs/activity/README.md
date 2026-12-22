@@ -25,7 +25,8 @@ Buka config.js dan gantikan REPLACE_WITH_DISCORD_APPLICATION_ID dengan CLIENT_ID
 Dalam aplikasi Discord yang sama dengan bot:
 - Buka Activities → Settings dan enable Activities.
 - Di Activities → URL Mappings, tambah prefix / dengan target lanzkila.github.io/Kirin-Bots.
-- Tambah prefix /youtube dengan target www.youtube.com supaya IFrame API boleh dicapai melalui Discord proxy.
+- Tambah prefix /discord-sdk dengan target cdn.jsdelivr.net untuk Embedded App SDK.
+- Tambah prefix /youtube dengan target www.youtube.com supaya IFrame Player API boleh dicapai melalui Discord proxy.
 - Aktifkan platform Desktop, Web dan/atau Mobile yang hendak diuji.
 
 Selepas Pages deploy berjaya dan URL Mapping disimpan, restart bot dan jalankan /yt link dengan URL satu video YouTube.

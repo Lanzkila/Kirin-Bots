@@ -2,8 +2,8 @@
 
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 const LAUNCH_ID_PATTERN = /^kirin:ytplayer:launch:([A-Za-z0-9_-]{11})$/;
-const SDK_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@discord/embedded-app-sdk@2.5.0/+esm';
-const YOUTUBE_IFRAME_API = '/youtube/iframe_api';
+const SDK_MODULE_URL = '/discord-sdk/npm/@discord/embedded-app-sdk@2.5.0/+esm';
+let youtubeIframeApiUrl = 'https://www.youtube.com/iframe_api';
 
 const elements = {
   activityState: document.getElementById('activity-state'),
@@ -75,6 +75,8 @@ async function connectDiscordActivity() {
     return null;
   }
 
+  youtubeIframeApiUrl = '/youtube/iframe_api';
+
   const clientId = String(
     window.KIRIN_ACTIVITY_CONFIG && window.KIRIN_ACTIVITY_CONFIG.clientId || ''
   ).trim();
@@ -128,7 +130,7 @@ function loadYouTubeIframeApi() {
     if (existingScript) return;
 
     const script = document.createElement('script');
-    script.src = YOUTUBE_IFRAME_API;
+    script.src = youtubeIframeApiUrl;
     script.async = true;
     script.dataset.kirinYoutubeApi = 'true';
     script.onerror = () => {
