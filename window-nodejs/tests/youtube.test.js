@@ -334,7 +334,6 @@ test('sendToChannel tidak menghantar jika embedding disekat', async () => {
   channel.value.send = async () => { sent = true; };
 
   const result = await sendToChannel(channel.value, WATCH_URL, {
-    rightsConfirmed: true,
     fetchImpl: async () => oembedResponse(401),
     spawnImpl: () => {
       extractionStarted = true;
