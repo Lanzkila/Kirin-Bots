@@ -277,8 +277,9 @@ test('inspectYouTube melaporkan live HLS tanpa MP4 progresif', async () => {
       }]
     })
   });
-  assert.equal(result.status, 'NO_DISCORD_FRIENDLY_MP4');
+  assert.equal(result.status, 'LIVE_STREAM_DETECTED');
   assert.equal(result.liveStatus, 'is_live');
+  assert.equal(result.title, 'Kirin Live');
 });
 
 test('downloadProgressiveMp4 menerima MP4 dan membaca saiz sebenar', async () => {
