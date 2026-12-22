@@ -6,6 +6,20 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 22:50 MYT_
 
+## 22 Dec 2026 • 22:50 MYT — `09d1cf5`
+
+**Docs: record new standalone YouTube MP4 command roadmap**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09d1cf568106755b9c44dbecfebeb51b9b95fa33)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 22 Dec 2026 • 22:50 MYT — `1cc9d2f`
+
+**Docs: explain separate YouTube MP4 upload command**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1cc9d2f9324745aea5f280a7bd77030c00ef88b7)
+
+- ➕ Added: `window-nodejs/docs/youtube-mp4-command.md`
+
 ## 22 Dec 2026 • 22:49 MYT — `adbea78`
 
 **Fix: parse yt rights confirmation flag in prefix command**  
@@ -861,35 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14d1bb88c03af989a20bd120b68c7823e2ebd21c)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 16 Dec 2026 • 21:20 MYT — `dd9667c`
-
-**fix(desktop): unify Android logo and synchronize version**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd9667c8baa099074a0fdb8947189fcb3d87de07)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ✏️ Updated: `desktop/release notes/0.1.9.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/Cargo.toml`
-- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
-- ➕ Added: `desktop/ui/assets/kirinbots-icon.svg`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 20:44 MYT — `20624be`
-
-**fix(desktop): sync displayed version and auto-install updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20624be9ef297ffe27f6e8104ef3f79aa6aff19c)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.9.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
