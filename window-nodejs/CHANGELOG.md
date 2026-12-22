@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:20 MYT_
+_Generated: 22 Dec 2026 • 17:23 MYT_
+
+## 22 Dec 2026 • 17:23 MYT — `6888f8f`
+
+**style(desktop): expand and normalize stylesheet formatting**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6888f8fdb895c7860fb51737acd8b4658e9c6e6d)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 17:20 MYT — `d4366b0`
 
@@ -848,13 +857,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b0c55c5782269d0f51a6641e1cfe8c92bfd9208a)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 18:12 MYT — `2e5c0ad`
-
-**docs(backup): align platform roadmaps with raw core first**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e5c0adc185fb29249aaacdbf5b84b8ac0a04f8b)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
