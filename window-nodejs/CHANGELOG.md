@@ -4,7 +4,15 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:25 MYT_
+_Generated: 23 Dec 2026 • 02:26 MYT_
+
+## 23 Dec 2026 • 02:25 MYT — `b483cc8`
+
+**fix(youtube): validate yt-dlp format identifiers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b483cc82238fb19fdad3423d888c11599b62b4e6)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 23 Dec 2026 • 02:25 MYT — `6cdf96b`
 
@@ -831,17 +839,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/release notes/0.1.13.md`
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 22 Dec 2026 • 16:19 MYT — `6e0a8f2`
-
-**fix(desktop): remove duplicate sidebar edition label**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e0a8f26102b66a3569aecf426e68e2664598cc5)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
