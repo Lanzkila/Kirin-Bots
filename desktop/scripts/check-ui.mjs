@@ -274,6 +274,20 @@ const versionLabelsWired = !html.includes('id="desktop-sidebar-version"')
   && js.includes("elements.desktopHeaderVersion.textContent = 'Unknown'")
   && tauriSource.includes('fn get_desktop_app_version')
   && tauriSource.includes('get_desktop_app_version,');
+const presencePanelsEqualSizing = (() => {
+  const grid = style.match(/\.presence-layout\s*\{([^}]*)\}/)?.[1] || '';
+  const preview = style.match(/\.presence-preview-panel\s*\{([^}]*)\}/)?.[1] || '';
+  const previewCard = style.match(/\.presence-preview-card\s*\{([^}]*)\}/)?.[1] || '';
+  const responsive = style.match(/@media\s*\(max-width:\s*980px\)\s*\{([\s\S]*?)\n\}/)?.[1] || '';
+  return /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(grid)
+    && /align-items:\s*stretch/.test(grid)
+    && /display:\s*flex/.test(preview)
+    && /flex-direction:\s*column/.test(preview)
+    && /flex:\s*1 0 244px/.test(previewCard)
+    && /grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(responsive)
+    && /flex:\s*0 0 210px/.test(responsive);
+})();
+
 const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
   && /\.credential-panel, \.data-panel\s*\{[^}]*min-height:\s*270px;/.test(style);
 const backupEngineBadgeSpacing = /\.backup-engine-status\s*\{[^}]*min-height:\s*24px;[^}]*padding:\s*0 10px;/.test(style)
@@ -332,6 +346,7 @@ if (!runtimeConsoleHeaderWired) failures.push('Runtime Console must use the DIAG
 if (!consoleControlsPositioned) failures.push('Copy logs and Refresh logs must be beside Process output inside the console panel, not in the page header.');
 if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');
 if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
+if (!presencePanelsEqualSizing) failures.push('Presence LIVE PREVIEW and MANUAL MODE panels must use equal 50/50 columns and stretch to the same height, with a single-column responsive layout.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');

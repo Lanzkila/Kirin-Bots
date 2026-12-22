@@ -1,3 +1,11 @@
+Desktop Presence panels — equal 50/50 layout (WIP 2026-12-22)
+- [DONE] Give LIVE PREVIEW and MANUAL MODE equal-width grid columns (50/50) on desktop.
+- [DONE] Stretch both outer panels to the same height and let the inner live preview card fill the remaining vertical space.
+- [DONE] Preserve the single-column responsive layout on screens at or below 980px.
+- [DONE] Add a static UI contract check for equal columns, equal-height stretching and responsive stacking.
+- [WIP] Run Desktop JavaScript/UI checks, controller tests, Windows bot tests, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Inspect both panel dimensions and responsive behavior in the installed Windows Desktop app on a physical PC.
+
 Desktop Presence header and Refresh control (WIP 2026-12-22)
 - [DONE] Remove the redundant DISCORD PROFILE label while preserving the Presence title and activity description.
 - [DONE] Move the existing Refresh control into the global header beside the bot status chip; show it only while the Presence tab is active.
