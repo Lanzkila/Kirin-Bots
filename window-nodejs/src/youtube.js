@@ -121,8 +121,8 @@ async function checkEmbeddability(parsed, options = {}) {
 
   if (response.status === 401) {
     return {
-      status: 'EMBEDDING_RESTRICTED',
-      reason: 'YouTube menolak oEmbed (HTTP 401). Pemilik mungkin menyekat embedding; proses dihentikan.'
+      status: 'PRECHECK_UNAVAILABLE',
+      reason: 'YouTube oEmbed memulangkan HTTP 401. Respons ini tidak membuktikan embedding disekat dan status video belum dapat dipastikan; proses dihentikan.'
     };
   }
   if (response.status === 403) {
