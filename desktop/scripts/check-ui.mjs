@@ -216,6 +216,7 @@ const desktopChatPresenceUiWired = js.includes("chat: 'CHAT ACTIVITY'")
   && js.includes("message: 'Discord message'")
   && js.includes("music_request: 'Music request'")
   && html.includes('/p, /play and Music Player requests');
+const runtimeConsoleHeaderWired = /console:\s*\{\s*eyebrow:\s*'DIAGNOSTICS',\s*title:\s*'Runtime console',\s*subtitle:\s*'Live output from the existing Kirin Bots process\.'\s*\}/.test(js);
 const versionLabelsWired = !html.includes('id="desktop-sidebar-version"')
   && !html.includes('DESKTOP EDITION')
   && html.includes('id="desktop-header-version"')
@@ -275,6 +276,7 @@ if (!sharedBotRuntime) failures.push('Desktop must package the shared Windows bo
 if (!playlistRuntimeWired) failures.push('YouTube / YouTube Music playlist support or its regression test is missing from the Desktop-bundled bot runtime.');
 if (!chatPresenceRuntimeWired) failures.push('Discord chat and music-request Presence events or their regression tests are missing from the Desktop-bundled bot runtime.');
 if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must label typing, chat messages and music-request activity.');
+if (!runtimeConsoleHeaderWired) failures.push('Runtime Console must use the DIAGNOSTICS / Runtime console header and live output subtitle.');
 if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');
 if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');

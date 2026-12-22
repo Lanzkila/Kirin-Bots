@@ -124,9 +124,9 @@ const pageDetails = {
     subtitle: 'Manage your Discord bot without opening a terminal.'
   },
   console: {
-    eyebrow: 'KIRIN BOTS / DIAGNOSTICS',
-    title: 'Runtime Console',
-    subtitle: 'Inspect output from the existing Kirin Bots process.'
+    eyebrow: 'DIAGNOSTICS',
+    title: 'Runtime console',
+    subtitle: 'Live output from the existing Kirin Bots process.'
   },
   notifications: {
     eyebrow: 'KIRIN BOTS / SOCIAL INBOX',
