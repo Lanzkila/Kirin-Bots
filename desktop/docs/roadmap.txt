@@ -5,7 +5,8 @@ Desktop Settings — Android category parity (WIP 2026-12-22)
 - [DONE] Add validated local preference storage with defaults, recovery from corrupt data, and a reset limited to added preferences.
 - [DONE] Implement System default / Light / Dark theme selection; clearly label other Android-mirrored options as saved-only when not connected to Desktop runtime behavior.
 - [DONE] Add preference-store regression tests and static UI contracts for category navigation and feature placement.
-- [WIP] Re-run the Desktop JavaScript/UI test suite after removing the duplicated trailing UI-checker block; then complete shared Windows bot tests, runtime preparation, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [DONE] Remove the duplicated trailing UI-checker block and confirm bot tests (78/78) plus Desktop unit tests (19/19) pass in CI.
+- [WIP] Make the copyright-footer and Presence preview static checks independent of CSS line formatting, then rerun the full Windows Desktop CI after the stylesheet expansion.
 - [TODO] Verify every Settings page, light/dark/system theme, persisted preferences and save/sync actions in the installed Windows Desktop app.
 - [TODO] Only connect saved-only options to runtime behavior after each preference receives a defined Windows implementation and regression tests.
 
@@ -248,3 +249,4 @@ Desktop multi-platform builds — PROPOSAL ONLY (not scheduled)
 - Scope: planning note only. Do not change source code, Tauri targets, release workflows, CI matrices, installers or runtime packaging until separately approved.
 - [DONE] Expand compressed rules throughout `desktop/ui/style.css` into consistent multi-line blocks; verify the CSS token sequence is unchanged apart from optional trailing declaration semicolons.
 - [WIP] Run Desktop CI after the stylesheet formatting cleanup; keep Windows installed-app visual verification open until completed.
+- [DONE] Update copyright-footer and Presence preview static CSS assertions to tolerate expanded multi-line selector blocks without weakening the required declarations.
