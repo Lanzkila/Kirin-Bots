@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:09 MYT_
+_Generated: 22 Dec 2026 • 15:12 MYT_
+
+## 22 Dec 2026 • 15:12 MYT — `8bab803`
+
+**Compact Android settings subpages**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8bab8036765a5a650d9ec1c6854463fb12221ae8)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
+
+## 22 Dec 2026 • 15:12 MYT — `26c6b0e`
+
+**Remove redundant Android Settings and engine subtitles**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26c6b0e177fc9bab311ea10e93226d5f62298b9a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 22 Dec 2026 • 15:09 MYT — `4c0960e`
 
@@ -749,20 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/916e66de95f6bfe506bb5b561deec481a08141ad)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 19:57 MYT — `5affac4`
-
-**Mark legacy file-polling stream as retained fallback code**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5affac45b1aa4f9b9d19e46f4ce1f1e0580fdac4)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-
-## 18 Dec 2026 • 19:56 MYT — `6258009`
-
-**Route Android music playback through FFmpegKit named pipe**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6258009aee3f8ccece2ea2ac54a7af25b4e9c1ae)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
