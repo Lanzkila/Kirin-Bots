@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 23:40 MYT_
 
+## 22 Dec 2026 • 23:40 MYT — `4dc7eb5`
+
+**Test: expect live HLS to use Discord link preview route**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dc7eb574d9c5ae23022bdea82afa4ef9bb32efb)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
 ## 22 Dec 2026 • 23:39 MYT — `9f4ebb6`
 
 **Test: assert clean YouTube Live link message layout**  
@@ -863,13 +870,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c01183a09711f5c2256cd722153ddb8104480107)
 
 - ➕ Added: `desktop/release notes/0.1.10.md`
-
-## 19 Dec 2026 • 12:42 MYT — `3919ea5`
-
-**docs(desktop): record multi-platform build proposal**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3919ea5696ec4e6156134d1286558b272a558d8f)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
