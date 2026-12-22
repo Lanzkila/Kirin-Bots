@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:37 MYT_
+_Generated: 22 Dec 2026 • 16:44 MYT_
+
+## 22 Dec 2026 • 16:44 MYT — `c8c3a60`
+
+**ui(desktop): equalize Presence panels**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8c3a604fc8e90af926332d3ea898db722778f96)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:37 MYT — `da3c841`
 
@@ -814,13 +824,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92532dda02d2782a15b521542abead04636382e5)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 16:00 MYT — `ce8a676`
-
-**docs(desktop): record Presence integration and successful installer CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8a676cb63115a8e95ad72e08e763e18baed3d0)
-
-- ✏️ Updated: `desktop/release notes/0.1.6.md`
 
 ---
 
