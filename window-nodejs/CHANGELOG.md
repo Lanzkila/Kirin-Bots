@@ -6,6 +6,20 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 01:07 MYT_
 
+## 23 Dec 2026 • 01:07 MYT — `38e58b4`
+
+**test(youtube): preserve native preview when panel send fails**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38e58b471254acdfb876e18500ee61a5db3e7650)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
+## 23 Dec 2026 • 01:07 MYT — `e423ed8`
+
+**test(youtube): align live panel tests with separate preview messages**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e423ed8d90e5b7317305ff73675112684aea0148)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
+
 ## 23 Dec 2026 • 01:06 MYT — `70ab824`
 
 **docs(roadmap): record separate live preview and Kirin panel**  
@@ -808,20 +822,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3040b44e01e6fe093a24e8584b7a81a347da831)
 
 - ✏️ Updated: `window-nodejs/src/music-panel.js`
-
-## 21 Dec 2026 • 23:33 MYT — `5c2994b`
-
-**docs: record playlist library verification in 2.2.2 notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c2994bee0f339a4bc1e3da2921bb0ac14ba95df)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 21 Dec 2026 • 23:31 MYT — `41215c2`
-
-**test(music): correct playlist panel assertions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/41215c2edf1fb1b34c837a2c9bc51d48a01863d5)
-
-- ✏️ Updated: `window-nodejs/test/music-playlist-panel.test.js`
 
 ---
 
