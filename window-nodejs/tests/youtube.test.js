@@ -170,8 +170,8 @@ test('selectCompressionSource memilih sumber MP4 progresif terkecil dalam had pe
     candidate({ format_id: '18', height: 360, filesize: 35 * 1024 * 1024 }),
     candidate({ format_id: '37', height: 1080, filesize: 80 * 1024 * 1024 })
   ], 64 * 1024 * 1024);
-  assert.equal(chosen.formatId, '18');
-  assert.equal(chosen.height, 360);
+  assert.equal(chosen.formatId, '22');
+  assert.equal(chosen.height, 720);
   assert.equal(selectCompressionSource([
     candidate({ filesize: 80 * 1024 * 1024 })
   ], 64 * 1024 * 1024), null);
@@ -543,7 +543,7 @@ test('sendToChannel memampatkan MP4 asal yang melebihi had dan mengekalkan panel
   assert.ok(result.bytes <= MAX_BYTES);
   assert.deepEqual(payload.files[0].attachment, mp4Buffer('compressed-video'));
   assert.equal(payload.embeds[0].fields.find(field => field.name === 'FORMAT').value, 'MP4');
-  assert.equal(payload.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '360p');
+  assert.equal(payload.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '240p');
 });
 
 test('formatResult menerangkan panel YouTube Live dan fallback permission Embed Links', () => {
@@ -790,7 +790,7 @@ test('transcodeMp4ForDiscord menjalankan FFmpeg dan memulangkan MP4 yang muat da
   assert.equal(invoked, true);
   assert.equal(result.compressed, true);
   assert.ok(result.bytes <= MAX_BYTES);
-  assert.equal(result.height, 426);
+  assert.equal(result.height, 240);
   assert.equal(result.buffer.toString('ascii', 4, 8), 'ftyp');
 });
 

@@ -293,6 +293,7 @@ function selectProgressiveMp4(formats, maxBytes = DEFAULT_MAX_UPLOAD_BYTES) {
     videoCodec: String(selected.vcodec),
     audioCodec: String(selected.acodec),
     height: Number.isFinite(Number(selected.height)) ? Number(selected.height) : null,
+    width: Number.isFinite(Number(selected.width)) ? Number(selected.width) : null,
     filesize: formatSize(selected)
   };
 }
@@ -305,11 +306,11 @@ function selectCompressionSource(formats, maxSourceBytes = DEFAULT_MAX_SOURCE_BY
   if (eligible.length === 0) return null;
 
   eligible.sort((a, b) => {
-    const heightDifference = (Number(a.height) || Number.MAX_SAFE_INTEGER) -
-      (Number(b.height) || Number.MAX_SAFE_INTEGER);
-    if (heightDifference !== 0) return heightDifference;
-    return (formatSize(a) || Number.MAX_SAFE_INTEGER) -
+    const sizeDifference = (formatSize(a) || Number.MAX_SAFE_INTEGER) -
       (formatSize(b) || Number.MAX_SAFE_INTEGER);
+    if (sizeDifference !== 0) return sizeDifference;
+    return (Number(a.height) || Number.MAX_SAFE_INTEGER) -
+      (Number(b.height) || Number.MAX_SAFE_INTEGER);
   });
 
   const selected = eligible[0];
@@ -319,6 +320,7 @@ function selectCompressionSource(formats, maxSourceBytes = DEFAULT_MAX_SOURCE_BY
     videoCodec: String(selected.vcodec),
     audioCodec: String(selected.acodec),
     height: Number.isFinite(Number(selected.height)) ? Number(selected.height) : null,
+    width: Number.isFinite(Number(selected.width)) ? Number(selected.width) : null,
     filesize: formatSize(selected)
   };
 }
@@ -754,9 +756,14 @@ async function transcodeMp4ForDiscord(inputBuffer, options = {}) {
   const targetKbps = Math.floor((maxBytes * 8 * 0.86) / (duration * 1000));
   const baseVideoKbps = Math.max(48, targetKbps - audioKbps);
   const attempts = [1, 0.84, 0.68, 0.54];
+  const deadline = Date.now() + (options.timeoutMs || TRANSCODE_TIMEOUT_MS);
 
   try {
     for (const factor of attempts) {
+      const remainingMs = deadline - Date.now();
+      if (remainingMs <= 0) {
+        throw new YouTubeError('TRANSCODE_TIMEOUT', 'Jumlah masa pemampatan video melebihi had.');
+      }
       await fs.rm(outputPath, { force: true });
       const videoKbps = Math.max(40, Math.floor(baseVideoKbps * factor));
       const maxWidth = videoKbps < 160 ? 426
@@ -767,7 +774,7 @@ async function transcodeMp4ForDiscord(inputBuffer, options = {}) {
         spawnImpl: options.spawnImpl,
         ffmpegPath: options.ffmpegPath,
         audioKbps: videoKbps < 100 ? 32 : audioKbps,
-        timeoutMs: options.timeoutMs
+        timeoutMs: remainingMs
       });
 
       const stat = await fs.stat(outputPath).catch(() => null);
@@ -780,11 +787,20 @@ async function transcodeMp4ForDiscord(inputBuffer, options = {}) {
       if (buffer.toString('ascii', 4, 8) !== 'ftyp') {
         throw new YouTubeError('INVALID_MP4', 'Output FFmpeg bukan MP4 yang sah.');
       }
+      const sourceWidth = Number(options.sourceWidth);
+      const sourceHeight = Number(options.sourceHeight);
+      const outputWidth = Number.isFinite(sourceWidth) && sourceWidth > 0
+        ? Math.min(sourceWidth, maxWidth)
+        : maxWidth;
+      const outputHeight = Number.isFinite(sourceWidth) && sourceWidth > 0 &&
+        Number.isFinite(sourceHeight) && sourceHeight > 0
+        ? Math.round((outputWidth * sourceHeight / sourceWidth) / 2) * 2
+        : Math.round((outputWidth * 9 / 16) / 2) * 2;
       return {
         buffer,
         bytes: buffer.length,
         compressed: true,
-        height: Math.min(Number(options.sourceHeight) || maxWidth, maxWidth)
+        height: outputHeight
       };
     }
 
@@ -1327,6 +1343,7 @@ async function sendToChannel(channel, input, options = {}) {
         maxBytes,
         duration: inspected.videoMetadata && inspected.videoMetadata.duration,
         sourceHeight: selectedCandidate && selectedCandidate.height,
+        sourceWidth: selectedCandidate && selectedCandidate.width,
         ffmpegPath: options.ffmpegPath,
         spawnImpl: options.ffmpegSpawnImpl,
         timeoutMs: options.transcodeTimeoutMs
