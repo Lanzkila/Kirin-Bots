@@ -1,20 +1,12 @@
-name: "Kirin Bots App Release"
+name: "Kirin Bots Android Release"
 
-run-name: ${{ github.event_name == 'push' && format('Kirin Bots Auto Release — {0}', github.event.head_commit.message) || format('Kirin Bots Release — {0} ({1})', inputs.platform, inputs.release_channel) }}
+run-name: ${{ github.event_name == 'push' && format('Kirin Bots Android Auto Release — {0}', github.event.head_commit.message) || format('Kirin Bots Android Release — {0}', inputs.release_channel) }}
 
 on:
   workflow_dispatch:
     inputs:
-      platform:
-        description: Select one application to build and publish
-        type: choice
-        required: true
-        default: Android
-        options:
-          - Android
-          - Windows
       release_channel:
-        description: Android release channel. Windows releases ignore this setting.
+        description: Android release channel
         type: choice
         required: true
         default: Stable
@@ -22,34 +14,29 @@ on:
           - Stable
           - Pre-release
 
-  # Publishing is armed only by changing the Android release trigger file.
-  # Windows remains workflow_dispatch-only and is never started by this trigger.
   push:
     branches:
       - main
     paths:
       - ".github/triggers/android-release.trigger"
-      - ".github/triggers/windows-release.trigger"
 
 permissions:
   contents: write
 
 concurrency:
-  group: kirin-bots-unified-release
+  group: kirin-bots-android-release
   cancel-in-progress: false
 
 jobs:
   validate:
-    name: Resolve release platform and next version
+    name: Resolve Android release version
     runs-on: ubuntu-latest
     outputs:
       should_release: ${{ steps.versions.outputs.should_release }}
       build_android: ${{ steps.versions.outputs.build_android }}
-      build_windows: ${{ steps.versions.outputs.build_windows }}
       android_version: ${{ steps.versions.outputs.android_version }}
       android_version_code: ${{ steps.versions.outputs.android_version_code }}
       android_release_channel: ${{ steps.versions.outputs.android_release_channel }}
-      windows_version: ${{ steps.versions.outputs.windows_version }}
       release_tag: ${{ steps.versions.outputs.release_tag }}
       release_title: ${{ steps.versions.outputs.release_title }}
       release_notes_path: ${{ steps.versions.outputs.release_notes_path }}
@@ -60,11 +47,10 @@ jobs:
           ref: ${{ github.ref }}
           fetch-depth: 0
 
-      - name: Detect release trigger and resolve next version
+      - name: Detect Android trigger and resolve version
         id: versions
         env:
           BUILD_EVENT: ${{ github.event_name }}
-          INPUT_PLATFORM: ${{ inputs.platform || '' }}
           INPUT_RELEASE_CHANNEL: ${{ inputs.release_channel || '' }}
           BEFORE_SHA: ${{ github.event.before || '' }}
           GH_TOKEN: ${{ github.token }}
@@ -78,71 +64,39 @@ jobs:
           fi
 
           SELECTED_RELEASE_CHANNEL="${INPUT_RELEASE_CHANNEL:-Stable}"
-          if [[ "$BUILD_EVENT" == "workflow_dispatch" ]]; then
-            SELECTED_PLATFORM="$INPUT_PLATFORM"
-          else
+          if [[ "$BUILD_EVENT" == "push" ]]; then
             if [[ -z "$BEFORE_SHA" || "$BEFORE_SHA" =~ ^0+$ ]]; then
-              echo "::error::Cannot resolve the previous push commit for the release trigger."
+              echo "::error::Cannot resolve the previous push commit for the Android release trigger."
               exit 1
             fi
-
             CHANGED_PATHS="$(git diff --name-only "$BEFORE_SHA" "$GITHUB_SHA")"
-            ANDROID_TRIGGER=false
-            WINDOWS_TRIGGER=false
-
-            # Android retains its existing one-file push trigger.
-            grep -Fxq ".github/triggers/android-release.trigger" <<< "$CHANGED_PATHS" && ANDROID_TRIGGER=true || true
-
-            # Windows remains dormant until explicitly armed in a dedicated commit.
-            if grep -Fxq ".github/triggers/windows-release.trigger" <<< "$CHANGED_PATHS"; then
-              if [[ -f ".github/triggers/windows-release.trigger" ]] &&
-                 grep -Fxq "enabled: true" ".github/triggers/windows-release.trigger"; then
-                WINDOWS_TRIGGER=true
-              fi
-            fi
-
-            if [[ "$ANDROID_TRIGGER" == "true" && "$WINDOWS_TRIGGER" == "true" ]]; then
-              echo "::error::Use one platform trigger per commit to prevent accidental duplicate cross-platform releases."
-              exit 1
-            elif [[ "$ANDROID_TRIGGER" == "true" ]]; then
-              SELECTED_PLATFORM="Android"
-              SELECTED_RELEASE_CHANNEL="$(sed -n 's/^Channel:[[:space:]]*//p' .github/triggers/android-release.trigger | tail -n 1)"
-            elif [[ "$WINDOWS_TRIGGER" == "true" ]]; then
-              SELECTED_PLATFORM="Windows"
-            else
-              echo "::notice::Windows release trigger is disabled. No release will be created."
+            if ! grep -Fxq ".github/triggers/android-release.trigger" <<< "$CHANGED_PATHS"; then
+              echo "::notice::No Android release trigger changed. Nothing to publish."
               {
                 echo "should_release=false"
                 echo "build_android=false"
-                echo "build_windows=false"
               } >> "$GITHUB_OUTPUT"
               exit 0
             fi
+            SELECTED_RELEASE_CHANNEL="$(sed -n 's/^Channel:[[:space:]]*//p' .github/triggers/android-release.trigger | tail -n 1)"
           fi
 
-          if [[ "$SELECTED_PLATFORM" != "Android" && "$SELECTED_PLATFORM" != "Windows" ]]; then
-            echo "::error::Select exactly one platform: Android or Windows."
-            exit 1
-          fi
           if [[ "$SELECTED_RELEASE_CHANNEL" != "Stable" && "$SELECTED_RELEASE_CHANNEL" != "Pre-release" ]]; then
-            echo "::error::The Android release trigger must set Channel: Stable or Channel: Pre-release."
+            echo "::error::Android release channel must be Stable or Pre-release."
             exit 1
           fi
 
           echo "should_release=true" >> "$GITHUB_OUTPUT"
-          export SELECTED_PLATFORM
           export SELECTED_RELEASE_CHANNEL
           python3 -m unittest discover -s .github/scripts -p 'test_android_release.py' -v
           python3 - <<'PY'
           import json
           import os
-          import re
           import subprocess
           import sys
           from pathlib import Path
 
           repo = os.environ["GITHUB_REPOSITORY"]
-          selected = os.environ["SELECTED_PLATFORM"]
           releases = json.loads(
               subprocess.check_output(
                   ["gh", "api", f"repos/{repo}/releases?per_page=100"],
@@ -150,102 +104,43 @@ jobs:
               )
           )
 
-          version_re = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
+          sys.path.insert(0, ".github/scripts")
+          from android_release import resolve_android_release
 
-          def parse_version(value: str, label: str) -> tuple[int, int, int]:
-              match = version_re.fullmatch(value)
-              if not match:
-                  raise SystemExit(f"Invalid {label} semantic version: {value}")
-              return tuple(map(int, match.groups()))
+          source_text = Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
+          import re
+          name_match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source_text)
+          code_match = re.search(r"VERSION_CODE\s*=\s*(\d+)", source_text)
+          if not name_match or not code_match:
+              raise SystemExit("Android VERSION_NAME or VERSION_CODE is missing from android/buildsrc/version.kt")
 
-          def next_version(source, published):
-              if not published:
-                  return source
-              latest = max(published)
-              if source > latest:
-                  return source
-              return (latest[0], latest[1], latest[2] + 1)
+          release = resolve_android_release(
+              source_version=name_match.group(1),
+              source_version_code=int(code_match.group(1)),
+              releases=releases,
+              channel=os.environ["SELECTED_RELEASE_CHANNEL"],
+          )
+          notes_path = release["release_notes_path"]
+          if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
+              raise SystemExit(f"Required Android release notes are missing: {notes_path}")
 
-          selected_channel = os.environ["SELECTED_RELEASE_CHANNEL"]
-
-          if selected == "Android":
-              sys.path.insert(0, ".github/scripts")
-              from android_release import resolve_android_release
-
-              source_text = Path("android/buildsrc/version.kt").read_text(encoding="utf-8")
-              name_match = re.search(r'VERSION_NAME\s*=\s*"([^"]+)"', source_text)
-              code_match = re.search(r"VERSION_CODE\s*=\s*(\d+)", source_text)
-              if not name_match or not code_match:
-                  raise SystemExit("Android VERSION_NAME or VERSION_CODE is missing from android/buildsrc/version.kt")
-
-              android_release = resolve_android_release(
-                  source_version=name_match.group(1),
-                  source_version_code=int(code_match.group(1)),
-                  releases=releases,
-                  channel=selected_channel,
-              )
-              notes_path = android_release["release_notes_path"]
-              if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
-                  raise SystemExit(f"Required Android release notes are missing: {notes_path}")
-
-              values = {
-                  "build_android": "true",
-                  "build_windows": "false",
-                  "android_version": android_release["version"],
-                  "android_version_code": android_release["version_code"],
-                  "android_release_channel": "PRE_RELEASE" if android_release["prerelease"] == "true" else "STABLE",
-                  "windows_version": "",
-                  "release_tag": android_release["tag"],
-                  "release_title": android_release["title"],
-                  "release_notes_path": notes_path,
-                  "release_prerelease": android_release["prerelease"],
-              }
-          else:
-              package = json.loads(Path("desktop/package.json").read_text(encoding="utf-8"))
-              tauri = json.loads(Path("desktop/src-tauri/tauri.conf.json").read_text(encoding="utf-8"))
-              package_version = parse_version(package.get("version", ""), "Windows package.json")
-              tauri_version = parse_version(tauri.get("version", ""), "Windows Tauri")
-              if package_version != tauri_version:
-                  raise SystemExit("Windows package.json and Tauri versions do not match.")
-
-              published = []
-              release_re = re.compile(r"^desktop-v(\d+)\.(\d+)\.(\d+)$")
-              for release in releases:
-                  if release.get("draft"):
-                      continue
-                  match = release_re.fullmatch(release.get("tag_name", ""))
-                  if match:
-                      published.append(tuple(map(int, match.groups())))
-
-              resolved = next_version(package_version, published)
-              version = ".".join(map(str, resolved))
-              notes_path = f"desktop/release notes/{version}.md"
-              if not Path(notes_path).is_file() or Path(notes_path).stat().st_size == 0:
-                  raise SystemExit(f"Required Windows release notes are missing: {notes_path}")
-
-              values = {
-                  "build_android": "false",
-                  "build_windows": "true",
-                  "android_version": "",
-                  "android_version_code": "",
-                  "android_release_channel": "",
-                  "windows_version": version,
-                  "release_tag": f"desktop-v{version}",
-                  "release_title": f"Kirin Bots Desktop v{version}",
-                  "release_notes_path": notes_path,
-                  "release_prerelease": "true",
-              }
-
-          output = Path(os.environ["GITHUB_OUTPUT"])
-          with output.open("a", encoding="utf-8") as stream:
+          values = {
+              "build_android": "true",
+              "android_version": release["version"],
+              "android_version_code": release["version_code"],
+              "android_release_channel": "PRE_RELEASE" if release["prerelease"] == "true" else "STABLE",
+              "release_tag": release["tag"],
+              "release_title": release["title"],
+              "release_notes_path": notes_path,
+              "release_prerelease": release["prerelease"],
+          }
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as stream:
               for key, value in values.items():
                   stream.write(f"{key}={value}\n")
 
-          print(f"Selected platform: {selected}")
-          print(f"Resolved release tag: {values['release_tag']}")
-          print(f"Release notes: {values['release_notes_path']}")
-          if values["android_version"]:
-              print(f"Android versionCode: {values['android_version_code']}")
+          print(f"Resolved Android release: {values['release_tag']}")
+          print(f"Release notes: {notes_path}")
+          print(f"Version code: {values['android_version_code']}")
           PY
 
   build-android:
@@ -586,214 +481,3 @@ jobs:
           fi
           echo "Published Android release directly: $RELEASE_TAG"
 
-  build-windows:
-    name: Build Windows desktop installer
-    needs: validate
-    if: ${{ needs.validate.outputs.should_release == 'true' && needs.validate.outputs.build_windows == 'true' }}
-    runs-on: windows-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.ref }}
-
-      - name: Stage resolved Windows release version
-        env:
-          RELEASE_VERSION: ${{ needs.validate.outputs.windows_version }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          import json
-          import os
-          import re
-          from pathlib import Path
-
-          version = os.environ["RELEASE_VERSION"]
-          for filename in (
-              "desktop/package.json",
-              "desktop/src-tauri/tauri.conf.json",
-          ):
-              path = Path(filename)
-              data = json.loads(path.read_text(encoding="utf-8"))
-              data["version"] = version
-              path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-              print(f"Staged {filename}: {version}")
-
-          cargo_path = Path("desktop/src-tauri/Cargo.toml")
-          cargo_content = cargo_path.read_text(encoding="utf-8")
-          cargo_content, count = re.subn(
-              r'(?m)^version[ \t]*=[ \t]*"[^"]+"',
-              f'version = "{version}"',
-              cargo_content,
-              count=1,
-          )
-          if count != 1:
-              raise SystemExit("Could not stage the resolved Rust package version.")
-          cargo_path.write_text(cargo_content, encoding="utf-8")
-          print(f"Staged {cargo_path}: {version}")
-          PY
-
-      - uses: actions/setup-node@v5
-        with:
-          node-version: "24.17.0"
-          cache: npm
-          cache-dependency-path: window-nodejs/package-lock.json
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Install bot production dependencies
-        working-directory: window-nodejs
-        run: npm ci --omit=dev
-
-      - name: Run Windows bot tests
-        working-directory: window-nodejs
-        run: npm test
-
-      - name: Check desktop JavaScript
-        working-directory: desktop
-        run: npm run check
-
-      - name: Prepare bundled bot and Node.js runtime
-        working-directory: desktop
-        run: npm run prepare:runtime
-
-      - name: Test Rust desktop controller
-        working-directory: desktop/src-tauri
-        run: cargo test
-
-      - name: Install pinned Tauri CLI
-        working-directory: desktop
-        run: npm install --no-save --no-package-lock @tauri-apps/cli@2.12.6
-
-      - name: Generate Windows application icons from the shared transparent mascot PNG
-        working-directory: desktop
-        run: npm exec --no -- tauri icon ui/assets/kirinbots-app-icon.png --output src-tauri/icons
-
-      - name: Build Windows installer
-        working-directory: desktop
-        run: npm exec --no -- tauri build
-
-      - name: Verify and stage Windows installer
-        shell: pwsh
-        run: |
-          $installer = Get-ChildItem "desktop/src-tauri/target/release/bundle/nsis" -Filter "*.exe" -File |
-            Select-Object -First 1
-          if (-not $installer) { throw "NSIS installer was not generated." }
-
-          New-Item -ItemType Directory -Force -Path "release-assets/windows" | Out-Null
-          $target = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
-          Copy-Item $installer.FullName $target -Force
-          $hash = (Get-FileHash $target -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  Kirin-Bots-Desktop-Setup.exe" |
-            Set-Content -Path "release-assets/windows/SHA256SUMS-WINDOWS.txt" -Encoding ascii
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kirin-bots-windows-release-assets
-          path: release-assets/
-          if-no-files-found: error
-          retention-days: 3
-
-  publish-release:
-    name: Publish selected app release
-    needs: [validate, build-android, build-windows]
-    if: >-
-      ${{ always() &&
-          needs.validate.result == 'success' &&
-          needs.validate.outputs.should_release == 'true' &&
-          needs.validate.outputs.build_windows == 'true' &&
-          needs.build-windows.result == 'success' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          ref: ${{ github.ref }}
-
-      - uses: actions/download-artifact@v4
-        with:
-          path: release-assets
-          merge-multiple: true
-
-      - name: Verify downloaded assets
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -t ASSET_FILES < <(find release-assets -type f -print | sort)
-          if (( ${#ASSET_FILES[@]} == 0 )); then
-            echo "::error::No release assets were produced."
-            exit 1
-          fi
-          printf 'Found %s release asset(s):\n' "${#ASSET_FILES[@]}"
-          printf ' - %s\n' "${ASSET_FILES[@]}"
-
-      - name: Verify selected release notes
-        env:
-          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          if [[ ! -s "$RELEASE_NOTES_PATH" ]]; then
-            echo "::error::Selected release notes are missing: $RELEASE_NOTES_PATH"
-            exit 1
-          fi
-
-      - name: Publish or update selected app release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ANDROID_VERSION: ${{ needs.validate.outputs.android_version }}
-          RELEASE_TAG: ${{ needs.validate.outputs.release_tag }}
-          RELEASE_TITLE: ${{ needs.validate.outputs.release_title }}
-          RELEASE_NOTES_PATH: ${{ needs.validate.outputs.release_notes_path }}
-          RELEASE_PRERELEASE: ${{ needs.validate.outputs.release_prerelease }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          ASSETS=()
-          for asset in release-assets/android/*.apk \
-                       release-assets/android/SHA256SUMS-ANDROID.txt \
-                       release-assets/windows/*.exe \
-                       release-assets/windows/SHA256SUMS-WINDOWS.txt; do
-            [[ -f "$asset" ]] && ASSETS+=("$asset")
-          done
-          if (( ${#ASSETS[@]} == 0 )); then
-            echo "::error::No APK or installer assets are available for publishing."
-            exit 1
-          fi
-
-          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
-            gh release edit "$RELEASE_TAG" --title "$RELEASE_TITLE" --notes-file "$RELEASE_NOTES_PATH"
-            RELEASE_ID="$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --jq '.id')"
-            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" \
-              -F "prerelease=$RELEASE_PRERELEASE" \
-              -F "draft=false" >/dev/null
-
-            # Preserve the Android release cleanup from the original APK workflow.
-            if [[ "$RELEASE_TAG" == v* ]]; then
-              for LEGACY_ASSET in \
-                "KirinBots-${ANDROID_VERSION}-universal-debug.apk" \
-                "KirinBots-${ANDROID_VERSION}-arm64-v8a-debug.apk" \
-                "KirinBots-${ANDROID_VERSION}-x86_64-debug.apk"; do
-                if gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name' | grep -Fxq "$LEGACY_ASSET"; then
-                  gh release delete-asset "$RELEASE_TAG" "$LEGACY_ASSET" --yes
-                fi
-              done
-            fi
-
-            gh release upload "$RELEASE_TAG" "${ASSETS[@]}" --clobber
-          else
-            # Leave --target unset to avoid requiring Workflows: write.
-            if [[ "$RELEASE_PRERELEASE" == "true" ]]; then
-              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
-                --title "$RELEASE_TITLE" \
-                --notes-file "$RELEASE_NOTES_PATH" \
-                --prerelease
-            else
-              gh release create "$RELEASE_TAG" "${ASSETS[@]}" \
-                --title "$RELEASE_TITLE" \
-                --notes-file "$RELEASE_NOTES_PATH"
-            fi
-          fi
-          echo "Published unified release: $RELEASE_TAG"
