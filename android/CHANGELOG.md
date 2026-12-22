@@ -6,6 +6,20 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 15:50 MYT_
 
+## 22 Dec 2026 • 15:50 MYT — `0329a02`
+
+**docs(android): track relative notification update time**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0329a026cd3595d1b6565ed479cb1f3d5e3aa1cd)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 15:50 MYT — `6b4d37f`
+
+**test(android): cover notification relative update time**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b4d37f65da9b7410c738512a94f4057f6c06b89)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/ui/NotificationTimeAgoTest.kt`
+
 ## 22 Dec 2026 • 15:49 MYT — `6a840cb`
 
 **ui(android): center notification relative update time**  
@@ -747,22 +761,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f127cd05193caa2b91e6be2cd5a0091740f261d)
 
 - ➕ Added: `android/release notes/0.3.21.md`
-
-## 19 Dec 2026 • 00:56 MYT — `063eac6`
-
-**docs(android): refresh music streaming verification roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/063eac60798ca816c07d1df9285ee9a5ac1fb5cf)
-
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 23:49 MYT — `d2f3367`
-
-**fix(android): restore FFmpegKit HTTPS progressive streaming**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d2f3367c64999da483bc077795d7e43bc839f720)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupportTest.kt`
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-- ✏️ Updated: `android/tools/build-ffmpeg-android.sh`
 
 ---
 
