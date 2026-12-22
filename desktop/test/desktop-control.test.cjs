@@ -5,10 +5,21 @@ const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
 const { test } = require('node:test');
+const appUpdatePolicy = require('../ui/app-update-policy.js');
 
 const bridgePath = path.resolve(__dirname, '..', 'runtime-template', 'desktop-control.cjs');
 const API_NAME = '__KIRIN_DESKTOP_PRESENCE_CONTROL__';
 const BACKUP_API_NAME = '__KIRIN_DESKTOP_BACKUP_CONTROL__';
+
+test('manual Check now never starts an automatic installer', () => {
+  assert.equal(appUpdatePolicy.shouldInstallAutomatically(true, true), false);
+  assert.equal(appUpdatePolicy.shouldInstallAutomatically(true, false), false);
+});
+
+test('scheduled checks install automatically only when the preference is enabled', () => {
+  assert.equal(appUpdatePolicy.shouldInstallAutomatically(false, true), true);
+  assert.equal(appUpdatePolicy.shouldInstallAutomatically(false, false), false);
+});
 
 async function getFreePort() {
   const server = net.createServer();

@@ -1,6 +1,7 @@
 'use strict';
 
 const invoke = window.__TAURI__?.core?.invoke;
+const appUpdatePolicy = window.KirinAppUpdatePolicy;
 const elements = {
   pageEyebrow: document.getElementById('page-eyebrow'),
   pageTitle: document.getElementById('page-title'),
@@ -258,7 +259,7 @@ async function checkForAppUpdates(manual = false) {
       return;
     }
 
-    const automatic = elements.autoUpdateChecks.checked;
+    const automatic = appUpdatePolicy.shouldInstallAutomatically(manual, elements.autoUpdateChecks.checked);
     showAppUpdateDialog(update, automatic);
     setAppUpdateStatus(
       (update.isPrerelease ? 'Testing prerelease ' : 'Stable release ') +

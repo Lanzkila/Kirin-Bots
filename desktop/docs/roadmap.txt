@@ -1,3 +1,10 @@
+Desktop App Updates — Check now crash fix (WIP 2026-12-22)
+- [DONE] Trace the Settings > App Updates > Check now path from the UI to the Tauri updater command.
+- [DONE] Identify that manual Check now inherited the automatic-update preference and could immediately start installation; the installer intentionally exits the app after scheduling replacement, making the manual check appear to crash.
+- [WIP] Separate manual update discovery from scheduled auto-install; manual checks must only present the update dialog.
+- [WIP] Add policy regression tests and run Desktop JavaScript/UI checks, Windows bot tests, Rust controller tests and the Windows x64 NSIS build.
+- [TODO] Verify manual check and scheduled auto-update behavior on a real Windows PC; confirm manual Check now leaves the app running and displays the update dialog.
+
 Desktop 0.1.13 — shared Kirin mascot and Windows icon update (release notes prepared; publication deferred 2026-12-20)
 - [DONE] Prepare `desktop/release notes/0.1.13.md` as the next Desktop note after published `desktop-v0.1.12`.
 - [DONE] Record the shared transparent mascot artwork, Desktop logo/favicon references and Tauri Windows icon generated from the canonical PNG.
