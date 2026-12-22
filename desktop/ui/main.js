@@ -1083,15 +1083,17 @@ elements.presenceTypeMenu.addEventListener('click', event => {
 elements.presenceTypeMenu.addEventListener('keydown', event => {
   const options = getPresenceTypeOptions();
   const activeIndex = options.indexOf(document.activeElement);
+  const selectedIndex = options.findIndex(option => option.dataset.value === elements.presenceManualType.value);
+  const currentIndex = activeIndex >= 0 ? activeIndex : Math.max(0, selectedIndex);
 
   switch (event.key) {
     case 'ArrowDown':
       event.preventDefault();
-      focusPresenceTypeOption(activeIndex + 1);
+      focusPresenceTypeOption(currentIndex + 1);
       break;
     case 'ArrowUp':
       event.preventDefault();
-      focusPresenceTypeOption(activeIndex - 1);
+      focusPresenceTypeOption(currentIndex - 1);
       break;
     case 'Home':
       event.preventDefault();

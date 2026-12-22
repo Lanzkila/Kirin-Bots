@@ -284,17 +284,25 @@ const versionLabelsWired = !html.includes('id="desktop-sidebar-version"')
   && tauriSource.includes('fn get_desktop_app_version')
   && tauriSource.includes('get_desktop_app_version,');
 const presenceActivityTypeDropdownWired = (() => {
-  const nativeSelect = html.match(/<select id="presence-manual-type" name="activityType" class="presence-select-native" tabindex="-1" aria-hidden="true">[\\s\\S]*?<\\/select>/)?.[0] || '';
-  const trigger = html.match(/<button class="presence-select-trigger" id="presence-type-trigger"[\\s\\S]*?<\\/button>/)?.[0] || '';
+  const nativeSelectStart = html.indexOf('<select id="presence-manual-type"');
+  const nativeSelectEnd = html.indexOf('</select>', nativeSelectStart);
+  const nativeSelect = nativeSelectStart >= 0 && nativeSelectEnd >= 0
+    ? html.slice(nativeSelectStart, nativeSelectEnd + '</select>'.length)
+    : '';
+  const triggerStart = html.indexOf('<button class="presence-select-trigger" id="presence-type-trigger"');
+  const triggerEnd = html.indexOf('</button>', triggerStart);
+  const trigger = triggerStart >= 0 && triggerEnd >= 0
+    ? html.slice(triggerStart, triggerEnd + '</button>'.length)
+    : '';
   const menuStart = html.indexOf('<div class="presence-select-menu" id="presence-type-menu"');
-  const menuEnd = html.indexOf('</div>', menuStart);
-  const menu = menuStart >= 0 ? html.slice(menuStart, html.indexOf('                </div>', menuStart) + 22) : '';
+  const menuHasListbox = menuStart >= 0
+    && html.slice(menuStart, menuStart + 180).includes('role="listbox"');
   const optionValues = [...html.matchAll(/role="option" data-value="([^"]+)"/g)].map(match => match[1]);
   return /name="activityType"/.test(nativeSelect)
     && /aria-hidden="true"/.test(nativeSelect)
     && /aria-haspopup="listbox"/.test(trigger)
     && /aria-controls="presence-type-menu"/.test(trigger)
-    && menu.includes('role="listbox"')
+    && menuHasListbox
     && ['playing', 'listening', 'watching', 'competing'].every(value => optionValues.includes(value))
     && js.includes('function syncPresenceActivityTypeMenu()')
     && js.includes('function setPresenceTypeMenuOpen(')
