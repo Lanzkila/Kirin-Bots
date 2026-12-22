@@ -135,7 +135,7 @@ const pageDetails = {
     subtitle: 'One timeline for YouTube, Twitch, GitHub and Telegram.'
   },
   presence: {
-    eyebrow: 'KIRIN BOTS / DISCORD PROFILE',
+    eyebrow: '',
     title: 'Presence',
     subtitle: 'Manage the live activity shown by your Discord bot.'
   },
@@ -343,6 +343,7 @@ function setActiveView(viewName) {
   elements.pageEyebrow.textContent = details.eyebrow;
   elements.pageTitle.textContent = details.title;
   elements.pageSubtitle.textContent = details.subtitle;
+  elements.presenceRefresh.hidden = viewName !== 'presence';
   if (viewName === 'notifications') refreshNotifications();
   if (viewName === 'presence') refreshPresence();
 }

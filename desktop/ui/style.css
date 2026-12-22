@@ -147,6 +147,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .topbar h1 { margin: 0; color: #f4f5ff; font-size: 25px; font-weight: 750; letter-spacing: -.8px; }
 .topbar-heading > p:last-child { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
 .topbar-right { display: flex; align-items: center; gap: 11px; }
+.topbar-status-actions { display: inline-flex; align-items: center; gap: 8px; }
+.topbar-presence-refresh { min-height: 31px; padding: 0 11px; font-size: 10px; }
 .bot-status-chip, .version-chip {
   min-height: 31px;
   display: inline-flex;
@@ -430,6 +432,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
   .topbar-heading > p:last-child { max-width: 260px; font-size: 9px; }
   .topbar-right { flex-direction: column; align-items: flex-end; gap: 6px; }
   .bot-status-chip, .version-chip { min-height: 26px; padding: 0 8px; font-size: 8px; }
+  .topbar-status-actions { gap: 5px; }
+  .topbar-presence-refresh { min-height: 26px; padding: 0 8px; font-size: 8px; }
   .main-content { padding-top: 22px; }
   .section-heading { align-items: flex-start; flex-direction: column; gap: 12px; }
   .section-heading h2 { font-size: 19px; }
@@ -835,7 +839,6 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 @media (max-width: 620px) {
   .presence-live-details { grid-template-columns: 1fr; }
-  .presence-page-heading { align-items: flex-start; flex-direction: column; }
   .presence-rotation-item { gap: 9px; }
   .presence-rotation-kind { display: none; }
 }

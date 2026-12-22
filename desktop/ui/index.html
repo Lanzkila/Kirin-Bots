@@ -69,10 +69,16 @@
           <p id="page-subtitle">Your bot, its runtime and activity in one place.</p>
         </div>
         <div class="topbar-right">
-          <span class="bot-status-chip" id="bot-status-chip">
-            <span id="bot-status-dot" class="status-dot idle"></span>
-            <span id="bot-status-label">Stopped</span>
-          </span>
+          <div class="topbar-status-actions">
+            <span class="bot-status-chip" id="bot-status-chip">
+              <span id="bot-status-dot" class="status-dot idle"></span>
+              <span id="bot-status-label">Stopped</span>
+            </span>
+            <button class="button quiet-button topbar-presence-refresh" id="presence-refresh" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>
+              Refresh
+            </button>
+          </div>
           <span class="version-chip">Desktop <strong id="desktop-header-version">—</strong></span>
         </div>
       </header>
@@ -264,15 +270,11 @@ The original bot engine remains separate from this application.</pre>
         </section>
 
         <section class="view" id="view-presence" data-view="presence" hidden>
-          <div class="section-heading presence-page-heading">
+          <div class="section-heading">
             <div>
-              <span class="section-overline">DISCORD PROFILE</span>
               <h2>Presence</h2>
               <p>Control the real Discord activity of the running bot. Changes apply globally across its servers.</p>
             </div>
-            <button class="button quiet-button" id="presence-refresh" type="button">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-3L4 10m0-5v5h5M4 13a8 8 0 0 0 14.9 3L20 14m0 5v-5h-5"/></svg>Refresh
-            </button>
           </div>
 
           <div class="presence-layout">

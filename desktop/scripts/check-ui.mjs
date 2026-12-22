@@ -236,6 +236,22 @@ const notificationRelativeTimeWired = html.includes('<script src="notification-t
   && js.includes('Dikemas Kini : ')
   && js.includes('notificationAgeTimer = setInterval')
   && js.includes('clearInterval(notificationAgeTimer)');
+const presenceHeaderRefreshWired = (() => {
+  const topbarStart = html.indexOf('<div class="topbar-status-actions">');
+  const presenceStart = html.indexOf('<section class="view" id="view-presence"');
+  const refreshPositions = [...html.matchAll(/id="presence-refresh"/g)].map(match => match.index);
+  return !html.includes('DISCORD PROFILE')
+    && !js.includes('KIRIN BOTS / DISCORD PROFILE')
+    && /presence:\s*\{\s*eyebrow:\s*'',\s*title:\s*'Presence'/.test(js)
+    && refreshPositions.length === 1
+    && topbarStart >= 0
+    && refreshPositions[0] > topbarStart
+    && refreshPositions[0] < html.indexOf('</div>', topbarStart)
+    && /<span class="bot-status-chip" id="bot-status-chip">[\s\S]*?<button class="button quiet-button topbar-presence-refresh" id="presence-refresh" type="button" hidden>/.test(html)
+    && !html.slice(presenceStart, html.indexOf('</section>', presenceStart)).includes('id="presence-refresh"')
+    && js.includes("elements.presenceRefresh.hidden = viewName !== 'presence'")
+    && js.includes("elements.presenceRefresh.addEventListener('click', () => refreshPresence(true))");
+})();
 const runtimeConsoleHeaderWired = /console:\s*\{\s*eyebrow:\s*'DIAGNOSTICS',\s*title:\s*'Runtime console',\s*subtitle:\s*'Live output from the existing Kirin Bots process\.'\s*\}/.test(js);
 const consoleControlsPositioned = (() => {
   const sectionStart = html.indexOf('<section class="view" id="view-console"');
@@ -311,6 +327,7 @@ if (!desktopChatPresenceUiWired) failures.push('Desktop Presence preview must la
 if (!notificationsHeaderWired) failures.push('Notifications must remove SOCIAL INBOX while retaining its title and description.');
 if (!notificationRefreshPositioned) failures.push('Notifications Refresh must sit beside the recent-event count and last-updated status.');
 if (!notificationRelativeTimeWired) failures.push('Notifications must use the live seconds-to-years relative-time formatter.');
+if (!presenceHeaderRefreshWired) failures.push('Presence must remove DISCORD PROFILE and show its working Refresh control beside the global bot status chip only while the Presence tab is active.');
 if (!runtimeConsoleHeaderWired) failures.push('Runtime Console must use the DIAGNOSTICS / Runtime console header and live output subtitle.');
 if (!consoleControlsPositioned) failures.push('Copy logs and Refresh logs must be beside Process output inside the console panel, not in the page header.');
 if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');

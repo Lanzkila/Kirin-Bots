@@ -1,3 +1,10 @@
+Desktop Presence header and Refresh control (WIP 2026-12-22)
+- [DONE] Remove the redundant DISCORD PROFILE label while preserving the Presence title and activity description.
+- [DONE] Move the existing Refresh control into the global header beside the bot status chip; show it only while the Presence tab is active.
+- [DONE] Preserve the original refresh handler, runtime availability and disabled-state logic.
+- [WIP] Run Desktop JavaScript/UI checks, controller tests, Windows bot tests, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Verify the Presence header, Refresh placement and live refresh behavior in the installed Windows Desktop app on a physical PC.
+
 Desktop Notifications header and relative refresh age (WIP 2026-12-22)
 - [DONE] Remove the redundant SOCIAL INBOX label while keeping the Notifications title and description.
 - [DONE] Move Refresh beside the recent-event count and last-updated status; preserve the existing notification read command and automatic refresh behavior.
