@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:37 MYT_
+_Generated: 23 Dec 2026 • 00:43 MYT_
+
+## 23 Dec 2026 • 00:43 MYT — `9b3b9ad`
+
+**fix(youtube): preserve native YouTube Live preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b9ad4d5de0d335c026868fc3301fe1dc4704e)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 23 Dec 2026 • 00:37 MYT — `ba7b210`
 
@@ -853,20 +860,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `desktop/ui/assets/kirinbots-brand.png`
 - ✏️ Updated: `desktop/ui/assets/kirinbots-icon.png`
-
-## 20 Dec 2026 • 15:56 MYT — `e3a9148`
-
-**feat(branding): unify Kirin Bots mascot across desktop and Android**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3a91482968da3f0b505f57da541948af286d2e0)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ➕ Added: `desktop/ui/assets/kirinbots-brand.png`
-- ➕ Added: `desktop/ui/assets/kirinbots-icon.png`
-- ➖ Deleted: `desktop/ui/assets/kirinbots-icon.svg`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
