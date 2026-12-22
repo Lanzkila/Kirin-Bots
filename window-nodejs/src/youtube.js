@@ -1025,6 +1025,7 @@ function createLivePanelPayload(parsed, metadata = {}, options = {}) {
   return {
     embeds: [{
       color: state.color,
+      author: { name: 'KIRIN LIVE PLAYER' },
       title,
       description,
       image: { url: liveThumbnail(metadata, parsed.videoId) },
