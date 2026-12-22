@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:23 MYT_
+_Generated: 23 Dec 2026 • 02:24 MYT_
+
+## 23 Dec 2026 • 02:24 MYT — `bae0d05`
+
+**test(youtube): use normalized format ID in downloader fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bae0d0520ce2655ad994418cda845d4fbf3f2539)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 02:23 MYT — `23caa64`
 
@@ -835,13 +842,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e22fe838edbf25fd62f812d43688db2431d3350)
 
 - ✏️ Updated: `desktop/release notes/0.1.13.md`
-
-## 22 Dec 2026 • 16:10 MYT — `4c74f2e`
-
-**ui(desktop): refresh overview welcome header**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c74f2e1a89095c742c80249cfc429c9cf1ecf95)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
