@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:24 MYT_
+_Generated: 23 Dec 2026 • 02:25 MYT_
+
+## 23 Dec 2026 • 02:25 MYT — `6cdf96b`
+
+**test(youtube): correct MP4 fallback assertions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6cdf96bf0bded8d64ea16a0a15550042a3748b56)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 02:24 MYT — `bae0d05`
 
@@ -835,13 +842,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:11 MYT — `3e22fe8`
-
-**docs(desktop): record overview header in 0.1.13 notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e22fe838edbf25fd62f812d43688db2431d3350)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
 
 ---
 
