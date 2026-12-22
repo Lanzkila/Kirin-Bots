@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 22:50 MYT_
+_Generated: 22 Dec 2026 • 22:51 MYT_
+
+## 22 Dec 2026 • 22:51 MYT — `a86d44d`
+
+**Test: align invalid YouTube link assertion with validation message**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a86d44da77632d4a329e192baff997dd5c54af1c)
+
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 22 Dec 2026 • 22:50 MYT — `09d1cf5`
 
@@ -868,13 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f225f3ed345f2bfc20a499ff664e7fe385b0d57)
 
 - ✏️ Updated: `desktop/scripts/prepare-runtime.mjs`
-
-## 16 Dec 2026 • 21:21 MYT — `14d1bb8`
-
-**fix(desktop): correct version validation regex**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14d1bb88c03af989a20bd120b68c7823e2ebd21c)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
