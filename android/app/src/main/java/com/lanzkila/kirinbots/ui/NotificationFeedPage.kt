@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.lanzkila.kirinbots.runtime.UnifiedNotificationDataStore
 import com.lanzkila.kirinbots.runtime.UnifiedNotificationEntry
@@ -87,6 +88,7 @@ fun NotificationFeedPage(
     var selectedFilter by remember { mutableStateOf("all") }
     var lastUpdatedAt by remember { mutableStateOf<Long?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
+    var currentTimeMillis by remember { mutableStateOf(System.currentTimeMillis()) }
 
     LaunchedEffect(store, refreshSignal) {
         suspend fun loadNotifications() {
@@ -105,6 +107,13 @@ fun NotificationFeedPage(
         while (isActive) {
             delay(15_000L)
             loadNotifications()
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        while (isActive) {
+            delay(1_000L)
+            currentTimeMillis = System.currentTimeMillis()
         }
     }
 
@@ -197,10 +206,11 @@ fun NotificationFeedPage(
 
         item(key = "footer") {
             Text(
-                lastUpdatedAt?.let { "Dikemas kini " + DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(it)) } ?: "Memuatkan notifikasi…",
+                lastUpdatedAt?.let { "Dikemas Kini : " + formatTimeAgo(it, currentTimeMillis) } ?: "Memuatkan notifikasi…",
                 modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
             )
         }
     }
@@ -310,6 +320,35 @@ private object NotificationImageLoader {
             }
         }.getOrNull()
     }
+}
+
+internal fun formatTimeAgo(timestampMillis: Long, nowMillis: Long): String {
+    val elapsedSeconds = (nowMillis - timestampMillis).coerceAtLeast(0L) / 1_000L
+    if (elapsedSeconds < 60L) {
+        return "${elapsedSeconds.coerceAtLeast(1L)}s ago"
+    }
+
+    val elapsedMinutes = elapsedSeconds / 60L
+    if (elapsedMinutes < 60L) return formatAgoValue(elapsedMinutes, "Minute")
+
+    val elapsedHours = elapsedSeconds / 3_600L
+    if (elapsedHours < 24L) return formatAgoValue(elapsedHours, "Hour")
+
+    val elapsedDays = elapsedSeconds / 86_400L
+    val elapsedMonths = elapsedDays / 30L
+    val elapsedYears = elapsedMonths / 12L
+
+    return when {
+        elapsedYears >= 1L -> formatAgoValue(elapsedYears, "Year")
+        elapsedMonths >= 1L -> formatAgoValue(elapsedMonths, "Month")
+        elapsedDays / 7L >= 1L -> formatAgoValue(elapsedDays / 7L, "Week")
+        else -> formatAgoValue(elapsedDays.coerceAtLeast(1L), "Day")
+    }
+}
+
+private fun formatAgoValue(value: Long, unit: String): String {
+    val pluralUnit = if (value == 1L) unit else "${unit}s"
+    return "$value $pluralUnit Ago"
 }
 
 private fun platformColor(platform: String): Color = when (platform) {
