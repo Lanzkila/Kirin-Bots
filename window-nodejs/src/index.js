@@ -342,16 +342,11 @@ client.on(Events.MessageCreate, async message => {
     }
 
     if (name === 'youtube') {
-      const raw = String(match[2] || '').trim();
-      const rightsConfirmed = /(?:^|\s)--confirm-rights(?:\s|$)/i.test(raw);
-      const link = raw.replace(/(?:^|\s)--confirm-rights(?:\s|$)/ig, ' ').trim();
+      const link = String(match[2] || '').trim();
       if (!link) {
-        return message.reply(`❌ Gunakan \`${prefix}yt <URL_YOUTUBE> --confirm-rights\`.`);
+        return message.reply(`❌ Gunakan \`${prefix}yt <URL_YOUTUBE>\`.`);
       }
-      if (!rightsConfirmed) {
-        return message.reply('❌ Sahkan hak/kebenaran dahulu dengan menambah `--confirm-rights` pada command.');
-      }
-      const result = await youtube.sendToChannel(message.channel, link, { rightsConfirmed: true });
+      const result = await youtube.sendToChannel(message.channel, link);
       await message.reply(youtube.formatResult(result));
       return;
     }
@@ -657,10 +652,7 @@ client.on(Events.InteractionCreate, async interaction => {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
       const result = await youtube.sendToChannel(
         interaction.channel,
-        interaction.options.getString('link', true),
-        {
-          rightsConfirmed: interaction.options.getBoolean('confirm_rights', true)
-        }
+        interaction.options.getString('link', true)
       );
       await interaction.editReply(youtube.formatResult(result));
       return;
