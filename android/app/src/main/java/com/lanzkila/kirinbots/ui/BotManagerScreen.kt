@@ -2173,6 +2173,16 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     var updateChannel by remember(context) { mutableStateOf(updateManager.updateChannel()) }
     var updateInterval by remember(context) { mutableStateOf(updateManager.updateIntervalMillis()) }
     var intervalMenuExpanded by remember { mutableStateOf(false) }
+    var intervalRowOffset by remember { mutableStateOf(0) }
+
+    LaunchedEffect(intervalMenuExpanded) {
+        if (intervalMenuExpanded) {
+            withFrameNanos { }
+            engineScrollState.animateScrollTo(
+                intervalRowOffset.coerceIn(0, engineScrollState.maxValue)
+            )
+        }
+    }
 
     LaunchedEffect(Unit) {
         statusLoading = true
@@ -2413,7 +2423,14 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                                             updateManager.setUpdateChannel(updateChannel)
                                         })
                                     }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .onGloballyPositioned { coordinates ->
+                                                intervalRowOffset = coordinates.positionInParent().y.toInt()
+                                            },
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
                                         Text("Auto-update interval", modifier = Modifier.weight(1f))
                                         Box {
                                             TextButton(onClick = { intervalMenuExpanded = true }) {
