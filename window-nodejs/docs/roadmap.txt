@@ -73,12 +73,12 @@ Release and acceptance gates
 
 YouTube MP4 attachment command — Windows NodeJS main integration (WIP 2026-12-22)
 - [DONE] Add a new `src/youtube.js` playback-and-attachment pipeline separate from the existing `src/video.js`.
-- [DONE] Register a dedicated `/yt` slash command and `~yt` prefix alias; require explicit confirmation that the requester owns the video or has redistribution permission.
+- [DONE] Register a dedicated `/yt` slash command and `~yt` prefix alias; accept the YouTube URL directly with no extra confirmation argument.
 - [DONE] Check oEmbed before yt-dlp; stop on denied/unknown access and do not use cookies, login, proxies or alternate player clients.
 - [DONE] Accept only one YouTube video URL and one progressive HTTPS googlevideo MP4 containing both audio and video; exclude HLS/DASH and split streams.
 - [DONE] Enforce Discord attachment-size configuration (default 20 MiB, maximum 24 MiB), download timeout, redirect host checks, MIME and MP4 signature validation.
 - [DONE] Post media using the existing Discord client as an attachment; retain the previous `/video` card and `src/video.js` unchanged.
-- [DONE] Add focused automated tests for URL parsing, oEmbed restrictions, candidate selection, size caps, CDN redirects, confirmation and attachment upload.
+- [DONE] Add focused automated tests for URL parsing, oEmbed restrictions, candidate selection, size caps, CDN redirects and attachment upload.
 - [DONE] Add `docs/youtube-mp4-command.md` with command usage, permissions, configuration and expected limitations.
 - [WIP] Pass main-branch Windows Node.js CI and Windows Desktop CI after the new command integration.
 - [TODO] Verify a live authorized video upload in the controlled Discord test channel and confirm inline playback on desktop and Android.
