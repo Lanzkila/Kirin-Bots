@@ -2,8 +2,8 @@
 # This workflow replaces only the existing NSIS installer and SHA-256 manifest.
 # It never creates a tag/release, edits release notes, changes release metadata, or touches Android.
 # Source verification: Windows Desktop CI #254 passed for the exact source SHA below.
-# Trigger armed after actionlint and disabled-mode parser validation passed.
-# Set ENABLED=true only when ready to rebuild and overwrite these two existing Desktop assets.
+# One-shot replacement succeeded on Desktop workflow run #51063277184.
+# Set ENABLED=false only when ready to rebuild and overwrite these two existing Desktop assets.
 ENABLED=true
 RELEASE_VERSION=0.1.13
 RELEASE_TAG=desktop-v0.1.13
