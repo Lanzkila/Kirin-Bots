@@ -440,6 +440,7 @@ test('sendToChannel menghantar panel khas untuk URL /live/ tanpa memerlukan Atta
 
   assert.equal(panel.content, undefined);
   assert.equal(panel.embeds.length, 1);
+  assert.equal(panel.embeds[0].author.name, 'KIRIN LIVE PLAYER');
   assert.equal(panel.embeds[0].title, 'Kirin Random Live');
   assert.equal(panel.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
   assert.match(panel.embeds[0].fields.find(field => field.name === 'PENONTON').value, /1,234/);
