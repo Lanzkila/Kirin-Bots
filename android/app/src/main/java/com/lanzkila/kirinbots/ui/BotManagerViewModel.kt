@@ -198,6 +198,7 @@ class BotManagerViewModel(context: Context) {
         hasTwitchCredentials = twitchCredentialsStore.hasCredentials()
         hasGeminiApiKey = geminiApiKeyStore.hasKey()
         snapshot = BotRuntimeState.snapshot.value
+        events = RuntimeEventMonitor.entries.value
     }
 
     fun showError(message: String) {
