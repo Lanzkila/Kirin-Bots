@@ -3,6 +3,10 @@
 const invoke = window.__TAURI__?.core?.invoke;
 const appUpdatePolicy = window.KirinAppUpdatePolicy;
 const notificationTime = window.KirinNotificationTime;
+const settingsPreferences = window.KirinSettingsPreferences;
+const settingsStorage = (() => { try { return window.localStorage; } catch { return null; } })();
+const settingsPreferenceStore = settingsPreferences?.createStore(settingsStorage) || null;
+
 const elements = {
   pageEyebrow: document.getElementById('page-eyebrow'),
   pageTitle: document.getElementById('page-title'),
@@ -50,6 +54,11 @@ const elements = {
   saveSettings: document.getElementById('save-settings'),
   deployCommands: document.getElementById('deploy-commands'),
   settingsState: document.getElementById('settings-state'),
+  settingsLanding: document.getElementById('settings-landing'),
+  settingsPages: document.getElementById('settings-pages'),
+  settingsActions: document.getElementById('settings-actions'),
+  settingsPreferenceStatus: document.getElementById('settings-preference-status'),
+  aboutDesktopVersion: document.getElementById('about-desktop-version'),
   importEnv: document.getElementById('import-env'),
   envState: document.getElementById('env-state'),
   notificationList: document.getElementById('notification-list'),
@@ -114,6 +123,43 @@ const elements = {
   footerYear: document.getElementById('footer-year')
 };
 
+function applyDesktopTheme() {
+  if (!settingsPreferenceStore) return;
+  const preference=settingsPreferenceStore.get('theme_mode')||'SYSTEM';
+  const systemDark=window.matchMedia?.('(prefers-color-scheme: dark)').matches??true;
+  const resolved=preference==='SYSTEM'?(systemDark?'dark':'light'):preference.toLowerCase();
+  document.documentElement.dataset.theme=resolved;
+  document.documentElement.style.colorScheme=resolved;
+}
+function updateSettingsPreferenceStatus(message){if(elements.settingsPreferenceStatus)elements.settingsPreferenceStatus.textContent=message;}
+function handleSettingsPreferenceChange(key,value){
+  if(!settingsPreferenceStore)return;
+  const persisted=settingsPreferenceStore.set(key,value);
+  if(key==='theme_mode')applyDesktopTheme();
+  updateSettingsPreferenceStatus(persisted?'Saved on this PC. Preference-only values do not change bot runtime behavior until explicitly connected.':'This preference changed for this session but could not be saved to local storage.');
+}
+function renderSettingsPreferences(){
+  if(!settingsPreferences||!settingsPreferenceStore){updateSettingsPreferenceStatus('Local preferences are unavailable in this WebView.');return;}
+  document.querySelectorAll('[data-preference-group]').forEach(container=>settingsPreferences.renderGroup(document,container,container.dataset.preferenceGroup,settingsPreferenceStore,handleSettingsPreferenceChange));
+  applyDesktopTheme();
+}
+function showSettingsLanding(){
+  if(elements.settingsLanding)elements.settingsLanding.hidden=false;
+  if(elements.settingsPages)elements.settingsPages.hidden=true;
+  if(elements.settingsActions)elements.settingsActions.hidden=true;
+  document.querySelectorAll('[data-settings-page]').forEach(item=>{item.hidden=true;});
+  if(elements.deployCommands)elements.deployCommands.hidden=true;
+}
+function openSettingsPage(pageKey){
+  const target=document.querySelector('[data-settings-page="'+pageKey+'"]');
+  if(!target)return false;
+  if(elements.settingsLanding)elements.settingsLanding.hidden=true;
+  if(elements.settingsPages)elements.settingsPages.hidden=false;
+  document.querySelectorAll('[data-settings-page]').forEach(item=>{item.hidden=item!==target;});
+  if(elements.settingsActions)elements.settingsActions.hidden=false;
+  if(elements.deployCommands)elements.deployCommands.hidden=pageKey!=='general';
+  return true;
+}
 if (elements.footerYear) {
   const currentYear = new Date().getFullYear();
   elements.footerYear.textContent = String(currentYear);
@@ -199,8 +245,10 @@ async function refreshDesktopAppVersion() {
       throw new Error('The desktop executable returned an invalid version.');
     }
     elements.desktopHeaderVersion.textContent = version;
+    if(elements.aboutDesktopVersion)elements.aboutDesktopVersion.textContent=version;
   } catch (error) {
     elements.desktopHeaderVersion.textContent = 'Unknown';
+    if(elements.aboutDesktopVersion)elements.aboutDesktopVersion.textContent='Unknown';
     setAppUpdateStatus('Could not read installed app version: ' + String(error?.message || error).slice(0, 140));
   }
 }
@@ -1314,6 +1362,19 @@ document.querySelectorAll('[data-route]').forEach(link => {
   });
 });
 
+document.querySelectorAll('[data-settings-open]').forEach(button=>button.addEventListener('click',()=>openSettingsPage(button.dataset.settingsOpen)));
+document.querySelectorAll('[data-settings-back]').forEach(button=>button.addEventListener('click',showSettingsLanding));
+document.getElementById('reset-settings-preferences')?.addEventListener('click',()=>{
+ if(!settingsPreferenceStore||!window.confirm('Reset the added local preferences to their defaults? Bot credentials, Discord IDs, media paths, Presence, and app-update settings will not be changed.'))return;
+ const persisted=settingsPreferenceStore.reset();renderSettingsPreferences();
+ updateSettingsPreferenceStatus(persisted?'Added preferences have been reset to their defaults.':'Preferences were reset for this session but could not be saved.');
+});
+if(settingsPreferences&&settingsPreferenceStore){
+ renderSettingsPreferences();
+ const systemTheme=window.matchMedia?.('(prefers-color-scheme: dark)');
+ systemTheme?.addEventListener?.('change',()=>{if(settingsPreferenceStore.get('theme_mode')==='SYSTEM')applyDesktopTheme();});
+}
+showSettingsLanding();
 document.getElementById('open-settings').addEventListener('click', () => setActiveView('settings'));
 document.getElementById('open-console').addEventListener('click', () => setActiveView('console'));
 document.getElementById('open-console-bottom').addEventListener('click', () => setActiveView('console'));

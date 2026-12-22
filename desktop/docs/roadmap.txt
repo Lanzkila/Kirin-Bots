@@ -1,3 +1,14 @@
+Desktop Settings — Android category parity (WIP 2026-12-22)
+- [DONE] Add Android-aligned Settings landing groups and separate pages for General, Language, Theme, Notifications, Engine Updates, Storage & Cache, Network, Performance, Tokens, Privacy & Security, Advanced and About.
+- [DONE] Keep Backup & Restore out of the Settings landing page; retain existing bot configuration and Windows runtime handlers.
+- [DONE] Move token storage and .env import into Tokens; move Windows media executable paths and engine checks into Media & Engines; retain app update controls under About.
+- [DONE] Add validated local preference storage with defaults, recovery from corrupt data, and a reset limited to added preferences.
+- [DONE] Implement System default / Light / Dark theme selection; clearly label other Android-mirrored options as saved-only when not connected to Desktop runtime behavior.
+- [DONE] Add preference-store regression tests and static UI contracts for category navigation and feature placement.
+- [WIP] Run the Desktop JavaScript/UI test suite, shared Windows bot tests, runtime preparation, Rust controller tests and Windows x64 NSIS installer build in CI.
+- [TODO] Verify every Settings page, light/dark/system theme, persisted preferences and save/sync actions in the installed Windows Desktop app.
+- [TODO] Only connect saved-only options to runtime behavior after each preference receives a defined Windows implementation and regression tests.
+
 Desktop Presence — non-overlapping media preview layout (WIP 2026-12-22)
 - [DONE] Split the LIVE PREVIEW card into separate header, activity, metadata and playback-progress regions.
 - [DONE] Preserve the existing effective activity type, title and source labels and their DOM IDs.

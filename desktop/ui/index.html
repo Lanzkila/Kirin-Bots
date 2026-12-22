@@ -560,98 +560,20 @@ The original bot engine remains separate from this application.</pre>
               <p>Manage credentials and review where desktop data is stored.</p>
             </div>
           </div>
-          <div class="settings-grid">
-            <article class="panel credential-panel">
-              <div class="panel-heading">
-                <div>
-                  <span class="section-overline">DISCORD ACCOUNT</span>
-                  <h3>Bot token</h3>
-                </div>
-                <span class="secure-pill"><span></span> Encrypted credential store</span>
-              </div>
-              <p class="panel-description">Save your Discord bot token securely. The app reads it from Windows Credential Manager only when the bot starts.</p>
-              <label class="field-label" for="token-input">Discord bot token</label>
-              <div class="input-row">
-                <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Discord bot token">
-                <button id="toggle-token" class="icon-button" type="button" aria-label="Show token">Show</button>
-              </div>
-              <div class="credential-footer">
-                <span id="token-state" class="helper-text">Checking saved credentials…</span>
-                <div class="inline-actions">
-                  <button id="remove-token" class="button text-button" type="button" disabled>Remove</button>
-                  <button id="save-token" class="button primary-button compact-button" type="button">Save token</button>
-                </div>
-              </div>
-              <div class="security-callout">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>Never share your bot token. Anyone with this token can control your Discord bot.</span>
-              </div>
-            </article>
-
-            <article class="panel data-panel">
-              <div class="panel-heading">
-                <div>
-                  <span class="section-overline">LOCAL STORAGE</span>
-                  <h3>Desktop data</h3>
-                </div>
-                <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.5" ry="3"/><path d="M4.5 5v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V5M4.5 12v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-7"/></svg></span>
-              </div>
-              <div class="data-location">
-                <span class="data-label">BOT FILES & PERSISTENT DATA</span>
-                <code>%APPDATA%\com.lanzkila.kirinbots.desktop\bot\</code>
-              </div>
-              <div class="data-location">
-                <span class="data-label">DESKTOP LOGS</span>
-                <code>%APPDATA%\com.lanzkila.kirinbots.desktop\logs\bot.log</code>
-              </div>
-              <p class="panel-footnote">Desktop data is separate from the existing terminal installation. No files from another installation are changed or imported automatically.</p>
-            </article>
-            <article class="panel desktop-config-panel">
-              <div class="panel-heading">
-                <div>
-                  <span class="section-overline">BOT INTEGRATIONS</span>
-                  <h3>Commands &amp; media tools</h3>
-                </div>
-                <span class="panel-icon">
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
-                </span>
-              </div>
-              <p class="panel-description">Configure Discord command registration and the media executables used by the existing bot engine.</p>
-              <div class="config-fields-grid">
-                <div class="config-field">
-                  <label class="field-label" for="client-id">Discord Application ID</label>
-                  <input id="client-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Application ID from Discord Developer Portal">
-                </div>
-                <div class="config-field">
-                  <label class="field-label" for="guild-id">Test Server ID (optional)</label>
-                  <input id="guild-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Leave blank for global commands">
-                </div>
-                <div class="config-field">
-                  <label class="field-label" for="ffmpeg-path">FFmpeg executable path (optional)</label>
-                  <input id="ffmpeg-path" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Tools\ffmpeg\bin\ffmpeg.exe">
-                </div>
-                <div class="config-field">
-                  <label class="field-label" for="ytdlp-path">yt-dlp executable path (optional)</label>
-                  <input id="ytdlp-path" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Tools\yt-dlp\yt-dlp.exe">
-                </div>
-              </div>
-              <div class="credential-footer config-footer">
-                <span id="settings-state" class="helper-text">Settings are stored locally on this PC.</span>
-                <div class="inline-actions">
-                  <button id="save-settings" class="button secondary-button compact-button" type="button">Save settings</button>
-                  <button id="deploy-commands" class="button primary-button compact-button" type="button" disabled>Sync slash commands</button>
-                </div>
-              </div>
-              <p class="panel-footnote">A Test Server ID deploys commands to that server for faster testing; leave it blank for global registration. Leave media paths blank to use executables already available in Windows PATH. FFmpeg and yt-dlp are not bundled.</p>
-
-              <div class="credential-footer config-footer">
-                <span id="env-state" class="helper-text">Optional API integrations can be imported from your existing bot .env file.</span>
-                <button id="import-env" class="button secondary-button compact-button" type="button">Import existing .env</button>
-              </div>
-              <p class="panel-footnote">Import your current Windows bot .env to carry over Gemini, Twitch, Telegram and other integration settings. The file is copied into this desktop profile only; Discord token and command IDs are excluded and remain managed by this app.</p>
-
-            </article>
-            <article class="panel engine-update-panel">
+<div class="settings-landing" id="settings-landing">
+<section class="settings-category-group"><h3>GENERAL</h3><div class="settings-category-grid"><button class="settings-category-card" type="button" data-settings-open="general"><span class="settings-category-icon" aria-hidden="true">G</span><span class="settings-category-copy"><strong>General Settings</strong><small>Startup, reconnect and dashboard preferences.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button><button class="settings-category-card" type="button" data-settings-open="language"><span class="settings-category-icon" aria-hidden="true">文</span><span class="settings-category-copy"><strong>Language</strong><small>Choose the preferred app language.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button><button class="settings-category-card" type="button" data-settings-open="theme"><span class="settings-category-icon" aria-hidden="true">◐</span><span class="settings-category-copy"><strong>Theme</strong><small>System default, light or dark appearance.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button></div></section>
+<section class="settings-category-group"><h3>BOT &amp; NOTIFICATIONS</h3><div class="settings-category-grid"><button class="settings-category-card" type="button" data-settings-open="notifications"><span class="settings-category-icon" aria-hidden="true">N</span><span class="settings-category-copy"><strong>Notifications</strong><small>Notification event and sound preferences.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button></div></section>
+<section class="settings-category-group"><h3>MEDIA &amp; ENGINES</h3><div class="settings-category-grid"><button class="settings-category-card" type="button" data-settings-open="media"><span class="settings-category-icon" aria-hidden="true">M</span><span class="settings-category-copy"><strong>Engine Updates</strong><small>Inspect Windows yt-dlp and FFmpeg versions.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button></div></section>
+<section class="settings-category-group"><h3>DEVICE &amp; NETWORK</h3><div class="settings-category-grid"><button class="settings-category-card" type="button" data-settings-open="storage"><span class="settings-category-icon" aria-hidden="true">D</span><span class="settings-category-copy"><strong>Storage &amp; Cache</strong><small>Desktop data and log locations.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button><button class="settings-category-card" type="button" data-settings-open="network"><span class="settings-category-icon" aria-hidden="true">↗</span><span class="settings-category-copy"><strong>Network Settings</strong><small>Timeout and retry preferences.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button><button class="settings-category-card" type="button" data-settings-open="performance"><span class="settings-category-icon" aria-hidden="true">P</span><span class="settings-category-copy"><strong>Performance Settings</strong><small>Background and resource preferences.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button></div></section>
+<section class="settings-category-group"><h3>SECURITY &amp; CREDENTIALS</h3><div class="settings-category-grid"><button class="settings-category-card" type="button" data-settings-open="tokens"><span class="settings-category-icon" aria-hidden="true">K</span><span class="settings-category-copy"><strong>Tokens</strong><small>Discord credentials and external integrations.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button><button class="settings-category-card" type="button" data-settings-open="privacy"><span class="settings-category-icon" aria-hidden="true">S</span><span class="settings-category-copy"><strong>Privacy &amp; Security</strong><small>Sensitive data and local privacy preferences.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button></div></section>
+<section class="settings-category-group"><h3>ADVANCED &amp; ABOUT</h3><div class="settings-category-grid"><button class="settings-category-card" type="button" data-settings-open="advanced"><span class="settings-category-icon" aria-hidden="true">A</span><span class="settings-category-copy"><strong>Advanced Settings</strong><small>Diagnostic and experimental preferences.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button><button class="settings-category-card" type="button" data-settings-open="about"><span class="settings-category-icon" aria-hidden="true">i</span><span class="settings-category-copy"><strong>About</strong><small>Application information and published updates.</small></span><span class="settings-category-arrow" aria-hidden="true">›</span></button></div></section>
+</div>
+<div class="settings-pages" id="settings-pages" hidden>
+<section class="settings-subpage" data-settings-page="general" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">GENERAL</span><h3>General Settings</h3><p>Manage the bot's Discord application setup and local startup preferences.</p></div></div><div class="settings-grid"><article class="panel desktop-config-panel"><div class="panel-heading"><div><span class="section-overline">DISCORD BOT</span><h3>Application &amp; command setup</h3></div><span class="panel-icon" aria-hidden="true">ID</span></div><p class="panel-description">Configure the Discord application used by the existing bot process and choose where slash commands are registered.</p><div class="config-fields-grid"><div class="config-field"><label class="field-label" for="client-id">Discord Application ID</label><input id="client-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Application ID from Discord Developer Portal"></div><div class="config-field"><label class="field-label" for="guild-id">Test Server ID (optional)</label><input id="guild-id" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Leave blank for global commands"></div></div><p class="panel-footnote">A Test Server ID deploys commands to that server for faster testing. Leave it blank for global slash command registration.</p></article><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>General preferences</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">Options are stored locally. Preference-only items are not connected to the Windows bot runtime yet.</p><div class="settings-preference-list" data-preference-group="general"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="language" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">GENERAL</span><h3>Language</h3><p>Language preference is saved on this PC. Full interface translations are not connected yet.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>App language</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">Choose the language preference. The Desktop interface remains in English until translations are implemented.</p><div class="settings-preference-list" data-preference-group="language"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="theme" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">GENERAL</span><h3>Theme</h3><p>Choose how Kirin Bots Desktop should appear.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>Appearance</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">Theme selection applies immediately and is saved locally.</p><div class="settings-preference-list" data-preference-group="theme"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="notifications" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">BOT & NOTIFICATIONS</span><h3>Notifications</h3><p>Configure local notification preferences for future integration.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>Notification preferences</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">These options are saved on this PC only. Current bot notification delivery is not changed by these switches.</p><div class="settings-preference-list" data-preference-group="notifications"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="media" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">MEDIA & ENGINES</span><h3>Engine Updates</h3><p>Inspect the Windows media executables used by the existing bot runtime.</p></div></div><div class="settings-grid"><article class="panel media-paths-panel"><div class="panel-heading"><div><span class="section-overline">WINDOWS MEDIA TOOLS</span><h3>Executable paths</h3></div><span class="panel-icon" aria-hidden="true">EXE</span></div><p class="panel-description">Optional paths for the standalone Windows executables used by the shared bot runtime. Leave blank to use tools already available in Windows PATH.</p><div class="config-fields-grid"><div class="config-field"><label class="field-label" for="ffmpeg-path">FFmpeg executable path (optional)</label><input id="ffmpeg-path" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Tools\ffmpeg\bin\ffmpeg.exe"></div><div class="config-field"><label class="field-label" for="ytdlp-path">yt-dlp executable path (optional)</label><input id="ytdlp-path" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Tools\yt-dlp\yt-dlp.exe"></div></div><p class="panel-footnote">Only standalone executable files are accepted. MPC-HC internal codecs are not substitutes for ffmpeg.exe or yt-dlp.exe.</p></article><article class="panel engine-update-panel">
               <div class="panel-heading">
                 <div>
                   <span class="section-overline">LOCAL MEDIA RUNTIME</span>
@@ -694,9 +616,56 @@ The original bot engine remains separate from this application.</pre>
                 </div>
               </div>
               <p class="panel-footnote">Detection only: no files are downloaded, replaced or modified. MPC-HC internal codecs are not standalone FFmpeg executables; a real ffmpeg.exe is required.</p>
-            </article>
-
-            <article class="panel app-update-panel">
+            </article></div></section>
+<section class="settings-subpage" data-settings-page="storage" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">DEVICE & NETWORK</span><h3>Storage &amp; Cache</h3><p>Review where this Windows Desktop profile stores its files.</p></div></div><div class="settings-grid"><article class="panel data-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">LOCAL STORAGE</span>
+                  <h3>Desktop data</h3>
+                </div>
+                <span class="panel-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="7.5" ry="3"/><path d="M4.5 5v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V5M4.5 12v7c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-7"/></svg></span>
+              </div>
+              <div class="data-location">
+                <span class="data-label">BOT FILES & PERSISTENT DATA</span>
+                <code>%APPDATA%\com.lanzkila.kirinbots.desktop\bot\</code>
+              </div>
+              <div class="data-location">
+                <span class="data-label">DESKTOP LOGS</span>
+                <code>%APPDATA%\com.lanzkila.kirinbots.desktop\logs\bot.log</code>
+              </div>
+              <p class="panel-footnote">Desktop data is separate from the existing terminal installation. No files from another installation are changed or imported automatically.</p>
+            </article><article class="panel"><div class="panel-heading"><div><span class="section-overline">CACHE MANAGEMENT</span><h3>Temporary cache</h3></div><span class="panel-icon" aria-hidden="true">TMP</span></div><p class="panel-description">A dedicated Desktop cache-cleanup action is not exposed yet. Bot configuration, credentials and persistent runtime data are kept separate and are not treated as cache.</p></article></div></section>
+<section class="settings-subpage" data-settings-page="network" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">DEVICE & NETWORK</span><h3>Network Settings</h3><p>Saved network preferences for future compatible network tasks.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>Network preferences</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">These values are saved locally but do not currently change the bot's HTTP clients or retry policy.</p><div class="settings-preference-list" data-preference-group="network"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="performance" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">DEVICE & NETWORK</span><h3>Performance Settings</h3><p>Saved resource preferences for future performance controls.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>Performance preferences</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">These options are saved locally. The shared Node.js runtime does not currently read them as execution limits.</p><div class="settings-preference-list" data-preference-group="performance"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="tokens" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">SECURITY & CREDENTIALS</span><h3>Tokens</h3><p>Manage credentials without displaying saved secret values.</p></div></div><div class="settings-grid"><article class="panel credential-panel">
+              <div class="panel-heading">
+                <div>
+                  <span class="section-overline">DISCORD ACCOUNT</span>
+                  <h3>Bot token</h3>
+                </div>
+                <span class="secure-pill"><span></span> Encrypted credential store</span>
+              </div>
+              <p class="panel-description">Save your Discord bot token securely. The app reads it from Windows Credential Manager only when the bot starts.</p>
+              <label class="field-label" for="token-input">Discord bot token</label>
+              <div class="input-row">
+                <input id="token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Discord bot token">
+                <button id="toggle-token" class="icon-button" type="button" aria-label="Show token">Show</button>
+              </div>
+              <div class="credential-footer">
+                <span id="token-state" class="helper-text">Checking saved credentials…</span>
+                <div class="inline-actions">
+                  <button id="remove-token" class="button text-button" type="button" disabled>Remove</button>
+                  <button id="save-token" class="button primary-button compact-button" type="button">Save token</button>
+                </div>
+              </div>
+              <div class="security-callout">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.5-2.8 7.8-7 10-4.2-2.2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                <span>Never share your bot token. Anyone with this token can control your Discord bot.</span>
+              </div>
+            </article><article class="panel env-import-panel"><div class="panel-heading"><div><span class="section-overline">EXTERNAL INTEGRATIONS</span><h3>Import existing .env</h3></div><span class="panel-icon" aria-hidden="true">ENV</span></div><p class="panel-description">Bring over existing Gemini, Twitch, Telegram and other integration variables from the current Windows bot profile.</p><div class="credential-footer config-footer"><span id="env-state" class="helper-text">Optional API integrations can be imported from your existing bot .env file.</span><button id="import-env" class="button secondary-button compact-button" type="button">Import existing .env</button></div><p class="panel-footnote">The selected file stays on this PC. Discord token and command IDs are excluded and remain managed by Kirin Bots Desktop.</p></article></div></section>
+<section class="settings-subpage" data-settings-page="privacy" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">SECURITY & CREDENTIALS</span><h3>Privacy &amp; Security</h3><p>Review local privacy preferences from the Android settings model.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>Privacy preferences</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">These switches are stored locally only. Existing Windows Credential Manager protection remains active independently.</p><div class="settings-preference-list" data-preference-group="privacy"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="advanced" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">ADVANCED & ABOUT</span><h3>Advanced Settings</h3><p>Diagnostic and experimental preferences.</p></div></div><div class="settings-grid"><article class="panel settings-preferences-panel"><div class="panel-heading"><div><span class="section-overline">LOCAL PREFERENCES</span><h3>Advanced preferences</h3></div><span class="panel-icon" aria-hidden="true">⚙</span></div><p class="panel-description">These values are saved locally only. They do not enable debug logging or experimental runtime features yet.</p><div class="settings-preference-list" data-preference-group="advanced"></div></article></div></section>
+<section class="settings-subpage" data-settings-page="about" hidden><div class="settings-subpage-header"><button class="button quiet-button settings-back-button" type="button" data-settings-back><span aria-hidden="true">←</span> All settings</button><div><span class="section-overline">ADVANCED & ABOUT</span><h3>About</h3><p>Application details and Windows Desktop update controls.</p></div></div><div class="settings-grid"><article class="panel about-desktop-panel"><div class="about-desktop-brand"><img src="assets/kirinbots-brand.png" alt="Kirin Bots"><div><span class="section-overline">ONE LOCAL DISCORD BOT</span><h3>Kirin Bots Desktop</h3><p>Windows controller for the existing Kirin Bots Node.js runtime.</p></div></div><div class="about-desktop-meta"><span>Platform <strong>Windows x64</strong></span><span>Version <strong id="about-desktop-version">—</strong></span><span>Runtime <strong>Shared Node.js bot</strong></span></div></article><article class="panel app-update-panel">
               <div class="panel-heading">
                 <div>
                   <span class="section-overline">APPLICATION RELEASE</span>
@@ -718,8 +687,9 @@ The original bot engine remains separate from this application.</pre>
                 <span id="app-update-status" class="helper-text">Published release channel · Not checked yet</span>
                 <button id="check-app-updates" class="button secondary-button compact-button" type="button">Check now</button>
               </div>
-            </article>
-          </div>
+            </article></div></section>
+</div>
+<div class="credential-footer settings-actions" id="settings-actions" hidden><span id="settings-state" class="helper-text">Settings are stored locally on this PC.</span><div class="inline-actions"><button id="save-settings" class="button secondary-button compact-button" type="button">Save settings</button><button id="deploy-commands" class="button primary-button compact-button" type="button" disabled>Sync slash commands</button></div></div><div class="settings-preference-footer" id="settings-preference-status" role="status" aria-live="polite">Preferences are stored locally on this PC.</div><button class="button text-button settings-reset-button" id="reset-settings-preferences" type="button">Reset added preferences</button>
         </section>
 
         <footer class="app-footer" aria-label="Application copyright">
@@ -751,6 +721,7 @@ The original bot engine remains separate from this application.</pre>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script src="app-update-policy.js"></script>
   <script src="notification-time.js"></script>
+  <script src="settings-preferences.js"></script>
   <script src="main.js"></script>
 </body>
 </html>
