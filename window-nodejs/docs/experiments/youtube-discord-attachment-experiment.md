@@ -28,6 +28,17 @@ Eksperimen ini hanya untuk video milik sendiri atau kandungan yang pemiliknya me
 
 Dari folder window-nodejs/:
 
+### 1. Uji fail MP4 yang sudah ada
+
+Gunakan fail discord-video-test.mp4 yang dimuat turun dan kau sudah sahkan boleh dimainkan dalam Discord. Mod ini membaca fail tempatan yang kau pilih lalu menghantarnya sebagai attachment; ia **tidak** menjalankan yt-dlp atau mengambil semula video dari YouTube.
+
+    node src/experiments/youtube-discord-attachment-experiment.js --file "C:\\Users\\USER\\Downloads\\discord-video-test.mp4" CHANNEL_ID --confirm-rights
+
+Gantikan path dengan lokasi sebenar fail di komputer kau. Pastikan .env mempunyai DISCORD_TOKEN dan bot mempunyai permission Attach Files pada channel ujian. Output ATTACHMENT_SENT bermaksud Discord menerima attachment; semak player inline dalam chat.
+
+### 2. Uji aliran YouTube yang dibenarkan
+
+
     node src/experiments/youtube-discord-attachment-experiment.js --confirm-rights "https://www.youtube.com/watch?v=VIDEO_ID" CHANNEL_ID
 
 Contoh format sahaja (jangan gunakan kandungan pihak ketiga tanpa kebenaran):
