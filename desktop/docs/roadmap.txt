@@ -1,3 +1,11 @@
+Desktop Automatic rotation — interval input cleanup (WIP 2026-12-22)
+- [DONE] Hide Chromium/WebKit number spinner arrows on the Idle rotation interval field.
+- [DONE] Disable Firefox number-field spinner styling with textfield appearance.
+- [DONE] Preserve the numeric input, 30–3600 range, one-second step and adjacent seconds label.
+- [DONE] Add a static UI contract check for browser-specific spinner removal and retained label.
+- [WIP] Run Desktop JavaScript/UI checks, controller tests, Windows bot tests, Rust controller tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Inspect the interval field on the installed Windows Desktop app and verify the label and numeric editing remain usable.
+
 Desktop Presence Activity type dropdown — WIP (2026-12-22)
 - [DONE] Replace the classic native popup UI with a themed custom activity-type menu and four descriptive, icon-backed options.
 - [DONE] Keep the original native select as the form-value source so Manual Presence continues sending the same activityType values.

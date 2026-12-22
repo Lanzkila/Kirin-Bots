@@ -322,6 +322,11 @@ function cssArrowHasSpacing(value) {
     && /\.presence-select-option\s*\{[^}]*min-height:\s*51px;/.test(value);
 }
 
+const presenceIntervalSpinnerHidden = html.includes('id="presence-interval" type="number"')
+  && html.includes('<span>seconds</span>')
+  && /\.presence-interval-input input\[type="number"\]\s*\{[^}]*-moz-appearance:\s*textfield;[^}]*appearance:\s*textfield;/.test(style)
+  && /\.presence-interval-input input\[type="number"\]::-webkit-inner-spin-button,[\s\S]*?::-webkit-outer-spin-button\s*\{[^}]*-webkit-appearance:\s*none;[^}]*margin:\s*0;/.test(style);
+
 const presencePanelsEqualSizing = (() => {
   const grid = style.match(/\.presence-layout\s*\{([^}]*)\}/)?.[1] || '';
   const preview = style.match(/\.presence-preview-panel\s*\{([^}]*)\}/)?.[1] || '';
@@ -395,6 +400,7 @@ if (!consoleControlsPositioned) failures.push('Copy logs and Refresh logs must b
 if (!versionLabelsWired) failures.push('Only the header Desktop version chip must read the installed Tauri application version; the Local runtime sidebar must not show an edition/version footer.');
 if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila copyright footer with the current year and keep it at the bottom of the workspace.');
 if (!presenceActivityTypeDropdownWired) failures.push('Presence Activity type must use the accessible themed custom listbox, preserve the native form value, support keyboard/outside close, and keep the chevron spaced from the edge.');
+if (!presenceIntervalSpinnerHidden) failures.push('Automatic rotation interval input must hide native number spinners while preserving the seconds label.');
 if (!presencePanelsEqualSizing) failures.push('Presence LIVE PREVIEW and MANUAL MODE panels must use equal 50/50 columns and stretch to the same height, with a single-column responsive layout.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');

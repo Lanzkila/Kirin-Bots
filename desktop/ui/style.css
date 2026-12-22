@@ -950,6 +950,15 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 .presence-form .button { width: 100%; margin-top: 5px; }
 .presence-interval-input { position: relative; }
 .presence-interval-input input { padding-right: 76px; }
+.presence-interval-input input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.presence-interval-input input[type="number"]::-webkit-inner-spin-button,
+.presence-interval-input input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
 .presence-interval-input span { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); color: var(--muted-2); font-size: 9px; pointer-events: none; }
 .presence-button-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 5px; }
 .presence-button-row .button { margin: 0; }
