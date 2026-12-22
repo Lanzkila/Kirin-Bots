@@ -1010,17 +1010,23 @@ function createLivePanelPayload(parsed, metadata = {}, options = {}) {
     });
   }
 
-  const components = options.includeRefresh === false
-    ? []
-    : [{
-      type: 1,
-      components: [{
+  const components = [{
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 5,
+        label: 'TONTON LIVE',
+        url: 'https://www.youtube.com/live/' + parsed.videoId
+      },
+      ...(options.includeRefresh === false ? [] : [{
         type: 2,
         style: 2,
         label: 'REFRESH',
         custom_id: LIVE_PANEL_REFRESH_PREFIX + parsed.videoId
-      }]
-    }];
+      }])
+    ]
+  }];
 
   return {
     embeds: [{
