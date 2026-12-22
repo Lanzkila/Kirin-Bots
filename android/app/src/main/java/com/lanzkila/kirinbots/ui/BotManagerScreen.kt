@@ -2139,6 +2139,20 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var expandedSection by remember { mutableStateOf<EngineManagerSection?>(EngineManagerSection.MUSIC_SUPPORT) }
+    val engineScrollState = rememberScrollState()
+    val sectionOffsets = remember { mutableMapOf<EngineManagerSection, Int>() }
+
+    // Keep the newly expanded Settings accordion in view, matching Commands.
+    // Wait for the expand/collapse animation before reading its final position.
+    LaunchedEffect(expandedSection) {
+        val targetSection = expandedSection ?: return@LaunchedEffect
+        withFrameNanos { }
+        delay(420L)
+        val targetOffset = sectionOffsets[targetSection] ?: return@LaunchedEffect
+        engineScrollState.animateScrollTo(
+            targetOffset.coerceIn(0, engineScrollState.maxValue)
+        )
+    }
 
     var musicSupport by remember { mutableStateOf<ServerMusicPlaybackSupport?>(null) }
     var musicSupportLoading by remember { mutableStateOf(false) }
@@ -2166,11 +2180,15 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
         statusLoading = false
     }
 
-    SettingsPageContent(modifier) {
+    SettingsPageContent(modifier, scrollState = engineScrollState) {
         EngineManagerSection.entries.forEach { section ->
             val isExpanded = expandedSection == section
             Card(
-                modifier = Modifier,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onGloballyPositioned { coordinates ->
+                        sectionOffsets[section] = coordinates.positionInParent().y.toInt()
+                    },
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
@@ -3093,12 +3111,14 @@ private fun EngineInfoCard(title: String, version: String, detail: String) {
 @Composable
 private fun SettingsPageContent(
     modifier: Modifier = Modifier,
+    scrollState: ScrollState? = null,
     content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit
 ) {
+    val pageScrollState = scrollState ?: rememberScrollState()
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(pageScrollState)
             .padding(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         content = content
