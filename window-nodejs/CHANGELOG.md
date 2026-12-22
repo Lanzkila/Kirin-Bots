@@ -4,7 +4,18 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:09 MYT_
+_Generated: 23 Dec 2026 • 01:41 MYT_
+
+## 23 Dec 2026 • 01:41 MYT — `0efd0b4`
+
+**feat(youtube): add Discord Activity video player flow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0efd0b48bbd72ec93485120378a7f204dfeb6837)
+
+- ✏️ Updated: `window-nodejs/package.json`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 01:08 MYT — `6170ee3`
 
@@ -815,13 +826,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/381fe72ebecca822c44b115cef6770c8d43176aa)
 
 - ✏️ Updated: `window-nodejs/src/music-panel.js`
-
-## 22 Dec 2026 • 01:33 MYT — `22a7d6e`
-
-**docs(music): track Node.js queue title overflow verification**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/22a7d6efe34aa3877e33fa75701bcfcf5a633f71)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
