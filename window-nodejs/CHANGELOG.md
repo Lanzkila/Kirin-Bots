@@ -6,6 +6,13 @@ _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
 _Generated: 22 Dec 2026 • 22:51 MYT_
 
+## 22 Dec 2026 • 22:51 MYT — `75105ce`
+
+**Fix: return clear status for invalid YouTube upload size configuration**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75105ceeb48c2132034dbc0d49a1fbb0cad9d91d)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+
 ## 22 Dec 2026 • 22:51 MYT — `a86d44d`
 
 **Test: align invalid YouTube link assertion with validation message**  
@@ -868,13 +875,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb1eba8bbb536996eb80bc2aaae155c9628d29b6)
 
 - ✏️ Updated: `desktop/src-tauri/src/main.rs`
-
-## 17 Dec 2026 • 19:56 MYT — `3f225f3`
-
-**feat(backup): package shared KBU core with Desktop runtime**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f225f3ed345f2bfc20a499ff664e7fe385b0d57)
-
-- ✏️ Updated: `desktop/scripts/prepare-runtime.mjs`
 
 ---
 
