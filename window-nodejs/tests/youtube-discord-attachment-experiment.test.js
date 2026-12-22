@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
 const fs = require('node:fs/promises');
+const { execFileSync } = require('node:child_process');
 const os = require('node:os');
 const path = require('node:path');
 const {
@@ -334,5 +335,58 @@ test('uploadLocalMp4 tidak menghantar apa-apa jika fail contoh melebihi had', as
 
   assert.equal(result.status, 'FILE_TOO_LARGE');
   assert.equal(sent, false);
+});
+
+test('mod fail tempatan boleh dimuatkan tanpa youtube-playback-experiment.js', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-attachment-standalone-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+
+  const experimentDirectory = path.join(directory, 'src', 'experiments');
+  const dotenvDirectory = path.join(directory, 'node_modules', 'dotenv');
+  await fs.mkdir(experimentDirectory, { recursive: true });
+  await fs.mkdir(dotenvDirectory, { recursive: true });
+
+  const originalModulePath = require.resolve('../src/experiments/youtube-discord-attachment-experiment');
+  const standaloneModulePath = path.join(experimentDirectory, 'youtube-discord-attachment-experiment.js');
+  await fs.copyFile(originalModulePath, standaloneModulePath);
+  await fs.writeFile(
+    path.join(dotenvDirectory, 'index.js'),
+    'module.exports = { config: () => ({ parsed: {} }) };'
+  );
+
+  const filePath = path.join(directory, 'discord-video-test.mp4');
+  const bytes = mp4Buffer('standalone-local-upload');
+  await fs.writeFile(filePath, bytes);
+
+  const runner = [
+    'global.fetch = async (url, init) => ({',
+    '  ok: true, status: 200,',
+    '  async json() { return { id: "987654321098765432" }; }',
+    '});',
+    'const moduleUnderTest = require(process.argv[1]);',
+    'moduleUnderTest.uploadLocalMp4(process.argv[2], process.argv[3], {',
+    '  confirmRights: true, token: "test-token"',
+    '}).then(result => {',
+    '  process.stdout.write(JSON.stringify({ status: result.status, filename: result.filename }));',
+    '  if (result.status !== "ATTACHMENT_SENT") process.exitCode = 1;',
+    '}).catch(error => {',
+    '  process.stderr.write(String(error.stack || error));',
+    '  process.exitCode = 1;',
+    '});'
+  ].join('\n');
+
+  const output = execFileSync(process.execPath, [
+    '-e', runner, standaloneModulePath, filePath, CHANNEL_ID
+  ], {
+    cwd: directory,
+    encoding: 'utf8',
+    timeout: 10_000,
+    windowsHide: true
+  });
+
+  assert.deepEqual(JSON.parse(output), {
+    status: 'ATTACHMENT_SENT',
+    filename: 'discord-video-test.mp4'
+  });
 });
 
