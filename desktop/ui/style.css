@@ -1019,7 +1019,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 
 .settings-grid {
   display: grid;
-  grid-template-columns: 1.08fr .92fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(270px, auto);
   gap: 16px;
   align-items: stretch;
 }
@@ -2965,7 +2966,8 @@ button:focus-visible, input:focus-visible, a:focus-visible {
 }
 
 @media (max-width: 980px) {
-  .presence-layout {
+  .presence-layout,
+  .settings-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .presence-preview-card {

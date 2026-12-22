@@ -1,3 +1,8 @@
+Desktop Settings submenu bento layout — WIP (2026-12-22)
+- [WIP] Match the content panels inside each of the 12 Settings subpages to the Presence 50/50 bento layout, with equal-width columns and matching row heights (270px minimum).
+- [WIP] Keep Settings landing category/menu cards unchanged; use a single-column responsive layout below 980px, matching Presence.
+- [TODO] Pass the Desktop UI contract and full Windows Desktop CI, then inspect the Settings subpages at full and narrow window widths on an installed Windows build.
+
 Desktop UI layout and PC icon legibility — WIP (2026-12-22)
 - [DONE] Remove page-level headings that duplicated the global top-bar title on Runtime Console, Notifications, Presence, Backup & Restore and Settings; keep the Overview body heading distinct from its global page title.
 - [DONE] Reorganize the 12 Settings destinations into three compact sections with exactly four menus each: General, System & Media, and Security & About.

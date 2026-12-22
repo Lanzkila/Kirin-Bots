@@ -461,8 +461,8 @@ const mediaToolsSvgIconRestored = (() => {
     && /\.panel-icon, \.secure-icon\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;/.test(style)
     && /\.panel-icon svg, \.secure-icon svg\s*\{[^}]*width:\s*17px;[^}]*height:\s*17px;/.test(style);
 })();
-const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
-  && /\.credential-panel, \.data-panel\s*\{[^}]*min-height:\s*270px;/.test(style);
+const settingsSubmenuBentoLayout = /\.settings-grid\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);[^}]*grid-auto-rows:\s*minmax\(270px, auto\);[^}]*align-items:\s*stretch;/.test(style)
+  && /@media \(max-width: 980px\) \{[^}]*\.presence-layout,\s*\.settings-grid \{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/.test(style);
 const backupEngineBadgeSpacing = /\.backup-engine-status\s*\{[^}]*min-height:\s*24px;[^}]*padding:\s*0 10px;/.test(style)
   && html.includes('id="backup-engine-status"')
   && js.includes("'KIRINBACKUP ENGINE READY'");
@@ -523,7 +523,7 @@ if (!presenceActivityTypeDropdownWired) failures.push('Presence Activity type mu
 if (!presenceIntervalSpinnerHidden) failures.push('Automatic rotation interval input must hide native number spinners while preserving the seconds label.');
 if (!presencePanelsEqualSizing) failures.push('Presence LIVE PREVIEW and MANUAL MODE panels must use equal 50/50 columns and stretch to the same height, with a single-column responsive layout.');
 if (!presencePreviewTrackLayoutWired) failures.push('Presence preview must reserve separate, non-overlapping slots for artwork, activity text, artist/album metadata and playback progress; optional media fields must stay hidden until real metadata is available.');
-if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
+if (!settingsSubmenuBentoLayout) failures.push('Settings submenu content panels must use equal 50/50 bento columns, stretch to a shared 270px-minimum row height, and collapse with Presence below 980px.');
 if (!desktopSettingsParityWired) failures.push('Desktop Settings must expose the Android-aligned category pages, locally persisted preferences, theme controls and tested navigation without adding Backup & Restore to the settings landing page.');
 if (!settingsSectionsFourMenu) failures.push('Settings must contain three compact groups with four submenu cards each.');
 if (!desktopHeaderActionsWired) failures.push('Header must center bot status and show the boxed Settings reset control only on Settings.');
