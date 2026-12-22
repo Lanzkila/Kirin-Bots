@@ -1,51 +1,36 @@
-# Unified release workflow
+# GitHub release and asset-replacement workflows
 
-Both applications use the single workflow: `.github/workflows/release.yml`.
+Standard publishing and same-version asset replacement are separate workflows. Each platform has its own trigger so a Desktop operation cannot start or modify the Android release pipeline.
 
-<details>
-<summary>Current trigger mode</summary>
+## Standard releases
 
-- `workflow_dispatch` is enabled and exposes one platform selector: Android or Windows.
-- Push publishing is enabled on `main` for commits that change exactly one platform trigger file.
-- Android publishing is activated through `.github/triggers/android-release.trigger`.
-- Windows publishing remains gated by `enabled: true` in `.github/triggers/windows-release.trigger`.
-- Keep release runs on the `main` branch.
+| Platform | Workflow | Trigger |
+|---|---|---|
+| Android | `.github/workflows/release.yml` | `.github/triggers/android-release.trigger` |
+| Windows Desktop | `.github/workflows/desktop-release.yml` | `.github/triggers/windows-release.trigger` |
 
-</details>
+- `.github/workflows/windows-desktop.yml` is the Windows Desktop CI validation workflow.
+- Keep Android and Windows release tags, assets and build paths independent.
+- Standard release workflows publish only after their own validation and release checks.
 
-<details>
-<summary>Android APK</summary>
+## Replace assets on an already-published release
 
-The source of truth is `android/buildsrc/version.kt`.
+| Platform | Workflow | Dedicated trigger |
+|---|---|---|
+| Android APK | `.github/workflows/android-replace-apk.yml` | `.github/triggers/android-replace-apk.trigger` |
+| Windows Desktop | `.github/workflows/desktop-replace-installer.yml` | `.github/triggers/desktop-replace-installer.trigger` |
 
-The workflow resolves the Android release from published `vX.Y.Z` tags:
+These repair workflows do not create a tag or GitHub Release.
 
-- If the source version is newer than the latest published version on the same major/minor line, it uses the source version and its `VERSION_CODE`.
-- Otherwise, it advances the latest same-line release version according to the resolver and advances `VERSION_CODE) consistently.
-- The matching release note `android/release notes/X.Y.Z.md` must exist before publishing.
-- Current Android publishing is Pre-release only. Stable promotion remains a deliberate manual action after device acceptance.
+- The referenced release tag and the exact target assets must already exist.
+- The trigger must identify the exact source commit and a successful platform CI run for that commit.
+- Only the configured platform assets may be replaced. Release ID, tag, title, notes, draft/prerelease state and unrelated assets must remain unchanged.
+- Post-upload verification checks the new asset IDs, sizes and SHA-256 digests.
+- Set `ENABLED=false` after a one-shot replacement. The Desktop replacement trigger is currently disabled.
+- APK and Desktop installer files are uploaded directly to GitHub Releases, not as Actions artifacts.
 
-</details>
+## Platform boundaries
 
-<details>
-<summary>Windows desktop</summary>
-
-The Windows build uses the `desktop/` project:
-
-- Version sources: `desktop/package.json` and `desktop/src-tauri/tauri.conf.json`.
-- The workflow stages the matching Cargo version in `desktop/src-tauri/Cargo.toml`.
-- Release notes: `desktop/release notes/X.Y.Z.md`.
-- Windows trigger placeholder: `.github/triggers/windows-release.trigger`, currently `enabled: false`.
-- Windows releases remain manual and prerelease-only through the guarded workflow.
-
-</details>
-
-<details>
-<summary>Duplicate protection</summary>
-
-- A push may change only one platform trigger. A commit changing both trigger files fails validation instead of starting two platform releases.
-- Android and Windows tags are versioned independently.
-- The `workflow_dispatch` menu uses the same validation and version resolver.
-- Do not enable the Windows trigger as part of an Android release.
-
-</details>
+- A Desktop replacement must use only the Desktop workflow and `.github/triggers/desktop-replace-installer.trigger`.
+- Do not change `.github/workflows/release.yml`, `.github/workflows/android-replace-apk.yml` or the Android triggers during a Desktop replacement.
+- An Android replacement must use only the Android workflow and `.github/triggers/android-replace-apk.trigger`.
