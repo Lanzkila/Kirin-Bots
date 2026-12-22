@@ -102,13 +102,14 @@ YouTube Live dedicated panel (Windows NodeJS)
 - Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js`, `/video` and the YouTube MP4 attachment panel are unchanged; no Android or Python port.
 
 YouTube Video Player — Windows NodeJS
-- [DONE] Rework `/yt link` and `~yt` to send the canonical YouTube URL as a standalone Discord message so Discord can create its native video preview/player.
-- [DONE] Add a separate KIRIN VIDEO PLAYER metadata panel with title, channel, duration, source resolution information and a direct YouTube link.
-- [DONE] Keep active, upcoming and archived YouTube Live streams on the existing two-message KIRIN LIVE PLAYER flow.
+- [DONE] Restore `/yt link` and `~yt` to the original MP4 attachment flow: the command accepts one YouTube URL and posts a verified MP4 file for Discord's native in-channel video player.
+- [DONE] Keep the KIRIN VIDEO PLAYER metadata panel with title, channel, duration, selected resolution, TONTON VIDEO and REFRESH actions alongside the MP4 attachment.
+- [DONE] When a temporary googlevideo CDN URL is rejected or expires, retry the selected progressive format through yt-dlp's own downloader; enforce MP4 signature, size and timeout checks before sending.
+- [DONE] Keep the existing bounded FFmpeg compression fallback for sources larger than the Discord upload target.
+- [DONE] Keep direct, upcoming and archived YouTube Live URLs on the existing KIRIN LIVE PLAYER flow.
 - [DONE] Keep `src/video.js`, `/video`, Music Player, Android and Python outside this implementation.
-- [DONE] Automated tests cover metadata-only preparation, preview-first message ordering, Embed Links fallback, panel-send failure and Live routing. Windows Node.js CI run [#51131442634](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51131442634) passed syntax checks and the full test suite; Windows Desktop CI also passed the bot test suite and desktop JavaScript checks. Real inline playback still requires a Discord client test.
-- [DONE] Remove the Activity frontend, Application ID placeholder, URL Mapping instructions and GitHub Pages workflow; `/yt` no longer requires an external hosting service.
-- Scope: Windows NodeJS only (`window-nodejs/`). Legacy MP4 helpers remain for compatibility but are not called by `/yt` or `~yt`.
+- [TODO] Verify the supplied/real YouTube URL through `/yt` in a controlled Discord channel on Windows and Android, including the CDN-403 retry and final native attachment player.
+- Scope: Windows NodeJS only (`window-nodejs/`). No Activity hosting, GitHub Pages or Cloudflare setup is required.
 
 YouTube MP4 dedicated video panel (Windows NodeJS)
 - [DONE] Add a non-live YouTube Video embed panel with a large 16:9 thumbnail, title, channel, duration, MP4 label and selected progressive resolution.

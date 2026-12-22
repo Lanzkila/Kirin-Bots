@@ -16,6 +16,7 @@ const {
   selectCompressionSource,
   inspectYouTube,
   downloadProgressiveMp4,
+  downloadWithYtDlp,
   transcodeMp4ForDiscord,
   safeFilename,
   sendToChannel,
@@ -1023,3 +1024,88 @@ test('sendPlayerToChannel melaporkan kegagalan panel tanpa menarik balik preview
   assert.equal(sends, 2);
 });
 
+
+
+function fakeYtDlpDownloadSpawn(buffer, options = {}) {
+  return (_executable, args) => {
+    const child = new EventEmitter();
+    child.stderr = new EventEmitter();
+    child.kill = () => {};
+    process.nextTick(async () => {
+      if (options.stderr) child.stderr.emit('data', Buffer.from(options.stderr));
+      if (options.code == null || options.code === 0) {
+        const outputIndex = args.indexOf('--output');
+        const outputTemplate = args[outputIndex + 1];
+        await fs.writeFile(outputTemplate.replace('%(ext)s', 'mp4'), buffer);
+      }
+      child.emit('close', options.code || 0);
+    });
+    return child;
+  };
+}
+
+test('downloadWithYtDlp memuat turun format MP4 melalui yt-dlp dan mengesahkan fail', async () => {
+  let capturedArgs = null;
+  const spawnImpl = (executable, args, spawnOptions) => {
+    capturedArgs = args;
+    assert.equal(executable, 'yt-dlp');
+    assert.deepEqual(spawnOptions.stdio, ['ignore', 'ignore', 'pipe']);
+    return fakeYtDlpDownloadSpawn(mp4Buffer('fresh-ytdlp-download'))(executable, args, spawnOptions);
+  };
+
+  const result = await downloadWithYtDlp(WATCH_URL, candidate(), {
+    maxBytes: MAX_BYTES,
+    spawnImpl
+  });
+
+  assert.equal(result.buffer.toString('ascii', 4, 8), 'ftyp');
+  assert.equal(result.buffer.toString('utf8', 12), 'fresh-ytdlp-download');
+  assert.equal(result.bytes, result.buffer.length);
+  assert.ok(capturedArgs.includes('--format'));
+  assert.equal(capturedArgs[capturedArgs.indexOf('--format') + 1], '18');
+  assert.ok(capturedArgs.includes('--max-filesize'));
+  assert.equal(capturedArgs[capturedArgs.indexOf('--max-filesize') + 1], String(MAX_BYTES));
+  assert.ok(capturedArgs.includes('--no-playlist'));
+});
+
+test('downloadWithYtDlp reports max-filesize and rejects invalid format IDs', async () => {
+  await assert.rejects(
+    () => downloadWithYtDlp(WATCH_URL, candidate(), {
+      maxBytes: MAX_BYTES,
+      spawnImpl: fakeYtDlpDownloadSpawn(Buffer.alloc(0), {
+        code: 1,
+        stderr: 'ERROR: File is larger than max-filesize'
+      })
+    }),
+    error => error.code === 'FILE_TOO_LARGE'
+  );
+
+  await assert.rejects(
+    () => downloadWithYtDlp(WATCH_URL, candidate({ formatId: '--exec' }), {
+      maxBytes: MAX_BYTES,
+      spawnImpl: fakeYtDlpDownloadSpawn(mp4Buffer())
+    }),
+    error => error.code === 'INVALID_FORMAT_ID'
+  );
+});
+
+test('sendToChannel retries an expired CDN media URL through yt-dlp and sends a native MP4 attachment', async () => {
+  const channel = channelMock();
+  let fetchCalls = 0;
+  const result = await sendToChannel(channel.value, WATCH_URL, {
+    maxBytes: MAX_BYTES,
+    fetchImpl: async () => {
+      fetchCalls += 1;
+      return fetchCalls === 1
+        ? oembedResponse()
+        : mediaResponse(null, { status: 403 });
+    },
+    spawnImpl: fakeSpawn(metadata([candidate({ filesize: 500 })])),
+    downloadSpawnImpl: fakeYtDlpDownloadSpawn(mp4Buffer('cdn-403-fallback'))
+  });
+
+  assert.equal(result.status, 'ATTACHMENT_SENT');
+  assert.equal(result.compressed, false);
+  assert.deepEqual(channel.getPayload().files[0].attachment, mp4Buffer('cdn-403-fallback'));
+  assert.equal(channel.getPayload().embeds[0].author.name, 'KIRIN VIDEO PLAYER');
+});

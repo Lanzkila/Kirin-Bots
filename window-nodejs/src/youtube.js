@@ -819,6 +819,186 @@ async function transcodeMp4ForDiscord(inputBuffer, options = {}) {
   }
 }
 
+
+async function downloadWithYtDlp(canonicalUrl, candidate, options = {}) {
+  const parsed = parseYouTubeUrl(canonicalUrl);
+  const formatId = String(candidate && candidate.formatId || '').trim();
+  const maxBytes = options.maxBytes ?? DEFAULT_MAX_UPLOAD_BYTES;
+  const timeoutMs = options.timeoutMs || 180_000;
+  const spawnImpl = options.spawnImpl || spawn;
+  const executable = String(options.ytdlpPath || process.env.YTDLP_PATH || 'yt-dlp').trim();
+
+  if (!formatId || formatId.length > 64 || !/^[A-Za-z0-9._+-]+$/.test(formatId)) {
+    throw new YouTubeError('INVALID_FORMAT_ID', 'ID format MP4 yt-dlp tidak sah.');
+  }
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new YouTubeError('INVALID_UPLOAD_LIMIT', 'Had muat turun MP4 tidak sah.');
+  }
+
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-youtube-download-'));
+  const outputTemplate = path.join(directory, 'video.%(ext)s');
+
+  try {
+    const args = [
+      '--js-runtimes', 'node',
+      '--ignore-config',
+      '--no-warnings',
+      '--no-progress',
+      '--no-call-home',
+      '--no-playlist',
+      '--abort-on-error',
+      '--format', formatId,
+      '--max-filesize', String(maxBytes),
+      '--no-part',
+      '--output', outputTemplate,
+      parsed.canonicalUrl
+    ];
+
+    await new Promise((resolve, reject) => {
+      let child;
+      let settled = false;
+      let stderr = '';
+      let timer = null;
+
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        if (timer) clearTimeout(timer);
+        if (error) reject(error);
+        else resolve();
+      };
+
+      try {
+        child = spawnImpl(executable, args, {
+          stdio: ['ignore', 'ignore', 'pipe'],
+          windowsHide: true
+        });
+      } catch (error) {
+        finish(new YouTubeError(
+          'YTDLP_DOWNLOAD_FAILED',
+          'yt-dlp tidak dapat memulakan muat turun: ' +
+            String(error && error.message || error).slice(0, 220)
+        ));
+        return;
+      }
+
+      if (!child || !child.stderr || typeof child.on !== 'function') {
+        if (child && typeof child.kill === 'function') child.kill();
+        finish(new YouTubeError(
+          'YTDLP_DOWNLOAD_FAILED',
+          'Proses yt-dlp tidak menghasilkan saluran ralat yang sah.'
+        ));
+        return;
+      }
+
+      child.stderr.on('data', chunk => {
+        const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+        const remaining = MAX_STDERR_BYTES - Buffer.byteLength(stderr);
+        if (remaining > 0) stderr += data.subarray(0, remaining).toString('utf8');
+      });
+
+      child.on('error', error => {
+        finish(new YouTubeError(
+          'YTDLP_DOWNLOAD_FAILED',
+          'Proses muat turun yt-dlp gagal: ' +
+            String(error && error.message || error).slice(0, 220)
+        ));
+      });
+
+      child.on('close', code => {
+        if (code === 0) {
+          finish(null);
+          return;
+        }
+
+        const detail = stderr
+          .replace(/https?:\/\/\S+/gi, '[URL media]')
+          .trim()
+          .slice(0, 320);
+        if (/larger than max-filesize|maximum file size/i.test(detail)) {
+          finish(new YouTubeError(
+            'FILE_TOO_LARGE',
+            'MP4 melebihi had muat turun ' + maxBytes + ' bait.'
+          ));
+          return;
+        }
+
+        finish(new YouTubeError(
+          'YTDLP_DOWNLOAD_FAILED',
+          'yt-dlp gagal memuat turun MP4' +
+            (detail ? ': ' + detail : ' (kod keluar ' + code + ').')
+        ));
+      });
+
+      timer = setTimeout(() => {
+        if (child && typeof child.kill === 'function') child.kill();
+        finish(new YouTubeError(
+          'YTDLP_DOWNLOAD_TIMEOUT',
+          'Muat turun terus melalui yt-dlp melebihi had masa.'
+        ));
+      }, timeoutMs);
+    });
+
+    const entries = await fs.readdir(directory);
+    const mp4Files = entries.filter(name => path.extname(name).toLowerCase() === '.mp4');
+    if (mp4Files.length !== 1) {
+      throw new YouTubeError(
+        'YTDLP_DOWNLOAD_EMPTY',
+        'yt-dlp tidak menghasilkan satu fail MP4 yang sah.'
+      );
+    }
+
+    const outputPath = path.join(directory, mp4Files[0]);
+    const stat = await fs.stat(outputPath);
+    if (!stat.isFile() || stat.size < 12) {
+      throw new YouTubeError('INVALID_MP4', 'Fail hasil yt-dlp kosong atau tidak lengkap.');
+    }
+    if (stat.size > maxBytes) {
+      throw new YouTubeError(
+        'FILE_TOO_LARGE',
+        'MP4 melebihi had muat turun ' + maxBytes + ' bait.'
+      );
+    }
+
+    const buffer = await fs.readFile(outputPath);
+    if (buffer.toString('ascii', 4, 8) !== 'ftyp') {
+      throw new YouTubeError('INVALID_MP4', 'yt-dlp tidak menghasilkan kandungan MP4 yang sah.');
+    }
+
+    return {
+      buffer,
+      bytes: buffer.length,
+      compressed: false,
+      height: Number.isFinite(Number(candidate.height)) ? Number(candidate.height) : null,
+      width: Number.isFinite(Number(candidate.width)) ? Number(candidate.width) : null
+    };
+  } finally {
+    await fs.rm(directory, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+async function downloadYouTubeCandidate(parsed, candidate, options = {}) {
+  const maxBytes = options.maxBytes ?? DEFAULT_MAX_UPLOAD_BYTES;
+  try {
+    return await downloadProgressiveMp4(candidate, {
+      fetchImpl: options.fetchImpl,
+      maxBytes,
+      timeoutMs: options.timeoutMs
+    });
+  } catch (error) {
+    if (!error || !['MEDIA_DOWNLOAD_FAILED', 'MEDIA_REDIRECT_FAILED'].includes(error.code)) {
+      throw error;
+    }
+
+    return downloadWithYtDlp(parsed.canonicalUrl, candidate, {
+      maxBytes,
+      timeoutMs: options.ytdlpDownloadTimeoutMs,
+      ytdlpPath: options.ytdlpPath,
+      spawnImpl: options.downloadSpawnImpl
+    });
+  }
+}
+
 async function downloadProgressiveMp4(candidate, options = {}) {
   const fetchImpl = options.fetchImpl || globalThis.fetch;
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_UPLOAD_BYTES;
@@ -1580,10 +1760,13 @@ async function sendToChannel(channel, input, options = {}) {
 
     if (!wasCompressed) {
       try {
-        media = await downloadProgressiveMp4(selectedCandidate, {
+        media = await downloadYouTubeCandidate(parsed, selectedCandidate, {
           fetchImpl: options.fetchImpl,
           maxBytes,
-          timeoutMs: options.downloadTimeoutMs
+          timeoutMs: options.downloadTimeoutMs,
+          ytdlpDownloadTimeoutMs: options.ytdlpDownloadTimeoutMs,
+          ytdlpPath: options.ytdlpPath,
+          downloadSpawnImpl: options.downloadSpawnImpl
         });
       } catch (error) {
         if (!error || error.code !== 'FILE_TOO_LARGE') throw error;
@@ -1595,10 +1778,13 @@ async function sendToChannel(channel, input, options = {}) {
     if (wasCompressed) {
       let original;
       try {
-        original = await downloadProgressiveMp4(selectedCandidate, {
+        original = await downloadYouTubeCandidate(parsed, selectedCandidate, {
           fetchImpl: options.fetchImpl,
           maxBytes: maxSourceBytes,
-          timeoutMs: options.sourceDownloadTimeoutMs || options.downloadTimeoutMs
+          timeoutMs: options.sourceDownloadTimeoutMs || options.downloadTimeoutMs,
+          ytdlpDownloadTimeoutMs: options.ytdlpDownloadTimeoutMs,
+          ytdlpPath: options.ytdlpPath,
+          downloadSpawnImpl: options.downloadSpawnImpl
         });
       } catch (error) {
         if (error && error.code === 'FILE_TOO_LARGE') {
@@ -1732,6 +1918,8 @@ module.exports = {
   runYtDlp,
   inspectYouTube,
   downloadProgressiveMp4,
+  downloadWithYtDlp,
+  downloadYouTubeCandidate,
   transcodeMp4ForDiscord,
   safeFilename,
   safeMessageContent,
