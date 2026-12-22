@@ -31,14 +31,14 @@ The safe upload target defaults to 19,000,000 bytes (19 MB), leaving headroom be
 
 ## YouTube Live panel
 
-- A direct `https://www.youtube.com/live/VIDEO_ID` URL is handled separately from MP4 uploads. A regular `/watch` URL is also routed to the Live panel when yt-dlp identifies an active, upcoming or archived live broadcast.
-- The message keeps a clean `https://www.youtube.com/live/VIDEO_ID` URL in its content so Discord can generate its native YouTube link preview/player. The metadata embed deliberately has no duplicate URL and no external **TONTON LIVE** link button; playback is started from Discord's native preview instead of a panel button that opens the YouTube app.
-- The separate metadata panel shows the title, channel, LIVE/UPCOMING/ENDED state, concurrent viewer count, duration and scheduled start time where available. It selects the highest-resolution valid YouTube thumbnail returned by yt-dlp.
-- **REFRESH** re-reads metadata and updates the existing panel message without removing the native preview URL or creating another message.
-- The panel identifies LIVE, UPCOMING, ENDED, NOT LIVE and UNKNOWN states without inventing viewer counts or guessing when metadata is missing. If metadata lookup fails, the native preview link remains in the message and the panel explains that status is unknown.
-- The bot needs `View Channel`, `Send Messages` and `Embed Links` for the full panel and Discord-generated link preview. Without `Embed Links`, it sends the plain YouTube Live URL; Discord may not generate the inline preview.
-- Discord controls the preview/player dimensions. The bot can provide a 16:9 high-resolution thumbnail and preserve the native player, but cannot force an embed to exceed Discord's client width or guarantee playback for every YouTube stream.
-- This is a Discord-native YouTube link preview with a separate status panel, not a bot-broadcast video player or Discord Go Live stream.
+- A direct `https://www.youtube.com/live/VIDEO_ID` URL is handled separately from MP4 uploads. A regular `/watch` URL is also routed to the Live flow when yt-dlp identifies an active, upcoming or archived live broadcast.
+- The bot posts two separate Discord messages in order: first the clean `https://www.youtube.com/live/VIDEO_ID` URL by itself for Discord's native YouTube preview/player; second the Kirin status panel. Keeping the URL message separate prevents the metadata embed from replacing or suppressing the native player preview.
+- The status panel follows the **KIRIN LIVE PLAYER** layout: prominent 16:9 high-resolution thumbnail, video title, channel, LIVE/UPCOMING/ENDED state, concurrent viewer count, duration and scheduled start time where available.
+- The panel contains **REFRESH** only. It re-reads yt-dlp metadata and edits the existing status-panel message, leaving the separate native preview message untouched. There is no TONTON LIVE link button that diverts the user away from the Discord preview.
+- The panel identifies LIVE, UPCOMING, ENDED, NOT LIVE and UNKNOWN states without inventing viewer counts or guessing when metadata is missing. If metadata lookup fails, the native preview URL is still posted and the status panel displays an unknown-state explanation.
+- The bot needs `View Channel` and `Send Messages` to post the preview; `Embed Links` is needed for the panel and for Discord to generate the inline preview. Without `Embed Links`, the bot sends only the native URL message.
+- Discord controls preview/player dimensions. The bot can send a separate large 16:9 status panel, but cannot force the native player to exceed the client's available width or guarantee playback for every YouTube stream.
+- This is a Discord-native YouTube link preview plus a separate Kirin metadata panel, not a bot-broadcast video player or Discord Go Live stream.
 
 ## Expected limitations
 
