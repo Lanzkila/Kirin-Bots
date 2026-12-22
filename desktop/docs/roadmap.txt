@@ -246,3 +246,5 @@ Desktop multi-platform builds — PROPOSAL ONLY (not scheduled)
 - [PROPOSAL] Before implementation, audit platform-specific process handling, Credential Manager/keyring integration, bundled Node.js runtime availability, media-engine executable discovery, and FFmpeg/yt-dlp path handling for each target.
 - [PROPOSAL] If approved later, add a dedicated CI build/test matrix and native smoke tests per OS/architecture; verify package signing/notarization and update channels where required.
 - Scope: planning note only. Do not change source code, Tauri targets, release workflows, CI matrices, installers or runtime packaging until separately approved.
+- [DONE] Expand compressed rules throughout `desktop/ui/style.css` into consistent multi-line blocks; verify the CSS token sequence is unchanged apart from optional trailing declaration semicolons.
+- [WIP] Run Desktop CI after the stylesheet formatting cleanup; keep Windows installed-app visual verification open until completed.
