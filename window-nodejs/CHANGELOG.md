@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:19 MYT_
+_Generated: 22 Dec 2026 • 16:22 MYT_
+
+## 22 Dec 2026 • 16:21 MYT — `b2c5652`
+
+**ui(desktop): refine Runtime Console header**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2c5652aacbe30fdb8eef0b5ef2634ffe75e7486)
+
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 22 Dec 2026 • 16:19 MYT — `6e0a8f2`
 
@@ -795,13 +804,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(desktop): allow Auto mode to be disabled with an unsaved interval [skip ci]**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f271d0dd0a76995eed2c312edcdbda986f366a1a)
-
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 15:50 MYT — `437c528`
-
-**fix(desktop): keep Enter key submission for Presence form [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/437c528d6128a4b7db798f12d159f768d1d0d5d0)
 
 - ✏️ Updated: `desktop/ui/main.js`
 
