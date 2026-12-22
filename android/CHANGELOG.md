@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 01:51 MYT_
+_Generated: 22 Dec 2026 • 14:59 MYT_
+
+## 22 Dec 2026 • 14:59 MYT — `1215ce2`
+
+**Remove redundant Android Commands intro text**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1215ce21ba4e180cb95c5854e21a814e858756d7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 22 Dec 2026 • 01:50 MYT — `d9ef914`
 
@@ -756,13 +763,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e08fe33b8672496f027da2dbc2ae847cec3632b)
 
 - ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 18 Dec 2026 • 19:49 MYT — `2efb016`
-
-**Show active FFmpeg TLS build backend**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2efb016bab4db21aef5754047b6f5f6d5aaae1fb)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
