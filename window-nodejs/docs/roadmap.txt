@@ -89,14 +89,15 @@ YouTube MP4 attachment command — Windows NodeJS main integration (WIP 2026-12-
 - Scope: Windows NodeJS source only (`window-nodejs/`). No Android changes and no modification to the existing video command.
 
 YouTube Live dedicated panel (Windows NodeJS)
-- [DONE] Add a separate status embed with a 16:9 thumbnail, title, channel, LIVE/UPCOMING/ENDED state, concurrent viewer count and duration when metadata is available.
-- [DONE] Preserve a clean YouTube /live URL in message content so Discord can generate its native YouTube preview/player alongside the metadata embed; do not replace playback with an external TONTON LIVE button.
-- [DONE] Keep the metadata embed URL-free to avoid duplicate-URL suppression, and retain only the REFRESH action in the panel.
+- [DONE] Send two separate Discord messages in order: a clean YouTube /live URL by itself for the native Discord preview/player, followed by the Kirin Live status panel.
+- [DONE] Style the status embed as KIRIN LIVE PLAYER with a large 16:9 thumbnail, video title, channel, LIVE/UPCOMING/ENDED state, concurrent viewer count, duration and scheduled start time when metadata is available.
+- [DONE] Keep the panel separate from the raw preview URL; do not replace native playback with an embed URL or an external TONTON LIVE button.
+- [DONE] Keep REFRESH on the status panel only. Refresh edits the existing panel message without touching the native preview message.
 - [DONE] Select the highest-resolution valid YouTube thumbnail returned by yt-dlp, with a max-resolution YouTube thumbnail fallback.
-- [DONE] Route active, upcoming and archived live lifecycle metadata from regular /watch URLs to the Live panel before MP4 selection.
-- [DONE] Retain a plain live-link fallback when Embed Links permission is missing; live messages do not require Attach Files.
-- [DONE] Add automated coverage for native-preview message payloads, refresh-only controls, live lifecycle routing, thumbnail priority, status mapping and refresh authorization.
-- [TODO] Verify the native YouTube player preview and separate status panel for active, upcoming and ended streams in a controlled Discord channel on desktop and Android. Discord link unfurl and inline playback cannot be certified by mocked tests.
+- [DONE] Route active, upcoming and archived live lifecycle metadata from regular /watch URLs to the Live flow before MP4 selection.
+- [DONE] If Embed Links is missing, post only the native URL message and report that the status panel cannot be shown; live messages do not require Attach Files.
+- [DONE] Add automated coverage for two-message ordering, native-preview URL isolation, Kirin Live panel structure, refresh-only controls, live lifecycle routing, thumbnail priority, status mapping and permission fallback.
+- [TODO] Verify the native YouTube player preview and separate KIRIN LIVE PLAYER panel for active, upcoming and ended streams in a controlled Discord channel on desktop and Android. Discord link unfurl and inline playback cannot be certified by mocked tests.
 - Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js`, `/video` and the YouTube MP4 attachment panel are unchanged; no Android or Python port.
 
 YouTube MP4 dedicated video panel (Windows NodeJS)
