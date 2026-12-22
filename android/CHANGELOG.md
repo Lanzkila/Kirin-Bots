@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 19:06 MYT_
+_Generated: 22 Dec 2026 • 19:10 MYT_
+
+## 22 Dec 2026 • 19:09 MYT — `b566646`
+
+**fix(android): import saveable navigation state**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b566646a511ecd307b2561f317fd0abe85c3e0fb)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ## 22 Dec 2026 • 19:06 MYT — `abc3930`
 
@@ -749,22 +756,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
 - ➕ Added: `android/release notes/0.3.23.md`
-
-## 20 Dec 2026 • 02:07 MYT — `3cafd1f`
-
-**feat(android): port playlist queue and chat presence updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3cafd1fed2cb0e1919d717a523d023abe8059993)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordPresenceManager.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeMusicPlaylistParser.kt`
-- ✏️ Updated: `android/app/src/main/python/ytdlp_bridge.py`
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresencePolicyTest.kt`
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/YouTubeMusicPlaylistParserTest.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
