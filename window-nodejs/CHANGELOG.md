@@ -4,7 +4,25 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:46 MYT_
+_Generated: 23 Dec 2026 • 02:05 MYT_
+
+## 23 Dec 2026 • 02:04 MYT — `90d88a0`
+
+**Replace YouTube Activity with native Discord video preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90d88a0dc9f46a255d7865ce6c161f153163416b)
+
+- ➖ Deleted: `window-nodejs/activity/README.md`
+- ➖ Deleted: `window-nodejs/activity/app.js`
+- ➖ Deleted: `window-nodejs/activity/config.js`
+- ➖ Deleted: `window-nodejs/activity/index.html`
+- ➖ Deleted: `window-nodejs/activity/styles.css`
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+- ✏️ Updated: `window-nodejs/package.json`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 01:46 MYT — `f5c6008`
 
@@ -823,13 +841,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **docs(music): keep Python queue notes in Python changelog**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d25fb122c455f7bfad721c03fa259d102a99957)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 22 Dec 2026 • 01:37 MYT — `e826cbb`
-
-**docs(music): record Python queue title overflow fix**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e826cbbf40911e2717a6bc9e74014f08ab660ad5)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
