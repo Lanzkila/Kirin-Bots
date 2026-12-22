@@ -3,13 +3,18 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { Readable } = require('node:stream');
+const fs = require('node:fs/promises');
+const os = require('node:os');
+const path = require('node:path');
 const {
   parseChannelId,
   parseUploadLimit,
   validateMediaUrl,
   downloadProgressiveMp4,
+  loadLocalMp4,
   safeFilename,
   sendMp4Attachment,
+  uploadLocalMp4,
   inspectAndSend
 } = require('../src/experiments/youtube-discord-attachment-experiment');
 
@@ -233,3 +238,101 @@ test('inspectAndSend tidak menghubungi Discord apabila media melebihi had', asyn
   assert.equal(result.status, 'FILE_TOO_LARGE');
   assert.equal(calls, 1);
 });
+
+test('loadLocalMp4 membaca fail contoh MP4 tempatan dengan had saiz', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-discord-mp4-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const filePath = path.join(directory, 'discord-video-test.mp4');
+  const original = mp4Buffer('the-earlier-tested-discord-clip');
+  await fs.writeFile(filePath, original);
+
+  const loaded = await loadLocalMp4(filePath, { maxBytes: 1024 });
+  assert.equal(loaded.bytes, original.length);
+  assert.deepEqual(loaded.buffer, original);
+  assert.equal(loaded.contentType, 'video/mp4');
+});
+
+test('loadLocalMp4 menolak fail tempatan yang melebihi had sebelum dibaca', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-discord-mp4-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const filePath = path.join(directory, 'too-large.mp4');
+  await fs.writeFile(filePath, mp4Buffer('this-file-is-over-the-test-limit'));
+
+  await assert.rejects(
+    () => loadLocalMp4(filePath, { maxBytes: 16 }),
+    error => error.code === 'FILE_TOO_LARGE'
+  );
+});
+
+test('loadLocalMp4 menolak fail yang bukan MP4 walaupun extension mp4', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-discord-mp4-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const filePath = path.join(directory, 'not-a-video.mp4');
+  await fs.writeFile(filePath, 'plain text, not a media file');
+
+  await assert.rejects(
+    () => loadLocalMp4(filePath, { maxBytes: 1024 }),
+    error => error.code === 'INVALID_MP4'
+  );
+});
+
+test('uploadLocalMp4 memerlukan pengesahan hak sebelum membaca fail atau menghantar', async () => {
+  let sent = false;
+  const result = await uploadLocalMp4('missing-file.mp4', CHANNEL_ID, {
+    token: TOKEN,
+    fetchImpl: async () => { sent = true; return discordResponse(); }
+  });
+
+  assert.equal(result.status, 'RIGHTS_CONFIRMATION_REQUIRED');
+  assert.equal(sent, false);
+});
+
+test('uploadLocalMp4 menghantar fail contoh tempatan sebagai attachment terus ke Discord', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-discord-mp4-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const filePath = path.join(directory, 'discord-video-test.mp4');
+  const original = mp4Buffer('the-exact-local-test-clip');
+  await fs.writeFile(filePath, original);
+
+  let request;
+  const result = await uploadLocalMp4(filePath, CHANNEL_ID, {
+    confirmRights: true,
+    token: TOKEN,
+    maxBytes: 1024,
+    fetchImpl: async (url, init) => {
+      request = { url, init };
+      return discordResponse();
+    }
+  });
+
+  assert.equal(result.status, 'ATTACHMENT_SENT');
+  assert.equal(result.source, 'local-file');
+  assert.equal(result.filename, 'discord-video-test.mp4');
+  assert.equal(result.bytes, original.length);
+  assert.equal(request.url, 'https://discord.com/api/v10/channels/' + CHANNEL_ID + '/messages');
+  assert.equal(request.init.method, 'POST');
+  const form = request.init.body;
+  const payload = JSON.parse(form.get('payload_json'));
+  assert.equal(payload.content, 'discord-video-test');
+  assert.equal(form.get('files[0]').name, 'discord-video-test.mp4');
+  assert.deepEqual(Buffer.from(await form.get('files[0]').arrayBuffer()), original);
+});
+
+test('uploadLocalMp4 tidak menghantar apa-apa jika fail contoh melebihi had', async t => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'kirin-discord-mp4-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  const filePath = path.join(directory, 'discord-video-test.mp4');
+  await fs.writeFile(filePath, mp4Buffer('this-file-is-over-the-test-limit'));
+  let sent = false;
+
+  const result = await uploadLocalMp4(filePath, CHANNEL_ID, {
+    confirmRights: true,
+    token: TOKEN,
+    maxBytes: 16,
+    fetchImpl: async () => { sent = true; return discordResponse(); }
+  });
+
+  assert.equal(result.status, 'FILE_TOO_LARGE');
+  assert.equal(sent, false);
+});
+
