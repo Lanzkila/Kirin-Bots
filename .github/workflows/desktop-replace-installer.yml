@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: kirin-bots-desktop-existing-release-installer-replacement
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   replace:
