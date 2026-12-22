@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 21:10 MYT_
+_Generated: 22 Dec 2026 • 22:48 MYT_
+
+## 22 Dec 2026 • 22:48 MYT — `ec09959`
+
+**Feat: add standalone YouTube MP4 upload module**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec099590ee3e915627f13e5663831f9e5ba92d26)
+
+- ➕ Added: `window-nodejs/src/youtube.js`
 
 ## 22 Dec 2026 • 21:10 MYT — `eccc3f6`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ffe56b6a5562705bab3b6e71cfd1b4b165b1bbe)
 
 - ✏️ Updated: `desktop/README.md`
-
-## 16 Dec 2026 • 19:40 MYT — `3f17e64`
-
-**docs(desktop): record passing Windows backup tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f17e642d031adea1b0dec3284a5dccca5e8947a)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
