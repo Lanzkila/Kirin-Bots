@@ -4,7 +4,17 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 18:27 MYT_
+_Generated: 22 Dec 2026 • 18:44 MYT_
+
+## 22 Dec 2026 • 18:44 MYT — `8f74cac`
+
+**fix(desktop): brand NSIS installer and uninstaller icons**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8f74cac344dad017b0bb60975dcd75351cfa3a50)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
 
 ## 22 Dec 2026 • 18:27 MYT — `e7c1f01`
 
@@ -868,13 +878,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e59579c32b2c4e0da9fd6f680ebe4b4329170fd8)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 18:48 MYT — `9b3b586`
-
-**docs(desktop): document Backup and Restore workspace**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b586c19b4fc751267c135522f86a64fc17f48)
-
-- ✏️ Updated: `desktop/README.md`
 
 ---
 
