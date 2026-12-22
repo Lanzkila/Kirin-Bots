@@ -4,7 +4,16 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:22 MYT_
+_Generated: 22 Dec 2026 • 20:33 MYT_
+
+## 22 Dec 2026 • 20:32 MYT — `3a3d9bc`
+
+**fix(desktop): align settings subpages to presence bento grid**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a3d9bcb976e18d9e01ea73723a5dd443e053b90)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 20:22 MYT — `2391b9f`
 
@@ -881,13 +890,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/778bb295e8b59fc3de607cb9536e9cbffa488feb)
 
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 16 Dec 2026 • 19:37 MYT — `912e60c`
-
-**feat(desktop): connect backup page to Windows CMD ZIP export**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912e60c6251d3dd8ecfc31377bc0ed49f964a1a1)
-
-- ✏️ Updated: `desktop/ui/index.html`
 
 ---
 
