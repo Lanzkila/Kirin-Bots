@@ -1,11 +1,12 @@
-Desktop existing release installer replacement — WIP (2026-12-22)
-- [DONE] Add a dedicated Windows Desktop replacement workflow modeled on the existing Android APK replacement workflow; keep it separate from the Android pipeline.
-- [DONE] Add an independent Desktop trigger configured for the existing `desktop-v0.1.13` pre-release and the exact green Windows Desktop CI source commit.
-- [DONE] Restrict replacement to the pre-existing `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS-WINDOWS.txt` assets; preserve release ID, tag, title, notes, prerelease status and all unrelated assets.
-- [DONE] Keep the trigger disabled by default until workflow lint and no-upload trigger validation pass.
-- [WIP] Validate the trigger parser and full replacement workflow with Windows GitHub Actions.
-- [TODO] Enable the verified trigger and rebuild the Desktop installer from the exact green source CI commit; replace the two existing assets only.
-- [TODO] Confirm the installer and checksum digest on the existing `desktop-v0.1.13` release; verify Android files and assets remain untouched.
+Desktop existing release installer replacement — DONE (2026-12-22)
+- [DONE] Add a dedicated Windows Desktop replacement workflow modeled on `.github/workflows/android-replace-apk.yml`, with its own `.github/triggers/desktop-replace-installer.trigger`; keep the Android pipeline separate.
+- [DONE] Pin the one-shot replacement to existing `desktop-v0.1.13`, source SHA `9b5cc4ce13ea60b7b7633bb3f47736601a9ad65d`, and successful Windows Desktop CI run #51060911453.
+- [DONE] Pass actionlint on workflow run #51065389746 and disabled-trigger validation on run #51065414671.
+- [DONE] Pass replacement build checks: 78 bot tests, 24 Desktop UI tests, Rust controller tests, runtime/icon preparation, Tauri CLI 2.12.6 and Windows NSIS build.
+- [DONE] Replace only `Kirin-Bots-Desktop-Setup.exe` and `SHA256SUMS-WINDOWS.txt` on existing release run #51063277184; post-upload asset ID, size and SHA-256 checks passed.
+- [DONE] Preserve release ID `492672258`, tag, title, release notes, published prerelease state and all unrelated assets; no new release/tag/version commit was created.
+- [DONE] Verify latest Windows Desktop CI run #51063546507 passed after correcting the checker to inspect the dedicated Desktop release/replacement workflows.
+- [DONE] Return the Desktop trigger to `ENABLED=false`; cancel the stale duplicate run #51065045176 before its build/upload step.
 
 Desktop Presence Refresh header position — WIP (2026-12-22)
 - [WIP] Move Presence Refresh into the centered bot-status group, on the left side before the status chip; do not center the Refresh button by itself or leave it on the far right.
