@@ -1,3 +1,14 @@
+Desktop Presence — non-overlapping media preview layout (WIP 2026-12-22)
+- [DONE] Split the LIVE PREVIEW card into separate header, activity, metadata and playback-progress regions.
+- [DONE] Preserve the existing effective activity type, title and source labels and their DOM IDs.
+- [DONE] Add optional Artist and Album slots with safe truncation so long metadata cannot overlap adjacent content.
+- [DONE] Reserve playback progress, elapsed/total duration and audio-source rows without displaying placeholder or fabricated values.
+- [DONE] Prepare a full-card thumbnail layer with a dark contrast overlay; keep the image hidden until a real thumbnail URL is connected.
+- [DONE] Add static UI contracts for card structure, hidden optional fields, artwork layering, title clamping and responsive layout.
+- [WIP] Run Desktop JavaScript/UI checks, Windows bot tests, controller tests, Rust tests and the Windows x64 NSIS installer build in CI.
+- [TODO] Connect the optional card fields to the shared music runtime metadata (thumbnail, artist, album, duration, source and playback position) without changing existing Presence priority or Discord activity text.
+- [TODO] Verify a long title, missing artist/album, live thumbnail, paused song and playback progress on the installed Windows Desktop app.
+
 Desktop Presence — relative load age (WIP 2026-12-22)
 - [DONE] Replace the wall-clock timestamp on Live Presence loaded with the existing seconds-to-years relative-time format.
 - [DONE] Apply the same relative-age display to Saved and applied after manual or Auto Presence changes.

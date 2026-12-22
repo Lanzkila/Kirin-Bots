@@ -344,9 +344,46 @@ const presencePanelsEqualSizing = (() => {
     && /align-items:\s*stretch/.test(grid)
     && /display:\s*flex/.test(preview)
     && /flex-direction:\s*column/.test(preview)
-    && /flex:\s*1 0 244px/.test(previewCard)
+    && /flex:\s*1 0 300px/.test(previewCard)
+    && style.includes('min-height: 300px;')
     && /grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(responsive)
-    && /flex:\s*0 0 210px/.test(responsive);
+    && /flex:\s*0 0 auto;\s*min-height:\s*300px/.test(responsive);
+})();
+
+const presencePreviewTrackLayoutWired = (() => {
+  const cardStart = html.indexOf('<div class="presence-preview-card" id="presence-preview-card">');
+  const detailsStart = html.indexOf('<div class="presence-live-details">', cardStart);
+  if (cardStart < 0 || detailsStart < 0) return false;
+  const card = html.slice(cardStart, detailsStart);
+  const requiredIds = [
+    'presence-preview-artwork',
+    'presence-effective-type',
+    'presence-effective-text',
+    'presence-source-label',
+    'presence-preview-track-meta',
+    'presence-track-artist-row',
+    'presence-track-artist',
+    'presence-track-album-row',
+    'presence-track-album',
+    'presence-preview-playback',
+    'presence-track-progress',
+    'presence-track-source',
+    'presence-track-time'
+  ];
+  return requiredIds.every(id => card.includes('id="' + id + '"'))
+    && /presence-preview-artwork[^>]*hidden/.test(card)
+    && /presence-preview-track-meta[^>]*hidden/.test(card)
+    && /presence-preview-playback[^>]*hidden/.test(card)
+    && card.indexOf('presence-preview-topline') < card.indexOf('presence-preview-main')
+    && card.indexOf('presence-preview-main') < card.indexOf('presence-preview-bottom')
+    && /\.presence-preview-artwork\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*object-fit:\s*cover;/.test(style)
+    && /\.presence-preview-overlay\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;/.test(style)
+    && /\.presence-preview-content\s*\{[^}]*position:\s*relative;[^}]*z-index:\s*1;[^}]*min-width:\s*0;/.test(style)
+    && /\.presence-preview-main\s*\{[^}]*grid-template-columns:\s*48px minmax\(0, 1fr\);/.test(style)
+    && /\.presence-effective-text\s*\{[\s\S]*?-webkit-line-clamp:\s*2;/.test(style)
+    && /\.presence-preview-track-meta\s*\{[^}]*grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\);/.test(style)
+    && /\.presence-preview-progress\s*\{[^}]*overflow:\s*hidden;/.test(style)
+    && style.includes('.presence-preview-card [hidden] { display: none !important; }');
 })();
 
 const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
@@ -411,6 +448,7 @@ if (!yearAwareFooterWired) failures.push('Desktop must show a centered Lanzkila 
 if (!presenceActivityTypeDropdownWired) failures.push('Presence Activity type must use the accessible themed custom listbox, preserve the native form value, support keyboard/outside close, and keep the chevron spaced from the edge.');
 if (!presenceIntervalSpinnerHidden) failures.push('Automatic rotation interval input must hide native number spinners while preserving the seconds label.');
 if (!presencePanelsEqualSizing) failures.push('Presence LIVE PREVIEW and MANUAL MODE panels must use equal 50/50 columns and stretch to the same height, with a single-column responsive layout.');
+if (!presencePreviewTrackLayoutWired) failures.push('Presence preview must reserve separate, non-overlapping slots for artwork, activity text, artist/album metadata and playback progress; optional media fields must stay hidden until real metadata is available.');
 if (!settingsCardsStretch) failures.push('Settings Bot token and Desktop data panels must stretch to the same row height.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');

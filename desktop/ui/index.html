@@ -286,14 +286,45 @@ The original bot engine remains separate from this application.</pre>
                 </div>
                 <span class="presence-engine-state pending" id="presence-engine-state">Waiting for bot</span>
               </div>
-              <div class="presence-preview-card">
-                <span class="presence-preview-orb" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><path d="M3 12h3l2.2-6 4.1 12 2.2-6H21"/></svg>
-                </span>
-                <div class="presence-preview-caption">EFFECTIVE ACTIVITY</div>
-                <span class="presence-effective-type" id="presence-effective-type">Playing</span>
-                <strong class="presence-effective-text" id="presence-effective-text">/help</strong>
-                <span class="presence-source-label" id="presence-source-label">MANUAL</span>
+              <div class="presence-preview-card" id="presence-preview-card">
+                <img class="presence-preview-artwork" id="presence-preview-artwork" alt="" aria-hidden="true" hidden>
+                <div class="presence-preview-overlay" aria-hidden="true"></div>
+                <div class="presence-preview-content">
+                  <div class="presence-preview-topline">
+                    <div class="presence-preview-caption">EFFECTIVE ACTIVITY</div>
+                    <span class="presence-source-label" id="presence-source-label">MANUAL</span>
+                  </div>
+                  <div class="presence-preview-main">
+                    <span class="presence-preview-orb" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M3 12h3l2.2-6 4.1 12 2.2-6H21"/></svg>
+                    </span>
+                    <div class="presence-preview-copy">
+                      <span class="presence-effective-type" id="presence-effective-type">Playing</span>
+                      <strong class="presence-effective-text" id="presence-effective-text">/help</strong>
+                    </div>
+                  </div>
+                  <div class="presence-preview-bottom">
+                    <div class="presence-preview-track-meta" id="presence-preview-track-meta" hidden>
+                      <div class="presence-preview-meta-item" id="presence-track-artist-row" hidden>
+                        <span>ARTIST</span>
+                        <strong id="presence-track-artist"></strong>
+                      </div>
+                      <div class="presence-preview-meta-item" id="presence-track-album-row" hidden>
+                        <span>ALBUM</span>
+                        <strong id="presence-track-album"></strong>
+                      </div>
+                    </div>
+                    <div class="presence-preview-playback" id="presence-preview-playback" hidden>
+                      <div class="presence-preview-progress" role="progressbar" aria-label="Music playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <span class="presence-preview-progress-fill" id="presence-track-progress"></span>
+                      </div>
+                      <div class="presence-preview-meta">
+                        <span class="presence-track-source" id="presence-track-source"></span>
+                        <span class="presence-track-time" id="presence-track-time"></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="presence-live-details">
                 <div><span>Mode</span><strong id="presence-mode-label">Manual</strong></div>
