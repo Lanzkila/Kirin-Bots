@@ -74,8 +74,8 @@ const sharedMascotBranding = isTransparentSquarePng(desktopIconPng)
   && desktopIconPng.equals(canonicalBrandPng)
   && desktopBrandPng.equals(canonicalBrandPng)
   && androidBrandPng.equals(canonicalBrandPng)
-  && html.includes('<link rel="icon" type="image/png" href="assets/kirinbots-app-icon.png">')
-  && html.includes('<img src="assets/kirinbots-app-icon.png" alt="">')
+  && html.includes('<link rel="icon" type="image/png" href="assets/kirinbots-icon.png">')
+  && html.includes('<img src="assets/kirinbots-icon.png" alt="">')
   && html.includes('<img class="hero-mark" src="assets/kirinbots-brand.png" alt="" aria-hidden="true">')
   && style.includes('.brand-mark img')
   && style.includes('object-fit: contain;')
@@ -448,7 +448,19 @@ const desktopHeaderActionsWired = html.includes('<div class="topbar-status-cente
   && html.indexOf('id="reset-settings-preferences"') < html.indexOf('</header>')
   && js.includes("elements.settingsResetBox.hidden = viewName !== 'settings'");
 const backupSafetyNoteSpaced = /\.backup-action-card \.panel-footnote\s*\{[^}]*margin:\s*18px 0 0;[^}]*padding:\s*12px 14px;[^}]*border:\s*1px solid var\(--stroke\);/.test(style);
-const mediaExeIconLegible = /\.media-paths-panel \.panel-icon\s*\{[^}]*width:\s*41px;[^}]*height:\s*41px;[^}]*font-size:\s*10px;/.test(style);
+const mediaToolsSvgIconRestored = (() => {
+  const start = html.indexOf('<section class="settings-subpage" data-settings-page="media"');
+  const end = html.indexOf('<article class="panel engine-update-panel">', start);
+  if (start < 0 || end < 0) return false;
+  const mediaPathsPanel = html.slice(start, end);
+  return mediaPathsPanel.includes('<span class="panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"')
+    && mediaPathsPanel.includes('circle cx="8" cy="6" r="2"')
+    && mediaPathsPanel.includes('circle cx="16" cy="12" r="2"')
+    && !mediaPathsPanel.includes('>EXE</span>')
+    && !/\.media-paths-panel \.panel-icon\s*\{/.test(style)
+    && /\.panel-icon, \.secure-icon\s*\{[^}]*width:\s*32px;[^}]*height:\s*32px;/.test(style)
+    && /\.panel-icon svg, \.secure-icon svg\s*\{[^}]*width:\s*17px;[^}]*height:\s*17px;/.test(style);
+})();
 const settingsCardsStretch = /\.settings-grid\s*\{[^}]*align-items:\s*stretch;/.test(style)
   && /\.credential-panel, \.data-panel\s*\{[^}]*min-height:\s*270px;/.test(style);
 const backupEngineBadgeSpacing = /\.backup-engine-status\s*\{[^}]*min-height:\s*24px;[^}]*padding:\s*0 10px;/.test(style)
@@ -516,7 +528,7 @@ if (!desktopSettingsParityWired) failures.push('Desktop Settings must expose the
 if (!settingsSectionsFourMenu) failures.push('Settings must contain three compact groups with four submenu cards each.');
 if (!desktopHeaderActionsWired) failures.push('Header must center bot status and show the boxed Settings reset control only on Settings.');
 if (!backupSafetyNoteSpaced) failures.push('Backup and Restore safety notes must be separated in padded boxes.');
-if (!mediaExeIconLegible) failures.push('Media EXE icon must remain legible at compact screen sizes.');
+if (!mediaToolsSvgIconRestored) failures.push('Engine Updates must use the original SVG media-tools icon and standard Desktop panel-icon sizing; do not show an Android-style EXE text badge.');
 if (!backupEngineBadgeSpacing) failures.push('KirinBackup engine status badge must keep its Ready label and have the requested spacing.');
 if (!updaterWired) failures.push('Windows app updater must detect published releases, automatically install when enabled, verify the installer and preserve the current-user installation.');
 if (!desktopVersionsSynced) failures.push('Desktop package.json, Tauri and Cargo versions must be valid and identical.');
