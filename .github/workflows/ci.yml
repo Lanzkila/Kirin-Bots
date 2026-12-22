@@ -6,14 +6,17 @@ on:
     paths:
       - "window-nodejs/src/**"
       - "window-nodejs/test/**"
+      - "window-nodejs/tests/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
+      - ".github/workflows/ci.yml"
   pull_request:
     paths:
       - "window-nodejs/src/**"
       - "window-nodejs/test/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:
