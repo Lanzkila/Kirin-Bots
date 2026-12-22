@@ -168,7 +168,7 @@ if (elements.footerYear) {
 
 const views = Array.from(document.querySelectorAll('[data-view]'));
 const navButtons = Array.from(document.querySelectorAll('[data-view-target]'));
-const navColorCycle = window.KirinNavigationColor?.createHueCycle(265, 47) || null;
+const navColorPicker = window.KirinNavigationColor?.createRandomColorPicker() || null;
 let activeViewName = navButtons.find(button => button.classList.contains('is-active'))?.dataset.viewTarget || 'overview';
 const pageDetails = {
   overview: {
@@ -384,7 +384,7 @@ function setActiveView(viewName) {
   if (!details) return;
 
   if (activeViewName !== viewName) {
-    const rgb = navColorCycle?.next();
+    const rgb = navColorPicker?.next();
     if (rgb) document.documentElement.style.setProperty('--nav-active-rgb', rgb.join(', '));
     activeViewName = viewName;
   }

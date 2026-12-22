@@ -128,11 +128,11 @@ const missingCommands = [
 const missingNavigation = !/data-view-target=["']presence["']/.test(html)
   || !/data-view=["']presence["']/.test(html);
 const navigationColorWired = html.includes('<script src="navigation-color.js"></script>')
-  && js.includes('window.KirinNavigationColor?.createHueCycle(265, 47)')
+  && js.includes('window.KirinNavigationColor?.createRandomColorPicker()')
   && js.includes('if (activeViewName !== viewName)')
   && js.includes('const rgb = navColorCycle?.next();')
   && js.includes("document.documentElement.style.setProperty('--nav-active-rgb', rgb.join(', '))")
-  && navigationColorSource.includes('function createHueCycle')
+  && navigationColorSource.includes('function createRandomColorPicker')
   && navigationColorSource.includes('function hueToRgb')
   && style.includes('--nav-active-rgb: 160, 146, 255;')
   && style.includes('rgba(var(--nav-active-rgb), .2)')
@@ -446,7 +446,7 @@ if (missing.length) failures.push('JavaScript references missing HTML IDs: ' + m
 if (missingPresenceIds.length) failures.push('Missing Presence UI IDs: ' + missingPresenceIds.join(', '));
 if (missingCommands.length) failures.push('Missing Tauri Presence command bindings: ' + missingCommands.join(', '));
 if (missingNavigation) failures.push('Presence navigation or full-page view is missing.');
-if (!navigationColorWired) failures.push('Selected navigation tabs must cycle RGB highlight colors only when switching to a different view, with dark/light and compact indicators using the shared color.');
+if (!navigationColorWired) failures.push('Selected navigation tabs must pick a single random RGB highlight color only when switching to a different view, with dark/light and compact indicators using the shared color.');
 if (missingMediaEngineIds.length) failures.push('Missing media engine UI IDs: ' + missingMediaEngineIds.join(', '));
 if (!mediaEngineWired) failures.push('Desktop media-engine discovery and Stable update comparison are not fully wired.');
 if (missingBackupIds.length) failures.push('Missing Backup UI IDs: ' + missingBackupIds.join(', '));

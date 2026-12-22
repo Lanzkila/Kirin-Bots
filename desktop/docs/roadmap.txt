@@ -1,8 +1,8 @@
-Desktop navigation — RGB selected-tab highlight (WIP 2026-12-22)
-- [DONE] Add a small, tested hue-to-RGB cycle helper with normalized hue input and bounded RGB output.
-- [DONE] Advance the color only when navigation changes to a different view; retain the current color when the selected tab is clicked again.
-- [DONE] Apply the shared RGB accent to dark mode, light mode, icons, borders, glow and the compact-screen active indicator.
-- [DONE] Add JavaScript syntax, unit-test and static UI-contract coverage for the navigation color cycle.
+Desktop navigation — random RGB selected-tab highlight (WIP 2026-12-22)
+- [DONE] Pick one vivid random RGB-spectrum color when navigation changes to a different view; do not animate or continuously cycle the color between clicks.
+- [DONE] Keep the selected color steady until another tab is chosen; clicking the already active tab does not generate a new color.
+- [DONE] Apply the same RGB accent to dark mode, light mode, icons, borders, glow and the compact-screen active indicator.
+- [DONE] Add bounded retry/fallback behavior and deterministic unit tests for random color selection.
 - [WIP] Run the complete Windows Desktop CI, including UI checks, bot/controller tests, Rust tests and installer packaging.
 - [TODO] Verify repeated navigation across all tabs in the installed Windows app under System, Light and Dark themes.
 

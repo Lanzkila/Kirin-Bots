@@ -10,14 +10,21 @@
   }
 })(globalThis, function createNavigationColor() {
   const DEFAULT_HUE = 265;
-  const DEFAULT_STEP = 47;
   const SATURATION = 0.82;
   const LIGHTNESS = 0.64;
+  const MIN_HUE_DISTANCE = 42;
+  const FALLBACK_HUE_STEP = 137.508;
+  const MAX_RANDOM_ATTEMPTS = 12;
 
   function normalizeHue(value, fallback = DEFAULT_HUE) {
     const numeric = Number(value);
     if (!Number.isFinite(numeric)) return fallback;
     return ((numeric % 360) + 360) % 360;
+  }
+
+  function hueDistance(first, second) {
+    const difference = Math.abs(normalizeHue(first) - normalizeHue(second));
+    return Math.min(difference, 360 - difference);
   }
 
   function hueToRgb(hue) {
@@ -38,21 +45,41 @@
     return channels.map(channel => Math.max(0, Math.min(255, Math.round((channel + offset) * 255))));
   }
 
-  function createHueCycle(initialHue = DEFAULT_HUE, hueStep = DEFAULT_STEP) {
+  function createRandomColorPicker(randomSource = Math.random, initialHue = DEFAULT_HUE) {
+    const random = typeof randomSource === 'function' ? randomSource : Math.random;
     let hue = normalizeHue(initialHue);
-    const numericStep = Number(hueStep);
-    const step = Number.isFinite(numericStep) && numericStep !== 0 ? numericStep : DEFAULT_STEP;
+
+    function pickNextHue() {
+      for (let attempt = 0; attempt < MAX_RANDOM_ATTEMPTS; attempt += 1) {
+        let sample;
+        try {
+          sample = Number(random());
+        } catch {
+          break;
+        }
+
+        if (!Number.isFinite(sample) || sample < 0 || sample >= 1) continue;
+        const candidate = sample * 360;
+        if (hueDistance(candidate, hue) >= MIN_HUE_DISTANCE) {
+          hue = candidate;
+          return hue;
+        }
+      }
+
+      // A bounded fallback prevents a broken or repetitive random source from looping forever.
+      hue = normalizeHue(hue + FALLBACK_HUE_STEP);
+      return hue;
+    }
 
     return Object.freeze({
       current() {
         return hueToRgb(hue);
       },
       next() {
-        hue = normalizeHue(hue + step, hue);
-        return hueToRgb(hue);
+        return hueToRgb(pickNextHue());
       }
     });
   }
 
-  return Object.freeze({ createHueCycle, hueToRgb });
+  return Object.freeze({ createRandomColorPicker, hueToRgb });
 });
