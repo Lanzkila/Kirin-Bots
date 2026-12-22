@@ -6,8 +6,6 @@ const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 
-const { inspectPlayback } = require('./youtube-playback-experiment');
-
 const DISCORD_API_BASE = 'https://discord.com/api/v10';
 const DOWNLOAD_TIMEOUT_MS = 45_000;
 const DISCORD_TIMEOUT_MS = 30_000;
@@ -366,7 +364,7 @@ async function inspectAndSend(input, channelId, options = {}) {
     };
   }
 
-  const inspectImpl = options.inspectPlaybackImpl || inspectPlayback;
+  const inspectImpl = options.inspectPlaybackImpl || require('./youtube-playback-experiment').inspectPlayback;
   let inspected;
   try {
     inspected = await inspectImpl(input, options.inspectOptions || {});
