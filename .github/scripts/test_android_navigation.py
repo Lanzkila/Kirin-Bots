@@ -33,11 +33,13 @@ class AndroidRememberLastPageContractTests(unittest.TestCase):
         self.assertIn("RememberLastPage.KEY_ENGINE_UPDATES_SECTION", screen)
         self.assertIn("rememberSaveable", screen)
         self.assertNotIn("Remember Last Page", screen)
-        self.assertNotIn("RememberLastPage", screen.replace(
-            "RememberLastPage.", "RememberLastPage"
-        ).replace("RememberLastPage(context.applicationContext)", "")
-          .replace("RememberLastPage.KEY_", ""))
         self.assertNotIn("Auto Focus", screen)
+
+        additional_settings = read_source(
+            "android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt"
+        )
+        self.assertNotIn("remember_last_page", additional_settings.lower())
+        self.assertNotIn("auto_focus", additional_settings.lower())
 
     def test_engine_updates_remembers_its_last_open_section_without_autofocus(self):
         screen = read_source(
