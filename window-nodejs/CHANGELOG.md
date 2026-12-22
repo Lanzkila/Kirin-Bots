@@ -4,7 +4,17 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:13 MYT_
+_Generated: 23 Dec 2026 • 00:34 MYT_
+
+## 23 Dec 2026 • 00:34 MYT — `1f88bb7`
+
+**fix(youtube): compress oversized MP4 before Discord upload**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f88bb7bf2358fa81816e74c7de8ff44e1371272)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 23 Dec 2026 • 00:13 MYT — `902a4ec`
 
@@ -859,14 +869,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 19 Dec 2026 • 23:54 MYT — `4ba4c6e`
-
-**docs(release): update Windows 2.2.1 and Desktop 0.1.11 notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ba4c6e5330aee40e3ab58f14fa5d443c1d31d43)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ➕ Added: `desktop/release notes/0.1.11.md`
 
 ---
 
