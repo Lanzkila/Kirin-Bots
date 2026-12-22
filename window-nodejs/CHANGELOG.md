@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 00:45 MYT_
+_Generated: 23 Dec 2026 • 01:03 MYT_
+
+## 23 Dec 2026 • 01:03 MYT — `f2d66ad`
+
+**fix(youtube): separate native live preview from status panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d66ad9ea03df2df1ca87d2f1a97393793cc24d)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 23 Dec 2026 • 00:45 MYT — `96640a3`
 
@@ -825,14 +832,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bf11473c1933ae59b504e5ba095b5cfba990cdf3)
 
 - ✏️ Updated: `window-nodejs/src/music.js`
-- ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
-
-## 21 Dec 2026 • 22:51 MYT — `9364968`
-
-**test(music): normalize optional component disabled flags**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/93649685e579f636188e563dacda509c2a543e96)
-
-- ✏️ Updated: `window-nodejs/test/music-queue-panel.test.js`
 - ✏️ Updated: `window-nodejs/test/music-queue-receipt.test.js`
 
 ---
