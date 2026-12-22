@@ -14,7 +14,7 @@ def section_between(source, start_marker, end_marker):
     start = source.find(start_marker)
     if start < 0:
         raise AssertionError(f"Missing source marker: {start_marker}")
-    end = source.find(end_marker, start)
+    end = source.find(end_marker, start + len(start_marker))
     if end < 0:
         raise AssertionError(f"Missing source marker after {start_marker}: {end_marker}")
     return source[start:end]
