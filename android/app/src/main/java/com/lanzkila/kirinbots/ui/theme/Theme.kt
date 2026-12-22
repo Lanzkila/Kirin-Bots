@@ -1,5 +1,13 @@
 package com.lanzkila.kirinbots.ui.theme
 
+import android.content.Context
+import android.content.ContextWrapper
+import androidx.activity.ComponentActivity
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -60,9 +68,32 @@ fun KirinBotsTheme(
         AppThemeMode.LIGHT -> false
         AppThemeMode.DARK -> true
     }
+    val context = LocalContext.current
+    val view = LocalView.current
+    val activity = remember(context) { context.findComponentActivity() }
+
+    DisposableEffect(activity, view, useDarkTheme) {
+        activity?.window?.let { window ->
+            window.statusBarColor = android.graphics.Color.TRANSPARENT
+            window.navigationBarColor = android.graphics.Color.TRANSPARENT
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = !useDarkTheme
+                isAppearanceLightNavigationBars = !useDarkTheme
+            }
+        }
+        onDispose {}
+    }
+
     MaterialTheme(
         colorScheme = if (useDarkTheme) BotsDarkColors else BotsLightColors,
         typography = Typography(),
         content = content
     )
 }
+
+private tailrec fun Context.findComponentActivity(): ComponentActivity? =
+    when (this) {
+        is ComponentActivity -> this
+        is ContextWrapper -> baseContext.findComponentActivity()
+        else -> null
+    }

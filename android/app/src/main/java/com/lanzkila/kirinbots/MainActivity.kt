@@ -1,7 +1,10 @@
 package com.lanzkila.kirinbots
 
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,8 +32,10 @@ class MainActivity : ComponentActivity() {
     private var pendingUpdateResumeJob: Job? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         val manager = BotManagerViewModel(applicationContext)
+        applyStartupWindowBackground(manager.themeMode)
         setContent {
             // Disabled: native yt-dlp auto-update could occupy its exclusive runtime lock during startup.
 //             LaunchedEffect(Unit) {
@@ -44,9 +49,7 @@ class MainActivity : ComponentActivity() {
             var showSplash by rememberSaveable { mutableStateOf(true) }
             // The operating-system splash uses the device appearance. Keep the first
             // Compose frame on that same palette, then apply the saved app theme to the dashboard.
-            KirinBotsTheme(
-                themeMode = if (showSplash) AppThemeMode.SYSTEM else manager.themeMode
-            ) {
+            KirinBotsTheme(themeMode = manager.themeMode) {
                 if (showSplash) {
                     KirinSplashScreen(onFinished = { showSplash = false })
                 } else {
@@ -54,6 +57,22 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    private fun applyStartupWindowBackground(themeMode: AppThemeMode) {
+        val systemNightMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val systemIsDark = systemNightMode == Configuration.UI_MODE_NIGHT_YES
+        val useDarkTheme = when (themeMode) {
+            AppThemeMode.SYSTEM -> systemIsDark
+            AppThemeMode.LIGHT -> false
+            AppThemeMode.DARK -> true
+        }
+        val backgroundColor = if (useDarkTheme) {
+            android.graphics.Color.rgb(16, 17, 22)
+        } else {
+            android.graphics.Color.rgb(248, 247, 252)
+        }
+        window.setBackgroundDrawable(ColorDrawable(backgroundColor))
     }
 
     override fun onResume() {

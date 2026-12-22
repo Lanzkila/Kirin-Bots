@@ -110,7 +110,7 @@ fun KirinSplashScreen(onFinished: () -> Unit) {
         delay(220)
         subtitleVisible = true
         // Keep the complete branding visible briefly without delaying startup too long.
-        delay(1750)
+        delay(1150)
         onFinished()
     }
 

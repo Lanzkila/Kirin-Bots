@@ -163,7 +163,12 @@ private enum class Page(val label: String, val icon: androidx.compose.ui.graphic
     CONSOLE("Console", Icons.Default.Article),
     NOTIFICATIONS("Notifications", Icons.Default.Notifications),
     SETTINGS("Settings", Icons.Default.Settings),
-    PRESENCE("Presence", Icons.Default.GraphicEq)
+    PRESENCE("Presence", Icons.Default.GraphicEq);
+
+    companion object {
+        fun fromStoredValue(value: String?): Page =
+            entries.firstOrNull { it.name == value } ?: HOME
+    }
 }
 
 private enum class SettingsDestination(
@@ -185,21 +190,101 @@ private enum class SettingsDestination(
     BACKUP("Backup & Restore", Icons.Default.ContentCopy),
     ADVANCED("Advanced Settings", Icons.Default.Code),
     THEME("Theme", Icons.Default.Palette),
-    ABOUT("About", Icons.Default.Info)
+    ABOUT("About", Icons.Default.Info);
+
+    companion object {
+        fun fromStoredValue(value: String?): SettingsDestination =
+            entries.firstOrNull { it.name == value } ?: ROOT
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BotManagerScreen(manager: BotManagerViewModel) {
     val context = LocalContext.current
-    var page by remember { mutableStateOf(Page.HOME) }
+    val lastPageStore = remember(context) { RememberLastPage(context.applicationContext) }
+    val pageKeys = remember { Page.entries.mapTo(linkedSetOf()) { it.name } }
+    val settingsDestinationKeys = remember {
+        SettingsDestination.entries.mapTo(linkedSetOf()) { it.name }
+    }
+
+    var page by rememberSaveable {
+        mutableStateOf(
+            Page.fromStoredValue(
+                lastPageStore.restore(
+                    RememberLastPage.KEY_CURRENT_PAGE,
+                    pageKeys,
+                    Page.HOME.name
+                )
+            )
+        )
+    }
     var notificationRefreshSignal by remember { mutableStateOf(0) }
-    var pageBeforeSettings by remember { mutableStateOf(Page.HOME) }
-    var pageBeforePresence by remember { mutableStateOf(Page.HOME) }
+    var pageBeforeSettings by rememberSaveable {
+        mutableStateOf(
+            Page.fromStoredValue(
+                lastPageStore.restore(
+                    RememberLastPage.KEY_PAGE_BEFORE_SETTINGS,
+                    pageKeys,
+                    Page.HOME.name
+                )
+            ).takeUnless { it == Page.SETTINGS || it == Page.PRESENCE } ?: Page.HOME
+        )
+    }
+    var pageBeforePresence by rememberSaveable {
+        mutableStateOf(
+            Page.fromStoredValue(
+                lastPageStore.restore(
+                    RememberLastPage.KEY_PAGE_BEFORE_PRESENCE,
+                    pageKeys,
+                    Page.HOME.name
+                )
+            ).takeUnless { it == Page.SETTINGS || it == Page.PRESENCE } ?: Page.HOME
+        )
+    }
     var presenceDirection by remember { mutableStateOf(1) }
-    var settingsDestination by remember { mutableStateOf(SettingsDestination.ROOT) }
-    var settingsParentDestination by remember { mutableStateOf<SettingsDestination?>(null) }
+    var settingsDestination by rememberSaveable {
+        mutableStateOf(
+            SettingsDestination.fromStoredValue(
+                lastPageStore.restore(
+                    RememberLastPage.KEY_SETTINGS_DESTINATION,
+                    settingsDestinationKeys,
+                    SettingsDestination.ROOT.name
+                )
+            )
+        )
+    }
+    var settingsParentDestination by rememberSaveable {
+        mutableStateOf(
+            lastPageStore.restoreOptional(
+                RememberLastPage.KEY_SETTINGS_PARENT,
+                settingsDestinationKeys
+            )?.let { SettingsDestination.fromStoredValue(it) }
+        )
+    }
     var settingsDirection by remember { mutableStateOf(1) }
+
+    LaunchedEffect(page) {
+        lastPageStore.save(RememberLastPage.KEY_CURRENT_PAGE, page.name)
+    }
+    LaunchedEffect(pageBeforeSettings) {
+        lastPageStore.save(RememberLastPage.KEY_PAGE_BEFORE_SETTINGS, pageBeforeSettings.name)
+    }
+    LaunchedEffect(pageBeforePresence) {
+        lastPageStore.save(RememberLastPage.KEY_PAGE_BEFORE_PRESENCE, pageBeforePresence.name)
+    }
+    LaunchedEffect(settingsDestination) {
+        lastPageStore.save(
+            RememberLastPage.KEY_SETTINGS_DESTINATION,
+            settingsDestination.name
+        )
+    }
+    LaunchedEffect(settingsParentDestination) {
+        lastPageStore.saveOptional(
+            RememberLastPage.KEY_SETTINGS_PARENT,
+            settingsParentDestination?.name
+        )
+    }
     // var showNavigationMenu by remember { mutableStateOf(false) } // Hamburger navigation disabled.
     var showTokenDialog by remember { mutableStateOf(!manager.hasToken) }
     var showTelegramTokenDialog by remember { mutableStateOf(false) }
@@ -561,7 +646,10 @@ fun BotManagerScreen(manager: BotManagerViewModel) {
                         onSelect = manager::updateThemeMode,
                         modifier = Modifier.fillMaxSize()
                     )
-                    SettingsDestination.ENGINE_UPDATES -> EngineUpdatesPage(Modifier.fillMaxSize())
+                    SettingsDestination.ENGINE_UPDATES -> EngineUpdatesPage(
+                        lastPageStore = lastPageStore,
+                        modifier = Modifier.fillMaxSize()
+                    )
                     SettingsDestination.GENERAL,
                     SettingsDestination.LANGUAGE,
                     SettingsDestination.NOTIFICATIONS,
@@ -2127,24 +2215,24 @@ private val engineManagerHttpClient by lazy {
 }
 
 @Composable
-private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
+private fun EngineUpdatesPage(
+    lastPageStore: RememberLastPage,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var expandedSection by remember { mutableStateOf<EngineManagerSection?>(EngineManagerSection.MUSIC_SUPPORT) }
-    val engineScrollState = rememberScrollState()
-    val sectionOffsets = remember { mutableMapOf<EngineManagerSection, Int>() }
-
-    // Keep the newly expanded Settings accordion in view, matching Commands.
-    // Wait for the expand/collapse animation before reading its final position.
-    LaunchedEffect(expandedSection) {
-        val targetSection = expandedSection ?: return@LaunchedEffect
-        withFrameNanos { }
-        delay(420L)
-        val targetOffset = sectionOffsets[targetSection] ?: return@LaunchedEffect
-        engineScrollState.animateScrollTo(
-            targetOffset.coerceIn(0, engineScrollState.maxValue)
-        )
+    val validEngineSectionKeys = remember {
+        (EngineManagerSection.entries.map { it.name } + RememberLastPage.COLLAPSED_VALUE).toSet()
     }
+    var expandedSection by remember(lastPageStore) {
+        val storedSection = lastPageStore.restore(
+            RememberLastPage.KEY_ENGINE_UPDATES_SECTION,
+            validEngineSectionKeys,
+            EngineManagerSection.MUSIC_SUPPORT.name
+        )
+        mutableStateOf(EngineManagerSection.entries.firstOrNull { it.name == storedSection })
+    }
+    val engineScrollState = rememberScrollState()
 
     var musicSupport by remember { mutableStateOf<ServerMusicPlaybackSupport?>(null) }
     var musicSupportLoading by remember { mutableStateOf(false) }
@@ -2186,11 +2274,7 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
         EngineManagerSection.entries.forEach { section ->
             val isExpanded = expandedSection == section
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onGloballyPositioned { coordinates ->
-                        sectionOffsets[section] = coordinates.positionInParent().y.toInt()
-                    },
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
             ) {
@@ -2199,7 +2283,12 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable {
-                                expandedSection = if (isExpanded) null else section
+                                val nextSection = if (isExpanded) null else section
+                                expandedSection = nextSection
+                                lastPageStore.save(
+                                    RememberLastPage.KEY_ENGINE_UPDATES_SECTION,
+                                    nextSection?.name ?: RememberLastPage.COLLAPSED_VALUE
+                                )
                             }
                             .padding(horizontal = 14.dp, vertical = 13.dp),
                         verticalAlignment = Alignment.CenterVertically,

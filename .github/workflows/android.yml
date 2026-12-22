@@ -58,6 +58,9 @@ jobs:
       - name: Test Android About media engines text-only contract
         run: python3 -m unittest discover -s .github/scripts -p 'test_android_about_media_engines.py' -v
 
+      - name: Test Android RememberLastPage navigation contract
+        run: python3 -m unittest discover -s .github/scripts -p 'test_android_navigation.py' -v
+
       - name: Test Android yt-dlp playlist bridge contract
         run: |
           python3 -m py_compile android/app/src/main/python/ytdlp_bridge.py
