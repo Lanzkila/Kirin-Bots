@@ -6,6 +6,7 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,6 +41,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -51,6 +55,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.runtime.withFrameNanos
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -88,6 +93,7 @@ fun AdditionalSettingsPage(
     var cacheBytes by remember(context) { mutableStateOf(appCacheSize(context)) }
     var backupLoading by remember { mutableStateOf(false) }
     var backupMessage by remember { mutableStateOf<String?>(null) }
+    val settingsScrollState = rememberScrollState()
 
     val createBackupDocument = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip")
@@ -152,7 +158,7 @@ fun AdditionalSettingsPage(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(settingsScrollState)
             .padding(horizontal = 18.dp, vertical = 18.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -392,7 +398,8 @@ fun AdditionalSettingsPage(
                 PreferenceSettingRow(
                     spec = spec,
                     preferences = preferences,
-                    resetGeneration = resetGeneration
+                    resetGeneration = resetGeneration,
+                    scrollState = settingsScrollState
                 )
             }
         }
@@ -448,7 +455,8 @@ fun AdditionalSettingsPage(
 private fun PreferenceSettingRow(
     spec: AppSettingSpec,
     preferences: android.content.SharedPreferences,
-    resetGeneration: Int
+    resetGeneration: Int,
+    scrollState: ScrollState
 ) {
     val initialValue = remember(spec.key, resetGeneration) {
         if (spec.isToggle) {
@@ -461,9 +469,19 @@ private fun PreferenceSettingRow(
     }
     var currentValue by remember(spec.key, resetGeneration) { mutableStateOf(initialValue) }
     var menuExpanded by remember(spec.key) { mutableStateOf(false) }
+    var rowOffset by remember(spec.key) { mutableIntStateOf(0) }
+
+    LaunchedEffect(menuExpanded) {
+        if (menuExpanded) {
+            withFrameNanos { }
+            scrollState.animateScrollTo(rowOffset.coerceIn(0, scrollState.maxValue))
+        }
+    }
 
     Card(
-        modifier = Modifier,
+        modifier = Modifier.onGloballyPositioned { coordinates ->
+            rowOffset = coordinates.positionInParent().y.toInt()
+        },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
     ) {
         Row(
