@@ -2,9 +2,20 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
+_Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 23:41 MYT_
+_Generated: 23 Dec 2026 • 00:00 MYT_
+
+## 23 Dec 2026 • 00:00 MYT — `aae53a7`
+
+**feat(youtube): add dedicated YouTube Live panel**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aae53a7066cb5d6786f747a5e3400543e702025a)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ## 22 Dec 2026 • 23:41 MYT — `1c4c841`
 
@@ -859,17 +870,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 19 Dec 2026 • 23:36 MYT — `ef6fd1e`
-
-**feat(desktop): expose playlist and chat presence support**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef6fd1ef1dab4f8427335a791d1cb208c43b4415)
-
-- ✏️ Updated: `desktop/README.md`
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
