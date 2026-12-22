@@ -6,6 +6,20 @@ _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
 _Generated: 23 Dec 2026 • 00:44 MYT_
 
+## 23 Dec 2026 • 00:44 MYT — `3e040ec`
+
+**docs(roadmap): track restored native YouTube Live preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e040ec51d65c031bd90b65e6f178e1118b494dd)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 23 Dec 2026 • 00:44 MYT — `018add3`
+
+**docs(youtube): explain native live preview behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018add3f1a3786274b66f710f84391adbecfc516)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
+
 ## 23 Dec 2026 • 00:43 MYT — `89e915b`
 
 **test(youtube): verify native live previews and lifecycle routing**  
@@ -844,21 +858,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `window-nodejs/release notes/2.1.3.md`
 - ➕ Added: `window-nodejs/release notes/2.2.0.md`
 - ➕ Added: `window-nodejs/release notes/2.2.1.md`
-
-## 21 Dec 2026 • 21:51 MYT — `c2d0bda`
-
-**docs(readme): add runtime badges and dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c2d0bda6b5e48ecab25ca98c00acc6b91d778227)
-
-- ✏️ Updated: `desktop/README.md`
-
-## 20 Dec 2026 • 17:25 MYT — `2415d44`
-
-**docs(android): prepare v0.3.24 and desktop v0.1.13 notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2415d4476b6691795a67d5e287aa17264730bd5e)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ➕ Added: `desktop/release notes/0.1.13.md`
 
 ---
 
