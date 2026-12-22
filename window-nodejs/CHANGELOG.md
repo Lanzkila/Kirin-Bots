@@ -4,7 +4,14 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:05 MYT_
+_Generated: 23 Dec 2026 • 02:06 MYT_
+
+## 23 Dec 2026 • 02:06 MYT — `94f6244`
+
+**fix(video): format preview errors with proper line breaks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/94f62443700ac518ea126923197c3244a5886862)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 23 Dec 2026 • 02:04 MYT — `90d88a0`
 
@@ -836,13 +843,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8f83ed23b3a638a1bbb842281c03d69cf7f7c353)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 22 Dec 2026 • 01:39 MYT — `8d25fb1`
-
-**docs(music): keep Python queue notes in Python changelog**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d25fb122c455f7bfad721c03fa259d102a99957)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
