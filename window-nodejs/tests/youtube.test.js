@@ -350,7 +350,6 @@ test('sendToChannel melaporkan permission Attach Files yang tiada', async () => 
   const channel = channelMock();
   channel.value.permissionsFor = () => ({ has: permission => permission !== 'AttachFiles' });
   const result = await sendToChannel(channel.value, WATCH_URL, {
-    rightsConfirmed: true
   });
   assert.equal(result.status, 'MISSING_CHANNEL_PERMISSIONS');
 });
