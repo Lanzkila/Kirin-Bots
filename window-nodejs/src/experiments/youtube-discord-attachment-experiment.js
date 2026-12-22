@@ -11,7 +11,7 @@ const DISCORD_API_BASE = 'https://discord.com/api/v10';
 const DOWNLOAD_TIMEOUT_MS = 45_000;
 const DISCORD_TIMEOUT_MS = 30_000;
 const DEFAULT_MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
-const MAX_CONFIGURED_UPLOAD_BYTES = 100 * 1024 * 1024;
+const MAX_CONFIGURED_UPLOAD_BYTES = 24 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
 const CHANNEL_ID_PATTERN = /^\d{17,20}$/;
 
@@ -37,7 +37,7 @@ function parseUploadLimit(value = process.env.KIRIN_EXPERIMENT_MAX_UPLOAD_BYTES)
   if (!Number.isSafeInteger(limit) || limit < 1024 * 1024 || limit > MAX_CONFIGURED_UPLOAD_BYTES) {
     throw new ExperimentError(
       'INVALID_UPLOAD_LIMIT',
-      'KIRIN_EXPERIMENT_MAX_UPLOAD_BYTES mesti antara 1 MiB hingga 100 MiB.'
+      'KIRIN_EXPERIMENT_MAX_UPLOAD_BYTES mesti antara 1 MiB hingga 24 MiB.'
     );
   }
   return limit;
@@ -189,17 +189,16 @@ function safeFilename(title) {
   return base + '.mp4';
 }
 
-function safeMessageContent(title, watchUrl) {
+function safeMessageContent(title) {
   const cleanTitle = String(title || 'Video YouTube')
     .replace(/[\u0000-\u001f\u007f]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 300) || 'Video YouTube';
-  const cleanUrl = String(watchUrl || '');
-  return cleanUrl ? cleanTitle + '\n' + cleanUrl : cleanTitle;
+  return cleanTitle;
 }
 
-async function sendMp4Attachment({ channelId, token, title, watchUrl, media }, options = {}) {
+async function sendMp4Attachment({ channelId, token, title, media }, options = {}) {
   const validChannelId = parseChannelId(channelId);
   const botToken = String(token || '').trim();
   if (!botToken) {
@@ -218,8 +217,7 @@ async function sendMp4Attachment({ channelId, token, title, watchUrl, media }, o
   const filename = safeFilename(title);
   const form = new FormData();
   form.append('payload_json', JSON.stringify({
-    content: safeMessageContent(title, watchUrl),
-    flags: 4,
+    content: safeMessageContent(title),
     allowed_mentions: { parse: [] }
   }));
   form.append('files[0]', new Blob([media.buffer], { type: 'video/mp4' }), filename);
@@ -304,7 +302,6 @@ async function inspectAndSend(input, channelId, options = {}) {
       channelId: validChannelId,
       token,
       title: inspected.title,
-      watchUrl: inspected.watchUrl,
       media
     }, {
       fetchImpl: options.fetchImpl,
