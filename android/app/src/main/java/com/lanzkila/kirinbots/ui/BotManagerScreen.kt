@@ -168,24 +168,23 @@ private enum class Page(val label: String, val icon: androidx.compose.ui.graphic
 
 private enum class SettingsDestination(
     val title: String,
-    val description: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    ROOT("Settings", "Preferences and app configuration", Icons.Default.Settings),
-    GENERAL("General Settings", "Startup, runtime and app behavior", Icons.Default.Settings),
-    LANGUAGE("Language", "App language preference", Icons.Default.Info),
-    NOTIFICATIONS("Notifications", "Bot status and Android notifications", Icons.Default.Article),
-    // MEDIA_PREFERENCES("Media Preferences", "Default quality, formats and download mode", Icons.Default.Movie), // Disabled: not connected to server music playback.
-    ENGINE_UPDATES("Engine Updates", "yt-dlp and FFmpeg versions", Icons.Default.Update),
-    STORAGE("Storage & Cache", "App cache and temporary storage", Icons.Default.History),
-    NETWORK("Network Settings", "Timeout, retry and data preferences", Icons.Default.Refresh),
-    PERFORMANCE("Performance Settings", "Background, concurrency and battery preferences", Icons.Default.Update),
-    TOKENS("Tokens", "Discord, Telegram and Twitch credentials", Icons.Default.Key),
-    PRIVACY("Privacy & Security", "Sensitive data and app security", Icons.Default.Key),
-    BACKUP("Backup & Restore", "Back up persistent bot data", Icons.Default.ContentCopy),
-    ADVANCED("Advanced Settings", "Diagnostics and experimental preferences", Icons.Default.Code),
-    THEME("Theme", "System, light or dark appearance", Icons.Default.Palette),
-    ABOUT("About", "App version and project information", Icons.Default.Info)
+    ROOT("Settings", Icons.Default.Settings),
+    GENERAL("General Settings", Icons.Default.Settings),
+    LANGUAGE("Language", Icons.Default.Info),
+    NOTIFICATIONS("Notifications", Icons.Default.Article),
+    // MEDIA_PREFERENCES("Media Preferences", Icons.Default.Movie), // Disabled: not connected to server music playback.
+    ENGINE_UPDATES("Engine Updates", Icons.Default.Update),
+    STORAGE("Storage & Cache", Icons.Default.History),
+    NETWORK("Network Settings", Icons.Default.Refresh),
+    PERFORMANCE("Performance Settings", Icons.Default.Update),
+    TOKENS("Tokens", Icons.Default.Key),
+    PRIVACY("Privacy & Security", Icons.Default.Key),
+    BACKUP("Backup & Restore", Icons.Default.ContentCopy),
+    ADVANCED("Advanced Settings", Icons.Default.Code),
+    THEME("Theme", Icons.Default.Palette),
+    ABOUT("About", Icons.Default.Info)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -1870,7 +1869,6 @@ private fun SettingsOptionCard(
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(destination.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                Text(destination.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Icon(Icons.Default.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -1965,8 +1963,6 @@ private fun ThemeSettingsPage(
     modifier: Modifier = Modifier
 ) {
     SettingsPageContent(modifier) {
-        Text("APPEARANCE", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Choose how KirinBots looks. Your choice is saved on this device.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         AppThemeMode.entries.forEach { mode ->
             Card(
                 modifier = Modifier.fillMaxWidth().clickable { onSelect(mode) },
@@ -1989,16 +1985,15 @@ private fun ThemeSettingsPage(
 
 private enum class EngineManagerSection(
     val title: String,
-    val description: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 ) {
-    MUSIC_SUPPORT("Server Music Playback", "Check yt-dlp and FFmpegKit audio capabilities", Icons.Default.GraphicEq),
-    STATUS("Engine Status", "Installed engine and runtime package versions", Icons.Default.Info),
-    UPDATES("Engine Update Check", "Compare installed engines and bundled packages with upstream releases", Icons.Default.Update),
-    DIAGNOSTICS("Engine Diagnostics", "Run local yt-dlp and FFmpegKit checks", Icons.Default.Refresh),
-    FORMATS("Supported Formats", "See formats and codecs available in this APK", Icons.Default.Movie),
-    HISTORY("Update History", "Recent engine update checks saved on this device", Icons.Default.History),
-    INFORMATION("Engine Information", "Sources, packaging and compatibility details", Icons.Default.Code)
+    MUSIC_SUPPORT("Server Music Playback", Icons.Default.GraphicEq),
+    STATUS("Engine Status", Icons.Default.Info),
+    UPDATES("Engine Update Check", Icons.Default.Update),
+    DIAGNOSTICS("Engine Diagnostics", Icons.Default.Refresh),
+    FORMATS("Supported Formats", Icons.Default.Movie),
+    HISTORY("Update History", Icons.Default.History),
+    INFORMATION("Engine Information", Icons.Default.Code)
 }
 
 private data class EngineRuntimeSnapshot(
@@ -2078,13 +2073,6 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
     }
 
     SettingsPageContent(modifier) {
-        Text("ENGINE MANAGER", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            "Manage the media engines bundled with KirinBots. Open a section only when you need it.",
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall
-        )
-
         EngineManagerSection.entries.forEach { section ->
             val isExpanded = expandedSection == section
             Card(
@@ -2113,7 +2101,6 @@ private fun EngineUpdatesPage(modifier: Modifier = Modifier) {
                         }
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(section.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            Text(section.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Icon(
                             if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
@@ -2901,7 +2888,6 @@ private fun TokensSettingsPage(
     modifier: Modifier = Modifier
 ) {
     SettingsPageContent(modifier) {
-        Text("INTEGRATION CREDENTIALS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "Credentials are encrypted locally with Android Keystore. Saved values are never displayed here.",
             color = MaterialTheme.colorScheme.onSurfaceVariant
