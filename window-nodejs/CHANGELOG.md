@@ -4,7 +4,19 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:52 MYT_
+_Generated: 22 Dec 2026 • 16:55 MYT_
+
+## 22 Dec 2026 • 16:55 MYT — `9bd8603`
+
+**ui(desktop): show Presence status age**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9bd8603190b2dbb139fdd31c7a4ad1a44240a854)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/package.json`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ➕ Added: `desktop/test/notification-time.test.cjs`
+- ✏️ Updated: `desktop/ui/main.js`
 
 ## 22 Dec 2026 • 16:52 MYT — `8354f47`
 
@@ -824,13 +836,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(desktop): record KirinBackup integration roadmap**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8857266de426dac9126790c5f6a0504725f5967b)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 17:39 MYT — `417595d`
-
-**docs: rename backup format to KirinBots.KirinBackup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/417595d570409cb883fccadb1e0070f72d2f4bd0)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
