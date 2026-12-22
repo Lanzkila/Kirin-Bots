@@ -4,7 +4,14 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 20:45 MYT_
+_Generated: 22 Dec 2026 • 20:57 MYT_
+
+## 22 Dec 2026 • 20:57 MYT — `e3af24a`
+
+**docs(desktop): track isolated existing-release installer replacement**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3af24aa9cf82058b3ee5dd6a1f1bfbeabe7d30c)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ## 22 Dec 2026 • 20:45 MYT — `9b5cc4c`
 
@@ -889,13 +896,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2895bd4179e8265ad7b46f9e6f7bb9c61de7238)
 
 - ✏️ Updated: `desktop/ui/index.html`
-
-## 16 Dec 2026 • 19:39 MYT — `e044b19`
-
-**fix(desktop): clarify control bridge errors and timeout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e044b19653dbb2115fd9102759b685d99c8be99a)
-
-- ✏️ Updated: `desktop/src-tauri/src/main.rs`
 
 ---
 
