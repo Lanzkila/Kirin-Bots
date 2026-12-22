@@ -4,7 +4,50 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:55 MYT_
+_Generated: 22 Dec 2026 • 19:06 MYT_
+
+## 22 Dec 2026 • 19:06 MYT — `abc3930`
+
+**fix(android): align system bars and persist last page**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/abc3930afcd385770281105af80917f5f92b3395)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/RememberLastPage.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/ui/RememberLastPagePolicyTest.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 22 Dec 2026 • 18:49 MYT — `b8ae3d5`
+
+**docs(android): mark release notes sync complete**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b8ae3d55e8ca3ad5e58a1eb4200076117a4477b9)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 22 Dec 2026 • 18:49 MYT — `957bc05`
+
+**fix(workflow): fetch history before resolving Android notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/957bc05931e17d602a2d67ebcbbbf9782a1aaa02)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 18:48 MYT — `b664551`
+
+**docs(android): sync 0.3.26 notes with GitHub Release**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b664551903e7348cbb883fd7879cf0267cedb4bd)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 18:22 MYT — `99c2dd3`
+
+**ci(android): universalize existing-release APK replacement**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/99c2dd34c48e4c8fba2c52f7bbd6af3ca93f3cae)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 17:55 MYT — `12006e3`
 
@@ -722,52 +765,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresencePolicyTest.kt`
 - ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/YouTubeMusicPlaylistParserTest.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 19 Dec 2026 • 12:45 MYT — `f711063`
-
-**release(android): prepare v0.3.22 prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f711063e1bb07c096e235c4ed3c1a331ecdff7fc)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.22.md`
-
-## 19 Dec 2026 • 12:17 MYT — `5dcdac7`
-
-**fix(ci): repair Android coroutine scope and Desktop async join**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dcdac7bbe9f43bb77032dd24604cb8a0dd94600)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-
-## 19 Dec 2026 • 11:09 MYT — `d829573`
-
-**fix(android music): match v0.3.16 file stream calls exactly**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d829573040fab935d816587f645be2f5b296dc94)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 19 Dec 2026 • 11:07 MYT — `4340669`
-
-**fix(android music): restore v0.3.16 resolver and file streaming path**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4340669c3b3d44c7c81b1c8889679335e95d86aa)
-
-- ✏️ Updated: `android/app/build.gradle.kts`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/ServerMusicPlaybackSupport.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/YtDlpEngine.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-- ➕ Added: `android/app/src/main/python/music_search.py`
-- ➕ Added: `android/app/src/main/python/ytdlp_bridge.py`
-- ✏️ Updated: `android/build.gradle.kts`
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 19 Dec 2026 • 01:22 MYT — `34583e6`
-
-**chore(android): prepare v0.3.21 prerelease candidate**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34583e635ee4bc6bbdb02fde1f5ece674c231786)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
