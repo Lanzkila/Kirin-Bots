@@ -4,7 +4,15 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 17:26 MYT_
+_Generated: 22 Dec 2026 • 17:27 MYT_
+
+## 22 Dec 2026 • 17:26 MYT — `cd02972`
+
+**fix(desktop): correct CSS selector assertion patterns**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd029727eb259bdb8d0765b48ddc1441446c950b)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ## 22 Dec 2026 • 17:26 MYT — `9e9cb69`
 
@@ -852,13 +860,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75a5c569e8e9323fa04e88a3c58fdf31a95cf5ad)
 
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 16 Dec 2026 • 18:28 MYT — `24e9552`
-
-**Add Windows Desktop backup workspace shell**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24e95529ae2a8e802dc082819f48b4348b7a0aaa)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
