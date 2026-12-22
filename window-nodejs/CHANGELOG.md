@@ -4,7 +4,15 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:45 MYT_
+_Generated: 23 Dec 2026 • 01:46 MYT_
+
+## 23 Dec 2026 • 01:46 MYT — `f5c6008`
+
+**docs(video): document Kirin Video Player Activity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5c6008074af048517232cebb1a17910a1789b75)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 
 ## 23 Dec 2026 • 01:45 MYT — `ca28c0f`
 
@@ -824,13 +832,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e826cbbf40911e2717a6bc9e74014f08ab660ad5)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 22 Dec 2026 • 01:37 MYT — `7241db0`
-
-**fix(music): show full queue title in compact embed**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7241db0ddf8eef91cd771bbe9ed5785ed1f16dea)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
 
 ---
 
