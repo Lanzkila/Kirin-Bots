@@ -4,7 +4,19 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 15:50 MYT_
+_Generated: 22 Dec 2026 • 17:51 MYT_
+
+## 22 Dec 2026 • 17:51 MYT — `435cda8`
+
+**fix(android): remove blue splash flash before branded intro**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/435cda888e88afff6709837304617cf579a6553b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ➕ Added: `android/app/src/main/res/values-night/kirinbots_icon_colors.xml`
+- ✏️ Updated: `android/app/src/main/res/values/kirinbots_icon_colors.xml`
+- ✏️ Updated: `android/app/src/main/res/values/styles.xml`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 15:50 MYT — `0329a02`
 
@@ -754,13 +766,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5c0267e76aadc16cb91ed404d241ec207483c238)
 
 - ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-
-## 19 Dec 2026 • 01:22 MYT — `2f127cd`
-
-**docs(android): add v0.3.21 streaming pre-release notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f127cd05193caa2b91e6be2cd5a0091740f261d)
-
-- ➕ Added: `android/release notes/0.3.21.md`
 
 ---
 
