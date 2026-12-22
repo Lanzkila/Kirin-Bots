@@ -4,7 +4,21 @@
 
 _Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 16:25 MYT_
+_Generated: 22 Dec 2026 • 16:33 MYT_
+
+## 22 Dec 2026 • 16:33 MYT — `2ee1bff`
+
+**ui(desktop): refine notifications refresh status**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2ee1bff424421dcec96be1c5b19f833ac160845f)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ✏️ Updated: `desktop/scripts/check-ui.mjs`
+- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
+- ✏️ Updated: `desktop/ui/index.html`
+- ✏️ Updated: `desktop/ui/main.js`
+- ➕ Added: `desktop/ui/notification-time.js`
+- ✏️ Updated: `desktop/ui/style.css`
 
 ## 22 Dec 2026 • 16:24 MYT — `b84818d`
 
@@ -802,13 +816,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ce6fc250ae145e1ef96713a6648a1e4b291fea2)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 16 Dec 2026 • 15:52 MYT — `4a3f54a`
-
-**fix(desktop): clarify Auto interval apply action [skip ci]**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a3f54ab2b6507732ea1a0d3fedb84c701a054a7)
-
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
