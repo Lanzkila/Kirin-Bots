@@ -4,7 +4,15 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 01:44 MYT_
+_Generated: 23 Dec 2026 • 01:45 MYT_
+
+## 23 Dec 2026 • 01:45 MYT — `ca28c0f`
+
+**fix(video): route Activity SDK and YouTube player through mappings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ca28c0fe4e98428f11338ac0b10ee405d1f4a697)
+
+- ✏️ Updated: `window-nodejs/activity/README.md`
+- ✏️ Updated: `window-nodejs/activity/app.js`
 
 ## 23 Dec 2026 • 01:43 MYT — `cdc935c`
 
@@ -823,13 +831,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7241db0ddf8eef91cd771bbe9ed5785ed1f16dea)
 
 - ✏️ Updated: `window-nodejs/src/music.js`
-
-## 22 Dec 2026 • 01:37 MYT — `c1d7e23`
-
-**fix(music): harden queue title action identity**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1d7e23f3bff5b1b13defc35c7e881df3bce8df0)
-
-- ✏️ Updated: `window-nodejs/src/music-panel.js`
 
 ---
 
