@@ -24,7 +24,8 @@ Prefix command (replace \`~\` with the server's configured prefix):
 3. Run yt-dlp in metadata-only mode. Do not use cookies, account login, proxies or alternate player clients.
 4. Select one progressive HTTPS MP4 from googlevideo.com containing both audio and video. HLS/DASH and split audio/video streams are excluded.
 5. Download with bounded redirects, MIME and MP4 signature checks, a 45-second timeout and a strict byte limit.
-6. Send the MP4 through the bot's existing Discord client as a channel attachment. Discord can then display its native video attachment player when the file and client support it.
+6. Send the MP4 through the bot's existing Discord client as a channel attachment. When `Embed Links` is available, the same message also contains a separate YouTube Video panel with a large thumbnail, title, channel, duration, MP4 resolution and **TONTON VIDEO** / **REFRESH** buttons.
+7. The native Discord attachment player remains the actual uploaded MP4. The panel's TONTON VIDEO button opens the original YouTube page; REFRESH updates panel metadata without replacing the attached MP4.
 
 The upload limit defaults to 20 MiB. Set \`KIRIN_YOUTUBE_MAX_UPLOAD_BYTES\` in \`.env\` to a value from 1 MiB through 24 MiB. The bot needs View Channel, Send Messages and Attach Files in the destination channel. yt-dlp must be installed and available through PATH or \`YTDLP_PATH\`.
 
@@ -43,4 +44,5 @@ The upload limit defaults to 20 MiB. Set \`KIRIN_YOUTUBE_MAX_UPLOAD_BYTES\` in \
 - An owner-disabled embed, age/account restriction, private/deleted video or unavailable oEmbed check stops the process. The bot does not bypass those restrictions.
 - Many high-resolution or long videos exceed the Discord attachment size limit. The command selects a progressive MP4 that fits when yt-dlp reports its size; otherwise it stops without uploading.
 - A successful \`ATTACHMENT_SENT\` response means Discord accepted the message and file. Verify actual inline playback in the Discord clients being used; it is not guaranteed by extraction alone.
+- When `Embed Links` is missing, the bot still sends the MP4 attachment with a plain title and a YouTube link button, but the metadata panel is omitted.
 - This command is separate from \`src/video.js\`, the existing \`/video\` command, music playback and voice state.

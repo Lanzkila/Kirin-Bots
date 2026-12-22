@@ -96,3 +96,12 @@ YouTube Live dedicated panel (Windows NodeJS)
 - [DONE] Add automated coverage for live panel payloads, status mapping, thumbnail host validation, refresh authorization and message updates.
 - [TODO] Verify an active live stream, an upcoming stream and an ended stream in a controlled Discord channel on desktop and Android. Automated fixtures do not prove real YouTube metadata/thumbnail availability.
 - Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js` and `/video` are unchanged; no Android or Python port.
+
+YouTube MP4 dedicated video panel (Windows NodeJS)
+- [DONE] Add a non-live YouTube Video embed panel with a large 16:9 thumbnail, title, channel, duration, MP4 label and selected progressive resolution.
+- [DONE] Keep the actual downloaded MP4 as a Discord file attachment in the same message; do not replace the native Discord video attachment player with the metadata panel.
+- [DONE] Add TONTON VIDEO and REFRESH controls. Refresh re-reads metadata and edits the embed while retaining the existing message attachments.
+- [DONE] Keep a safe attachment-only fallback (title, attachment and source link button) if Embed Links permission is missing.
+- [DONE] Add tests for panel metadata, thumbnail host validation, attachment-plus-panel delivery, permission fallback and attachment preservation during refresh.
+- [TODO] Verify MP4 attachment playback and panel rendering in a controlled Discord channel on desktop and Android.
+- Scope: Windows NodeJS source only (`window-nodejs/`). The existing `/video` command and `src/video.js` are unchanged; the YouTube Live panel remains separate.

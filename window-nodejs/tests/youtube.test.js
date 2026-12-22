@@ -16,7 +16,9 @@ const {
   safeFilename,
   sendToChannel,
   createLivePanelPayload,
+  createYouTubeVideoPanelPayload,
   refreshLivePanel,
+  refreshYouTubeVideoPanel,
   formatResult
 } = require('../src/youtube');
 
@@ -418,10 +420,18 @@ test('sendToChannel menghantar MP4 sebagai attachment Discord selepas semakan lu
   assert.equal(calls, 2);
 
   const payload = channel.getPayload();
-  assert.equal(payload.content, 'Kirin YouTube Test');
+  assert.equal(payload.embeds.length, 1);
+  assert.equal(payload.embeds[0].title, 'Kirin YouTube Test');
+  assert.equal(payload.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
+  assert.equal(payload.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '360p');
+  assert.equal(payload.embeds[0].fields.find(field => field.name === 'FORMAT').value, 'MP4');
+  assert.equal(payload.components[0].components[0].label, 'TONTON VIDEO');
+  assert.equal(payload.components[0].components[0].url, WATCH_URL);
+  assert.equal(payload.components[0].components[1].custom_id, 'kirin:ytvideo:refresh:' + VIDEO_ID);
   assert.deepEqual(payload.allowedMentions, { parse: [] });
   assert.equal(payload.files[0].name, 'Kirin YouTube Test.mp4');
   assert.deepEqual(payload.files[0].attachment, bytes);
+  assert.equal(result.panel, true);
 });
 
 test('sendToChannel tidak menghantar apabila HTTP 401 gagal mengesahkan akses', async () => {
@@ -562,5 +572,110 @@ test('refreshLivePanel menolak custom ID tidak sah dan mesej bukan milik bot', a
     message: { author: { id: 'different-user' }, embeds: [], edit() {} }
   });
   assert.equal(invalidMessage.status, 'INVALID_LIVE_PANEL');
+});
+
+
+test('createYouTubeVideoPanelPayload memaparkan thumbnail, metadata dan resolusi MP4', () => {
+  const panel = createYouTubeVideoPanelPayload(
+    parseYouTubeUrl(WATCH_URL),
+    {
+      title: 'Kirin Video Demo',
+      uploader: 'Kirin Channel',
+      description: 'Penerangan ringkas video.',
+      duration: 754,
+      thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg'
+    },
+    { height: 720 }
+  );
+  assert.equal(panel.embeds[0].title, 'Kirin Video Demo');
+  assert.equal(panel.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/hqdefault.jpg');
+  assert.equal(panel.embeds[0].fields.find(field => field.name === 'DURASI').value, '12:34');
+  assert.equal(panel.embeds[0].fields.find(field => field.name === 'RESOLUSI').value, '720p');
+  assert.equal(panel.embeds[0].fields.find(field => field.name === 'FORMAT').value, 'MP4');
+  assert.equal(panel.embeds[0].fields.find(field => field.name === 'CHANNEL').value, 'Kirin Channel');
+  assert.equal(panel.components[0].components[0].label, 'TONTON VIDEO');
+  assert.equal(panel.components[0].components[0].url, WATCH_URL);
+  assert.equal(panel.components[0].components[1].custom_id, 'kirin:ytvideo:refresh:' + VIDEO_ID);
+
+  const unsafeThumbnail = createYouTubeVideoPanelPayload(
+    parseYouTubeUrl(WATCH_URL),
+    { thumbnail: 'https://example.com/fake-preview.jpg' },
+    {}
+  );
+  assert.equal(unsafeThumbnail.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
+});
+
+test('sendToChannel masih menghantar attachment MP4 jika Embed Links tiada', async () => {
+  const channel = channelMock();
+  channel.value.permissionsFor = () => ({
+    has: permission => permission !== 'EmbedLinks'
+  });
+  const bytes = mp4Buffer('fallback-mp4');
+  let calls = 0;
+  const result = await sendToChannel(channel.value, WATCH_URL, {
+    maxBytes: MAX_BYTES,
+    fetchImpl: async () => {
+      calls += 1;
+      return calls === 1 ? oembedResponse() : mediaResponse(bytes);
+    },
+    spawnImpl: fakeSpawn(metadata([candidate({ filesize: 500 })]))
+  });
+  const payload = channel.getPayload();
+  assert.equal(result.status, 'ATTACHMENT_SENT');
+  assert.equal(result.panel, false);
+  assert.equal(payload.embeds, undefined);
+  assert.equal(payload.content, 'Kirin YouTube Test');
+  assert.equal(payload.files[0].name, 'Kirin YouTube Test.mp4');
+  assert.equal(payload.components[0].components.length, 1);
+  assert.equal(payload.components[0].components[0].url, WATCH_URL);
+});
+
+test('refreshYouTubeVideoPanel mengemas kini metadata tanpa membuang attachment MP4 asal', async () => {
+  let editedPayload = null;
+  let deferred = false;
+  const interaction = {
+    customId: 'kirin:ytvideo:refresh:' + VIDEO_ID,
+    client: { user: { id: 'bot-user-id' } },
+    message: {
+      author: { id: 'bot-user-id' },
+      embeds: [{ footer: { text: 'Kirin-Bots · YouTube Video' } }],
+      attachments: {
+        values() {
+          return [{
+            id: 'attachment-123',
+            name: 'Kirin Video.mp4',
+            description: 'Video YouTube MP4'
+          }][Symbol.iterator]();
+        }
+      },
+      async edit(payload) { editedPayload = payload; }
+    },
+    async deferUpdate() { deferred = true; }
+  };
+  const result = await refreshYouTubeVideoPanel(interaction, {
+    spawnImpl: fakeSpawn({
+      title: 'Refreshed Kirin Video',
+      uploader: 'Kirin Channel',
+      duration: 305,
+      formats: [candidate({ height: 480 })]
+    })
+  });
+  assert.equal(deferred, true);
+  assert.equal(result.status, 'VIDEO_PANEL_REFRESHED');
+  assert.equal(editedPayload.embeds[0].title, 'Refreshed Kirin Video');
+  assert.deepEqual(editedPayload.attachments, [{
+    id: 'attachment-123',
+    filename: 'Kirin Video.mp4',
+    description: 'Video YouTube MP4'
+  }]);
+});
+
+test('refreshYouTubeVideoPanel menolak panel yang bukan milik bot', async () => {
+  const invalid = await refreshYouTubeVideoPanel({
+    customId: 'kirin:ytvideo:refresh:' + VIDEO_ID,
+    client: { user: { id: 'bot-user-id' } },
+    message: { author: { id: 'another-user' }, embeds: [], edit() {} }
+  });
+  assert.equal(invalid.status, 'INVALID_VIDEO_PANEL');
 });
 

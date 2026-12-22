@@ -17,6 +17,8 @@ const MAX_STDERR_BYTES = 64 * 1024;
 const LIVE_METADATA_TIMEOUT_MS = 25_000;
 const LIVE_PANEL_FOOTER = 'Kirin-Bots · YouTube Live';
 const LIVE_PANEL_REFRESH_PREFIX = 'kirin:ytlive:refresh:';
+const VIDEO_PANEL_FOOTER = 'Kirin-Bots · YouTube Video';
+const VIDEO_PANEL_REFRESH_PREFIX = 'kirin:ytvideo:refresh:';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',
@@ -502,7 +504,16 @@ async function inspectYouTube(input, options = {}) {
     watchUrl: parsed.canonicalUrl,
     title,
     author: precheck.author,
-    candidate
+    candidate,
+    videoMetadata: {
+      title,
+      channel: metadata.channel || metadata.uploader || metadata.creator || precheck.author || null,
+      description: metadata.description || null,
+      thumbnail: metadata.thumbnail || null,
+      thumbnails: metadata.thumbnails || null,
+      duration: metadata.duration ?? null,
+      height: candidate.height
+    }
   };
 }
 
@@ -764,6 +775,117 @@ function createLivePanelPayload(parsed, metadata = {}, options = {}) {
   };
 }
 
+
+function createYouTubeVideoPanelPayload(parsed, metadata = {}, candidate = {}, options = {}) {
+  const title = safeMessageContent(metadata.title || 'YouTube Video').slice(0, 256);
+  const channel = safeMessageContent(metadata.channel || metadata.uploader || metadata.creator || 'Channel YouTube').slice(0, 256);
+  const description = safeMessageContent(metadata.description || 'Video YouTube berjaya diproses sebagai attachment MP4.')
+    .slice(0, 900);
+  const duration = formatLiveDuration(metadata.duration) || 'Tidak tersedia';
+  const height = Number(candidate && candidate.height || metadata.height);
+  const resolution = Number.isFinite(height) && height > 0 ? height + 'p' : 'Tidak tersedia';
+
+  const components = [{
+    type: 1,
+    components: [
+      {
+        type: 2,
+        style: 5,
+        label: 'TONTON VIDEO',
+        url: parsed.canonicalUrl
+      },
+      ...(options.includeRefresh === false ? [] : [{
+        type: 2,
+        style: 2,
+        label: 'REFRESH',
+        custom_id: VIDEO_PANEL_REFRESH_PREFIX + parsed.videoId
+      }])
+    ]
+  }];
+
+  return {
+    embeds: [{
+      color: 0x5865F2,
+      title,
+      url: parsed.canonicalUrl,
+      description,
+      image: { url: liveThumbnail(metadata, parsed.videoId) },
+      fields: [
+        { name: 'DURASI', value: duration, inline: true },
+        { name: 'RESOLUSI', value: resolution, inline: true },
+        { name: 'FORMAT', value: 'MP4', inline: true },
+        { name: 'CHANNEL', value: channel, inline: false }
+      ],
+      footer: { text: VIDEO_PANEL_FOOTER }
+    }],
+    components,
+    allowedMentions: { parse: [] }
+  };
+}
+
+async function refreshYouTubeVideoPanel(interaction, options = {}) {
+  const customId = String(interaction && interaction.customId || '');
+  const match = /^kirin:ytvideo:refresh:([A-Za-z0-9_-]{11})$/.exec(customId);
+  if (!match) {
+    return { status: 'INVALID_VIDEO_PANEL', reason: 'ID refresh panel video tidak sah.' };
+  }
+
+  const message = interaction.message;
+  const botUserId = interaction.client && interaction.client.user && interaction.client.user.id;
+  const messageAuthorId = message && message.author && message.author.id;
+  const footerMatches = Array.isArray(message && message.embeds) &&
+    message.embeds.some(embed => embed && embed.footer && embed.footer.text === VIDEO_PANEL_FOOTER);
+  if (!message || !botUserId || messageAuthorId !== botUserId || !footerMatches ||
+      typeof message.edit !== 'function') {
+    return { status: 'INVALID_VIDEO_PANEL', reason: 'Mesej ini bukan panel YouTube Video milik bot.' };
+  }
+
+  const parsed = {
+    videoId: match[1],
+    canonicalUrl: 'https://www.youtube.com/watch?v=' + match[1]
+  };
+
+  await interaction.deferUpdate();
+
+  let metadata;
+  try {
+    metadata = await runYtDlp(parsed.canonicalUrl, {
+      spawnImpl: options.spawnImpl,
+      ytdlpPath: options.ytdlpPath,
+      timeoutMs: options.refreshTimeoutMs || YTDLP_TIMEOUT_MS
+    });
+  } catch (error) {
+    return {
+      status: 'VIDEO_PANEL_REFRESH_FAILED',
+      reason: String(error && error.message || error).slice(0, 300)
+    };
+  }
+
+  let candidate = null;
+  try {
+    candidate = selectProgressiveMp4(metadata.formats, options.maxBytes ?? parseUploadLimit());
+  } catch {
+    // Metadata can still refresh if upload-size configuration is unavailable.
+  }
+
+  const retainedAttachments = Array.from(message.attachments?.values?.() || []).map(attachment => ({
+    id: attachment.id,
+    filename: attachment.name,
+    ...(attachment.description ? { description: attachment.description } : {})
+  }));
+
+  await message.edit({
+    ...createYouTubeVideoPanelPayload(parsed, metadata, candidate || {}),
+    attachments: retainedAttachments
+  });
+
+  return {
+    status: 'VIDEO_PANEL_REFRESHED',
+    videoId: parsed.videoId,
+    title: safeMessageContent(metadata.title || 'YouTube Video')
+  };
+}
+
 async function readLiveMetadata(parsed, options = {}) {
   try {
     return await runYtDlp(parsed.canonicalUrl, {
@@ -913,9 +1035,10 @@ async function sendToChannel(channel, input, options = {}) {
   }
 
   let maxBytes;
+  let access;
   try {
     maxBytes = options.maxBytes ?? parseUploadLimit();
-    checkChannelAccess(channel);
+    access = checkChannelAccess(channel);
   } catch (error) {
     return {
       status: error.code || 'INVALID_CONFIGURATION',
@@ -948,15 +1071,34 @@ async function sendToChannel(channel, input, options = {}) {
       timeoutMs: options.downloadTimeoutMs
     });
     const filename = safeFilename(inspected.title);
-    const sent = await channel.send({
-      content: safeMessageContent(inspected.title),
-      files: [{
-        attachment: media.buffer,
-        name: filename,
-        description: 'Video YouTube'
-      }],
-      allowedMentions: { parse: [] }
-    });
+    const parsedVideo = {
+      videoId: inspected.videoId,
+      canonicalUrl: inspected.watchUrl
+    };
+    const embedAllowed = access.embedLinksAllowed !== false;
+    const panel = createYouTubeVideoPanelPayload(
+      parsedVideo,
+      inspected.videoMetadata || { title: inspected.title, author: inspected.author },
+      inspected.candidate,
+      { includeRefresh: embedAllowed }
+    );
+    const files = [{
+      attachment: media.buffer,
+      name: filename,
+      description: 'Video YouTube MP4'
+    }];
+    const payload = embedAllowed
+      ? { ...panel, files }
+      : {
+        content: safeMessageContent(inspected.title),
+        components: panel.components.map(row => ({
+          ...row,
+          components: row.components.filter(component => component.style === 5)
+        })),
+        files,
+        allowedMentions: { parse: [] }
+      };
+    const sent = await channel.send(payload);
 
     return {
       status: 'ATTACHMENT_SENT',
@@ -964,7 +1106,9 @@ async function sendToChannel(channel, input, options = {}) {
       videoId: inspected.videoId,
       messageId: sent && sent.id || null,
       filename,
-      bytes: media.bytes
+      bytes: media.bytes,
+      panel: embedAllowed,
+      previewAllowed: embedAllowed
     };
   } catch (error) {
     return {
@@ -984,8 +1128,11 @@ function formatResult(result) {
     return '✅ Panel khas YouTube Live sudah dihantar ke channel. Gunakan butang Tonton Live untuk membuka siaran atau REFRESH untuk menyemak semula status.';
   }
   if (result.status === 'ATTACHMENT_SENT') {
+    const panelText = result.panel === false
+      ? 'Panel metadata tidak dipaparkan kerana permission Embed Links tiada.'
+      : 'Panel YouTube Video turut dipaparkan.';
     return '✅ Video **' + safeMessageContent(result.title) +
-      '** dihantar sebagai attachment MP4. Discord telah menerima fail; semak paparan player dalam channel.';
+      '** dihantar sebagai attachment MP4. ' + panelText + ' Semak paparan player dalam channel.';
   }
   const messages = {
     EMBEDDING_RESTRICTED: 'Video ini menyekat embedding luar. Tiada cubaan memintas sekatan dibuat.',
@@ -1028,8 +1175,10 @@ module.exports = {
   resolveLiveState,
   formatLiveDuration,
   createLivePanelPayload,
+  createYouTubeVideoPanelPayload,
   sendLiveLinkToChannel,
   refreshLivePanel,
+  refreshYouTubeVideoPanel,
   sendToChannel,
   formatResult
 };

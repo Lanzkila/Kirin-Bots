@@ -599,6 +599,32 @@ client.on(Events.InteractionCreate, async interaction => {
     }
   }
   if (interaction.isButton() && interaction.inGuild() &&
+      interaction.customId.startsWith('kirin:ytvideo:refresh:')) {
+    try {
+      const result = await youtube.refreshYouTubeVideoPanel(interaction);
+      if (result.status !== 'VIDEO_PANEL_REFRESHED') {
+        const payload = {
+          content: '❌ Panel YouTube Video tidak dapat dikemas kini: ' + (result.reason || 'metadata tidak tersedia.'),
+          flags: MessageFlags.Ephemeral,
+          allowedMentions: { parse: [] }
+        };
+        if (interaction.deferred || interaction.replied) await interaction.followUp(payload);
+        else await interaction.reply(payload);
+      }
+    } catch (error) {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'YouTube Video panel refresh', error).catch(() => {});
+      const payload = {
+        content: '❌ Refresh YouTube Video gagal. Cuba semula.',
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      };
+      if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
+      else await interaction.reply(payload).catch(() => {});
+    }
+    return;
+  }
+  if (interaction.isButton() && interaction.inGuild() &&
       interaction.customId.startsWith('kirin:ytlive:refresh:')) {
     try {
       const result = await youtube.refreshLivePanel(interaction);
