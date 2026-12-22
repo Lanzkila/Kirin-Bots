@@ -1152,8 +1152,6 @@ private fun CommandsPage(scrollState: ScrollState) {
     }
 
     Text("COMMANDS", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    Text("Android command port", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-    Text("Arahan didaftarkan apabila bot disambungkan. Arahan moderation memerlukan permission Discord yang sepadan. AutoMod memerlukan Message Content Intent diaktifkan pada Discord Developer Portal.")
     sections.forEach { section ->
         val expanded = expandedSection == section.first
         Card(
