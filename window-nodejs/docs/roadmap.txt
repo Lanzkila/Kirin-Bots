@@ -106,7 +106,7 @@ YouTube Video Player — Windows NodeJS
 - [DONE] Add a separate KIRIN VIDEO PLAYER metadata panel with title, channel, duration, source resolution information and a direct YouTube link.
 - [DONE] Keep active, upcoming and archived YouTube Live streams on the existing two-message KIRIN LIVE PLAYER flow.
 - [DONE] Keep `src/video.js`, `/video`, Music Player, Android and Python outside this implementation.
-- [WIP] Automated tests cover metadata-only preparation, preview-first message ordering, Embed Links fallback, panel-send failure and Live routing. Real inline playback still requires a Discord client test.
+- [DONE] Automated tests cover metadata-only preparation, preview-first message ordering, Embed Links fallback, panel-send failure and Live routing. Windows Node.js CI run [#51131442634](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51131442634) passed syntax checks and the full test suite; Windows Desktop CI also passed the bot test suite and desktop JavaScript checks. Real inline playback still requires a Discord client test.
 - [DONE] Remove the Activity frontend, Application ID placeholder, URL Mapping instructions and GitHub Pages workflow; `/yt` no longer requires an external hosting service.
 - Scope: Windows NodeJS only (`window-nodejs/`). Legacy MP4 helpers remain for compatibility but are not called by `/yt` or `~yt`.
 
