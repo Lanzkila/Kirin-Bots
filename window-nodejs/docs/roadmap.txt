@@ -160,6 +160,6 @@ Expanded Music Lyrics — Windows NodeJS
 - [DONE] Bound lyrics cache to 300 LRU entries, retain positive/negative TTLs and deduplicate concurrent requests per track.
 - [DONE] Prefetch the next queued track off the playback path using a single worker, duplicate-job sharing and a five-item queue cap.
 - [DONE] Add regression tests and docs/music-lyrics.md.
-- [WIP] Run the Windows Node.js syntax check and complete test suite after the integration.
+- [DONE] Run the Windows Node.js syntax check and complete test suite: CI #51394440203 passed all 143 tests (0 failures).
 - [TODO] Verify the slash-command option deployment and panel/button behavior in a real Discord server.
 - Scope: Windows NodeJS only. Android, Python, Desktop UI and generic /video are unchanged.
