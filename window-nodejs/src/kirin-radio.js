@@ -161,6 +161,7 @@ function createRadioManager(options = {}) {
   const ffmpegPath = options.ffmpegPath || (() => process.env.FFMPEG_PATH || 'ffmpeg');
   const store = loadStore(stationFile);
   const sessions = new Map();
+  const startingGuilds = new Set();
 
   function stations(guildId) {
     return (store.guilds[String(guildId)] || []).map(item => ({ ...item }));
@@ -198,7 +199,8 @@ function createRadioManager(options = {}) {
   }
 
   function isActive(guildId) {
-    return sessions.has(String(guildId));
+    const gid = String(guildId);
+    return sessions.has(gid) || startingGuilds.has(gid);
   }
 
   function snapshot(session) {
@@ -244,7 +246,9 @@ function createRadioManager(options = {}) {
     session.status = 'stopped';
     session.generation += 1;
     if (session.retryTimer) clearTimeout(session.retryTimer);
+    if (session.startupTimer) clearTimeout(session.startupTimer);
     session.retryTimer = null;
+    session.startupTimer = null;
     stopProcess(session);
     try { session.player?.stop(true); } catch {}
     try { session.connection?.destroy(); } catch {}
@@ -261,6 +265,8 @@ function createRadioManager(options = {}) {
     session.status = 'reconnecting';
     const exponent = Math.min(Math.max(session.reconnectCount - 1, 0), 4);
     const delay = Math.min(MAX_RECONNECT_DELAY_MS, DEFAULT_RECONNECT_DELAY_MS * (2 ** exponent));
+    if (session.startupTimer) clearTimeout(session.startupTimer);
+    session.startupTimer = null;
     session.retryTimer = setTimeout(() => {
       session.retryTimer = null;
       startStream(session, false).catch(startError => scheduleReconnect(session, startError));
@@ -305,6 +311,12 @@ function createRadioManager(options = {}) {
       session.resource = resource;
       session.status = 'buffering';
       session.player.play(resource);
+      session.startupTimer = setTimeout(() => {
+        if (!session.stopping && sessions.get(session.guildId) === session && session.status !== 'live') {
+          scheduleReconnect(session, new Error('Radio tidak mula menghasilkan audio dalam masa 30 saat.'));
+        }
+      }, 30_000);
+      session.startupTimer.unref?.();
       return true;
     } catch (error) {
       launchError = error;
@@ -326,55 +338,70 @@ function createRadioManager(options = {}) {
   async function play(context, stationId, musicState) {
     const guildId = String(context?.guildId || context?.guild?.id || '');
     const voiceChannel = context?.member?.voice?.channel;
-    if (!guildId || !context?.guild || !voiceChannel) throw new Error('Masuk voice channel dahulu sebelum menggunakan radio.');
-    if (sessions.has(guildId)) throw new Error('Radio sudah dimainkan dalam server ini. Gunakan /radio nowplaying atau /radio stop.');
+    if (!guildId || !context?.guild || !voiceChannel) {
+      throw new Error('Masuk voice channel dahulu sebelum menggunakan radio.');
+    }
+    if (sessions.has(guildId) || startingGuilds.has(guildId)) {
+      throw new Error('Radio sedang dimainkan atau sedang disediakan dalam server ini.');
+    }
     if (musicState && (musicState.connection || musicState.current || musicState.queue?.length ||
         (musicState.player?.state?.status && musicState.player.state.status !== voiceApi.AudioPlayerStatus.Idle))) {
       throw new Error('Music Player masih mempunyai sesi Voice atau queue. Hentikan dan biarkan bot keluar daripada voice dahulu sebelum memulakan radio.');
     }
 
-    const station = stations(guildId).find(item => item.id.toLowerCase() === String(stationId || '').trim().toLowerCase());
-    if (!station) throw new Error('ID stesen tidak dijumpai. Gunakan /radio list untuk melihat ID yang sah.');
-    const safeUrl = await validateRadioUrl(station.url, lookupHost);
-    const connection = voiceApi.joinVoiceChannel({
-      channelId: voiceChannel.id,
-      guildId,
-      adapterCreator: context.guild.voiceAdapterCreator,
-      selfDeaf: true
-    });
-    const session = {
-      guildId,
-      station: { ...station, url: safeUrl },
-      voiceChannelId: voiceChannel.id,
-      panelMessage: null,
-      panelUpdatePending: false,
-      connection,
-      player: voiceApi.createAudioPlayer({ behaviors: { noSubscriber: voiceApi.NoSubscriberBehavior.Pause } }),
-      resource: null,
-      proc: null,
-      retryTimer: null,
-      reconnectCount: 0,
-      status: 'connecting',
-      lastError: '',
-      stopping: false,
-      launching: false,
-      generation: 0
-    };
-
+    startingGuilds.add(guildId);
+    let session = null;
     try {
-      // Reserve the guild before the first await to prevent parallel /radio play races.
+      const station = stations(guildId).find(item => item.id.toLowerCase() === String(stationId || '').trim().toLowerCase());
+      if (!station) throw new Error('ID stesen tidak dijumpai. Gunakan /radio list untuk melihat ID yang sah.');
+      const safeUrl = await validateRadioUrl(station.url, lookupHost);
+      if (sessions.has(guildId)) throw new Error('Satu sesi radio baru telah dimulakan.');
+
+      const connection = voiceApi.joinVoiceChannel({
+        channelId: voiceChannel.id,
+        guildId,
+        adapterCreator: context.guild.voiceAdapterCreator,
+        selfDeaf: true
+      });
+      session = {
+        guildId,
+        station: { ...station, url: safeUrl },
+        voiceChannelId: voiceChannel.id,
+        panelMessage: null,
+        panelUpdatePending: false,
+        connection,
+        player: voiceApi.createAudioPlayer({ behaviors: { noSubscriber: voiceApi.NoSubscriberBehavior.Pause } }),
+        resource: null,
+        proc: null,
+        retryTimer: null,
+        startupTimer: null,
+        reconnectCount: 0,
+        liveSince: 0,
+        status: 'connecting',
+        lastError: '',
+        stopping: false,
+        launching: false,
+        generation: 0
+      };
+
+      // Reserve the guild before waiting for Discord Voice readiness.
       sessions.set(guildId, session);
       await voiceApi.entersState(connection, voiceApi.VoiceConnectionStatus.Ready, VOICE_READY_TIMEOUT_MS);
       if (sessions.get(guildId) !== session || session.stopping) throw new Error('Sesi radio telah dibatalkan.');
       connection.subscribe(session.player);
       session.player.on(voiceApi.AudioPlayerStatus.Playing, () => {
         if (session.stopping || sessions.get(guildId) !== session) return;
+        if (session.liveSince && Date.now() - session.liveSince >= 60_000) session.reconnectCount = 0;
+        session.liveSince = Date.now();
         session.status = 'live';
-        session.reconnectCount = 0;
+        if (session.startupTimer) clearTimeout(session.startupTimer);
+        session.startupTimer = null;
         updatePanel(session);
       });
       session.player.on(voiceApi.AudioPlayerStatus.Idle, () => {
-        if (!session.stopping && sessions.get(guildId) === session) scheduleReconnect(session, new Error('Stream radio tamat atau terputus.'));
+        if (!session.stopping && sessions.get(guildId) === session) {
+          scheduleReconnect(session, new Error('Stream radio tamat atau terputus.'));
+        }
       });
       session.player.on('error', error => scheduleReconnect(session, error));
       connection.on('error', error => {
@@ -387,8 +414,10 @@ function createRadioManager(options = {}) {
       await startStream(session, true);
       return snapshot(session);
     } catch (error) {
-      teardown(session);
+      if (session) teardown(session);
       throw error;
+    } finally {
+      startingGuilds.delete(guildId);
     }
   }
 
