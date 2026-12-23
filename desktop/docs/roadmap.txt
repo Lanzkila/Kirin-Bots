@@ -1,3 +1,10 @@
+Desktop release-note separation — 0.1.13 / 0.1.14 (WIP 2026-12-24)
+- [DONE] Restore `desktop/release notes/0.1.13.md` to the original shared mascot and Windows application icon scope recorded when 0.1.13 was first prepared.
+- [DONE] Move subsequent Desktop additions — NSIS installer branding, Manual App Updates safety, Overview/Console/Notifications/Presence UI, Settings categories and preferences, RGB navigation, header alignment, responsive layouts and UI fixes — into `desktop/release notes/0.1.14.md`.
+- [DONE] Keep the existing `desktop-v0.1.13` release and its assets untouched; do not rebuild or replace an installer as part of this documentation split.
+- [DONE] Do not edit the Desktop release trigger or publish `desktop-v0.1.14`; release preparation remains separate from note separation.
+- [TODO] Verify the split notes against the next Desktop source/release build before publishing 0.1.14.
+
 Desktop existing release installer replacement — DONE (2026-12-22)
 - [DONE] Add a dedicated Windows Desktop replacement workflow modeled on `.github/workflows/android-replace-apk.yml`, with its own `.github/triggers/desktop-replace-installer.trigger`; keep the Android pipeline separate.
 - [DONE] Pin the one-shot replacement to existing `desktop-v0.1.13`, source SHA `9b5cc4ce13ea60b7b7633bb3f47736601a9ad65d`, and successful Windows Desktop CI run #51060911453.
