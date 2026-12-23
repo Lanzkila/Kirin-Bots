@@ -21,7 +21,7 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - XP chat dan voice, `/rank`, `/leaderboard`
 - Temp voice channel melalui `/settempvoice`
 - Gemini AI: `/ai`, mention bot dan `/setaichannel`
-- YouTube video preview: `/yt` dan `~yt` menerima pautan Share (`watch?v=...` atau `youtu.be/...`), menghantar URL kanonik untuk player native Discord dan panel metadata Kirin berasingan. Panel status Live berasingan dinyahaktifkan; `/video` kekal berasingan.
+- YouTube video preview: `/yt` dan `~yt` menerima pautan Share YouTube biasa atau YouTube Music (`music.youtube.com/watch?v=...`), menormalkan ID kepada URL video `youtube.com/watch?v=...`, lalu memaparkan thumbnail/player video native Discord — bukan audio. Panel metadata Kirin kekal berasingan; panel status Live dinyahaktifkan. `/video` kekal berasingan.
 - Muzik dengan panel kawalan gaya Lara: `/play`, `/nowplaying`, `/pause`, `/resume`, `/skip`, `/back`, `/stop`, `/queue`, `/loop`, `/shuffle`, `/autoplay`, `/volume`
 - Player skin RGB dengan 14 warna berputar; warna aksen yang sama digunakan pada panel player dan paparan/receipt queue. HEX tersuai turut digunakan pada kedua-duanya (request batal kekal merah).
 - Lyrics panel untuk lagu semasa melalui butang **Lirik lagu** pada panel player, slash command `/lyrics` atau prefix `~lyrics`. LiriQo menggabungkan Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu dan KuGou; LRCLIB kekal sebagai fallback bebas. PetitLyrics diberi keutamaan untuk metadata Jepun, manakala sumber lain dicuba untuk lagu Melayu, Indonesia dan English. Panel menunjukkan provider, menyokong LRC bertimestamp serta pagination. Ketersediaan bergantung pada katalog setiap lagu.
