@@ -10,6 +10,10 @@ const MAX_CACHE_ENTRIES = 300;
 const PAGE_CHAR_LIMIT = 3500;
 const cache = new Map();
 const inFlightLookups = new Map();
+const prefetchQueue = [];
+const queuedPrefetches = new Map();
+const MAX_PREFETCH_QUEUE = 5;
+let prefetchRunning = false;
 
 function normalize(value) {
   return String(value || '')
@@ -583,6 +587,68 @@ function parseLyricsSearchQuery(value) {
   return { title, author, album: '', duration: 0, url: null };
 }
 
+function prefetchLyrics(track, options = {}) {
+  const title = String(track?.title || '').trim();
+  const artist = String(track?.author || '').trim();
+  if (!title || !artist || /^unknown$/i.test(artist)) {
+    return Promise.resolve({ record: null, reason: 'Metadata tajuk atau artis lagu tidak mencukupi.' });
+  }
+
+  const key = cacheKey(track);
+  const cached = cacheRead(key);
+  if (cached) return Promise.resolve(cached);
+  const inFlight = inFlightLookups.get(key);
+  if (inFlight) return inFlight;
+  const queued = queuedPrefetches.get(key);
+  if (queued) return queued.promise;
+
+  let resolveJob;
+  const promise = new Promise(resolve => { resolveJob = resolve; });
+  const job = { key, track, options, promise, resolve: resolveJob };
+
+  if (prefetchQueue.length >= MAX_PREFETCH_QUEUE) {
+    const discarded = prefetchQueue.shift();
+    if (discarded) {
+      queuedPrefetches.delete(discarded.key);
+      discarded.resolve({
+        record: null,
+        reason: 'Prefetch digantikan oleh lagu yang lebih hampir dalam queue.'
+      });
+    }
+  }
+
+  prefetchQueue.push(job);
+  queuedPrefetches.set(key, job);
+  if (!prefetchRunning) void drainPrefetchQueue();
+  return promise;
+}
+
+async function drainPrefetchQueue() {
+  if (prefetchRunning) return;
+  prefetchRunning = true;
+  try {
+    while (prefetchQueue.length) {
+      const job = prefetchQueue.shift();
+      if (!job) continue;
+      try {
+        job.resolve(await lookupLyrics(job.track, job.options));
+      } catch (error) {
+        job.resolve({
+          record: null,
+          reason: String(error?.message || 'Prefetch lirik gagal.')
+        });
+      } finally {
+        if (queuedPrefetches.get(job.key) === job) {
+          queuedPrefetches.delete(job.key);
+        }
+      }
+    }
+  } finally {
+    prefetchRunning = false;
+    if (prefetchQueue.length) void drainPrefetchQueue();
+  }
+}
+
 function clearLyricsCache() {
   cache.clear();
 }
@@ -609,5 +675,6 @@ module.exports = {
   lyricsPages,
   parseLyricsSearchQuery,
   lookupLyrics,
+  prefetchLyrics,
   clearLyricsCache
 };
