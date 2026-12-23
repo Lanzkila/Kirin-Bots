@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:30 MYT_
+_Generated: 24 Dec 2026 • 02:31 MYT_
+
+## 24 Dec 2026 • 02:31 MYT — `36b2ca6`
+
+**Connect lyric follow and translation interactions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/36b2ca65f6a0430845bb4561b7735194470088e2)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
+## 24 Dec 2026 • 02:30 MYT — `860e341`
+
+**Add lyric translate download and follow controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/860e341a87e2de445041c86b0afae27a78eba1b1)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
 
 ## 24 Dec 2026 • 02:30 MYT — `e974c3c`
 
@@ -723,20 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c5a3fa63d2b0571944e82bff7f75d10c6c17bcd)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 23 Dec 2026 • 01:08 MYT — `53ad5f4`
-
-**test(youtube): verify full live panel action buttons**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/53ad5f46d2ec2beb64c58fda1864a9ec1f5f73b8)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:08 MYT — `e4c3ae8`
-
-**feat(youtube): restore full live panel action row**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4c3ae85071cb8dacd0c35780cfd5dcc1cb74f55)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
