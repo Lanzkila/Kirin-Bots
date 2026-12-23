@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:06 MYT_
+_Generated: 24 Dec 2026 • 01:07 MYT_
+
+## 24 Dec 2026 • 01:07 MYT — `17f1fb7`
+
+**test(youtube): assert disabled Live panel routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/17f1fb72153c66f8e6e0ff24657c072f5908f425)
+
+- ✏️ Updated: `window-nodejs/test/youtube.test.js`
 
 ## 24 Dec 2026 • 01:05 MYT — `2b6de80`
 
@@ -752,17 +759,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 20:22 MYT — `2391b9f`
-
-**fix(desktop): restore native SVG media settings icon**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2391b9f14bc260e1cc2209b866fccd0a94efdb44)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/style.css`
 
 ---
