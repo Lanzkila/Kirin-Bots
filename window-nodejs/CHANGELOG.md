@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:31 MYT_
+_Generated: 24 Dec 2026 • 02:33 MYT_
+
+## 24 Dec 2026 • 02:32 MYT — `8dfe9c5`
+
+**Document lyrics localization, downloads and Auto Follow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8dfe9c59a8bcacbf98d375295a5ee7b3071c13f0)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
+
+## 24 Dec 2026 • 02:32 MYT — `2f0f568`
+
+**Disclose lyrics text transfer in translation menu**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2f0f56893176a749f103d98777fc62c7a9b28262)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
+## 24 Dec 2026 • 02:32 MYT — `24ee1ee`
+
+**Disclose lyrics text transfer in translation menu**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24ee1ee7c06d7443c9a74c7e1b0e560bcb16097b)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
 
 ## 24 Dec 2026 • 02:31 MYT — `8cb3491`
 
@@ -708,35 +729,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `window-nodejs/activity/README.md`
 - ✏️ Updated: `window-nodejs/activity/app.js`
-
-## 23 Dec 2026 • 01:43 MYT — `cdc935c`
-
-**feat(video): add Kirin Discord Activity player UI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cdc935c6fe3141792173950e3b55d06f001f0695)
-
-- ➕ Added: `window-nodejs/activity/README.md`
-- ➕ Added: `window-nodejs/activity/app.js`
-- ➕ Added: `window-nodejs/activity/config.js`
-- ➕ Added: `window-nodejs/activity/index.html`
-- ➕ Added: `window-nodejs/activity/styles.css`
-
-## 23 Dec 2026 • 01:41 MYT — `0efd0b4`
-
-**feat(youtube): add Discord Activity video player flow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0efd0b48bbd72ec93485120378a7f204dfeb6837)
-
-- ✏️ Updated: `window-nodejs/package.json`
-- ✏️ Updated: `window-nodejs/src/commands.js`
-- ✏️ Updated: `window-nodejs/src/index.js`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:08 MYT — `6170ee3`
-
-**docs(roadmap): clarify live panel controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6170ee390d311bab57b8662b963b1bb5216dcf8c)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
