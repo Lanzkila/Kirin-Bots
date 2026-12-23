@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:29 MYT_
+_Generated: 24 Dec 2026 • 02:30 MYT_
+
+## 24 Dec 2026 • 02:30 MYT — `e974c3c`
+
+**Wire lyrics localization dependencies into Music**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e974c3c1a2859963b04fbba8efd1c4a0b71d13b7)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
 
 ## 24 Dec 2026 • 02:29 MYT — `c804a97`
 
@@ -730,13 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4c3ae85071cb8dacd0c35780cfd5dcc1cb74f55)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 01:07 MYT — `38e58b4`
-
-**test(youtube): preserve native preview when panel send fails**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38e58b471254acdfb876e18500ee61a5db3e7650)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
