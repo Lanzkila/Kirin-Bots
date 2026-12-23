@@ -163,3 +163,13 @@ Expanded Music Lyrics — Windows NodeJS
 - [DONE] Run the Windows Node.js syntax check and complete test suite: CI #51394440203 passed all 143 tests (0 failures).
 - [TODO] Verify the slash-command option deployment and panel/button behavior in a real Discord server.
 - Scope: Windows NodeJS only. Android, Python, Desktop UI and generic /video are unchanged.
+
+
+Morphe-inspired Lyrics Provider Expansion — Windows NodeJS
+- [DONE] Add direct LyricsPlus, LrcRed, bLyrics, AMLL and Genius adapters with bounded HTTP requests and TTML/HTML parsing.
+- [DONE] Add a 23-provider catalogue based on Morphe's source registry and mark each provider as direct, LiriQo gateway or not-yet-integrated.
+- [DONE] Keep LiriQo gateway providers distinct from direct integrations; do not claim unsupported account/session providers are active.
+- [DONE] Add provider-adapter mocks, response parsing checks and syntax-check coverage.
+- [WIP] Run Windows Node.js CI and verify that provider fallback tests pass.
+- [TODO] Test live provider response availability/rate limits and Discord display against a controlled track.
+- Scope: Windows NodeJS only. No Android, Python or Desktop implementation is changed.
