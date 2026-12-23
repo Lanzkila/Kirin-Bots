@@ -2,9 +2,40 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
+_Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 19:10 MYT_
+_Generated: 23 Dec 2026 • 12:52 MYT_
+
+## 23 Dec 2026 • 12:51 MYT — `b52f7e0`
+
+**fix(android): pause branded Compose splash without deleting source**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b52f7e0ca2b044ad133e28b2843e47b6594515e2)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 22 Dec 2026 • 19:39 MYT — `4ea6a46`
+
+**docs(android): correct source CI run number in 0.3.26 notes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ea6a46b63bf96b70c60769594257038b9782ab1)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 19:37 MYT — `d07a97a`
+
+**docs(android): record successful 0.3.26 APK replacement**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d07a97ab204ddb8ef9a48c989cdb885f7ab717ee)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ✏️ Updated: `android/release notes/0.3.26.md`
+
+## 22 Dec 2026 • 19:19 MYT — `a89c65f`
+
+**docs(android): align 0.3.26 notes with theme and navigation fixes**  
+By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a89c65f8d3a4b57cbd70bb37c5ed615901a822a4)
+
+- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ## 22 Dec 2026 • 19:09 MYT — `b566646`
 
@@ -713,49 +744,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 16:43 MYT — `3f212bc`
-
-**fix(android): make Discord Presence page fully opaque**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f212bcaa47e738554cd70c48cad39ee565fadcf)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 16:26 MYT — `a651a41`
-
-**fix(branding): repair mascot PNG integrity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a651a4140f1cd8b89dd6913071e710c01663cdf4)
-
-- ✏️ Updated: `android/app/src/main/res/drawable-nodpi/kirinbots_brand.png`
-
-## 20 Dec 2026 • 15:56 MYT — `e3a9148`
-
-**feat(branding): unify Kirin Bots mascot across desktop and Android**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3a91482968da3f0b505f57da541948af286d2e0)
-
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-- ➕ Added: `android/app/src/main/res/drawable-nodpi/kirinbots_brand.png`
-- ➕ Added: `android/app/src/main/res/drawable-nodpi/kirinbots_launcher.png`
-- ➕ Added: `android/app/src/main/res/drawable-nodpi/kirinbots_monochrome.png`
-- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_logo.xml`
-- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_logo_foreground.xml`
-- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_monochrome.xml`
-- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_notification.xml`
-- ✏️ Updated: `android/branding/README.md`
-- ➖ Deleted: `android/branding/kirin-bots-mark.svg`
-- ➖ Deleted: `android/branding/kirin-bots-wordmark.svg`
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 02:22 MYT — `48fb448`
-
-**chore(release): prepare Android 0.3.23 and Desktop 0.1.12**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/48fb448c8d91b36a383a70dcec7216003716de43)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-- ➕ Added: `android/release notes/0.3.23.md`
 
 ---
 
