@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:58 MYT_
 
+## 24 Dec 2026 • 02:58 MYT — `ed69bac`
+
+**Track standalone Kirin Radio roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed69bacb703dce900ac52cf7f68e61eb4fc3fc92)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
 ## 24 Dec 2026 • 02:58 MYT — `8f6e86d`
 
 **Document standalone Kirin Radio commands and runtime**  
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbbbc35e23bac70788fa7ec249eabaf6dfa50062)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:00 MYT — `b5b53a3`
-
-**docs(youtube): document restored native preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b5b53a36a3e8a8c7431c292e8871773b4fa621e5)
-
-- ✏️ Updated: `window-nodejs/README.md`
 
 ---
 
