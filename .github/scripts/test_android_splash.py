@@ -103,7 +103,7 @@ class AndroidSplashSourceTests(unittest.TestCase):
         # Keep the original splash imports and launch branch in // comments for easy restoration.
         self.assertIn("// import com.lanzkila.kirinbots.ui.KirinSplashScreen", activity)
         self.assertIn("// var showSplash by rememberSaveable", activity)
-        self.assertIn("//     KirinSplashScreen(onFinished = { showSplash = false })", activity)
+        self.assertIn("//         KirinSplashScreen(onFinished = { showSplash = false })", activity)
         self.assertIn("fun KirinSplashScreen(onFinished: () -> Unit)", read_android(
             "android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt"
         ))
