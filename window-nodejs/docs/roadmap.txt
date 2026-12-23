@@ -172,7 +172,7 @@ Lyrics productivity — Windows NodeJS (WIP 2026-12-24)
 - [DONE] Add ephemeral `.txt` export of the current lyric view without timestamps.
 - [DONE] Add owner-scoped Auto Follow for lyrics opened from the current Player track; manual search starts with Follow disabled and can opt in.
 - [DONE] Add mocked tests for translation chunking, paragraph boundaries, caching, quota errors, language detection and romanization.
-- [DONE] Pass Windows Node.js syntax validation and all 158 tests (0 failures) in [CI #320](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51407618078).
+- [DONE] Pass Windows Node.js syntax validation and all 159 tests (0 failures) in [CI #325](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51408427136).
 - [TODO] Verify MyMemory's live response/quota behavior with representative tracks and confirm translation quality; automated tests use mocked responses.
 - [TODO] Verify Discord translation select, romanization controls, ephemeral TXT attachment and Auto Follow message editing in a controlled server; ephemeral interaction tokens remain time-limited.
 - Scope: `window-nodejs/` only. Android, Python, Desktop UI and generic `/video` remain unchanged.
