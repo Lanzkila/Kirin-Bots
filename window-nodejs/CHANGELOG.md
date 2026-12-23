@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:23 MYT_
 
+## 24 Dec 2026 • 01:23 MYT — `fa664dc`
+
+**feat(nodejs): pass manual query to lyrics command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa664dcd201a963e2a7f88fb05dc150c346e8d95)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+
+## 24 Dec 2026 • 01:23 MYT — `5cecf56`
+
+**feat(nodejs): allow manual lyrics search**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cecf562480a08faded6bb0b7b189ea6cf0575e6)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+
 ## 24 Dec 2026 • 01:23 MYT — `21f2262`
 
 **feat(nodejs): expand lyrics matching, caching and LRC handling**  
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f3947cb82115acf40be28d5053470ef02bb9709)
 
 - ✏️ Updated: `window-nodejs/src/index.js`
-
-## 22 Dec 2026 • 22:49 MYT — `ba3a54f`
-
-**Feat: register separate /yt YouTube attachment command**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba3a54fdcd96c9a35722877097d277b02012e3a1)
-
-- ✏️ Updated: `window-nodejs/src/commands.js`
-
-## 22 Dec 2026 • 22:49 MYT — `de0edaa`
-
-**Test: cover new YouTube MP4 upload command**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de0edaa4c938e461cbc80bcc1943ccc18adc0c1b)
-
-- ➕ Added: `window-nodejs/tests/youtube.test.js`
 
 ---
 
