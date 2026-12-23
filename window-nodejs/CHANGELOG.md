@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:36 MYT_
+_Generated: 24 Dec 2026 • 01:37 MYT_
+
+## 24 Dec 2026 • 01:36 MYT — `5e98d5a`
+
+**test(nodejs): cover AMLL lyrics provider metadata shape**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e98d5abaf1b3af327b82678078cc1e4a323e1e1)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
 ## 24 Dec 2026 • 01:36 MYT — `eeb61cf`
 
@@ -730,16 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b9ad4d5de0d335c026868fc3301fe1dc4704e)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 00:37 MYT — `ba7b210`
-
-**fix(youtube): leave headroom below Discord upload limit**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba7b210b4bb58374a1de9bf7dd12fbb48999dcc2)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
