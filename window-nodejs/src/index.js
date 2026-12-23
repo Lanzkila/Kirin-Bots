@@ -346,8 +346,8 @@ client.on(Events.MessageCreate, async message => {
       if (!link) {
         return message.reply(`❌ Gunakan \`${prefix}yt <URL_YOUTUBE>\`.`);
       }
-      const result = await youtube.sendToChannel(message.channel, link);
-      await message.reply(youtube.formatResult(result));
+      const result = await youtube.sendPlayerToChannel(message.channel, link);
+      await message.reply(youtube.formatPlayerResult(result));
       return;
     }
 
@@ -702,11 +702,11 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (name === 'yt') {
       await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-      const result = await youtube.sendToChannel(
+      const result = await youtube.sendPlayerToChannel(
         interaction.channel,
         interaction.options.getString('link', true)
       );
-      await interaction.editReply(youtube.formatResult(result));
+      await interaction.editReply(youtube.formatPlayerResult(result));
       return;
     }
 
