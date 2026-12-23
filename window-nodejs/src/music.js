@@ -2068,7 +2068,7 @@ function detailsView(gid) {
   return { embeds: [embed] };
 }
 
-function createLyricsSession(gid, userId, track, record, plainPages, syncedPages, ephemeral) {
+function createLyricsSession(gid, userId, track, record, plainPages, ephemeral) {
   for (const [key, session] of lyricsPanels) {
     if (session.expiresAt <= Date.now()) lyricsPanels.delete(key);
   }
@@ -2078,10 +2078,9 @@ function createLyricsSession(gid, userId, track, record, plainPages, syncedPages
     lyricsPanels.delete(oldest);
   }
   const token = randomUUID().replaceAll('-', '').slice(0, 20);
-  const mode = syncedPages.length ? 'synced' : 'plain';
   const session = {
     token, guildId: gid, userId: String(userId), track, record,
-    plainPages, syncedPages, mode, page: 0, ephemeral,
+    plainPages, page: 0, ephemeral,
     expiresAt: Date.now() + 15 * 60 * 1000
   };
   lyricsPanels.set(token, session);
@@ -2089,12 +2088,11 @@ function createLyricsSession(gid, userId, track, record, plainPages, syncedPages
 }
 
 function activeLyricsPages(session) {
-  return session.mode === 'synced' ? session.syncedPages : session.plainPages;
+  return session.plainPages;
 }
 
 function lyricsPanelPayload(gid, session) {
   const pages = activeLyricsPages(session);
-  const modeLabel = session.mode === 'synced' ? 'Synced timestamps' : 'Plain lyrics';
   const providerName = session.record.providerName || 'LRCLIB';
   const artist = String(session.record.artist || '').trim();
   const album = String(session.record.album || '').trim();
@@ -2105,7 +2103,7 @@ function lyricsPanelPayload(gid, session) {
     .setDescription((pages[session.page] || 'Lirik tidak tersedia.').slice(0, 3900))
     .setFooter({
       text: 'Page ' + (session.page + 1) + '/' + pages.length +
-        ' • ' + modeLabel + ' • ' + providerName
+        ' • ' + providerName
     });
   if (artist) embed.setAuthor({ name: short(artist, 240) });
   if (album) embed.addFields({ name: 'Album', value: short(album, 240), inline: true });
@@ -2125,16 +2123,6 @@ function lyricsPanelPayload(gid, session) {
       .setDisabled(session.page >= pages.length - 1)
   );
 
-  if (session.plainPages.length && session.syncedPages.length) {
-    row.addComponents(
-      new ButtonBuilder()
-        .setCustomId('music_lyrics_mode_' + session.token)
-        .setLabel(session.mode === 'synced' ? 'Plain' : 'Synced')
-        .setEmoji('🕒')
-        .setStyle(ButtonStyle.Primary)
-    );
-  }
-
   row.addComponents(
     new ButtonBuilder()
       .setCustomId('music_lyrics_refresh_' + session.token)
@@ -2150,12 +2138,11 @@ async function lyricsResult(track, options = {}) {
   const result = await lookupLyrics(track, options);
   if (!result.record) throw new Error(result.reason || 'Lirik tidak dijumpai.');
   if (result.record.instrumental) throw new Error('Lagu ini ditandakan sebagai instrumental; tiada lirik tersedia.');
-  const plainPages = lyricsPages(result.record, 'plain');
-  const syncedPages = lyricsPages(result.record, 'synced');
-  if (!plainPages.length && !syncedPages.length) {
+  const plainPages = lyricsPages(result.record);
+  if (!plainPages.length) {
     throw new Error('Rekod lagu dijumpai, tetapi teks lirik belum tersedia.');
   }
-  return { record: result.record, plainPages, syncedPages };
+  return { record: result.record, plainPages };
 }
 
 async function showLyrics(i, queryValue = null) {
@@ -2187,7 +2174,7 @@ async function showLyrics(i, queryValue = null) {
     const result = await lyricsResult(track);
     const session = createLyricsSession(
       i.guildId, i.user.id, track, result.record,
-      result.plainPages, result.syncedPages, true
+      result.plainPages, true
     );
     await i.editReply(lyricsPanelPayload(i.guildId, session));
   } catch (error) {
@@ -2221,7 +2208,7 @@ async function sendLyrics(message, queryValue = '') {
     const result = await lyricsResult(track);
     const session = createLyricsSession(
       message.guildId, message.author.id, track, result.record,
-      result.plainPages, result.syncedPages, false
+      result.plainPages, false
     );
     await message.reply(lyricsPanelPayload(message.guildId, session));
   } catch (error) {
@@ -2231,7 +2218,7 @@ async function sendLyrics(message, queryValue = '') {
 }
 
 async function lyricsPageButton(i) {
-  const match = /^music_lyrics_(prev|next|mode|refresh)_([a-f0-9]{20})$/i.exec(i.customId);
+  const match = /^music_lyrics_(prev|next|refresh)_([a-f0-9]{20})$/i.exec(i.customId);
   if (!match) return false;
   const session = lyricsPanels.get(match[2]);
   if (!session || session.expiresAt <= Date.now()) {
@@ -2250,26 +2237,12 @@ async function lyricsPageButton(i) {
     return true;
   }
 
-  if (match[1] === 'mode') {
-    if (!session.plainPages.length || !session.syncedPages.length) {
-      await i.reply({ content: 'Format alternatif tidak tersedia untuk lagu ini.', flags: MessageFlags.Ephemeral });
-      return true;
-    }
-    session.mode = session.mode === 'synced' ? 'plain' : 'synced';
-    session.page = 0;
-    await i.update(lyricsPanelPayload(i.guildId, session));
-    return true;
-  }
-
   if (match[1] === 'refresh') {
     await i.deferUpdate();
     try {
       const result = await lyricsResult(session.track, { useCache: false });
       session.record = result.record;
       session.plainPages = result.plainPages;
-      session.syncedPages = result.syncedPages;
-      if (session.mode === 'synced' && !session.syncedPages.length) session.mode = 'plain';
-      if (session.mode === 'plain' && !session.plainPages.length) session.mode = 'synced';
       session.page = 0;
       session.expiresAt = Date.now() + 15 * 60 * 1000;
       await i.editReply(lyricsPanelPayload(i.guildId, session));
