@@ -662,7 +662,7 @@ async function runFfmpegEncode(inputBuffer, outputPath, videoKbps, maxWidth, opt
     '-dn',
     '-vf', "scale='min(" + maxWidth + ",iw)':-2",
     '-c:v', 'libx264',
-    '-preset', 'veryfast',
+    '-preset', 'ultrafast',
     '-b:v', videoKbps + 'k',
     '-maxrate', videoKbps + 'k',
     '-bufsize', Math.max(videoKbps * 2, 128) + 'k',
@@ -718,18 +718,26 @@ async function runFfmpegEncode(inputBuffer, outputPath, videoKbps, maxWidth, opt
   });
 
   let timeout;
+  const stopChild = () => {
+    if (child.stdin && !child.stdin.destroyed) child.stdin.destroy();
+    if (typeof child.kill === 'function' && !child.killed) child.kill();
+  };
+
+  // Start feeding FFmpeg and observing process exit at the same time.
+  // Promise.all attaches rejection handlers to both operations immediately.
+  const inputPipeline = pipeline(Readable.from([inputBuffer]), child.stdin);
+  const encodeOperation = Promise.all([inputPipeline, closed]);
   const timeoutPromise = new Promise((_, reject) => {
     timeout = setTimeout(() => {
-      if (typeof child.kill === 'function') child.kill();
       reject(new YouTubeError('TRANSCODE_TIMEOUT', 'Pemampatan video melebihi had masa.'));
+      stopChild();
     }, options.timeoutMs || TRANSCODE_TIMEOUT_MS);
   });
 
   try {
-    await pipeline(Readable.from([inputBuffer]), child.stdin);
-    await Promise.race([closed, timeoutPromise]);
+    await Promise.race([encodeOperation, timeoutPromise]);
   } catch (error) {
-    if (typeof child.kill === 'function') child.kill();
+    stopChild();
     if (processError && processError.code === 'ENOENT') {
       throw new YouTubeError('FFMPEG_NOT_AVAILABLE', 'FFmpeg tidak ditemui. Pasang FFmpeg atau tetapkan FFMPEG_PATH.');
     }

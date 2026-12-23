@@ -1,3 +1,12 @@
+Windows NodeJS 2.2.1 — YouTube MP4 transcode timeout and throughput fix (WIP)
+- [DONE] Run the FFmpeg input pipeline and process-close watcher concurrently so the timeout promise is observed from the moment encoding starts.
+- [DONE] Kill FFmpeg and destroy its stdin on timeout or pipeline failure to avoid a hanging child process and dangling stream.
+- [DONE] Use x264 `ultrafast` for Discord attachment compression while preserving the existing bitrate calculation, MP4 validation and upload-size checks.
+- [DONE] Add regression coverage for a stalled FFmpeg input pipe, timeout propagation and the selected encoding preset.
+- [WIP] Pass Windows Node.js syntax checks and the complete Node test suite.
+- [TODO] Validate real video compression time and attachment delivery on Windows with a long source video.
+- Scope: `window-nodejs/src/youtube.js` and its tests only. Preserve `/yt` MP4 attachment behavior, separate YouTube Live flow, and all Android/Python/Desktop UI code.
+
 Windows source 2.2.1 — playlist queues and chat-aware Presence release notes (WIP 2026-12-19)
 - [DONE] Extend the existing unreleased `2.2.1.md` development note with playlist queue and chat-aware Auto Presence changes.
 - [DONE] Record playlist CI #149 (59 tests passed) and Presence CI #150 (61 tests passed).

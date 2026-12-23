@@ -854,11 +854,12 @@ test('refreshYouTubeVideoPanel menolak panel yang bukan milik bot', async () => 
 });
 
 
-test('transcodeMp4ForDiscord menjalankan FFmpeg dan memulangkan MP4 yang muat dalam had', async () => {
+test('transcodeMp4ForDiscord menjalankan FFmpeg dengan preset pantas dan memulangkan MP4 yang muat dalam had', async () => {
   let invoked = false;
   const ffmpegSpawnImpl = (_executable, args, spawnOptions) => {
     invoked = true;
     assert.ok(args.includes('libx264'));
+    assert.equal(args[args.indexOf('-preset') + 1], 'ultrafast');
     assert.ok(args.includes('+faststart'));
     assert.equal(spawnOptions.stdio[0], 'pipe');
     const child = new EventEmitter();
@@ -882,6 +883,38 @@ test('transcodeMp4ForDiscord menjalankan FFmpeg dan memulangkan MP4 yang muat da
   assert.ok(result.bytes <= MAX_BYTES);
   assert.equal(result.height, 240);
   assert.equal(result.buffer.toString('ascii', 4, 8), 'ftyp');
+});
+
+test('transcodeMp4ForDiscord menangkap timeout ketika input FFmpeg masih tersekat', async () => {
+  let killed = false;
+  const ffmpegSpawnImpl = () => {
+    const child = new EventEmitter();
+    child.stdin = new Writable({
+      highWaterMark: 1,
+      write(_chunk, _encoding, _callback) {
+        // Simulate FFmpeg stopping its input reader and applying backpressure.
+      }
+    });
+    child.stderr = new EventEmitter();
+    child.kill = () => {
+      if (killed) return false;
+      killed = true;
+      process.nextTick(() => child.emit('close', null, 'SIGTERM'));
+      return true;
+    };
+    return child;
+  };
+
+  await assert.rejects(
+    () => transcodeMp4ForDiscord(mp4Buffer('stalled-ffmpeg-input'), {
+      maxBytes: MAX_BYTES,
+      duration: 30,
+      timeoutMs: 25,
+      spawnImpl: ffmpegSpawnImpl
+    }),
+    error => error.code === 'TRANSCODE_TIMEOUT'
+  );
+  assert.equal(killed, true);
 });
 
 test('transcodeMp4ForDiscord menolak durasi tidak diketahui tanpa memulakan FFmpeg', async () => {
