@@ -1,9 +1,16 @@
-Desktop release-note separation — 0.1.13 / 0.1.14 (WIP 2026-12-24)
+Desktop release-note separation — DONE (2026-12-24)
 - [DONE] Restore `desktop/release notes/0.1.13.md` to the original shared mascot and Windows application icon scope recorded when 0.1.13 was first prepared.
 - [DONE] Move subsequent Desktop additions — NSIS installer branding, Manual App Updates safety, Overview/Console/Notifications/Presence UI, Settings categories and preferences, RGB navigation, header alignment, responsive layouts and UI fixes — into `desktop/release notes/0.1.14.md`.
-- [DONE] Keep the existing `desktop-v0.1.13` release and its assets untouched; do not rebuild or replace an installer as part of this documentation split.
-- [DONE] Do not edit the Desktop release trigger or publish `desktop-v0.1.14`; release preparation remains separate from note separation.
-- [TODO] Verify the split notes against the next Desktop source/release build before publishing 0.1.14.
+- [DONE] Preserve the existing `desktop-v0.1.13` release and its assets; the 0.1.14 release must use a new tag and a new release.
+- [DONE] Keep Android, Windows Node.js and Windows Python release pipelines separate from the Desktop release.
+
+Desktop 0.1.14 — Windows x64 pre-release (WIP 2026-12-24)
+- [DONE] Retarget the dedicated Desktop release workflow to build version 0.1.14 and create `desktop-v0.1.14` as a new GitHub pre-release.
+- [DONE] Add a pre-release guard that rejects an existing 0.1.14 tag/release instead of overwriting it.
+- [DONE] Snapshot Desktop 0.1.13 release metadata and assets before the build, then verify they remain unchanged after publishing 0.1.14.
+- [WIP] Arm the Windows Desktop-only trigger after the workflow and release notes are committed.
+- [WIP] Run Windows bot tests, Desktop UI/unit checks, runtime preparation, Rust controller tests and the Windows x64 NSIS installer build; upload the installer and SHA-256 manifest directly to GitHub Releases.
+- [TODO] Verify the published 0.1.14 installer, checksum and update path on a physical Windows PC.
 
 Desktop existing release installer replacement — DONE (2026-12-22)
 - [DONE] Add a dedicated Windows Desktop replacement workflow modeled on `.github/workflows/android-replace-apk.yml`, with its own `.github/triggers/desktop-replace-installer.trigger`; keep the Android pipeline separate.
