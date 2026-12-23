@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:33 MYT_
+_Generated: 24 Dec 2026 • 02:34 MYT_
+
+## 24 Dec 2026 • 02:34 MYT — `5719c7b`
+
+**Test translation paragraph isolation and Han ambiguity note**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5719c7b8368fdca147d67b4a83c9ff5e44078cd5)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
+## 24 Dec 2026 • 02:34 MYT — `37c5457`
+
+**Keep translation requests within paragraph boundaries**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/37c5457d29d8caaeba372e55e7eeee7edc214e06)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics-localization.js`
 
 ## 24 Dec 2026 • 02:32 MYT — `8dfe9c5`
 
@@ -713,22 +727,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `window-nodejs/src/index.js`
 - ✏️ Updated: `window-nodejs/src/youtube.js`
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:46 MYT — `f5c6008`
-
-**docs(video): document Kirin Video Player Activity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5c6008074af048517232cebb1a17910a1789b75)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 23 Dec 2026 • 01:45 MYT — `ca28c0f`
-
-**fix(video): route Activity SDK and YouTube player through mappings**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ca28c0fe4e98428f11338ac0b10ee405d1f4a697)
-
-- ✏️ Updated: `window-nodejs/activity/README.md`
-- ✏️ Updated: `window-nodejs/activity/app.js`
 
 ---
 
