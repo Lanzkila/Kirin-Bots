@@ -159,7 +159,6 @@ function fakeChildProcess() {
     child.stderr.destroy();
     return true;
   };
-  queueMicrotask(() => child.emit('spawn'));
   return child;
 }
 
@@ -176,6 +175,7 @@ test('starts radio in its own player and fully cleans up process and voice conne
     ffmpegPath: 'ffmpeg-test',
     spawnProcess: (...args) => {
       spawnCalls.push(args);
+      queueMicrotask(() => child.emit('spawn'));
       return child;
     }
   });
