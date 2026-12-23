@@ -4,6 +4,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   normalize,
+  parseLrc,
+  normalizeLrc,
+  parseLyricsSearchQuery,
   similarity,
   titleSimilarity,
   bestMatch,
@@ -190,4 +193,96 @@ test('accepts romanized metadata for a Japanese-script query when artist identit
   }, { title: 'アイドル', author: 'YOASOBI', duration: 210, url: 'https://www.youtube.com/watch?v=abcdefghijk' });
   assert.equal(record.title, 'Idol');
   assert.equal(record.providerId, 'ytm_line');
+});
+
+
+test('parses LRC metadata, repeated timestamps and signed offsets in timeline order', () => {
+  const parsed = parseLrc([
+    '[ti:Example]',
+    '[ar:Artist]',
+    '[offset:-100]',
+    '[00:02.00][00:03.00]Repeated line',
+    '[00:01.500]Earlier line',
+    '[00:03.00]Repeated line'
+  ].join('\n'));
+  assert.deepEqual(parsed, [
+    { timeMs: 1400, text: 'Earlier line' },
+    { timeMs: 1900, text: 'Repeated line' },
+    { timeMs: 2900, text: 'Repeated line' }
+  ]);
+  assert.equal(normalizeLrc('[00:02.00]Line'), '[00:02.00]Line');
+});
+
+test('exposes plain and timestamped lyric pages independently', () => {
+  const record = {
+    instrumental: false,
+    plainLyrics: 'Plain verse',
+    syncedLyrics: '[00:01.00]Timed verse'
+  };
+  assert.deepEqual(lyricsPages(record, 'plain'), ['Plain verse']);
+  assert.deepEqual(lyricsPages(record, 'synced'), ['[00:01.00]Timed verse']);
+  assert.deepEqual(lyricsPages(record), ['[00:01.00]Timed verse']);
+});
+
+test('manual lyrics search requires and parses a title plus artist', () => {
+  assert.deepEqual(parseLyricsSearchQuery('Pulang - Insomniacks'), {
+    title: 'Pulang',
+    author: 'Insomniacks',
+    album: '',
+    duration: 0,
+    url: null
+  });
+  assert.deepEqual(parseLyricsSearchQuery('アイドル | YOASOBI').author, 'YOASOBI');
+  assert.throws(() => parseLyricsSearchQuery('Pulang sahaja'), /Tajuk Lagu - Nama Artis/);
+  assert.throws(() => parseLyricsSearchQuery(' - Insomniacks'), /mesti diisi/);
+});
+
+test('rejects a mismatched primary candidate and selects the correctly identified provider result', () => {
+  const record = toLiriQoRecord({
+    metadata: { title: 'Pulang', artist: 'Insomniacks', duration: 220 },
+    primary: {
+      provider: 'netease',
+      trackName: 'Wrong Song',
+      artistName: 'Wrong Artist',
+      plain: 'Wrong lyrics'
+    },
+    tracks: [{
+      provider: 'ytm_line',
+      trackName: 'Pulang',
+      artistName: 'Insomniacks',
+      lrc: '[00:01.00]Correct timed lyric'
+    }]
+  }, { title: 'Pulang', author: 'Insomniacks', duration: 220 });
+  assert.equal(record.providerId, 'ytm_line');
+  assert.equal(record.syncedLyrics, '[00:01.00]Correct timed lyric');
+});
+
+test('deduplicates concurrent lookups for the same track', async () => {
+  const track = { title: 'Concurrent Test Song', author: 'Kirin Test Artist', album: '', duration: 0 };
+  let requests = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const fetchImpl = async () => {
+    requests += 1;
+    await gate;
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      json: async () => ({
+        metadata: { title: track.title, artist: track.author },
+        primary: { provider: 'ytm_line', plain: 'Concurrent lyric result' },
+        tracks: []
+      })
+    };
+  };
+  const first = lookupLyrics(track, { fetchImpl });
+  const second = lookupLyrics(track, { fetchImpl });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests, 1);
+  release();
+  const [a, b] = await Promise.all([first, second]);
+  assert.equal(a.record.title, track.title);
+  assert.equal(b.record.title, track.title);
+  assert.equal(requests, 1);
 });
