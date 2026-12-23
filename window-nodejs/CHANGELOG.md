@@ -4,7 +4,15 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 02:26 MYT_
+_Generated: 23 Dec 2026 • 12:48 MYT_
+
+## 23 Dec 2026 • 12:48 MYT — `b82cc7d`
+
+**chore(windows): consolidate tests and remove notes folder**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b82cc7d81b54ee2fcc6c24843a0c8f801861ebfb)
+
+- ➖ Deleted: `window-nodejs/notes/2026-12-21.md`
+- 🔀 Renamed: `window-nodejs/tests/youtube.test.js → window-nodejs/test/youtube.test.js`
 
 ## 23 Dec 2026 • 02:25 MYT — `b483cc8`
 
@@ -830,15 +838,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:21 MYT — `b2c5652`
-
-**ui(desktop): refine Runtime Console header**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2c5652aacbe30fdb8eef0b5ef2634ffe75e7486)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
