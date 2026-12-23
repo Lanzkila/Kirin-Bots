@@ -422,7 +422,7 @@ client.on(Events.MessageCreate, async message => {
     }
 
     if (name === 'lyrics') {
-      await music.sendLyrics(message);
+      await music.sendLyrics(message, match[2]);
       return;
     }
 
@@ -719,7 +719,7 @@ client.on(Events.InteractionCreate, async interaction => {
       return;
     }
     if (name === 'lyrics') {
-      await music.showLyrics(interaction);
+      await music.showLyrics(interaction, interaction.options.getString('query'));
       return;
     }
     if (name === 'nowplaying') {
