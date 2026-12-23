@@ -2071,6 +2071,11 @@ function createLyricsSession(gid, userId, track, record, plainPages, syncedPages
   for (const [key, session] of lyricsPanels) {
     if (session.expiresAt <= Date.now()) lyricsPanels.delete(key);
   }
+  while (lyricsPanels.size >= 100) {
+    const oldest = lyricsPanels.keys().next().value;
+    if (!oldest) break;
+    lyricsPanels.delete(oldest);
+  }
   const token = randomUUID().replaceAll('-', '').slice(0, 20);
   const mode = syncedPages.length ? 'synced' : 'plain';
   const session = {
