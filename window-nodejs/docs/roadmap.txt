@@ -1,3 +1,11 @@
+Windows NodeJS 2.2.2 — Restore YouTube native thumbnail/player preview (WIP)
+- [WIP] Route both slash `/yt` and prefix `~yt` back through the existing `sendPlayerToChannel()` flow so Discord can render the original YouTube thumbnail and native player.
+- [WIP] Keep the Kirin metadata panel as a separate message and preserve the existing YouTube Live lifecycle handling.
+- [WIP] Retain the MP4 attachment/compression implementation as a compatibility helper; do not route `/yt` through it.
+- [WIP] Keep `/video`, Music Player, Android and Python behavior unchanged.
+- [WIP] Add command-routing regression tests and update the Node.js YouTube usage documentation.
+- [TODO] Pass Windows Node.js syntax checks and the complete test suite; then verify thumbnail/player rendering in a real Discord channel.
+
 Windows NodeJS 2.2.1 — YouTube MP4 transcode timeout and throughput fix (WIP)
 - [DONE] Run the FFmpeg input pipeline and process-close watcher concurrently so the timeout promise is observed from the moment encoding starts.
 - [DONE] Kill FFmpeg and destroy its stdin on timeout or pipeline failure to avoid a hanging child process and dangling stream.
