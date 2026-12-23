@@ -158,6 +158,7 @@ Expanded Music Lyrics — Windows NodeJS
 - [DONE] Add separate Synced / Plain lyric views, page navigation and an explicit network Refresh action.
 - [DONE] Add manual title/artist search to /lyrics and the lyrics prefix aliases without requiring active playback.
 - [DONE] Bound lyrics cache to 300 LRU entries, retain positive/negative TTLs and deduplicate concurrent requests per track.
+- [DONE] Prefetch the next queued track off the playback path using a single worker, duplicate-job sharing and a five-item queue cap.
 - [DONE] Add regression tests and docs/music-lyrics.md.
 - [WIP] Run the Windows Node.js syntax check and complete test suite after the integration.
 - [TODO] Verify the slash-command option deployment and panel/button behavior in a real Discord server.
