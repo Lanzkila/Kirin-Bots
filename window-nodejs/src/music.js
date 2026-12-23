@@ -2067,28 +2067,43 @@ function detailsView(gid) {
   return { embeds: [embed] };
 }
 
-function createLyricsSession(gid, userId, track, record, pages, ephemeral) {
+function createLyricsSession(gid, userId, track, record, plainPages, syncedPages, ephemeral) {
   for (const [key, session] of lyricsPanels) {
     if (session.expiresAt <= Date.now()) lyricsPanels.delete(key);
   }
   const token = randomUUID().replaceAll('-', '').slice(0, 20);
+  const mode = syncedPages.length ? 'synced' : 'plain';
   const session = {
-    token, guildId: gid, userId: String(userId), track, record, pages,
-    page: 0, ephemeral, expiresAt: Date.now() + 15 * 60 * 1000
+    token, guildId: gid, userId: String(userId), track, record,
+    plainPages, syncedPages, mode, page: 0, ephemeral,
+    expiresAt: Date.now() + 15 * 60 * 1000
   };
   lyricsPanels.set(token, session);
   return session;
 }
 
+function activeLyricsPages(session) {
+  return session.mode === 'synced' ? session.syncedPages : session.plainPages;
+}
+
 function lyricsPanelPayload(gid, session) {
-  const mode = session.record.syncedLyrics ? 'Synced lyrics' : 'Plain lyrics';
+  const pages = activeLyricsPages(session);
+  const modeLabel = session.mode === 'synced' ? 'Synced timestamps' : 'Plain lyrics';
   const providerName = session.record.providerName || 'LRCLIB';
+  const artist = String(session.record.artist || '').trim();
+  const album = String(session.record.album || '').trim();
   const embed = new EmbedBuilder()
     .setColor(activePlayerColor(gid))
     .setTitle('🎤 Lyrics • ' + short(session.record.title, 180))
     .setURL(session.record.sourceUrl || 'https://lrclib.net')
-    .setDescription(session.pages[session.page].slice(0, 3900))
-    .setFooter({ text: 'Page ' + (session.page + 1) + '/' + session.pages.length + ' • ' + mode + ' • ' + providerName });
+    .setDescription((pages[session.page] || 'Lirik tidak tersedia.').slice(0, 3900))
+    .setFooter({
+      text: 'Page ' + (session.page + 1) + '/' + pages.length +
+        ' • ' + modeLabel + ' • ' + providerName
+    });
+  if (artist) embed.setAuthor({ name: short(artist, 240) });
+  if (album) embed.addFields({ name: 'Album', value: short(album, 240), inline: true });
+
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('music_lyrics_prev_' + session.token)
@@ -2101,47 +2116,109 @@ function lyricsPanelPayload(gid, session) {
       .setLabel('Next')
       .setEmoji('▶️')
       .setStyle(ButtonStyle.Secondary)
-      .setDisabled(session.page >= session.pages.length - 1)
+      .setDisabled(session.page >= pages.length - 1)
   );
+
+  if (session.plainPages.length && session.syncedPages.length) {
+    row.addComponents(
+      new ButtonBuilder()
+        .setCustomId('music_lyrics_mode_' + session.token)
+        .setLabel(session.mode === 'synced' ? 'Plain' : 'Synced')
+        .setEmoji('🕒')
+        .setStyle(ButtonStyle.Primary)
+    );
+  }
+
+  row.addComponents(
+    new ButtonBuilder()
+      .setCustomId('music_lyrics_refresh_' + session.token)
+      .setLabel('Refresh')
+      .setEmoji('🔄')
+      .setStyle(ButtonStyle.Secondary)
+  );
+
   return { embeds: [embed], components: [row], allowedMentions: { parse: [] } };
 }
 
-async function lyricsResult(track) {
-  const result = await lookupLyrics(track);
+async function lyricsResult(track, options = {}) {
+  const result = await lookupLyrics(track, options);
   if (!result.record) throw new Error(result.reason || 'Lirik tidak dijumpai.');
   if (result.record.instrumental) throw new Error('Lagu ini ditandakan sebagai instrumental; tiada lirik tersedia.');
-  const pages = lyricsPages(result.record);
-  if (!pages.length) throw new Error('Rekod lagu dijumpai, tetapi teks lirik belum tersedia.');
-  return { record: result.record, pages };
+  const plainPages = lyricsPages(result.record, 'plain');
+  const syncedPages = lyricsPages(result.record, 'synced');
+  if (!plainPages.length && !syncedPages.length) {
+    throw new Error('Rekod lagu dijumpai, tetapi teks lirik belum tersedia.');
+  }
+  return { record: result.record, plainPages, syncedPages };
 }
 
-async function showLyrics(i) {
+async function showLyrics(i, queryValue = null) {
   const s = state(i.guildId);
-  if (!s.current) {
-    await i.reply({ content: 'Tiada lagu sedang dimainkan untuk dicari liriknya.', flags: MessageFlags.Ephemeral });
+  const query = String(queryValue ?? i.options?.getString?.('query') ?? '').trim();
+  let track = s.current;
+
+  if (query) {
+    try {
+      track = parseLyricsSearchQuery(query);
+    } catch (error) {
+      await i.reply({
+        content: '❌ ' + error.message,
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
+      return true;
+    }
+  } else if (!track) {
+    await i.reply({
+      content: 'Tiada lagu sedang dimainkan. Gunakan /lyrics query:Tajuk Lagu - Nama Artis untuk carian manual.',
+      flags: MessageFlags.Ephemeral
+    });
     return true;
   }
+
   await i.deferReply({ flags: MessageFlags.Ephemeral });
   try {
-    const { record, pages } = await lyricsResult(s.current);
-    const session = createLyricsSession(i.guildId, i.user.id, s.current, record, pages, true);
+    const result = await lyricsResult(track);
+    const session = createLyricsSession(
+      i.guildId, i.user.id, track, result.record,
+      result.plainPages, result.syncedPages, true
+    );
     await i.editReply(lyricsPanelPayload(i.guildId, session));
   } catch (error) {
-    await i.editReply({ content: '❌ ' + (error.message || 'Lirik gagal dimuatkan.'), embeds: [], components: [], allowedMentions: { parse: [] } });
+    await i.editReply({
+      content: '❌ ' + (error.message || 'Lirik gagal dimuatkan.'),
+      embeds: [], components: [], allowedMentions: { parse: [] }
+    });
   }
   return true;
 }
 
-async function sendLyrics(message) {
+async function sendLyrics(message, queryValue = '') {
   const s = state(message.guildId);
-  if (!s.current) {
-    await message.reply('Tiada lagu sedang dimainkan untuk dicari liriknya.');
+  const query = String(queryValue || '').trim();
+  let track = s.current;
+
+  if (query) {
+    try {
+      track = parseLyricsSearchQuery(query);
+    } catch (error) {
+      await message.reply('❌ ' + error.message);
+      return true;
+    }
+  } else if (!track) {
+    await message.reply('Tiada lagu sedang dimainkan. Gunakan ' +
+      (prefixManager.get(message.guildId) || '~') +
+      'lyrics Tajuk Lagu - Nama Artis untuk carian manual.');
     return true;
   }
+
   await message.channel.sendTyping().catch(() => {});
   try {
-    const { record, pages } = await lyricsResult(s.current);
-    const session = createLyricsSession(message.guildId, message.author.id, s.current, record, pages, false);
+    const result = await lyricsResult(track);
+    const session = createLyricsSession(
+      message.guildId, message.author.id, track, result.record,
+      result.plainPages, result.syncedPages, false
+    );
     await message.reply(lyricsPanelPayload(message.guildId, session));
   } catch (error) {
     await message.reply('❌ ' + (error.message || 'Lirik gagal dimuatkan.'));
@@ -2150,19 +2227,63 @@ async function sendLyrics(message) {
 }
 
 async function lyricsPageButton(i) {
-  const match = /^music_lyrics_(prev|next)_([a-f0-9]{20})$/i.exec(i.customId);
+  const match = /^music_lyrics_(prev|next|mode|refresh)_([a-f0-9]{20})$/i.exec(i.customId);
   if (!match) return false;
   const session = lyricsPanels.get(match[2]);
   if (!session || session.expiresAt <= Date.now()) {
     lyricsPanels.delete(match[2]);
-    await i.reply({ content: 'Panel lirik ini sudah tamat. Jalankan /lyrics semula.', flags: MessageFlags.Ephemeral });
+    await i.reply({
+      content: 'Panel lirik ini sudah tamat. Jalankan /lyrics semula.',
+      flags: MessageFlags.Ephemeral
+    });
     return true;
   }
   if (session.guildId !== i.guildId || session.userId !== i.user.id) {
-    await i.reply({ content: 'Panel lirik ini dibuka oleh pengguna lain.', flags: MessageFlags.Ephemeral });
+    await i.reply({
+      content: 'Panel lirik ini dibuka oleh pengguna lain.',
+      flags: MessageFlags.Ephemeral
+    });
     return true;
   }
-  session.page = Math.max(0, Math.min(session.pages.length - 1, session.page + (match[1] === 'next' ? 1 : -1)));
+
+  if (match[1] === 'mode') {
+    if (!session.plainPages.length || !session.syncedPages.length) {
+      await i.reply({ content: 'Format alternatif tidak tersedia untuk lagu ini.', flags: MessageFlags.Ephemeral });
+      return true;
+    }
+    session.mode = session.mode === 'synced' ? 'plain' : 'synced';
+    session.page = 0;
+    await i.update(lyricsPanelPayload(i.guildId, session));
+    return true;
+  }
+
+  if (match[1] === 'refresh') {
+    await i.deferUpdate();
+    try {
+      const result = await lyricsResult(session.track, { useCache: false });
+      session.record = result.record;
+      session.plainPages = result.plainPages;
+      session.syncedPages = result.syncedPages;
+      if (session.mode === 'synced' && !session.syncedPages.length) session.mode = 'plain';
+      if (session.mode === 'plain' && !session.plainPages.length) session.mode = 'synced';
+      session.page = 0;
+      session.expiresAt = Date.now() + 15 * 60 * 1000;
+      await i.editReply(lyricsPanelPayload(i.guildId, session));
+    } catch (error) {
+      await i.followUp({
+        content: '❌ Refresh lirik gagal: ' + (error.message || 'ralat tidak diketahui'),
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      }).catch(() => {});
+    }
+    return true;
+  }
+
+  const pages = activeLyricsPages(session);
+  session.page = Math.max(
+    0,
+    Math.min(pages.length - 1, session.page + (match[1] === 'next' ? 1 : -1))
+  );
   await i.update(lyricsPanelPayload(i.guildId, session));
   return true;
 }
