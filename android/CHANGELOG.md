@@ -2,9 +2,18 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
+_Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 12:52 MYT_
+_Generated: 24 Dec 2026 • 00:27 MYT_
+
+## 24 Dec 2026 • 00:27 MYT — `4f5acf6`
+
+**chore(android): prepare 0.3.27 splash startup update**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4f5acf69c9079b73afb2297e6affa161e414349e)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
+- ➕ Added: `android/release notes/0.3.27.md`
 
 ## 23 Dec 2026 • 12:51 MYT — `b52f7e0`
 
@@ -735,15 +744,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
-
-## 20 Dec 2026 • 17:01 MYT — `c342992`
-
-**feat(android): add animated Kirin Discord hug splash**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c342992d1d024f8b2594b5e8fa12c02a8f15e19f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
