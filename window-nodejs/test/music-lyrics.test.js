@@ -454,3 +454,54 @@ test('main lookup reaches direct providers after LiriQo has no match', async () 
   assert.equal(result.record.providerName, 'LyricsPlus');
   assert.equal(result.record.syncedLyrics, '[00:01.00]Direct fallback line');
 });
+
+
+test('AMLL adapter matches musicNames and artistNames arrays before fetching TTML', async () => {
+  const requests = [];
+  const record = await lookupAdditionalLyrics(
+    { title: 'Pulang', author: 'Insomniacks', album: 'Single', duration: 220 },
+    {
+      fetchImpl: async url => {
+        const value = String(url);
+        requests.push(value);
+        if (value.includes('lyricsplus.') || value.includes('lrc.red') || value.includes('betterlyrics.org')) {
+          return { ok: false, status: 404, text: async () => '' };
+        }
+        if (value.includes('/search?')) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({
+              data: {
+                items: [{
+                  id: 77,
+                  musicNames: ['Pulang'],
+                  artistNames: ['Insomniacks'],
+                  durationMs: 220000
+                }]
+              }
+            })
+          };
+        }
+        if (value.includes('/get?')) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({
+              data: {
+                lyrics: '<tt><body><div><p begin="00:00:02.000">AMLL lyric line</p></div></body></tt>'
+              }
+            })
+          };
+        }
+        throw new Error('Unexpected AMLL request');
+      }
+    },
+    { titleSimilarity, artistSimilarity, durationSimilarity, formatLrcTimestamp }
+  );
+  assert.ok(record);
+  assert.equal(record.providerName, 'AMLL');
+  assert.equal(record.syncedLyrics, '[00:02.00]AMLL lyric line');
+  assert.ok(requests.some(url => url.includes('musicName=Pulang') && url.includes('artistName=Insomniacks')));
+  assert.ok(requests.some(url => url.includes('id=77') && url.includes('format=ttml')));
+});
