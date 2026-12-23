@@ -369,6 +369,7 @@ function extractGeniusLyrics(html) {
     block = block
       .replace(/<[^>]*data-exclude-from-selection[^>]*>[\s\S]*?<\/[^>]+>/gi, '')
       .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<div\b[^>]*>/gi, '\n')
       .replace(/<\/(?:p|div|li)\s*>/gi, '\n')
       .replace(/<[^>]+>/g, '');
     const text = decodeHtml(block).replace(/\r\n?/g, '\n')
