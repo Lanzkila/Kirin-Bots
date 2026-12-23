@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 03:02 MYT_
+_Generated: 24 Dec 2026 • 03:03 MYT_
+
+## 24 Dec 2026 • 03:02 MYT — `96f9c4e`
+
+**Record successful Kirin Radio Node.js CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96f9c4e89694bfba4038ce06f07261f024b56046)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 03:02 MYT — `e24ca42`
+
+**Mark Kirin Radio automated CI validation complete**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e24ca426652a99586b84518347f3a20e95451def)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 03:02 MYT — `a1f066e`
 
@@ -691,20 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59a873a8948508d65f3d15d7060fd705af2f5ad6)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 24 Dec 2026 • 01:01 MYT — `9d0d79c`
-
-**docs(youtube): record native preview test results**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d0d79c6cbcafb8a2a8d4f1310d2ef3cfecd6507)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:00 MYT — `b133304`
-
-**docs(youtube): record native preview CI success**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1333046ff5345982189a2349a6420518431ec76)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
