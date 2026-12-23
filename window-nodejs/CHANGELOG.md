@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:00 MYT_
+_Generated: 24 Dec 2026 • 01:01 MYT_
+
+## 24 Dec 2026 • 01:01 MYT — `9d0d79c`
+
+**docs(youtube): record native preview test results**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d0d79c6cbcafb8a2a8d4f1310d2ef3cfecd6507)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:00 MYT — `b133304`
+
+**docs(youtube): record native preview CI success**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1333046ff5345982189a2349a6420518431ec76)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 01:00 MYT — `03310bb`
 
@@ -761,33 +775,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d3e6bc2566f5b83bcf8d586d17abd58901f87ab1)
 
 - ✏️ Updated: `desktop/release notes/0.1.13.md`
-
-## 22 Dec 2026 • 17:41 MYT — `c40e805`
-
-**fix(desktop): randomize navigation highlight on tab change**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c40e805b1700a22aa55f80c07bc3b957a6f87410)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/test/navigation-color.test.cjs`
-- ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/navigation-color.js`
-
-## 22 Dec 2026 • 17:38 MYT — `8bf6604`
-
-**feat(desktop): cycle RGB color on selected navigation tab**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8bf6604543ed72e74c4fcb1fc71b572fb10a3237)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ➕ Added: `desktop/test/navigation-color.test.cjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ➕ Added: `desktop/ui/navigation-color.js`
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
