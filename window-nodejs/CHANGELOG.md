@@ -6,6 +6,27 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:25 MYT_
 
+## 24 Dec 2026 • 01:25 MYT — `c4431cc`
+
+**docs(nodejs): add advanced lyrics implementation roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4431cc9174d7af2fa5852a5725e387c3d5d8cd6)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 01:25 MYT — `35c8c20`
+
+**docs(nodejs): record expanded music lyrics features**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35c8c20fcbaa3c2123616d049f65130228b832b3)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:25 MYT — `50f1b7c`
+
+**docs(nodejs): document expanded music lyrics system**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50f1b7cf732f7bcded5edb137b083b816fa29025)
+
+- ➕ Added: `window-nodejs/docs/music-lyrics.md`
+
 ## 24 Dec 2026 • 01:24 MYT — `317daf6`
 
 **test(nodejs): cover advanced lyrics parsing and matching**  
@@ -731,27 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34aad5da63de704c78b7a6e6d1ac9e8945f64026)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 22 Dec 2026 • 22:51 MYT — `75105ce`
-
-**Fix: return clear status for invalid YouTube upload size configuration**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/75105ceeb48c2132034dbc0d49a1fbb0cad9d91d)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 22 Dec 2026 • 22:51 MYT — `a86d44d`
-
-**Test: align invalid YouTube link assertion with validation message**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a86d44da77632d4a329e192baff997dd5c54af1c)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 22:50 MYT — `09d1cf5`
-
-**Docs: record new standalone YouTube MP4 command roadmap**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09d1cf568106755b9c44dbecfebeb51b9b95fa33)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
