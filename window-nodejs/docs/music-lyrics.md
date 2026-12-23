@@ -11,6 +11,8 @@ Windows Node.js Music Lyrics is a provider-backed lyric lookup flow for the Disc
 
 The title and artist are both required for manual search. This prevents a short or ambiguous title from being treated as a confident match.
 
+The new optional slash-command argument must be registered once with `npm run deploy` from an environment containing `DISCORD_TOKEN` and `CLIENT_ID`. Prefix aliases work after the bot is restarted with the updated source.
+
 ## Lookup pipeline
 
 1. LiriQo is queried first. It aggregates several upstream lyric providers and can receive a YouTube video ID when the playing track has a YouTube URL.
