@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:55 MYT_
+_Generated: 24 Dec 2026 • 02:56 MYT_
+
+## 24 Dec 2026 • 02:56 MYT — `aa91be7`
+
+**Test isolated Kirin Radio runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aa91be7b6cc6f6a8a081297cd949ae095ded779d)
+
+- ➕ Added: `window-nodejs/test/kirin-radio.test.js`
 
 ## 24 Dec 2026 • 02:55 MYT — `3488824`
 
@@ -696,13 +703,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(desktop): record 0.1.14 release trigger**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a09084643990a29ba9976b2e2e070798ebf34764)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 24 Dec 2026 • 00:43 MYT — `4dcd657`
-
-**docs(desktop): track 0.1.14 prerelease workflow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dcd657c2954362e3e9f4d703d15fca2dfdcb2a5)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 
