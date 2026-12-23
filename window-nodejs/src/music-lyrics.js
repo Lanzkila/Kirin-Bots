@@ -2,7 +2,7 @@
 
 const API_BASE = 'https://lrclib.net';
 const LIRIQO_API_BASE = 'https://api.liriqo-alfarrizi.my.id/v1';
-const USER_AGENT = 'Kirin-Bots/2.2.2 (https://github.com/Lanzkila/Kirin-Bots)';
+const USER_AGENT = 'Kirin-Bots/2.2.0 (https://github.com/Lanzkila/Kirin-Bots)';
 const LIRIQO_USER_AGENT = USER_AGENT;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MISS_TTL_MS = 90 * 1000;
@@ -157,6 +157,7 @@ function parseLrc(value) {
     while ((match = timestampPattern.exec(line)) !== null) {
       const minutes = Number(match[1]);
       const seconds = Number(match[2]);
+      end = timestampPattern.lastIndex;
       const fraction = String(match[3] || '0');
       if (seconds >= 60) continue;
       const fractionMs = fraction.length === 1
@@ -166,7 +167,6 @@ function parseLrc(value) {
           : Number(fraction.slice(0, 3));
       const timeMs = Math.max(0, minutes * 60_000 + seconds * 1000 + fractionMs + offsetMs);
       timestamps.push(timeMs);
-      end = timestampPattern.lastIndex;
     }
 
     if (!timestamps.length) continue;
@@ -255,7 +255,7 @@ function candidateScore(raw, metadata, track, isPrimary) {
 
   const effectiveTitleScore = candidateTitle ? Math.max(titleScore, crossScriptTitle ? 0.78 : 0) : 0.78;
   const effectiveArtistScore = candidateArtist ? Math.max(artistScore, crossScriptArtist ? 0.78 : 0) : 0.78;
-  const durationScore = durationSimilarity(track?.duration, metadata?.duration);
+  const durationScore = durationSimilarity(track?.duration, metadata?.duration || raw?.duration);
   const synced = Boolean(String(raw?.lrc || '').trim() ||
     (Array.isArray(raw?.timed) && raw.timed.some(line => String(line?.text || '').trim())));
   const plainLength = String(raw?.plain || '').trim().length;
@@ -329,7 +329,7 @@ function toLiriQoRecord(data, track) {
     title: String(metadata.title || metadata.trackName || track.title).trim(),
     artist: String(metadata.artist || metadata.artistName || track.author).trim(),
     album: String(metadata.album || metadata.albumName || track.album || '').trim(),
-    duration: Number(metadata.duration || track.duration) || 0,
+    duration: Number(metadata.duration || raw.duration || track.duration) || 0,
     instrumental: Boolean(raw.isInstrumental || raw.instrumental || metadata.instrumental),
     plainLyrics: plain || parseLrc(synced).map(line => line.text).join('\n'),
     syncedLyrics: synced,
