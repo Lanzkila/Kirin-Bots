@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:57 MYT_
 
+## 24 Dec 2026 • 02:57 MYT — `a4df4c4`
+
+**Harden radio startup and update live status panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a4df4c4c567ca1e249955b4b318c87a540e2e85d)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
+
 ## 24 Dec 2026 • 02:56 MYT — `1654359`
 
 **Register standalone radio slash commands**  
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9b03af1a710807e8168917c2d8a17a1340f53b9)
 
 - ✏️ Updated: `window-nodejs/src/commands.js`
-
-## 24 Dec 2026 • 00:59 MYT — `2fff0cf`
-
-**docs(youtube): retain MP4 helper as compatibility path**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2fff0cf691b4b4652d0958649d45757df5120e7b)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
