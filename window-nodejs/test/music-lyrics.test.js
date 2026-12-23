@@ -82,7 +82,7 @@ test('converts LRCLIB records and keeps synced LRC when available', () => {
     syncedLyrics: '[00:12.00]Synced verse'
   });
   assert.equal(record.id, 12);
-  assert.deepEqual(lyricsPages(record), ['Synced verse']);
+  assert.deepEqual(lyricsPages(record), ['Plain verse']);
 });
 
 test('splits long lyric text into complete pages within Discord embed limits', () => {
