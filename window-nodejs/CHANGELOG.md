@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:35 MYT_
+_Generated: 24 Dec 2026 • 01:36 MYT_
+
+## 24 Dec 2026 • 01:35 MYT — `8ca5f72`
+
+**fix(nodejs): export lyrics duration scoring helper**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8ca5f728d89179716e58f7727899dca8c04d3057)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ## 24 Dec 2026 • 01:35 MYT — `fb69690`
 
@@ -732,16 +739,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 **fix(youtube): report actual compressed MP4 resolution**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3646cc71cd7e074d16536749f933ede5f4feb0aa)
 
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:34 MYT — `1f88bb7`
-
-**fix(youtube): compress oversized MP4 before Discord upload**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f88bb7bf2358fa81816e74c7de8ff44e1371272)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 - ✏️ Updated: `window-nodejs/src/youtube.js`
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
