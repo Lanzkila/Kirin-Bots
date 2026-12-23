@@ -11,7 +11,7 @@ on:
       version:
         description: Android version whose existing GitHub Release description should be synchronized
         required: true
-        default: "0.3.26"
+        default: "0.3.27"
         type: string
 
 permissions:

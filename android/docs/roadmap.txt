@@ -1,11 +1,12 @@
-Android 0.3.26 — custom branded Compose splash paused (WIP)
-- [DONE] Comment out the custom `KirinSplashScreen` import, Compose state and launch branch in `MainActivity.kt`; do not delete the original implementation.
+Android 0.3.27 — custom branded Compose splash paused (WIP)
+- [DONE] Keep the `KirinSplashScreen` import, Compose state and launch branch in `MainActivity.kt` commented out; do not delete the original implementation.
 - [DONE] Launch `BotManagerScreen` directly inside the existing saved app theme.
 - [DONE] Keep `KirinSplashScreen.kt`, its mascot/platform artwork, animation and timing unchanged so it can be re-enabled later.
-- [DONE] Update the Android splash source-contract test to require the disabled/commented launch path and preserved splash source.
-- [WIP] Pass Android source verification, Kotlin unit tests and configured debug APK/native ABI checks.
+- [DONE] Keep the Android splash source-contract test requiring the disabled/commented launch path and preserved splash source.
+- [DONE] Move this startup change into `android/release notes/0.3.27.md` and increment Android version metadata to **0.3.27 / version code 54 / PRE_RELEASE**.
+- [WIP] Pass fresh Android source verification, Kotlin unit tests and configured debug APK/native ABI checks for version 0.3.27.
 - [TODO] Confirm the branded Compose splash no longer appears during cold startup on a physical Android device.
-- Scope: Android only. Keep version 0.3.26 / version code 53 unchanged; no release or APK replacement is started.
+- Scope: Android only. Version **0.3.27 / version code 54 / PRE_RELEASE**; no APK or GitHub Release publication is started.
 
 Android 0.3.26 — system bars and RememberLastPage (DONE 2026-12-22)
 - [DONE] Enable edge-to-edge status/navigation bars and derive clock/date/system icon contrast from the active in-app System / Light / Dark theme, including live theme changes.
