@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 03:02 MYT_
 
+## 24 Dec 2026 • 03:02 MYT — `a1f066e`
+
+**Document radio slash-command deployment**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a1f066eb368e86946ee553b152a6368a5f41727c)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+
 ## 24 Dec 2026 • 03:02 MYT — `e94037f`
 
 **Emit fake FFmpeg spawn after listeners are attached**  
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1333046ff5345982189a2349a6420518431ec76)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:00 MYT — `03310bb`
-
-**docs(youtube): replace outdated MP4 command guide**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03310bbad575a69000b1a28e67c9872de25020d2)
-
-- ➖ Deleted: `window-nodejs/docs/youtube-mp4-command.md`
 
 ---
 
