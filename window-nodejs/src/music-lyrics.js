@@ -1,5 +1,7 @@
 'use strict';
 
+const { MORPHE_PROVIDER_CATALOG, lookupAdditionalLyrics } = require('./music-lyrics-providers');
+
 const API_BASE = 'https://lrclib.net';
 const LIRIQO_API_BASE = 'https://api.liriqo-alfarrizi.my.id/v1';
 const USER_AGENT = 'Kirin-Bots/2.2.0 (https://github.com/Lanzkila/Kirin-Bots)';
@@ -495,6 +497,19 @@ async function lookupLyricsUncached(track, options) {
     liriQoError = error;
   }
 
+  try {
+    const additional = await lookupAdditionalLyrics(track, { fetchImpl }, {
+      titleSimilarity,
+      artistSimilarity,
+      durationSimilarity,
+      formatLrcTimestamp
+    });
+    if (additional) return { record: additional, reason: null };
+  } catch (error) {
+    // Individual providers are isolated; LRCLIB remains the independent final fallback.
+    liriQoError = liriQoError || error;
+  }
+
   const album = String(track?.album || '').trim();
   const duration = Math.round(Number(track?.duration || 0));
   let raw = null;
@@ -656,6 +671,7 @@ function clearLyricsCache() {
 module.exports = {
   API_BASE,
   LIRIQO_API_BASE,
+  MORPHE_PROVIDER_CATALOG,
   normalize,
   similarity,
   titleSimilarity,
