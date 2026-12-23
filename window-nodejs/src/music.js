@@ -2193,7 +2193,7 @@ function lyricsPanelPayload(gid, session) {
     .addOptions([
       {
         label: 'Bahasa Melayu',
-        description: 'Terjemahkan lirik ke Bahasa Melayu',
+        description: 'Hantar teks lirik ke MyMemory untuk terjemahan BM',
         value: 'ms',
         default: session.targetLanguage === 'ms'
       },
