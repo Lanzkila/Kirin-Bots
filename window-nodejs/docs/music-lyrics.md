@@ -46,6 +46,7 @@ The parser supports:
 - Not-found results are cached for 90 seconds.
 - Cache entries use LRU eviction with a 300-entry maximum.
 - Concurrent requests for the same track share one in-flight lookup.
+- The next queued track is prefetched in the background through a single-worker queue capped at five waiting tracks; duplicate targets share one job.
 - LiriQo and LRCLIB use bounded request timeouts.
 - No external login, cookies, user tokens, or API secrets are required.
 
