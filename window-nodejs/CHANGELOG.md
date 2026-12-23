@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:25 MYT_
+_Generated: 24 Dec 2026 • 01:26 MYT_
+
+## 24 Dec 2026 • 01:25 MYT — `7bb8b14`
+
+**fix(nodejs): bound active lyrics panel sessions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bb8b142bdf7b362fa014a1668f497f905c090ca)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
+## 24 Dec 2026 • 01:25 MYT — `f3819d5`
+
+**fix(nodejs): align lyrics user agent and candidate timing checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3819d53277fca171f53202f61029067a656e712)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ## 24 Dec 2026 • 01:25 MYT — `c4431cc`
 
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d3ee2fbcb65ea7fa9854bd587ddc343bcfe22a9)
 
 - ✏️ Updated: `window-nodejs/src/commands.js`
-
-## 22 Dec 2026 • 22:56 MYT — `a689c29`
-
-**Test: remove obsolete confirmation requirement from YouTube upload**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a689c29342549af4b0c04caa6fc60e5cbbc555f9)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 22:56 MYT — `34aad5d`
-
-**Simplify: remove upload confirmation gate from YouTube command**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34aad5da63de704c78b7a6e6d1ac9e8945f64026)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
