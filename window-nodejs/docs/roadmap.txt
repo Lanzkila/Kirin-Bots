@@ -5,7 +5,7 @@ Windows NodeJS 2.2.2 — Native YouTube preview with Live panel disabled (WIP)
 - [DONE] Retain the MP4 attachment/compression implementation as a compatibility helper; do not route `/yt` through it.
 - [DONE] Keep `/video`, Music Player, Android and Python behavior unchanged.
 - [DONE] Add command-routing regression tests and update the Node.js YouTube usage documentation.
-- [DONE] Pass Windows Node.js syntax validation and all 135 tests in [CI #51388595904](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51388595904).
+- [DONE] Pass Windows Node.js syntax validation and all 135 tests in [CI #51390115399](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51388595904).
 - [TODO] Verify that a Share-button `watch?v=...` link renders the expected green thumbnail and inline player in a real Discord channel on desktop and Android.
 
 Windows NodeJS 2.2.1 — YouTube MP4 transcode timeout and throughput fix (WIP)
