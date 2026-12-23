@@ -676,6 +676,7 @@ module.exports = {
   similarity,
   titleSimilarity,
   artistSimilarity,
+  durationSimilarity,
   bestMatch,
   containsJapaneseScript,
   youtubeVideoId,
