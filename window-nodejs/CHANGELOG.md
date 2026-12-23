@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:37 MYT_
+_Generated: 24 Dec 2026 • 02:03 MYT_
+
+## 24 Dec 2026 • 02:03 MYT — `bbfd902`
+
+**Tests: verify lyrics panel pages contain lyrics only**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbfd9025ec442cfca9b59a5f3b34bc40cbd4e3ab)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
+## 24 Dec 2026 • 02:03 MYT — `4068e85`
+
+**Player lyrics panel: text-only display, remove timestamp mode**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4068e854e49c1b4e15da8b521d143158540d0324)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
+## 24 Dec 2026 • 02:03 MYT — `adf9821`
+
+**Lyrics panel: render clean text without timestamps**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/adf9821da271c81048f6a60a0347b57b7d68459b)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ## 24 Dec 2026 • 01:37 MYT — `9c12417`
 
@@ -716,27 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a9022f7966b857af0c94556a647e3529ee07c3aa)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 00:44 MYT — `dae866e`
-
-**test(youtube): assert native live preview response**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dae866eb26c9c624096d60944e73199ecaa61697)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:44 MYT — `3e040ec`
-
-**docs(roadmap): track restored native YouTube Live preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e040ec51d65c031bd90b65e6f178e1118b494dd)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 23 Dec 2026 • 00:44 MYT — `018add3`
-
-**docs(youtube): explain native live preview behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018add3f1a3786274b66f710f84391adbecfc516)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 
 ---
 
