@@ -4,7 +4,56 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:01 MYT_
+_Generated: 24 Dec 2026 • 01:05 MYT_
+
+## 24 Dec 2026 • 01:05 MYT — `2b6de80`
+
+**docs(youtube): update 2.2.2 preview and Live notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b6de80a294433e35c5eb0c3f6b405d621fddcfc)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:05 MYT — `2d6a65f`
+
+**docs(youtube): track Live panel disablement**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d6a65f8781d89df609a55ca846fa74a6dd31679)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 01:05 MYT — `9278c37`
+
+**docs(youtube): explain Share link player routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9278c373d5405e6e24c9e34adb62e15239c2f6a0)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-native-preview.md`
+
+## 24 Dec 2026 • 01:05 MYT — `45aefdf`
+
+**docs(youtube): note disabled Live panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/45aefdf47e0620b02cca73a0a5a58d19adc9140b)
+
+- ✏️ Updated: `window-nodejs/README.md`
+
+## 24 Dec 2026 • 01:05 MYT — `b386890`
+
+**test(youtube): keep Share links on native player**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b38689053419262f992bd20975242b448f485320)
+
+- ✏️ Updated: `window-nodejs/test/youtube.test.js`
+
+## 24 Dec 2026 • 01:05 MYT — `dbfc72e`
+
+**fix(youtube): comment out Live refresh interaction**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbfc72e610cb4ebca6321735768da82d44c86416)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+
+## 24 Dec 2026 • 01:05 MYT — `59a873a`
+
+**fix(youtube): disable separate Live panel routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59a873a8948508d65f3d15d7060fd705af2f5ad6)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 24 Dec 2026 • 01:01 MYT — `9d0d79c`
 
@@ -715,66 +764,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 20:03 MYT — `a27a6dd`
-
-**test(desktop): assert notifications use the global page header**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a27a6ddf77c13f395adc0c5115ca60e818672d85)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 20:00 MYT — `b71da13`
-
-**fix(desktop): repair settings layout and Windows icon scale**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b71da1393293da023adf0d54193e4e41ddbc9d27)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ➕ Added: `desktop/scripts/prepare-icons.ps1`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 18:53 MYT — `1253806`
-
-**release(desktop): arm Windows v0.1.13 prerelease**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1253806e9254f3ea5a5b9073192fb2ef28c96f32)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-
-## 22 Dec 2026 • 18:44 MYT — `8f74cac`
-
-**fix(desktop): brand NSIS installer and uninstaller icons**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8f74cac344dad017b0bb60975dcd75351cfa3a50)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/src-tauri/tauri.conf.json`
-
-## 22 Dec 2026 • 18:27 MYT — `e7c1f01`
-
-**docs(readme): sync platform badges with release notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e7c1f01dfc238b26371756d7dab6a64e4c1c3aec)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 22 Dec 2026 • 17:45 MYT — `bc1257b`
-
-**fix(desktop): align RGB navigation UI checker**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bc1257b661af20efb64d59185f42803ae7c7d7b7)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 17:44 MYT — `d3e6bc2`
-
-**docs(desktop): consolidate 0.1.13 release notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d3e6bc2566f5b83bcf8d586d17abd58901f87ab1)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
 
 ---
 
