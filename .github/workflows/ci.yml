@@ -6,8 +6,6 @@ on:
     paths:
       - "window-nodejs/src/**"
       - "window-nodejs/test/**"
-      - "window-nodejs/tests/**"
-      - "window-nodejs/activity/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
       - ".github/workflows/ci.yml"
@@ -15,8 +13,6 @@ on:
     paths:
       - "window-nodejs/src/**"
       - "window-nodejs/test/**"
-      - "window-nodejs/tests/**"
-      - "window-nodejs/activity/**"
       - "window-nodejs/package.json"
       - "window-nodejs/package-lock.json"
       - ".github/workflows/ci.yml"
