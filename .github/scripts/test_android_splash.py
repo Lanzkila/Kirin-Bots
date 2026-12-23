@@ -82,24 +82,31 @@ class AndroidSplashSourceTests(unittest.TestCase):
         self.assertEqual("@android:color/transparent", values.get("android:windowSplashScreenIconBackgroundColor"))
         self.assertEqual("0", values.get("android:windowSplashScreenAnimationDuration"))
 
-    def test_compose_intro_uses_saved_app_theme_from_the_first_frame(self):
-        manifest = parse_android_xml("android/app/src/main/AndroidManifest.xml")
-        application = manifest.find("./application")
-        self.assertIsNotNone(application)
-        self.assertEqual(
-            "@style/KirinBots.SplashTheme",
-            application.get(ANDROID_NS + "theme"),
-        )
-
+    def test_compose_splash_is_commented_out_and_dashboard_launches_directly(self):
         activity = read_android(
             "android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt"
         )
-        self.assertIn("enableEdgeToEdge()", activity)
-        self.assertIn("applyStartupWindowBackground(manager.themeMode)", activity)
-        self.assertIn("KirinBotsTheme(themeMode = manager.themeMode)", activity)
-        self.assertNotIn("if (showSplash) AppThemeMode.SYSTEM", activity)
-        self.assertIn("KirinSplashScreen(onFinished = { showSplash = false })", activity)
-        self.assertIn("BotManagerScreen(manager)", activity)
+        active_lines = [
+            line for line in activity.splitlines()
+            if not line.lstrip().startswith("//")
+        ]
+        active_source = "\\n".join(active_lines)
+
+        self.assertIn("enableEdgeToEdge()", active_source)
+        self.assertIn("applyStartupWindowBackground(manager.themeMode)", active_source)
+        self.assertIn("KirinBotsTheme(themeMode = manager.themeMode)", active_source)
+        self.assertIn("BotManagerScreen(manager)", active_source)
+        self.assertNotIn("KirinSplashScreen(", active_source)
+        self.assertNotIn("rememberSaveable", active_source)
+        self.assertNotIn("mutableStateOf", active_source)
+
+        # Keep the original splash imports and launch branch in // comments for easy restoration.
+        self.assertIn("// import com.lanzkila.kirinbots.ui.KirinSplashScreen", activity)
+        self.assertIn("// var showSplash by rememberSaveable", activity)
+        self.assertIn("//         KirinSplashScreen(onFinished = { showSplash = false })", activity)
+        self.assertIn("fun KirinSplashScreen(onFinished: () -> Unit)", read_android(
+            "android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt"
+        ))
 
         theme = read_android(
             "android/app/src/main/java/com/lanzkila/kirinbots/ui/theme/Theme.kt"

@@ -6,10 +6,10 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.setContent
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+// import androidx.compose.runtime.getValue // Disabled with the custom Compose splash; retained for later reactivation.
+// import androidx.compose.runtime.mutableStateOf // Disabled with the custom Compose splash; retained for later reactivation.
+// import androidx.compose.runtime.saveable.rememberSaveable // Disabled with the custom Compose splash; retained for later reactivation.
+// import androidx.compose.runtime.setValue // Disabled with the custom Compose splash; retained for later reactivation.
 // import androidx.compose.runtime.LaunchedEffect // Paused while the v0.3.16 Python music resolver is active.
 import kotlinx.coroutines.Dispatchers
 // import kotlinx.coroutines.withContext // Paused while the v0.3.16 Python music resolver is active.
@@ -23,7 +23,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import com.lanzkila.kirinbots.ui.BotManagerScreen
 import com.lanzkila.kirinbots.ui.BotManagerViewModel
-import com.lanzkila.kirinbots.ui.KirinSplashScreen
+// import com.lanzkila.kirinbots.ui.KirinSplashScreen // Custom splash paused; source file is retained.
 import com.lanzkila.kirinbots.ui.theme.AppThemeMode
 import com.lanzkila.kirinbots.ui.theme.KirinBotsTheme
 
@@ -46,15 +46,19 @@ class MainActivity : ComponentActivity() {
 //                     }
 //                 }
 //             }
-            var showSplash by rememberSaveable { mutableStateOf(true) }
-            // The operating-system splash uses the device appearance. Keep the first
-            // Compose frame on that same palette, then apply the saved app theme to the dashboard.
+            // Custom Compose splash is paused. The original launch branch is retained below.
+            // var showSplash by rememberSaveable { mutableStateOf(true) }
+            // // The operating-system splash uses the device appearance. Keep the first
+            // // Compose frame on that same palette, then apply the saved app theme to the dashboard.
+            // KirinBotsTheme(themeMode = manager.themeMode) {
+            //     if (showSplash) {
+            //         KirinSplashScreen(onFinished = { showSplash = false })
+            //     } else {
+            //         BotManagerScreen(manager)
+            //     }
+            // }
             KirinBotsTheme(themeMode = manager.themeMode) {
-                if (showSplash) {
-                    KirinSplashScreen(onFinished = { showSplash = false })
-                } else {
-                    BotManagerScreen(manager)
-                }
+                BotManagerScreen(manager)
             }
         }
     }

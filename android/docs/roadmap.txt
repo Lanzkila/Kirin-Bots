@@ -1,7 +1,16 @@
-Android 0.3.26 — system bars, app-theme splash and RememberLastPage (DONE 2026-12-22)
+Android 0.3.26 — custom branded Compose splash paused (WIP)
+- [DONE] Comment out the custom `KirinSplashScreen` import, Compose state and launch branch in `MainActivity.kt`; do not delete the original implementation.
+- [DONE] Launch `BotManagerScreen` directly inside the existing saved app theme.
+- [DONE] Keep `KirinSplashScreen.kt`, its mascot/platform artwork, animation and timing unchanged so it can be re-enabled later.
+- [DONE] Update the Android splash source-contract test to require the disabled/commented launch path and preserved splash source.
+- [WIP] Pass Android source verification, Kotlin unit tests and configured debug APK/native ABI checks.
+- [TODO] Confirm the branded Compose splash no longer appears during cold startup on a physical Android device.
+- Scope: Android only. Keep version 0.3.26 / version code 53 unchanged; no release or APK replacement is started.
+
+Android 0.3.26 — system bars and RememberLastPage (DONE 2026-12-22)
 - [DONE] Enable edge-to-edge status/navigation bars and derive clock/date/system icon contrast from the active in-app System / Light / Dark theme, including live theme changes.
-- [DONE] Resolve the saved app theme before the first Compose splash frame and use its palette for the startup window and branded intro.
-- [DONE] Shorten the final branded intro hold from 1.75 seconds to 1.15 seconds after the intro content appears, matching the KirinDL timing.
+- [DONE] Resolve the saved app theme for the dashboard and use its palette for the startup window.
+- [DONE] Retain the original branded intro implementation and its 1.15-second final hold for optional reactivation; its launch call is currently commented out in MainActivity.
 - [DONE] Remove the Settings > Engine Updates accordion auto-focus scroll and persist its last expanded section internally.
 - [DONE] Add private RememberLastPage persistence for the last main tab, Settings destination, previous Settings/Presence routes and last Engine Updates section. Validate restored values and provide safe fallbacks; do not expose a RememberLastPage setting or toggle.
 - [DONE] Pass Android source verification [#361](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51044287687), including source-contract tests, Kotlin unit tests, five debug APK builds and DAVE/FFmpeg native ABI checks.
