@@ -14,6 +14,7 @@ const {
   splitPages,
   lyricsPages,
   lookupLyrics,
+  prefetchLyrics,
   liriQoProviderOrder,
   toLiriQoRecord,
   formatLrcTimestamp,
@@ -285,4 +286,40 @@ test('deduplicates concurrent lookups for the same track', async () => {
   assert.equal(a.record.title, track.title);
   assert.equal(b.record.title, track.title);
   assert.equal(requests, 1);
+});
+
+
+test('prefetches upcoming lyrics sequentially and deduplicates the same queued track', async () => {
+  const firstTrack = { title: 'Prefetch One', author: 'Kirin Test Artist', album: '', duration: 0 };
+  const nextTrack = { title: 'Prefetch Two', author: 'Kirin Test Artist', album: '', duration: 0 };
+  let requests = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const fetchImpl = async url => {
+    requests += 1;
+    const params = new URL(url).searchParams;
+    await gate;
+    return {
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      json: async () => ({
+        metadata: { title: params.get('title'), artist: params.get('artist') },
+        primary: { provider: 'ytm_line', plain: 'Prefetched lyric' },
+        tracks: []
+      })
+    };
+  };
+
+  const first = prefetchLyrics(firstTrack, { fetchImpl });
+  const duplicate = prefetchLyrics(firstTrack, { fetchImpl });
+  const next = prefetchLyrics(nextTrack, { fetchImpl });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(requests, 1);
+  release();
+  const results = await Promise.all([first, duplicate, next]);
+  assert.ok(results.every(result => result.record));
+  assert.equal(results[0].record.title, firstTrack.title);
+  assert.equal(results[2].record.title, nextTrack.title);
+  assert.equal(requests, 2);
 });
