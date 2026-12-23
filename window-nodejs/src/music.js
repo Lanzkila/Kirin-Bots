@@ -2432,7 +2432,7 @@ function lyricsDownloadName(session) {
     .join(' - ')
     .normalize('NFKC')
     .replace(/[^\p{L}\p{N}._-]+/gu, '_')
-    .replace(/^[_-.]+|[_-.]+$/g, '')
+    .replace(/^[-_.]+|[-_.]+$/g, '')
     .slice(0, 90);
   return (name || 'Kirin-Lyrics') + '.txt';
 }
