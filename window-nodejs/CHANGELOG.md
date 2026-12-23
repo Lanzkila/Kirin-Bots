@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:04 MYT_
 
+## 24 Dec 2026 • 02:04 MYT — `95f566b`
+
+**Release notes: clarify lyrics panel text-only display**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/95f566b4fb78ae6fc65c694f904cce278028770e)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 02:04 MYT — `ec718b5`
+
+**Docs: describe text-only lyrics panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec718b5f764765342e8e4d3bda1c5014fc4f4f3c)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
+
 ## 24 Dec 2026 • 02:03 MYT — `b50bbbf`
 
 **Tests: expect plain lyrics when available**  
@@ -721,20 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **test(youtube): verify separate native preview and live panel messages**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2237f8e939205991ba5d8883f76875c7405d7385)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:03 MYT — `f2d66ad`
-
-**fix(youtube): separate native live preview from status panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2d66ad9ea03df2df1ca87d2f1a97393793cc24d)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 00:45 MYT — `96640a3`
-
-**test(youtube): guard live fallback wording**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96640a36adecf18b64049a64141e959c2cde477c)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
