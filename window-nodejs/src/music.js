@@ -936,6 +936,7 @@ async function next(gid) {
   try {
     const track = s.queue.shift();
     s.current = track;
+    updateFollowingLyrics(gid, track);
     if (s.queue[0]) prefetchLyrics(s.queue[0]).catch(() => {});
     notifyPresence();
     s.lastEnded = null;
@@ -1493,6 +1494,9 @@ function favoritesView(gid, userId, options = {}) {
 }
 
 async function select(i) {
+  if (String(i.customId || '').startsWith('music_lyrics_translate_')) {
+    return lyricsTranslateSelect(i);
+  }
   const match = /^music_select_([^_]+)$/.exec(i.customId);
   if (!match) return false;
   const item = pending.get(match[1]);
@@ -2135,13 +2139,13 @@ function lyricsPanelPayload(gid, session) {
   const embed = new EmbedBuilder()
     .setColor(activePlayerColor(gid))
     .setTitle('🎤 Lyrics • ' + short(session.record?.title || session.track?.title || 'Unknown', 180))
-    .setURL(session.record?.sourceUrl || undefined)
     .setDescription(String(description).slice(0, 3900))
     .setFooter({
       text: 'Page ' + (session.page + 1) + '/' + pageCount +
         ' • ' + providerName + ' • ' + lyricsViewLabel(session) +
         ' • Follow ' + (session.followEnabled ? 'ON' : 'OFF')
     });
+  if (session.record?.sourceUrl) embed.setURL(session.record.sourceUrl);
   if (artist) embed.setAuthor({ name: short(artist, 240) });
   if (album) embed.addFields({ name: 'Album', value: short(album, 240), inline: true });
   if (session.viewNote) embed.addFields({ name: 'Nota', value: short(session.viewNote, 700) });
