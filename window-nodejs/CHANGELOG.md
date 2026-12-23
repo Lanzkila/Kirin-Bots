@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 03:01 MYT_
+_Generated: 24 Dec 2026 • 03:02 MYT_
+
+## 24 Dec 2026 • 03:02 MYT — `e94037f`
+
+**Emit fake FFmpeg spawn after listeners are attached**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e94037fbf39d55f1afa770aac4f818c697980268)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 24 Dec 2026 • 03:01 MYT — `3d2394c`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03310bbad575a69000b1a28e67c9872de25020d2)
 
 - ➖ Deleted: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 24 Dec 2026 • 01:00 MYT — `d606740`
-
-**docs(youtube): add native preview guide**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d606740d4b0c2c21aa7cd26c88f89085c3cb195e)
-
-- ➕ Added: `window-nodejs/docs/youtube-native-preview.md`
 
 ---
 
