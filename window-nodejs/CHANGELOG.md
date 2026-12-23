@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:29 MYT_
 
+## 24 Dec 2026 • 02:29 MYT — `c804a97`
+
+**Test lyric translation and romanization helpers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c804a9796ad4280bbdad19128adcde013804cf5f)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
+## 24 Dec 2026 • 02:29 MYT — `36441dc`
+
+**Allow deterministic lyric translation pacing in tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/36441dcd5cddaa49acf3516bfc7378be0e171ba2)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics-localization.js`
+
 ## 24 Dec 2026 • 02:29 MYT — `4ea06ba`
 
 **Lock lyric romanization dependencies**  
@@ -723,20 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38e58b471254acdfb876e18500ee61a5db3e7650)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:07 MYT — `e423ed8`
-
-**test(youtube): align live panel tests with separate preview messages**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e423ed8d90e5b7317305ff73675112684aea0148)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:06 MYT — `70ab824`
-
-**docs(roadmap): record separate live preview and Kirin panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ab824626bed95947d97515282f4106b93c7bdf)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
