@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:28 MYT_
+_Generated: 24 Dec 2026 • 01:29 MYT_
+
+## 24 Dec 2026 • 01:28 MYT — `5712609`
+
+**docs(nodejs): explain slash command deployment for lyrics search**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57126097c99de30f2edadab2d03360ecd3ab7427)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
+
+## 24 Dec 2026 • 01:28 MYT — `ad5be84`
+
+**docs(nodejs): record successful expanded lyrics CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad5be845b795ee80e21a700f868e2ad6b302674b)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:28 MYT — `4d094f0`
+
+**docs(nodejs): close expanded lyrics CI checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d094f0bf66873d375bd755c255e89d732cd89c1)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 01:27 MYT — `c8661f8`
 
@@ -731,27 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51dd70a13c13700a41df15f9d69f2210b36b431e)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 23:39 MYT — `f4e17f8`
-
-**Feat: post YouTube Live links with Discord previews**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f4e17f8439a53e1dfcdb8730e9559531c0b716ed)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 22 Dec 2026 • 23:35 MYT — `296d9d3`
-
-**Test: verify ambiguous YouTube oEmbed 401 handling**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/296d9d3c9431980d8b06ea760c46ca1403c09fdb)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 23:35 MYT — `72e48c9`
-
-**Fix: classify YouTube oEmbed 401 as unverified access**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72e48c98ebff2768e8604baad02f11a9e1bfdb35)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
