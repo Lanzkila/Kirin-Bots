@@ -25,9 +25,9 @@ test('prefix ~yt routes YouTube links to the native Discord preview player', () 
     "if (name === 'video') {"
   );
 
-  assert.match(block, /youtube\\.sendPlayerToChannel\\(message\\.channel, link\\)/);
-  assert.match(block, /youtube\\.formatPlayerResult\\(result\\)/);
-  assert.doesNotMatch(block, /youtube\\.sendToChannel\\(/);
+  assert.ok(block.includes('youtube.sendPlayerToChannel(message.channel, link)'));
+  assert.ok(block.includes('youtube.formatPlayerResult(result)'));
+  assert.ok(!block.includes('youtube.sendToChannel('));
 });
 
 test('slash /yt routes YouTube links to the native Discord preview player', () => {
@@ -37,9 +37,9 @@ test('slash /yt routes YouTube links to the native Discord preview player', () =
     "if (name === 'video') {"
   );
 
-  assert.match(block, /youtube\\.sendPlayerToChannel\\(/);
-  assert.match(block, /youtube\\.formatPlayerResult\\(result\\)/);
-  assert.doesNotMatch(block, /youtube\\.sendToChannel\\(/);
+  assert.ok(block.includes('youtube.sendPlayerToChannel('));
+  assert.ok(block.includes('youtube.formatPlayerResult(result)'));
+  assert.ok(!block.includes('youtube.sendToChannel('));
 });
 
 test('prefix and slash /video remain on the generic video module', () => {
@@ -54,8 +54,8 @@ test('prefix and slash /video remain on the generic video module', () => {
     "if (name === 'lyrics') {"
   );
 
-  assert.match(prefixBlock, /video\\.fromLink\\(/);
-  assert.match(slashBlock, /video\\.fromLink\\(/);
-  assert.doesNotMatch(prefixBlock, /youtube\\./);
-  assert.doesNotMatch(slashBlock, /youtube\\./);
+  assert.ok(prefixBlock.includes('video.fromLink('));
+  assert.ok(slashBlock.includes('video.fromLink('));
+  assert.ok(!prefixBlock.includes('youtube.'));
+  assert.ok(!slashBlock.includes('youtube.'));
 });
