@@ -90,7 +90,7 @@ class AndroidSplashSourceTests(unittest.TestCase):
             line for line in activity.splitlines()
             if not line.lstrip().startswith("//")
         ]
-        active_source = "\\n".join(active_lines)
+        active_source = "\n".join(active_lines)
 
         self.assertIn("enableEdgeToEdge()", active_source)
         self.assertIn("applyStartupWindowBackground(manager.themeMode)", active_source)
@@ -103,7 +103,7 @@ class AndroidSplashSourceTests(unittest.TestCase):
         # Keep the original splash imports and launch branch in // comments for easy restoration.
         self.assertIn("// import com.lanzkila.kirinbots.ui.KirinSplashScreen", activity)
         self.assertIn("// var showSplash by rememberSaveable", activity)
-        self.assertIn("//         KirinSplashScreen(onFinished = { showSplash = false })", activity)
+        self.assertIn("//     KirinSplashScreen(onFinished = { showSplash = false })", activity)
         self.assertIn("fun KirinSplashScreen(onFinished: () -> Unit)", read_android(
             "android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt"
         ))
