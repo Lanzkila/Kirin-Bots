@@ -2,6 +2,7 @@ const { spawn } = require('node:child_process');
 const { randomUUID } = require('node:crypto');
 const {
   EmbedBuilder,
+  AttachmentBuilder,
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
@@ -26,7 +27,8 @@ const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueTrackToken, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
-const { lookupLyrics, lyricsPages, parseLyricsSearchQuery, prefetchLyrics } = require('./music-lyrics');
+const { lookupLyrics, lyricsPages, splitPages, parseLyricsSearchQuery, prefetchLyrics } = require('./music-lyrics');
+const { translateLyrics, romanizeLyrics, TARGET_LANGUAGES } = require('./music-lyrics-localization');
 const {
   DEFAULT_PLAYER_COLOR,
   RGB_COLORS,
