@@ -158,7 +158,9 @@ function createRadioManager(options = {}) {
   const spawnProcess = options.spawnProcess || spawn;
   const lookupHost = options.lookupHost || (host => dns.lookup(host, { all: true, verbatim: true }));
   const voiceApi = options.voiceApi || voice;
-  const ffmpegPath = options.ffmpegPath || (() => process.env.FFMPEG_PATH || 'ffmpeg');
+  const ffmpegPath = typeof options.ffmpegPath === 'function'
+    ? options.ffmpegPath
+    : () => options.ffmpegPath || process.env.FFMPEG_PATH || 'ffmpeg';
   const store = loadStore(stationFile);
   const sessions = new Map();
   const startingGuilds = new Set();
