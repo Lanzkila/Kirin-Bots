@@ -1704,6 +1704,8 @@ function formatPlayerResult(result) {
     (result.reason ? '\nSebab: ' + String(result.reason).slice(0, 400) : '');
 }
 
+// Compatibility path for verified MP4 attachment sends. The /yt and ~yt commands
+// use sendPlayerToChannel() so Discord can render the original YouTube thumbnail/player.
 async function sendToChannel(channel, input, options = {}) {
   let parsed;
   try {
