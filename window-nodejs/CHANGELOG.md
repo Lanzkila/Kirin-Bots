@@ -4,7 +4,16 @@
 
 _Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 12:48 MYT_
+_Generated: 23 Dec 2026 • 13:06 MYT_
+
+## 23 Dec 2026 • 13:06 MYT — `f5e1598`
+
+**fix(youtube): prevent FFmpeg timeout crashes and speed up compression**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5e1598655adce465a1e4842fbe10cbfc786dfa7)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+- ✏️ Updated: `window-nodejs/test/youtube.test.js`
 
 ## 23 Dec 2026 • 12:48 MYT — `b82cc7d`
 
@@ -827,16 +836,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
 - ➕ Added: `desktop/ui/notification-time.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:24 MYT — `b84818d`
-
-**ui(desktop): move log controls beside process output**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b84818dd1f203fdc16cd399e09633082eb4ae4c2)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/style.css`
 
 ---
