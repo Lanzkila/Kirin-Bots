@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:04 MYT_
+_Generated: 24 Dec 2026 • 02:05 MYT_
+
+## 24 Dec 2026 • 02:04 MYT — `f4febca`
+
+**Release notes: document text-only lyrics panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f4febca95cfa9dd3c6ab724bde773895858f224f)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ## 24 Dec 2026 • 02:04 MYT — `95f566b`
 
@@ -730,13 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eb719845a4c0e2493d5efc37922236c0d54f97d)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 01:05 MYT — `2237f8e`
-
-**test(youtube): verify separate native preview and live panel messages**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2237f8e939205991ba5d8883f76875c7405d7385)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
