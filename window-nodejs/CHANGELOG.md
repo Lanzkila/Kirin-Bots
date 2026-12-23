@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:24 MYT_
 
+## 24 Dec 2026 • 01:24 MYT — `317daf6`
+
+**test(nodejs): cover advanced lyrics parsing and matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/317daf618df8f3c6cc159b37d0fe0d0522f9bbaf)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
+## 24 Dec 2026 • 01:24 MYT — `2178934`
+
+**fix(nodejs): wire lyrics query parser into music runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21789345478745cadb684a9722638d52f0336a28)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
 ## 24 Dec 2026 • 01:24 MYT — `533dc31`
 
 **feat(nodejs): add lyrics search and synced/plain controls**  
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09d1cf568106755b9c44dbecfebeb51b9b95fa33)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 22 Dec 2026 • 22:50 MYT — `1cc9d2f`
-
-**Docs: explain separate YouTube MP4 upload command**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1cc9d2f9324745aea5f280a7bd77030c00ef88b7)
-
-- ➕ Added: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 22 Dec 2026 • 22:49 MYT — `adbea78`
-
-**Fix: parse yt rights confirmation flag in prefix command**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/adbea7876842158c0733a770613e0bf021a006ae)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
 
 ---
 
