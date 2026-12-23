@@ -185,3 +185,17 @@ Morphe-inspired Lyrics Provider Expansion — Windows NodeJS
 - [DONE] Windows Node.js CI #51396305882 passed syntax validation and 150/150 tests (0 failures), including direct LyricsPlus, LrcRed, bLyrics, AMLL and Genius adapter contracts.
 - [TODO] Test live provider response availability/rate limits and Discord display against a controlled track.
 - Scope: Windows NodeJS only. No Android, Python or Desktop implementation is changed.
+
+
+Kirin Radio LIVE — Windows NodeJS (WIP 2026-12-24)
+- [DONE] Create the independent `src/kirin-radio.js` runtime with a dedicated Discord Voice connection, AudioPlayer and FFmpeg process; do not modify `src/music.js` or `src/music-panel.js`.
+- [DONE] Add per-guild station storage and administrator-only add/remove operations; use generated station IDs and bounded station counts.
+- [DONE] Add HTTP/HTTPS stream validation, public-IP DNS checks, FFmpeg protocol allowlisting, bounded reconnect handling, startup watchdog and explicit process/voice cleanup.
+- [DONE] Add `/radio list|add|remove|play|nowplaying|stop` and matching `~radio` prefix actions.
+- [DONE] Keep Music playback commands and Music component controls from competing with a starting/active radio session; Music Player state and queue are not used as the radio runtime.
+- [DONE] Add mocked tests for URL validation, DNS filtering, FFmpeg arguments, station persistence, independent Voice playback, stop cleanup and Music-session conflict.
+- [TODO] Run Windows Node.js syntax validation and the complete automated test suite in CI.
+- [TODO] Confirm real audio output, Icecast/SHOUTcast stream compatibility, HLS behavior and LIVE panel updates using the installed Windows FFmpeg build in a controlled Discord voice channel.
+- [TODO] Review actual stream-provider redirects and outbound network policy before exposing station creation beyond trusted server administrators.
+- Scope: `window-nodejs/` only. Android, Python and Desktop UI remain unchanged; Music Player source and panel files are untouched.
+
