@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:26 MYT_
+_Generated: 24 Dec 2026 • 01:27 MYT_
+
+## 24 Dec 2026 • 01:27 MYT — `b359d4c`
+
+**feat(nodejs): prefetch lyrics for next queued track**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b359d4c962c8d7335018898c12e49d1af1532b4c)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
+## 24 Dec 2026 • 01:27 MYT — `08b9240`
+
+**feat(nodejs): prefetch upcoming track lyrics in bounded queue**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08b9240a9cdf091769e4b1cce254d664272a8eb0)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ## 24 Dec 2026 • 01:26 MYT — `15401fd`
 
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f60b05b3e0b6bb7249e2ca4b521d23cf3af7e93)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 22 Dec 2026 • 22:57 MYT — `a11f006`
-
-**Test: remove unused YouTube confirmation option**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a11f006279ff723f39594a82da4c6e4b0e50a4e9)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 22:56 MYT — `7242565`
-
-**Simplify: accept direct YouTube URL in prefix and slash commands**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/724256527933bf262bb938e205d2dadf70edd0b2)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
 
 ---
 
