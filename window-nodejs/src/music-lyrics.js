@@ -419,15 +419,25 @@ function splitPages(value, limit = PAGE_CHAR_LIMIT) {
   return pages;
 }
 
-function lyricsPages(record, mode = 'auto') {
+function lyricsPages(record) {
   if (!record || record.instrumental) return [];
-  if (mode === 'plain') return splitPages(record.plainLyrics);
-  if (mode === 'synced') {
-    const normalized = normalizeLrc(record.syncedLyrics);
-    return splitPages(normalized || record.syncedLyrics);
+
+  const plain = String(record.plainLyrics || '').trim();
+  const parsedPlain = parseLrc(plain);
+  const plainText = parsedPlain.length
+    ? parsedPlain.map(line => line.text).join('\n')
+    : plain;
+  if (plainText) return splitPages(plainText);
+
+  const syncedLines = parseLrc(record.syncedLyrics);
+  if (syncedLines.length) {
+    return splitPages(syncedLines.map(line => line.text).join('\n'));
   }
-  const synced = normalizeLrc(record.syncedLyrics);
-  return splitPages(synced || record.syncedLyrics || record.plainLyrics);
+
+  const fallback = String(record.syncedLyrics || '')
+    .replace(/^\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]/gm, '')
+    .trim();
+  return splitPages(fallback);
 }
 
 function cacheKey(track) {
