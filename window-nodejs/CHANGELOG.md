@@ -4,7 +4,35 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:33 MYT_
+_Generated: 24 Dec 2026 • 01:34 MYT_
+
+## 24 Dec 2026 • 01:34 MYT — `8119f8a`
+
+**docs(nodejs): track Morphe lyrics provider expansion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8119f8a5aeb7747f214610800a0b9eccc12cfbc9)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 01:34 MYT — `d7640f7`
+
+**docs(nodejs): record Morphe-inspired provider expansion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d7640f748b396d2f8d5200e15f4c8c2bdcc2ac9a)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:34 MYT — `5102546`
+
+**docs(nodejs): document expanded Morphe lyrics provider catalogue**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5102546ac9b7677164b52e0548580e283e4b0694)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
+
+## 24 Dec 2026 • 01:33 MYT — `2a3f607`
+
+**build(nodejs): include provider module in syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a3f607d5a50cde19f669f726a354effbca9fbd7)
+
+- ✏️ Updated: `window-nodejs/package.json`
 
 ## 24 Dec 2026 • 01:33 MYT — `6b69f9b`
 
@@ -719,38 +747,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 - ✏️ Updated: `window-nodejs/src/index.js`
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:00 MYT — `aae53a7`
-
-**feat(youtube): add dedicated YouTube Live panel**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aae53a7066cb5d6786f747a5e3400543e702025a)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/src/index.js`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 23:41 MYT — `1c4c841`
-
-**Test: assert actual newline in live channel message**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c4c841f655fc154334ad314a1363187faaba6a1)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 23:40 MYT — `4dc7eb5`
-
-**Test: expect live HLS to use Discord link preview route**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dc7eb574d9c5ae23022bdea82afa4ef9bb32efb)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 23:39 MYT — `9f4ebb6`
-
-**Test: assert clean YouTube Live link message layout**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f4ebb6886737c104ba9aa669fe463fe97f2a063)
-
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
