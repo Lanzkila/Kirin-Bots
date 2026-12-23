@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:05 MYT_
+_Generated: 24 Dec 2026 • 02:28 MYT_
+
+## 24 Dec 2026 • 02:28 MYT — `1df51ca`
+
+**Add local lyric romanization dependencies**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1df51ca64b6617edbf0dc81cd529f17778138682)
+
+- ✏️ Updated: `window-nodejs/package.json`
+
+## 24 Dec 2026 • 02:28 MYT — `f739d26`
+
+**Add lyrics translation and romanization helpers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f739d260b39cb8cce08999f4598b2dbb4f609fbe)
+
+- ➕ Added: `window-nodejs/src/music-lyrics-localization.js`
 
 ## 24 Dec 2026 • 02:04 MYT — `f4febca`
 
@@ -723,20 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a6f8d92a46349be4446248124bdc0bbbd4f6a46)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 23 Dec 2026 • 01:06 MYT — `3ac4164`
-
-**test(youtube): assert Kirin Live Player panel header**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ac41647d4e83488541918c3a2749623885a1dbf)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 01:06 MYT — `8eb7198`
-
-**feat(youtube): style live status panel like Kirin Live Player mockup**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8eb719845a4c0e2493d5efc37922236c0d54f97d)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
