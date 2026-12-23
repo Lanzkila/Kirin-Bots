@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:35 MYT_
+_Generated: 24 Dec 2026 • 02:36 MYT_
+
+## 24 Dec 2026 • 02:36 MYT — `190dd6f`
+
+**Document MyMemory lyric translation retention terms**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/190dd6f64023b066e96ec9caf2ee2cf2234569f8)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
 
 ## 24 Dec 2026 • 02:35 MYT — `bc903c2`
 
@@ -702,13 +709,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **test(youtube): correct MP4 fallback assertions**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6cdf96bf0bded8d64ea16a0a15550042a3748b56)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 02:24 MYT — `bae0d05`
-
-**test(youtube): use normalized format ID in downloader fixture**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bae0d0520ce2655ad994418cda845d4fbf3f2539)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
