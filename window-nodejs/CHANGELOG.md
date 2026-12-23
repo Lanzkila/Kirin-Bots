@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 00:43 MYT_
+_Generated: 24 Dec 2026 • 00:44 MYT_
+
+## 24 Dec 2026 • 00:44 MYT — `a090846`
+
+**docs(desktop): record 0.1.14 release trigger**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a09084643990a29ba9976b2e2e070798ebf34764)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 00:43 MYT — `4dcd657`
 
@@ -812,18 +819,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/main.js`
-
-## 22 Dec 2026 • 16:48 MYT — `5b1c12b`
-
-**ui(desktop): modernize Presence activity dropdown**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5b1c12b5a6ded7c6a895f20164863e00a869dea3)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
