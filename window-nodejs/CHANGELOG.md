@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:33 MYT_
 
+## 24 Dec 2026 • 01:33 MYT — `1af6878`
+
+**feat(nodejs): connect additional lyrics provider fallback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1af6878e34c0710fa053961e46ab3c0b788a9d8a)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
+
 ## 24 Dec 2026 • 01:32 MYT — `6778763`
 
 **feat(nodejs): add direct Morphe-inspired lyric providers**  
@@ -745,13 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb660a76379948f96a00e2a09b107995d3f95f7f)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 22 Dec 2026 • 23:39 MYT — `4df50fe`
-
-**Docs: explain YouTube Live link preview behavior**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4df50feae916a8ff603be35b9d15b47a40174f29)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 
 ---
 
