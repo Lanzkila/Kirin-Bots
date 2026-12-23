@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:59 MYT_
+_Generated: 24 Dec 2026 • 03:01 MYT_
+
+## 24 Dec 2026 • 03:01 MYT — `3d2394c`
+
+**Accept string or function FFmpeg path in radio runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d2394cb25b2e07cd0a57002d9f55073c5a095ff)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 02:58 MYT — `3ce20a4`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d606740d4b0c2c21aa7cd26c88f89085c3cb195e)
 
 - ➕ Added: `window-nodejs/docs/youtube-native-preview.md`
-
-## 24 Dec 2026 • 01:00 MYT — `ef922ce`
-
-**docs(youtube): record native preview restoration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef922cebcbc28264b1046068922789af666397e8)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
