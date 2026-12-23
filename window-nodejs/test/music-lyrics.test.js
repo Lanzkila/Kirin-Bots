@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { parseTtml, extractGeniusLyrics, lookupAdditionalLyrics, MORPHE_PROVIDER_CATALOG } = require('../src/music-lyrics-providers');
+const { splitTranslationChunks, detectLyricsSourceLanguage, translateLyrics, romanizeLyrics, clearTranslationCache } = require('../src/music-lyrics-localization');
 
 const {
   normalize,
@@ -517,4 +518,122 @@ test('AMLL adapter matches musicNames and artistNames arrays before fetching TTM
   assert.equal(record.syncedLyrics, '[00:02.00]AMLL lyric line');
   assert.ok(requests.some(url => url.includes('musicName=Pulang') && url.includes('artistName=Insomniacks')));
   assert.ok(requests.some(url => url.includes('id=77') && url.includes('format=ttml')));
+});
+
+
+test('lyrics translation chunks stay below the MyMemory UTF-8 byte ceiling', () => {
+  const source = 'a'.repeat(1000);
+  const chunks = splitTranslationChunks(source);
+  assert.ok(chunks.length > 2);
+  assert.ok(chunks.every(chunk => Buffer.byteLength(chunk, 'utf8') <= 450));
+  assert.equal(chunks.join('\n').replace(/\n/g, ''), source);
+});
+
+test('detects common lyric source scripts and Malay words before translation', () => {
+  assert.equal(detectLyricsSourceLanguage('あいしてる'), 'ja');
+  assert.equal(detectLyricsSourceLanguage('안녕하세요'), 'ko');
+  assert.equal(detectLyricsSourceLanguage('汉语拼音'), 'zh-CN');
+  assert.equal(detectLyricsSourceLanguage('aku tak mahu kau pergi'), 'ms');
+  assert.equal(detectLyricsSourceLanguage('hello, I miss you tonight'), 'en');
+});
+
+test('translates lyrics through MyMemory using explicit source and target languages', async () => {
+  clearTranslationCache();
+  const requests = [];
+  const result = await translateLyrics('Hello world', 'ms', {
+    email: 'lyrics@example.test',
+    requestGapMs: 0,
+    fetchImpl: async url => {
+      const parsed = new URL(url);
+      requests.push(parsed);
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({
+          responseStatus: 200,
+          responseData: { translatedText: 'Helo dunia' }
+        })
+      };
+    }
+  });
+
+  assert.equal(result.text, 'Helo dunia');
+  assert.equal(result.sourceLanguage, 'en');
+  assert.equal(result.targetLanguage, 'ms');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].searchParams.get('langpair'), 'en|ms');
+  assert.equal(requests[0].searchParams.get('mt'), '1');
+  assert.equal(requests[0].searchParams.get('de'), 'lyrics@example.test');
+});
+
+test('translation splits long text, joins translated parts, and caches successful output', async () => {
+  clearTranslationCache();
+  const source = 'a'.repeat(700);
+  let requests = 0;
+  const fetchImpl = async url => {
+    requests += 1;
+    const parsed = new URL(url);
+    assert.ok(Buffer.byteLength(parsed.searchParams.get('q'), 'utf8') <= 450);
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        responseStatus: 200,
+        responseData: { translatedText: 'translated-' + requests }
+      })
+    };
+  };
+
+  const first = await translateLyrics(source, 'ms', { fetchImpl, requestGapMs: 0 });
+  assert.equal(requests, 2);
+  assert.equal(first.text, 'translated-1\ntranslated-2');
+
+  const second = await translateLyrics(source, 'ms', { fetchImpl, requestGapMs: 0 });
+  assert.equal(second.cached, true);
+  assert.equal(second.text, first.text);
+  assert.equal(requests, 2);
+});
+
+test('translation reports provider quota and same-language responses without returning broken text', async () => {
+  clearTranslationCache();
+  await assert.rejects(
+    translateLyrics('Hello there', 'ms', {
+      fetchImpl: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ quotaFinished: true, responseStatus: 403, responseDetails: 'Quota finished' })
+      })
+    }),
+    /Kuota terjemahan harian/
+  );
+  await assert.rejects(
+    translateLyrics('kau tak perlu pergi', 'ms', {
+      fetchImpl: async () => { throw new Error('same language should not call fetch'); }
+    }),
+    /sudah dikesan sebagai Bahasa Melayu/
+  );
+});
+
+test('romanizes Japanese kana, Korean Hangul and Chinese Han characters locally', () => {
+  const japanese = romanizeLyrics('あいしてる');
+  const korean = romanizeLyrics('안녕하세요');
+  const chinese = romanizeLyrics('汉语拼音');
+
+  assert.match(japanese.text.toLowerCase(), /aishiteru/);
+  assert.match(korean.text.toLowerCase(), /annyeonghaseyo/);
+  assert.match(chinese.text.toLowerCase(), /han yu pin yin/);
+  assert.ok(japanese.languages.some(language => language.includes('Japanese')));
+  assert.ok(korean.languages.some(language => language.includes('Korean')));
+  assert.ok(chinese.languages.some(language => language.includes('Pinyin')));
+});
+
+test('Japanese mixed Kanji and Kana romanization preserves Kanji with an explicit note', () => {
+  const result = romanizeLyrics('私の夢を見て');
+  assert.match(result.text, /私/);
+  assert.match(result.text, /no/);
+  assert.match(result.note, /Kanji dikekalkan/);
+});
+
+test('romanization rejects lyrics that contain no supported source script', () => {
+  assert.throws(() => romanizeLyrics('I miss you tonight'), /Tiada tulisan Jepun/);
 });
