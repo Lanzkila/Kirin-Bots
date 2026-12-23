@@ -254,7 +254,10 @@ async function translateLyrics(value, targetLanguage, options = {}) {
   const translatedChunks = [];
   for (let index = 0; index < chunks.length; index++) {
     translatedChunks.push(await translateChunk(chunks[index], source, target, options));
-    if (index < chunks.length - 1) await delay(REQUEST_GAP_MS);
+    if (index < chunks.length - 1) {
+      const gap = options.requestGapMs == null ? REQUEST_GAP_MS : Math.max(0, Number(options.requestGapMs) || 0);
+      await delay(gap);
+    }
   }
 
   const result = {
