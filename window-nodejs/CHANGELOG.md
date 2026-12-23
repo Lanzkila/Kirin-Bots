@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:31 MYT_
 
+## 24 Dec 2026 • 02:31 MYT — `8cb3491`
+
+**Fix lyrics text filename sanitization regex**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8cb34913955785b863020d4dc94490807639e8be)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
 ## 24 Dec 2026 • 02:31 MYT — `36b2ca6`
 
 **Connect lyric follow and translation interactions**  
@@ -730,13 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6170ee390d311bab57b8662b963b1bb5216dcf8c)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 23 Dec 2026 • 01:08 MYT — `7c5a3fa`
-
-**docs(youtube): clarify live panel buttons and native preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c5a3fa63d2b0571944e82bff7f75d10c6c17bcd)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 
 ---
 
