@@ -568,7 +568,7 @@ function parseLyricsSearchQuery(value) {
     throw new Error('Carian lirik maksimum 240 aksara.');
   }
 
-  const match = /\s+(?:-|–|—|\|)\s+|\s+by\s+/i.exec(query);
+  const match = /\s+(?:-|–|—|\|)\s+|\s+by\s+|^[-–—|]\s+/i.exec(query);
   if (!match) {
     throw new Error('Gunakan format carian: Tajuk Lagu - Nama Artis.');
   }
