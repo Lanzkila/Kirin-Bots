@@ -4,7 +4,42 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:08 MYT_
+_Generated: 24 Dec 2026 • 01:14 MYT_
+
+## 24 Dec 2026 • 01:14 MYT — `dd91b1d`
+
+**docs(youtube): track YouTube Music video preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd91b1d42fcbf68616464be3b01ff8a98c508670)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 01:14 MYT — `6e165d6`
+
+**docs(youtube): document YouTube Music video rendering**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e165d6435b789007d675215987559067fa38087)
+
+- ✏️ Updated: `window-nodejs/docs/youtube-native-preview.md`
+
+## 24 Dec 2026 • 01:14 MYT — `372596e`
+
+**docs(youtube): add YouTube Music video preview support**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/372596e2a349c43a9f9993df430ca02d976ce0a3)
+
+- ✏️ Updated: `window-nodejs/README.md`
+
+## 24 Dec 2026 • 01:14 MYT — `9dc4c77`
+
+**test(youtube): cover YouTube Music video preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9dc4c77a98340b03b7ea85a943cc55e2d4e064f4)
+
+- ✏️ Updated: `window-nodejs/test/youtube.test.js`
+
+## 24 Dec 2026 • 01:13 MYT — `82b7e83`
+
+**docs(youtube): clarify YouTube Music video URL normalization**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/82b7e83db4bcddf842c4727e6ae5376490311ec2)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ## 24 Dec 2026 • 01:08 MYT — `2228fd4`
 
@@ -717,44 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3af24aa9cf82058b3ee5dd6a1f1bfbeabe7d30c)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 22 Dec 2026 • 20:45 MYT — `9b5cc4c`
-
-**docs(desktop): update 0.1.13 release notes for layout fixes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b5cc4ce13ea60b7b7633bb3f47736601a9ad65d)
-
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-
-## 22 Dec 2026 • 20:42 MYT — `617d7b5`
-
-**test(desktop): fix header positioning contract regex**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/617d7b5677beae56902e9b21d7d174fd13ae8f26)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 20:41 MYT — `9661a95`
-
-**test(desktop): assert refresh is left of bot status**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9661a951c333fb8905dbf4c875adbd3f58a83d12)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 20:40 MYT — `d18a6f6`
-
-**fix(desktop): place presence refresh left of bot status**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d18a6f6fe753f7f255d233f23715c1a6480f98e0)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 20:36 MYT — `4df2d23`
-
-**test(desktop): verify reset control left of bot status**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4df2d23caa85ddb69dea9e99705be4f8f003ad99)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
