@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:28 MYT_
+_Generated: 24 Dec 2026 • 02:29 MYT_
+
+## 24 Dec 2026 • 02:29 MYT — `4ea06ba`
+
+**Lock lyric romanization dependencies**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4ea06bace6bf4c8c880219d9224b4a4bc7f2b3b1)
+
+- ✏️ Updated: `window-nodejs/package-lock.json`
 
 ## 24 Dec 2026 • 02:28 MYT — `1df51ca`
 
@@ -730,13 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/70ab824626bed95947d97515282f4106b93c7bdf)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 23 Dec 2026 • 01:06 MYT — `0a6f8d9`
-
-**docs(youtube): document separate native preview and live player panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a6f8d92a46349be4446248124bdc0bbbd4f6a46)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 
 ---
 
