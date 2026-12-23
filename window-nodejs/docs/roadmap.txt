@@ -194,7 +194,7 @@ Kirin Radio LIVE — Windows NodeJS (WIP 2026-12-24)
 - [DONE] Add `/radio list|add|remove|play|nowplaying|stop` and matching `~radio` prefix actions.
 - [DONE] Keep Music playback commands and Music component controls from competing with a starting/active radio session; Music Player state and queue are not used as the radio runtime.
 - [DONE] Add mocked tests for URL validation, DNS filtering, FFmpeg arguments, station persistence, independent Voice playback, stop cleanup and Music-session conflict.
-- [TODO] Run Windows Node.js syntax validation and the complete automated test suite in CI.
+- [DONE] Pass Windows Node.js syntax validation and all 167 automated tests (0 failures) in [CI #335](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51413729006).
 - [TODO] Confirm real audio output, Icecast/SHOUTcast stream compatibility, HLS behavior and LIVE panel updates using the installed Windows FFmpeg build in a controlled Discord voice channel.
 - [TODO] Review actual stream-provider redirects and outbound network policy before exposing station creation beyond trusted server administrators.
 - Scope: `window-nodejs/` only. Android, Python and Desktop UI remain unchanged; Music Player source and panel files are untouched.
