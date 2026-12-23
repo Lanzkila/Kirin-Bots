@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:35 MYT_
 
+## 24 Dec 2026 • 02:35 MYT — `140d693`
+
+**Release notes: document Music Lyrics productivity tools**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/140d693057b4dc0c517ac11a30f47e4188684b69)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
 ## 24 Dec 2026 • 02:35 MYT — `92f69c4`
 
 **Roadmap: add lyrics productivity features and acceptance gates**  
@@ -709,13 +716,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `window-nodejs/src/index.js`
 - ✏️ Updated: `window-nodejs/src/youtube.js`
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 02:07 MYT — `8c9fe82`
-
-**docs(video): record native YouTube preview CI validation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c9fe825a10b78ba7f36e998ea9736d03250b0f0)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
