@@ -43,14 +43,14 @@ The provider names are based on Morphe's Music Lyrics registry. Kirin Bots uses 
 
 ## Discord presentation
 
-- Synced LRC and plain-text lyrics are stored separately when both are provided.
-- The panel defaults to synced timestamps when available.
+- The panel displays lyric text only; LRC time markers such as `[00:12.34]` are removed before the text is shown.
+- Plain-text lyrics are preferred. When a provider returns only synced LRC, its timestamped lines are parsed into clean lyric lines.
+- Timestamp metadata remains available internally for provider quality and ordering, but it is not printed beside the lyrics.
 - Previous / Next navigate long results within Discord embed limits.
-- Synced / Plain switches the displayed representation without another network request.
 - Refresh bypasses the cached result and performs a new lookup.
 - Panels are owner-scoped, expire after 15 minutes, and the in-memory session map is bounded.
 
-Discord messages are not a continuously running lyric overlay. Timestamped lines are displayed with their time markers; the bot does not edit a message every second to imitate an in-app karaoke overlay.
+Discord messages are not a continuously running lyric overlay. The panel shows readable lyric lines only; the bot does not edit a message every second to imitate an in-app karaoke overlay.
 
 ## LRC handling
 
