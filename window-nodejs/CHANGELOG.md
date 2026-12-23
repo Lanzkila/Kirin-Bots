@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:37 MYT_
 
+## 24 Dec 2026 • 01:37 MYT — `9c12417`
+
+**docs(nodejs): record 150 passing tests for lyrics provider expansion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c1241787460e1b533fda3b59158cae5e259a437)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:37 MYT — `72468f4`
+
+**docs(nodejs): record passing expanded lyric provider CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72468f46e1ef10dfa942fa6c53e824932358a9e9)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
 ## 24 Dec 2026 • 01:36 MYT — `5e98d5a`
 
 **test(nodejs): cover AMLL lyrics provider metadata shape**  
@@ -723,20 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/018add3f1a3786274b66f710f84391adbecfc516)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 23 Dec 2026 • 00:43 MYT — `89e915b`
-
-**test(youtube): verify native live previews and lifecycle routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89e915bb648eada0c062a72370f8c45631c7a5bb)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:43 MYT — `9b3b9ad`
-
-**fix(youtube): preserve native YouTube Live preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b3b9ad4d5de0d335c026868fc3301fe1dc4704e)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
