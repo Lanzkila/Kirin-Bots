@@ -22,6 +22,25 @@ The new optional slash-command argument must be registered once with `npm run de
 
 LiriQo and LRCLIB are the configured sources in this Node.js runtime. Morphe's YouTube Music Lyrics implementation is used as an architectural reference for modular providers, result validation/ranking, and resilient lyric presentation. Its Android bytecode/UI implementation is not copied into this Node.js project.
 
+## Provider catalogue
+
+The provider names are based on Morphe's Music Lyrics registry. Kirin Bots uses its own Node.js request and parsing code; Morphe's Android implementation is a reference, not a copied runtime.
+
+**Direct providers in this Node.js runtime**
+- LyricsPlus — TTML endpoint with official host and mirrors.
+- LrcRed — ISRC search and song TTML document.
+- bLyrics — BetterLyrics TTML endpoint.
+- AMLL — search and TTML retrieval API.
+- Genius — public search endpoint and song-page lyric containers.
+
+**Providers reached through LiriQo when returned by its response**
+- Apple Music, Unison, PetitLyrics, QQ Music, KuGou, Musixmatch, YouTube Music, NetEase Cloud Music, Kuwo and LRCLIB.
+- LiriQo may return a different primary provider depending on the title, language, region and available match. The bot respects its selected result only after title/artist validation.
+
+**Not yet integrated as independent Node.js sources**
+- Lyricify, SimpMusic, Luna, LunaBeat, YouTube Captions, Spotify, Deezer and Spicy Lyrics.
+- These remain outside the direct fallback until their current endpoint requirements can be implemented without relying on an account session or an unverified token.
+
 ## Discord presentation
 
 - Synced LRC and plain-text lyrics are stored separately when both are provided.
