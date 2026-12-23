@@ -26,7 +26,7 @@ const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueTrackToken, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
-const { lookupLyrics, lyricsPages, parseLyricsSearchQuery } = require('./music-lyrics');
+const { lookupLyrics, lyricsPages, parseLyricsSearchQuery, prefetchLyrics } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
   RGB_COLORS,
@@ -934,6 +934,7 @@ async function next(gid) {
   try {
     const track = s.queue.shift();
     s.current = track;
+    if (s.queue[0]) prefetchLyrics(s.queue[0]).catch(() => {});
     notifyPresence();
     s.lastEnded = null;
     s.playbackOffset = resumePosition({ current: track, position: s.pendingResumeAt });
