@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:56 MYT_
 
+## 24 Dec 2026 • 02:56 MYT — `1654359`
+
+**Register standalone radio slash commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1654359b1b01d6c801f5e5af043d478752db4112)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+
+## 24 Dec 2026 • 02:56 MYT — `81a8ebb`
+
+**Wire isolated Kirin Radio commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/81a8ebb3f5b939e6c0f6c19e8ae75d43baff8726)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+
 ## 24 Dec 2026 • 02:56 MYT — `aa91be7`
 
 **Test isolated Kirin Radio runtime**  
@@ -691,20 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2fff0cf691b4b4652d0958649d45757df5120e7b)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 24 Dec 2026 • 00:59 MYT — `16f9b2c`
-
-**fix(youtube): restore native thumbnail preview routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16f9b2cc19335bffdb5b03ba0b4c78c8dc79e60f)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
-
-## 24 Dec 2026 • 00:44 MYT — `a090846`
-
-**docs(desktop): record 0.1.14 release trigger**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a09084643990a29ba9976b2e2e070798ebf34764)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
