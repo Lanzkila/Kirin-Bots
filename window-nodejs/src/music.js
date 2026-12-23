@@ -2193,13 +2193,13 @@ function lyricsPanelPayload(gid, session) {
     .addOptions([
       {
         label: 'Bahasa Melayu',
-        description: 'Hantar teks lirik ke MyMemory untuk terjemahan BM',
+        description: 'Hantar lirik ke MyMemory; teks boleh disimpan mengikut terma servis',
         value: 'ms',
         default: session.targetLanguage === 'ms'
       },
       {
         label: 'English',
-        description: 'Send lyric text to MyMemory for English translation',
+        description: 'Sends lyrics to MyMemory; submitted text may be retained under its terms',
         value: 'en',
         default: session.targetLanguage === 'en'
       }
