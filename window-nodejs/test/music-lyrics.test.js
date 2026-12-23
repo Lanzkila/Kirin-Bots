@@ -82,7 +82,7 @@ test('converts LRCLIB records and keeps synced LRC when available', () => {
     syncedLyrics: '[00:12.00]Synced verse'
   });
   assert.equal(record.id, 12);
-  assert.deepEqual(lyricsPages(record), ['[00:12.00]Synced verse']);
+  assert.deepEqual(lyricsPages(record), ['Synced verse']);
 });
 
 test('splits long lyric text into complete pages within Discord embed limits', () => {
@@ -218,15 +218,28 @@ test('parses LRC metadata, repeated timestamps and signed offsets in timeline or
   assert.equal(normalizeLrc('[00:02.00]Line'), '[00:02.00]Line');
 });
 
-test('exposes plain and timestamped lyric pages independently', () => {
-  const record = {
+test('renders lyric text without timestamps for plain and synced-only provider results', () => {
+  const plainRecord = {
     instrumental: false,
-    plainLyrics: 'Plain verse',
+    plainLyrics: 'Plain verse\nSecond line',
     syncedLyrics: '[00:01.00]Timed verse'
   };
-  assert.deepEqual(lyricsPages(record, 'plain'), ['Plain verse']);
-  assert.deepEqual(lyricsPages(record, 'synced'), ['[00:01.00]Timed verse']);
-  assert.deepEqual(lyricsPages(record), ['[00:01.00]Timed verse']);
+  assert.deepEqual(lyricsPages(plainRecord), ['Plain verse\nSecond line']);
+
+  const syncedOnlyRecord = {
+    instrumental: false,
+    plainLyrics: '',
+    syncedLyrics: '[00:01.00]Timed verse\n[00:03.50]Second timed line'
+  };
+  assert.deepEqual(lyricsPages(syncedOnlyRecord), ['Timed verse\nSecond timed line']);
+
+  const timestampedPlainRecord = {
+    instrumental: false,
+    plainLyrics: '[00:02.00]Plain field with accidental timecode',
+    syncedLyrics: ''
+  };
+  assert.deepEqual(lyricsPages(timestampedPlainRecord), ['Plain field with accidental timecode']);
+  assert.doesNotMatch(lyricsPages(syncedOnlyRecord).join('\n'), /\[\d{1,3}:\d{2}/);
 });
 
 test('manual lyrics search requires and parses a title plus artist', () => {
