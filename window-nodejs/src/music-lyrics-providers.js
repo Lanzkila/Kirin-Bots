@@ -209,18 +209,24 @@ function toRecordFromText(plainLyrics, metadata, providerName, sourceUrl) {
 }
 
 function scoreHit(hit, track, helpers) {
-  const title = cleanText(hit?.title || hit?.trackName || hit?.musicName);
-  const artist = cleanText(hit?.artist || hit?.artistName || hit?.primary_artist?.name);
+  const titleList = Array.isArray(hit?.musicNames) ? hit.musicNames : [];
+  const artistList = Array.isArray(hit?.artistNames) ? hit.artistNames : [];
+  const title = cleanText(hit?.title || hit?.trackName || hit?.musicName || titleList[0]);
+  const artist = cleanText(hit?.artist || hit?.artistName ||
+    hit?.primary_artist?.name || artistList[0] || artistList.join(', '));
   if (!title || !artist) return null;
+  const durationMs = Number(hit?.durationMs) || 0;
+  const duration = Number(hit?.duration || hit?.durationSeconds) ||
+    (durationMs > 0 ? durationMs / 1000 : 0);
   const titleScore = helpers.titleSimilarity(track.title, title);
   const artistScore = helpers.artistSimilarity(track.author, artist);
-  const durationScore = helpers.durationSimilarity(track.duration, hit?.duration || hit?.durationSeconds);
+  const durationScore = helpers.durationSimilarity(track.duration, duration);
   if (titleScore < 0.72 || artistScore < 0.68) return null;
   return {
     title,
     artist,
     album: cleanText(hit?.album || hit?.albumName),
-    duration: Number(hit?.duration || hit?.durationSeconds) || 0,
+    duration,
     score: titleScore * 0.55 + artistScore * 0.35 + durationScore * 0.1,
     hit
   };
@@ -245,7 +251,7 @@ async function lookupAml(track, options, helpers) {
   });
   const data = search?.data;
   const selected = bestHit(data?.items, track, helpers);
-  if (!selected || !selected.hit?.id) return null;
+  if (!selected || selected.hit?.id == null) return null;
 
   const response = await fetchJson(base + '/get?' + new URLSearchParams({
     id: String(selected.hit.id),
