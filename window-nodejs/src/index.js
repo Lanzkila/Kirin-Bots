@@ -624,32 +624,34 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     return;
   }
-  if (interaction.isButton() && interaction.inGuild() &&
-      interaction.customId.startsWith('kirin:ytlive:refresh:')) {
-    try {
-      const result = await youtube.refreshLivePanel(interaction);
-      if (result.status !== 'LIVE_PANEL_REFRESHED') {
-        const payload = {
-          content: '❌ Panel YouTube Live tidak dapat dikemas kini: ' + (result.reason || 'panel tidak sah.'),
-          flags: MessageFlags.Ephemeral,
-          allowedMentions: { parse: [] }
-        };
-        if (interaction.deferred || interaction.replied) await interaction.followUp(payload);
-        else await interaction.reply(payload);
-      }
-    } catch (error) {
-      console.error(error);
-      errorLog.report(interaction.guildId, 'YouTube Live panel refresh', error).catch(() => {});
-      const payload = {
-        content: '❌ Refresh YouTube Live gagal. Cuba semula.',
-        flags: MessageFlags.Ephemeral,
-        allowedMentions: { parse: [] }
-      };
-      if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
-      else await interaction.reply(payload).catch(() => {});
-    }
-    return;
-  }
+  // Disabled by request: stop handling REFRESH buttons from the separate KIRIN LIVE PLAYER panel.
+  // Keep the existing handler below as comments so it can be restored without recreating it:
+  // if (interaction.isButton() && interaction.inGuild() &&
+  //     interaction.customId.startsWith('kirin:ytlive:refresh:')) {
+  //   try {
+  //     const result = await youtube.refreshLivePanel(interaction);
+  //     if (result.status !== 'LIVE_PANEL_REFRESHED') {
+  //       const payload = {
+  //         content: '❌ Panel YouTube Live tidak dapat dikemas kini: ' + (result.reason || 'panel tidak sah.'),
+  //         flags: MessageFlags.Ephemeral,
+  //         allowedMentions: { parse: [] }
+  //       };
+  //       if (interaction.deferred || interaction.replied) await interaction.followUp(payload);
+  //       else await interaction.reply(payload);
+  //     }
+  //   } catch (error) {
+  //     console.error(error);
+  //     errorLog.report(interaction.guildId, 'YouTube Live panel refresh', error).catch(() => {});
+  //     const payload = {
+  //       content: '❌ Refresh YouTube Live gagal. Cuba semula.',
+  //       flags: MessageFlags.Ephemeral,
+  //       allowedMentions: { parse: [] }
+  //     };
+  //     if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
+  //     else await interaction.reply(payload).catch(() => {});
+  //   }
+  //   return;
+  // }
   if (interaction.isButton() && interaction.inGuild() && interaction.customId.startsWith('music_')) {
     await music.button(interaction).catch(error => {
       console.error(error);
