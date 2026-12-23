@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:03 MYT_
+_Generated: 24 Dec 2026 • 02:04 MYT_
+
+## 24 Dec 2026 • 02:03 MYT — `b50bbbf`
+
+**Tests: expect plain lyrics when available**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b50bbbffb86ec53421c7bbe07d1ac07940ffbcf5)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
 ## 24 Dec 2026 • 02:03 MYT — `bbfd902`
 
@@ -730,13 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96640a36adecf18b64049a64141e959c2cde477c)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:45 MYT — `a9022f7`
-
-**fix(youtube): correct live preview permission fallback**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a9022f7966b857af0c94556a647e3529ee07c3aa)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
