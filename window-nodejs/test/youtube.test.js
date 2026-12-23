@@ -991,22 +991,43 @@ test('sendPlayerToChannel menghantar URL asli untuk preview native dan panel met
   assert.match(formatPlayerResult(result), /player native Discord/);
 });
 
-test('sendPlayerToChannel mengekalkan laluan Live untuk URL /live dan status live dalam /watch', async () => {
+test('sendPlayerToChannel keeps all YouTube links on the native preview player and disables the Live panel', async () => {
   const directLiveChannel = channelMock();
   const directLive = await sendPlayerToChannel(
     directLiveChannel.value,
     'https://www.youtube.com/live/' + VIDEO_ID,
     { spawnImpl: fakeSpawn({ title: 'Kirin Direct Live', is_live: true, live_status: 'is_live' }) }
   );
-  assert.equal(directLive.status, 'LIVE_PANEL_SENT');
-  assert.equal(directLiveChannel.getPayloads().length, 2);
+  assert.equal(directLive.status, 'VIDEO_PLAYER_PANEL_SENT');
+  assert.deepEqual(directLiveChannel.getPayloads()[0], {
+    content: WATCH_URL,
+    allowedMentions: { parse: [] }
+  });
+  assert.equal(directLiveChannel.getPayloads()[1].embeds[0].author.name, 'KIRIN VIDEO PLAYER');
+  assert.notEqual(directLiveChannel.getPayloads()[1].embeds[0].author.name, 'KIRIN LIVE PLAYER');
+
+  const sharedWatchUrl = WATCH_URL + '&si=share-button-token';
+  const sharedWatchChannel = channelMock();
+  const sharedWatch = await sendPlayerToChannel(sharedWatchChannel.value, sharedWatchUrl, {
+    spawnImpl: fakeSpawn({
+      title: 'Kirin Share Button Video',
+      uploader: 'Kirin Channel',
+      duration: 180,
+      formats: []
+    })
+  });
+  assert.equal(sharedWatch.status, 'VIDEO_PLAYER_PANEL_SENT');
+  assert.equal(sharedWatch.watchUrl, WATCH_URL);
+  assert.equal(sharedWatchChannel.getPayloads()[0].content, WATCH_URL);
+  assert.equal(sharedWatchChannel.getPayloads()[1].embeds[0].title, 'Kirin Share Button Video');
 
   const detectedLiveChannel = channelMock();
   const detectedLive = await sendPlayerToChannel(detectedLiveChannel.value, WATCH_URL, {
     spawnImpl: fakeSpawn({ title: 'Kirin Watch Live', is_live: true, live_status: 'is_live' })
   });
-  assert.equal(detectedLive.status, 'LIVE_PANEL_SENT');
+  assert.equal(detectedLive.status, 'VIDEO_PLAYER_PANEL_SENT');
   assert.equal(detectedLiveChannel.getPayloads().length, 2);
+  assert.equal(detectedLiveChannel.getPayloads()[1].embeds[0].author.name, 'KIRIN VIDEO PLAYER');
 });
 
 test('sendPlayerToChannel menghantar URL sahaja apabila permission Embed Links tiada', async () => {
