@@ -4,7 +4,49 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 00:59 MYT_
+_Generated: 24 Dec 2026 • 01:00 MYT_
+
+## 24 Dec 2026 • 01:00 MYT — `03310bb`
+
+**docs(youtube): replace outdated MP4 command guide**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/03310bbad575a69000b1a28e67c9872de25020d2)
+
+- ➖ Deleted: `window-nodejs/docs/youtube-mp4-command.md`
+
+## 24 Dec 2026 • 01:00 MYT — `d606740`
+
+**docs(youtube): add native preview guide**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d606740d4b0c2c21aa7cd26c88f89085c3cb195e)
+
+- ➕ Added: `window-nodejs/docs/youtube-native-preview.md`
+
+## 24 Dec 2026 • 01:00 MYT — `ef922ce`
+
+**docs(youtube): record native preview restoration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef922cebcbc28264b1046068922789af666397e8)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:00 MYT — `dbbbc35`
+
+**docs(youtube): track native preview restoration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbbbc35e23bac70788fa7ec249eabaf6dfa50062)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 01:00 MYT — `b5b53a3`
+
+**docs(youtube): document restored native preview**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b5b53a36a3e8a8c7431c292e8871773b4fa621e5)
+
+- ✏️ Updated: `window-nodejs/README.md`
+
+## 24 Dec 2026 • 01:00 MYT — `0a16f50`
+
+**test(youtube): guard native preview command routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a16f50e64189e2baef94e273722add59658a9ec)
+
+- ✏️ Updated: `window-nodejs/test/youtube-command-routing.test.js`
 
 ## 24 Dec 2026 • 00:59 MYT — `aea20b8`
 
@@ -745,66 +787,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
 - ➕ Added: `desktop/ui/navigation-color.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 17:26 MYT — `cd02972`
-
-**fix(desktop): correct CSS selector assertion patterns**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cd029727eb259bdb8d0765b48ddc1441446c950b)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 17:26 MYT — `9e9cb69`
-
-**fix(desktop): make UI checks formatting independent**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9e9cb691317f6fb02860e54b4d8b81bceb25d4ba)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 17:23 MYT — `6888f8f`
-
-**style(desktop): expand and normalize stylesheet formatting**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6888f8fdb895c7860fb51737acd8b4658e9c6e6d)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 17:20 MYT — `d4366b0`
-
-**fix(desktop): remove duplicate UI checker tail**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4366b04ed43e2b33cb23eb4689812f363084243)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 17:17 MYT — `cb91125`
-
-**feat(desktop): expand settings category parity**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb91125a10e2e3db8c941e339a8693718fc18441)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ➕ Added: `desktop/test/settings-preferences.test.cjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ➕ Added: `desktop/ui/settings-preferences.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 17:08 MYT — `4a400e5`
-
-**ui(desktop): reveal presence cover artwork**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4a400e5655ac7c0be22981dd843c08ba0fe39fd5)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/style.css`
 
 ---
