@@ -8,7 +8,7 @@ Desktop 0.1.14 — Windows x64 pre-release (WIP 2026-12-24)
 - [DONE] Retarget the dedicated Desktop release workflow to build version 0.1.14 and create `desktop-v0.1.14` as a new GitHub pre-release.
 - [DONE] Add a pre-release guard that rejects an existing 0.1.14 tag/release instead of overwriting it.
 - [DONE] Snapshot Desktop 0.1.13 release metadata and assets before the build, then verify they remain unchanged after publishing 0.1.14.
-- [WIP] Arm the Windows Desktop-only trigger after the workflow and release notes are committed.
+- [DONE] Arm the Windows Desktop-only trigger after the workflow and release notes were committed; Desktop release run #51385124043 is active.
 - [WIP] Run Windows bot tests, Desktop UI/unit checks, runtime preparation, Rust controller tests and the Windows x64 NSIS installer build; upload the installer and SHA-256 manifest directly to GitHub Releases.
 - [TODO] Verify the published 0.1.14 installer, checksum and update path on a physical Windows PC.
 
