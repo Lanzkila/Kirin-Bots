@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:27 MYT_
 
+## 24 Dec 2026 • 01:27 MYT — `90d3343`
+
+**docs(nodejs): document bounded lyrics prefetch**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90d3343f6b5c3ba35733fc95f1a8c9d5077fe77e)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
+
+## 24 Dec 2026 • 01:27 MYT — `0114302`
+
+**test(nodejs): verify bounded lyrics prefetch queue**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0114302dd3ae159142f8e6fab9bc0eef71395db0)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
 ## 24 Dec 2026 • 01:27 MYT — `b359d4c`
 
 **feat(nodejs): prefetch lyrics for next queued track**  
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e337ce1f4d49aa8cb5195d08fb608da4cd0c573c)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 22:57 MYT — `3545f54`
-
-**Docs: remove confirmation flag from YouTube command roadmap**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3545f5425aa01295af6983f57ae5090beb816014)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 22 Dec 2026 • 22:57 MYT — `5f60b05`
-
-**Docs: simplify YouTube MP4 command syntax**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f60b05b3e0b6bb7249e2ca4b521d23cf3af7e93)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
 
 ---
 
