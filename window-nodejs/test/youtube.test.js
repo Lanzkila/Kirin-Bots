@@ -150,6 +150,17 @@ test('parseYouTubeUrl menerima pautan watch, youtu.be, live, shorts dan embed', 
   }
 });
 
+test('parseYouTubeUrl menerima YouTube Music Share links sebagai video biasa', () => {
+  const musicShareUrl =
+    'https://music.youtube.com/watch?v=' + VIDEO_ID +
+    '&list=RDAMVM' + VIDEO_ID + '&si=music-share-token';
+
+  assert.deepEqual(parseYouTubeUrl(musicShareUrl), {
+    videoId: VIDEO_ID,
+    canonicalUrl: WATCH_URL
+  });
+});
+
 test('isYouTubeLiveUrl mengenal pasti laluan /live/ tanpa tersalah anggap video biasa', () => {
   assert.equal(isYouTubeLiveUrl('https://www.youtube.com/live/' + VIDEO_ID + '?si=live'), true);
   assert.equal(isYouTubeLiveUrl(WATCH_URL), false);
@@ -954,6 +965,49 @@ test('sendPlayerToChannel menghantar URL asli untuk preview native dan panel met
   assert.equal(payloads[1].files, undefined);
   assert.equal(payloads[1].components[0].components[0].url, WATCH_URL);
   assert.match(formatPlayerResult(result), /player native Discord/);
+});
+
+test('sendPlayerToChannel renders YouTube Music Share links as a video thumbnail/player, not audio', async () => {
+  const channel = channelMock();
+  const musicShareUrl =
+    'https://music.youtube.com/watch?v=' + VIDEO_ID +
+    '&list=RDAMVM' + VIDEO_ID + '&si=music-share-token';
+  let extractedUrl = null;
+  const metadataValue = {
+    title: 'Kirin Music Video',
+    uploader: 'Kirin Music Channel',
+    duration: 214,
+    thumbnail: 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg',
+    formats: []
+  };
+  const spawnImpl = (executable, args, spawnOptions) => {
+    extractedUrl = args[args.length - 1];
+    return fakeSpawn(metadataValue)(executable, args, spawnOptions);
+  };
+
+  const result = await sendPlayerToChannel(channel.value, musicShareUrl, {
+    spawnImpl
+  });
+
+  assert.equal(result.status, 'VIDEO_PLAYER_PANEL_SENT');
+  assert.equal(result.videoId, VIDEO_ID);
+  assert.equal(result.watchUrl, WATCH_URL);
+  assert.equal(extractedUrl, WATCH_URL);
+
+  const payloads = channel.getPayloads();
+  assert.equal(payloads.length, 2);
+  assert.deepEqual(payloads[0], {
+    content: WATCH_URL,
+    allowedMentions: { parse: [] }
+  });
+  assert.equal(payloads[1].embeds[0].author.name, 'KIRIN VIDEO PLAYER');
+  assert.equal(payloads[1].embeds[0].title, 'Kirin Music Video');
+  assert.equal(
+    payloads[1].embeds[0].image.url,
+    'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg'
+  );
+  assert.equal(payloads[1].files, undefined);
+  assert.equal(payloads[1].components[0].components[0].url, WATCH_URL);
 });
 
 test('sendPlayerToChannel keeps all YouTube links on the native preview player and disables the Live panel', async () => {
