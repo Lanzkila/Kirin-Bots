@@ -4,7 +4,35 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 00:44 MYT_
+_Generated: 24 Dec 2026 • 00:59 MYT_
+
+## 24 Dec 2026 • 00:59 MYT — `aea20b8`
+
+**test(youtube): guard native preview command routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aea20b868b40d0fe8231ec651d1513752391dda6)
+
+- ➕ Added: `window-nodejs/test/youtube-command-routing.test.js`
+
+## 24 Dec 2026 • 00:59 MYT — `e9b03af`
+
+**fix(youtube): describe native Discord preview command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9b03af1a710807e8168917c2d8a17a1340f53b9)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+
+## 24 Dec 2026 • 00:59 MYT — `2fff0cf`
+
+**docs(youtube): retain MP4 helper as compatibility path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2fff0cf691b4b4652d0958649d45757df5120e7b)
+
+- ✏️ Updated: `window-nodejs/src/youtube.js`
+
+## 24 Dec 2026 • 00:59 MYT — `16f9b2c`
+
+**fix(youtube): restore native thumbnail preview routing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16f9b2cc19335bffdb5b03ba0b4c78c8dc79e60f)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
 
 ## 24 Dec 2026 • 00:44 MYT — `a090846`
 
@@ -778,47 +806,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/release notes/0.1.13.md`
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 17:06 MYT — `96e8f0c`
-
-**ui(desktop): structure media-aware presence preview**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/96e8f0c9452b98cffa769ec192f182d68fbfff81)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:55 MYT — `9bd8603`
-
-**ui(desktop): show Presence status age**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9bd8603190b2dbb139fdd31c7a4ad1a44240a854)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/package.json`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ➕ Added: `desktop/test/notification-time.test.cjs`
-- ✏️ Updated: `desktop/ui/main.js`
-
-## 22 Dec 2026 • 16:52 MYT — `8354f47`
-
-**ui(desktop): hide rotation interval spinners**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8354f473bb3c47aab149024fbe62d8f735ffb037)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:49 MYT — `214015c`
-
-**fix(desktop): harden Presence dropdown checks**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/214015ccdae81e95ac224f9c39bdbee1c958deaa)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/main.js`
 
 ---
 
