@@ -65,30 +65,33 @@ function splitTranslationChunks(value, maxBytes = TRANSLATION_CHUNK_BYTES) {
 
   const safeLimit = Math.max(64, Math.min(480, Number(maxBytes) || TRANSLATION_CHUNK_BYTES));
   const chunks = [];
-  let current = '';
 
-  const flush = () => {
-    if (current.trim()) chunks.push(current.trim());
-    current = '';
-  };
+  for (const paragraph of source.split(/\n\s*\n+/)) {
+    let current = '';
+    const flush = () => {
+      if (current.trim()) chunks.push(current.trim());
+      current = '';
+    };
 
-  for (const line of source.split('\n')) {
-    if (byteLength(line) > safeLimit) {
-      flush();
-      chunks.push(...splitLongLine(line, safeLimit).map(part => part.trim()).filter(Boolean));
-      continue;
+    for (const line of paragraph.split('\n')) {
+      if (byteLength(line) > safeLimit) {
+        flush();
+        chunks.push(...splitLongLine(line, safeLimit).map(part => part.trim()).filter(Boolean));
+        continue;
+      }
+
+      const candidate = current ? current + '\n' + line : line;
+      if (byteLength(candidate) > safeLimit) {
+        flush();
+        current = line;
+      } else {
+        current = candidate;
+      }
     }
 
-    const candidate = current ? current + '\n' + line : line;
-    if (byteLength(candidate) > safeLimit) {
-      flush();
-      current = line;
-    } else {
-      current = candidate;
-    }
+    flush();
   }
 
-  flush();
   return chunks;
 }
 
@@ -293,6 +296,7 @@ function romanizeLyrics(value) {
   } else if (!hasHangul && hasKanji) {
     text = pinyin(text, { toneType: 'none', traditional: true });
     languages.push('Mandarin Pinyin');
+    notes.push('Han-only text is assumed to be Mandarin; Japanese Kanji without Kana cannot be identified reliably.');
   }
 
   if (!languages.length || text === source) {
