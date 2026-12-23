@@ -2,6 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { parseTtml, extractGeniusLyrics, lookupAdditionalLyrics, MORPHE_PROVIDER_CATALOG } = require('../src/music-lyrics-providers');
+
 const {
   normalize,
   parseLrc,
@@ -322,4 +324,125 @@ test('prefetches upcoming lyrics sequentially and deduplicates the same queued t
   assert.equal(results[0].record.title, firstTrack.title);
   assert.equal(results[2].record.title, nextTrack.title);
   assert.equal(requests, 2);
+});
+
+
+test('Morphe provider catalogue distinguishes active gateway, direct and non-integrated sources', () => {
+  const byId = Object.fromEntries(MORPHE_PROVIDER_CATALOG.map(provider => [provider.id, provider]));
+  assert.equal(byId.lyricsplus.support, 'direct');
+  assert.equal(byId.blyrics.support, 'direct');
+  assert.equal(byId.amll.support, 'direct');
+  assert.equal(byId.genius.support, 'direct');
+  assert.equal(byId.ytmusic.support, 'gateway');
+  assert.equal(byId.deezer.support, 'not-integrated');
+  assert.equal(MORPHE_PROVIDER_CATALOG.length, 23);
+});
+
+test('parses TTML provider results into plain and synced LRC lyrics', () => {
+  const record = parseTtml(
+    '<tt><body><div><p begin="00:00:01.200" end="00:00:02.500">First &amp; line</p>' +
+    '<p begin="00:00:03.000">Second line</p></div></body></tt>',
+    { title: 'Song', artist: 'Artist', duration: 180 },
+    'LyricsPlus',
+    'https://lyricsplus.example/song',
+    formatLrcTimestamp
+  );
+  assert.equal(record.providerName, 'LyricsPlus');
+  assert.equal(record.plainLyrics, 'First & line\nSecond line');
+  assert.equal(record.syncedLyrics, '[00:01.20]First & line\n[00:03.00]Second line');
+});
+
+test('extracts Genius lyric containers while preserving nested line breaks', () => {
+  const html = '<div data-lyrics-container="true">Line one<br/>Line <b>two</b>' +
+    '<div>Nested line</div></div><div data-lyrics-container="true">Last line</div>';
+  assert.equal(extractGeniusLyrics(html), 'Line one\nLine two\nNested line\n\nLast line');
+});
+
+test('additional provider lookup uses LyricsPlus before other direct providers', async () => {
+  const urls = [];
+  const record = await lookupAdditionalLyrics(
+    { title: 'Pulang', author: 'Insomniacks', album: 'Single', duration: 220 },
+    {
+      fetchImpl: async url => {
+        urls.push(String(url));
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            ttml: '<tt><body><div><p begin="00:00:01.000">Lirik LyricsPlus</p></div></body></tt>',
+            processingTime: {
+              selectedSongMetadata: { title: 'Pulang', artist: 'Insomniacks', album: 'Single' }
+            }
+          })
+        };
+      }
+    },
+    { titleSimilarity, artistSimilarity, durationSimilarity, formatLrcTimestamp }
+  );
+  assert.equal(record.providerName, 'LyricsPlus');
+  assert.match(urls[0], /lyricsplus\.prjktla\.my\.id\/v1\/ttml\/get/);
+  assert.equal(urls.length, 1);
+});
+
+test('additional provider fallback continues when a provider has no result', async () => {
+  const requested = [];
+  const record = await lookupAdditionalLyrics(
+    { title: 'Song', author: 'Artist', album: '', duration: 0 },
+    {
+      fetchImpl: async url => {
+        requested.push(String(url));
+        if (String(url).includes('lyricsplus.prjktla.my.id')) {
+          return { ok: true, status: 200, text: async () => JSON.stringify({}) };
+        }
+        if (String(url).includes('lyricsplus.binimum.org')) {
+          throw new Error('mirror unavailable');
+        }
+        if (String(url).includes('lyricsplus.prjktla.workers.dev')) {
+          return { ok: true, status: 200, text: async () => JSON.stringify({}) };
+        }
+        if (String(url).includes('lrc.red')) {
+          return { ok: false, status: 404, text: async () => '' };
+        }
+        if (String(url).includes('betterlyrics.org')) {
+          return {
+            ok: true,
+            status: 200,
+            text: async () => JSON.stringify({
+              ttml: '<tt><body><div><p begin="00:00:02.000">bLyrics result</p></div></body></tt>'
+            })
+          };
+        }
+        throw new Error('Unexpected provider request');
+      }
+    },
+    { titleSimilarity, artistSimilarity, durationSimilarity, formatLrcTimestamp }
+  );
+  assert.equal(record.providerName, 'bLyrics');
+  assert.ok(requested.some(url => url.includes('lrc.red/match.json')));
+  assert.ok(requested.some(url => url.includes('api.betterlyrics.org/getLyrics')));
+});
+
+test('main lookup reaches direct providers after LiriQo has no match', async () => {
+  const track = { title: 'Direct Provider Song', author: 'Direct Provider Artist', album: '', duration: 0 };
+  const result = await lookupLyrics(track, {
+    useCache: false,
+    fetchImpl: async url => {
+      const value = String(url);
+      if (value.includes('api.liriqo-alfarrizi.my.id')) {
+        return { ok: false, status: 404, headers: { get: () => null }, text: async () => '' };
+      }
+      if (value.includes('lyricsplus.prjktla.my.id')) {
+        return {
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            ttml: '<tt><body><div><p begin="00:00:01.000">Direct fallback line</p></div></body></tt>'
+          })
+        };
+      }
+      throw new Error('No further provider should be queried');
+    }
+  });
+  assert.equal(result.record.providerName, 'LyricsPlus');
+  assert.equal(result.record.syncedLyrics, '[00:01.00]Direct fallback line');
 });
