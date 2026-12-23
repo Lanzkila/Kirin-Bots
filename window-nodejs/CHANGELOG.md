@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:14 MYT_
 
+## 24 Dec 2026 • 01:14 MYT — `46ae365`
+
+**docs(youtube): add YouTube Music preview notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/46ae3655f36d4becda7090fbc4030e58ff1ed150)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
 ## 24 Dec 2026 • 01:14 MYT — `dd91b1d`
 
 **docs(youtube): track YouTube Music video preview**  
@@ -745,13 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/897d4fcac5799450a129d117c4cff0f8071dd8ab)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 20:57 MYT — `e3af24a`
-
-**docs(desktop): track isolated existing-release installer replacement**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e3af24aa9cf82058b3ee5dd6a1f1bfbeabe7d30c)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
 
 ---
 
