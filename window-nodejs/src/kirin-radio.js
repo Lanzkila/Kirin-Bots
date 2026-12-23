@@ -218,6 +218,26 @@ function createRadioManager(options = {}) {
     try { child.kill(); } catch {}
   }
 
+  function updatePanel(session) {
+    if (!session?.panelMessage?.edit || session.panelUpdatePending || session.stopping) return;
+    session.panelUpdatePending = true;
+    Promise.resolve(session.panelMessage.edit(panelPayload(snapshot(session))))
+      .catch(() => {
+        session.panelMessage = null;
+      })
+      .finally(() => {
+        session.panelUpdatePending = false;
+      });
+  }
+
+  function setPanelMessage(guildId, message) {
+    const session = sessions.get(String(guildId));
+    if (!session || !message?.edit) return false;
+    session.panelMessage = message;
+    updatePanel(session);
+    return true;
+  }
+
   function teardown(session) {
     if (!session || session.stopping) return;
     session.stopping = true;
@@ -229,6 +249,9 @@ function createRadioManager(options = {}) {
     try { session.player?.stop(true); } catch {}
     try { session.connection?.destroy(); } catch {}
     sessions.delete(session.guildId);
+    if (session.panelMessage?.edit) {
+      Promise.resolve(session.panelMessage.edit(panelPayload(snapshot(session), true))).catch(() => {});
+    }
   }
 
   function scheduleReconnect(session, error) {
@@ -243,6 +266,7 @@ function createRadioManager(options = {}) {
       startStream(session, false).catch(startError => scheduleReconnect(session, startError));
     }, delay);
     session.retryTimer.unref?.();
+    updatePanel(session);
     stopProcess(session);
     session.resource = null;
     try { session.player?.stop(true); } catch {}
@@ -291,6 +315,10 @@ function createRadioManager(options = {}) {
     if (child && session.proc === child) stopProcess(session);
     if (session.stopping || sessions.get(session.guildId) !== session) return false;
     if (initial) throw launchError;
+    if (launchError?.code === 'ENOENT') {
+      teardown(session);
+      return false;
+    }
     scheduleReconnect(session, launchError);
     return false;
   }
@@ -318,6 +346,8 @@ function createRadioManager(options = {}) {
       guildId,
       station: { ...station, url: safeUrl },
       voiceChannelId: voiceChannel.id,
+      panelMessage: null,
+      panelUpdatePending: false,
       connection,
       player: voiceApi.createAudioPlayer({ behaviors: { noSubscriber: voiceApi.NoSubscriberBehavior.Pause } }),
       resource: null,
@@ -332,14 +362,16 @@ function createRadioManager(options = {}) {
     };
 
     try {
-      await voiceApi.entersState(connection, voiceApi.VoiceConnectionStatus.Ready, VOICE_READY_TIMEOUT_MS);
-      if (sessions.has(guildId)) throw new Error('Satu sesi radio baru telah dimulakan.');
-      connection.subscribe(session.player);
+      // Reserve the guild before the first await to prevent parallel /radio play races.
       sessions.set(guildId, session);
+      await voiceApi.entersState(connection, voiceApi.VoiceConnectionStatus.Ready, VOICE_READY_TIMEOUT_MS);
+      if (sessions.get(guildId) !== session || session.stopping) throw new Error('Sesi radio telah dibatalkan.');
+      connection.subscribe(session.player);
       session.player.on(voiceApi.AudioPlayerStatus.Playing, () => {
         if (session.stopping || sessions.get(guildId) !== session) return;
         session.status = 'live';
         session.reconnectCount = 0;
+        updatePanel(session);
       });
       session.player.on(voiceApi.AudioPlayerStatus.Idle, () => {
         if (!session.stopping && sessions.get(guildId) === session) scheduleReconnect(session, new Error('Stream radio tamat atau terputus.'));
@@ -368,9 +400,9 @@ function createRadioManager(options = {}) {
     return current;
   }
 
-  function panelPayload(sessionValue) {
+  function panelPayload(sessionValue, stopped = false) {
     const session = sessionValue;
-    const status = session.status === 'live' ? 'LIVE'
+    const status = stopped ? 'STOPPED' : session.status === 'live' ? 'LIVE'
       : session.status === 'reconnecting' ? 'RECONNECTING'
       : session.status === 'buffering' ? 'CONNECTING'
       : 'STARTING';
@@ -444,7 +476,8 @@ function createRadioManager(options = {}) {
       if (subcommand === 'play') {
         await interaction.deferReply();
         const session = await play(interaction, interaction.options.getString('station_id', true), musicState);
-        await interaction.editReply(panelPayload(session));
+        const panelMessage = await interaction.editReply(panelPayload(session));
+        setPanelMessage(guildId, panelMessage);
         return;
       }
       if (subcommand === 'stop') {
@@ -513,7 +546,8 @@ function createRadioManager(options = {}) {
       }
       if (sub === 'play') {
         const session = await play(message, args, musicState);
-        await message.reply(panelPayload(session));
+        const panelMessage = await message.reply(panelPayload(session));
+        setPanelMessage(message.guildId, panelMessage);
         return true;
       }
       if (sub === 'stop') {
@@ -545,7 +579,7 @@ function createRadioManager(options = {}) {
 
   return {
     addStation, removeStation, stations, play, stop, isActive,
-    nowPlayingPayload, listPayload, panelPayload, handleInteraction, handlePrefix, shutdown
+    nowPlayingPayload, listPayload, panelPayload, setPanelMessage, handleInteraction, handlePrefix, shutdown
   };
 }
 
