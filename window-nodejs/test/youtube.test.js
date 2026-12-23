@@ -20,6 +20,7 @@ const {
   transcodeMp4ForDiscord,
   safeFilename,
   sendToChannel,
+  sendLiveLinkToChannel,
   createLivePanelPayload,
   createYouTubeVideoPanelPayload,
   refreshLivePanel,
@@ -409,17 +410,14 @@ test('safeFilename membersihkan aksara path dan nama fail', () => {
   assert.equal(safeFilename(''), 'youtube-video.mp4');
 });
 
-test('sendToChannel menghantar panel khas untuk URL /live/ tanpa memerlukan AttachFiles atau oEmbed', async () => {
+test('sendToChannel does not create the separate Live panel for a direct /live URL', async () => {
   const channel = channelMock();
-  channel.value.permissionsFor = () => ({
-    has: permission => permission !== 'AttachFiles'
-  });
   let fetchCalls = 0;
   const result = await sendToChannel(
     channel.value,
     'https://www.youtube.com/live/' + VIDEO_ID + '?si=random',
     {
-      fetchImpl: async () => { fetchCalls += 1; throw new Error('oEmbed tidak patut dipanggil'); },
+      fetchImpl: async () => { fetchCalls += 1; return oembedResponse(); },
       spawnImpl: fakeSpawn({
         title: 'Kirin Random Live',
         channel: 'Kirin Live Channel',
@@ -432,34 +430,13 @@ test('sendToChannel menghantar panel khas untuk URL /live/ tanpa memerlukan Atta
     }
   );
 
-  assert.equal(result.status, 'LIVE_PANEL_SENT');
+  assert.equal(result.status, 'LIVE_STREAM_DETECTED');
   assert.equal(result.watchUrl, WATCH_URL);
-  assert.equal(result.previewAllowed, true);
-  assert.equal(fetchCalls, 0);
-
-  const [preview, panel] = channel.getPayloads();
-  assert.equal(channel.getPayloads().length, 2);
-  assert.equal(preview.content, 'https://www.youtube.com/live/' + VIDEO_ID);
-  assert.equal(preview.embeds, undefined);
-  assert.deepEqual(preview.allowedMentions, { parse: [] });
-
-  assert.equal(panel.content, undefined);
-  assert.equal(panel.embeds.length, 1);
-  assert.equal(panel.embeds[0].author.name, 'KIRIN LIVE PLAYER');
-  assert.equal(panel.embeds[0].title, 'Kirin Random Live');
-  assert.equal(panel.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
-  assert.match(panel.embeds[0].fields.find(field => field.name === 'PENONTON').value, /1,234/);
-  assert.equal(panel.components[0].components.length, 2);
-  assert.equal(panel.components[0].components[0].label, 'TONTON LIVE');
-  assert.equal(panel.components[0].components[0].url, 'https://www.youtube.com/live/' + VIDEO_ID);
-  assert.equal(panel.components[0].components[1].label, 'REFRESH');
-  assert.equal(panel.components[0].components[1].custom_id, 'kirin:ytlive:refresh:' + VIDEO_ID);
-  assert.equal(panel.components[0].components[1].url, undefined);
-  assert.deepEqual(panel.allowedMentions, { parse: [] });
-  assert.equal(panel.files, undefined);
+  assert.equal(fetchCalls, 1);
+  assert.equal(channel.getPayloads().length, 0);
 });
 
-test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan preview Discord', async () => {
+test('sendToChannel does not create a Live panel when yt-dlp detects a Live watch URL', async () => {
   const channel = channelMock();
   const result = await sendToChannel(channel.value, WATCH_URL, {
     fetchImpl: async () => oembedResponse(),
@@ -471,18 +448,12 @@ test('sendToChannel menukar live stream yang dikesan yt-dlp kepada pautan previe
     })
   });
 
-  assert.equal(result.status, 'LIVE_PANEL_SENT');
+  assert.equal(result.status, 'LIVE_STREAM_DETECTED');
   assert.equal(result.title, 'Kirin Random Live');
-  const [preview, panel] = channel.getPayloads();
-  assert.equal(preview.content, 'https://www.youtube.com/live/' + VIDEO_ID);
-  assert.equal(preview.embeds, undefined);
-  assert.equal(panel.embeds[0].title, 'Kirin Random Live');
-  assert.equal(panel.components[0].components[0].label, 'TONTON LIVE');
-  assert.equal(panel.components[0].components[1].label, 'REFRESH');
-  assert.equal(panel.files, undefined);
+  assert.equal(channel.getPayloads().length, 0);
 });
 
-test('sendToChannel mengekalkan mesej preview jika penghantaran panel status gagal', async () => {
+test('sendLiveLinkToChannel remains available as a retained compatibility helper', async () => {
   const channel = channelMock();
   let sendCount = 0;
   const originalSend = channel.value.send;
@@ -492,15 +463,15 @@ test('sendToChannel mengekalkan mesej preview jika penghantaran panel status gag
     return originalSend(payload);
   };
 
-  const result = await sendToChannel(
+  const result = await sendLiveLinkToChannel(
     channel.value,
-    'https://www.youtube.com/live/' + VIDEO_ID,
+    parseYouTubeUrl('https://www.youtube.com/live/' + VIDEO_ID),
     {
-      spawnImpl: fakeSpawn({
+      metadata: {
         title: 'Kirin Fallback Live',
         is_live: true,
         live_status: 'is_live'
-      })
+      }
     }
   );
 
@@ -682,33 +653,27 @@ test('createLivePanelPayload mengekalkan preview asli dan memilih thumbnail reso
   assert.equal(unsafe.embeds[0].image.url, 'https://i.ytimg.com/vi/' + VIDEO_ID + '/maxresdefault.jpg');
 });
 
-test('panel Live menggunakan fallback pautan apabila Embed Links tiada', async () => {
+test('sendToChannel does not post a Live preview when Embed Links is missing', async () => {
   const channel = channelMock();
   channel.value.permissionsFor = () => ({
     has: permission => permission !== 'EmbedLinks'
   });
   const result = await sendToChannel(channel.value, 'https://www.youtube.com/live/' + VIDEO_ID, {
+    fetchImpl: async () => oembedResponse(),
     spawnImpl: fakeSpawn({ title: 'Kirin Live', is_live: true, live_status: 'is_live' })
   });
-  const payloads = channel.getPayloads();
-  assert.equal(result.status, 'LIVE_PREVIEW_SENT');
-  assert.equal(result.previewAllowed, false);
-  assert.equal(payloads.length, 1);
-  assert.equal(payloads[0].embeds, undefined);
-  assert.equal(payloads[0].content, 'https://www.youtube.com/live/' + VIDEO_ID);
-  assert.equal(payloads[0].components, undefined);
+  assert.equal(result.status, 'LIVE_STREAM_DETECTED');
+  assert.equal(channel.getPayloads().length, 0);
 });
 
-test('panel Live kekal boleh dihantar apabila metadata yt-dlp tidak tersedia', async () => {
+test('sendToChannel does not create a Live panel when metadata lookup fails', async () => {
   const channel = channelMock();
   const result = await sendToChannel(channel.value, 'https://www.youtube.com/live/' + VIDEO_ID, {
+    fetchImpl: async () => oembedResponse(),
     spawnImpl: fakeSpawn(null, { code: 1, stderr: 'metadata unavailable' })
   });
-  assert.equal(result.status, 'LIVE_PANEL_SENT');
-  assert.equal(result.liveState, 'UNKNOWN');
-  const [preview, panel] = channel.getPayloads();
-  assert.equal(preview.content, 'https://www.youtube.com/live/' + VIDEO_ID);
-  assert.match(panel.embeds[0].description, /Metadata siaran belum dapat dibaca/);
+  assert.equal(result.status, 'EXTRACTION_FAILED');
+  assert.equal(channel.getPayloads().length, 0);
 });
 
 test('refreshLivePanel menyemak metadata dan mengemas kini mesej panel milik bot', async () => {
