@@ -28,6 +28,8 @@ const VIDEO_PANEL_FOOTER = 'Kirin-Bots · YouTube Video';
 const VIDEO_PANEL_REFRESH_PREFIX = 'kirin:ytvideo:refresh:';
 const VIDEO_PLAYER_PANEL_FOOTER = 'Kirin-Bots · YouTube Video Player';
 const VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{11}$/;
+// YouTube Music watch links carry the same video ID. Normalize them to the
+// regular YouTube watch URL so /yt uses Discord's video thumbnail/player, never audio playback.
 const YOUTUBE_HOSTS = new Set([
   'youtube.com',
   'www.youtube.com',
