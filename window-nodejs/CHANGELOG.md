@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:14 MYT_
+_Generated: 24 Dec 2026 • 01:15 MYT_
+
+## 24 Dec 2026 • 01:15 MYT — `56f817f`
+
+**docs(youtube): update verified YouTube Music CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/56f817f9e02bf98a4ad7b3265009cad24c7a8a96)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:15 MYT — `6275471`
+
+**docs(youtube): record 137 passing YouTube Music tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6275471191365ab3ea31617e1940c45001c13b4d)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 01:14 MYT — `46ae365`
 
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec099590ee3e915627f13e5663831f9e5ba92d26)
 
 - ➕ Added: `window-nodejs/src/youtube.js`
-
-## 22 Dec 2026 • 21:10 MYT — `eccc3f6`
-
-**docs(desktop): mark existing-release installer replacement done**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eccc3f611d25ec6a6668c50d12222a05747f82c3)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-
-## 22 Dec 2026 • 20:59 MYT — `897d4fc`
-
-**fix(desktop): validate dedicated desktop release workflows**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/897d4fcac5799450a129d117c4cff0f8071dd8ab)
-
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
 
 ---
 
