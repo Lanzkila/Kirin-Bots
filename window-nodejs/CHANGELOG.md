@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:07 MYT_
+_Generated: 24 Dec 2026 • 01:08 MYT_
+
+## 24 Dec 2026 • 01:08 MYT — `2228fd4`
+
+**docs(youtube): update verified native preview CI**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2228fd453ad46a77b91cfa7dd491165701af03c9)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 01:08 MYT — `8b7a5ff`
+
+**docs(youtube): record verified 135-test CI run**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b7a5ff5b171977e13a51e2ef18dc755210e9f71)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 01:07 MYT — `17f1fb7`
 
@@ -741,25 +755,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4df2d23caa85ddb69dea9e99705be4f8f003ad99)
 
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
-
-## 22 Dec 2026 • 20:35 MYT — `dffe53e`
-
-**fix(desktop): place settings reset beside centered bot status**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dffe53ef02d596cb446b831e9c7d2f094713be3d)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 20:32 MYT — `3a3d9bc`
-
-**fix(desktop): align settings subpages to presence bento grid**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3a3d9bcb976e18d9e01ea73723a5dd443e053b90)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/style.css`
 
 ---
 
