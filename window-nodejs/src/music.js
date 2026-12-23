@@ -2199,7 +2199,7 @@ function lyricsPanelPayload(gid, session) {
       },
       {
         label: 'English',
-        description: 'Translate the lyrics into English',
+        description: 'Send lyric text to MyMemory for English translation',
         value: 'en',
         default: session.targetLanguage === 'en'
       }
