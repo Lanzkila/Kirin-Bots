@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:57 MYT_
+_Generated: 24 Dec 2026 • 02:58 MYT_
+
+## 24 Dec 2026 • 02:58 MYT — `2cf18cc`
+
+**Protect radio startup races and stalled streams**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2cf18cc4675f41cfd54601f0fe1a2cb62c6b008f)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 02:57 MYT — `a4df4c4`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aea20b868b40d0fe8231ec651d1513752391dda6)
 
 - ➕ Added: `window-nodejs/test/youtube-command-routing.test.js`
-
-## 24 Dec 2026 • 00:59 MYT — `e9b03af`
-
-**fix(youtube): describe native Discord preview command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9b03af1a710807e8168917c2d8a17a1340f53b9)
-
-- ✏️ Updated: `window-nodejs/src/commands.js`
 
 ---
 
