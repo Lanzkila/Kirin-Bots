@@ -11,6 +11,8 @@ const {
   parseLyricsSearchQuery,
   similarity,
   titleSimilarity,
+  artistSimilarity,
+  durationSimilarity,
   bestMatch,
   toRecord,
   splitPages,
