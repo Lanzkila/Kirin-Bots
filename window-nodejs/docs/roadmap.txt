@@ -149,3 +149,16 @@ YouTube MP4 automatic size fallback (Windows NodeJS)
 - [DONE] Add tests for source selection, source-size limits, metadata-triggered compression, FFmpeg output validation and end-to-end attachment-plus-panel fallback.
 - [TODO] Verify using the supplied URL `https://www.youtube.com/watch?v=czyIJV6ShQg` on Windows with yt-dlp and FFmpeg installed. Automated tests use mocked metadata/CDN/FFmpeg and do not verify the remote video itself.
 - Scope: Windows NodeJS source only (`window-nodejs/`). Existing `src/video.js` and `/video` remain unchanged; YouTube Live is unchanged.
+
+
+Expanded Music Lyrics — Windows NodeJS
+- [DONE] Strengthen LiriQo candidate matching using normalized title/artist identity, available duration and synced-lyrics quality; reject low-confidence mismatches.
+- [DONE] Keep LiriQo as the multi-provider gateway and LRCLIB as an independent fallback.
+- [DONE] Add a standard LRC parser for repeated timestamps, signed offsets, deterministic ordering and duplicate-line filtering.
+- [DONE] Add separate Synced / Plain lyric views, page navigation and an explicit network Refresh action.
+- [DONE] Add manual title/artist search to /lyrics and the lyrics prefix aliases without requiring active playback.
+- [DONE] Bound lyrics cache to 300 LRU entries, retain positive/negative TTLs and deduplicate concurrent requests per track.
+- [DONE] Add regression tests and docs/music-lyrics.md.
+- [WIP] Run the Windows Node.js syntax check and complete test suite after the integration.
+- [TODO] Verify the slash-command option deployment and panel/button behavior in a real Discord server.
+- Scope: Windows NodeJS only. Android, Python, Desktop UI and generic /video are unchanged.
