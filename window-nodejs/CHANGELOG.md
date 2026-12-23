@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:37 MYT_
+_Generated: 24 Dec 2026 • 02:38 MYT_
+
+## 24 Dec 2026 • 02:38 MYT — `011b84a`
+
+**Release notes: update lyrics verification to CI 325**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/011b84af8215127f2aa0c4174d5649bccc45d0d2)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 02:38 MYT — `8d87c4c`
+
+**Release notes: clarify MyMemory translation disclosure**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d87c4c277a7d9433bafd77c7d7058f2ecb71631)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
+## 24 Dec 2026 • 02:38 MYT — `fc99d9b`
+
+**Roadmap: update lyrics feature verification to CI 325**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc99d9b9082dd349461f48e906eecada2334c127)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 24 Dec 2026 • 02:37 MYT — `2ddc877`
 
@@ -684,32 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/52f2cf2295ee3f9f6502e8ae18b8440272bff7c5)
 
 - ✏️ Updated: `desktop/release notes/0.1.14.md`
-
-## 24 Dec 2026 • 00:37 MYT — `a0e1ffa`
-
-**docs(desktop): separate 0.1.13 original scope from 0.1.14 updates**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a0e1ffa5fbe15c85267f5bcf481f0da412d4b3d4)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ➕ Added: `desktop/release notes/0.1.14.md`
-
-## 23 Dec 2026 • 13:06 MYT — `f5e1598`
-
-**fix(youtube): prevent FFmpeg timeout crashes and speed up compression**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5e1598655adce465a1e4842fbe10cbfc786dfa7)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/test/youtube.test.js`
-
-## 23 Dec 2026 • 12:48 MYT — `b82cc7d`
-
-**chore(windows): consolidate tests and remove notes folder**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b82cc7d81b54ee2fcc6c24843a0c8f801861ebfb)
-
-- ➖ Deleted: `window-nodejs/notes/2026-12-21.md`
-- 🔀 Renamed: `window-nodejs/tests/youtube.test.js → window-nodejs/test/youtube.test.js`
 
 ---
 
