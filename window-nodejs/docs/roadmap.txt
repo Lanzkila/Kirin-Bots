@@ -155,7 +155,7 @@ Expanded Music Lyrics — Windows NodeJS
 - [DONE] Strengthen LiriQo candidate matching using normalized title/artist identity, available duration and synced-lyrics quality; reject low-confidence mismatches.
 - [DONE] Keep LiriQo as the multi-provider gateway and LRCLIB as an independent fallback.
 - [DONE] Add a standard LRC parser for repeated timestamps, signed offsets, deterministic ordering and duplicate-line filtering.
-- [DONE] Add separate Synced / Plain lyric views, page navigation and an explicit network Refresh action.
+- [DONE] Render clean lyric text without visible timestamps; keep LRC timing internal and retain page navigation plus explicit Refresh.
 - [DONE] Add manual title/artist search to /lyrics and the lyrics prefix aliases without requiring active playback.
 - [DONE] Bound lyrics cache to 300 LRU entries, retain positive/negative TTLs and deduplicate concurrent requests per track.
 - [DONE] Prefetch the next queued track off the playback path using a single worker, duplicate-job sharing and a five-item queue cap.
@@ -164,6 +164,18 @@ Expanded Music Lyrics — Windows NodeJS
 - [TODO] Verify the slash-command option deployment and panel/button behavior in a real Discord server.
 - Scope: Windows NodeJS only. Android, Python, Desktop UI and generic /video are unchanged.
 
+
+Lyrics productivity — Windows NodeJS (WIP 2026-12-24)
+- [DONE] Add opt-in MyMemory translation to Bahasa Melayu or English from the lyrics panel; use bounded paragraph-sized requests, a 4,500-character/12-request ceiling and a separate 80-entry six-hour cache.
+- [DONE] Disclose that selected lyric text is sent to MyMemory; document the 5,000-character anonymous and 50,000-character email-identified daily lookup quotas.
+- [DONE] Add local Japanese Kana / Hepburn, Korean Hangul / Revised Romanization and Chinese Han / Pinyin display with an explicit ambiguity note for Han-only text.
+- [DONE] Add ephemeral `.txt` export of the current lyric view without timestamps.
+- [DONE] Add owner-scoped Auto Follow for lyrics opened from the current Player track; manual search starts with Follow disabled and can opt in.
+- [DONE] Add mocked tests for translation chunking, paragraph boundaries, caching, quota errors, language detection and romanization.
+- [DONE] Pass Windows Node.js syntax validation and all 158 tests (0 failures) in [CI #320](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51407618078).
+- [TODO] Verify MyMemory's live response/quota behavior with representative tracks and confirm translation quality; automated tests use mocked responses.
+- [TODO] Verify Discord translation select, romanization controls, ephemeral TXT attachment and Auto Follow message editing in a controlled server; ephemeral interaction tokens remain time-limited.
+- Scope: `window-nodejs/` only. Android, Python, Desktop UI and generic `/video` remain unchanged.
 
 Morphe-inspired Lyrics Provider Expansion — Windows NodeJS
 - [DONE] Add direct LyricsPlus, LrcRed, bLyrics, AMLL and Genius adapters with bounded HTTP requests and TTML/HTML parsing.
