@@ -2,9 +2,18 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **23 Nov 2026 — 23 Dec 2026** (rolling one-month window)_
+_Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 23 Dec 2026 • 13:06 MYT_
+_Generated: 24 Dec 2026 • 00:38 MYT_
+
+## 24 Dec 2026 • 00:37 MYT — `a0e1ffa`
+
+**docs(desktop): separate 0.1.13 original scope from 0.1.14 updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a0e1ffa5fbe15c85267f5bcf481f0da412d4b3d4)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+- ✏️ Updated: `desktop/release notes/0.1.13.md`
+- ➕ Added: `desktop/release notes/0.1.14.md`
 
 ## 23 Dec 2026 • 13:06 MYT — `f5e1598`
 
@@ -822,20 +831,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `desktop/scripts/check-ui.mjs`
 - ✏️ Updated: `desktop/ui/index.html`
 - ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:33 MYT — `2ee1bff`
-
-**ui(desktop): refine notifications refresh status**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2ee1bff424421dcec96be1c5b19f833ac160845f)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/test/desktop-control.test.cjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ➕ Added: `desktop/ui/notification-time.js`
 - ✏️ Updated: `desktop/ui/style.css`
 
 ---
