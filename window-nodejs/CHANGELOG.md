@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:34 MYT_
+_Generated: 24 Dec 2026 • 02:35 MYT_
+
+## 24 Dec 2026 • 02:35 MYT — `92f69c4`
+
+**Roadmap: add lyrics productivity features and acceptance gates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/92f69c49b0fc44cd1b66603e5456ee34b61d790c)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 02:34 MYT — `93f4cbb`
+
+**Clarify lyrics feature limits and privacy handling**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/93f4cbb8e193ef8a8ad62720a7630b824ea98c0b)
+
+- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
 
 ## 24 Dec 2026 • 02:34 MYT — `5719c7b`
 
@@ -702,31 +716,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8c9fe825a10b78ba7f36e998ea9736d03250b0f0)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 23 Dec 2026 • 02:06 MYT — `94f6244`
-
-**fix(video): format preview errors with proper line breaks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/94f62443700ac518ea126923197c3244a5886862)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 02:04 MYT — `90d88a0`
-
-**Replace YouTube Activity with native Discord video preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90d88a0dc9f46a255d7865ce6c161f153163416b)
-
-- ➖ Deleted: `window-nodejs/activity/README.md`
-- ➖ Deleted: `window-nodejs/activity/app.js`
-- ➖ Deleted: `window-nodejs/activity/config.js`
-- ➖ Deleted: `window-nodejs/activity/index.html`
-- ➖ Deleted: `window-nodejs/activity/styles.css`
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/package.json`
-- ✏️ Updated: `window-nodejs/src/commands.js`
-- ✏️ Updated: `window-nodejs/src/index.js`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
