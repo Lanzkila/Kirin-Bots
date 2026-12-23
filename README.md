@@ -6,7 +6,7 @@
   <!-- PLATFORM_VERSION_BADGES_START -->
   <p>
     <a href="android/README.md"><img src="https://img.shields.io/static/v1?label=Android&message=0.3.27&color=3DDC84&logo=android&logoColor=white" alt="Android latest notes version 0.3.27"></a>
-    <a href="desktop/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Desktop&message=0.1.13&color=0078D4&logo=windows&logoColor=white" alt="Windows Desktop latest notes version 0.1.13"></a>
+    <a href="desktop/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Desktop&message=0.1.14&color=0078D4&logo=windows&logoColor=white" alt="Windows Desktop latest notes version 0.1.14"></a>
     <a href="window-nodejs/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Node.js&message=2.2.2&color=339933&logo=nodedotjs&logoColor=white" alt="Windows Node.js latest notes version 2.2.2"></a>
     <a href="windows-python/README.md"><img src="https://img.shields.io/static/v1?label=Windows+Python&message=0.1.0&color=3776AB&logo=python&logoColor=white" alt="Windows Python latest notes version 0.1.0"></a>
   </p>
