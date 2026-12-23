@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:36 MYT_
 
+## 24 Dec 2026 • 01:36 MYT — `eeb61cf`
+
+**fix(nodejs): parse AMLL artist arrays and duration metadata**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eeb61cf68db7f4b1b82a267553b39aa8f25ec9ae)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics-providers.js`
+
 ## 24 Dec 2026 • 01:35 MYT — `8ca5f72`
 
 **fix(nodejs): export lyrics duration scoring helper**  
@@ -731,14 +738,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:35 MYT — `3646cc7`
-
-**fix(youtube): report actual compressed MP4 resolution**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3646cc71cd7e074d16536749f933ede5f4feb0aa)
-
 - ✏️ Updated: `window-nodejs/src/youtube.js`
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
