@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:36 MYT_
 
+## 24 Dec 2026 • 02:36 MYT — `5bbd054`
+
+**Release notes: disclose MyMemory translation retention**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5bbd054df1d4cfd5785bde0ff82aa16efc5d2722)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
+
 ## 24 Dec 2026 • 02:36 MYT — `190dd6f`
 
 **Document MyMemory lyric translation retention terms**  
@@ -704,13 +711,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 02:25 MYT — `6cdf96b`
-
-**test(youtube): correct MP4 fallback assertions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6cdf96bf0bded8d64ea16a0a15550042a3748b56)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
