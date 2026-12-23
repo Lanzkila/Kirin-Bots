@@ -2070,62 +2070,107 @@ function detailsView(gid) {
   return { embeds: [embed] };
 }
 
-function createLyricsSession(gid, userId, track, record, plainPages, ephemeral) {
+function createLyricsSession(gid, userId, track, record, plainPages, options = {}) {
+  const now = Date.now();
   for (const [key, session] of lyricsPanels) {
-    if (session.expiresAt <= Date.now()) lyricsPanels.delete(key);
+    if (session.expiresAt <= now) lyricsPanels.delete(key);
   }
   while (lyricsPanels.size >= 100) {
     const oldest = lyricsPanels.keys().next().value;
     if (!oldest) break;
     lyricsPanels.delete(oldest);
   }
+
   const token = randomUUID().replaceAll('-', '').slice(0, 20);
   const session = {
-    token, guildId: gid, userId: String(userId), track, record,
-    plainPages, page: 0, ephemeral,
-    expiresAt: Date.now() + 15 * 60 * 1000
+    token,
+    guildId: String(gid),
+    userId: String(userId),
+    track,
+    record,
+    plainPages,
+    translatedPages: null,
+    romanizedPages: null,
+    displayMode: 'original',
+    targetLanguage: 'ms',
+    viewNote: '',
+    notice: null,
+    page: 0,
+    followEnabled: Boolean(options.followEnabled),
+    followSequence: 0,
+    interaction: null,
+    panelMessage: null,
+    translating: false,
+    expiresAt: now + 15 * 60 * 1000
   };
   lyricsPanels.set(token, session);
   return session;
 }
 
 function activeLyricsPages(session) {
-  return session.plainPages;
+  if (session.displayMode === 'translated' && session.translatedPages?.length) {
+    return session.translatedPages;
+  }
+  if (session.displayMode === 'romanized' && session.romanizedPages?.length) {
+    return session.romanizedPages;
+  }
+  return session.plainPages || [];
+}
+
+function lyricsViewLabel(session) {
+  if (session.displayMode === 'translated') {
+    return 'Translation: ' + (TARGET_LANGUAGES[session.targetLanguage] || session.targetLanguage);
+  }
+  if (session.displayMode === 'romanized') return 'Romanized';
+  return 'Original';
 }
 
 function lyricsPanelPayload(gid, session) {
   const pages = activeLyricsPages(session);
-  const providerName = session.record.providerName || 'LRCLIB';
-  const artist = String(session.record.artist || '').trim();
-  const album = String(session.record.album || '').trim();
+  const pageCount = Math.max(1, pages.length);
+  const providerName = session.record?.providerName || 'Kirin Lyrics';
+  const artist = String(session.record?.artist || '').trim();
+  const album = String(session.record?.album || '').trim();
+  const description = session.notice || pages[session.page] || 'Lirik tidak tersedia.';
   const embed = new EmbedBuilder()
     .setColor(activePlayerColor(gid))
-    .setTitle('🎤 Lyrics • ' + short(session.record.title, 180))
-    .setURL(session.record.sourceUrl || 'https://lrclib.net')
-    .setDescription((pages[session.page] || 'Lirik tidak tersedia.').slice(0, 3900))
+    .setTitle('🎤 Lyrics • ' + short(session.record?.title || session.track?.title || 'Unknown', 180))
+    .setURL(session.record?.sourceUrl || undefined)
+    .setDescription(String(description).slice(0, 3900))
     .setFooter({
-      text: 'Page ' + (session.page + 1) + '/' + pages.length +
-        ' • ' + providerName
+      text: 'Page ' + (session.page + 1) + '/' + pageCount +
+        ' • ' + providerName + ' • ' + lyricsViewLabel(session) +
+        ' • Follow ' + (session.followEnabled ? 'ON' : 'OFF')
     });
   if (artist) embed.setAuthor({ name: short(artist, 240) });
   if (album) embed.addFields({ name: 'Album', value: short(album, 240), inline: true });
+  if (session.viewNote) embed.addFields({ name: 'Nota', value: short(session.viewNote, 700) });
 
-  const row = new ActionRowBuilder().addComponents(
+  const navigation = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId('music_lyrics_prev_' + session.token)
       .setLabel('Previous')
       .setEmoji('◀️')
       .setStyle(ButtonStyle.Secondary)
-      .setDisabled(session.page <= 0),
+      .setDisabled(!pages.length || session.page <= 0),
     new ButtonBuilder()
       .setCustomId('music_lyrics_next_' + session.token)
       .setLabel('Next')
       .setEmoji('▶️')
       .setStyle(ButtonStyle.Secondary)
-      .setDisabled(session.page >= pages.length - 1)
-  );
-
-  row.addComponents(
+      .setDisabled(!pages.length || session.page >= pages.length - 1),
+    new ButtonBuilder()
+      .setCustomId('music_lyrics_romanize_' + session.token)
+      .setLabel(session.displayMode === 'romanized' ? 'Restore' : 'Romanize')
+      .setEmoji('🔤')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(!session.plainPages.length),
+    new ButtonBuilder()
+      .setCustomId('music_lyrics_download_' + session.token)
+      .setLabel('Download')
+      .setEmoji('📥')
+      .setStyle(ButtonStyle.Secondary)
+      .setDisabled(!pages.length),
     new ButtonBuilder()
       .setCustomId('music_lyrics_refresh_' + session.token)
       .setLabel('Refresh')
@@ -2133,7 +2178,164 @@ function lyricsPanelPayload(gid, session) {
       .setStyle(ButtonStyle.Secondary)
   );
 
-  return { embeds: [embed], components: [row], allowedMentions: { parse: [] } };
+  const translationMenu = new StringSelectMenuBuilder()
+    .setCustomId('music_lyrics_translate_' + session.token)
+    .setPlaceholder(session.displayMode === 'translated'
+      ? 'Translated: ' + (TARGET_LANGUAGES[session.targetLanguage] || 'Choose language')
+      : 'Translate lyrics to…')
+    .setMinValues(1)
+    .setMaxValues(1)
+    .setDisabled(!session.plainPages.length)
+    .addOptions([
+      {
+        label: 'Bahasa Melayu',
+        description: 'Terjemahkan lirik ke Bahasa Melayu',
+        value: 'ms',
+        default: session.targetLanguage === 'ms'
+      },
+      {
+        label: 'English',
+        description: 'Translate the lyrics into English',
+        value: 'en',
+        default: session.targetLanguage === 'en'
+      }
+    ]);
+
+  const actions = new ActionRowBuilder();
+  if (session.displayMode !== 'original') {
+    actions.addComponents(
+      new ButtonBuilder()
+        .setCustomId('music_lyrics_original_' + session.token)
+        .setLabel('Original Lyrics')
+        .setEmoji('↩️')
+        .setStyle(ButtonStyle.Primary)
+    );
+  }
+  actions.addComponents(
+    new ButtonBuilder()
+      .setCustomId('music_lyrics_follow_' + session.token)
+      .setLabel(session.followEnabled ? 'Auto Follow: ON' : 'Auto Follow: OFF')
+      .setEmoji('🔁')
+      .setStyle(session.followEnabled ? ButtonStyle.Success : ButtonStyle.Secondary)
+  );
+
+  return {
+    embeds: [embed],
+    components: [
+      navigation,
+      new ActionRowBuilder().addComponents(translationMenu),
+      actions
+    ],
+    allowedMentions: { parse: [] }
+  };
+}
+
+async function editLyricsSession(session) {
+  if (!session || lyricsPanels.get(session.token) !== session) return false;
+  const payload = lyricsPanelPayload(session.guildId, session);
+
+  if (session.interaction?.editReply) {
+    try {
+      session.panelMessage = await session.interaction.editReply(payload);
+      return true;
+    } catch (interactionError) {
+      if (session.panelMessage?.edit) {
+        try {
+          session.panelMessage = await session.panelMessage.edit(payload);
+          return true;
+        } catch {
+          // The panel may have been deleted or its webhook token may have expired.
+        }
+      }
+    }
+  }
+
+  if (session.panelMessage?.edit) {
+    try {
+      session.panelMessage = await session.panelMessage.edit(payload);
+      return true;
+    } catch {
+      // Remove stale sessions instead of retrying an inaccessible message forever.
+    }
+  }
+
+  lyricsPanels.delete(session.token);
+  return false;
+}
+
+function sameLyricsTrack(left, right) {
+  if (!left || !right) return false;
+  const leftUrl = String(left.url || '').trim();
+  const rightUrl = String(right.url || '').trim();
+  if (leftUrl && rightUrl) return leftUrl === rightUrl;
+
+  const normalize = value => String(value || '')
+    .normalize('NFKC')
+    .toLocaleLowerCase('en')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  return normalize(left.title) === normalize(right.title) &&
+    normalize(left.author) === normalize(right.author);
+}
+
+function updateFollowingLyrics(gid, track) {
+  if (!track) return;
+
+  for (const session of lyricsPanels.values()) {
+    if (session.guildId !== String(gid) || !session.followEnabled ||
+        session.expiresAt <= Date.now() || sameLyricsTrack(session.track, track)) {
+      continue;
+    }
+
+    const revision = session.followSequence + 1;
+    session.followSequence = revision;
+    session.track = track;
+    session.record = {
+      title: String(track.title || 'Unknown'),
+      artist: String(track.author || ''),
+      album: String(track.album || ''),
+      providerName: 'Kirin Lyrics'
+    };
+    session.plainPages = [];
+    session.translatedPages = null;
+    session.romanizedPages = null;
+    session.displayMode = 'original';
+    session.viewNote = '';
+    session.notice = 'Mencari lirik untuk lagu baharu…';
+    session.page = 0;
+    session.translating = false;
+    session.expiresAt = Date.now() + 15 * 60 * 1000;
+    void editLyricsSession(session);
+
+    void (async () => {
+      try {
+        const result = await lyricsResult(track);
+        if (lyricsPanels.get(session.token) !== session ||
+            session.followSequence !== revision || !session.followEnabled) return;
+
+        session.record = result.record;
+        session.plainPages = result.plainPages;
+        session.notice = null;
+      } catch (error) {
+        if (lyricsPanels.get(session.token) !== session ||
+            session.followSequence !== revision || !session.followEnabled) return;
+
+        session.record = {
+          title: String(track.title || 'Unknown'),
+          artist: String(track.author || ''),
+          album: String(track.album || ''),
+          providerName: 'Kirin Lyrics'
+        };
+        session.plainPages = [];
+        session.notice = 'Lirik untuk lagu ini tidak dijumpai.' +
+          (error?.message ? '\n' + String(error.message).slice(0, 220) : '');
+      }
+
+      session.page = 0;
+      session.expiresAt = Date.now() + 15 * 60 * 1000;
+      await editLyricsSession(session);
+    })();
+  }
 }
 
 async function lyricsResult(track, options = {}) {
@@ -2175,10 +2377,11 @@ async function showLyrics(i, queryValue = null) {
   try {
     const result = await lyricsResult(track);
     const session = createLyricsSession(
-      i.guildId, i.user.id, track, result.record,
-      result.plainPages, true
+      i.guildId, i.user.id, track, result.record, result.plainPages,
+      { followEnabled: !query }
     );
-    await i.editReply(lyricsPanelPayload(i.guildId, session));
+    session.interaction = i;
+    session.panelMessage = await i.editReply(lyricsPanelPayload(i.guildId, session));
   } catch (error) {
     await i.editReply({
       content: '❌ ' + (error.message || 'Lirik gagal dimuatkan.'),
@@ -2209,19 +2412,45 @@ async function sendLyrics(message, queryValue = '') {
   try {
     const result = await lyricsResult(track);
     const session = createLyricsSession(
-      message.guildId, message.author.id, track, result.record,
-      result.plainPages, false
+      message.guildId, message.author.id, track, result.record, result.plainPages,
+      { followEnabled: !query }
     );
-    await message.reply(lyricsPanelPayload(message.guildId, session));
+    session.panelMessage = await message.reply(lyricsPanelPayload(message.guildId, session));
   } catch (error) {
     await message.reply('❌ ' + (error.message || 'Lirik gagal dimuatkan.'));
   }
   return true;
 }
 
+function lyricsDownloadName(session) {
+  const name = [session.record?.title || session.track?.title, session.record?.artist || session.track?.author]
+    .filter(Boolean)
+    .join(' - ')
+    .normalize('NFKC')
+    .replace(/[^\p{L}\p{N}._-]+/gu, '_')
+    .replace(/^[_-.]+|[_-.]+$/g, '')
+    .slice(0, 90);
+  return (name || 'Kirin-Lyrics') + '.txt';
+}
+
+function lyricsDownloadContent(session) {
+  const pages = activeLyricsPages(session);
+  const view = lyricsViewLabel(session);
+  return [
+    String(session.record?.title || session.track?.title || 'Unknown'),
+    String(session.record?.artist || session.track?.author || ''),
+    session.record?.album ? 'Album: ' + session.record.album : '',
+    'View: ' + view,
+    'Provider: ' + String(session.record?.providerName || 'Kirin Lyrics'),
+    '',
+    pages.join('\n')
+  ].filter((line, index) => line !== '' || index === 5).join('\n').trim() + '\n';
+}
+
 async function lyricsPageButton(i) {
-  const match = /^music_lyrics_(prev|next|refresh)_([a-f0-9]{20})$/i.exec(i.customId);
+  const match = /^music_lyrics_(prev|next|refresh|romanize|download|original|follow)_([a-f0-9]{20})$/i.exec(i.customId);
   if (!match) return false;
+
   const session = lyricsPanels.get(match[2]);
   if (!session || session.expiresAt <= Date.now()) {
     lyricsPanels.delete(match[2]);
@@ -2231,7 +2460,7 @@ async function lyricsPageButton(i) {
     });
     return true;
   }
-  if (session.guildId !== i.guildId || session.userId !== i.user.id) {
+  if (session.guildId !== String(i.guildId) || session.userId !== String(i.user.id)) {
     await i.reply({
       content: 'Panel lirik ini dibuka oleh pengguna lain.',
       flags: MessageFlags.Ephemeral
@@ -2239,12 +2468,96 @@ async function lyricsPageButton(i) {
     return true;
   }
 
-  if (match[1] === 'refresh') {
+  const action = match[1];
+  if (action === 'download') {
+    const pages = activeLyricsPages(session);
+    if (!pages.length) {
+      await i.reply({ content: 'Tiada lirik untuk dimuat turun.', flags: MessageFlags.Ephemeral });
+      return true;
+    }
+
+    const content = lyricsDownloadContent(session);
+    const buffer = Buffer.from(content, 'utf8');
+    if (buffer.length > 256 * 1024) {
+      await i.reply({
+        content: 'Fail lirik melebihi had muat turun 256 KiB.',
+        flags: MessageFlags.Ephemeral
+      });
+      return true;
+    }
+
+    await i.reply({
+      content: 'Lirik dimuat turun dalam format teks.',
+      files: [new AttachmentBuilder(buffer, { name: lyricsDownloadName(session) })],
+      flags: MessageFlags.Ephemeral,
+      allowedMentions: { parse: [] }
+    });
+    return true;
+  }
+
+  if (action === 'romanize') {
+    if (session.displayMode === 'romanized') {
+      session.displayMode = 'original';
+      session.viewNote = '';
+      session.page = 0;
+      await i.update(lyricsPanelPayload(i.guildId, session));
+      return true;
+    }
+
+    try {
+      const result = romanizeLyrics(session.plainPages.join('\n'));
+      session.romanizedPages = splitPages(result.text);
+      session.displayMode = 'romanized';
+      session.viewNote = [result.languages.join(' • '), result.note].filter(Boolean).join(' — ');
+      session.page = 0;
+      session.expiresAt = Date.now() + 15 * 60 * 1000;
+      await i.update(lyricsPanelPayload(i.guildId, session));
+    } catch (error) {
+      await i.reply({
+        content: '❌ ' + (error.message || 'Romanization tidak tersedia.'),
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
+    }
+    return true;
+  }
+
+  if (action === 'original') {
+    session.displayMode = 'original';
+    session.viewNote = '';
+    session.page = 0;
+    session.expiresAt = Date.now() + 15 * 60 * 1000;
+    await i.update(lyricsPanelPayload(i.guildId, session));
+    return true;
+  }
+
+  if (action === 'follow') {
+    session.followEnabled = !session.followEnabled;
+    if (!session.followEnabled) session.followSequence += 1;
+    session.expiresAt = Date.now() + 15 * 60 * 1000;
+    await i.update(lyricsPanelPayload(i.guildId, session));
+
+    const current = state(session.guildId).current;
+    if (session.followEnabled && current && !sameLyricsTrack(session.track, current)) {
+      updateFollowingLyrics(session.guildId, current);
+    }
+    return true;
+  }
+
+  if (action === 'refresh') {
     await i.deferUpdate();
+    const revision = session.followSequence;
     try {
       const result = await lyricsResult(session.track, { useCache: false });
+      if (lyricsPanels.get(session.token) !== session || session.followSequence !== revision) return true;
+
       session.record = result.record;
       session.plainPages = result.plainPages;
+      session.translatedPages = null;
+      session.romanizedPages = null;
+      session.displayMode = 'original';
+      session.viewNote = '';
+      session.notice = null;
       session.page = 0;
       session.expiresAt = Date.now() + 15 * 60 * 1000;
       await i.editReply(lyricsPanelPayload(i.guildId, session));
@@ -2261,12 +2574,84 @@ async function lyricsPageButton(i) {
   const pages = activeLyricsPages(session);
   session.page = Math.max(
     0,
-    Math.min(pages.length - 1, session.page + (match[1] === 'next' ? 1 : -1))
+    Math.min(pages.length - 1, session.page + (action === 'next' ? 1 : -1))
   );
+  session.expiresAt = Date.now() + 15 * 60 * 1000;
   await i.update(lyricsPanelPayload(i.guildId, session));
   return true;
 }
 
+async function lyricsTranslateSelect(i) {
+  const match = /^music_lyrics_translate_([a-f0-9]{20})$/i.exec(i.customId);
+  if (!match) return false;
+
+  const session = lyricsPanels.get(match[1]);
+  if (!session || session.expiresAt <= Date.now()) {
+    lyricsPanels.delete(match[1]);
+    await i.reply({
+      content: 'Panel lirik ini sudah tamat. Jalankan /lyrics semula.',
+      flags: MessageFlags.Ephemeral
+    });
+    return true;
+  }
+  if (session.guildId !== String(i.guildId) || session.userId !== String(i.user.id)) {
+    await i.reply({
+      content: 'Panel lirik ini dibuka oleh pengguna lain.',
+      flags: MessageFlags.Ephemeral
+    });
+    return true;
+  }
+
+  const targetLanguage = String(i.values?.[0] || '');
+  if (!Object.hasOwn(TARGET_LANGUAGES, targetLanguage)) {
+    await i.reply({ content: 'Bahasa terjemahan tidak sah.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  if (session.translating) {
+    await i.reply({ content: 'Terjemahan untuk panel ini sedang diproses.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+  if (!session.plainPages.length) {
+    await i.reply({ content: 'Tiada lirik untuk diterjemahkan.', flags: MessageFlags.Ephemeral });
+    return true;
+  }
+
+  const revision = session.followSequence;
+  const track = session.track;
+  session.translating = true;
+  session.notice = 'Sedang menterjemah lirik…';
+  await i.deferUpdate();
+  await i.editReply(lyricsPanelPayload(i.guildId, session));
+
+  try {
+    const result = await translateLyrics(session.plainPages.join('\n'), targetLanguage);
+    if (lyricsPanels.get(session.token) !== session ||
+        session.followSequence !== revision || session.track !== track) return true;
+
+    session.translatedPages = splitPages(result.text);
+    session.targetLanguage = targetLanguage;
+    session.displayMode = 'translated';
+    session.viewNote = 'Sumber dikesan: ' + result.sourceLanguage +
+      ' • Sasaran: ' + result.targetName +
+      ' • Terjemahan mesin; semak konteks lirik asal.';
+    session.notice = null;
+    session.page = 0;
+    session.expiresAt = Date.now() + 15 * 60 * 1000;
+  } catch (error) {
+    if (lyricsPanels.get(session.token) !== session ||
+        session.followSequence !== revision || session.track !== track) return true;
+    session.displayMode = 'original';
+    session.viewNote = '';
+    session.notice = 'Terjemahan gagal: ' + String(error?.message || 'ralat tidak diketahui').slice(0, 500);
+  } finally {
+    if (lyricsPanels.get(session.token) === session &&
+        session.followSequence === revision && session.track === track) {
+      session.translating = false;
+      await i.editReply(lyricsPanelPayload(i.guildId, session)).catch(() => {});
+    }
+  }
+  return true;
+}
 async function playerAction(i, action, originPanelId = null) {
   const s = state(i.guildId);
   const reply = payload => i.reply({ ...payload, flags: (payload.flags || 0) | MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
