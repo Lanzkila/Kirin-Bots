@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:58 MYT_
 
+## 24 Dec 2026 • 02:58 MYT — `8f6e86d`
+
+**Document standalone Kirin Radio commands and runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8f6e86dc5ec1ea4191aa37af1f6a918b5996a774)
+
+- ➕ Added: `window-nodejs/docs/kirin-radio.md`
+
+## 24 Dec 2026 • 02:58 MYT — `572c5cf`
+
+**Include Kirin Radio in Node.js syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/572c5cf3dc8c7fecc2772976dccf323b05facd12)
+
+- ✏️ Updated: `window-nodejs/package.json`
+
 ## 24 Dec 2026 • 02:58 MYT — `2cf18cc`
 
 **Protect radio startup races and stalled streams**  
@@ -691,20 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b5b53a36a3e8a8c7431c292e8871773b4fa621e5)
 
 - ✏️ Updated: `window-nodejs/README.md`
-
-## 24 Dec 2026 • 01:00 MYT — `0a16f50`
-
-**test(youtube): guard native preview command routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a16f50e64189e2baef94e273722add59658a9ec)
-
-- ✏️ Updated: `window-nodejs/test/youtube-command-routing.test.js`
-
-## 24 Dec 2026 • 00:59 MYT — `aea20b8`
-
-**test(youtube): guard native preview command routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aea20b868b40d0fe8231ec651d1513752391dda6)
-
-- ➕ Added: `window-nodejs/test/youtube-command-routing.test.js`
 
 ---
 
