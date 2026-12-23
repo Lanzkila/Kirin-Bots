@@ -9,6 +9,7 @@ const {
 const { getSettings, updateSettings, addWarning, getWarnings, clearWarnings } = require('./store');
 const advanced = require('./advanced');
 const music = require('./music');
+const radio = require('./kirin-radio');
 const anilist = require('./anilist');
 const malNews = require('./mal-news');
 const social = require('./social');
@@ -30,6 +31,7 @@ const autoLinkPublisher = require('./auto-link-publisher');
 const presence = require('./presence');
 const kirinBackup = require('./kirin-backup');
 const presenceManager = presence.createPresenceManager();
+process.once('exit', () => radio.shutdown());
 
 if (process.env.KIRIN_DESKTOP_CONTROL_PORT) {
   Object.defineProperty(globalThis, '__KIRIN_DESKTOP_PRESENCE_CONTROL__', {
@@ -73,6 +75,14 @@ const client = new Client({
 });
 
 const color = 0x5865F2;
+const RADIO_LOCKED_PREFIX_COMMANDS = new Set([
+  'join', 'playdirect', 'playselect', 'pause', 'resume', 'skip', 'stop',
+  'queue', 'nowplaying', 'back', 'shuffle', 'autoplay', 'volume', 'playlist'
+]);
+const RADIO_LOCKED_SLASH_COMMANDS = new Set([
+  'join', 'play', 'pause', 'resume', 'skip', 'stop', 'queue', 'nowplaying',
+  'loop', 'back', 'shuffle', 'autoplay', 'volume', 'playlist'
+]);
 const ok = text => ({ content: `✅ ${text}`, ephemeral: true });
 const fail = text => ({ content: `❌ ${text}`, ephemeral: true });
 
@@ -204,12 +214,20 @@ client.on(Events.MessageCreate, async message => {
     voteskip:'voteskip', mystats:'mystats', musicstats:'musicstats', mstats:'musicstats', character:'character', char:'character', seiyuu:'seiyuu',
     animerandom:'animerandom', randomanime:'animerandom', countdown:'countdown', changelog:'changelog',
     equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke',
-    lyrics:'lyrics', lyric:'lyrics', lirik:'lyrics'
+    lyrics:'lyrics', lyric:'lyrics', lirik:'lyrics', radio:'radio'
   };
   const name = aliases[match[1].toLowerCase()];
   if (!name) return;
 
   try {
+    if (name === 'radio') {
+      await radio.handlePrefix(message, match[2], music.state(message.guildId));
+      return;
+    }
+    if (radio.isActive(message.guildId) && RADIO_LOCKED_PREFIX_COMMANDS.has(name)) {
+      await message.reply('Radio sedang LIVE. Hentikan radio dahulu dengan ' + prefix + 'radio stop sebelum menggunakan Music Player.');
+      return;
+    }
     if (name === 'help') {
       await message.reply(help.payload(message.guildId, message.author.id));
       return;
@@ -502,6 +520,16 @@ client.on(Events.GuildMemberRemove, async member => {
 });
 
 client.on(Events.InteractionCreate, async interaction => {
+  if (interaction.inGuild() && radio.isActive(interaction.guildId) &&
+      (interaction.isButton() || interaction.isModalSubmit() || interaction.isStringSelectMenu()) &&
+      String(interaction.customId || '').startsWith('music_')) {
+    await interaction.reply({
+      content: 'Radio sedang LIVE. Hentikan radio dahulu dengan /radio stop sebelum menggunakan kawalan Music Player.',
+      flags: MessageFlags.Ephemeral,
+      allowedMentions: { parse: [] }
+    }).catch(() => {});
+    return;
+  }
   if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit())
       && /^(rank_panel|social_info):/.test(interaction.customId)) {
     const handler = interaction.customId.startsWith('rank_panel:') ? advanced : social;
@@ -674,6 +702,18 @@ client.on(Events.InteractionCreate, async interaction => {
   try {
     const slashAliases = { j:'join', p:'play', u:'pause', r:'resume', k:'skip', s:'stop', q:'queue', l:'loop', n:'nowplaying' };
     const name = slashAliases[interaction.commandName] || interaction.commandName;
+    if (name === 'radio') {
+      await radio.handleInteraction(interaction, music.state(interaction.guildId));
+      return;
+    }
+    if (radio.isActive(interaction.guildId) && RADIO_LOCKED_SLASH_COMMANDS.has(name)) {
+      await interaction.reply({
+        content: 'Radio sedang LIVE. Hentikan radio dahulu dengan /radio stop sebelum menggunakan Music Player.',
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      });
+      return;
+    }
     if (name === 'presence') {
       await presence.handleInteraction(interaction, client, presenceManager);
       return;
