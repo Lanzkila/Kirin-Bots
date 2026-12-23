@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:26 MYT_
 
+## 24 Dec 2026 • 01:26 MYT — `15401fd`
+
+**fix(nodejs): validate empty manual lyrics query parts**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15401fd005d8f9d9561eae618f7bdfa023c8da89)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
+
 ## 24 Dec 2026 • 01:25 MYT — `7bb8b14`
 
 **fix(nodejs): bound active lyrics panel sessions**  
@@ -745,13 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/724256527933bf262bb938e205d2dadf70edd0b2)
 
 - ✏️ Updated: `window-nodejs/src/index.js`
-
-## 22 Dec 2026 • 22:56 MYT — `0d3ee2f`
-
-**Simplify: remove confirmation option from /yt command**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d3ee2fbcb65ea7fa9854bd587ddc343bcfe22a9)
-
-- ✏️ Updated: `window-nodejs/src/commands.js`
 
 ---
 
