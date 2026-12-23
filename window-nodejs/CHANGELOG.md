@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:29 MYT_
+_Generated: 24 Dec 2026 • 01:33 MYT_
+
+## 24 Dec 2026 • 01:32 MYT — `6778763`
+
+**feat(nodejs): add direct Morphe-inspired lyric providers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/677876314981b9b52d5073eb2f8fd7e5e3ac4c1e)
+
+- ➕ Added: `window-nodejs/src/music-lyrics-providers.js`
 
 ## 24 Dec 2026 • 01:28 MYT — `5712609`
 
@@ -745,13 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4df50feae916a8ff603be35b9d15b47a40174f29)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 22 Dec 2026 • 23:39 MYT — `51dd70a`
-
-**Test: cover explicit and detected YouTube Live routing**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51dd70a13c13700a41df15f9d69f2210b36b431e)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
