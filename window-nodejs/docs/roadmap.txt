@@ -1,11 +1,12 @@
-Windows NodeJS 2.2.2 — Restore YouTube native thumbnail/player preview (WIP)
+Windows NodeJS 2.2.2 — Native YouTube preview with Live panel disabled (WIP)
 - [DONE] Route both slash `/yt` and prefix `~yt` through the existing `sendPlayerToChannel()` flow so Discord can render the original YouTube thumbnail and native player.
-- [DONE] Keep the Kirin metadata panel as a separate message and preserve the existing YouTube Live lifecycle handling.
+- [DONE] Keep the standard KIRIN VIDEO PLAYER metadata panel as a separate message.
+- [DONE] Disable the separate KIRIN LIVE PLAYER panel and Live refresh button handler with `//` comments; retain the original implementation in source.
 - [DONE] Retain the MP4 attachment/compression implementation as a compatibility helper; do not route `/yt` through it.
 - [DONE] Keep `/video`, Music Player, Android and Python behavior unchanged.
 - [DONE] Add command-routing regression tests and update the Node.js YouTube usage documentation.
 - [DONE] Pass Windows Node.js syntax validation and all 135 tests in [CI #51388595904](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51388595904).
-- [TODO] Verify the green thumbnail and inline YouTube player in a real Discord channel on the actual desktop and Android clients.
+- [TODO] Verify that a Share-button `watch?v=...` link renders the expected green thumbnail and inline player in a real Discord channel on desktop and Android.
 
 Windows NodeJS 2.2.1 — YouTube MP4 transcode timeout and throughput fix (WIP)
 - [DONE] Run the FFmpeg input pipeline and process-close watcher concurrently so the timeout promise is observed from the moment encoding starts.
