@@ -1,6 +1,6 @@
 name: Kirin Bots Windows Desktop Release
 
-run-name: Kirin Bots Desktop overwrite — desktop-v0.1.13
+run-name: Kirin Bots Desktop release — desktop-v0.1.14
 
 on:
   workflow_dispatch:
@@ -18,74 +18,105 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build-and-overwrite:
-    name: Build and overwrite Desktop v0.1.13
+  build-and-publish:
+    name: Build and publish Desktop v0.1.14
     runs-on: windows-latest
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}
-      RELEASE_TAG: desktop-v0.1.13
-      RELEASE_VERSION: 0.1.13
-      RELEASE_TITLE: Kirin Bots Desktop v0.1.13
-      RELEASE_NOTES_PATH: desktop/release notes/0.1.13.md
+      CURRENT_RELEASE_TAG: desktop-v0.1.13
+      RELEASE_TAG: desktop-v0.1.14
+      RELEASE_VERSION: 0.1.14
+      RELEASE_TITLE: Kirin Bots Desktop v0.1.14
+      RELEASE_NOTES_PATH: desktop/release notes/0.1.14.md
     steps:
       - uses: actions/checkout@v5
         with:
           ref: main
 
-      - name: Validate Desktop-only overwrite target
+      - name: Validate new Desktop pre-release target
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
           if ($env:GITHUB_REF -ne "refs/heads/main") {
-            throw "Desktop release overwrite must run from main."
+            throw "Desktop release must run from main."
           }
 
           $triggerPath = ".github/triggers/windows-release.trigger"
           if (-not (Test-Path $triggerPath)) {
-            throw "The Windows release trigger file is missing."
+            throw "The Windows Desktop release trigger file is missing."
           }
 
           $trigger = Get-Content -Raw $triggerPath
           $requiredTriggerLines = @(
             "enabled: true",
             "platform: Windows",
-            "next_expected_release: desktop-v0.1.13",
-            "required_release_notes: desktop/release notes/0.1.13.md"
+            "current_release: desktop-v0.1.13",
+            "next_expected_release: desktop-v0.1.14",
+            "required_release_notes: desktop/release notes/0.1.14.md",
+            "request: desktop-v0.1.14 prerelease"
           )
           foreach ($line in $requiredTriggerLines) {
             if ($trigger -notmatch [regex]::Escape($line)) {
-              throw "Windows Desktop trigger is not armed for the required 0.1.13 overwrite: $line"
+              throw "Windows Desktop trigger is not armed for the 0.1.14 release: $line"
             }
           }
 
           if (-not (Test-Path $env:RELEASE_NOTES_PATH)) {
-            throw "Required Desktop release notes are missing."
+            throw "Required Desktop 0.1.14 release notes are missing."
           }
 
-          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          gh api "repos/$env:GITHUB_REPOSITORY/git/ref/tags/$env:RELEASE_TAG" 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            throw "The Desktop 0.1.14 tag already exists. Refusing to overwrite an existing tag."
+          }
+
+          gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG" 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            throw "The Desktop 0.1.14 release already exists. Refusing to overwrite it."
+          }
+
+          $previousJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:CURRENT_RELEASE_TAG"
           if ($LASTEXITCODE -ne 0) {
-            throw "Existing desktop-v0.1.13 release was not found. This workflow never creates a new release."
+            throw "The published Desktop 0.1.13 release was not found."
           }
-          $release = $releaseJson | ConvertFrom-Json
-          if ($release.tag_name -ne $env:RELEASE_TAG -or $release.draft -or -not $release.prerelease) {
-            throw "The existing target must be the published Desktop v0.1.13 pre-release."
+          $previous = $previousJson | ConvertFrom-Json
+          if ($previous.tag_name -ne $env:CURRENT_RELEASE_TAG -or $previous.draft -or -not $previous.prerelease) {
+            throw "Desktop 0.1.13 must remain the published pre-release baseline."
           }
 
-          $assetNames = @($release.assets | ForEach-Object { $_.name })
+          $previousAssetNames = @($previous.assets | ForEach-Object { $_.name })
           foreach ($assetName in @("Kirin-Bots-Desktop-Setup.exe", "SHA256SUMS-WINDOWS.txt")) {
-            if ($assetNames -notcontains $assetName) {
-              throw "The existing release is missing the asset that must be overwritten: $assetName"
+            if ($previousAssetNames -notcontains $assetName) {
+              throw "Desktop 0.1.13 is missing its existing asset: $assetName"
             }
           }
 
-          Write-Host "Validated existing release ID $($release.id); only its Desktop installer and checksum will be replaced."
+          $snapshot = [ordered]@{
+            id = $previous.id
+            tag_name = $previous.tag_name
+            name = $previous.name
+            body = $previous.body
+            prerelease = $previous.prerelease
+            draft = $previous.draft
+            assets = @($previous.assets | ForEach-Object {
+              [ordered]@{
+                name = $_.name
+                id = $_.id
+                size = $_.size
+                digest = $_.digest
+              }
+            })
+          }
+          $snapshotPath = Join-Path $env:RUNNER_TEMP "desktop-0.1.13-release-snapshot.json"
+          $snapshot | ConvertTo-Json -Depth 10 | Set-Content -Path $snapshotPath -Encoding utf8NoBOM
+          Write-Host "Validated new tag target and preserved Desktop 0.1.13 release ID $($previous.id)."
 
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      - name: Stage Desktop version 0.1.13 for this build
+      - name: Stage Desktop version 0.1.14 for this build
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -178,9 +209,14 @@ jobs:
           if ((Get-Item $installerPath).Length -le 0 -or (Get-Item $manifestPath).Length -le 0) {
             throw "Staged Desktop release assets are empty."
           }
+
+          $manifestText = (Get-Content -Raw $manifestPath).Trim()
+          if ($manifestText -ne "$hash  Kirin-Bots-Desktop-Setup.exe") {
+            throw "The generated SHA-256 manifest does not match the installer."
+          }
           Write-Host "Verified local installer SHA-256: $hash"
 
-      - name: Overwrite existing Desktop v0.1.13 release assets directly
+      - name: Create new Desktop 0.1.14 pre-release directly on GitHub
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -190,49 +226,86 @@ jobs:
             throw "The verified Desktop installer or checksum manifest is missing."
           }
 
-          $releaseJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
+          gh release create $env:RELEASE_TAG $installerPath $manifestPath --repo $env:GITHUB_REPOSITORY --title $env:RELEASE_TITLE --notes-file $env:RELEASE_NOTES_PATH --prerelease --target main
           if ($LASTEXITCODE -ne 0) {
-            throw "Existing Desktop release disappeared before overwrite."
-          }
-          $release = $releaseJson | ConvertFrom-Json
-
-          gh release upload $env:RELEASE_TAG $installerPath $manifestPath --clobber
-          if ($LASTEXITCODE -ne 0) {
-            throw "GitHub Release asset overwrite failed."
+            throw "Could not create the new Desktop 0.1.14 GitHub pre-release."
           }
 
-          gh release edit $env:RELEASE_TAG --title $env:RELEASE_TITLE --notes-file $env:RELEASE_NOTES_PATH
-          if ($LASTEXITCODE -ne 0) {
-            throw "Could not update the existing Desktop release notes."
-          }
-
-          gh api --method PATCH "repos/$env:GITHUB_REPOSITORY/releases/$($release.id)" -F prerelease=true -F draft=false
-          if ($LASTEXITCODE -ne 0) {
-            throw "Could not preserve the existing Desktop pre-release state."
-          }
+      - name: Verify new release assets and preserve Desktop 0.1.13 unchanged
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $installerPath = "release-assets/windows/Kirin-Bots-Desktop-Setup.exe"
+          $manifestPath = "release-assets/windows/SHA256SUMS-WINDOWS.txt"
+          $expectedInstallerHash = (Get-FileHash $installerPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedManifestHash = (Get-FileHash $manifestPath -Algorithm SHA256).Hash.ToLowerInvariant()
 
           $publishedJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
           if ($LASTEXITCODE -ne 0) {
-            throw "Could not verify the updated Desktop release."
+            throw "Could not verify the newly published Desktop release."
           }
           $published = $publishedJson | ConvertFrom-Json
-          $expectedFiles = @{
-            "Kirin-Bots-Desktop-Setup.exe" = $installerPath
-            "SHA256SUMS-WINDOWS.txt" = $manifestPath
+          if ($published.tag_name -ne $env:RELEASE_TAG -or $published.name -ne $env:RELEASE_TITLE -or $published.draft -or -not $published.prerelease) {
+            throw "Desktop 0.1.14 release metadata verification failed."
           }
 
-          foreach ($name in $expectedFiles.Keys) {
+          if ($published.assets.Count -ne 2) {
+            throw "Desktop 0.1.14 must contain exactly the installer and SHA-256 manifest."
+          }
+
+          $expectedAssets = @{
+            "Kirin-Bots-Desktop-Setup.exe" = @{
+              size = (Get-Item $installerPath).Length
+              digest = "sha256:$expectedInstallerHash"
+            }
+            "SHA256SUMS-WINDOWS.txt" = @{
+              size = (Get-Item $manifestPath).Length
+              digest = "sha256:$expectedManifestHash"
+            }
+          }
+
+          foreach ($name in $expectedAssets.Keys) {
             $remote = $published.assets | Where-Object { $_.name -eq $name } | Select-Object -First 1
             if (-not $remote) {
-              throw "Updated release is missing asset $name."
+              throw "Desktop 0.1.14 is missing release asset $name."
             }
-            $localSize = (Get-Item $expectedFiles[$name]).Length
-            if ([int64]$remote.size -ne [int64]$localSize) {
-              throw "Uploaded asset size does not match local file: $name"
+            if ([int64]$remote.size -ne [int64]$expectedAssets[$name].size) {
+              throw "Uploaded Desktop asset size does not match the verified local file: $name"
+            }
+            if ($remote.digest -and $remote.digest -ne $expectedAssets[$name].digest) {
+              throw "Uploaded Desktop asset SHA-256 digest does not match: $name"
             }
           }
 
-          if ($published.tag_name -ne $env:RELEASE_TAG -or $published.draft -or -not $published.prerelease) {
-            throw "Release metadata verification failed after overwrite."
+          $snapshotPath = Join-Path $env:RUNNER_TEMP "desktop-0.1.13-release-snapshot.json"
+          if (-not (Test-Path $snapshotPath)) {
+            throw "The Desktop 0.1.13 preservation snapshot is missing."
           }
-          Write-Host "Successfully overwrote the existing Desktop release: $env:RELEASE_TAG"
+          $before = Get-Content -Raw $snapshotPath | ConvertFrom-Json
+          $previousJson = gh api "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:CURRENT_RELEASE_TAG"
+          if ($LASTEXITCODE -ne 0) {
+            throw "The existing Desktop 0.1.13 release disappeared."
+          }
+          $previous = $previousJson | ConvertFrom-Json
+          if ($previous.id -ne $before.id -or $previous.tag_name -ne $before.tag_name -or $previous.name -ne $before.name -or $previous.body -ne $before.body -or $previous.prerelease -ne $before.prerelease -or $previous.draft -ne $before.draft) {
+            throw "The existing Desktop 0.1.13 release metadata was unexpectedly changed."
+          }
+
+          $beforeAssets = @{}
+          foreach ($asset in $before.assets) {
+            $beforeAssets[$asset.name] = "$($asset.id)|$($asset.size)|$($asset.digest)"
+          }
+          $afterAssets = @{}
+          foreach ($asset in $previous.assets) {
+            $afterAssets[$asset.name] = "$($asset.id)|$($asset.size)|$($asset.digest)"
+          }
+          if ($beforeAssets.Count -ne $afterAssets.Count) {
+            throw "The existing Desktop 0.1.13 asset list changed."
+          }
+          foreach ($name in $beforeAssets.Keys) {
+            if (-not $afterAssets.ContainsKey($name) -or $afterAssets[$name] -ne $beforeAssets[$name]) {
+              throw "The existing Desktop 0.1.13 asset changed: $name"
+            }
+          }
+
+          Write-Host "Published and verified $env:RELEASE_TAG. Existing $env:CURRENT_RELEASE_TAG release and assets are unchanged."
