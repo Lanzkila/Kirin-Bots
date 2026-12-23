@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 00:38 MYT_
+_Generated: 24 Dec 2026 • 00:43 MYT_
+
+## 24 Dec 2026 • 00:43 MYT — `4dcd657`
+
+**docs(desktop): track 0.1.14 prerelease workflow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4dcd657c2954362e3e9f4d703d15fca2dfdcb2a5)
+
+- ✏️ Updated: `desktop/docs/roadmap.txt`
+
+## 24 Dec 2026 • 00:42 MYT — `52f2cf2`
+
+**docs(desktop): prepare 0.1.14 prerelease notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/52f2cf2295ee3f9f6502e8ae18b8440272bff7c5)
+
+- ✏️ Updated: `desktop/release notes/0.1.14.md`
 
 ## 24 Dec 2026 • 00:37 MYT — `a0e1ffa`
 
@@ -803,28 +817,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **ui(desktop): modernize Presence activity dropdown**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5b1c12b5a6ded7c6a895f20164863e00a869dea3)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/index.html`
-- ✏️ Updated: `desktop/ui/main.js`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:44 MYT — `c8c3a60`
-
-**ui(desktop): equalize Presence panels**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8c3a604fc8e90af926332d3ea898db722778f96)
-
-- ✏️ Updated: `desktop/docs/roadmap.txt`
-- ✏️ Updated: `desktop/release notes/0.1.13.md`
-- ✏️ Updated: `desktop/scripts/check-ui.mjs`
-- ✏️ Updated: `desktop/ui/style.css`
-
-## 22 Dec 2026 • 16:37 MYT — `da3c841`
-
-**ui(desktop): move Presence refresh into header**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/da3c8410a7e8e8e797b5700e2fac7a93e0d35c07)
 
 - ✏️ Updated: `desktop/docs/roadmap.txt`
 - ✏️ Updated: `desktop/release notes/0.1.13.md`
