@@ -1,0 +1,561 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const net = require('node:net');
+const dns = require('node:dns').promises;
+const { randomUUID } = require('node:crypto');
+const { spawn } = require('node:child_process');
+const { EmbedBuilder, PermissionFlagsBits, MessageFlags, escapeMarkdown } = require('discord.js');
+const voice = require('@discordjs/voice');
+
+const MAX_STATIONS_PER_GUILD = 30;
+const MAX_STORE_BYTES = 2 * 1024 * 1024;
+const MAX_STATION_NAME = 50;
+const MAX_URL_LENGTH = 2048;
+const VOICE_READY_TIMEOUT_MS = 20000;
+const PROCESS_SPAWN_TIMEOUT_MS = 10000;
+const MAX_RECONNECT_DELAY_MS = 30000;
+const DEFAULT_RECONNECT_DELAY_MS = 2000;
+
+function isPublicIpv4(address) {
+  const bytes = address.split('.').map(Number);
+  if (bytes.length !== 4 || bytes.some(value => !Number.isInteger(value) || value < 0 || value > 255)) return false;
+  const [a, b, c] = bytes;
+  if (a === 0 || a === 10 || a === 127 || a >= 224) return false;
+  if (a === 100 && b >= 64 && b <= 127) return false;
+  if (a === 169 && b === 254) return false;
+  if (a === 172 && b >= 16 && b <= 31) return false;
+  if (a === 192 && b === 0) return false;
+  if (a === 192 && b === 2) return false;
+  if (a === 192 && b === 88 && c === 99) return false;
+  if (a === 192 && b === 168) return false;
+  if (a === 198 && (b === 18 || b === 19)) return false;
+  if (a === 198 && b === 51 && c === 100) return false;
+  if (a === 203 && b === 0 && c === 113) return false;
+  return true;
+}
+
+function isPublicIp(address) {
+  const family = net.isIP(address);
+  if (family === 4) return isPublicIpv4(address);
+  if (family !== 6) return false;
+  const normalized = address.toLowerCase().split('%')[0];
+  const firstBlock = Number.parseInt(normalized.split(':')[0] || '0', 16);
+  if (!Number.isFinite(firstBlock) || (firstBlock & 0xe000) !== 0x2000) return false;
+  if (normalized.startsWith('2001:db8:')) return false;
+  return true;
+}
+
+async function validateRadioUrl(value, lookupHost = host => dns.lookup(host, { all: true, verbatim: true })) {
+  const raw = String(value || '').trim();
+  if (!raw || raw.length > MAX_URL_LENGTH) throw new Error('URL radio kosong atau terlalu panjang.');
+  let url;
+  try { url = new URL(raw); }
+  catch { throw new Error('URL radio tidak sah. Gunakan URL HTTP atau HTTPS penuh.'); }
+
+  if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Radio hanya menerima protokol HTTP atau HTTPS.');
+  if (url.username || url.password) throw new Error('URL radio tidak boleh mengandungi username atau password.');
+  if (url.hash) throw new Error('Buang fragment (#...) daripada URL radio.');
+
+  const host = url.hostname.replace(/^\[|\]$/g, '').replace(/\.$/, '').toLowerCase();
+  if (!host || host === 'localhost' || host.endsWith('.localhost') ||
+      ['.local', '.internal', '.lan', '.home', '.test', '.invalid', '.example'].some(suffix => host.endsWith(suffix))) {
+    throw new Error('Host radio tempatan atau reserved tidak dibenarkan.');
+  }
+
+  if (net.isIP(host)) {
+    if (!isPublicIp(host)) throw new Error('Alamat IP private, loopback atau reserved tidak dibenarkan.');
+  } else {
+    if (!host.includes('.')) throw new Error('Host radio mesti menggunakan domain awam yang lengkap.');
+    let records;
+    try { records = await lookupHost(host); }
+    catch { throw new Error('Domain radio tidak dapat diselesaikan melalui DNS.'); }
+    const addresses = Array.isArray(records) ? records : records ? [records] : [];
+    if (!addresses.length || addresses.some(record => !isPublicIp(String(record.address || '')))) {
+      throw new Error('Domain radio mesti menyelesaikan kepada alamat IP awam sahaja.');
+    }
+  }
+  url.hash = '';
+  return url.toString();
+}
+
+function ffmpegArguments(url) {
+  return [
+    '-hide_banner', '-loglevel', 'error', '-nostdin',
+    '-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '10',
+    '-rw_timeout', '15000000',
+    '-protocol_whitelist', 'http,https,tcp,tls,crypto',
+    '-i', url, '-vn', '-sn', '-dn',
+    '-f', 's16le', '-ar', '48000', '-ac', '2', 'pipe:1'
+  ];
+}
+
+function safeName(value) {
+  const name = String(value || '').trim().replace(/\s+/g, ' ');
+  if (!name || name.length > MAX_STATION_NAME) throw new Error('Nama stesen mesti antara 1 hingga ' + MAX_STATION_NAME + ' aksara.');
+  return name;
+}
+
+function loadStore(filePath) {
+  try {
+    const stat = fs.statSync(filePath);
+    if (stat.size > MAX_STORE_BYTES) throw new Error('Fail stesen radio melebihi had saiz.');
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+    if (parsed?.version !== 1 || !parsed.guilds || typeof parsed.guilds !== 'object') throw new Error('Format simpanan stesen radio tidak disokong.');
+    const guilds = {};
+    for (const [guildId, items] of Object.entries(parsed.guilds)) {
+      if (!Array.isArray(items)) continue;
+      guilds[guildId] = items
+        .filter(item => item && typeof item.id === 'string' && typeof item.name === 'string' && typeof item.url === 'string')
+        .slice(0, MAX_STATIONS_PER_GUILD)
+        .map(item => ({ id: item.id, name: item.name.slice(0, MAX_STATION_NAME), url: item.url.slice(0, MAX_URL_LENGTH) }));
+    }
+    return { version: 1, guilds };
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error('[Kirin Radio] Simpanan stesen tidak dapat dibaca:', error.message);
+    return { version: 1, guilds: {} };
+  }
+}
+
+function saveStore(filePath, store) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const temporaryPath = filePath + '.' + process.pid + '.' + randomUUID() + '.tmp';
+  try {
+    fs.writeFileSync(temporaryPath, JSON.stringify(store, null, 2), { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(temporaryPath, filePath);
+  } catch (error) {
+    try { fs.rmSync(temporaryPath, { force: true }); } catch {}
+    throw new Error('Simpanan stesen radio gagal dikemas kini: ' + error.message);
+  }
+}
+
+function waitForSpawn(child, timeoutMs = PROCESS_SPAWN_TIMEOUT_MS) {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const timer = setTimeout(() => finish(new Error('FFmpeg mengambil masa terlalu lama untuk bermula.')), timeoutMs);
+    timer.unref?.();
+    const onSpawn = () => finish(null);
+    const onError = error => finish(error);
+    const onClose = code => finish(new Error('FFmpeg berhenti sebelum bermula (kod ' + (code ?? 'tidak diketahui') + ').'));
+    function finish(error) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      child.removeListener('spawn', onSpawn);
+      child.removeListener('error', onError);
+      child.removeListener('close', onClose);
+      if (error) reject(error);
+      else resolve();
+    }
+    child.once('spawn', onSpawn);
+    child.once('error', onError);
+    child.once('close', onClose);
+  });
+}
+
+function createRadioManager(options = {}) {
+  const stationFile = options.stationFile || path.join(__dirname, '..', 'data', 'radio-stations.json');
+  const spawnProcess = options.spawnProcess || spawn;
+  const lookupHost = options.lookupHost || (host => dns.lookup(host, { all: true, verbatim: true }));
+  const voiceApi = options.voiceApi || voice;
+  const ffmpegPath = options.ffmpegPath || (() => process.env.FFMPEG_PATH || 'ffmpeg');
+  const store = loadStore(stationFile);
+  const sessions = new Map();
+
+  function stations(guildId) {
+    return (store.guilds[String(guildId)] || []).map(item => ({ ...item }));
+  }
+
+  function persist() {
+    saveStore(stationFile, store);
+  }
+
+  async function addStation(guildId, nameValue, urlValue) {
+    const gid = String(guildId || '');
+    if (!gid) throw new Error('Server tidak sah.');
+    const name = safeName(nameValue);
+    const url = await validateRadioUrl(urlValue, lookupHost);
+    const items = store.guilds[gid] || [];
+    if (items.length >= MAX_STATIONS_PER_GUILD) throw new Error('Had ' + MAX_STATIONS_PER_GUILD + ' stesen bagi setiap server sudah dicapai.');
+    if (items.some(item => item.url === url)) throw new Error('URL radio itu sudah berada dalam senarai.');
+    let id = randomUUID().replace(/-/g, '').slice(0, 8);
+    while (items.some(item => item.id === id)) id = randomUUID().replace(/-/g, '').slice(0, 8);
+    const station = { id, name, url };
+    store.guilds[gid] = [...items, station];
+    persist();
+    return { ...station };
+  }
+
+  function removeStation(guildId, stationId) {
+    const gid = String(guildId || '');
+    const items = store.guilds[gid] || [];
+    const index = items.findIndex(item => item.id.toLowerCase() === String(stationId || '').trim().toLowerCase());
+    if (index < 0) return null;
+    const removed = items.splice(index, 1)[0];
+    if (!items.length) delete store.guilds[gid];
+    persist();
+    return { ...removed };
+  }
+
+  function isActive(guildId) {
+    return sessions.has(String(guildId));
+  }
+
+  function snapshot(session) {
+    return {
+      guildId: session.guildId,
+      station: { ...session.station },
+      voiceChannelId: session.voiceChannelId,
+      status: session.status,
+      reconnectCount: session.reconnectCount
+    };
+  }
+
+  function stopProcess(session) {
+    const child = session.proc;
+    session.proc = null;
+    if (!child || child.killed || child.exitCode != null || child.signalCode != null) return;
+    try { child.kill(); } catch {}
+  }
+
+  function teardown(session) {
+    if (!session || session.stopping) return;
+    session.stopping = true;
+    session.status = 'stopped';
+    session.generation += 1;
+    if (session.retryTimer) clearTimeout(session.retryTimer);
+    session.retryTimer = null;
+    stopProcess(session);
+    try { session.player?.stop(true); } catch {}
+    try { session.connection?.destroy(); } catch {}
+    sessions.delete(session.guildId);
+  }
+
+  function scheduleReconnect(session, error) {
+    if (session.stopping || sessions.get(session.guildId) !== session || session.retryTimer || session.launching) return;
+    session.lastError = String(error?.message || 'Stream terputus').slice(0, 500);
+    session.reconnectCount += 1;
+    session.status = 'reconnecting';
+    const exponent = Math.min(Math.max(session.reconnectCount - 1, 0), 4);
+    const delay = Math.min(MAX_RECONNECT_DELAY_MS, DEFAULT_RECONNECT_DELAY_MS * (2 ** exponent));
+    session.retryTimer = setTimeout(() => {
+      session.retryTimer = null;
+      startStream(session, false).catch(startError => scheduleReconnect(session, startError));
+    }, delay);
+    session.retryTimer.unref?.();
+    stopProcess(session);
+    session.resource = null;
+    try { session.player?.stop(true); } catch {}
+  }
+
+  async function startStream(session, initial) {
+    if (session.stopping || sessions.get(session.guildId) !== session || session.launching) return false;
+    session.launching = true;
+    const generation = ++session.generation;
+    let child = null;
+    let launchError = null;
+    try {
+      child = spawnProcess(ffmpegPath(), ffmpegArguments(session.station.url), {
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe']
+      });
+      if (!child?.stdout || typeof child.once !== 'function') throw new Error('FFmpeg tidak menghasilkan stream output yang sah.');
+      session.proc = child;
+      child.stderr?.on('data', data => { session.lastError = String(data).trim().slice(0, 500); });
+      child.on('error', error => {
+        if (generation === session.generation && !session.stopping && !session.launching) scheduleReconnect(session, error);
+      });
+      child.on('close', code => {
+        if (generation === session.generation && !session.stopping && !session.launching) {
+          scheduleReconnect(session, new Error('FFmpeg stream berhenti (kod ' + (code ?? 'tidak diketahui') + ').'));
+        }
+      });
+
+      await waitForSpawn(child);
+      if (session.stopping || sessions.get(session.guildId) !== session || generation !== session.generation) {
+        stopProcess(session);
+        return false;
+      }
+      if (child.exitCode != null || child.signalCode != null) throw new Error('FFmpeg berhenti sebelum audio dapat dimainkan.');
+      const resource = voiceApi.createAudioResource(child.stdout, { inputType: voiceApi.StreamType.Raw });
+      session.resource = resource;
+      session.status = 'buffering';
+      session.player.play(resource);
+      return true;
+    } catch (error) {
+      launchError = error;
+    } finally {
+      session.launching = false;
+    }
+
+    if (child && session.proc === child) stopProcess(session);
+    if (session.stopping || sessions.get(session.guildId) !== session) return false;
+    if (initial) throw launchError;
+    scheduleReconnect(session, launchError);
+    return false;
+  }
+
+  async function play(context, stationId, musicState) {
+    const guildId = String(context?.guildId || context?.guild?.id || '');
+    const voiceChannel = context?.member?.voice?.channel;
+    if (!guildId || !context?.guild || !voiceChannel) throw new Error('Masuk voice channel dahulu sebelum menggunakan radio.');
+    if (sessions.has(guildId)) throw new Error('Radio sudah dimainkan dalam server ini. Gunakan /radio nowplaying atau /radio stop.');
+    if (musicState && (musicState.connection || musicState.current || musicState.queue?.length ||
+        (musicState.player?.state?.status && musicState.player.state.status !== voiceApi.AudioPlayerStatus.Idle))) {
+      throw new Error('Music Player masih mempunyai sesi Voice atau queue. Hentikan dan biarkan bot keluar daripada voice dahulu sebelum memulakan radio.');
+    }
+
+    const station = stations(guildId).find(item => item.id.toLowerCase() === String(stationId || '').trim().toLowerCase());
+    if (!station) throw new Error('ID stesen tidak dijumpai. Gunakan /radio list untuk melihat ID yang sah.');
+    const safeUrl = await validateRadioUrl(station.url, lookupHost);
+    const connection = voiceApi.joinVoiceChannel({
+      channelId: voiceChannel.id,
+      guildId,
+      adapterCreator: context.guild.voiceAdapterCreator,
+      selfDeaf: true
+    });
+    const session = {
+      guildId,
+      station: { ...station, url: safeUrl },
+      voiceChannelId: voiceChannel.id,
+      connection,
+      player: voiceApi.createAudioPlayer({ behaviors: { noSubscriber: voiceApi.NoSubscriberBehavior.Pause } }),
+      resource: null,
+      proc: null,
+      retryTimer: null,
+      reconnectCount: 0,
+      status: 'connecting',
+      lastError: '',
+      stopping: false,
+      launching: false,
+      generation: 0
+    };
+
+    try {
+      await voiceApi.entersState(connection, voiceApi.VoiceConnectionStatus.Ready, VOICE_READY_TIMEOUT_MS);
+      if (sessions.has(guildId)) throw new Error('Satu sesi radio baru telah dimulakan.');
+      connection.subscribe(session.player);
+      sessions.set(guildId, session);
+      session.player.on(voiceApi.AudioPlayerStatus.Playing, () => {
+        if (session.stopping || sessions.get(guildId) !== session) return;
+        session.status = 'live';
+        session.reconnectCount = 0;
+      });
+      session.player.on(voiceApi.AudioPlayerStatus.Idle, () => {
+        if (!session.stopping && sessions.get(guildId) === session) scheduleReconnect(session, new Error('Stream radio tamat atau terputus.'));
+      });
+      session.player.on('error', error => scheduleReconnect(session, error));
+      connection.on('error', error => {
+        if (!session.stopping) session.lastError = String(error?.message || 'Voice connection error').slice(0, 500);
+      });
+      connection.on('stateChange', (_oldState, newState) => {
+        if (!session.stopping && newState?.status === voiceApi.VoiceConnectionStatus.Destroyed) teardown(session);
+      });
+
+      await startStream(session, true);
+      return snapshot(session);
+    } catch (error) {
+      teardown(session);
+      throw error;
+    }
+  }
+
+  function stop(guildId) {
+    const session = sessions.get(String(guildId));
+    if (!session) return null;
+    const current = snapshot(session);
+    teardown(session);
+    return current;
+  }
+
+  function panelPayload(sessionValue) {
+    const session = sessionValue;
+    const status = session.status === 'live' ? 'LIVE'
+      : session.status === 'reconnecting' ? 'RECONNECTING'
+      : session.status === 'buffering' ? 'CONNECTING'
+      : 'STARTING';
+    let host = 'Stream radio';
+    try { host = new URL(session.station.url).host; } catch {}
+    const embed = new EmbedBuilder()
+      .setColor(session.status === 'live' ? 0x57F287 : 0xFAA61A)
+      .setTitle('KIRIN RADIO')
+      .setDescription('**' + escapeMarkdown(session.station.name) + '**')
+      .addFields(
+        { name: 'Status', value: status, inline: true },
+        { name: 'Voice Channel', value: '<#' + session.voiceChannelId + '>', inline: true },
+        { name: 'Stream', value: host, inline: false }
+      )
+      .setFooter({ text: 'Kirin-Bots • Radio • /radio stop untuk berhenti' })
+      .setTimestamp();
+    return { embeds: [embed], allowedMentions: { parse: [] } };
+  }
+
+  function nowPlayingPayload(guildId) {
+    const session = sessions.get(String(guildId));
+    return session ? panelPayload(snapshot(session)) : { content: 'Tiada stesen radio sedang dimainkan.' };
+  }
+
+  function listPayload(guildId) {
+    const items = stations(guildId);
+    const embed = new EmbedBuilder()
+      .setColor(0x5865F2)
+      .setTitle('KIRIN RADIO • STATION LIST')
+      .setDescription(items.length
+        ? items.map((item, index) => '**' + (index + 1) + '. ' + escapeMarkdown(item.name) + '**\nID: ' + item.id).join('\n\n')
+        : 'Belum ada stesen. Admin boleh tambah URL stream melalui /radio add.')
+      .setFooter({ text: items.length + '/' + MAX_STATIONS_PER_GUILD + ' stesen • /radio play untuk mula' });
+    return { embeds: [embed], allowedMentions: { parse: [] } };
+  }
+
+  async function handleInteraction(interaction, musicState) {
+    const subcommand = interaction.options.getSubcommand();
+    const guildId = interaction.guildId;
+    try {
+      if (subcommand === 'list') {
+        await interaction.reply({ ...listPayload(guildId), flags: MessageFlags.Ephemeral });
+        return;
+      }
+      if (subcommand === 'nowplaying') {
+        await interaction.reply({ ...nowPlayingPayload(guildId), flags: MessageFlags.Ephemeral });
+        return;
+      }
+      if (subcommand === 'add') {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: 'Tambah stesen memerlukan permission Manage Server.', flags: MessageFlags.Ephemeral });
+          return;
+        }
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        const station = await addStation(guildId, interaction.options.getString('name', true), interaction.options.getString('url', true));
+        await interaction.editReply('Stesen **' + escapeMarkdown(station.name) + '** ditambah. ID: ' + station.id);
+        return;
+      }
+      if (subcommand === 'remove') {
+        if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: 'Buang stesen memerlukan permission Manage Server.', flags: MessageFlags.Ephemeral });
+          return;
+        }
+        const removed = removeStation(guildId, interaction.options.getString('station_id', true));
+        await interaction.reply({
+          content: removed ? 'Stesen **' + escapeMarkdown(removed.name) + '** dibuang.' : 'ID stesen tidak dijumpai.',
+          flags: MessageFlags.Ephemeral
+        });
+        return;
+      }
+      if (subcommand === 'play') {
+        await interaction.deferReply();
+        const session = await play(interaction, interaction.options.getString('station_id', true), musicState);
+        await interaction.editReply(panelPayload(session));
+        return;
+      }
+      if (subcommand === 'stop') {
+        const session = sessions.get(String(guildId));
+        if (!session) {
+          await interaction.reply({ content: 'Tiada radio sedang dimainkan.', flags: MessageFlags.Ephemeral });
+          return;
+        }
+        const inSameVoice = interaction.member?.voice?.channel?.id === session.voiceChannelId;
+        if (!inSameVoice && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({ content: 'Masuk voice channel radio yang sama atau gunakan permission Manage Server untuk menghentikannya.', flags: MessageFlags.Ephemeral });
+          return;
+        }
+        stop(guildId);
+        await interaction.reply({ content: 'Radio dihentikan dan sambungan voice ditutup.', flags: MessageFlags.Ephemeral });
+        return;
+      }
+      await interaction.reply({ content: 'Subcommand radio tidak dikenali.', flags: MessageFlags.Ephemeral });
+    } catch (error) {
+      const content = 'Radio gagal: ' + String(error?.message || error).slice(0, 1500);
+      if (interaction.deferred || interaction.replied) await interaction.editReply({ content, embeds: [], components: [] }).catch(() => {});
+      else await interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
+    }
+  }
+
+  async function handlePrefix(message, rawArgs, musicState) {
+    const parts = String(rawArgs || '').trim().split(/\s+/).filter(Boolean);
+    const sub = (parts.shift() || 'help').toLowerCase();
+    const args = parts.join(' ').trim();
+    const requireAdmin = () => Boolean(message.member?.permissions?.has(PermissionFlagsBits.ManageGuild));
+    try {
+      if (sub === 'help') {
+        await message.reply('Radio: ~radio list, ~radio play <ID>, ~radio nowplaying, ~radio stop, ~radio add Nama | URL, ~radio remove <ID>.');
+        return true;
+      }
+      if (sub === 'list') {
+        await message.reply(listPayload(message.guildId));
+        return true;
+      }
+      if (sub === 'now' || sub === 'nowplaying') {
+        await message.reply(nowPlayingPayload(message.guildId));
+        return true;
+      }
+      if (sub === 'add') {
+        if (!requireAdmin()) {
+          await message.reply('Tambah stesen memerlukan permission Manage Server.');
+          return true;
+        }
+        const separator = args.indexOf('|');
+        if (separator < 1 || separator >= args.length - 1) {
+          await message.reply('Gunakan ~radio add Nama Stesen | https://host/stream.');
+          return true;
+        }
+        const station = await addStation(message.guildId, args.slice(0, separator), args.slice(separator + 1));
+        await message.reply('Stesen **' + escapeMarkdown(station.name) + '** ditambah. ID: ' + station.id);
+        return true;
+      }
+      if (sub === 'remove') {
+        if (!requireAdmin()) {
+          await message.reply('Buang stesen memerlukan permission Manage Server.');
+          return true;
+        }
+        const removed = removeStation(message.guildId, args);
+        await message.reply(removed ? 'Stesen **' + escapeMarkdown(removed.name) + '** dibuang.' : 'ID stesen tidak dijumpai.');
+        return true;
+      }
+      if (sub === 'play') {
+        const session = await play(message, args, musicState);
+        await message.reply(panelPayload(session));
+        return true;
+      }
+      if (sub === 'stop') {
+        const session = sessions.get(String(message.guildId));
+        if (!session) {
+          await message.reply('Tiada radio sedang dimainkan.');
+          return true;
+        }
+        const inSameVoice = message.member?.voice?.channel?.id === session.voiceChannelId;
+        if (!inSameVoice && !requireAdmin()) {
+          await message.reply('Masuk voice channel radio yang sama atau gunakan permission Manage Server untuk menghentikannya.');
+          return true;
+        }
+        stop(message.guildId);
+        await message.reply('Radio dihentikan dan sambungan voice ditutup.');
+        return true;
+      }
+      await message.reply('Subcommand tidak dikenali. Gunakan ~radio help.');
+      return true;
+    } catch (error) {
+      await message.reply('Radio gagal: ' + String(error?.message || error).slice(0, 1500));
+      return true;
+    }
+  }
+
+  function shutdown() {
+    for (const session of [...sessions.values()]) teardown(session);
+  }
+
+  return {
+    addStation, removeStation, stations, play, stop, isActive,
+    nowPlayingPayload, listPayload, panelPayload, handleInteraction, handlePrefix, shutdown
+  };
+}
+
+const manager = createRadioManager();
+
+module.exports = {
+  ...manager,
+  createRadioManager,
+  isPublicIp,
+  validateRadioUrl,
+  ffmpegArguments,
+  MAX_STATIONS_PER_GUILD
+};
