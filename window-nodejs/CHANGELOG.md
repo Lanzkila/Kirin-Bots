@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:27 MYT_
+_Generated: 24 Dec 2026 • 01:28 MYT_
+
+## 24 Dec 2026 • 01:27 MYT — `c8661f8`
+
+**docs(nodejs): track Morphe-inspired lyric prefetch**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8661f8867b2a158f7f5d8495e0cc1e15306e769)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 24 Dec 2026 • 01:27 MYT — `0a91c68`
+
+**docs(nodejs): add queued lyric prefetch note**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a91c6853dc0078415a8053265f6ab6e69b97b4a)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ## 24 Dec 2026 • 01:27 MYT — `90d3343`
 
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72e48c98ebff2768e8604baad02f11a9e1bfdb35)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 22 Dec 2026 • 22:57 MYT — `cb30694`
-
-**Docs: remove obsolete upload confirmation description**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb30694b9cee96176d3f953c7aacef3f87b5dc2e)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-
-## 22 Dec 2026 • 22:57 MYT — `e337ce1`
-
-**Test: remove obsolete YouTube rights confirmation argument**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e337ce1f4d49aa8cb5195d08fb608da4cd0c573c)
-
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
 
