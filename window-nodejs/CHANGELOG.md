@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:34 MYT_
+_Generated: 24 Dec 2026 • 01:35 MYT_
+
+## 24 Dec 2026 • 01:35 MYT — `fb69690`
+
+**test(nodejs): report provider adapter fallback diagnostics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fb696904ca7528bdab0b578f5737bbddb07dbd7c)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
+## 24 Dec 2026 • 01:35 MYT — `a96a950`
+
+**fix(nodejs): preserve Genius nested lyric line boundaries**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a96a950213e5c57c5ffb8ba5f132bf19dc633a8e)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics-providers.js`
 
 ## 24 Dec 2026 • 01:34 MYT — `8119f8a`
 
@@ -728,24 +742,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 - ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 00:13 MYT — `902a4ec`
-
-**fix(youtube): keep attachment result wording test-compatible**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/902a4ec7a45464fdabadcbaeae1c2ead6b17d791)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 23 Dec 2026 • 00:13 MYT — `d246a40`
-
-**feat(youtube): add non-live MP4 video panel**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d246a40e8f785a857e2e19be7b9385f080433570)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/src/index.js`
 - ✏️ Updated: `window-nodejs/src/youtube.js`
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
