@@ -362,6 +362,7 @@ test('extracts Genius lyric containers while preserving nested line breaks', () 
 
 test('additional provider lookup uses LyricsPlus before other direct providers', async () => {
   const urls = [];
+  const providerErrors = [];
   const record = await lookupAdditionalLyrics(
     { title: 'Pulang', author: 'Insomniacks', album: 'Single', duration: 220 },
     {
@@ -377,10 +378,12 @@ test('additional provider lookup uses LyricsPlus before other direct providers',
             }
           })
         };
-      }
+      },
+      onProviderError: (name, error) => providerErrors.push(name + ': ' + error.message)
     },
     { titleSimilarity, artistSimilarity, durationSimilarity, formatLrcTimestamp }
   );
+  assert.ok(record, providerErrors.join('; '));
   assert.equal(record.providerName, 'LyricsPlus');
   assert.match(urls[0], /lyricsplus\.prjktla\.my\.id\/v1\/ttml\/get/);
   assert.equal(urls.length, 1);
@@ -388,6 +391,7 @@ test('additional provider lookup uses LyricsPlus before other direct providers',
 
 test('additional provider fallback continues when a provider has no result', async () => {
   const requested = [];
+  const providerErrors = [];
   const record = await lookupAdditionalLyrics(
     { title: 'Song', author: 'Artist', album: '', duration: 0 },
     {
@@ -415,10 +419,12 @@ test('additional provider fallback continues when a provider has no result', asy
           };
         }
         throw new Error('Unexpected provider request');
-      }
+      },
+      onProviderError: (name, error) => providerErrors.push(name + ': ' + error.message)
     },
     { titleSimilarity, artistSimilarity, durationSimilarity, formatLrcTimestamp }
   );
+  assert.ok(record, providerErrors.join('; '));
   assert.equal(record.providerName, 'bLyrics');
   assert.ok(requested.some(url => url.includes('lrc.red/match.json')));
   assert.ok(requested.some(url => url.includes('api.betterlyrics.org/getLyrics')));
