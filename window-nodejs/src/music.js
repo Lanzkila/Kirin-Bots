@@ -26,7 +26,7 @@ const musicStore = require('./music-store');
 const { isPlaylistUrl, playlistTracksFromMetadata } = require('./music-playlist');
 const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueTrackToken, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
-const { lookupLyrics, lyricsPages } = require('./music-lyrics');
+const { lookupLyrics, lyricsPages, parseLyricsSearchQuery } = require('./music-lyrics');
 const {
   DEFAULT_PLAYER_COLOR,
   RGB_COLORS,
@@ -2206,9 +2206,7 @@ async function sendLyrics(message, queryValue = '') {
       return true;
     }
   } else if (!track) {
-    await message.reply('Tiada lagu sedang dimainkan. Gunakan ' +
-      (prefixManager.get(message.guildId) || '~') +
-      'lyrics Tajuk Lagu - Nama Artis untuk carian manual.');
+    await message.reply('Tiada lagu sedang dimainkan. Gunakan ~lyrics Tajuk Lagu - Nama Artis untuk carian manual.');
     return true;
   }
 
