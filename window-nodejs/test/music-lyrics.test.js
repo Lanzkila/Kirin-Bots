@@ -641,7 +641,7 @@ test('Japanese mixed Kanji and Kana romanization preserves Kanji with an explici
   assert.match(result.text, /no/);
   assert.match(result.note, /Kanji dikekalkan/);
 
-  const hanOnly = romanizeLyrics('漢字だけ');
+  const hanOnly = romanizeLyrics('漢字');
   assert.match(hanOnly.note, /assumed to be Mandarin/);
 });
 
