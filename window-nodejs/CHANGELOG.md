@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 02:58 MYT_
+_Generated: 24 Dec 2026 • 02:59 MYT_
+
+## 24 Dec 2026 • 02:58 MYT — `3ce20a4`
+
+**Record Kirin Radio feature in 2.2.2 development notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3ce20a4533e5facb249613339e1e3b7840f626f4)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ## 24 Dec 2026 • 02:58 MYT — `ed69bac`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef922cebcbc28264b1046068922789af666397e8)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:00 MYT — `dbbbc35`
-
-**docs(youtube): track native preview restoration**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbbbc35e23bac70788fa7ec249eabaf6dfa50062)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
