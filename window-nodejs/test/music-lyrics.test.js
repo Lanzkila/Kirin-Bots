@@ -529,6 +529,14 @@ test('lyrics translation chunks stay below the MyMemory UTF-8 byte ceiling', () 
   assert.equal(chunks.join('\n').replace(/\n/g, ''), source);
 });
 
+test('translation never combines separate lyric paragraphs into one request', () => {
+  const chunks = splitTranslationChunks('First verse line one\nFirst verse line two\n\nSecond verse line one');
+  assert.deepEqual(chunks, [
+    'First verse line one\nFirst verse line two',
+    'Second verse line one'
+  ]);
+});
+
 test('detects common lyric source scripts and Malay words before translation', () => {
   assert.equal(detectLyricsSourceLanguage('あいしてる'), 'ja');
   assert.equal(detectLyricsSourceLanguage('안녕하세요'), 'ko');
@@ -632,6 +640,9 @@ test('Japanese mixed Kanji and Kana romanization preserves Kanji with an explici
   assert.match(result.text, /私/);
   assert.match(result.text, /no/);
   assert.match(result.note, /Kanji dikekalkan/);
+
+  const hanOnly = romanizeLyrics('漢字だけ');
+  assert.match(hanOnly.note, /assumed to be Mandarin/);
 });
 
 test('romanization rejects lyrics that contain no supported source script', () => {
