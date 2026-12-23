@@ -57,10 +57,10 @@ Discord messages are not a continuously running lyric overlay. The panel shows r
 - Select Bahasa Melayu or English from the lyrics panel to translate the current lyrics.
 - Translation uses MyMemory. The source language is inferred from script and a small set of Malay/Indonesian word markers; Latin-script lyrics that cannot be distinguished default to English.
 - Lyrics are sent to MyMemory only after a user selects a translation target. The language menu identifies this external transfer. Translation quality is machine-generated and may not preserve poetic meaning.
-- Each translation request is split below MyMemory's 500-byte segment limit. One translation is capped at 4,500 characters and 12 requests to avoid unbounded use.
-- Anonymous MyMemory usage has a daily quota. Set optional `LYRICS_TRANSLATE_EMAIL` in the Windows Node.js environment to identify the application and request the higher documented quota. Never put an email value or credential in the repository.
-- Romanization is local and requires no network request: Japanese Hiragana/Katakana uses Hepburn-style kana conversion, Korean Hangul uses Revised Romanization, and Chinese Han text uses Pinyin without tone marks. Mixed Japanese text keeps Kanji unchanged and romanizes Kana; Han-only text is assumed to be Chinese.
-- Download exports the currently displayed view as a `.txt` attachment without LRC timestamps. The file includes the title, artist, provider and view label.
+- Requests are split by lyric paragraph and each segment stays below MyMemory's 500-byte UTF-8 limit. One translation is capped at 4,500 characters and 12 requests; separate verses are never combined into one request. [API specification](https://mymemory.translated.net/doc/spec.php).
+- MyMemory's documented lookup quota is 5,000 characters/day anonymously or 50,000 characters/day with a valid `de` email parameter. Set optional `LYRICS_TRANSLATE_EMAIL` in the Windows Node.js environment to identify the application. This is an email address, not an API key; keep personal addresses out of the repository. [Usage limits](https://mymemory.translated.net/doc/usagelimits.php).
+- Romanization is local and requires no network request: Japanese Hiragana/Katakana uses Hepburn-style kana conversion, Korean Hangul uses Revised Romanization, and Han-only text is assumed to be Mandarin Pinyin without tone marks. Mixed Japanese text keeps Kanji unchanged and romanizes Kana. Pure Kanji without Kana is ambiguous and may be read as Chinese.
+- Download exports the currently displayed view as a `.txt` attachment without LRC timestamps. The file includes the title, artist, provider and view label; the attachment is sent as an ephemeral response.
 
 ## Auto Follow
 
@@ -85,9 +85,10 @@ The parser supports:
 - Cache entries use LRU eviction with a 300-entry maximum.
 - Concurrent requests for the same track share one in-flight lookup.
 - The next queued track is prefetched in the background through a single-worker queue capped at five waiting tracks; duplicate targets share one job.
-- LiriQo and LRCLIB use bounded request timeouts.
+- LiriQo, LRCLIB and MyMemory use bounded request timeouts.
+- MyMemory translations use a separate 80-entry LRU cache with a six-hour TTL.
 - No external login, cookies, user tokens, or API secrets are required.
 
 ## Scope
 
-This implementation changes only \`window-nodejs/\`. Android, Python, Desktop UI and the generic \`/video\` command are not modified. Translation, romanization, imported local LRC files and live karaoke overlays are not claimed as supported by this version.
+This implementation changes only \`window-nodejs/\`. Android, Python, Desktop UI and the generic \`/video\` command are not modified. Imported local LRC files and live karaoke overlays are not included.
