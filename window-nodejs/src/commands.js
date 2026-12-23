@@ -144,7 +144,7 @@ const commands = [
   new SlashCommandBuilder().setName('stop').setDescription('Hentikan muzik dan kosongkan queue'),
   new SlashCommandBuilder().setName('queue').setDescription('Lihat queue muzik'),
   new SlashCommandBuilder().setName('nowplaying').setDescription('Tampilkan player muzik semasa'),
-  new SlashCommandBuilder().setName('lyrics').setDescription('Buka panel lirik lagu yang sedang dimainkan'),
+  new SlashCommandBuilder().setName('lyrics').setDescription('Cari lirik lagu atau buka lirik lagu semasa').addStringOption(o => o.setName('query').setDescription('Carian pilihan: Tajuk Lagu - Nama Artis').setMaxLength(240).setRequired(false)),
   new SlashCommandBuilder().setName('loop').setDescription('Hidup/matikan loop lagu'),
   new SlashCommandBuilder().setName('back').setDescription('Main semula lagu sebelumnya'),
   new SlashCommandBuilder().setName('shuffle').setDescription('Acak susunan queue'),
