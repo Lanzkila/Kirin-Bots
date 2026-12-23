@@ -52,6 +52,23 @@ The provider names are based on Morphe's Music Lyrics registry. Kirin Bots uses 
 
 Discord messages are not a continuously running lyric overlay. The panel shows readable lyric lines only; the bot does not edit a message every second to imitate an in-app karaoke overlay.
 
+## Translation, romanization and downloads
+
+- Select Bahasa Melayu or English from the lyrics panel to translate the current lyrics.
+- Translation uses MyMemory. The source language is inferred from script and a small set of Malay/Indonesian word markers; Latin-script lyrics that cannot be distinguished default to English.
+- Lyrics are sent to MyMemory only after a user selects a translation target. The language menu identifies this external transfer. Translation quality is machine-generated and may not preserve poetic meaning.
+- Each translation request is split below MyMemory's 500-byte segment limit. One translation is capped at 4,500 characters and 12 requests to avoid unbounded use.
+- Anonymous MyMemory usage has a daily quota. Set optional `LYRICS_TRANSLATE_EMAIL` in the Windows Node.js environment to identify the application and request the higher documented quota. Never put an email value or credential in the repository.
+- Romanization is local and requires no network request: Japanese Hiragana/Katakana uses Hepburn-style kana conversion, Korean Hangul uses Revised Romanization, and Chinese Han text uses Pinyin without tone marks. Mixed Japanese text keeps Kanji unchanged and romanizes Kana; Han-only text is assumed to be Chinese.
+- Download exports the currently displayed view as a `.txt` attachment without LRC timestamps. The file includes the title, artist, provider and view label.
+
+## Auto Follow
+
+- Lyrics opened from the currently playing Player track start with Auto Follow enabled.
+- Manual `/lyrics query` or prefix search starts with Auto Follow disabled; it can be enabled from the panel.
+- When the queue advances, the panel looks up the new track asynchronously and replaces its text. A newer track supersedes an older in-flight lookup.
+- Auto Follow is owner-scoped and uses the same bounded 15-minute panel sessions. Ephemeral Discord interaction panels remain subject to Discord's interaction-token lifetime.
+
 ## LRC handling
 
 The parser supports:
