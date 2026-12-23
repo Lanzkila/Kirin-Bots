@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:24 MYT_
 
+## 24 Dec 2026 • 01:24 MYT — `533dc31`
+
+**feat(nodejs): add lyrics search and synced/plain controls**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/533dc31b66b4648be994d5d0ce52acc105864173)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
 ## 24 Dec 2026 • 01:23 MYT — `fa664dc`
 
 **feat(nodejs): pass manual query to lyrics command**  
@@ -743,13 +750,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **Fix: parse yt rights confirmation flag in prefix command**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/adbea7876842158c0733a770613e0bf021a006ae)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
-
-## 22 Dec 2026 • 22:49 MYT — `0f3947c`
-
-**Feat: wire separate /yt and prefix yt handler**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0f3947cb82115acf40be28d5053470ef02bb9709)
 
 - ✏️ Updated: `window-nodejs/src/index.js`
 
