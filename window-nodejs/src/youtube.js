@@ -1578,15 +1578,18 @@ async function prepareYouTubePlayerRequest(input, options = {}) {
     liveMetadataTimeoutMs: options.metadataTimeoutMs || YTDLP_TIMEOUT_MS
   });
 
-  if (isYouTubeLiveUrl(input) || hasLiveLifecycle(metadata)) {
-    return {
-      status: 'LIVE_STREAM_DETECTED',
-      videoId: parsed.videoId,
-      watchUrl: parsed.canonicalUrl,
-      parsed,
-      metadata
-    };
-  }
+  // Disabled by request: route every accepted YouTube URL through the same native
+  // Discord thumbnail/player path, including URLs that yt-dlp identifies as Live.
+  // Keep this Live lifecycle detection block for later re-enabling:
+  // if (isYouTubeLiveUrl(input) || hasLiveLifecycle(metadata)) {
+  //   return {
+  //     status: 'LIVE_STREAM_DETECTED',
+  //     videoId: parsed.videoId,
+  //     watchUrl: parsed.canonicalUrl,
+  //     parsed,
+  //     metadata
+  //   };
+  // }
 
   return {
     status: 'VIDEO_PLAYER_READY',
@@ -1611,16 +1614,15 @@ async function sendPlayerToChannel(channel, input, options = {}) {
   }
 
   const prepared = await prepareYouTubePlayerRequest(input, options);
-  if (prepared.status !== 'VIDEO_PLAYER_READY' &&
-      prepared.status !== 'LIVE_STREAM_DETECTED') {
-    return prepared;
-  }
+  if (prepared.status !== 'VIDEO_PLAYER_READY') return prepared;
 
-  if (prepared.status === 'LIVE_STREAM_DETECTED') {
-    return sendLiveLinkToChannel(channel, prepared.parsed, {
-      metadata: prepared.metadata
-    });
-  }
+  // Disabled by request: do not create the separate KIRIN LIVE PLAYER panel.
+  // Keep the original routing branch below commented for later re-enabling:
+  // if (prepared.status === 'LIVE_STREAM_DETECTED') {
+  //   return sendLiveLinkToChannel(channel, prepared.parsed, {
+  //     metadata: prepared.metadata
+  //   });
+  // }
 
   try {
     const previewMessage = await channel.send({
@@ -1717,18 +1719,20 @@ async function sendToChannel(channel, input, options = {}) {
     };
   }
 
-  if (isYouTubeLiveUrl(input)) {
-    try {
-      checkChannelAccess(channel, { requireAttachments: false });
-    } catch (error) {
-      return {
-        status: error.code || 'INVALID_CHANNEL',
-        reason: error.message
-      };
-    }
-    const metadata = await readLiveMetadata(parsed, options);
-    return sendLiveLinkToChannel(channel, parsed, { metadata });
-  }
+  // Disabled by request: the compatibility MP4 sender must not create a Live panel.
+  // Keep this original direct-Live routing branch for later re-enabling:
+  // if (isYouTubeLiveUrl(input)) {
+  //   try {
+  //     checkChannelAccess(channel, { requireAttachments: false });
+  //   } catch (error) {
+  //     return {
+  //       status: error.code || 'INVALID_CHANNEL',
+  //       reason: error.message
+  //     };
+  //   }
+  //   const metadata = await readLiveMetadata(parsed, options);
+  //   return sendLiveLinkToChannel(channel, parsed, { metadata });
+  // }
 
   let maxBytes;
   let maxSourceBytes;
@@ -1755,12 +1759,14 @@ async function sendToChannel(channel, input, options = {}) {
   };
 
   const inspected = await inspectYouTube(parsed.canonicalUrl, inspectOptions);
-  if (inspected.status === 'LIVE_STREAM_DETECTED') {
-    return sendLiveLinkToChannel(channel, parsed, {
-      title: inspected.title,
-      metadata: inspected.liveMetadata || { title: inspected.title, live_status: inspected.liveStatus }
-    });
-  }
+  // Disabled by request: do not turn a detected Live stream into KIRIN LIVE PLAYER.
+  // Keep the original metadata-based Live panel route for later re-enabling:
+  // if (inspected.status === 'LIVE_STREAM_DETECTED') {
+  //   return sendLiveLinkToChannel(channel, parsed, {
+  //     title: inspected.title,
+  //     metadata: inspected.liveMetadata || { title: inspected.title, live_status: inspected.liveStatus }
+  //   });
+  // }
   if (!['CANDIDATE_READY', 'COMPRESS_REQUIRED'].includes(inspected.status)) return inspected;
 
   try {
