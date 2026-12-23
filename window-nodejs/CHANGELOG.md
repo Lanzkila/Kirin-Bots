@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 02:35 MYT_
 
+## 24 Dec 2026 • 02:35 MYT — `bc903c2`
+
+**Correct Han-only romanization test fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bc903c23e3a5dcedb1e8c5fc57a303f467dc3bd2)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
 ## 24 Dec 2026 • 02:35 MYT — `140d693`
 
 **Release notes: document Music Lyrics productivity tools**  
@@ -703,18 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 **test(youtube): use normalized format ID in downloader fixture**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bae0d0520ce2655ad994418cda845d4fbf3f2539)
 
-- ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 23 Dec 2026 • 02:23 MYT — `23caa64`
-
-**fix(youtube): restore in-Discord MP4 player flow**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/23caa64e1ff95abc0b211cbe1d145a6daec9b19e)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-- ✏️ Updated: `window-nodejs/docs/youtube-mp4-command.md`
-- ✏️ Updated: `window-nodejs/src/commands.js`
-- ✏️ Updated: `window-nodejs/src/index.js`
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
 
 ---
