@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 01:33 MYT_
 
+## 24 Dec 2026 • 01:33 MYT — `6b69f9b`
+
+**test(nodejs): import complete lyrics provider match helpers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b69f9b19516ea1397de61b4396bd333a2b7fb3a)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
+## 24 Dec 2026 • 01:33 MYT — `6bed4f1`
+
+**test(nodejs): cover expanded Morphe-inspired lyric providers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bed4f1501f54f686186ce6f44dd3c81dc3f2a22)
+
+- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
+
 ## 24 Dec 2026 • 01:33 MYT — `1af6878`
 
 **feat(nodejs): connect additional lyrics provider fallback**  
@@ -738,20 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f4ebb6886737c104ba9aa669fe463fe97f2a063)
 
 - ✏️ Updated: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 23:39 MYT — `0c57030`
-
-**Fix: format YouTube Live channel link as separate line**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0c57030e94751b4f760719b4fac22da4348b5eae)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 22 Dec 2026 • 23:39 MYT — `cb660a7`
-
-**Docs: track YouTube Live link routing and acceptance**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cb660a76379948f96a00e2a09b107995d3f95f7f)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
