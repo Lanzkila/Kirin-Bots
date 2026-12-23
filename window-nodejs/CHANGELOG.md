@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 01:15 MYT_
+_Generated: 24 Dec 2026 • 01:23 MYT_
+
+## 24 Dec 2026 • 01:23 MYT — `21f2262`
+
+**feat(nodejs): expand lyrics matching, caching and LRC handling**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21f2262299b38ea3338e1fbbbe6c0da0a87fa7d4)
+
+- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ## 24 Dec 2026 • 01:15 MYT — `56f817f`
 
@@ -745,13 +752,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/de0edaa4c938e461cbc80bcc1943ccc18adc0c1b)
 
 - ➕ Added: `window-nodejs/tests/youtube.test.js`
-
-## 22 Dec 2026 • 22:48 MYT — `ec09959`
-
-**Feat: add standalone YouTube MP4 upload module**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec099590ee3e915627f13e5663831f9e5ba92d26)
-
-- ➕ Added: `window-nodejs/src/youtube.js`
 
 ---
 
