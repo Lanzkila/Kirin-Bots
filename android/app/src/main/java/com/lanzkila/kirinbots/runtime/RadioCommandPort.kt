@@ -1,0 +1,457 @@
+package com.lanzkila.kirinbots.runtime
+
+import android.content.Context
+import dev.kord.common.Color
+import dev.kord.common.entity.ButtonStyle
+import dev.kord.common.entity.Permission
+import dev.kord.common.entity.Snowflake
+import dev.kord.core.Kord
+import dev.kord.core.behavior.channel.MessageChannelBehavior
+import dev.kord.core.behavior.channel.createMessage
+import dev.kord.core.behavior.interaction.deferEphemeralResponse
+import dev.kord.core.behavior.interaction.respondEphemeral
+import dev.kord.core.behavior.interaction.response.respond
+import dev.kord.core.behavior.interaction.updatePublicMessage
+import dev.kord.core.entity.Message
+import dev.kord.core.entity.interaction.SubCommand
+import dev.kord.core.event.interaction.GuildButtonInteractionCreateEvent
+import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
+import dev.kord.core.event.message.MessageCreateEvent
+import dev.kord.rest.builder.component.interactionButton
+import dev.kord.rest.builder.interaction.string
+import dev.kord.rest.builder.interaction.subCommand
+import dev.kord.rest.builder.message.MessageBuilder
+import dev.kord.rest.builder.message.actionRow
+import dev.kord.rest.builder.message.embed
+import kotlinx.coroutines.CancellationException
+import java.net.URI
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+
+/** Per-server Internet Radio commands and an isolated Radio control panel. */
+class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
+    private val store = RadioStationStore(context.applicationContext)
+    private val activePanels = ConcurrentHashMap<String, RadioPanelRef>()
+
+    private data class RadioPanelRef(val messageId: String)
+
+    suspend fun register(kord: Kord, guildId: Snowflake, existingNames: MutableSet<String>) {
+        if ("radio" in existingNames) return
+        kord.createGuildChatInputCommand(guildId, "radio", "Urus stesen radio internet") {
+            subCommand("list", "Lihat stesen radio server")
+            subCommand("play", "Mainkan Station ID atau URL radio sementara") {
+                string("source", "Station ID atau URL HTTP(S) stream") {
+                    required = true
+                    maxLength = RadioUrlPolicy.MAX_URL_LENGTH
+                }
+            }
+            subCommand("nowplaying", "Lihat sesi radio semasa")
+            subCommand("stop", "Hentikan sesi radio")
+            subCommand("add", "Simpan stesen radio untuk server") {
+                string("name", "Nama stesen radio") {
+                    required = true
+                    minLength = 1
+                    maxLength = 50
+                }
+                string("url", "URL HTTP(S) stream") {
+                    required = true
+                    maxLength = RadioUrlPolicy.MAX_URL_LENGTH
+                }
+            }
+            subCommand("remove", "Buang stesen melalui Station ID") {
+                string("station_id", "Station ID 8 aksara") {
+                    required = true
+                    minLength = 8
+                    maxLength = 8
+                }
+            }
+        }
+        existingNames += "radio"
+    }
+
+    suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
+        val interaction = event.interaction
+        if (interaction.command.rootName != "radio") return false
+        val guildId = interaction.guildId.toString()
+
+        when ((interaction.command as? SubCommand)?.name) {
+            "list" -> interaction.respondEphemeral { content = listText(guildId) }
+            "nowplaying" -> interaction.respondEphemeral {
+                content = music.radioSnapshot(guildId)?.let(::stateText)
+                    ?: "Tiada stesen radio sedang dimainkan."
+            }
+            "add" -> {
+                if (!requireManageGuild(event)) return true
+                val response = interaction.deferEphemeralResponse()
+                try {
+                    val station = store.add(
+                        guildId,
+                        interaction.command.strings["name"].orEmpty(),
+                        interaction.command.strings["url"].orEmpty()
+                    )
+                    response.respond {
+                        content = "Stesen " + safe(station.name) + " disimpan. Station ID: " +
+                            station.id + ". Host: " + safeHost(station.url)
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    response.respond { content = "Stesen gagal disimpan: " + safe(error.message ?: "URL tidak sah.") }
+                }
+            }
+            "remove" -> {
+                if (!requireManageGuild(event)) return true
+                val removed = runCatching {
+                    store.remove(guildId, interaction.command.strings["station_id"].orEmpty())
+                }.getOrNull()
+                interaction.respondEphemeral {
+                    content = removed?.let { "Stesen " + safe(it.name) + " dibuang." }
+                        ?: "Station ID tidak dijumpai."
+                }
+            }
+            "play" -> {
+                val response = interaction.deferEphemeralResponse()
+                try {
+                    val station = resolveStation(guildId, interaction.command.strings["source"].orEmpty())
+                    val state = music.startRadio(
+                        event.kord, interaction.guildId, interaction.user.id, interaction.channelId, station
+                    )
+                    val panelSent = sendPanel(event.kord, interaction.channelId, state)
+                    response.respond {
+                        content = if (panelSent) {
+                            "Radio " + safe(state.stationName) + " dimulakan. Panel kawalan dipaparkan."
+                        } else {
+                            "Radio " + safe(state.stationName) +
+                                " dimulakan tetapi panel gagal dihantar. Semak permission bot."
+                        }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    response.respond { content = "Radio gagal dimulakan: " + safe(error.message ?: "ralat tidak diketahui.") }
+                }
+            }
+            "stop" -> {
+                val state = music.radioSnapshot(guildId)
+                if (state == null) {
+                    interaction.respondEphemeral { content = "Tiada sesi radio aktif." }
+                    return true
+                }
+                if (!canControl(event.kord, interaction.guildId, interaction.user.id, state)) {
+                    interaction.respondEphemeral {
+                        content = "Masuk voice channel radio yang sama atau gunakan permission Manage Server."
+                    }
+                    return true
+                }
+                music.stopRadio(guildId)
+                activePanels.remove(guildId)
+                interaction.respondEphemeral { content = "Radio dihentikan dan bot meninggalkan voice channel." }
+            }
+            else -> interaction.respondEphemeral {
+                content = "Gunakan /radio list, play, nowplaying, stop, add atau remove."
+            }
+        }
+        return true
+    }
+
+    suspend fun handleMessage(event: MessageCreateEvent, kord: Kord, prefix: String): Boolean {
+        val guildId = event.guildId?.toString() ?: return false
+        val message = event.message
+        val author = message.author ?: return false
+        if (author.isBot || prefix.isEmpty()) return false
+        val input = message.content.trim()
+        if (!input.startsWith(prefix)) return false
+        val body = input.substring(prefix.length).trimStart()
+        val command = body.takeWhile { !it.isWhitespace() }.lowercase(Locale.ROOT)
+        if (command != "radio") return false
+        val args = body.drop(command.length).trim()
+        val action = args.takeWhile { !it.isWhitespace() }.lowercase(Locale.ROOT)
+        val value = args.drop(action.length).trim()
+
+        when (action) {
+            "", "help" -> message.channel.createMessage {
+                content = "Radio: " + prefix + "radio list | play StationID/URL | now | stop | " +
+                    "add nama | URL | remove StationID"
+            }
+            "list" -> message.channel.createMessage { content = listText(guildId) }
+            "now", "nowplaying" -> message.channel.createMessage {
+                content = music.radioSnapshot(guildId)?.let(::stateText)
+                    ?: "Tiada stesen radio sedang dimainkan."
+            }
+            "add" -> {
+                if (!requireManageGuild(kord, Snowflake(guildId), author.id)) {
+                    message.channel.createMessage { content = "Tambah stesen memerlukan permission Manage Server." }
+                    return true
+                }
+                val separator = value.indexOf('|')
+                if (separator <= 0 || separator == value.lastIndex) {
+                    message.channel.createMessage { content = "Format: " + prefix + "radio add nama | URL" }
+                    return true
+                }
+                try {
+                    val station = store.add(guildId, value.substring(0, separator), value.substring(separator + 1))
+                    message.channel.createMessage {
+                        content = "Stesen " + safe(station.name) + " disimpan. Station ID: " + station.id
+                    }
+                } catch (error: Exception) {
+                    message.channel.createMessage {
+                        content = "Stesen gagal disimpan: " + safe(error.message ?: "URL tidak sah.")
+                    }
+                }
+            }
+            "remove" -> {
+                if (!requireManageGuild(kord, Snowflake(guildId), author.id)) {
+                    message.channel.createMessage { content = "Buang stesen memerlukan permission Manage Server." }
+                    return true
+                }
+                val removed = runCatching { store.remove(guildId, value) }.getOrNull()
+                message.channel.createMessage {
+                    content = removed?.let { "Stesen " + safe(it.name) + " dibuang." }
+                        ?: "Station ID tidak dijumpai."
+                }
+            }
+            "play" -> {
+                try {
+                    val station = resolveStation(guildId, value)
+                    val state = music.startRadio(
+                        kord, Snowflake(guildId), author.id, message.channelId, station
+                    )
+                    if (!sendPanel(kord, message.channelId, state)) {
+                        message.channel.createMessage {
+                            content = "Radio dimulakan tetapi panel gagal dihantar. Semak permission bot."
+                        }
+                    }
+                } catch (error: Exception) {
+                    message.channel.createMessage {
+                        content = "Radio gagal dimulakan: " + safe(error.message ?: "ralat tidak diketahui.")
+                    }
+                }
+            }
+            "stop" -> {
+                val state = music.radioSnapshot(guildId)
+                if (state == null) {
+                    message.channel.createMessage { content = "Tiada sesi radio aktif." }
+                } else if (!canControl(kord, Snowflake(guildId), author.id, state)) {
+                    message.channel.createMessage {
+                        content = "Masuk voice channel radio yang sama atau gunakan permission Manage Server."
+                    }
+                } else {
+                    music.stopRadio(guildId)
+                    activePanels.remove(guildId)
+                    message.channel.createMessage { content = "Radio dihentikan." }
+                }
+            }
+            else -> message.channel.createMessage { content = "Subcommand Radio tidak dikenali." }
+        }
+        return true
+    }
+
+    suspend fun handleButton(event: GuildButtonInteractionCreateEvent): Boolean {
+        val interaction = event.interaction
+        val parts = interaction.componentId.split(':')
+        if (parts.size != 3 || parts[0] != "kirin_radio") return false
+        val action = parts[1]
+        val guildId = parts[2]
+        if (!guildId.matches(SNOWFLAKE_PATTERN) || guildId != interaction.guildId.toString()) {
+            interaction.respondEphemeral { content = "Panel Radio ini bukan untuk server ini." }
+            return true
+        }
+        val panel = activePanels[guildId]
+        val state = music.radioSnapshot(guildId)
+        if (panel == null || state == null || panel.messageId != interaction.message.id.toString()) {
+            interaction.respondEphemeral { content = "Panel Radio ini sudah tamat atau bukan panel aktif." }
+            return true
+        }
+        if (!canControl(event.kord, interaction.guildId, interaction.user.id, state)) {
+            interaction.respondEphemeral {
+                content = "Masuk voice channel radio yang sama atau gunakan permission Manage Server."
+            }
+            return true
+        }
+
+        try {
+            val updated = when (action) {
+                "pause" -> music.setRadioPaused(guildId, !state.paused)
+                "volume_down" -> music.adjustRadioVolume(guildId, -10)
+                "volume_up" -> music.adjustRadioVolume(guildId, 10)
+                "mute" -> music.toggleRadioMute(guildId)
+                "reconnect" -> music.reconnectRadio(guildId)
+                "stop" -> {
+                    music.stopRadio(guildId)
+                    activePanels.remove(guildId)
+                    null
+                }
+                else -> {
+                    interaction.respondEphemeral { content = "Kawalan Radio tidak dikenali." }
+                    return true
+                }
+            }
+            if (action == "stop") {
+                interaction.updatePublicMessage {
+                    content = "Radio dihentikan."
+                    embeds = mutableListOf()
+                    components = mutableListOf()
+                }
+            } else if (updated != null) {
+                interaction.updatePublicMessage { buildRadioPanel(updated) }
+            } else {
+                interaction.respondEphemeral { content = "Sesi Radio sudah tamat." }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            interaction.respondEphemeral {
+                content = "Kawalan Radio gagal: " + safe(error.message ?: "ralat tidak diketahui.")
+            }
+        }
+        return true
+    }
+
+    private suspend fun resolveStation(guildId: String, sourceValue: String): RadioStation {
+        val source = sourceValue.trim()
+        require(source.isNotEmpty()) { "Masukkan Station ID atau URL stream." }
+        store.find(guildId, source)?.let { return it }
+        val url = RadioUrlPolicy.validate(source)
+        val host = URI(url).host?.take(80) ?: "Temporary Radio"
+        return RadioStation("TEMP0001", host, url)
+    }
+
+    private suspend fun sendPanel(kord: Kord, channelId: Snowflake, state: RadioPlaybackState): Boolean {
+        val channel = kord.getChannel(channelId) as? MessageChannelBehavior ?: return false
+        return runCatching {
+            val message = channel.createMessage { buildRadioPanel(state) }
+            activePanels[state.guildId] = RadioPanelRef(message.id.toString())
+        }.onFailure {
+            RuntimeEventMonitor.warning("Kirin Radio", "Radio started but the control panel could not be sent.", it)
+        }.isSuccess
+    }
+
+    private fun MessageBuilder.buildRadioPanel(state: RadioPlaybackState) {
+        content = null
+        embeds = mutableListOf()
+        components = mutableListOf()
+        val statusText = state.status.uppercase(Locale.ROOT)
+        embed {
+            color = when (state.status) {
+                "live" -> Color(0x57F287)
+                "reconnecting" -> Color(0xFAA61A)
+                "paused" -> Color(0x5865F2)
+                else -> Color(0x747F8D)
+            }
+            title = "KIRIN RADIO • LIVE PLAYER"
+            description = "Station: **" + safe(state.stationName) + "**\nStatus: **" + statusText + "**"
+            field {
+                name = "VOLUME"
+                value = if (state.muted) "MUTED" else state.volume.toString() + "%"
+                inline = true
+            }
+            field {
+                name = "LIVE SINCE"
+                value = if (state.startedAtMillis > 0L) "<t:" + (state.startedAtMillis / 1000L) + ":R>" else "—"
+                inline = true
+            }
+            field {
+                name = "VOICE"
+                value = if (state.voiceChannelId.isNotBlank()) "<#" + state.voiceChannelId + ">" else "—"
+                inline = true
+            }
+            field {
+                name = "STREAM SOURCE"
+                value = safeHost(state.streamUrl)
+                inline = false
+            }
+            if (!state.lastError.isNullOrBlank()) {
+                field {
+                    name = "CONNECTION"
+                    value = safe(state.lastError).take(900)
+                    inline = false
+                }
+            }
+            footer { text = "Kirin Radio • Dedicated controls" }
+        }
+        actionRow {
+            interactionButton(ButtonStyle.Primary, "kirin_radio:pause:" + state.guildId) {
+                label = if (state.paused) "Resume" else "Pause"
+            }
+            interactionButton(ButtonStyle.Secondary, "kirin_radio:volume_down:" + state.guildId) {
+                label = "Vol -"
+                disabled = state.volume <= 0
+            }
+            interactionButton(ButtonStyle.Secondary, "kirin_radio:volume_up:" + state.guildId) {
+                label = "Vol +"
+                disabled = state.volume >= 150
+            }
+            interactionButton(ButtonStyle.Secondary, "kirin_radio:mute:" + state.guildId) {
+                label = if (state.muted) "Unmute" else "Mute"
+            }
+            interactionButton(ButtonStyle.Secondary, "kirin_radio:reconnect:" + state.guildId) {
+                label = "Reconnect"
+            }
+        }
+        actionRow {
+            interactionButton(ButtonStyle.Danger, "kirin_radio:stop:" + state.guildId) {
+                label = "Stop Radio"
+            }
+        }
+    }
+
+    private fun listText(guildId: String): String {
+        val stations = store.stations(guildId)
+        if (stations.isEmpty()) return "Belum ada stesen radio. Admin boleh tambah melalui /radio add."
+        return buildString {
+            append("KIRIN RADIO • STATION LIST (")
+            append(stations.size)
+            append("/30)\n\n")
+            stations.forEachIndexed { index, station ->
+                if (index > 0) append("\n\n")
+                append(index + 1)
+                append(". ")
+                append(safe(station.name))
+                append("\nStation ID: ")
+                append(station.id)
+            }
+        }.take(1900)
+    }
+
+    private fun stateText(state: RadioPlaybackState): String =
+        "KIRIN RADIO • NOW PLAYING\n" +
+            "Station: " + safe(state.stationName) + "\n" +
+            "Status: " + state.status.uppercase(Locale.ROOT) + "\n" +
+            "Volume: " + (if (state.muted) "MUTED" else state.volume.toString() + "%") + "\n" +
+            "Voice: <#" + state.voiceChannelId + ">\n" +
+            "Source: " + safeHost(state.streamUrl)
+
+    private suspend fun requireManageGuild(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
+        if (Permission.ManageGuild in event.interaction.permissions) return true
+        event.interaction.respondEphemeral {
+            content = "Arahan ini memerlukan permission Manage Server."
+        }
+        return false
+    }
+
+    private suspend fun requireManageGuild(kord: Kord, guildId: Snowflake, userId: Snowflake): Boolean {
+        val member = kord.getGuild(guildId).getMember(userId)
+        return Permission.ManageGuild in member.getPermissions()
+    }
+
+    private suspend fun canControl(
+        kord: Kord,
+        guildId: Snowflake,
+        userId: Snowflake,
+        state: RadioPlaybackState
+    ): Boolean {
+        val member = kord.getGuild(guildId).getMember(userId)
+        if (Permission.ManageGuild in member.getPermissions()) return true
+        return member.getVoiceStateOrNull()?.channelId?.toString() == state.voiceChannelId
+    }
+
+    private fun safeHost(url: String): String =
+        runCatching { URI(url).host?.take(160) ?: "Unknown" }.getOrDefault("Unknown")
+
+    private fun safe(value: String): String =
+        RuntimeEventMonitor.sanitize(value).replace("@", "@\u200B").take(900)
+
+    private companion object {
+        val SNOWFLAKE_PATTERN = Regex("^[0-9]{17,20}$")
+    }
+}
