@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:09 MYT_
 
+## 25 Dec 2026 • 00:09 MYT — `c43dd85`
+
+**Prevent handled Radio prefix commands from falling through to Music**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c43dd85a697d7fe1aaab74f8bc7369dff410a962)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+
 ## 25 Dec 2026 • 00:08 MYT — `1d0f6cc`
 
 **Wire Android Radio slash, prefix and panel button handlers**  
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2cf0cbb130c4002cf863e556d4e79e6d87ab896b)
 
 - ✏️ Updated: `android/buildsrc/version.kt`
-
-## 20 Dec 2026 • 19:27 MYT — `ac860bb`
-
-**docs(android): track 0.3.25 splash release preparation**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac860bbeae938a907af00a2bb9918260a89a21d1)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
