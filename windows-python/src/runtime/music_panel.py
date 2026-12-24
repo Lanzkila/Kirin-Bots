@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 from core.music_lyrics import parse_lyrics_search_query, split_pages
 from services.music_lyrics import MusicLyricsService
-from services.music_lyrics_localization import MusicLyricsLocalization
+from core.music_lyrics_localization import MusicLyricsLocalization
 
 
 QUEUE_PAGE_SIZE = 10
