@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:22 MYT_
+_Generated: 24 Dec 2026 • 23:23 MYT_
+
+## 24 Dec 2026 • 23:23 MYT — `0803df4`
+
+**Document Python Music lyrics parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0803df486e75d526f66e7998625629f5540502e9)
+
+- ✏️ Updated: `windows-python/README.md`
 
 ## 24 Dec 2026 • 23:21 MYT — `447ebe7`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59adf4403fea7e3bb4d30031110077c76e7149b0)
 
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 21 Dec 2026 • 19:58 MYT — `cc62eb0`
-
-**feat(python): add MAL News details action**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cc62eb0195d5dda7659f6ea2599f3a7c9171eb1b)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
