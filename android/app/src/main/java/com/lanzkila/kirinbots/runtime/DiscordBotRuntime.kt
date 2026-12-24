@@ -58,10 +58,12 @@ class DiscordBotRuntime(
     private val genericRssCommands = GenericRssFeedPort(context.applicationContext)
     private val telegramBridgeCommands = TelegramBridgePort(context.applicationContext)
     private val videoCommands = VideoCommandPort(context.applicationContext)
+    private val youtubeCommands = YouTubeCommandPort(context.applicationContext)
     private val autoLinkPublisher = AutoLinkPublisherPort()
     private val contentPublisherCommands = ContentPublisherCommandPort()
     private val musicCommands = MusicCommandPort(context.applicationContext)
     private val presenceManager = DiscordPresenceManager(context.applicationContext)
+    private val presenceCommands = PresenceCommandPort(context.applicationContext, token, presenceManager)
     private val backupManager = DataBackupManager(context.applicationContext)
     private val ownerCommands = OwnerCommandPort(context.applicationContext, token)
 
@@ -323,8 +325,14 @@ class DiscordBotRuntime(
                             val autoLinkHandled = autoLinkPublisher.onMessage(event, kord)
                             if (!autoLinkHandled) {
                                 advancedCommands.onMessage(event, kord)
-                                val musicHandled = musicCommands.handleMessage(event, kord)
-                                if (!musicHandled) levelingCommands.onMessage(event, kord)
+                                val youtubeHandled = youtubeCommands.handleMessage(
+                                    event,
+                                    musicCommands.textPrefix(event.guildId.toString())
+                                )
+                                if (!youtubeHandled) {
+                                    val musicHandled = musicCommands.handleMessage(event, kord)
+                                    if (!musicHandled) levelingCommands.onMessage(event, kord)
+                                }
                             }
                         }
                     } catch (error: Exception) {
@@ -404,7 +412,7 @@ class DiscordBotRuntime(
                     }
                     try {
                         val handled = if (event is GuildChatInputCommandInteractionCreateEvent) {
-                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
+                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || youtubeCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
                         } else {
                             false
                         }
@@ -520,7 +528,9 @@ class DiscordBotRuntime(
         telegramBridgeCommands.register(kord, guildId, existingNames)
         contentPublisherCommands.register(kord, guildId, existingNames)
         videoCommands.register(kord, guildId, existingNames)
+        youtubeCommands.register(kord, guildId, existingNames)
         musicCommands.register(kord, guildId, existingNames)
+        presenceCommands.register(kord, guildId, existingNames)
         ownerCommands.register(kord, guildId, existingNames)
         registerStarterCommands(kord, guildId, existingNames)
 
