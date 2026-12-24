@@ -4,7 +4,35 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 03:03 MYT_
+_Generated: 24 Dec 2026 • 22:24 MYT_
+
+## 24 Dec 2026 • 22:23 MYT — `20fbd5f`
+
+**Document direct radio URL testing and saved stations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/20fbd5f805f50d0ea60bd0ba3098c4a7db8f07a8)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+
+## 24 Dec 2026 • 22:23 MYT — `147e659`
+
+**Test temporary URL playback and Station ID lookup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/147e659afa990a6cf900dd7d0908aee687535313)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
+## 24 Dec 2026 • 22:23 MYT — `ffd9b43`
+
+**Accept radio stream URLs and saved station IDs**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ffd9b43283cb84318fc9436ddedda29fd371f1d4)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+
+## 24 Dec 2026 • 22:23 MYT — `9389245`
+
+**Support temporary stream URLs in Kirin Radio play**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/93892456ffe536dcc6ea52b06014fe76508aea67)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 03:02 MYT — `96f9c4e`
 
@@ -677,34 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9278c373d5405e6e24c9e34adb62e15239c2f6a0)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-native-preview.md`
-
-## 24 Dec 2026 • 01:05 MYT — `45aefdf`
-
-**docs(youtube): note disabled Live panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/45aefdf47e0620b02cca73a0a5a58d19adc9140b)
-
-- ✏️ Updated: `window-nodejs/README.md`
-
-## 24 Dec 2026 • 01:05 MYT — `b386890`
-
-**test(youtube): keep Share links on native player**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b38689053419262f992bd20975242b448f485320)
-
-- ✏️ Updated: `window-nodejs/test/youtube.test.js`
-
-## 24 Dec 2026 • 01:05 MYT — `dbfc72e`
-
-**fix(youtube): comment out Live refresh interaction**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbfc72e610cb4ebca6321735768da82d44c86416)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
-
-## 24 Dec 2026 • 01:05 MYT — `59a873a`
-
-**fix(youtube): disable separate Live panel routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59a873a8948508d65f3d15d7060fd705af2f5ad6)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
