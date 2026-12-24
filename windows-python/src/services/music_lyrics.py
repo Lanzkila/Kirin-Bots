@@ -145,7 +145,7 @@ class MusicLyricsService:
             return record
         return None
 
-    async def lookup(self, track: Mapping[str, Any]) -> dict[str, Any]:
+    async def lookup(self, track: Mapping[str, Any], *, use_cache: bool = True) -> dict[str, Any]:
         """Return a verified lyrics record, or an explicit no-match reason."""
         title = str(track.get("title") or "").strip()
         artist = str(track.get("author") or "").strip()
@@ -156,10 +156,10 @@ class MusicLyricsService:
         now = time.monotonic()
         async with self._lock:
             cached = self._cache.get(key)
-            if cached and cached[0] > now:
+            if use_cache and cached and cached[0] > now:
                 self._cache.move_to_end(key)
                 return dict(cached[1])
-            if cached:
+            if cached and (not use_cache or cached[0] <= now):
                 self._cache.pop(key, None)
 
         liriqo_error: Exception | None = None
