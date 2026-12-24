@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:42 MYT_
 
+## 24 Dec 2026 • 23:42 MYT — `550e9f4`
+
+**Remove unused YouTube description helper**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/550e9f4fbb3ed212e455a77c1980b25f221db2ec)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
+## 24 Dec 2026 • 23:42 MYT — `382ad03`
+
+**Make redirect rejection test close-safe**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/382ad0330c09a572b9774a8b5d42848a09e39fc7)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_media.py`
+
 ## 24 Dec 2026 • 23:42 MYT — `6ed41a5`
 
 **Remove unused YouTube policy imports**  
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b63c1311105e1c7fc09d82751634a83534ef127)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 20:18 MYT — `1a9c3aa`
-
-**fix(python): keep AniList V2 payload component-only**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a9c3aa46a518b27723ad47b4ef9a028a6bdd78d)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:18 MYT — `b37b99f`
-
-**fix(python): keep Social V2 payload free of legacy fields**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b37b99fe1da5d4b466a74d93f5d4d566666b9673)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
 
 ---
 
