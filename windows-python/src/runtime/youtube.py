@@ -394,7 +394,7 @@ class YouTubeRuntime:
             "title": safe_youtube_message(metadata.get("title") or "YouTube Video"),
         }
 
-    async def register_commands(self, bot: Any, bridge: Any) -> None:
+    def register_commands(self, bot: Any, bridge: Any) -> None:
         @bot.bridge_command(
             name="yt",
             description="Tonton YouTube melalui player preview Discord",
