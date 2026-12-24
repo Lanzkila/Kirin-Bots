@@ -6,12 +6,11 @@ import dev.kord.common.entity.Snowflake
 import dev.kord.core.Kord
 import dev.kord.core.behavior.channel.MessageChannelBehavior
 import dev.kord.core.behavior.channel.createMessage
-import dev.kord.core.behavior.interaction.deferPublicResponse
 import dev.kord.core.behavior.interaction.respondEphemeral
-import dev.kord.core.behavior.interaction.response.respond
 import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
 import dev.kord.core.event.message.MessageCreateEvent
 import dev.kord.rest.builder.interaction.string
+import dev.kord.rest.builder.message.embed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -45,9 +44,8 @@ class YouTubeCommandPort(context: Context) {
             return true
         }
 
-        val response = interaction.deferPublicResponse()
+        interaction.respondPublic { content = parsed.canonicalUrl }
         val metadata = inspectOrFallback(parsed)
-        response.respond { content = parsed.canonicalUrl }
         sendMetadataPanel(event.kord, interaction.channelId, parsed, metadata)
         return true
     }
