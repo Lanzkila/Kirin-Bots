@@ -4,7 +4,35 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:00 MYT_
+_Generated: 24 Dec 2026 • 23:06 MYT_
+
+## 24 Dec 2026 • 23:06 MYT — `dc6f9a1`
+
+**Include lyrics relocation helper in syntax checks**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dc6f9a1507ced6f9a79590009d9b765294a314f2)
+
+- ✏️ Updated: `window-nodejs/package.json`
+
+## 24 Dec 2026 • 23:06 MYT — `e73911f`
+
+**Move active lyrics below the latest music panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e73911fc095f2e9344e3cf04434c8ffcae363e67)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
+
+## 24 Dec 2026 • 23:06 MYT — `ce8883e`
+
+**Test lyrics panel relocation ordering**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce8883eb0b279ec6192513b8a93c9609040dd9be)
+
+- ➕ Added: `window-nodejs/test/music-lyrics-panel.test.js`
+
+## 24 Dec 2026 • 23:06 MYT — `fea4fd6`
+
+**Add safe lyrics panel relocation helper**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fea4fd6b4fe7a899dddbd8345d26dbd3f2e8a472)
+
+- ➕ Added: `window-nodejs/src/music-lyrics-panel.js`
 
 ## 24 Dec 2026 • 22:59 MYT — `f27b21b`
 
@@ -677,34 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15401fd005d8f9d9561eae618f7bdfa023c8da89)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:25 MYT — `7bb8b14`
-
-**fix(nodejs): bound active lyrics panel sessions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bb8b142bdf7b362fa014a1668f497f905c090ca)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
-
-## 24 Dec 2026 • 01:25 MYT — `f3819d5`
-
-**fix(nodejs): align lyrics user agent and candidate timing checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3819d53277fca171f53202f61029067a656e712)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:25 MYT — `c4431cc`
-
-**docs(nodejs): add advanced lyrics implementation roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4431cc9174d7af2fa5852a5725e387c3d5d8cd6)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:25 MYT — `35c8c20`
-
-**docs(nodejs): record expanded music lyrics features**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35c8c20fcbaa3c2123616d049f65130228b832b3)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
