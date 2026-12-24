@@ -1094,6 +1094,31 @@ class LyricsPanelFeatureTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(old_message.deleted)
 
 
+    async def test_attach_relocates_public_lyrics_when_player_reference_is_missing(self):
+        channel = FakeLyricsChannel()
+        anchor = SimpleNamespace(id="player-first", channel=channel)
+        session = self.manager._new_lyrics_session(
+            self.guild.id,
+            self.user,
+            self.snapshot["current"],
+            {"title": "Public Song", "artist": "Artist", "providerName": "LRCLIB"},
+            ["Public line"],
+            follow_enabled=True,
+            public=True,
+        )
+        old_message = FakeLyricsMessage("lyrics-before-first-player")
+        session["message"] = old_message
+
+        self.manager.attach(self.guild.id, anchor)
+        tasks = list(self.manager._background_tasks)
+        self.assertTrue(tasks)
+        await asyncio.gather(*tasks)
+
+        self.assertIs(self.manager._panels[self.guild.id], anchor)
+        self.assertIs(session["message"], channel.sent[0])
+        self.assertTrue(old_message.deleted)
+
+
 
 
 if __name__ == "__main__":
