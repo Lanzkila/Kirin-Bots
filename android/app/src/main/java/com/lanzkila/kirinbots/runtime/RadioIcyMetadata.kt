@@ -33,6 +33,14 @@ internal data class RadioArtwork(
     val title: String
 )
 
+internal data class RadioPanelMetadata(
+    val status: String = "checking",
+    val stationInfo: RadioStationInfo? = null,
+    val currentTrack: RadioTrackMetadata? = null,
+    val history: List<RadioTrackMetadata> = emptyList(),
+    val artwork: RadioArtwork? = null
+)
+
 internal object RadioIcyParser {
     const val MAX_METADATA_INTERVAL = 16 * 1024 * 1024
     private const val MAX_METADATA_BLOCK_BYTES = 255 * 16
@@ -336,18 +344,18 @@ internal class RadioIcyMetadataReader {
             onStationInfo(RadioIcyParser.stationInfo(response.headers))
             onStatus("listening")
             val body = response.body ?: throw IllegalStateException("Radio metadata body is empty.")
-            var pendingMetadata: RadioTrackMetadata? = null
-            val parser = RadioIcyParser.parser(interval) { pendingMetadata = it }
+            val pendingMetadata = ArrayDeque<RadioTrackMetadata>()
+            val parser = RadioIcyParser.parser(interval) { metadata ->
+                if (metadata != null) pendingMetadata.addLast(metadata)
+            }
             val input = body.byteStream()
             val buffer = ByteArray(8192)
             while (true) {
                 val read = withContext(Dispatchers.IO) { input.read(buffer) }
                 if (read < 0) break
                 parser.push(buffer, read)
-                val metadata = pendingMetadata
-                pendingMetadata = null
-                if (metadata != null) {
-                    onTrack(metadata)
+                while (pendingMetadata.isNotEmpty()) {
+                    onTrack(pendingMetadata.removeFirst())
                     onStatus("available")
                 }
             }
