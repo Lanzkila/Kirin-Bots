@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:36 MYT_
+_Generated: 25 Dec 2026 • 00:38 MYT_
+
+## 25 Dec 2026 • 00:38 MYT — `eacc7cc`
+
+**Port Node.js YouTube thumbnail quality selection and trusted-host validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eacc7cc70bc8941dcb73d14bc4b58c5c9711de48)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeThumbnailPolicy.kt`
 
 ## 25 Dec 2026 • 00:36 MYT — `6a12a98`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69fdb6f61bc62dc463bd3353d12afc4eec5ccfa4)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 01:15 MYT — `6848840`
-
-**Fix player playlist menu route**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6848840390227f628726e3971682dbdefd6356bc)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
