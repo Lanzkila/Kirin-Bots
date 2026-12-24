@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 from urllib.error import HTTPError
 
 from core.youtube import YouTubeError
+from services.yt_dlp import YtDlpOutputLimitError, YtDlpTimeoutError
 from services.youtube_media import (
     download_progressive_mp4,
     download_with_ytdlp,
@@ -134,6 +135,36 @@ class YouTubeMediaTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(result["buffer"], MP4)
         ytdlp.download_youtube_format.assert_awaited_once()
+
+    async def test_ytdlp_size_limit_is_classified_for_ffmpeg_fallback(self):
+        ytdlp = type("YtDlp", (), {
+            "download_youtube_format": AsyncMock(
+                side_effect=YtDlpOutputLimitError("MP4 melebihi had muat turun.")
+            )
+        })()
+        with self.assertRaisesRegex(YouTubeError, "melebihi had") as raised:
+            await download_with_ytdlp(
+                ytdlp,
+                "https://www.youtube.com/watch?v=abcdefghijk",
+                {"formatId": "18"},
+                max_bytes=1024,
+            )
+        self.assertEqual(raised.exception.code, "FILE_TOO_LARGE")
+
+    async def test_ytdlp_download_timeout_has_a_retryable_media_code(self):
+        ytdlp = type("YtDlp", (), {
+            "download_youtube_format": AsyncMock(
+                side_effect=YtDlpTimeoutError("Muat turun melebihi had masa.")
+            )
+        })()
+        with self.assertRaisesRegex(YouTubeError, "melebihi had masa") as raised:
+            await download_with_ytdlp(
+                ytdlp,
+                "https://www.youtube.com/watch?v=abcdefghijk",
+                {"formatId": "18"},
+                max_bytes=1024,
+            )
+        self.assertEqual(raised.exception.code, "MEDIA_DOWNLOAD_TIMEOUT")
 
     async def test_transcode_requires_known_positive_duration_before_ffmpeg(self):
         with self.assertRaisesRegex(YouTubeError, "Durasi video tidak tersedia"):
