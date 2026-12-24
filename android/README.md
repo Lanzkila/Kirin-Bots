@@ -23,6 +23,7 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 - Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
 - yt-dlp uses the native `youtubedl-android` runtime and KirinDL's Stable/Nightly updater; FFmpegKit remains the Opus/live and post-processing engine.
 - The Android project is isolated inside this directory. The Windows Node.js bot remains under `../window-nodejs/` and is not bundled into this app.
+- Cross-runtime Discord commands: `/yt` posts a native YouTube preview and a separate metadata/thumbnail panel (`~yt`, `~youtube` prefix aliases); `/radio` supports saved per-server Station IDs, HTTP(S) streams and a separate live control panel; owner-only `/presence` controls the global Discord Activity.
 - Music lyrics panel uses LiriQo's multi-provider gateway (Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu and KuGou), with LRCLIB as an independent fallback. Japanese-script metadata prioritizes PetitLyrics; other sources are tried for Malay, Indonesian and English songs. The panel displays provider attribution, supports plain/timestamped LRC lyrics, pagination and in-memory caching. Coverage depends on each song's upstream catalog.
 
 </details>
@@ -57,7 +58,7 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 <details>
 <summary>Current state</summary>
 
-The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current prepared source version is `0.3.24` (version code 51, PRE_RELEASE channel). It is not a published release until the unified App Release workflow completes.
+The Android source, Gradle configuration, media bridges and tests are maintained in this directory. The package/application ID is `com.lanzkila.kirinbots`. The current prepared source version is `0.3.27` (version code 54, PRE_RELEASE channel). It is not a published release until the unified App Release workflow completes.
 
 The push verification workflow runs unit tests and assembles debug APKs for validation; it does not publish releases or upload APK artifacts. The separate manual Build APKs workflow uploads debug APK artifacts. The unified App Release workflow builds and publishes signed APK assets when dispatched for Android or when the dedicated Android release trigger file is changed.
 
