@@ -93,6 +93,8 @@ class MusicCommandPort(context: Context) {
         presenceRequestListener = listener
     }
 
+    fun textPrefix(guildId: String): String = store.settings(guildId).prefix
+
     private fun notifyMusicRequest(query: String) {
         runCatching { presenceRequestListener?.invoke(query) }
             .onFailure { RuntimeEventMonitor.warning("Discord Presence", "Music request activity could not be queued.", it) }
