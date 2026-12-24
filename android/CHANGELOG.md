@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 00:27 MYT_
+_Generated: 24 Dec 2026 • 23:59 MYT_
+
+## 24 Dec 2026 • 23:58 MYT — `89e725e`
+
+**Port global /presence command from Node.js to Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89e725e62496edbd60ebd65ef4b6fe593e45a356)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/PresenceCommandPort.kt`
 
 ## 24 Dec 2026 • 00:27 MYT — `4f5acf6`
 
@@ -736,14 +743,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
 - ➕ Added: `android/release notes/0.3.24.md`
-
-## 20 Dec 2026 • 17:10 MYT — `7c7012e`
-
-**fix(android): correct Compose imports for animated splash**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7c7012ece43b4caab1ce02652f028ea68fc7e79f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
 
 ---
 
