@@ -530,6 +530,20 @@ client.on(Events.InteractionCreate, async interaction => {
     }).catch(() => {});
     return;
   }
+  if (interaction.inGuild() && interaction.isButton() && interaction.customId.startsWith('kirin_radio:')) {
+    await radio.component(interaction).catch(async error => {
+      console.error(error);
+      errorLog.report(interaction.guildId, 'Kirin Radio panel', error).catch(() => {});
+      const payload = {
+        content: 'Kawalan panel radio gagal. Cuba semula.',
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      };
+      if (!interaction.replied && !interaction.deferred) await interaction.reply(payload).catch(() => {});
+      else await interaction.followUp(payload).catch(() => {});
+    });
+    return;
+  }
   if (interaction.inGuild() && (interaction.isButton() || interaction.isModalSubmit())
       && /^(rank_panel|social_info):/.test(interaction.customId)) {
     const handler = interaction.customId.startsWith('rank_panel:') ? advanced : social;
