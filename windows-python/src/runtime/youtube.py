@@ -1,0 +1,447 @@
+"""Dedicated YouTube preview/player runtime ported from window-nodejs/src/youtube.js."""
+from __future__ import annotations
+
+import logging
+import re
+from collections.abc import Mapping
+from typing import Any
+
+from core.youtube import (
+    YouTubeError,
+    format_live_duration,
+    highest_video_resolution,
+    live_thumbnail,
+    parse_youtube_url,
+    resolve_live_state,
+    safe_youtube_message,
+)
+from runtime.music_commands import _defer, _send
+from services.yt_dlp import YtDlpError
+
+
+VIDEO_PLAYER_PANEL_FOOTER = "Kirin-Bots · YouTube Video Player"
+VIDEO_PANEL_REFRESH_PREFIX = "kirin:ytvideo:refresh:"
+REFRESH_ID_PATTERN = re.compile(r"^kirin:ytvideo:refresh:([A-Za-z0-9_-]{11})$")
+
+
+def _id(value: object) -> str:
+    raw = getattr(value, "id", value)
+    return str(raw).strip() if raw is not None else ""
+
+
+def _embed_footer_text(embed: Any) -> str:
+    footer = getattr(embed, "footer", None)
+    if isinstance(footer, Mapping):
+        return str(footer.get("text") or "")
+    return str(getattr(footer, "text", "") or "")
+
+
+def _clean_description(value: object, maximum: int) -> str:
+    text = str(value or "")
+    text = "".join(
+        character if character in "\n\t" or ord(character) >= 32 and ord(character) != 127 else " "
+        for character in text
+    )
+    text = text.replace("@", "@\u200b").strip()
+    return text[:maximum]
+
+
+class YouTubeRuntime:
+    """Send native YouTube previews and manage a separate metadata panel."""
+
+    def __init__(
+        self,
+        ytdlp: Any,
+        logger: logging.Logger,
+        *,
+        discord_module: Any,
+    ) -> None:
+        self.ytdlp = ytdlp
+        self.logger = logger
+        self.discord = discord_module
+
+    async def prepare_player_request(self, link: object) -> dict[str, Any]:
+        try:
+            parsed = parse_youtube_url(link)
+        except YouTubeError as error:
+            return {"status": error.code, "reason": str(error)}
+
+        try:
+            metadata = await self.ytdlp.fetch_youtube_metadata(parsed["canonicalUrl"])
+            metadata_available = True
+        except (YtDlpError, ValueError, OSError) as error:
+            metadata = {"_lookupError": str(error)[:220]}
+            metadata_available = False
+        except Exception as error:
+            self.logger.exception("[YouTube] Metadata extraction failed.")
+            metadata = {"_lookupError": str(error)[:220]}
+            metadata_available = False
+
+        # Match Node.js: all accepted URLs use Discord's native YouTube preview,
+        # including Live URLs. The separate KIRIN LIVE PLAYER route stays disabled.
+        return {
+            "status": "VIDEO_PLAYER_READY",
+            "videoId": parsed["videoId"],
+            "watchUrl": parsed["canonicalUrl"],
+            "parsed": parsed,
+            "metadata": metadata,
+            "metadataAvailable": metadata_available,
+        }
+
+    def create_player_embed(self, parsed: Mapping[str, Any], metadata: Mapping[str, Any] | None = None) -> Any:
+        source = metadata if isinstance(metadata, Mapping) else {}
+        video_id = str(parsed.get("videoId") or "")
+        canonical_url = str(parsed.get("canonicalUrl") or "")
+        title = safe_youtube_message(source.get("title") or "YouTube Video", 256)
+        channel = safe_youtube_message(
+            source.get("channel") or source.get("uploader") or source.get("creator") or "Channel YouTube",
+            256,
+        )
+        if source.get("_lookupError"):
+            description = "Metadata video belum tersedia. Gunakan preview YouTube asal yang dihantar di atas."
+        else:
+            description = safe_youtube_message(
+                source.get("description")
+                or "Gunakan player preview YouTube yang dipaparkan oleh Discord untuk menonton video.",
+                900,
+            )
+        duration = format_live_duration(source.get("duration")) or "Tidak tersedia"
+        height = highest_video_resolution(source)
+        resolution = f"{height}p maksimum sumber" if height else "Auto"
+        embed = self.discord.Embed(
+            title=title,
+            url=canonical_url,
+            description=description[:4096],
+            colour=0x5865F2,
+        )
+        embed.set_author(name="KIRIN VIDEO PLAYER")
+        embed.add_field(name="CHANNEL", value=channel or "Channel YouTube", inline=True)
+        embed.add_field(name="DURASI", value=duration, inline=True)
+        embed.add_field(name="RESOLUSI SUMBER", value=resolution, inline=True)
+        embed.add_field(
+            name="PLAYER",
+            value="YouTube · Discord native preview",
+            inline=False,
+        )
+        thumbnail = live_thumbnail(source, video_id)
+        if thumbnail:
+            embed.set_image(url=thumbnail)
+        embed.set_footer(text=VIDEO_PLAYER_PANEL_FOOTER)
+        return embed
+
+    def _build_view(self, parsed: Mapping[str, Any], metadata: Mapping[str, Any] | None = None) -> Any:
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            raise RuntimeError("Pycord tidak menyediakan Discord UI View/Button.")
+
+        canonical_url = str(parsed.get("canonicalUrl") or "")
+        video_id = str(parsed.get("videoId") or "")
+        if len(canonical_url) > 512 or not video_id:
+            raise ValueError("Pautan YouTube untuk butang tidak sah.")
+
+        view = view_type(timeout=15 * 60)
+        link_style = getattr(styles, "link", None)
+        secondary_style = getattr(styles, "secondary", None)
+        if link_style is None or secondary_style is None:
+            raise RuntimeError("Pycord tidak menyediakan ButtonStyle link/secondary.")
+
+        live = bool(metadata and (
+            metadata.get("is_live") is True
+            or resolve_live_state(metadata).get("key") == "LIVE"
+        ))
+        view.add_item(button_type(
+            style=link_style,
+            label="BUKA YOUTUBE" if not live else "TONTON LIVE",
+            url=canonical_url,
+        ))
+        refresh = button_type(
+            style=secondary_style,
+            label="REFRESH",
+            custom_id=VIDEO_PANEL_REFRESH_PREFIX + video_id,
+        )
+
+        async def refresh_callback(interaction: Any) -> None:
+            result = await self.refresh_panel(interaction, video_id)
+            if result.get("status") != "VIDEO_PANEL_REFRESHED":
+                await self._send_interaction_error(
+                    interaction,
+                    "❌ Panel YouTube Video tidak dapat dikemas kini: "
+                    + str(result.get("reason") or "metadata tidak tersedia.")[:400],
+                )
+
+        refresh.callback = refresh_callback
+        view.add_item(refresh)
+        return view
+
+    def build_panel_payload(
+        self,
+        parsed: Mapping[str, Any],
+        metadata: Mapping[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        return {
+            "embed": self.create_player_embed(parsed, metadata),
+            "view": self._build_view(parsed, metadata),
+            "allowed_mentions": self.discord.AllowedMentions.none(),
+        }
+
+    @staticmethod
+    def _channel_access(channel: Any) -> tuple[bool, bool]:
+        if channel is None or not callable(getattr(channel, "send", None)):
+            raise YouTubeError("INVALID_CHANNEL", "Channel ini tidak menyokong penghantaran player YouTube.")
+        is_text_based = getattr(channel, "is_text_based", None)
+        if callable(is_text_based) and not is_text_based():
+            raise YouTubeError("INVALID_CHANNEL", "Command /yt hanya boleh digunakan dalam text channel.")
+        guild = getattr(channel, "guild", None)
+        bot_member = getattr(guild, "me", None)
+        permissions_for = getattr(channel, "permissions_for", None)
+        if callable(permissions_for) and bot_member is not None:
+            permissions = permissions_for(bot_member)
+            if permissions is None:
+                raise YouTubeError(
+                    "MISSING_CHANNEL_PERMISSIONS",
+                    "Bot memerlukan permission View Channel dan Send Messages.",
+                )
+            if not bool(getattr(permissions, "view_channel", False)) or not bool(
+                getattr(permissions, "send_messages", False)
+            ):
+                raise YouTubeError(
+                    "MISSING_CHANNEL_PERMISSIONS",
+                    "Bot memerlukan permission View Channel dan Send Messages.",
+                )
+            return True, bool(getattr(permissions, "embed_links", False))
+        return True, True
+
+    async def send_player_to_channel(self, channel: Any, link: object) -> dict[str, Any]:
+        try:
+            _can_send, embed_allowed = self._channel_access(channel)
+        except YouTubeError as error:
+            return {"status": error.code, "reason": str(error)}
+
+        prepared = await self.prepare_player_request(link)
+        if prepared.get("status") != "VIDEO_PLAYER_READY":
+            return prepared
+
+        preview_message = None
+        try:
+            preview_message = await channel.send(
+                prepared["watchUrl"],
+                allowed_mentions=self.discord.AllowedMentions.none(),
+            )
+        except Exception as error:
+            return {
+                "status": "PLAYER_PANEL_SEND_FAILED",
+                "videoId": prepared.get("videoId"),
+                "reason": str(error)[:400],
+            }
+
+        if not embed_allowed:
+            return {
+                "status": "VIDEO_PREVIEW_SENT",
+                "videoId": prepared["videoId"],
+                "watchUrl": prepared["watchUrl"],
+                "previewMessageId": _id(preview_message) or None,
+                "previewAllowed": False,
+                "metadataAvailable": prepared["metadataAvailable"],
+            }
+
+        try:
+            payload = self.build_panel_payload(prepared["parsed"], prepared["metadata"])
+            panel_message = await channel.send(**payload)
+            return {
+                "status": "VIDEO_PLAYER_PANEL_SENT",
+                "videoId": prepared["videoId"],
+                "watchUrl": prepared["watchUrl"],
+                "title": safe_youtube_message(prepared["metadata"].get("title") or "YouTube Video"),
+                "previewMessageId": _id(preview_message) or None,
+                "panelMessageId": _id(panel_message) or None,
+                "messageId": _id(panel_message) or None,
+                "previewAllowed": True,
+                "metadataAvailable": prepared["metadataAvailable"],
+            }
+        except Exception as error:
+            return {
+                "status": "VIDEO_PREVIEW_SENT",
+                "videoId": prepared["videoId"],
+                "watchUrl": prepared["watchUrl"],
+                "previewMessageId": _id(preview_message) or None,
+                "previewAllowed": True,
+                "metadataAvailable": prepared["metadataAvailable"],
+                "reason": (
+                    "Preview YouTube berjaya dihantar tetapi panel metadata gagal dihantar: "
+                    + str(error)[:320]
+                ),
+            }
+
+    @staticmethod
+    def format_player_result(result: Mapping[str, Any]) -> str:
+        status = str(result.get("status") or "UNKNOWN")
+        if status == "VIDEO_PLAYER_PANEL_SENT":
+            metadata_text = (
+                "Panel metadata Kirin turut dihantar."
+                if result.get("metadataAvailable")
+                else "Metadata belum tersedia; pautan asal tetap dihantar."
+            )
+            return (
+                "✅ Preview YouTube dihantar ke channel menggunakan player native Discord. "
+                + metadata_text
+            )
+        if status == "VIDEO_PREVIEW_SENT":
+            permission_text = (
+                "Panel metadata tambahan tidak dapat dihantar."
+                if result.get("previewAllowed")
+                else "Permission Embed Links tiada, jadi Discord mungkin hanya memaparkan pautan tanpa player preview."
+            )
+            reason = str(result.get("reason") or "")
+            return (
+                "✅ Pautan YouTube dihantar ke channel. "
+                + permission_text
+                + (("\nSebab: " + reason[:320]) if reason else "")
+            )
+        messages = {
+            "INVALID_YOUTUBE_URL": "Pautan YouTube tidak sah.",
+            "INVALID_VIDEO_ID": "Pautan mesti menuju kepada satu video YouTube.",
+            "MISSING_CHANNEL_PERMISSIONS": "Bot memerlukan permission View Channel dan Send Messages.",
+            "INVALID_CHANNEL": "Channel ini tidak menyokong penghantaran player YouTube.",
+            "PLAYER_PANEL_SEND_FAILED": "Discord gagal menghantar pautan preview YouTube.",
+        }
+        heading = messages.get(status, f"Video Player tidak dapat dibuka ({status}).")
+        reason = str(result.get("reason") or "")
+        return "❌ " + heading + (("\nSebab: " + reason[:400]) if reason else "")
+
+    async def _send_interaction_error(self, interaction: Any, content: str) -> None:
+        response = getattr(interaction, "response", None)
+        is_done = getattr(response, "is_done", None)
+        done = bool(is_done()) if callable(is_done) else False
+        allowed_mentions = self.discord.AllowedMentions.none()
+        if not done and callable(getattr(response, "send_message", None)):
+            await response.send_message(content, ephemeral=True, allowed_mentions=allowed_mentions)
+            return
+        followup = getattr(interaction, "followup", None)
+        sender = getattr(followup, "send", None)
+        if callable(sender):
+            await sender(content, ephemeral=True, allowed_mentions=allowed_mentions)
+
+    async def refresh_panel(self, interaction: Any, video_id: str | None = None) -> dict[str, Any]:
+        data = getattr(interaction, "data", {})
+        custom_id = str(
+            getattr(interaction, "custom_id", "")
+            or (data.get("custom_id") if isinstance(data, Mapping) else "")
+            or (VIDEO_PANEL_REFRESH_PREFIX + str(video_id or ""))
+        )
+        match = REFRESH_ID_PATTERN.fullmatch(custom_id)
+        if not match:
+            return {"status": "INVALID_VIDEO_PANEL", "reason": "ID refresh panel video tidak sah."}
+
+        message = getattr(interaction, "message", None)
+        client = getattr(interaction, "client", None)
+        bot_user_id = _id(getattr(client, "user", None))
+        author_id = _id(getattr(message, "author", None))
+        embeds = getattr(message, "embeds", None)
+        footer_matches = isinstance(embeds, (list, tuple)) and any(
+            _embed_footer_text(embed) == VIDEO_PLAYER_PANEL_FOOTER for embed in embeds
+        )
+        if (
+            message is None
+            or not bot_user_id
+            or author_id != bot_user_id
+            or not footer_matches
+            or not callable(getattr(message, "edit", None))
+        ):
+            return {
+                "status": "INVALID_VIDEO_PANEL",
+                "reason": "Mesej ini bukan panel YouTube Video milik bot.",
+            }
+
+        selected_video_id = match.group(1)
+        parsed = {
+            "videoId": selected_video_id,
+            "canonicalUrl": f"https://www.youtube.com/watch?v={selected_video_id}",
+        }
+        response = getattr(interaction, "response", None)
+        is_done = getattr(response, "is_done", None)
+        if not (callable(is_done) and is_done()):
+            defer = getattr(response, "defer", None)
+            if callable(defer):
+                await defer()
+
+        try:
+            metadata = await self.ytdlp.fetch_youtube_metadata(parsed["canonicalUrl"])
+        except Exception as error:
+            return {
+                "status": "VIDEO_PANEL_REFRESH_FAILED",
+                "reason": str(error)[:300],
+            }
+
+        try:
+            payload = self.build_panel_payload(parsed, metadata)
+            await message.edit(
+                embed=payload["embed"],
+                view=payload["view"],
+                allowed_mentions=payload["allowed_mentions"],
+            )
+        except Exception as error:
+            return {
+                "status": "VIDEO_PANEL_REFRESH_FAILED",
+                "reason": str(error)[:300],
+            }
+
+        return {
+            "status": "VIDEO_PANEL_REFRESHED",
+            "videoId": selected_video_id,
+            "title": safe_youtube_message(metadata.get("title") or "YouTube Video"),
+        }
+
+    async def register_commands(self, bot: Any, bridge: Any) -> None:
+        @bot.bridge_command(
+            name="yt",
+            description="Tonton YouTube melalui player preview Discord",
+        )
+        @bridge.bridge_option(
+            "link",
+            str,
+            description="Pautan satu video YouTube",
+            min_length=8,
+            max_length=2048,
+        )
+        async def youtube_command(ctx: Any, link: str) -> None:
+            await _defer(ctx, ephemeral=True)
+            try:
+                result = await self.send_player_to_channel(getattr(ctx, "channel", None), link)
+                await _send(ctx, self.format_player_result(result), ephemeral=True)
+            except Exception as error:
+                self.logger.exception("[YouTube] /yt failed.")
+                await _send(
+                    ctx,
+                    "❌ YouTube Player gagal: " + safe_youtube_message(error, 350),
+                    ephemeral=True,
+                )
+
+        async def prefix_youtube(ctx: Any, *, link: str) -> None:
+            try:
+                result = await self.send_player_to_channel(getattr(ctx, "channel", None), link)
+                await _send(ctx, self.format_player_result(result))
+            except Exception as error:
+                self.logger.exception("[YouTube] Prefix yt failed.")
+                await _send(
+                    ctx,
+                    "❌ YouTube Player gagal: " + safe_youtube_message(error, 350),
+                )
+
+        bot.command(name="yt")(prefix_youtube)
+        bot.command(name="youtube")(prefix_youtube)
+
+
+def register_youtube_commands(
+    bot: Any,
+    bridge: Any,
+    ytdlp: Any,
+    logger: logging.Logger,
+    *,
+    discord_module: Any,
+) -> YouTubeRuntime:
+    runtime = YouTubeRuntime(ytdlp, logger, discord_module=discord_module)
+    runtime.register_commands(bot, bridge)
+    return runtime
