@@ -1056,7 +1056,17 @@ def register_youtube_commands(
     logger: logging.Logger,
     *,
     discord_module: Any,
+    ffmpeg_path: str = "ffmpeg",
+    max_upload_bytes: int = DEFAULT_MAX_UPLOAD_BYTES,
+    max_source_bytes: int = DEFAULT_MAX_SOURCE_BYTES,
 ) -> YouTubeRuntime:
-    runtime = YouTubeRuntime(ytdlp, logger, discord_module=discord_module)
+    runtime = YouTubeRuntime(
+        ytdlp,
+        logger,
+        discord_module=discord_module,
+        ffmpeg_path=ffmpeg_path,
+        max_upload_bytes=max_upload_bytes,
+        max_source_bytes=max_source_bytes,
+    )
     runtime.register_commands(bot, bridge)
     return runtime
