@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:16 MYT_
+_Generated: 24 Dec 2026 • 23:17 MYT_
+
+## 24 Dec 2026 • 23:17 MYT — `f779369`
+
+**Defer lyrics interactions before network lookup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f779369304c816f5aef0215d4583777cece4ab3a)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 24 Dec 2026 • 23:16 MYT — `05a4cfc`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87c1dcb622f1fff7b52dcfe706d4c42472fe12f9)
 
 - ✏️ Updated: `windows-python/tests/test_social_integrations.py`
-
-## 21 Dec 2026 • 19:51 MYT — `7237112`
-
-**feat(python): add Social source and details controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72371127bc27c133d83437048176fe871fb2606a)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
 
 ---
 
