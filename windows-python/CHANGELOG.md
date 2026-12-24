@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:37 MYT_
+_Generated: 24 Dec 2026 • 23:38 MYT_
+
+## 24 Dec 2026 • 23:37 MYT — `6494e9c`
+
+**Port YouTube MP4 attachment and FFmpeg compatibility route**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6494e9c3696401287968dd7c1582062cb5a91e96)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:37 MYT — `b6e2760`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/139c15ac0dd1bc9238149bc245ac79fdc22979e6)
 
 - ✏️ Updated: `windows-python/src/runtime/community.py`
-
-## 21 Dec 2026 • 20:12 MYT — `a6eb03c`
-
-**refactor(python): construct Video info modal once**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6eb03c9cdd65cf45ca9d6f912527632810511ea)
-
-- ✏️ Updated: `windows-python/src/runtime/video.py`
 
 ---
 
