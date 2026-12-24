@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:43 MYT_
+_Generated: 24 Dec 2026 • 23:44 MYT_
+
+## 24 Dec 2026 • 23:44 MYT — `6969dbc`
+
+**Match MP4 MIME rejection message**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6969dbc747738af2170743f291e515ef26ad8912)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_media.py`
+
+## 24 Dec 2026 • 23:44 MYT — `21cf522`
+
+**Correct YouTube settings defaults assertions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21cf5227fde55fe9e99dcdbb9ac9a53acf833f2d)
+
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
+
+## 24 Dec 2026 • 23:44 MYT — `d4ff1db`
+
+**Restore YouTube MP4 panel footer constant**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4ff1dbaa8529ef01ff4e5fc749b57c6b4519221)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:43 MYT — `58bf9e4`
 
@@ -691,27 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f45482742a53722a16e7174d8dc0bad2bd239c68)
 
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 21 Dec 2026 • 20:22 MYT — `cbb9cdc`
-
-**test(python): guard V2 responses against legacy content**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cbb9cdc932fd348e5b4f83124be35d0951371feb)
-
-- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
-
-## 21 Dec 2026 • 20:21 MYT — `265c1b8`
-
-**fix(python): send Components V2 without legacy content**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/265c1b860831882c4b3bdd2ffaf859134d53aa9c)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 20:21 MYT — `1516e68`
-
-**fix(python): acknowledge Social More Info modal submission**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1516e685cec0862180352ad6dacd01158827803a)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
 
 ---
 
