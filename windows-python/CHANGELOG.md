@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:40 MYT_
 
+## 24 Dec 2026 • 23:40 MYT — `2e9cce2`
+
+**Format retained YouTube Live result messages**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2e9cce2198e94c543ba1f2229e37a0a6ae665124)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
+## 24 Dec 2026 • 23:40 MYT — `7d8decf`
+
+**Match safe YouTube filename output**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7d8decfb5343d9a08b0961277b9890df07ef1fb0)
+
+- ✏️ Updated: `windows-python/tests/test_youtube.py`
+
 ## 24 Dec 2026 • 23:40 MYT — `73c6939`
 
 **Port retained YouTube Live preview and refresh helpers**  
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b13a3af115923cc01f267cbca88ddb3afe3da0ac)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:17 MYT — `d54cf09`
-
-**fix(python): detect Components V2 using Pycord API**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d54cf09fa7d7fe00433a7dc019cb65ffff1c2f89)
-
-- ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
-
-## 21 Dec 2026 • 20:17 MYT — `7510c03`
-
-**fix(python): detect Components V2 using Pycord API**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7510c03a51f96795e5c87f4d09735e5d156aace1)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
 
 ---
 
