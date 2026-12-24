@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:32 MYT_
 
+## 24 Dec 2026 • 23:32 MYT — `72be830`
+
+**Wire dedicated YouTube runtime into Python Discord bot**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72be83012537e37a79f84bf90baea223154f6b92)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+
 ## 24 Dec 2026 • 23:32 MYT — `8b29223`
 
 **Register YouTube commands synchronously during bot setup**  
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(python): use V2-only payload for refreshed Rank cards**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/22131e403ec383be3db58565541db350319d0691)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 20:06 MYT — `51ed2d2`
-
-**feat(python): align Rank panel with Components V2**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51ed2d29769977c4a9d8bc4a374f1ee493af5d56)
 
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
 
