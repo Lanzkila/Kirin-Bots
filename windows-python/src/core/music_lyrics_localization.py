@@ -109,6 +109,11 @@ _KOREAN_LIAISON_ONSETS = {
     6: "m", 7: "b", 8: "pp", 9: "s", 10: "ss", 11: "",
     12: "j", 13: "jj", 14: "ch", 15: "k", 16: "t", 17: "p", 18: "h",
 }
+_KOREAN_CODA_TO_ONSET = {
+    1: 0, 2: 1, 4: 2, 7: 3, 8: 5, 16: 6, 17: 7,
+    19: 9, 20: 10, 21: 11, 22: 12, 23: 14, 24: 15,
+    25: 16, 26: 17, 27: 18,
+}
 
 
 def clean_lyrics_text(value: object) -> str:
@@ -525,7 +530,8 @@ def _romanize_hangul(value: str) -> str:
                 coda_output = _KOREAN_CODAS[first_coda]
                 next_onset_override = _KOREAN_LIAISON_ONSETS[second_onset]
             else:
-                next_onset_override = _KOREAN_LIAISON_ONSETS.get(coda_index - 1)
+                next_onset_index = _KOREAN_CODA_TO_ONSET.get(coda_index)
+                next_onset_override = _KOREAN_LIAISON_ONSETS.get(next_onset_index) if next_onset_index is not None else None
                 coda_output = ""
         onset_output = _KOREAN_ONSETS[onset_index]
         vowel_output = _KOREAN_VOWELS[vowel_index]
