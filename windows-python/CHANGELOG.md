@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:17 MYT_
+_Generated: 24 Dec 2026 • 23:18 MYT_
+
+## 24 Dec 2026 • 23:18 MYT — `b90cfab`
+
+**Prevent stale translation lock when lyric follow is disabled**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b90cfab9d21735bd3d253d7426f6cb41f1f456c9)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 24 Dec 2026 • 23:17 MYT — `f779369`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/074c600873e945b305a5221d7ffbd7d270471fc1)
 
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 19:52 MYT — `87c1dcb`
-
-**test(python): cover social panel controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/87c1dcb622f1fff7b52dcfe706d4c42472fe12f9)
-
-- ✏️ Updated: `windows-python/tests/test_social_integrations.py`
 
 ---
 
