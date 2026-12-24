@@ -3457,6 +3457,77 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
         }
     }
 
+    private suspend fun streamRadioSegments(
+        player: Player,
+        track: MusicTrack,
+        generation: Long,
+        output: File,
+        trace: MusicPlaybackTrace
+    ) {
+        val retryDelays = longArrayOf(2_000L, 4_000L, 8_000L, 16_000L, 30_000L)
+        var retryIndex = 0
+        trace.mark(MusicPlaybackStage.RESOLVER_STARTED)
+        trace.mark(MusicPlaybackStage.RESOLVER_COMPLETED)
+
+        while (
+            generation == player.generation &&
+            player.current?.id == track.id &&
+            !player.paused
+        ) {
+            try {
+                ff.streamOpusFromUrl(
+                    inputUrl = track.url,
+                    output = output,
+                    headers = emptyMap(),
+                    bitrate = "128k",
+                    filters = radioFilters(player),
+                    seekSeconds = 0L,
+                    maxDurationSeconds = RADIO_SEGMENT_SECONDS,
+                    onTaskStarted = { taskId -> player.voiceOutputTaskId = taskId }
+                ) { bytes ->
+                    if (
+                        generation == player.generation &&
+                        player.current?.id == track.id &&
+                        !player.paused
+                    ) {
+                        player.frames.send(FramePacket(generation, bytes))
+                    }
+                }
+
+                if (
+                    generation != player.generation ||
+                    player.current?.id != track.id ||
+                    player.paused
+                ) return
+
+                // A segment reaching its planned boundary is a normal stream rollover.
+                // Restart the HTTP input with a short gap to keep temporary Ogg files bounded.
+                retryIndex = 0
+                player.lastPlaybackError = null
+                delay(RADIO_SEGMENT_RESTART_DELAY_MS)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (
+                    generation != player.generation ||
+                    player.current?.id != track.id ||
+                    player.paused
+                ) return
+
+                val retryDelay = retryDelays[retryIndex]
+                retryIndex = (retryIndex + 1).coerceAtMost(retryDelays.lastIndex)
+                player.lastPlaybackError = "Radio reconnecting: " +
+                    (error.message ?: error.javaClass.simpleName).take(120)
+                RuntimeEventMonitor.warning(
+                    "Kirin Radio",
+                    "Radio stream ended unexpectedly; bounded reconnect scheduled.",
+                    error
+                )
+                delay(retryDelay)
+            }
+        }
+    }
+
     private fun restartCurrentStream(player: Player) {
         val track = player.current ?: return
         val listened = if (track.source == RADIO_SOURCE) 0L else
