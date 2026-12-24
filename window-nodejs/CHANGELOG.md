@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
+_Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:07 MYT_
+_Generated: 25 Dec 2026 • 01:38 MYT_
+
+## 25 Dec 2026 • 01:38 MYT — `c9a93a9`
+
+**Record Windows Node.js 2.2.3 roadmap status**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9a93a9ea8b93a5960a83a1f1096089bdea72764)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+
+## 25 Dec 2026 • 01:38 MYT — `a4f641c`
+
+**Add Windows Node.js 2.2.3 release notes for Dec 25**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a4f641cb962e54fff851035295d9dac77a91563a)
+
+- ➕ Added: `window-nodejs/release notes/2.2.3.md`
 
 ## 24 Dec 2026 • 23:07 MYT — `ed538d7`
 
@@ -691,20 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0114302dd3ae159142f8e6fab9bc0eef71395db0)
 
 - ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
-
-## 24 Dec 2026 • 01:27 MYT — `b359d4c`
-
-**feat(nodejs): prefetch lyrics for next queued track**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b359d4c962c8d7335018898c12e49d1af1532b4c)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
-
-## 24 Dec 2026 • 01:27 MYT — `08b9240`
-
-**feat(nodejs): prefetch upcoming track lyrics in bounded queue**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08b9240a9cdf091769e4b1cce254d664272a8eb0)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ---
 
