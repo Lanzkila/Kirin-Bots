@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:30 MYT_
 
+## 24 Dec 2026 • 23:30 MYT — `baa0149`
+
+**Test Python YouTube URL and media policies**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/baa01490a93fa51b6a35db276c80c01963d261ba)
+
+- ➕ Added: `windows-python/tests/test_youtube.py`
+
 ## 24 Dec 2026 • 23:30 MYT — `26242ea`
 
 **Add raw bounded YouTube metadata extraction**  
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f6168ba1d77cedf7f90a33e7a78b01ca2fc1b47)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:04 MYT — `9356f76`
-
-**feat(python): match Social Components V2 card layout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9356f7660d4b6c1f75772ec1e3d4880076f27772)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
 
 ---
 
