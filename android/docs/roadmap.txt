@@ -4,8 +4,8 @@ Android — Node.js feature parity expansion (WIP 2026-12-24)
 - [WIP] Port global owner-controlled `/presence set|auto|status|reset` using the existing Android Presence settings/manager; deny the command when application-owner verification fails.
 - [WIP] Port per-server `/radio` and `<prefix>radio`: saved Station IDs, add/remove/list, temporary stream URLs, raw HTTP(S)-to-Opus playback through FFmpegKit, Pause/Resume, volume, mute, reconnect, stop and a separate live-updating panel.
 - [WIP] Add Android URL/IP policy and regression coverage for YouTube links, Presence owner parsing and public-only Radio URL resolution.
-- [TODO] Pass fresh Android Kotlin unit tests, all debug APK/ABI checks and source-contract verification after the final source changes.
-- [TODO] Add Radio ICY StreamTitle/station metadata and trusted track artwork; keep the panel compact and ensure title, channel, duration/status, volume and source never overlap.
+- [TODO] Pass fresh Android Kotlin unit tests, all debug APK/ABI checks and source-contract verification after the ICY metadata/artwork integration.
+- [WIP] Port Radio ICY `StreamTitle`, station name/genre/bitrate, five-track history and exact-match iTunes artwork lookup with HTTPS `mzstatic.com` validation; parser and artwork policy tests are added, awaiting fresh CI and controlled-server stream acceptance.
 - [TODO] Verify slash commands and prefix aliases on a controlled Discord server; test saved Station ID playback, live stream reconnect, panel controls and YouTube preview on physical Android devices.
 - [TODO] Complete real voice/audio acceptance for Android Radio, including long-session stability and permission/error handling. Do not mark parity complete based on source compilation alone.
 - Scope: Android only. No version increment, APK publication or GitHub Release as part of this parity pass.
