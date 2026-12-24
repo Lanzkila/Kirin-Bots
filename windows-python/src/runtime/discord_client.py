@@ -567,6 +567,9 @@ def create_bot(
         ytdlp,
         resolved_logger,
         discord_module=discord,
+        ffmpeg_path=settings.ffmpeg_path,
+        max_upload_bytes=settings.youtube_max_upload_bytes,
+        max_source_bytes=settings.youtube_max_source_bytes,
     )
     bot._kirin_youtube = youtube_runtime
     telegram_runtime = register_telegram_commands(
