@@ -1051,7 +1051,7 @@ def register_music_commands(
                 ctx,
                 track,
                 query=query,
-                public=False,
+                public=not bool(getattr(ctx, "is_app", False)),
             )
         except Exception as error:
             await report_error(ctx, error)
@@ -1592,10 +1592,6 @@ def register_music_commands(
             await panel_manager.send_lyrics(ctx, query)
         except Exception as error:
             await report_error(ctx, error)
-
-    @bot.command(name="lyrics")
-    async def music_prefix_lyrics(ctx: Any, *, query: str | None = None) -> None:
-        await _send_prefix_lyrics(ctx, query)
 
     @bot.command(name="lyric")
     async def music_prefix_lyric(ctx: Any, *, query: str | None = None) -> None:
