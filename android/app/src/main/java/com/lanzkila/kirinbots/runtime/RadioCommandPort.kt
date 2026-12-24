@@ -31,6 +31,7 @@ import kotlinx.coroutines.launch
 import java.net.URI
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicLong
 import dev.kord.core.behavior.edit
 
 /** Per-server Internet Radio commands and an isolated Radio control panel. */
@@ -38,6 +39,8 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     private val store = RadioStationStore(context.applicationContext)
     private val activePanels = ConcurrentHashMap<String, RadioPanelRef>()
     private val panelJobs = ConcurrentHashMap<String, Job>()
+    private val panelTokens = ConcurrentHashMap<String, Long>()
+    private val panelSequence = AtomicLong(0L)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private data class RadioPanelRef(val messageId: String, val channelId: String)
@@ -285,6 +288,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                 "reconnect" -> music.reconnectRadio(guildId)
                 "stop" -> {
                     music.stopRadio(guildId)
+                    panelTokens.remove(guildId)
                     panelJobs.remove(guildId)?.cancel()
                     activePanels.remove(guildId)
                     null
@@ -336,16 +340,24 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     }
 
     private fun startPanelTicker(kord: Kord, guildId: String) {
+        val token = panelSequence.incrementAndGet()
+        panelTokens[guildId] = token
         panelJobs.remove(guildId)?.cancel()
-        panelJobs[guildId] = scope.launch {
-            while (isActive) {
-                delay(RADIO_PANEL_REFRESH_MS)
-                val reference = activePanels[guildId] ?: break
-                val state = music.radioSnapshot(guildId) ?: break
-                refreshPanel(kord, reference, state)
+        val job = scope.launch {
+            try {
+                while (isActive && panelTokens[guildId] == token) {
+                    delay(RADIO_PANEL_REFRESH_MS)
+                    val reference = activePanels[guildId] ?: break
+                    val state = music.radioSnapshot(guildId) ?: break
+                    refreshPanel(kord, reference, state)
+                }
+            } finally {
+                if (panelTokens.remove(guildId, token)) {
+                    panelJobs.remove(guildId)
+                }
             }
-            panelJobs.remove(guildId)
         }
+        panelJobs[guildId] = job
     }
 
     private suspend fun refreshPanel(kord: Kord, reference: RadioPanelRef, state: RadioPlaybackState) {
@@ -362,6 +374,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     }
 
     private suspend fun finishPanel(kord: Kord, guildId: String) {
+        panelTokens.remove(guildId)
         panelJobs.remove(guildId)?.cancel()
         val reference = activePanels.remove(guildId) ?: return
         try {
