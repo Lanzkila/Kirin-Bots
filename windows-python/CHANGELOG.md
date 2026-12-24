@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:32 MYT_
+_Generated: 24 Dec 2026 • 23:33 MYT_
+
+## 24 Dec 2026 • 23:32 MYT — `3877081`
+
+**Document Python YouTube preview parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/387708108fc747c3a3ac0d527b93524075c523a1)
+
+- ✏️ Updated: `windows-python/README.md`
 
 ## 24 Dec 2026 • 23:32 MYT — `a44d1bd`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f819efb163b0b324176c1078ea018aca3548cfb7)
 
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 20:07 MYT — `e384420`
-
-**feat(python): render Level Rewards as Components V2 panels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e38442015e2909bae165ae23eedf6cf75d4c7ad5)
-
-- ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
 
 ---
 
