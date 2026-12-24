@@ -38,7 +38,7 @@ from services.yt_dlp import YtDlpError, YtDlpTimeoutError
 
 LIVE_PANEL_FOOTER = "Kirin-Bots · YouTube Live"
 LIVE_PANEL_REFRESH_PREFIX = "kirin:ytlive:refresh:"
-VIDEO_PANEL_FOOTER = VIDEO_PANEL_FOOTER
+VIDEO_PANEL_FOOTER = "Kirin-Bots · YouTube Video"
 VIDEO_PLAYER_PANEL_FOOTER = "Kirin-Bots · YouTube Video Player"
 VIDEO_PANEL_REFRESH_PREFIX = "kirin:ytvideo:refresh:"
 REFRESH_ID_PATTERN = re.compile(r"^kirin:ytvideo:refresh:([A-Za-z0-9_-]{11})$")
