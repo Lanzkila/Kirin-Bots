@@ -31,6 +31,7 @@ from .publishers import register_publisher_commands
 from .auto_link_publisher import AutoLinkPublisher
 from .social import register_social_commands
 from .video import register_video_commands
+from .youtube import register_youtube_commands
 from .telegram_bridge import register_telegram_commands
 from .health_watch import register_healthwatch_commands
 from .help import register_help_command
@@ -560,6 +561,14 @@ def create_bot(
         discord_module=discord,
     )
     bot._kirin_video = video_runtime
+    youtube_runtime = register_youtube_commands(
+        bot,
+        bridge,
+        ytdlp,
+        resolved_logger,
+        discord_module=discord,
+    )
+    bot._kirin_youtube = youtube_runtime
     telegram_runtime = register_telegram_commands(
         bot, bridge, TelegramStore(settings.data_dir / 'telegram.json'),
         TelegramBotApi(settings.telegram_bot_token),
