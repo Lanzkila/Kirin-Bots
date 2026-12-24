@@ -15,7 +15,8 @@ const {
   ffmpegArguments,
   createIcyMetadataParser,
   parseIcyStationInfo,
-  parseIcyMetadataBlock
+  parseIcyMetadataBlock,
+  lookupTrackArtwork
 } = require('../src/kirin-radio');
 
 test('blocks private, loopback, link-local and reserved addresses', () => {
@@ -113,6 +114,51 @@ test('parses escaped ICY titles and station response headers', () => {
     bitrate: 128
   });
   assert.equal(parseIcyStationInfo({}), null);
+});
+
+test('finds artwork only for an exact artist and track match', async () => {
+  let requestedUrl = null;
+  const fetchMock = async (url, options) => {
+    requestedUrl = new URL(url);
+    assert.equal(options.headers.Accept, 'application/json');
+    return {
+      ok: true,
+      json: async () => ({
+        results: [
+          {
+            artistName: 'Wrong Artist',
+            trackName: 'Hello',
+            artworkUrl100: 'https://is1-ssl.mzstatic.com/image/100x100bb.jpg'
+          },
+          {
+            artistName: 'Adele',
+            trackName: 'Hello',
+            collectionName: '25',
+            artworkUrl100: 'https://is1-ssl.mzstatic.com/image/100x100bb.jpg'
+          }
+        ]
+      })
+    };
+  };
+
+  const artwork = await lookupTrackArtwork('Adele', 'Hello', fetchMock);
+  assert.equal(requestedUrl.hostname, 'itunes.apple.com');
+  assert.equal(artwork.artist, 'Adele');
+  assert.equal(artwork.title, 'Hello');
+  assert.equal(artwork.album, '25');
+  assert.match(artwork.url, /600x600bb/);
+
+  const wrongHost = await lookupTrackArtwork('Adele', 'Hello', async () => ({
+    ok: true,
+    json: async () => ({
+      results: [{
+        artistName: 'Adele',
+        trackName: 'Hello',
+        artworkUrl100: 'https://example.com/100x100bb.jpg'
+      }]
+    })
+  }));
+  assert.equal(wrongHost, null);
 });
 
 test('rejects invalid ICY metadata intervals', () => {
@@ -357,6 +403,10 @@ test('reads live ICY StreamTitle metadata into the dedicated radio panel', async
     lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
     voiceApi,
     ffmpegPath: 'ffmpeg-test',
+    artworkLookup: async (artist, title) => ({
+      url: 'https://is1-ssl.mzstatic.com/image/600x600bb.jpg',
+      album: '25', artist, title
+    }),
     spawnProcess: () => {
       queueMicrotask(() => child.emit('spawn'));
       return child;
@@ -431,6 +481,7 @@ test('reads live ICY StreamTitle metadata into the dedicated radio panel', async
   const history = fields.find(field => field.name === 'RECENT TRACKS · LAST 5').value;
   assert.match(history, /Coldplay — Yellow/);
   assert.match(history, /Adele — Hello/);
+  assert.equal(payload.embeds[0].data.thumbnail.url, 'https://is1-ssl.mzstatic.com/image/600x600bb.jpg');
 
   manager.stop('guild-metadata');
   assert.equal(child.killed, true);
@@ -505,6 +556,8 @@ test('creates a dedicated radio panel with independent playback and volume contr
   assert.deepEqual(rows[1].components.map(button => button.label), ['Stop Radio']);
   assert.equal(panel.embeds[0].data.title, 'KIRIN RADIO • LIVE PLAYER');
   assert.equal(panel.embeds[0].data.fields.find(field => field.name === 'VOLUME').value, '70%');
+  assert.ok(panel.embeds[0].data.fields.every(field => field.inline === false));
+  assert.equal(panel.embeds[0].data.thumbnail, undefined);
 
   const makeInteraction = action => {
     const interaction = {
