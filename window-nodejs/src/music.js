@@ -29,6 +29,7 @@ const errorLog = require('./error-log');
 const { panelPayload, panelKey, idleMenuPayload, queuePayload, queueTrackToken, queueReceiptPayload, playlistLibraryPayload, playlistDetailsPayload, playlistDeleteConfirmPayload } = require('./music-panel');
 const { lookupLyrics, lyricsPages, splitPages, parseLyricsSearchQuery, prefetchLyrics } = require('./music-lyrics');
 const { translateLyrics, romanizeLyrics, TARGET_LANGUAGES } = require('./music-lyrics-localization');
+const { relocateLyricsPanel } = require('./music-lyrics-panel');
 const {
   DEFAULT_PLAYER_COLOR,
   RGB_COLORS,
@@ -1296,6 +1297,8 @@ function attach(gid, message) {
   // Only the newest attached panel can control the current session.
   if (old && old.id !== message?.id) {
     old.delete().catch(() => {});
+    // Keep active lyrics directly below the newly attached player card.
+    relocateActiveLyricsPanels(gid, message);
   }
 
   // Player tidak lagi diedit secara berkala untuk progress masa.
@@ -2103,6 +2106,7 @@ function createLyricsSession(gid, userId, track, record, plainPages, options = {
     followEnabled: Boolean(options.followEnabled),
     followSequence: 0,
     interaction: null,
+    interactionReplyReplaced: false,
     panelMessage: null,
     translating: false,
     expiresAt: now + 15 * 60 * 1000
@@ -2234,29 +2238,80 @@ function lyricsPanelPayload(gid, session) {
   };
 }
 
+function relocateActiveLyricsPanels(gid, anchorMessage) {
+  const anchorChannel = anchorMessage?.channel;
+  const anchorChannelId = String(anchorMessage?.channelId || anchorChannel?.id || '');
+  if (!anchorChannel) return;
+
+  for (const session of [...lyricsPanels.values()]) {
+    if (session.guildId !== String(gid) ||
+        session.expiresAt <= Date.now() ||
+        !session.panelMessage) {
+      continue;
+    }
+
+    const previousMessage = session.panelMessage;
+    const isEphemeral = Boolean(previousMessage.flags?.has?.(MessageFlags.Ephemeral));
+    if (isEphemeral) {
+      const interactionChannelId = String(session.interaction?.channelId || '');
+      // An ephemeral reply cannot be moved to a different channel.
+      if (interactionChannelId && anchorChannelId &&
+          interactionChannelId !== anchorChannelId) {
+        continue;
+      }
+      if (typeof session.interaction?.followUp !== 'function') continue;
+    } else if (typeof anchorChannel.send !== 'function') {
+      continue;
+    }
+
+    void relocateLyricsPanel({
+      session,
+      previousMessage,
+      createReplacement: () => {
+        const payload = lyricsPanelPayload(gid, session);
+        if (isEphemeral) {
+          // Keep slash-command lyrics private when creating the replacement.
+          return session.interaction.followUp({
+            ...payload,
+            flags: MessageFlags.Ephemeral,
+            fetchReply: true
+          });
+        }
+        return anchorChannel.send(payload);
+      },
+      isCurrent: () =>
+        lyricsPanels.get(session.token) === session &&
+        session.expiresAt > Date.now() &&
+        state(gid).message?.id === anchorMessage.id
+    }).then(async moved => {
+      if (!moved) return;
+      if (isEphemeral) session.interactionReplyReplaced = true;
+      // Reflect any page/translation changes made while Discord created the replacement.
+      await editLyricsSession(session);
+    }).catch(error => {
+      console.error('Lyrics panel relocation:', error.message || error);
+    });
+  }
+}
+
 async function editLyricsSession(session) {
   if (!session || lyricsPanels.get(session.token) !== session) return false;
   const payload = lyricsPanelPayload(session.guildId, session);
 
-  if (session.interaction?.editReply) {
-    try {
-      session.panelMessage = await session.interaction.editReply(payload);
-      return true;
-    } catch (interactionError) {
-      if (session.panelMessage?.edit) {
-        try {
-          session.panelMessage = await session.panelMessage.edit(payload);
-          return true;
-        } catch {
-          // The panel may have been deleted or its webhook token may have expired.
-        }
-      }
-    }
-  }
-
+  // Edit the currently displayed message first. After an ephemeral panel is
+  // relocated, the original interaction reply is intentionally no longer used.
   if (session.panelMessage?.edit) {
     try {
       session.panelMessage = await session.panelMessage.edit(payload);
+      return true;
+    } catch {
+      // Fall back to the original deferred reply only before it is replaced.
+    }
+  }
+
+  if (!session.interactionReplyReplaced && session.interaction?.editReply) {
+    try {
+      session.panelMessage = await session.interaction.editReply(payload);
       return true;
     } catch {
       // Remove stale sessions instead of retrying an inaccessible message forever.
