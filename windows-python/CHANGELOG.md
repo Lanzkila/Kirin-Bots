@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:43 MYT_
 
+## 24 Dec 2026 • 23:43 MYT — `58bf9e4`
+
+**Document Python YouTube MP4 and Live compatibility helpers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58bf9e436a21fe26b032630c5a4bd042f632ad24)
+
+- ✏️ Updated: `windows-python/README.md`
+
 ## 24 Dec 2026 • 23:42 MYT — `550e9f4`
 
 **Remove unused YouTube description helper**  
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1516e685cec0862180352ad6dacd01158827803a)
 
 - ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:18 MYT — `4b63c13`
-
-**docs(python): expand non-Music panel parity roadmap**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4b63c1311105e1c7fc09d82751634a83534ef127)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
