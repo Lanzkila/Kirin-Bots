@@ -458,6 +458,7 @@ class DiscordBotRuntime(
                 intents += Intent.GuildMembers
             }
         } finally {
+            radioCommands.shutdown()
             presenceManager.stop()
             client = null
             runCatching { musicCommands.shutdown() }
