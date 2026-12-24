@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:04 MYT_
 
+## 25 Dec 2026 • 00:04 MYT — `7a31542`
+
+**Import Kord public interaction response extension**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7a3154273bf2808a597db1f79ecf0921184d511b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeCommandPort.kt`
+
 ## 25 Dec 2026 • 00:03 MYT — `610fea8`
 
 **Fix Android Kord response and embed builder imports for YouTube**  
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5a0e1777755de7bb8b04640f0240f35fa18315f)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:10 MYT — `8809eaa`
-
-**Simplify splash platform labels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8809eaa46299779859ea312b99c847868aa97163)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ---
 
