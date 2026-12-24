@@ -5,9 +5,7 @@ import asyncio
 import inspect
 import io
 import logging
-import math
 import re
-import time
 from collections.abc import Mapping
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -35,9 +33,12 @@ from core.youtube import (
 )
 from runtime.music_commands import _defer, _send
 from services.youtube_media import download_youtube_candidate, transcode_mp4_for_discord
-from services.yt_dlp import YtDlpError
+from services.yt_dlp import YtDlpError, YtDlpTimeoutError
 
 
+LIVE_PANEL_FOOTER = "Kirin-Bots · YouTube Live"
+LIVE_PANEL_REFRESH_PREFIX = "kirin:ytlive:refresh:"
+VIDEO_PANEL_FOOTER = "Kirin-Bots · YouTube Video"
 VIDEO_PLAYER_PANEL_FOOTER = "Kirin-Bots · YouTube Video Player"
 VIDEO_PANEL_REFRESH_PREFIX = "kirin:ytvideo:refresh:"
 REFRESH_ID_PATTERN = re.compile(r"^kirin:ytvideo:refresh:([A-Za-z0-9_-]{11})$")
@@ -114,6 +115,11 @@ async def check_embeddability(
             )
             if isinstance(payload, bytes):
                 import json
+                if len(payload) > 512 * 1024:
+                    return {
+                        "status": "PRECHECK_FAILED",
+                        "reason": "Respons oEmbed YouTube melebihi had saiz.",
+                    }
                 try:
                     metadata = json.loads(payload) if payload else None
                 except (UnicodeDecodeError, ValueError):
@@ -186,6 +192,8 @@ async def check_embeddability(
 
 
 def _map_ytdlp_youtube_error(error: BaseException) -> YouTubeError:
+    if isinstance(error, YtDlpTimeoutError):
+        return YouTubeError("EXTRACTION_TIMEOUT", "Pemeriksaan yt-dlp melebihi had masa.")
     detail = str(error) or "yt-dlp gagal membaca video."
     lower = detail.lower()
     if re.search(r"playback on other websites has been disabled|embedding.*disabled|embed.*disabled", lower):
@@ -1007,6 +1015,255 @@ class YouTubeRuntime:
             "status": "VIDEO_PANEL_REFRESHED",
             "videoId": selected_video_id,
             "title": safe_youtube_message(metadata.get("title") or "YouTube Video"),
+        }
+
+    def create_live_panel_embed(
+        self,
+        parsed: Mapping[str, Any],
+        metadata: Mapping[str, Any] | None = None,
+    ) -> Any:
+        source = metadata if isinstance(metadata, Mapping) else {}
+        state = resolve_live_state(source)
+        title = safe_youtube_message(source.get("title") or "YouTube Live", 256)
+        channel = safe_youtube_message(
+            source.get("channel") or source.get("uploader") or source.get("creator") or "Channel YouTube",
+            256,
+        )
+        if source.get("_lookupError"):
+            description = (
+                "Metadata siaran belum dapat dibaca. Preview YouTube masih dicuba melalui "
+                "pautan asal; tekan REFRESH untuk menyemak semula metadata."
+            )
+        else:
+            defaults = {
+                "LIVE": "Siaran langsung sedang berlangsung.",
+                "UPCOMING": "Siaran langsung belum bermula.",
+                "ENDED": "Siaran langsung ini telah tamat.",
+                "NOT_LIVE": "Video ini bukan siaran langsung.",
+                "UNKNOWN": "Status siaran belum dapat dipastikan.",
+            }
+            description = safe_youtube_message(
+                source.get("description") or defaults.get(state["key"], defaults["UNKNOWN"]),
+                900,
+            )
+        duration = format_live_duration(source.get("duration")) or {
+            "LIVE": "Sedang berlangsung",
+            "UPCOMING": "Belum bermula",
+        }.get(state["key"], "Tidak tersedia")
+        viewer_value = (
+            format_viewer_count(source.get("concurrent_view_count"))
+            if state["key"] == "LIVE"
+            else "—"
+        )
+        embed = self.discord.Embed(
+            title=title,
+            description=description[:4096],
+            colour=state["color"],
+        )
+        embed.set_author(name="KIRIN LIVE PLAYER")
+        embed.add_field(name="STATUS", value=state["label"], inline=True)
+        embed.add_field(name="PENONTON", value=viewer_value, inline=True)
+        embed.add_field(name="DURASI", value=duration, inline=True)
+        embed.add_field(name="CHANNEL", value=channel or "Channel YouTube", inline=False)
+        if state["key"] == "UPCOMING":
+            try:
+                timestamp = int(source.get("release_timestamp"))
+            except (TypeError, ValueError, OverflowError):
+                timestamp = 0
+            if timestamp > 0:
+                embed.add_field(name="MULA", value=f"<t:{timestamp}:R>", inline=True)
+        thumbnail = live_thumbnail(source, str(parsed.get("videoId") or ""))
+        if thumbnail:
+            embed.set_image(url=thumbnail)
+        embed.set_footer(text=LIVE_PANEL_FOOTER)
+        return embed
+
+    def _build_live_panel_view(
+        self,
+        parsed: Mapping[str, Any],
+    ) -> Any:
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            raise RuntimeError("Pycord tidak menyediakan Discord UI View/Button.")
+        video_id = str(parsed.get("videoId") or "")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            raise ValueError("ID YouTube Live tidak sah.")
+        link_style = getattr(styles, "link", None)
+        secondary_style = getattr(styles, "secondary", None)
+        if link_style is None or secondary_style is None:
+            raise RuntimeError("Pycord tidak menyediakan ButtonStyle link/secondary.")
+        view = view_type(timeout=15 * 60)
+        view.add_item(button_type(
+            style=link_style,
+            label="TONTON LIVE",
+            url=f"https://www.youtube.com/live/{video_id}",
+        ))
+        refresh = button_type(
+            style=secondary_style,
+            label="REFRESH",
+            custom_id=LIVE_PANEL_REFRESH_PREFIX + video_id,
+        )
+
+        async def refresh_callback(interaction: Any) -> None:
+            result = await self.refresh_live_panel(interaction, video_id)
+            if result.get("status") != "LIVE_PANEL_REFRESHED":
+                await self._send_interaction_error(
+                    interaction,
+                    "❌ Panel YouTube Live tidak dapat dikemas kini: "
+                    + str(result.get("reason") or "metadata tidak tersedia.")[:400],
+                )
+
+        refresh.callback = refresh_callback
+        view.add_item(refresh)
+        return view
+
+    async def read_live_metadata(self, parsed: Mapping[str, Any]) -> dict[str, Any]:
+        try:
+            metadata = await asyncio.wait_for(
+                self.ytdlp.fetch_youtube_metadata(str(parsed.get("canonicalUrl") or "")),
+                timeout=LIVE_METADATA_TIMEOUT_SECONDS,
+            )
+            return dict(metadata)
+        except Exception as error:
+            return {"_lookupError": str(error)[:220]}
+
+    async def send_live_link_to_channel(
+        self,
+        channel: Any,
+        parsed: Mapping[str, Any],
+        *,
+        metadata: Mapping[str, Any] | None = None,
+        title: object = None,
+    ) -> dict[str, Any]:
+        try:
+            _can_send, embed_allowed = self._channel_access(channel, require_attachments=False)
+        except YouTubeError as error:
+            return {"status": error.code, "reason": str(error)}
+
+        selected_metadata = metadata if isinstance(metadata, Mapping) else {}
+        selected_title = safe_youtube_message(title or selected_metadata.get("title") or "YouTube Live")
+        preview_url = f"https://www.youtube.com/live/{parsed.get('videoId')}"
+        try:
+            preview = await channel.send(
+                preview_url,
+                allowed_mentions=self.discord.AllowedMentions.none(),
+            )
+        except Exception as error:
+            return {
+                "status": "DISCORD_SEND_FAILED",
+                "videoId": parsed.get("videoId"),
+                "watchUrl": parsed.get("canonicalUrl"),
+                "reason": "Discord gagal menghantar pautan preview YouTube Live: " + str(error)[:400],
+            }
+
+        live_state = resolve_live_state(selected_metadata)["key"]
+        if not embed_allowed:
+            return {
+                "status": "LIVE_PREVIEW_SENT",
+                "videoId": parsed.get("videoId"),
+                "watchUrl": parsed.get("canonicalUrl"),
+                "title": selected_title,
+                "previewMessageId": _id(preview) or None,
+                "liveState": live_state,
+                "previewAllowed": False,
+            }
+
+        try:
+            panel = await channel.send(
+                embed=self.create_live_panel_embed(parsed, selected_metadata),
+                view=self._build_live_panel_view(parsed),
+                allowed_mentions=self.discord.AllowedMentions.none(),
+            )
+            return {
+                "status": "LIVE_PANEL_SENT",
+                "videoId": parsed.get("videoId"),
+                "watchUrl": parsed.get("canonicalUrl"),
+                "title": selected_title,
+                "previewMessageId": _id(preview) or None,
+                "panelMessageId": _id(panel) or None,
+                "messageId": _id(panel) or None,
+                "liveState": live_state,
+                "previewAllowed": True,
+            }
+        except Exception as error:
+            return {
+                "status": "LIVE_PREVIEW_SENT",
+                "videoId": parsed.get("videoId"),
+                "watchUrl": parsed.get("canonicalUrl"),
+                "title": selected_title,
+                "previewMessageId": _id(preview) or None,
+                "liveState": live_state,
+                "previewAllowed": True,
+                "reason": (
+                    "Preview asal berjaya dihantar tetapi panel metadata gagal dihantar: "
+                    + str(error)[:320]
+                ),
+            }
+
+    async def refresh_live_panel(
+        self,
+        interaction: Any,
+        video_id: str | None = None,
+    ) -> dict[str, Any]:
+        data = getattr(interaction, "data", {})
+        custom_id = str(
+            getattr(interaction, "custom_id", "")
+            or (data.get("custom_id") if isinstance(data, Mapping) else "")
+            or (LIVE_PANEL_REFRESH_PREFIX + str(video_id or ""))
+        )
+        match = re.fullmatch(r"kirin:ytlive:refresh:([A-Za-z0-9_-]{11})", custom_id)
+        if not match:
+            return {"status": "INVALID_LIVE_PANEL", "reason": "ID refresh panel tidak sah."}
+        message = getattr(interaction, "message", None)
+        client = getattr(interaction, "client", None)
+        bot_user_id = _id(getattr(client, "user", None))
+        author_id = _id(getattr(message, "author", None))
+        embeds = getattr(message, "embeds", None)
+        footer_matches = isinstance(embeds, (list, tuple)) and any(
+            _embed_footer_text(embed) == LIVE_PANEL_FOOTER for embed in embeds
+        )
+        if (
+            not message
+            or not bot_user_id
+            or author_id != bot_user_id
+            or not footer_matches
+            or not callable(getattr(message, "edit", None))
+        ):
+            return {
+                "status": "INVALID_LIVE_PANEL",
+                "reason": "Mesej ini bukan panel YouTube Live milik bot.",
+            }
+
+        parsed = {
+            "videoId": match.group(1),
+            "canonicalUrl": f"https://www.youtube.com/watch?v={match.group(1)}",
+        }
+        response = getattr(interaction, "response", None)
+        is_done = getattr(response, "is_done", None)
+        if not (callable(is_done) and is_done()):
+            defer = getattr(response, "defer", None)
+            if callable(defer):
+                await defer()
+        metadata = await self.read_live_metadata(parsed)
+        try:
+            await message.edit(
+                embed=self.create_live_panel_embed(parsed, metadata),
+                view=self._build_live_panel_view(parsed),
+                allowed_mentions=self.discord.AllowedMentions.none(),
+            )
+        except Exception as error:
+            return {
+                "status": "LIVE_PANEL_REFRESH_FAILED",
+                "reason": str(error)[:300],
+            }
+        return {
+            "status": "LIVE_PANEL_REFRESHED",
+            "videoId": parsed["videoId"],
+            "liveState": resolve_live_state(metadata)["key"],
+            "metadataAvailable": not bool(metadata.get("_lookupError")),
         }
 
     def register_commands(self, bot: Any, bridge: Any) -> None:
