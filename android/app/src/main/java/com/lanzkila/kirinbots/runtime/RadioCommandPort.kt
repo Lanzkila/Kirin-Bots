@@ -578,11 +578,44 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
         }
     }
 
-    private fun MessageBuilder.buildRadioPanel(state: RadioPlaybackState) {
+    private fun MessageBuilder.buildRadioPanel(
+        state: RadioPlaybackState,
+        metadata: RadioPanelMetadata? = metadataStates[state.guildId]
+    ) {
         content = null
         embeds = mutableListOf()
         components = mutableListOf()
         val statusText = state.status.uppercase(Locale.ROOT)
+        val currentTrack = metadata?.currentTrack
+        val nowPlaying = when {
+            currentTrack == null && metadata?.status == "checking" -> "Mencari metadata ICY…"
+            currentTrack == null && metadata?.status == "listening" -> "Menunggu tajuk lagu…"
+            currentTrack == null && metadata?.status == "unsupported" -> "Stesen tidak menyediakan metadata ICY."
+            currentTrack == null -> "Metadata belum tersedia."
+            currentTrack.artist.isNotBlank() && currentTrack.title.isNotBlank() ->
+                safe(currentTrack.artist).take(200) + " — " + safe(currentTrack.title).take(300)
+            else -> safe(currentTrack.streamTitle).take(450)
+        }
+        val stationInfo = metadata?.stationInfo
+        val stationInfoText = stationInfo?.let { info ->
+            buildList {
+                if (info.name.isNotBlank() && !info.name.equals(state.stationName, ignoreCase = true)) {
+                    add("Name: " + safe(info.name).take(200))
+                }
+                if (info.genre.isNotBlank()) add("Genre: " + safe(info.genre).take(200))
+                if (info.bitrateKbps > 0) add("Bitrate: " + info.bitrateKbps + " kbps")
+                if (info.description.isNotBlank()) add("Info: " + safe(info.description).take(300))
+            }.joinToString("\n").take(1000)
+        }.orEmpty()
+        val historyText = metadata?.history.orEmpty().take(5).mapIndexed { index, track ->
+            val label = if (track.artist.isNotBlank() && track.title.isNotBlank()) {
+                track.artist + " — " + track.title
+            } else {
+                track.streamTitle
+            }
+            (index + 1).toString() + ". " + safe(label).take(180)
+        }.joinToString("\n").take(1000)
+
         embed {
             color = when (state.status) {
                 "live" -> Color(0x57F287)
@@ -599,13 +632,34 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
             }
             field {
                 name = "LIVE SINCE"
-                value = if (state.startedAtMillis > 0L) "<t:" + (state.startedAtMillis / 1000L) + ":R>" else "—"
+                value = if (state.startedAtMillis > 0L) {
+                    "<t:" + (state.startedAtMillis / 1000L) + ":R>"
+                } else "—"
                 inline = true
             }
             field {
                 name = "VOICE"
                 value = if (state.voiceChannelId.isNotBlank()) "<#" + state.voiceChannelId + ">" else "—"
                 inline = true
+            }
+            field {
+                name = "NOW PLAYING"
+                value = nowPlaying.ifBlank { "Metadata belum tersedia." }.take(1000)
+                inline = false
+            }
+            if (stationInfoText.isNotBlank()) {
+                field {
+                    name = "STATION INFO"
+                    value = stationInfoText
+                    inline = false
+                }
+            }
+            if (historyText.isNotBlank()) {
+                field {
+                    name = "RECENT TRACKS"
+                    value = historyText
+                    inline = false
+                }
             }
             field {
                 name = "STREAM SOURCE"
@@ -619,7 +673,10 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     inline = false
                 }
             }
-            footer { text = "Kirin Radio • Dedicated controls" }
+            if (metadata?.artwork?.let { RadioArtworkPolicy.isTrustedArtworkUrl(it.url) } == true) {
+                thumbnail { url = metadata.artwork.url }
+            }
+            footer { text = "Kirin Radio • Dedicated controls • ICY metadata and artwork" }
         }
         actionRow {
             interactionButton(ButtonStyle.Primary, "kirin_radio:pause:" + state.guildId) {
