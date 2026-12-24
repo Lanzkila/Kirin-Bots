@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:31 MYT_
+_Generated: 24 Dec 2026 • 23:32 MYT_
+
+## 24 Dec 2026 • 23:32 MYT — `8b29223`
+
+**Register YouTube commands synchronously during bot setup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b29223bf8eb521a7ce910c2dad0e2cbd8381aa5)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
+## 24 Dec 2026 • 23:31 MYT — `eafe2de`
+
+**Port YouTube native preview player and refresh panel to Python**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eafe2de18c473516fac67c661b4e83565fa077d0)
+
+- ➕ Added: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:30 MYT — `baa0149`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/51ed2d29769977c4a9d8bc4a374f1ee493af5d56)
 
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 20:05 MYT — `d39b31f`
-
-**fix(python): send AniList V2 feed views without legacy embeds**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d39b31fb51cf318f245ce645055823230e3b4577)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:05 MYT — `7f6168b`
-
-**feat(python): match AniList feed Components V2 card**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f6168ba1d77cedf7f90a33e7a78b01ca2fc1b47)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
