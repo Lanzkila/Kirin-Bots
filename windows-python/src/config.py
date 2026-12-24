@@ -116,6 +116,8 @@ class Settings:
     twitch_client_id: str = field(default="", repr=False)
     twitch_client_secret: str = field(default="", repr=False)
     telegram_bot_token: str = field(default="", repr=False)
+    youtube_max_upload_bytes: int = 19_000_000
+    youtube_max_source_bytes: int = 256 * 1024 * 1024
 
     @classmethod
     def from_environment(
@@ -153,6 +155,12 @@ class Settings:
         twitch_client_secret = str(values.get("TWITCH_CLIENT_SECRET", "")).strip()
         telegram_bot_token = str(values.get("TELEGRAM_BOT_TOKEN", "")).strip()
         try:
+            from core.youtube import parse_source_limit, parse_upload_limit
+            youtube_max_upload_bytes = parse_upload_limit(values.get("KIRIN_YOUTUBE_MAX_UPLOAD_BYTES"))
+            youtube_max_source_bytes = parse_source_limit(values.get("KIRIN_YOUTUBE_MAX_SOURCE_BYTES"))
+        except ValueError as error:
+            raise ConfigurationError(str(error)) from error
+        try:
             from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
             ZoneInfo(bot_timezone)
         except (ZoneInfoNotFoundError, ValueError) as error:
@@ -160,4 +168,5 @@ class Settings:
         return cls(
             token, data_dir, ffmpeg_path, yt_dlp_path, log_level, bot_owner_id,
             gemini_api_key, bot_timezone, twitch_client_id, twitch_client_secret, telegram_bot_token,
+            youtube_max_upload_bytes, youtube_max_source_bytes,
         )
