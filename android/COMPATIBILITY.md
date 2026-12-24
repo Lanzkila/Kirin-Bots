@@ -42,6 +42,13 @@ The Android app uses the native `youtubedl-android` runtime. The Engine Manager 
 
 The music path uses Koe/DAVE and progressive Opus packet delivery. Voice support is not considered fully accepted until audible playback, reconnect, packet timing, audio focus, Bluetooth routing and long-session stability are verified on physical devices and a controlled Discord server.
 
+### Node.js parity additions (still WIP)
+
+- `/yt` is a preview command, not a replacement for `/video` or the music player. It validates a single HTTPS YouTube video URL, posts the canonical watch URL for Discord's native player, then posts a metadata/thumbnail embed. Prefix aliases are `~yt` and `~youtube`, subject to each guild's configured prefix.
+- `/presence` is owner-only and reuses the Android global Presence settings and manager. Owner verification uses the Discord application record and fails closed when the owner cannot be confirmed.
+- `/radio` uses per-server saved station IDs or a validated temporary HTTP(S) stream URL. FFmpegKit converts the live stream to Opus for the existing Koe voice transport in bounded five-minute segments, with reconnect backoff and a dedicated control panel. Current parity does not yet include Node.js ICY StreamTitle parsing, station metadata or track artwork. Radio HTTP redirects and real stream servers still require security/compatibility acceptance; public-DNS validation alone is not proof of a safe final playback destination.
+- The Radio panel refreshes connection state independently of the Music panel. Playback must still be tested on a real Discord server/device; no source-only CI result proves audible output.
+
 ## Platform lifecycle
 
 - The user starts and stops the bot from the app.
