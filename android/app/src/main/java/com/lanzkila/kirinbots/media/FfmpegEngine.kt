@@ -167,9 +167,13 @@ class FfmpegEngine {
         bitrate: String = "128k",
         filters: List<String> = emptyList(),
         seekSeconds: Long = 0L,
+        maxDurationSeconds: Long? = null,
         onTaskStarted: (Long) -> Unit = {},
         onFrame: suspend (ByteArray) -> Unit
     ): Long = withContext(Dispatchers.IO) {
+        require(maxDurationSeconds == null || maxDurationSeconds in 1L..600L) {
+            "Streaming segment duration must be between 1 and 600 seconds."
+        }
         val uri = android.net.Uri.parse(inputUrl)
         require(uri.scheme in setOf("https", "http") && !uri.host.isNullOrBlank()) {
             "Direct audio URL is invalid."
@@ -208,6 +212,7 @@ class FfmpegEngine {
             "-ac", "2"
         )
         if (filters.isNotEmpty()) arguments += listOf("-af", filters.joinToString(","))
+        maxDurationSeconds?.let { arguments += listOf("-t", it.toString()) }
         arguments += listOf("-flush_packets", "1", "-f", "ogg", output.absolutePath)
 
         val taskId = FfmpegLiveConsoleMonitor.begin("Live audio download / Opus stream")
