@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:36 MYT_
+_Generated: 24 Dec 2026 • 22:43 MYT_
+
+## 24 Dec 2026 • 22:43 MYT — `f03e2dc`
+
+**Document live radio metadata behavior**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f03e2dc4023e228b87836efc4b7fa0ac54801498)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+
+## 24 Dec 2026 • 22:43 MYT — `4749938`
+
+**Test ICY metadata parsing and radio panel updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4749938e5bfcf7474277fe951fd4a5126466bfec)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
+## 24 Dec 2026 • 22:43 MYT — `2fe6a68`
+
+**Add live ICY metadata reader to Kirin Radio**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2fe6a6890320b632799a5d30c3bc9ecfb5289bb6)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 22:36 MYT — `9461870`
 
@@ -684,27 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e165d6435b789007d675215987559067fa38087)
 
 - ✏️ Updated: `window-nodejs/docs/youtube-native-preview.md`
-
-## 24 Dec 2026 • 01:14 MYT — `372596e`
-
-**docs(youtube): add YouTube Music video preview support**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/372596e2a349c43a9f9993df430ca02d976ce0a3)
-
-- ✏️ Updated: `window-nodejs/README.md`
-
-## 24 Dec 2026 • 01:14 MYT — `9dc4c77`
-
-**test(youtube): cover YouTube Music video preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9dc4c77a98340b03b7ea85a943cc55e2d4e064f4)
-
-- ✏️ Updated: `window-nodejs/test/youtube.test.js`
-
-## 24 Dec 2026 • 01:13 MYT — `82b7e83`
-
-**docs(youtube): clarify YouTube Music video URL normalization**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/82b7e83db4bcddf842c4727e6ae5376490311ec2)
-
-- ✏️ Updated: `window-nodejs/src/youtube.js`
 
 ---
 
