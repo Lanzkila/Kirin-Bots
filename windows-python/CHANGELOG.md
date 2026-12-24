@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:23 MYT_
+_Generated: 24 Dec 2026 • 23:24 MYT_
+
+## 24 Dec 2026 • 23:24 MYT — `7aa1171`
+
+**Match translation selection and cleanly stop lyric follow**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7aa117101be969d1cc42754a1e4e22a3f5904bcd)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 24 Dec 2026 • 23:23 MYT — `0803df4`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/39f7f528cb5c024cf208d604a804235aaab6c8b8)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 19:58 MYT — `59adf44`
-
-**test(python): cover MAL News card actions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/59adf4403fea7e3bb4d30031110077c76e7149b0)
-
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
