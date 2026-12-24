@@ -1,3 +1,13 @@
+Windows NodeJS 2.2.3 — Radio ICY/artwork and Music Lyrics panel placement (WIP 2026-12-25)
+- [DONE] Add the independent ICY metadata reader for StreamTitle and station response headers; keep metadata parsing separate from the FFmpeg audio stream.
+- [DONE] Add five-track session history and exact artist/title iTunes artwork lookup with trusted HTTPS mzstatic.com host validation.
+- [DONE] Compact the Radio panel into structured status rows and separated Now Playing, Station Info and Recent Tracks sections.
+- [DONE] Add safe Lyrics panel relocation below the latest Music Player panel; preserve the active page/display mode and send the new panel before deleting the previous one.
+- [DONE] Keep slash-command Lyrics panels ephemeral and prevent cross-channel relocation; add stale-operation and failed-delivery regression coverage.
+- [DONE] Pass Windows Node.js syntax validation and all 179 tests (0 failures) in [CI #51611365617](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51611365617). Windows Desktop CI [#51611365476](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51611365476) also passed.
+- [TODO] Verify actual Radio audio, station ICY metadata/artwork, reconnect and panel controls on a controlled Discord server.
+- [TODO] Verify Music/Lyrics panel ordering, ephemeral privacy and relocation behavior in a live Discord client.
+- Scope: Windows Node.js source only (`window-nodejs/`); Windows Desktop consumes the shared source. Android and Windows Python are unchanged.
 Windows NodeJS 2.2.2 — Native YouTube preview with Live panel disabled (WIP)
 - [DONE] Route both slash `/yt` and prefix `~yt` through the existing `sendPlayerToChannel()` flow so Discord can render the original YouTube thumbnail and native player.
 - [DONE] Accept `music.youtube.com/watch?v=...` Share links and normalize them to the same canonical YouTube watch URL using the video ID.
