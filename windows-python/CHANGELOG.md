@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:14 MYT_
 
+## 24 Dec 2026 • 23:14 MYT — `37d4c91`
+
+**Prepare Python music panel for lyrics feature parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/37d4c9134bfb656cf77d0419ceeeb773b7a37efe)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+
+## 24 Dec 2026 • 23:14 MYT — `eafd88e`
+
+**Align lyric romanization tests with Python public API**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eafd88ec45d30b5be1994be551db53383462ec15)
+
+- ✏️ Updated: `windows-python/tests/test_music_lyrics_localization.py`
+
 ## 24 Dec 2026 • 23:14 MYT — `4311619`
 
 **Test Python lyrics translation and romanization parity**  
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7ec7c342f38d9c45c8a2b533971457c40d8383bd)
 
 - ✏️ Updated: `windows-python/src/runtime/telegram_bridge.py`
-
-## 21 Dec 2026 • 19:42 MYT — `9f85bb6`
-
-**fix(python): retain select option helper for music pickers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9f85bb6a354a77a27c8240a6765a162d40f42c21)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 21 Dec 2026 • 19:41 MYT — `a7593c2`
-
-**fix(python): escape newline in idle music details**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7593c2be9c0a854825fedf14c543794c236235b)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ---
 
