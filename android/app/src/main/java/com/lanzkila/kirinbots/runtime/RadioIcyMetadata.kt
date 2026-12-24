@@ -6,6 +6,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.Headers
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -168,7 +169,7 @@ internal object RadioArtworkPolicy {
     }
 
     fun isTrustedArtworkUrl(value: String): Boolean {
-        val url = runCatching { HttpUrl.get(value) }.getOrNull() ?: return false
+        val url = runCatching { value.toHttpUrl() }.getOrNull() ?: return false
         return url.isHttps &&
             url.username.isEmpty() &&
             url.password.isEmpty() &&
@@ -192,7 +193,7 @@ internal object RadioArtworkPolicy {
             ) continue
             val original = item.optString("artworkUrl100")
             if (!isTrustedArtworkUrl(original)) continue
-            val url = HttpUrl.get(original)
+            val url = original.toHttpUrl()
             val largerPath = url.encodedPath.replace(
                 Regex("/100x100bb(?=\\.|/|$)", RegexOption.IGNORE_CASE),
                 "/600x600bb"
