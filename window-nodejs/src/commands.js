@@ -153,8 +153,8 @@ const commands = [
     .addIntegerOption(o => o.setName('amount').setDescription('Volume 10–150%').setMinValue(10).setMaxValue(150).setRequired(true)),
   new SlashCommandBuilder().setName('radio').setDescription('Mainkan radio internet secara LIVE')
     .addSubcommand(s => s.setName('list').setDescription('Lihat senarai stesen radio server'))
-    .addSubcommand(s => s.setName('play').setDescription('Mainkan stesen radio dalam voice channel')
-      .addStringOption(o => o.setName('station_id').setDescription('ID daripada /radio list').setMinLength(8).setMaxLength(8).setRequired(true)))
+    .addSubcommand(s => s.setName('play').setDescription('Mainkan URL stream sementara atau stesen tersimpan')
+      .addStringOption(o => o.setName('source').setDescription('URL HTTP/HTTPS untuk ujian, atau Station ID daripada /radio add').setMaxLength(2048).setRequired(true)))
     .addSubcommand(s => s.setName('nowplaying').setDescription('Lihat stesen radio yang sedang dimainkan'))
     .addSubcommand(s => s.setName('stop').setDescription('Hentikan radio dan keluar voice channel'))
     .addSubcommand(s => s.setName('add').setDescription('Tambah URL stream radio (Manage Server)')
