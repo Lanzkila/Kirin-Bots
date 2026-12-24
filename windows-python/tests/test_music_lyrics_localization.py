@@ -40,11 +40,14 @@ class LyricsLocalizationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(MusicLyricsLocalization.romanize("アイドル")["text"], "aidoru")
         self.assertEqual(MusicLyricsLocalization.romanize("君のなまえ")["text"], "君nonamae")
         self.assertEqual(MusicLyricsLocalization.romanize("がっこう")["text"], "gakkou")
+        self.assertEqual(MusicLyricsLocalization.romanize("しんよう")["text"], "shin'you")
 
     def test_romanizes_korean_syllables_with_revised_romanization(self):
         result = MusicLyricsLocalization.romanize("안녕하세요")
         self.assertEqual(result["text"], "annyeonghaseyo")
         self.assertEqual(result["languages"], ["Korean Revised Romanization"])
+        linked = MusicLyricsLocalization.romanize("한국어")
+        self.assertEqual(linked["text"], "hangugeo")
 
     def test_manual_search_query_requires_both_title_and_artist(self):
         self.assertEqual(
