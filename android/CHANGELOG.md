@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:15 MYT_
 
+## 25 Dec 2026 • 00:15 MYT — `18868ce`
+
+**Use Kord member DSLs for ephemeral responses and interaction buttons**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/18868ced652e7613a2c06527bafc72b0736ca02e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+
 ## 25 Dec 2026 • 00:15 MYT — `616fd73`
 
 **Fix Radio API visibility and runtime constant declaration**  
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/63ceb7e8017a6ff092e33672334fe7f87906ad56)
 
 - ✏️ Updated: `android/release notes/0.3.25.md`
-
-## 20 Dec 2026 • 19:51 MYT — `d9ff75a`
-
-**docs(android): note app bar validation status**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9ff75a18541258ee657ec699474a1ec9775f85c)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
