@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:38 MYT_
+_Generated: 24 Dec 2026 • 23:39 MYT_
+
+## 24 Dec 2026 • 23:38 MYT — `b97bfa1`
+
+**Test YouTube oEmbed inspection and MP4 attachment path**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b97bfa16b7dee97eaef2fbff8114e0a96ad3ce82)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_runtime.py`
 
 ## 24 Dec 2026 • 23:38 MYT — `b393e73`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d1d278bc0ebe71f11559b6f1e8bfc1bbacf5965)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:13 MYT — `1e4bde1`
-
-**test(python): cover Community suggestion button parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e4bde12a017c79de108aaad0e694c9f7b5b368d)
-
-- ✏️ Updated: `windows-python/tests/test_community.py`
 
 ---
 
