@@ -136,10 +136,25 @@ function fakeVoiceApi() {
         player.emit('idle');
         return true;
       };
+      player.pause = () => {
+        player.state.status = 'paused';
+        return true;
+      };
+      player.unpause = () => {
+        player.state.status = 'playing';
+        return true;
+      };
       players.push(player);
       return player;
     },
-    createAudioResource: stream => ({ stream })
+    createAudioResource: (stream, options) => ({
+      stream,
+      options,
+      volume: {
+        value: 1,
+        setVolume(value) { this.value = value; }
+      }
+    })
   };
   return { voiceApi, connection, players };
 }
@@ -291,6 +306,88 @@ test('rejects unsupported stream protocols and unknown station IDs before joinin
   await assert.rejects(manager.play(context, 'rtmp://radio.example.org/live', musicState), /HTTP atau HTTPS/);
   await assert.rejects(manager.play(context, 'unknown1', musicState), /Station ID tidak dijumpai/);
   assert.equal(joined, false);
+});
+
+test('creates a dedicated radio panel with independent playback and volume controls', async t => {
+  const directory = makeTemporaryDirectory();
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const { voiceApi, players } = fakeVoiceApi();
+  const child = fakeChildProcess();
+  const manager = createRadioManager({
+    stationFile: path.join(directory, 'stations.json'),
+    lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
+    voiceApi,
+    ffmpegPath: 'ffmpeg-test',
+    spawnProcess: () => {
+      queueMicrotask(() => child.emit('spawn'));
+      return child;
+    }
+  });
+  const station = await manager.addStation('guild-a', 'Panel Radio', 'https://radio.example.org/live');
+  const context = {
+    guildId: 'guild-a',
+    guild: { voiceAdapterCreator: {} },
+    member: { voice: { channel: { id: 'voice-a' } } }
+  };
+  const session = await manager.play(context, station.id, {
+    connection: null, current: null, queue: [], player: { state: { status: 'idle' } }
+  });
+  const panelMessage = { id: 'panel-radio-1', edit: async payload => { panelMessage.payload = payload; } };
+  manager.setPanelMessage('guild-a', panelMessage);
+
+  const panel = manager.panelPayload(session);
+  const rows = panel.components.map(row => row.toJSON());
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows[0].components.map(button => button.label), ['Pause', 'Vol −', 'Vol +', 'Mute', 'Reconnect']);
+  assert.deepEqual(rows[1].components.map(button => button.label), ['Stop Radio']);
+  assert.equal(panel.embeds[0].data.title, 'KIRIN RADIO • LIVE PLAYER');
+  assert.equal(panel.embeds[0].data.fields.find(field => field.name === 'VOLUME').value, '70%');
+
+  const makeInteraction = action => {
+    const interaction = {
+      customId: 'kirin_radio:' + action + ':guild-a',
+      guildId: 'guild-a',
+      message: panelMessage,
+      member: { voice: { channel: { id: 'voice-a' } } },
+      memberPermissions: { has: () => false },
+      isButton: () => true,
+      update: async payload => { interaction.updated = payload; },
+      deferUpdate: async () => { interaction.deferred = true; },
+      reply: async payload => { interaction.replied = payload; },
+      followUp: async payload => { interaction.followed = payload; }
+    };
+    return interaction;
+  };
+
+  let interaction = makeInteraction('volume_up');
+  await manager.component(interaction);
+  assert.equal(interaction.updated.embeds[0].data.fields.find(field => field.name === 'VOLUME').value, '80%');
+  assert.equal(players[0].resource.volume.value, 0.8);
+
+  interaction = makeInteraction('mute');
+  await manager.component(interaction);
+  assert.equal(interaction.updated.embeds[0].data.fields.find(field => field.name === 'VOLUME').value, 'MUTED');
+  assert.equal(players[0].resource.volume.value, 0);
+
+  interaction = makeInteraction('mute');
+  await manager.component(interaction);
+  assert.equal(players[0].resource.volume.value, 0.8);
+
+  interaction = makeInteraction('pause');
+  await manager.component(interaction);
+  assert.equal(interaction.updated.embeds[0].data.fields.find(field => field.name === 'STATUS').value, 'PAUSED');
+
+  interaction = makeInteraction('pause');
+  await manager.component(interaction);
+  assert.equal(interaction.updated.embeds[0].data.fields.find(field => field.name === 'STATUS').value, 'LIVE');
+
+  interaction = makeInteraction('volume_down');
+  interaction.member.voice.channel.id = 'other-voice';
+  await manager.component(interaction);
+  assert.equal(interaction.replied.content.includes('Masuk voice channel'), true);
+
+  manager.stop('guild-a');
+  assert.equal(child.killed, true);
 });
 
 test('refuses to start radio while the Music Player owns an active voice session', async t => {
