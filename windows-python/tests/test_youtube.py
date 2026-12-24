@@ -153,7 +153,7 @@ class YouTubePolicyTests(unittest.TestCase):
         self.assertEqual(format_viewer_count(-1), "Tidak tersedia")
         self.assertEqual(format_live_duration(3661), "1:01:01")
         self.assertEqual(format_live_duration(59), "0:59")
-        self.assertEqual(safe_youtube_filename('../A:B?.mp4'), "A B .mp4")
+        self.assertEqual(safe_youtube_filename('../A:B?.mp4'), "A B.mp4")
         self.assertEqual(safe_youtube_message("  hi\n @everyone  "), "hi @everyone")
 
     def test_highest_resolution_scans_formats_and_thumbnail_is_host_restricted(self):
