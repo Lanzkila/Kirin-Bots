@@ -12,7 +12,8 @@ const {
   createRadioManager,
   isPublicIp,
   validateRadioUrl,
-  ffmpegArguments
+  ffmpegArguments,
+  createIcyMetadataParser
 } = require('../src/kirin-radio');
 
 test('blocks private, loopback, link-local and reserved addresses', () => {
@@ -61,6 +62,32 @@ test('rejects unsupported protocols, credentials, local hosts and private IP lit
   }), /DNS/);
 });
 
+test('parses ICY metadata packets across arbitrary network chunk boundaries', () => {
+  const buildFrame = (interval, title) => {
+    const raw = Buffer.from("StreamTitle='" + title + "';", 'utf8');
+    const paddedLength = Math.ceil(raw.length / 16) * 16;
+    const padded = Buffer.alloc(paddedLength);
+    raw.copy(padded);
+    return Buffer.concat([Buffer.alloc(interval, 0x55), Buffer.from([paddedLength / 16]), padded]);
+  };
+
+  const results = [];
+  const parser = createIcyMetadataParser(5, metadata => results.push(metadata));
+  const stream = Buffer.concat([
+    buildFrame(5, 'Queen - Dont Stop Me Now'),
+    buildFrame(5, 'Coldplay - Yellow')
+  ]);
+
+  for (let offset = 0; offset < stream.length; offset += 7) {
+    parser.push(stream.subarray(offset, Math.min(offset + 7, stream.length)));
+  }
+
+  assert.deepEqual(results, [
+    { streamTitle: 'Queen - Dont Stop Me Now', artist: 'Queen', title: 'Dont Stop Me Now' },
+    { streamTitle: 'Coldplay - Yellow', artist: 'Coldplay', title: 'Yellow' }
+  ]);
+});
+
 test('builds a restricted FFmpeg HTTP stream to Discord PCM pipeline', () => {
   const args = ffmpegArguments('https://radio.example.org/live.m3u8');
   assert.ok(args.includes('-protocol_whitelist'));
@@ -75,6 +102,13 @@ test('builds a restricted FFmpeg HTTP stream to Discord PCM pipeline', () => {
 
 function makeTemporaryDirectory() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'kirin-radio-test-'));
+}
+
+function unusedMetadataRequest() {
+  const request = new EventEmitter();
+  request.setTimeout = () => request;
+  request.destroy = () => { request.destroyed = true; return request; };
+  return request;
 }
 
 test('persists stations per guild, rejects duplicates and removes by station ID', async t => {
@@ -187,6 +221,7 @@ test('starts radio in its own player and fully cleans up process and voice conne
     stationFile: path.join(directory, 'stations.json'),
     lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
     voiceApi,
+    requestMetadata: unusedMetadataRequest,
     ffmpegPath: 'ffmpeg-test',
     spawnProcess: (...args) => {
       spawnCalls.push(args);
@@ -235,6 +270,7 @@ test('plays a direct stream URL temporarily without saving it', async t => {
     stationFile: path.join(directory, 'stations.json'),
     lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
     voiceApi,
+    requestMetadata: unusedMetadataRequest,
     ffmpegPath: 'ffmpeg-test',
     spawnProcess: (...args) => {
       spawnCalls.push(args);
@@ -272,6 +308,81 @@ test('plays a direct stream URL temporarily without saving it', async t => {
   );
 
   manager.stop('guild-a');
+  assert.equal(child.killed, true);
+  assert.equal(connection.destroyed, true);
+});
+
+
+test('reads live ICY StreamTitle metadata into the dedicated radio panel', async t => {
+  const directory = makeTemporaryDirectory();
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const { voiceApi, connection } = fakeVoiceApi();
+  const child = fakeChildProcess();
+  let metadataRequestCount = 0;
+  let metadataResponse = null;
+  const manager = createRadioManager({
+    stationFile: path.join(directory, 'stations.json'),
+    lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
+    voiceApi,
+    ffmpegPath: 'ffmpeg-test',
+    spawnProcess: () => {
+      queueMicrotask(() => child.emit('spawn'));
+      return child;
+    },
+    requestMetadata: (url, requestOptions) => {
+      metadataRequestCount += 1;
+      assert.equal(url.hostname, 'radio.example.org');
+      assert.equal(requestOptions.headers['Icy-MetaData'], '1');
+      const request = new EventEmitter();
+      request.setTimeout = () => request;
+      request.destroy = () => {
+        request.destroyed = true;
+        metadataResponse?.destroy();
+        return request;
+      };
+      queueMicrotask(() => {
+        if (request.destroyed) return;
+        metadataResponse = new PassThrough();
+        metadataResponse.statusCode = 200;
+        metadataResponse.headers = { 'icy-metaint': '4' };
+        request.emit('response', metadataResponse);
+        const raw = Buffer.from("StreamTitle='Adele - Hello';", 'utf8');
+        const paddedLength = Math.ceil(raw.length / 16) * 16;
+        const padded = Buffer.alloc(paddedLength);
+        raw.copy(padded);
+        metadataResponse.write(Buffer.concat([
+          Buffer.alloc(4, 0x44),
+          Buffer.from([paddedLength / 16]),
+          padded
+        ]));
+      });
+      return request;
+    }
+  });
+
+  const context = {
+    guildId: 'guild-metadata',
+    guild: { voiceAdapterCreator: {} },
+    member: { voice: { channel: { id: 'voice-metadata' } } }
+  };
+  const musicState = {
+    connection: null,
+    current: null,
+    queue: [],
+    player: { state: { status: 'idle' } }
+  };
+
+  await manager.play(context, 'https://radio.example.org/live', musicState);
+  await new Promise(resolve => setImmediate(resolve));
+  await new Promise(resolve => setImmediate(resolve));
+
+  const payload = manager.nowPlayingPayload('guild-metadata');
+  const fields = payload.embeds[0].data.fields;
+  assert.equal(metadataRequestCount, 1);
+  assert.equal(fields.find(field => field.name === 'ARTIST').value, 'Adele');
+  assert.equal(fields.find(field => field.name === 'TITLE').value, 'Hello');
+
+  manager.stop('guild-metadata');
   assert.equal(child.killed, true);
   assert.equal(connection.destroyed, true);
 });
@@ -318,6 +429,7 @@ test('creates a dedicated radio panel with independent playback and volume contr
     stationFile: path.join(directory, 'stations.json'),
     lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
     voiceApi,
+    requestMetadata: unusedMetadataRequest,
     ffmpegPath: 'ffmpeg-test',
     spawnProcess: () => {
       queueMicrotask(() => child.emit('spawn'));
