@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:22 MYT_
+_Generated: 25 Dec 2026 • 00:23 MYT_
+
+## 25 Dec 2026 • 00:23 MYT — `c996f9e`
+
+**Fix nullable Kord message collections when finalizing Radio panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c996f9ed4c6e75098e79627826004e5a9f456684)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
 
 ## 25 Dec 2026 • 00:22 MYT — `a34bbc7`
 
@@ -728,13 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae26947c7b3d08c02f25ca25a24f143035888e27)
 
 - ✏️ Updated: `android/fastlane/README.md`
-
-## 21 Dec 2026 • 21:50 MYT — `b72a27a`
-
-**docs(readme): convert repository guide to dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b72a27a2c041e04f69449a8436b2eb82b56dc489)
-
-- ✏️ Updated: `android/branding/README.md`
 
 ---
 
