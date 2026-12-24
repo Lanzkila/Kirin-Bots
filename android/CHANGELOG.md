@@ -6,6 +6,34 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:59 MYT_
 
+## 24 Dec 2026 • 23:59 MYT — `f22405f`
+
+**Test global Presence owner verification policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f22405f5ed90d12c8a35e9cb3046fcea074394c6)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/PresenceOwnerPolicyTest.kt`
+
+## 24 Dec 2026 • 23:59 MYT — `0e0ffd5`
+
+**Test Android YouTube URL normalization and restrictions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0e0ffd57e7e04e583b0a1178b4e88b15f3e0b8c9)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/YouTubeLinkPolicyTest.kt`
+
+## 24 Dec 2026 • 23:59 MYT — `4330f7f`
+
+**Port YouTube native Discord preview command to Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4330f7ffa345a3bc8a424895446b1dc5ea78c6bb)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeCommandPort.kt`
+
+## 24 Dec 2026 • 23:59 MYT — `afa0269`
+
+**Add strict YouTube URL policy for Android /yt**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/afa02693eb7954bf60e23854b1b43602b523c084)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeLinkPolicy.kt`
+
 ## 24 Dec 2026 • 23:58 MYT — `89e725e`
 
 **Port global /presence command from Node.js to Android**  
@@ -712,37 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccd8e71dbff92fd79da8c9556a482ee60afe007d)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:03 MYT — `f5dbf45`
-
-**chore(android): remove animated mascot hug splash**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5dbf45012f1f143d34751892099da070bdb25bd)
-
-- ➖ Deleted: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinIntroSplash.kt`
-
-## 20 Dec 2026 • 19:03 MYT — `e68d982`
-
-**refactor(android): replace hug overlay with branded splash screen**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e68d98242fca3f830a7f50e3657d77292bac3357)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/MainActivity.kt`
-
-## 20 Dec 2026 • 19:03 MYT — `1f51459`
-
-**feat(android): add KirinDL-style branded splash layout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f514594315758ad235f1c97d945a5ae46bfc381)
-
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 20 Dec 2026 • 17:25 MYT — `2415d44`
-
-**docs(android): prepare v0.3.24 and desktop v0.1.13 notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2415d4476b6691795a67d5e287aa17264730bd5e)
-
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-- ➕ Added: `android/release notes/0.3.24.md`
 
 ---
 
