@@ -70,8 +70,8 @@ class RuntimeServicesTests(unittest.TestCase):
             self.assertNotIn("process-token", repr(settings))
             self.assertEqual(settings.data_dir.name, "data")
             self.assertEqual(settings.data_dir, Path(__file__).resolve().parents[1] / "data")
-            self.assertEqual(settings.youtube_max_upload_bytes, 19_000_000)
-            self.assertEqual(settings.youtube_max_source_bytes, 256 * 1024 * 1024)
+            self.assertEqual(file_owner_settings.youtube_max_upload_bytes, 19_000_000)
+            self.assertEqual(file_owner_settings.youtube_max_source_bytes, 256 * 1024 * 1024)
 
             no_token_env = Path(tmp) / "empty.env"
             no_token_env.write_text("", encoding="utf-8")
