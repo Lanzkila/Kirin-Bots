@@ -2251,7 +2251,8 @@ function relocateActiveLyricsPanels(gid, anchorMessage) {
     }
 
     const previousMessage = session.panelMessage;
-    const isEphemeral = Boolean(previousMessage.flags?.has?.(MessageFlags.Ephemeral));
+    // showLyrics() stores an interaction only for its private ephemeral reply.
+    const isEphemeral = Boolean(session.interaction);
     if (isEphemeral) {
       const interactionChannelId = String(session.interaction?.channelId || '');
       // An ephemeral reply cannot be moved to a different channel.
