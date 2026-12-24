@@ -31,7 +31,8 @@ internal object MusicPrefixCommands {
         "equalizer" to "equalizer", "eq" to "equalizer",
         "karaoke" to "karaoke",
         "skin" to "skin", "playercolor" to "skin", "color" to "skin",
-        "lyrics" to "lyrics", "lyric" to "lyrics", "lirik" to "lyrics"
+        "lyrics" to "lyrics", "lyric" to "lyrics", "lirik" to "lyrics",
+        "yt" to "youtube", "youtube" to "youtube"
     )
 
     fun isValidPrefix(value: String): Boolean =
