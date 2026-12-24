@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:31 MYT_
 
+## 25 Dec 2026 • 00:31 MYT — `5d5ac3d`
+
+**Wire ICY metadata reader and artwork cache into Radio sessions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d5ac3d97dae4ffdc02dcedcad51df4b6080b03b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+
 ## 25 Dec 2026 • 00:30 MYT — `9678562`
 
 **Preserve every ICY metadata packet read in one stream chunk**  
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbd228c296c1d83e80fc2e5eeeecc569436a6319)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 00:54 MYT — `f5ad0b3`
-
-**fix(android): prevent crash when opening About page**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5ad0b3e3d68da04b085ba8048627f136d91f815)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
