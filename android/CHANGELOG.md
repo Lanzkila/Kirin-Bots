@@ -4,7 +4,42 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:34 MYT_
+_Generated: 25 Dec 2026 • 00:36 MYT_
+
+## 25 Dec 2026 • 00:36 MYT — `6a12a98`
+
+**Replace deprecated OkHttp HttpUrl.get calls with toHttpUrl extension**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a12a98d5b8e4a8cdeb95b59954be28ae8c4a112)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadata.kt`
+
+## 25 Dec 2026 • 00:35 MYT — `d30ee3a`
+
+**Document Android Radio ICY metadata and artwork support**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d30ee3a27f50b5475d70da3835c3570127843906)
+
+- ✏️ Updated: `android/README.md`
+
+## 25 Dec 2026 • 00:35 MYT — `8153183`
+
+**Document Android Radio ICY metadata and artwork implementation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/81531836034cf5c7338fc308dae147d33b307679)
+
+- ✏️ Updated: `android/COMPATIBILITY.md`
+
+## 25 Dec 2026 • 00:35 MYT — `c343cfa`
+
+**Refresh Android port map with ICY metadata and artwork coverage**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c343cfad990e836fcdc9d1d396be29f229315d37)
+
+- ✏️ Updated: `android/PORT_MAP.md`
+
+## 25 Dec 2026 • 00:35 MYT — `b43f63e`
+
+**Update Android roadmap with Radio ICY metadata and artwork port**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b43f63e8027e9b3661fc7a18e50cc7bdbc9ab96a)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 25 Dec 2026 • 00:33 MYT — `8499fcd`
 
@@ -694,41 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6848840390227f628726e3971682dbdefd6356bc)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 22 Dec 2026 • 01:10 MYT — `c5924bc`
-
-**docs(android): note dynamic splash footer year**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c5924bcc16cef825e80a264e4ae73e1ca37c8a5b)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 01:10 MYT — `fbe872a`
-
-**ui(android): make splash footer year dynamic**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fbe872af0cdeef8414c59f18f93c015ccf7f1ede)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 22 Dec 2026 • 01:08 MYT — `0a5ad9a`
-
-**docs(android): note per-launch RGB splash glow**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a5ad9a814ee1ea087ef104faac8379e7599c304)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 01:08 MYT — `a660a41`
-
-**ui(android): randomize splash glow RGB color per launch**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a660a4128ba1892853de49b3d2f7b48c4cd8416e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 22 Dec 2026 • 01:05 MYT — `ad8b6be`
-
-**docs(android): note splash display timing adjustment**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad8b6be9d71bbc345e3f443d24b65bb1e6a4e39b)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
