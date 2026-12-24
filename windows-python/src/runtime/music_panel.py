@@ -2030,7 +2030,7 @@ class MusicPanelManager:
     def _lyrics_view_label(session: Mapping[str, Any]) -> str:
         if session.get("display_mode") == "translated":
             language = str(session.get("target_language") or "ms")
-            return "Translation: " + str(self_language := {"ms": "Bahasa Melayu", "en": "English"}.get(language, language))
+            return "Translation: " + {"ms": "Bahasa Melayu", "en": "English"}.get(language, language)
         if session.get("display_mode") == "romanized":
             return "Romanized"
         return "Original"
@@ -2475,6 +2475,13 @@ class MusicPanelManager:
         if not isinstance(selected_track, Mapping):
             raise ValueError("Tiada lagu sedang dimainkan. Gunakan Tajuk Lagu - Nama Artis untuk carian manual.")
 
+        is_interaction = (
+            callable(getattr(context, "followup", None))
+            and getattr(context, "response", None) is not None
+        )
+        if is_interaction:
+            await self._defer(context)
+
         result = await self._lyrics.lookup(selected_track)
         record = result.get("record")
         if not isinstance(record, Mapping):
@@ -2494,15 +2501,14 @@ class MusicPanelManager:
         )
         embed, view = self._lyrics_payload(session)
         allowed_mentions = self._no_mentions()
-        is_interaction = callable(getattr(context, "followup", None)) and getattr(context, "response", None) is not None
 
         try:
             if is_interaction:
-                await self._defer(context)
                 kwargs: dict[str, Any] = {
                     "embed": embed,
                     "view": view,
                     "ephemeral": not public,
+                    "wait": True,
                 }
                 if allowed_mentions is not None:
                     kwargs["allowed_mentions"] = allowed_mentions
