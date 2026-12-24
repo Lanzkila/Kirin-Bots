@@ -416,6 +416,28 @@ class YtDlpClient:
             raise YtDlpError("yt-dlp memulangkan teks URL yang tidak sah.") from error
 
 
+    async def fetch_youtube_metadata(self, source: str) -> dict[str, Any]:
+        """Fetch bounded raw metadata for the dedicated YouTube player pipeline."""
+        source = _http_source(source)
+        metadata = await self._run_json((
+            "--js-runtimes", "node",
+            "--ignore-config",
+            "--no-warnings",
+            "--no-progress",
+            "--no-call-home",
+            "--no-playlist",
+            "--skip-download",
+            "--dump-single-json",
+            "--socket-timeout", "15",
+            source,
+        ))
+        if isinstance(metadata.get("entries"), list):
+            raise YtDlpError("Pautan mesti menuju kepada satu video, bukan playlist.")
+        title = str(metadata.get("title") or "").strip()
+        if not title:
+            raise YtDlpError("Metadata YouTube tidak mengandungi tajuk video.")
+        return dict(metadata)
+
     async def fetch_video_info(self, source: str) -> dict[str, Any]:
         """Inspect one video URL without downloading media or accepting a playlist."""
         source = _http_source(source)
