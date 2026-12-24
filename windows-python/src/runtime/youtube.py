@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import io
 import logging
 import math
 import re
@@ -536,6 +537,270 @@ class YouTubeRuntime:
                 )
             return True, bool(getattr(permissions, "embed_links", False))
         return True, True
+
+    def create_video_attachment_embed(
+        self,
+        parsed: Mapping[str, Any],
+        metadata: Mapping[str, Any],
+        candidate: Mapping[str, Any] | None = None,
+    ) -> Any:
+        title = safe_youtube_message(metadata.get("title") or "YouTube Video", 256)
+        channel = safe_youtube_message(
+            metadata.get("channel") or metadata.get("uploader") or metadata.get("creator") or "Channel YouTube",
+            256,
+        )
+        description = safe_youtube_message(
+            metadata.get("description")
+            or "Video YouTube berjaya diproses sebagai attachment MP4.",
+            900,
+        )
+        duration = format_live_duration(metadata.get("duration")) or "Tidak tersedia"
+        selected = candidate if isinstance(candidate, Mapping) else {}
+        height = selected.get("height") or metadata.get("height")
+        try:
+            height_number = int(height)
+        except (TypeError, ValueError, OverflowError):
+            height_number = 0
+        resolution = f"{height_number}p" if height_number > 0 else "Tidak tersedia"
+        embed = self.discord.Embed(
+            title=title,
+            url=str(parsed.get("canonicalUrl") or ""),
+            description=description[:4096],
+            colour=0x5865F2,
+        )
+        embed.add_field(name="DURASI", value=duration, inline=True)
+        embed.add_field(name="RESOLUSI", value=resolution, inline=True)
+        embed.add_field(name="FORMAT", value="MP4", inline=True)
+        embed.add_field(name="CHANNEL", value=channel or "Channel YouTube", inline=False)
+        thumbnail = live_thumbnail(metadata, str(parsed.get("videoId") or ""))
+        if thumbnail:
+            embed.set_image(url=thumbnail)
+        embed.set_footer(text="Kirin-Bots · YouTube Video")
+        return embed
+
+    def _build_video_attachment_view(
+        self,
+        parsed: Mapping[str, Any],
+        metadata: Mapping[str, Any] | None = None,
+    ) -> Any:
+        ui = getattr(self.discord, "ui", None)
+        view_type = getattr(ui, "View", None)
+        button_type = getattr(ui, "Button", None)
+        styles = getattr(self.discord, "ButtonStyle", None)
+        if not callable(view_type) or not callable(button_type) or styles is None:
+            raise RuntimeError("Pycord tidak menyediakan Discord UI View/Button.")
+        canonical_url = str(parsed.get("canonicalUrl") or "")
+        video_id = str(parsed.get("videoId") or "")
+        if not canonical_url or len(canonical_url) > 512 or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            raise ValueError("Pautan YouTube untuk panel MP4 tidak sah.")
+        link_style = getattr(styles, "link", None)
+        secondary_style = getattr(styles, "secondary", None)
+        if link_style is None or secondary_style is None:
+            raise RuntimeError("Pycord tidak menyediakan ButtonStyle link/secondary.")
+
+        view = view_type(timeout=15 * 60)
+        view.add_item(button_type(
+            style=link_style,
+            label="TONTON VIDEO",
+            url=canonical_url,
+        ))
+        refresh = button_type(
+            style=secondary_style,
+            label="REFRESH",
+            custom_id=VIDEO_PANEL_REFRESH_PREFIX + video_id,
+        )
+
+        async def refresh_callback(interaction: Any) -> None:
+            result = await self.refresh_panel(interaction, video_id)
+            if result.get("status") != "VIDEO_PANEL_REFRESHED":
+                await self._send_interaction_error(
+                    interaction,
+                    "❌ Panel YouTube Video tidak dapat dikemas kini: "
+                    + str(result.get("reason") or "metadata tidak tersedia.")[:400],
+                )
+
+        refresh.callback = refresh_callback
+        view.add_item(refresh)
+        return view
+
+    async def send_to_channel(
+        self,
+        channel: Any,
+        link: object,
+        *,
+        fetch_impl: Any = None,
+    ) -> dict[str, Any]:
+        """Compatibility MP4 attachment path; active /yt remains the native preview route."""
+        try:
+            _can_send, embed_allowed = self._channel_access(
+                channel,
+                require_attachments=True,
+            )
+        except YouTubeError as error:
+            return {"status": error.code, "reason": str(error)}
+
+        inspected = await self.inspect_youtube(link, fetch_impl=fetch_impl)
+        if inspected.get("status") not in {"CANDIDATE_READY", "COMPRESS_REQUIRED"}:
+            return inspected
+
+        was_compressed = inspected["status"] == "COMPRESS_REQUIRED"
+        selected_candidate = (
+            inspected.get("candidate") or inspected.get("compressionCandidate") or {}
+        )
+        media: dict[str, Any] | None = None
+        try:
+            if not was_compressed:
+                try:
+                    media = await download_youtube_candidate(
+                        self.ytdlp,
+                        str(inspected["watchUrl"]),
+                        selected_candidate,
+                        max_bytes=self.max_upload_bytes,
+                    )
+                except YouTubeError as error:
+                    if error.code != "FILE_TOO_LARGE":
+                        raise
+                    was_compressed = True
+                    selected_candidate = inspected.get("compressionCandidate") or selected_candidate
+
+            if was_compressed:
+                try:
+                    original = await download_youtube_candidate(
+                        self.ytdlp,
+                        str(inspected["watchUrl"]),
+                        selected_candidate,
+                        max_bytes=self.max_source_bytes,
+                        timeout_seconds=90.0,
+                        ytdlp_timeout_seconds=180.0,
+                    )
+                except YouTubeError as error:
+                    if error.code == "FILE_TOO_LARGE":
+                        raise YouTubeError(
+                            "SOURCE_FILE_TOO_LARGE",
+                            f"Sumber MP4 melebihi had pemprosesan {self.max_source_bytes} bait.",
+                        ) from error
+                    raise
+                video_metadata = inspected.get("videoMetadata")
+                video_metadata = video_metadata if isinstance(video_metadata, Mapping) else {}
+                media = await transcode_mp4_for_discord(
+                    original["buffer"],
+                    max_bytes=self.max_upload_bytes,
+                    duration=video_metadata.get("duration"),
+                    ffmpeg_path=self.ffmpeg_path,
+                    source_height=selected_candidate.get("height"),
+                    source_width=selected_candidate.get("width"),
+                )
+
+            if media is None:
+                raise YouTubeError("EMPTY_MEDIA", "Muat turun MP4 tidak menghasilkan kandungan.")
+            filename = safe_youtube_filename(inspected.get("title"))
+            parsed_video = {
+                "videoId": inspected["videoId"],
+                "canonicalUrl": inspected["watchUrl"],
+            }
+            video_metadata = inspected.get("videoMetadata")
+            video_metadata = video_metadata if isinstance(video_metadata, Mapping) else {}
+            file = self.discord.File(
+                io.BytesIO(media["buffer"]),
+                filename=filename,
+            )
+
+            if embed_allowed:
+                payload = {
+                    "content": None,
+                    "embed": self.create_video_attachment_embed(
+                        parsed_video,
+                        video_metadata,
+                        {
+                            **dict(selected_candidate),
+                            "height": media.get("height") or selected_candidate.get("height"),
+                        },
+                    ),
+                    "view": self._build_video_attachment_view(parsed_video, video_metadata),
+                    "file": file,
+                    "allowed_mentions": self.discord.AllowedMentions.none(),
+                }
+            else:
+                payload = {
+                    "content": safe_youtube_message(inspected.get("title")),
+                    "view": self._build_video_attachment_view(parsed_video, video_metadata),
+                    "file": file,
+                    "allowed_mentions": self.discord.AllowedMentions.none(),
+                }
+            sent = await channel.send(**payload)
+            return {
+                "status": "ATTACHMENT_SENT",
+                "title": inspected.get("title"),
+                "videoId": inspected["videoId"],
+                "messageId": _id(sent) or None,
+                "filename": filename,
+                "bytes": media["bytes"],
+                "compressed": bool(media.get("compressed")),
+                "panel": embed_allowed,
+                "previewAllowed": embed_allowed,
+            }
+        except YouTubeError as error:
+            return {
+                "status": error.code,
+                "title": inspected.get("title"),
+                "videoId": inspected.get("videoId"),
+                "reason": str(error)[:500],
+            }
+        except Exception as error:
+            self.logger.exception("[YouTube] MP4 attachment delivery failed.")
+            return {
+                "status": "DISCORD_SEND_FAILED",
+                "title": inspected.get("title"),
+                "videoId": inspected.get("videoId"),
+                "reason": str(error)[:500],
+            }
+
+    @staticmethod
+    def format_result(result: Mapping[str, Any]) -> str:
+        status = str(result.get("status") or "UNKNOWN")
+        if status == "ATTACHMENT_SENT":
+            panel_text = (
+                "Panel metadata YouTube turut dipaparkan."
+                if result.get("panel") is not False
+                else "Panel metadata tidak dipaparkan kerana permission Embed Links tiada."
+            )
+            compression_text = (
+                " Video dimampatkan semula menggunakan FFmpeg."
+                if result.get("compressed")
+                else ""
+            )
+            return (
+                "✅ Video **" + safe_youtube_message(result.get("title")) +
+                "** dihantar sebagai attachment MP4. " + panel_text +
+                compression_text + " Semak paparan player dalam channel."
+            )
+        messages = {
+            "EMBEDDING_RESTRICTED": "Video ini menyekat embedding luar. Tiada cubaan memintas sekatan dibuat.",
+            "ACCESS_RESTRICTED": "Akses video disekat atau memerlukan akaun. Bot tidak akan cuba log masuk.",
+            "VIDEO_UNAVAILABLE": "Video tidak tersedia atau telah dipadam.",
+            "NO_DISCORD_FRIENDLY_MP4": "Tiada MP4 progresif dengan audio dan video dalam satu fail.",
+            "FILE_TOO_LARGE": "Saiz MP4 melebihi had attachment Discord yang ditetapkan.",
+            "SOURCE_FILE_TOO_LARGE": "Fail sumber YouTube melebihi had pemprosesan yang dikonfigurasi.",
+            "FFMPEG_NOT_AVAILABLE": "FFmpeg tidak ditemui. Pasang FFmpeg atau tetapkan FFMPEG_PATH untuk pemampatan automatik.",
+            "TRANSCODE_METADATA_MISSING": "Durasi video tiada; pemampatan automatik tidak dapat mengira bitrate dengan selamat.",
+            "TRANSCODE_TIMEOUT": "Pemampatan video mengambil masa terlalu lama dan dihentikan.",
+            "TRANSCODE_TARGET_NOT_MET": "Video masih melebihi had selepas pemampatan; tiada attachment dihantar.",
+            "INVALID_YOUTUBE_URL": "Pautan YouTube tidak sah.",
+            "INVALID_VIDEO_ID": "Pautan mesti menuju kepada satu video YouTube.",
+            "PRECHECK_UNAVAILABLE": "Semakan YouTube tidak dapat disahkan. Cuba semula kemudian.",
+            "PRECHECK_FAILED": "Semakan YouTube gagal. Proses dihentikan.",
+            "EXTRACTION_FAILED": "yt-dlp gagal membaca video. Semak pemasangan atau versi yt-dlp.",
+            "EXTRACTION_TIMEOUT": "Pemeriksaan yt-dlp mengambil masa terlalu lama.",
+            "MEDIA_DOWNLOAD_FAILED": "CDN gagal menghantar MP4 atau URL sementara telah tamat tempoh.",
+            "MEDIA_REDIRECT_BLOCKED": "Redirect media ke host yang tidak dibenarkan telah ditolak.",
+            "INVALID_MP4": "Data yang diterima bukan fail MP4 yang sah.",
+            "INVALID_MEDIA_TYPE": "Sumber media bukan MP4.",
+            "MISSING_CHANNEL_PERMISSIONS": "Bot memerlukan permission View Channel, Send Messages dan Attach Files.",
+            "DISCORD_SEND_FAILED": "Discord gagal menerima attachment.",
+        }
+        heading = messages.get(status, f"Video tidak dapat dihantar ({status}).")
+        reason = str(result.get("reason") or "")
+        return "❌ " + heading + (("\nSebab: " + reason[:400]) if reason else "")
 
     async def send_player_to_channel(self, channel: Any, link: object) -> dict[str, Any]:
         try:
