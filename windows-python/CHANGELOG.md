@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:44 MYT_
+_Generated: 24 Dec 2026 • 23:45 MYT_
+
+## 24 Dec 2026 • 23:45 MYT — `2779459`
+
+**Test Bridge-native YouTube prefix and alias without duplicate commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2779459f2fd15888e35a00d05828b9cc46173604)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_runtime.py`
+
+## 24 Dec 2026 • 23:45 MYT — `eb4d51e`
+
+**Avoid duplicate Bridge YouTube prefix command registration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eb4d51e8b63be7ab29c5fb8d2fa41375efba11d7)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:44 MYT — `6969dbc`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8967cfe63903bb19faa2c81e08aa848b4772a779)
 
 - ✏️ Updated: `windows-python/tests/test_panel_parity.py`
-
-## 21 Dec 2026 • 20:25 MYT — `d5c589a`
-
-**test(python): ignore optional labels on icon-only anime actions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d5c589a1e32f15038ad6ee98dd63af477d0402a9)
-
-- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
-
-## 21 Dec 2026 • 20:25 MYT — `f454827`
-
-**test(python): allow icon-only MAL News action button**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f45482742a53722a16e7174d8dc0bad2bd239c68)
-
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
