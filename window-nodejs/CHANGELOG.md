@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 22:44 MYT_
 
+## 24 Dec 2026 • 22:44 MYT — `e677884`
+
+**Cover invalid ICY metadata intervals**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e677884ac3e56362b31abb7dee43ab9a4e4ad37b)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
 ## 24 Dec 2026 • 22:43 MYT — `f03e2dc`
 
 **Document live radio metadata behavior**  
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd91b1d42fcbf68616464be3b01ff8a98c508670)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:14 MYT — `6e165d6`
-
-**docs(youtube): document YouTube Music video rendering**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6e165d6435b789007d675215987559067fa38087)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-native-preview.md`
 
 ---
 
