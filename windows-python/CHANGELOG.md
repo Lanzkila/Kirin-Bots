@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:39 MYT_
 
+## 24 Dec 2026 • 23:39 MYT — `1043be6`
+
+**Expose YouTube attachment configuration through runtime registration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1043be6d62c06f9956437d1ce69b4cc086be776a)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
 ## 24 Dec 2026 • 23:39 MYT — `b140497`
 
 **Fix MP4 magic bytes in YouTube attachment tests**  
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8829949c8ba003ec3c4d93d88cb0a24eadd994e7)
 
 - ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:15 MYT — `c1b0c0d`
-
-**fix(python): preserve AniList feed role and user mentions**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1b0c0dfb86d54064ca100315f4acfd5729bf1fe)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
