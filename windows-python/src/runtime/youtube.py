@@ -64,6 +64,151 @@ def _clean_description(value: object, maximum: int) -> str:
     return text[:maximum]
 
 
+OEMBED_ENDPOINT = "https://www.youtube.com/oembed"
+OEMBED_TIMEOUT_SECONDS = 12.0
+LIVE_METADATA_TIMEOUT_SECONDS = 25.0
+LIVE_PANEL_FOOTER = "Kirin-Bots · YouTube Live"
+LIVE_PANEL_REFRESH_PREFIX = "kirin:ytlive:refresh:"
+VIDEO_PANEL_FOOTER = "Kirin-Bots · YouTube Video"
+VIDEO_PANEL_REFRESH_PREFIX = "kirin:ytvideo:refresh:"
+
+
+def _fetch_oembed_sync(url: str, timeout_seconds: float) -> tuple[int, Any]:
+    request = Request(
+        url,
+        headers={"Accept": "application/json", "User-Agent": "Kirin-Bots-YouTube/1.0"},
+    )
+    try:
+        with urlopen(request, timeout=timeout_seconds) as response:
+            return int(getattr(response, "status", response.getcode()) or 0), response.read(512 * 1024 + 1)
+    except HTTPError as error:
+        try:
+            return int(error.code), b""
+        finally:
+            error.close()
+    except (URLError, TimeoutError, OSError, ValueError) as error:
+        raise RuntimeError(str(error)) from error
+
+
+async def check_embeddability(
+    parsed: Mapping[str, Any],
+    *,
+    fetch_impl: Any = None,
+    timeout_seconds: float = OEMBED_TIMEOUT_SECONDS,
+) -> dict[str, Any]:
+    video_id = str(parsed.get("videoId") or "") if isinstance(parsed, Mapping) else ""
+    canonical_url = str(parsed.get("canonicalUrl") or "") if isinstance(parsed, Mapping) else ""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id) or not canonical_url:
+        return {
+            "status": "PRECHECK_FAILED",
+            "reason": "Maklumat video untuk semakan embedding tidak sah.",
+        }
+
+    endpoint = OEMBED_ENDPOINT + "?" + urlencode({"url": canonical_url, "format": "json"})
+    try:
+        if fetch_impl is None:
+            status, payload = await asyncio.wait_for(
+                asyncio.to_thread(_fetch_oembed_sync, endpoint, timeout_seconds),
+                timeout=timeout_seconds + 1.0,
+            )
+            if isinstance(payload, bytes):
+                import json
+                try:
+                    metadata = json.loads(payload) if payload else None
+                except (UnicodeDecodeError, ValueError):
+                    metadata = None
+            else:
+                metadata = payload
+        else:
+            if inspect.iscoroutinefunction(fetch_impl):
+                response = await asyncio.wait_for(
+                    fetch_impl(endpoint, method="GET", headers={"accept": "application/json"}),
+                    timeout=timeout_seconds,
+                )
+            else:
+                response = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        fetch_impl,
+                        endpoint,
+                        method="GET",
+                        headers={"accept": "application/json"},
+                    ),
+                    timeout=timeout_seconds,
+                )
+                if inspect.isawaitable(response):
+                    response = await asyncio.wait_for(response, timeout=timeout_seconds)
+            status = int(getattr(response, "status", 0) or 0)
+            json_reader = getattr(response, "json", None)
+            metadata = json_reader() if callable(json_reader) else None
+            if inspect.isawaitable(metadata):
+                metadata = await asyncio.wait_for(metadata, timeout=timeout_seconds)
+    except Exception as error:
+        return {
+            "status": "PRECHECK_UNAVAILABLE",
+            "reason": "Semakan YouTube gagal: " + str(error)[:240],
+        }
+
+    if status == 401:
+        return {
+            "status": "PRECHECK_UNAVAILABLE",
+            "reason": (
+                "YouTube oEmbed memulangkan HTTP 401. Respons ini tidak membuktikan "
+                "embedding disekat dan status video belum dapat dipastikan; proses dihentikan."
+            ),
+        }
+    if status == 403:
+        return {
+            "status": "ACCESS_RESTRICTED",
+            "reason": "YouTube menolak akses oEmbed (HTTP 403). Puncanya tidak dapat disahkan; proses dihentikan.",
+        }
+    if status == 404:
+        return {"status": "VIDEO_UNAVAILABLE", "reason": "Video tidak tersedia menurut YouTube."}
+    if status < 200 or status >= 300:
+        return {
+            "status": "PRECHECK_UNAVAILABLE" if status == 429 or status >= 500 else "PRECHECK_FAILED",
+            "reason": f"YouTube oEmbed memulangkan HTTP {status}.",
+        }
+    if not isinstance(metadata, Mapping) or not isinstance(metadata.get("title"), str) or not metadata["title"].strip():
+        return {
+            "status": "PRECHECK_FAILED",
+            "reason": "YouTube tidak memulangkan metadata video yang sah.",
+        }
+    return {
+        "status": "EMBEDDING_ALLOWED",
+        "title": str(metadata["title"]).strip()[:300],
+        "author": (
+            str(metadata.get("author_name")).strip()[:160]
+            if isinstance(metadata.get("author_name"), str)
+            else None
+        ),
+    }
+
+
+def _map_ytdlp_youtube_error(error: BaseException) -> YouTubeError:
+    detail = str(error) or "yt-dlp gagal membaca video."
+    lower = detail.lower()
+    if re.search(r"playback on other websites has been disabled|embedding.*disabled|embed.*disabled", lower):
+        return YouTubeError("EMBEDDING_RESTRICTED", "Pemilik video menyekat playback di laman luar.")
+    if re.search(r"private video|video unavailable|has been removed", lower):
+        return YouTubeError("VIDEO_UNAVAILABLE", "yt-dlp melaporkan video tidak tersedia.")
+    if re.search(r"sign in to confirm|login required|members.?only", lower):
+        return YouTubeError(
+            "ACCESS_RESTRICTED",
+            "Video memerlukan akses akaun atau keahlian. Bot tidak akan cuba log masuk.",
+        )
+    return YouTubeError("EXTRACTION_FAILED", "yt-dlp gagal membaca video: " + detail[:420])
+
+
+def _has_live_lifecycle(metadata: Mapping[str, Any]) -> bool:
+    status = str(metadata.get("live_status") or "").lower()
+    return (
+        metadata.get("is_live") is True
+        or metadata.get("is_upcoming") is True
+        or metadata.get("was_live") is True
+        or status in {"is_live", "is_upcoming", "was_live", "post_live", "is_post_live", "ended"}
+    )
+
+
 class YouTubeRuntime:
     """Send native YouTube previews and manage a separate metadata panel."""
 
