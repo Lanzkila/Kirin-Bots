@@ -80,7 +80,7 @@ class YouTubeMediaTests(unittest.IsolatedAsyncioTestCase):
         response = FakeResponse(headers={"Content-Type": "text/html"})
         opener = type("Opener", (), {"open": lambda _self, *_args, **_kwargs: response})()
         with patch("services.youtube_media.build_opener", return_value=opener):
-            with self.assertRaisesRegex(YouTubeError, "bukan MP4"):
+            with self.assertRaisesRegex(YouTubeError, "kandungan MP4"):
                 await download_progressive_mp4(
                     {"url": MEDIA_URL},
                     max_bytes=1024,
