@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:06 MYT_
 
+## 25 Dec 2026 • 00:06 MYT — `60ad100`
+
+**Add bounded reconnect loop for long-running raw radio streams**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/60ad1004a6bdadbbac170ecfbcb5d6ac569ef680)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
 ## 25 Dec 2026 • 00:06 MYT — `14e5876`
 
 **Add direct radio playback controls to Android music voice engine**  
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d32a8f41af1f1f248601eccedf58c9663330c67a)
 
 - ➕ Added: `android/app/src/main/res/drawable/platform_nodejs.xml`
-
-## 20 Dec 2026 • 19:20 MYT — `1186bfa`
-
-**Add transparent platform_desktop platform icon**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1186bfa111fbc28f0a9159678f449794ae7066a4)
-
-- ➕ Added: `android/app/src/main/res/drawable/platform_desktop.xml`
 
 ---
 
