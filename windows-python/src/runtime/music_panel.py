@@ -2359,6 +2359,11 @@ class MusicPanelManager:
             session["follow_enabled"] = not bool(session.get("follow_enabled"))
             if not session["follow_enabled"]:
                 session["follow_sequence"] = int(session.get("follow_sequence", 0)) + 1
+                if session.get("translating"):
+                    session["translating"] = False
+                    session["notice"] = None
+                    session["display_mode"] = "original"
+                    session["view_note"] = ""
             await self._edit_lyrics_interaction(interaction, session)
             if session["follow_enabled"]:
                 snapshot = await self._queue.snapshot(session.get("guild_id"))
