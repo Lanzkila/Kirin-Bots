@@ -5,8 +5,7 @@ import math
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
-from pathlib import PurePath
-from urllib.parse import parse_qs, urlsplit, urlunsplit
+from urllib.parse import parse_qs, urlsplit
 from typing import Any
 
 
