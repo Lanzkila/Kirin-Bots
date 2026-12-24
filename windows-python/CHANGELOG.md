@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:35 MYT_
 
+## 24 Dec 2026 • 23:35 MYT — `8964fde`
+
+**Add validated YouTube upload and source limits to settings**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8964fde0e0eb221a54fd7ae65ed2e70d3ba2d9a0)
+
+- ✏️ Updated: `windows-python/src/config.py`
+
 ## 24 Dec 2026 • 23:34 MYT — `df4655a`
 
 **Add bounded yt-dlp MP4 format downloader**  
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **test(python): cover Level Rewards V2 container**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e70a71732d246fab1ac025cd159317435441d4ff)
-
-- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
-
-## 21 Dec 2026 • 20:09 MYT — `9c1de61`
-
-**test(python): cover Components V2 non-Music panels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c1de61a61b538f371dc9eadaae7be9357c9909a)
 
 - ✏️ Updated: `windows-python/tests/test_panel_parity.py`
 
