@@ -95,7 +95,7 @@ class MusicCommandPort(context: Context) {
 
     fun textPrefix(guildId: String): String = store.settings(guildId).prefix
 
-    suspend fun startRadio(
+    internal suspend fun startRadio(
         kord: Kord,
         guildId: Snowflake,
         userId: Snowflake,
@@ -133,7 +133,7 @@ class MusicCommandPort(context: Context) {
             ?: throw IllegalStateException("Sesi Radio tidak berjaya dimulakan.")
     }
 
-    fun radioSnapshot(guildId: String): RadioPlaybackState? {
+    internal fun radioSnapshot(guildId: String): RadioPlaybackState? {
         val player = players[guildId] ?: return null
         val track = player.current?.takeIf { it.source == RADIO_SOURCE } ?: return null
         val status = when {
@@ -156,7 +156,7 @@ class MusicCommandPort(context: Context) {
         )
     }
 
-    suspend fun setRadioPaused(guildId: String, paused: Boolean): RadioPlaybackState? {
+    internal suspend fun setRadioPaused(guildId: String, paused: Boolean): RadioPlaybackState? {
         val player = players[guildId] ?: return null
         if (player.current?.source != RADIO_SOURCE) return null
         if (player.paused == paused) return radioSnapshot(guildId)
@@ -180,7 +180,7 @@ class MusicCommandPort(context: Context) {
         return radioSnapshot(guildId)
     }
 
-    suspend fun adjustRadioVolume(guildId: String, delta: Int): RadioPlaybackState? {
+    internal suspend fun adjustRadioVolume(guildId: String, delta: Int): RadioPlaybackState? {
         val player = players[guildId] ?: return null
         if (player.current?.source != RADIO_SOURCE) return null
         require(delta in -50..50) { "Perubahan volume Radio tidak sah." }
@@ -189,7 +189,7 @@ class MusicCommandPort(context: Context) {
         return radioSnapshot(guildId)
     }
 
-    suspend fun toggleRadioMute(guildId: String): RadioPlaybackState? {
+    internal suspend fun toggleRadioMute(guildId: String): RadioPlaybackState? {
         val player = players[guildId] ?: return null
         if (player.current?.source != RADIO_SOURCE) return null
         player.radioMuted = !player.radioMuted
@@ -197,7 +197,7 @@ class MusicCommandPort(context: Context) {
         return radioSnapshot(guildId)
     }
 
-    suspend fun reconnectRadio(guildId: String): RadioPlaybackState? {
+    internal suspend fun reconnectRadio(guildId: String): RadioPlaybackState? {
         val player = players[guildId] ?: return null
         if (player.current?.source != RADIO_SOURCE) return null
         player.paused = false
@@ -206,7 +206,7 @@ class MusicCommandPort(context: Context) {
         return radioSnapshot(guildId)
     }
 
-    suspend fun stopRadio(guildId: String): Boolean {
+    internal suspend fun stopRadio(guildId: String): Boolean {
         val player = players[guildId] ?: return false
         if (player.current?.source != RADIO_SOURCE) return false
         stopPlayer(player, keepVoice = false)
@@ -224,7 +224,7 @@ class MusicCommandPort(context: Context) {
             .onFailure { RuntimeEventMonitor.warning("Discord Presence", "Music request activity could not be queued.", it) }
     }
 
-    private const val RADIO_SOURCE = "Internet Radio"
+    private val RADIO_SOURCE = "Internet Radio"
 
 internal data class RadioPlaybackState(
     val guildId: String,
