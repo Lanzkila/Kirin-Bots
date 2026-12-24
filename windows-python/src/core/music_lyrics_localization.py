@@ -92,7 +92,7 @@ _KOREAN_CODAS = (
     "t", "ng", "t", "t", "k", "t", "p", "t",
 )
 _KOREAN_CODA_SPLITS = {
-    3: (1, 19),  # ㄳ -> ㄱ + ㅅ
+    3: (1, 9),   # ㄳ -> ㄱ + ㅅ
     5: (4, 12),  # ㄵ -> ㄴ + ㅈ
     6: (4, 18),  # ㄶ -> ㄴ + ㅎ
     9: (8, 0),   # ㄺ -> ㄹ + ㄱ
@@ -476,6 +476,12 @@ def _romanize_kana(value: str) -> str:
             continue
         if character == "ー":
             output.append(previous_vowel or "ー")
+            index += 1
+            continue
+        if character == "ん":
+            following = _to_hiragana(characters[index + 1]) if index + 1 < len(characters) else ""
+            output.append("n'" if following in {"あ", "い", "う", "え", "お", "や", "ゆ", "よ"} else "n")
+            previous_vowel = ""
             index += 1
             continue
 
