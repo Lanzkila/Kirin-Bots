@@ -4,7 +4,56 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:43 MYT_
+_Generated: 25 Dec 2026 • 00:54 MYT_
+
+## 25 Dec 2026 • 00:54 MYT — `fcb182f`
+
+**Record Android 0.3.28 version preparation in roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fcb182f2a2f18d6999f584b98073ee1f64aeb400)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 25 Dec 2026 • 00:54 MYT — `d38e2c4`
+
+**Update Android README to prepared version 0.3.28**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d38e2c4b87a7222e479b1c08030851d559377181)
+
+- ✏️ Updated: `android/README.md`
+
+## 25 Dec 2026 • 00:54 MYT — `324ad8f`
+
+**Bump Android PRE_RELEASE to 0.3.28 (55)**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/324ad8fa1c1d32fc9dbaf8937fd9859e6fef6a40)
+
+- ✏️ Updated: `android/buildsrc/version.kt`
+
+## 25 Dec 2026 • 00:54 MYT — `12964cc`
+
+**Add Android 0.3.28 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12964cc9d4f976b2a251b5d5e575d7264a47d196)
+
+- ➕ Added: `android/release notes/0.3.28.md`
+
+## 25 Dec 2026 • 00:44 MYT — `cf2d199`
+
+**Document Android YouTube metadata panel updates**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cf2d199fe89803bcbd50de753505f37281dfb23c)
+
+- ✏️ Updated: `android/README.md`
+
+## 25 Dec 2026 • 00:44 MYT — `63a58a5`
+
+**Document YouTube panel link and thumbnail-selection parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/63a58a5b49be6d7a0dfe2f46a2109f64caadd766)
+
+- ✏️ Updated: `android/COMPATIBILITY.md`
+
+## 25 Dec 2026 • 00:44 MYT — `83028e4`
+
+**Document YouTube thumbnail ranking and open-link button parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83028e45b8b771f53fb4fb6d4da518d4ca317402)
+
+- ✏️ Updated: `android/PORT_MAP.md`
 
 ## 25 Dec 2026 • 00:43 MYT — `7f670f7`
 
@@ -676,59 +725,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34faf0b7981cd0b79d9152125609c37528e5d2a7)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:01 MYT — `3de1399`
-
-**Remove remaining Android Commands explanatory paragraph**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3de1399dac403a6e24965ae59f23e0004a180d48)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 14:59 MYT — `1215ce2`
-
-**Remove redundant Android Commands intro text**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1215ce21ba4e180cb95c5854e21a814e858756d7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 01:50 MYT — `d9ef914`
-
-**Remove unrequested Android 0.3.27 release notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9ef9146c499dc5a928c1823cbf5f1daed021a4e)
-
-- ➖ Deleted: `android/release notes/0.3.27.md`
-
-## 22 Dec 2026 • 01:50 MYT — `4839842`
-
-**Revert unrequested Android version bump**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/483984235f03b0acd1fc5a2f99d15b66d690bbeb)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-
-## 22 Dec 2026 • 01:47 MYT — `bad0671`
-
-**Fix long queue titles in Android music runtime**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bad06719fad45131ef6bc5c5e4a66c0533dcc0b2)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicQueueTitlePolicy.kt`
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicQueueTitlePolicyTest.kt`
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ➕ Added: `android/release notes/0.3.27.md`
-
-## 22 Dec 2026 • 01:16 MYT — `bb00225`
-
-**Document duplicate-safe Android playlist creation**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bb0022521772f559ea301b29efd6603bf4eccbbb)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 01:16 MYT — `42f9264`
-
-**Test duplicate-safe playlist name validation**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42f9264f0d2790a4614f94f0eb3f905319d4b2fb)
-
-- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicyTest.kt`
 
 ---
 
