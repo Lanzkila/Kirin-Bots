@@ -382,7 +382,7 @@ test('plays a direct stream URL temporarily without saving it', async t => {
   const payload = manager.panelPayload(session);
   assert.equal(
     payload.embeds[0].data.fields.find(field => field.name === 'STATION').value,
-    'Temporary test • Not saved'
+    'Temporary test'
   );
 
   manager.stop('guild-a');
