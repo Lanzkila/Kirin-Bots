@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:32 MYT_
+_Generated: 25 Dec 2026 • 00:33 MYT_
+
+## 25 Dec 2026 • 00:33 MYT — `6bb7e2c`
+
+**Correct ICY test fixtures for padded metadata blocks and escaped quotes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bb7e2c0071a060f255627f02d9309893ff07cd2)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadataTest.kt`
 
 ## 25 Dec 2026 • 00:32 MYT — `e9447cb`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ddef23f8e58f0c5138b6c3b98b80e829028f1e2f)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 22 Dec 2026 • 01:04 MYT — `1c3a55a`
-
-**docs(android): record duplicate splash logo removal**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c3a55a4f8a11233a76116b7315f18820fe23a02)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
