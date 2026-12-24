@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:46 MYT_
 
+## 24 Dec 2026 • 23:46 MYT — `3b84917`
+
+**Test yt-dlp size and timeout error mapping for MP4 fallback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3b8491738d1c12b565becf2d3e84344fa4c89f2d)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_media.py`
+
 ## 24 Dec 2026 • 23:45 MYT — `09db7b8`
 
 **Map yt-dlp output limits and timeouts to MP4 fallback statuses**  
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **test(python): assert MAL News icon-only details action**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9635191df3c56ffc85a54366b4ada029977fb01)
-
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 21 Dec 2026 • 20:26 MYT — `ad103ee`
-
-**test(python): assert icon-only MAL News details action**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad103ee3de47c4f1b60671a48263c64317efd746)
 
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
