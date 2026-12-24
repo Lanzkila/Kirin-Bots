@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:59 MYT_
+_Generated: 24 Dec 2026 • 23:00 MYT_
+
+## 24 Dec 2026 • 22:59 MYT — `f27b21b`
+
+**Align temporary radio station test with compact label**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f27b21b84c8a92dfd2a224df6ed13d6bb544ea51)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 24 Dec 2026 • 22:59 MYT — `d950d3a`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/35c8c20fcbaa3c2123616d049f65130228b832b3)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:25 MYT — `50f1b7c`
-
-**docs(nodejs): document expanded music lyrics system**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50f1b7cf732f7bcded5edb137b083b816fa29025)
-
-- ➕ Added: `window-nodejs/docs/music-lyrics.md`
 
 ---
 
