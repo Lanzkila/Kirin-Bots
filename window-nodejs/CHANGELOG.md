@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:44 MYT_
+_Generated: 24 Dec 2026 • 22:51 MYT_
+
+## 24 Dec 2026 • 22:51 MYT — `f976ac7`
+
+**Document station details and recent radio history**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f976ac7c6104a9f7d9628e7f2f6696ea761baac9)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+
+## 24 Dec 2026 • 22:51 MYT — `6f21961`
+
+**Test radio station info and recent track history**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f21961a506a131008b686789f40a2a818f66992)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
+## 24 Dec 2026 • 22:51 MYT — `2c90e1a`
+
+**Expand Kirin Radio metadata and track history**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2c90e1a4ab80b10601d4668a212258bf077b0636)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 22:44 MYT — `e677884`
 
@@ -684,27 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/56f817f9e02bf98a4ad7b3265009cad24c7a8a96)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:15 MYT — `6275471`
-
-**docs(youtube): record 137 passing YouTube Music tests**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6275471191365ab3ea31617e1940c45001c13b4d)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:14 MYT — `46ae365`
-
-**docs(youtube): add YouTube Music preview notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/46ae3655f36d4becda7090fbc4030e58ff1ed150)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:14 MYT — `dd91b1d`
-
-**docs(youtube): track YouTube Music video preview**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd91b1d42fcbf68616464be3b01ff8a98c508670)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
