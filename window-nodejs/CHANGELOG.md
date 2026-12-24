@@ -4,7 +4,35 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:24 MYT_
+_Generated: 24 Dec 2026 • 22:35 MYT_
+
+## 24 Dec 2026 • 22:35 MYT — `39146be`
+
+**Document dedicated Radio player panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/39146bee90cbaceda1c9d53d6e4988433ac34e8c)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+
+## 24 Dec 2026 • 22:35 MYT — `31171b3`
+
+**Test dedicated radio panel controls and permissions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/31171b36126c84abf85efd8297ece286fb86769d)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
+## 24 Dec 2026 • 22:34 MYT — `7bab14f`
+
+**Route Kirin Radio panel interactions independently**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7bab14fbe9f94e52a9fbb7164b6bf3af38bc2460)
+
+- ✏️ Updated: `window-nodejs/src/index.js`
+
+## 24 Dec 2026 • 22:34 MYT — `8769034`
+
+**Add dedicated Kirin Radio control panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8769034c722325d9701019463c586057dc28b6e4)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 22:23 MYT — `20fbd5f`
 
@@ -677,34 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b7a5ff5b171977e13a51e2ef18dc755210e9f71)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:07 MYT — `17f1fb7`
-
-**test(youtube): assert disabled Live panel routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/17f1fb72153c66f8e6e0ff24657c072f5908f425)
-
-- ✏️ Updated: `window-nodejs/test/youtube.test.js`
-
-## 24 Dec 2026 • 01:05 MYT — `2b6de80`
-
-**docs(youtube): update 2.2.2 preview and Live notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2b6de80a294433e35c5eb0c3f6b405d621fddcfc)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:05 MYT — `2d6a65f`
-
-**docs(youtube): track Live panel disablement**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2d6a65f8781d89df609a55ca846fa74a6dd31679)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:05 MYT — `9278c37`
-
-**docs(youtube): explain Share link player routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9278c373d5405e6e24c9e34adb62e15239c2f6a0)
-
-- ✏️ Updated: `window-nodejs/docs/youtube-native-preview.md`
 
 ---
 
