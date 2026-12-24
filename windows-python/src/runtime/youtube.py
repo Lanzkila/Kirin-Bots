@@ -233,6 +233,143 @@ class YouTubeRuntime:
         self.max_upload_bytes = parse_upload_limit(max_upload_bytes)
         self.max_source_bytes = parse_source_limit(max_source_bytes)
 
+    async def inspect_youtube(
+        self,
+        link: object,
+        *,
+        fetch_impl: Any = None,
+    ) -> dict[str, Any]:
+        """Inspect embedding, lifecycle and MP4 candidates without downloading media."""
+        try:
+            parsed = parse_youtube_url(link)
+        except YouTubeError as error:
+            return {"status": error.code, "reason": str(error)}
+
+        precheck = await check_embeddability(parsed, fetch_impl=fetch_impl)
+        if precheck.get("status") != "EMBEDDING_ALLOWED":
+            return {
+                "status": precheck.get("status") or "PRECHECK_FAILED",
+                "videoId": parsed["videoId"],
+                "watchUrl": parsed["canonicalUrl"],
+                "reason": precheck.get("reason"),
+            }
+
+        try:
+            metadata = await self.ytdlp.fetch_youtube_metadata(parsed["canonicalUrl"])
+        except Exception as error:
+            mapped = _map_ytdlp_youtube_error(error)
+            return {
+                "status": mapped.code,
+                "videoId": parsed["videoId"],
+                "watchUrl": parsed["canonicalUrl"],
+                "title": precheck.get("title"),
+                "reason": str(mapped),
+            }
+
+        title = safe_youtube_message(metadata.get("title") or precheck.get("title") or "YouTube Video", 300)
+        live_status = str(metadata.get("live_status") or "").lower()
+        if _has_live_lifecycle(metadata):
+            resolved = live_status or (
+                "is_upcoming" if metadata.get("is_upcoming") is True
+                else "was_live" if metadata.get("was_live") is True
+                else "is_live"
+            )
+            live_metadata = {
+                "title": title,
+                "channel": metadata.get("channel") or metadata.get("uploader") or metadata.get("creator"),
+                "description": metadata.get("description"),
+                "thumbnail": metadata.get("thumbnail"),
+                "thumbnails": metadata.get("thumbnails"),
+                "is_live": metadata.get("is_live") is True,
+                "is_upcoming": metadata.get("is_upcoming") is True,
+                "was_live": metadata.get("was_live") is True,
+                "live_status": resolved,
+                "concurrent_view_count": metadata.get("concurrent_view_count"),
+                "duration": metadata.get("duration"),
+                "release_timestamp": metadata.get("release_timestamp"),
+            }
+            return {
+                "status": "LIVE_STREAM_DETECTED",
+                "videoId": parsed["videoId"],
+                "watchUrl": parsed["canonicalUrl"],
+                "title": title,
+                "liveStatus": resolved,
+                "liveMetadata": live_metadata,
+                "reason": "Siaran atau arkib YouTube Live dikesan.",
+            }
+
+        candidates = progressive_formats(metadata.get("formats"))
+        candidate = select_progressive_mp4(metadata.get("formats"), self.max_upload_bytes)
+        compression_candidate = candidate or select_compression_source(
+            metadata.get("formats"),
+            self.max_source_bytes,
+        )
+        video_metadata = {
+            "title": title,
+            "channel": (
+                metadata.get("channel") or metadata.get("uploader")
+                or metadata.get("creator") or precheck.get("author")
+            ),
+            "description": metadata.get("description"),
+            "thumbnail": metadata.get("thumbnail"),
+            "thumbnails": metadata.get("thumbnails"),
+            "duration": metadata.get("duration"),
+            "height": (
+                (candidate or compression_candidate).get("height")
+                if (candidate or compression_candidate)
+                else None
+            ),
+        }
+
+        if candidate is None:
+            known_sizes = [format_size(item) for item in candidates]
+            all_known_too_large = bool(candidates) and all(
+                size is not None and size > self.max_upload_bytes
+                for size in known_sizes
+            )
+            if all_known_too_large and compression_candidate:
+                return {
+                    "status": "COMPRESS_REQUIRED",
+                    "videoId": parsed["videoId"],
+                    "watchUrl": parsed["canonicalUrl"],
+                    "title": title,
+                    "author": precheck.get("author"),
+                    "compressionCandidate": compression_candidate,
+                    "videoMetadata": video_metadata,
+                    "reason": (
+                        "Semua MP4 progresif melebihi had attachment; "
+                        "video akan dimampatkan menggunakan FFmpeg."
+                    ),
+                }
+            return {
+                "status": "FILE_TOO_LARGE" if all_known_too_large else "NO_DISCORD_FRIENDLY_MP4",
+                "videoId": parsed["videoId"],
+                "watchUrl": parsed["canonicalUrl"],
+                "title": title,
+                "liveStatus": metadata.get("live_status") or ("is_live" if metadata.get("is_live") else None),
+                "reason": (
+                    "Semua MP4 progresif melebihi had attachment dan saiz sumber "
+                    f"melebihi had pemprosesan {self.max_source_bytes} bait."
+                    if all_known_too_large
+                    else (
+                        "Live stream tidak menyediakan satu MP4 progresif dengan audio dan video."
+                        if metadata.get("is_live") is True or metadata.get("live_status") == "is_live"
+                        else "Tiada MP4 progresif yang sesuai dengan audio dan video dalam satu fail."
+                    )
+                ),
+            }
+
+        return {
+            "status": "CANDIDATE_READY",
+            "videoId": parsed["videoId"],
+            "watchUrl": parsed["canonicalUrl"],
+            "title": title,
+            "author": precheck.get("author"),
+            "candidate": candidate,
+            "compressionCandidate": compression_candidate,
+            "videoMetadata": video_metadata,
+        }
+
     async def prepare_player_request(self, link: object) -> dict[str, Any]:
         try:
             parsed = parse_youtube_url(link)
@@ -361,7 +498,11 @@ class YouTubeRuntime:
         }
 
     @staticmethod
-    def _channel_access(channel: Any) -> tuple[bool, bool]:
+    def _channel_access(
+        channel: Any,
+        *,
+        require_attachments: bool = False,
+    ) -> tuple[bool, bool]:
         if channel is None or not callable(getattr(channel, "send", None)):
             raise YouTubeError("INVALID_CHANNEL", "Channel ini tidak menyokong penghantaran player YouTube.")
         is_text_based = getattr(channel, "is_text_based", None)
@@ -377,12 +518,21 @@ class YouTubeRuntime:
                     "MISSING_CHANNEL_PERMISSIONS",
                     "Bot memerlukan permission View Channel dan Send Messages.",
                 )
-            if not bool(getattr(permissions, "view_channel", False)) or not bool(
-                getattr(permissions, "send_messages", False)
-            ):
+            required = (
+                bool(getattr(permissions, "view_channel", False))
+                and bool(getattr(permissions, "send_messages", False))
+            )
+            if require_attachments:
+                required = required and bool(getattr(permissions, "attach_files", False))
+            if not required:
+                missing = (
+                    "View Channel, Send Messages dan Attach Files"
+                    if require_attachments
+                    else "View Channel dan Send Messages"
+                )
                 raise YouTubeError(
                     "MISSING_CHANNEL_PERMISSIONS",
-                    "Bot memerlukan permission View Channel dan Send Messages.",
+                    "Bot memerlukan permission " + missing + ".",
                 )
             return True, bool(getattr(permissions, "embed_links", False))
         return True, True
