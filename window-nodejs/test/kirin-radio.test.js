@@ -98,7 +98,7 @@ test('parses escaped ICY titles and station response headers', () => {
     title: 'Dont Stop'
   });
 
-  const quoted = parseIcyMetadataBlock(Buffer.from(String.raw`StreamTitle="Artist \\"Live\\" - Track";`));
+  const quoted = parseIcyMetadataBlock(Buffer.from(String.raw`StreamTitle="Artist \"Live\" - Track";`));
   assert.equal(quoted.streamTitle, 'Artist "Live" - Track');
 
   assert.deepEqual(parseIcyStationInfo({
