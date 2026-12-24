@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:36 MYT_
+_Generated: 24 Dec 2026 • 23:37 MYT_
+
+## 24 Dec 2026 • 23:37 MYT — `b6e2760`
+
+**Port YouTube inspection and progressive format decisions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b6e2760870f97cac60b49151dd5abed56766153d)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:36 MYT — `ba2965d`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a6eb03c9cdd65cf45ca9d6f912527632810511ea)
 
 - ✏️ Updated: `windows-python/src/runtime/video.py`
-
-## 21 Dec 2026 • 20:11 MYT — `3acbe65`
-
-**test(python): update Anime Tools info button expectations**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3acbe6553fcf7cc4d8b40b24f6753fd1713f0b3b)
-
-- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
 
 ---
 
