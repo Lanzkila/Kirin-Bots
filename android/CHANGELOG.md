@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:00 MYT_
+_Generated: 25 Dec 2026 • 00:03 MYT_
+
+## 25 Dec 2026 • 00:02 MYT — `00ac7a2`
+
+**Add persistent per-server radio stations and public URL validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/00ac7a2f63bec0470242e9cf1d9e978f5b38635b)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioStationStore.kt`
 
 ## 25 Dec 2026 • 00:00 MYT — `c21c2e4`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9580da3a806fb1303f516345c27edf0b4b32d38c)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 20 Dec 2026 • 19:08 MYT — `05e3e92`
-
-**Document platform-neutral Kirin Bots branding**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05e3e9271a9a2efc7ce55d335f59f6dc27b4edbf)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
