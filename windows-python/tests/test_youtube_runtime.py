@@ -638,7 +638,7 @@ class YouTubeRuntimeTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIs(runtime.ytdlp, self.ytdlp)
         self.assertIn("yt", bot.bridge_commands)
-        self.assertIn("yt", bot.prefix_commands)
+        self.assertNotIn("yt", bot.prefix_commands)
         self.assertIn("youtube", bot.prefix_commands)
 
         channel = FakeChannel()
@@ -648,11 +648,18 @@ class YouTubeRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(channel.payloads), 2)
         self.assertEqual(slash_context.response_calls[0][1]["ephemeral"], True)
 
-        prefix_channel = FakeChannel()
-        prefix_context = FakeContext(prefix_channel)
-        await bot.prefix_commands["youtube"](prefix_context, link="https://youtu.be/abcdefghijk")
-        self.assertEqual(len(prefix_channel.payloads), 2)
-        self.assertFalse(prefix_context.response_calls[0][1].get("ephemeral", False))
+        bridge_prefix_channel = FakeChannel()
+        bridge_prefix_context = FakeContext(bridge_prefix_channel, is_app=False)
+        await bot.bridge_commands["yt"](bridge_prefix_context, "https://youtu.be/abcdefghijk")
+        bridge_prefix_context.defer.assert_not_awaited()
+        self.assertEqual(len(bridge_prefix_channel.payloads), 2)
+        self.assertFalse(bridge_prefix_context.response_calls[0][1].get("ephemeral", False))
+
+        alias_channel = FakeChannel()
+        alias_context = FakeContext(alias_channel)
+        await bot.prefix_commands["youtube"](alias_context, link="https://youtu.be/abcdefghijk")
+        self.assertEqual(len(alias_channel.payloads), 2)
+        self.assertFalse(alias_context.response_calls[0][1].get("ephemeral", False))
 
 
 if __name__ == "__main__":
