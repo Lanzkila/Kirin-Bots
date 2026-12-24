@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:06 MYT_
+_Generated: 25 Dec 2026 • 00:07 MYT_
+
+## 25 Dec 2026 • 00:06 MYT — `6be547f`
+
+**Set bounded five-minute Radio FFmpeg segment rotation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6be547fedb6a7a9d65c422a49403b7778744449f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 25 Dec 2026 • 00:06 MYT — `60ad100`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50f37e6a40f22959fc8757b02c29611de8bbc226)
 
 - ➕ Added: `android/app/src/main/res/drawable/platform_python.xml`
-
-## 20 Dec 2026 • 19:20 MYT — `d32a8f4`
-
-**Add transparent platform_nodejs platform icon**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d32a8f41af1f1f248601eccedf58c9663330c67a)
-
-- ➕ Added: `android/app/src/main/res/drawable/platform_nodejs.xml`
 
 ---
 
