@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import unittest
 from email.message import Message
+from io import BytesIO
 from unittest.mock import AsyncMock, patch
 from urllib.error import HTTPError
 
@@ -88,7 +89,7 @@ class YouTubeMediaTests(unittest.IsolatedAsyncioTestCase):
     async def test_progressive_downloader_rejects_redirect_to_untrusted_host(self):
         headers = Message()
         headers["Location"] = "https://cdn.evil.example/video.mp4"
-        error = HTTPError(MEDIA_URL, 302, "Found", headers, None)
+        error = HTTPError(MEDIA_URL, 302, "Found", headers, BytesIO())
         opener = type("Opener", (), {
             "open": lambda _self, *_args, **_kwargs: (_ for _ in ()).throw(error)
         })()
