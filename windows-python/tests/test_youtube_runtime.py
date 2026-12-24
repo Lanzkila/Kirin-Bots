@@ -500,6 +500,133 @@ class YouTubeRuntimeTests(unittest.IsolatedAsyncioTestCase):
         transcode.assert_awaited_once()
         self.assertEqual(transcode.await_args.kwargs["ffmpeg_path"], "ffmpeg-test")
 
+    async def test_attachment_panel_refresh_preserves_existing_file(self):
+        class Response:
+            status = 200
+
+            async def json(self):
+                return {"title": "Video", "author_name": "Channel"}
+
+        channel = FakeChannel(embed_links=True)
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Attachment Video",
+            "channel": "Channel",
+            "duration": 60,
+            "formats": [{
+                "format_id": "18",
+                "ext": "mp4",
+                "protocol": "https",
+                "url": "https://rr4---sn.example.googlevideo.com/videoplayback",
+                "acodec": "mp4a.40.2",
+                "vcodec": "avc1.42001E",
+                "height": 360,
+                "width": 640,
+                "filesize": 500_000,
+            }],
+        }
+        media = {
+            "buffer": b"\x00\x00\x00\x0cftypKirin",
+            "bytes": 13,
+            "compressed": False,
+            "height": 360,
+        }
+        with patch("runtime.youtube.download_youtube_candidate", new=AsyncMock(return_value=media)):
+            sent = await self.runtime.send_to_channel(
+                channel,
+                "https://youtu.be/abcdefghijk",
+                fetch_impl=lambda *_args, **_kwargs: Response(),
+            )
+        self.assertEqual(sent["status"], "ATTACHMENT_SENT")
+        panel_message = channel.messages[0]
+        retained = [SimpleNamespace(id="file-1", name="Attachment Video.mp4")]
+        panel_message.attachments = retained
+
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Refreshed attachment",
+            "channel": "Channel updated",
+            "duration": 90,
+            "formats": [{
+                "format_id": "22",
+                "ext": "mp4",
+                "protocol": "https",
+                "url": "https://rr4---sn.example.googlevideo.com/videoplayback",
+                "acodec": "mp4a.40.2",
+                "vcodec": "avc1.42001E",
+                "height": 720,
+                "width": 1280,
+                "filesize": 700_000,
+            }],
+        }
+        interaction = SimpleNamespace(
+            custom_id=VIDEO_PANEL_REFRESH_PREFIX + "abcdefghijk",
+            message=panel_message,
+            client=SimpleNamespace(user=SimpleNamespace(id="bot-1")),
+            response=SimpleNamespace(is_done=lambda: False, defer=AsyncMock()),
+            data={},
+        )
+        refreshed = await self.runtime.refresh_panel(interaction)
+        self.assertEqual(refreshed["status"], "VIDEO_PANEL_REFRESHED")
+        self.assertEqual(panel_message.edits[0]["attachments"], retained)
+        self.assertEqual(panel_message.edits[0]["embed"].title, "Refreshed attachment")
+        self.assertEqual(panel_message.edits[0]["embed"].fields[1]["value"], "720p")
+
+    async def test_retained_live_panel_helper_sends_preview_and_status_panel(self):
+        channel = FakeChannel(embed_links=True)
+        parsed = {
+            "videoId": "abcdefghijk",
+            "canonicalUrl": "https://www.youtube.com/watch?v=abcdefghijk",
+        }
+        metadata = {
+            "title": "Live Session",
+            "channel": "Kirin Live",
+            "description": "A live session",
+            "is_live": True,
+            "live_status": "is_live",
+            "concurrent_view_count": 12345,
+            "duration": 3600,
+            "thumbnail": "https://i.ytimg.com/vi/abcdefghijk/maxresdefault.jpg",
+        }
+        result = await self.runtime.send_live_link_to_channel(channel, parsed, metadata=metadata)
+        self.assertEqual(result["status"], "LIVE_PANEL_SENT")
+        self.assertEqual(len(channel.payloads), 2)
+        self.assertEqual(channel.payloads[0]["content"], "https://www.youtube.com/live/abcdefghijk")
+        embed = channel.payloads[1]["embed"]
+        self.assertEqual(embed.author.name, "KIRIN LIVE PLAYER")
+        self.assertEqual(embed.footer.text, "Kirin-Bots · YouTube Live")
+        self.assertEqual(embed.fields[0]["value"], "🔴 LIVE NOW")
+        self.assertEqual(embed.fields[1]["value"], "12,345")
+
+    async def test_retained_live_panel_refresh_checks_owner_and_updates_status(self):
+        channel = FakeChannel(embed_links=True)
+        parsed = {
+            "videoId": "abcdefghijk",
+            "canonicalUrl": "https://www.youtube.com/watch?v=abcdefghijk",
+        }
+        sent = await self.runtime.send_live_link_to_channel(
+            channel,
+            parsed,
+            metadata={"title": "Live", "is_live": True},
+        )
+        self.assertEqual(sent["status"], "LIVE_PANEL_SENT")
+        panel_message = channel.messages[1]
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Upcoming Live",
+            "is_upcoming": True,
+            "live_status": "is_upcoming",
+            "release_timestamp": 1893456000,
+        }
+        interaction = SimpleNamespace(
+            custom_id="kirin:ytlive:refresh:abcdefghijk",
+            message=panel_message,
+            client=SimpleNamespace(user=SimpleNamespace(id="bot-1")),
+            response=SimpleNamespace(is_done=lambda: False, defer=AsyncMock()),
+            data={},
+        )
+        result = await self.runtime.refresh_live_panel(interaction)
+        self.assertEqual(result["status"], "LIVE_PANEL_REFRESHED")
+        self.assertEqual(panel_message.edits[0]["embed"].fields[0]["value"], "🟡 AKAN BERMULA")
+        interaction.response.defer.assert_awaited_once()
+
     async def test_command_registration_matches_node_slash_and_prefix_names(self):
         bot = FakeBot()
         runtime = register_youtube_commands(
