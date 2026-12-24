@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:20 MYT_
+_Generated: 24 Dec 2026 • 23:21 MYT_
+
+## 24 Dec 2026 • 23:20 MYT — `3c8ba27`
+
+**Handle incomplete manual lyrics search separators**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3c8ba27e2047bd9c0c9e0590e94b0a306ea5468f)
+
+- ✏️ Updated: `windows-python/src/core/music_lyrics.py`
+
+## 24 Dec 2026 • 23:20 MYT — `83de622`
+
+**Fix Python lyrics localization module import**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/83de622a22770ee93271330df308390ff39bfc85)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 24 Dec 2026 • 23:19 MYT — `979a301`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/704f3d756ed8fc8510f3bba88638d155ca428136)
 
 - ➕ Added: `windows-python/tests/test_panel_parity.py`
-
-## 21 Dec 2026 • 19:55 MYT — `183bf8a`
-
-**feat(python): align Help panel actions with Node.js**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/183bf8ad1a41faa1545326f9e8935753f57cb94b)
-
-- ✏️ Updated: `windows-python/src/runtime/help.py`
-
-## 21 Dec 2026 • 19:54 MYT — `ef97cfc`
-
-**test(python): cover AniList feed controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef97cfc91ddc78ea36bab1ae4412cf8c87e584df)
-
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
