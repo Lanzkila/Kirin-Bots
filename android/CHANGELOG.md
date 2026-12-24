@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:07 MYT_
 
+## 25 Dec 2026 • 00:07 MYT — `b211691`
+
+**Preserve paused radio state when adjusting volume or mute**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b21169162f74072d6f5036403f7129a5c95e6743)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
 ## 25 Dec 2026 • 00:06 MYT — `6be547f`
 
 **Set bounded five-minute Radio FFmpeg segment rotation**  
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/00e2b160eabf1ad1b9be17ac9041fd8266649e23)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 20 Dec 2026 • 19:20 MYT — `50f37e6`
-
-**Add transparent platform_python platform icon**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50f37e6a40f22959fc8757b02c29611de8bbc226)
-
-- ➕ Added: `android/app/src/main/res/drawable/platform_python.xml`
 
 ---
 
