@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Python Changelog**.
 
-_Period: **22 Nov 2026 — 22 Dec 2026** (rolling one-month window)_
+_Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 22 Dec 2026 • 02:13 MYT_
+_Generated: 24 Dec 2026 • 23:13 MYT_
+
+## 24 Dec 2026 • 23:13 MYT — `6879feb`
+
+**Port Node music lyrics translation and romanization to Python**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6879febc861606da72045d2d45335df83f29dde9)
+
+- ➕ Added: `windows-python/src/core/music_lyrics_localization.py`
 
 ## 22 Dec 2026 • 02:13 MYT — `1e24554`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd8e9e30f45abf1c6faa1bf7dec0b631f1604e1e)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 19:25 MYT — `3f57ef7`
-
-**test(python): cover deferred music join interaction**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3f57ef7dde520d427015b8ca767de9ff48068208)
-
-- ✏️ Updated: `windows-python/tests/test_music_commands.py`
 
 ---
 
