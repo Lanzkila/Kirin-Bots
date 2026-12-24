@@ -2,6 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const net = require('node:net');
+const http = require('node:http');
+const https = require('node:https');
 const dns = require('node:dns').promises;
 const { randomUUID } = require('node:crypto');
 const { spawn } = require('node:child_process');
@@ -19,6 +21,10 @@ const VOICE_READY_TIMEOUT_MS = 20000;
 const PROCESS_SPAWN_TIMEOUT_MS = 10000;
 const MAX_RECONNECT_DELAY_MS = 30000;
 const DEFAULT_RECONNECT_DELAY_MS = 2000;
+const METADATA_REQUEST_TIMEOUT_MS = 15000;
+const METADATA_RETRY_DELAY_MS = 15000;
+const MAX_METADATA_REDIRECTS = 4;
+const MAX_METADATA_INTERVAL = 10_000_000;
 
 function isPublicIpv4(address) {
   const bytes = address.split('.').map(Number);
@@ -189,11 +195,94 @@ function waitForSpawn(child, timeoutMs = PROCESS_SPAWN_TIMEOUT_MS) {
   });
 }
 
+
+function parseIcyMetadataBlock(block) {
+  const decoded = Buffer.from(block)
+    .toString('utf8')
+    .replace(/\0/g, '')
+    .trim();
+  const match = /(?:^|;)\s*StreamTitle\s*=\s*(['"])([\s\S]*?)\1\s*(?=;|$)/i.exec(decoded);
+  if (!match) return null;
+
+  const streamTitle = String(match[2] || '').replace(/\s+/g, ' ').trim().slice(0, 450);
+  if (!streamTitle) return { streamTitle: '', artist: '', title: '' };
+
+  const split = /^(.+?)\s+[-–—]\s+(.+)$/.exec(streamTitle);
+  return {
+    streamTitle,
+    artist: split ? split[1].trim().slice(0, 450) : '',
+    title: split ? split[2].trim().slice(0, 450) : ''
+  };
+}
+
+function createIcyMetadataParser(intervalValue, onMetadata) {
+  const interval = Number(intervalValue);
+  if (!Number.isSafeInteger(interval) || interval < 1 || interval > MAX_METADATA_INTERVAL) {
+    throw new Error('Nilai icy-metaint tidak sah.');
+  }
+
+  let mode = 'audio';
+  let audioRemaining = interval;
+  let metadataRemaining = 0;
+  let metadataChunks = [];
+  let metadataBytes = 0;
+
+  function push(chunk) {
+    const data = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    let offset = 0;
+
+    while (offset < data.length) {
+      if (mode === 'audio') {
+        const count = Math.min(audioRemaining, data.length - offset);
+        offset += count;
+        audioRemaining -= count;
+        if (audioRemaining === 0) mode = 'length';
+        continue;
+      }
+
+      if (mode === 'length') {
+        const lengthUnits = data[offset++];
+        metadataRemaining = lengthUnits * 16;
+        if (metadataRemaining === 0) {
+          mode = 'audio';
+          audioRemaining = interval;
+        } else {
+          metadataChunks = [];
+          metadataBytes = 0;
+          mode = 'metadata';
+        }
+        continue;
+      }
+
+      const count = Math.min(metadataRemaining, data.length - offset);
+      metadataChunks.push(data.subarray(offset, offset + count));
+      metadataBytes += count;
+      metadataRemaining -= count;
+      offset += count;
+
+      if (metadataRemaining === 0) {
+        const parsed = parseIcyMetadataBlock(Buffer.concat(metadataChunks, metadataBytes));
+        metadataChunks = [];
+        metadataBytes = 0;
+        mode = 'audio';
+        audioRemaining = interval;
+        if (parsed && typeof onMetadata === 'function') onMetadata(parsed);
+      }
+    }
+  }
+
+  return { push };
+}
+
 function createRadioManager(options = {}) {
   const stationFile = options.stationFile || path.join(__dirname, '..', 'data', 'radio-stations.json');
   const spawnProcess = options.spawnProcess || spawn;
   const lookupHost = options.lookupHost || (host => dns.lookup(host, { all: true, verbatim: true }));
   const voiceApi = options.voiceApi || voice;
+  const requestMetadata = options.requestMetadata || ((url, requestOptions) => {
+    const client = url.protocol === 'https:' ? https : http;
+    return client.get(url, requestOptions);
+  });
   const ffmpegPath = typeof options.ffmpegPath === 'function'
     ? options.ffmpegPath
     : () => options.ffmpegPath || process.env.FFMPEG_PATH || 'ffmpeg';
@@ -251,7 +340,9 @@ function createRadioManager(options = {}) {
       muted: session.muted,
       paused: session.status === 'paused',
       reconnectCount: session.reconnectCount,
-      liveSince: session.liveSince
+      liveSince: session.liveSince,
+      metadata: session.metadata ? { ...session.metadata } : null,
+      metadataStatus: session.metadataStatus || 'checking'
     };
   }
 
@@ -263,7 +354,11 @@ function createRadioManager(options = {}) {
   }
 
   function updatePanel(session) {
-    if (!session?.panelMessage?.edit || session.panelUpdatePending || session.stopping) return;
+    if (!session?.panelMessage?.edit || session.stopping) return;
+    if (session.panelUpdatePending) {
+      session.panelUpdateQueued = true;
+      return;
+    }
     session.panelUpdatePending = true;
     Promise.resolve(session.panelMessage.edit(panelPayload(snapshot(session))))
       .catch(() => {
@@ -271,6 +366,10 @@ function createRadioManager(options = {}) {
       })
       .finally(() => {
         session.panelUpdatePending = false;
+        if (session.panelUpdateQueued && !session.stopping) {
+          session.panelUpdateQueued = false;
+          updatePanel(session);
+        }
       });
   }
 
@@ -282,6 +381,203 @@ function createRadioManager(options = {}) {
     return true;
   }
 
+
+  function metadataIsCurrent(session, generation) {
+    return !session.stopping &&
+      sessions.get(session.guildId) === session &&
+      session.metadataGeneration === generation;
+  }
+
+  function queueMetadataPanelUpdate(session) {
+    if (!session?.panelMessage?.edit || session.stopping) return;
+    if (session.metadataPanelTimer) clearTimeout(session.metadataPanelTimer);
+    session.metadataPanelTimer = setTimeout(() => {
+      session.metadataPanelTimer = null;
+      updatePanel(session);
+    }, 1200);
+    session.metadataPanelTimer.unref?.();
+  }
+
+  function stopMetadataReader(session) {
+    if (!session) return;
+    session.metadataGeneration = (session.metadataGeneration || 0) + 1;
+    if (session.metadataRetryTimer) clearTimeout(session.metadataRetryTimer);
+    session.metadataRetryTimer = null;
+
+    const response = session.metadataResponse;
+    const request = session.metadataRequest;
+    session.metadataResponse = null;
+    session.metadataRequest = null;
+
+    try { response?.destroy(); } catch {}
+    try { request?.destroy(); } catch {}
+  }
+
+  function scheduleMetadataRetry(session, generation) {
+    if (!metadataIsCurrent(session, generation) ||
+        session.metadataSupported === false ||
+        session.metadataRetryTimer) return;
+
+    session.metadataRetryTimer = setTimeout(() => {
+      session.metadataRetryTimer = null;
+      if (metadataIsCurrent(session, generation)) startMetadataReader(session);
+    }, METADATA_RETRY_DELAY_MS);
+    session.metadataRetryTimer.unref?.();
+  }
+
+  function metadataFailure(session, generation, retry = true) {
+    if (!metadataIsCurrent(session, generation)) return;
+    session.metadataRequest = null;
+    session.metadataResponse = null;
+    session.metadataStatus = session.metadataSupported === false ? 'unsupported' : 'unavailable';
+    queueMetadataPanelUpdate(session);
+    if (retry) scheduleMetadataRetry(session, generation);
+  }
+
+  async function openMetadataRequest(session, generation, urlValue, redirectCount = 0) {
+    if (!metadataIsCurrent(session, generation)) return;
+
+    let safeUrl;
+    try {
+      safeUrl = await validateRadioUrl(urlValue, lookupHost);
+    } catch {
+      session.metadataSupported = false;
+      metadataFailure(session, generation, false);
+      return;
+    }
+    if (!metadataIsCurrent(session, generation)) return;
+
+    let request;
+    try {
+      request = requestMetadata(new URL(safeUrl), {
+        headers: {
+          'Icy-MetaData': '1',
+          'User-Agent': 'KirinRadio/1.0'
+        }
+      });
+    } catch {
+      metadataFailure(session, generation, true);
+      return;
+    }
+
+    if (!request || typeof request.once !== 'function') {
+      metadataFailure(session, generation, true);
+      return;
+    }
+
+    session.metadataRequest = request;
+    request.setTimeout?.(METADATA_REQUEST_TIMEOUT_MS, () => {
+      request.destroy?.(new Error('Metadata radio timeout.'));
+    });
+    request.once('error', () => {
+      if (session.metadataRequest === request) metadataFailure(session, generation, true);
+    });
+
+    request.once('response', response => {
+      if (!metadataIsCurrent(session, generation) || session.metadataRequest !== request) {
+        response.destroy?.();
+        return;
+      }
+
+      const statusCode = Number(response.statusCode || 0);
+      const location = response.headers?.location;
+      if ([301, 302, 303, 307, 308].includes(statusCode) && location) {
+        if (redirectCount >= MAX_METADATA_REDIRECTS) {
+          response.resume?.();
+          session.metadataSupported = false;
+          session.metadataRequest = null;
+          metadataFailure(session, generation, false);
+          return;
+        }
+
+        let target;
+        try {
+          target = new URL(location, safeUrl).toString();
+        } catch {
+          response.resume?.();
+          session.metadataSupported = false;
+          session.metadataRequest = null;
+          metadataFailure(session, generation, false);
+          return;
+        }
+
+        response.on('error', () => {});
+        response.resume?.();
+        session.metadataRequest = null;
+        openMetadataRequest(session, generation, target, redirectCount + 1)
+          .catch(() => metadataFailure(session, generation, true));
+        return;
+      }
+
+      if (statusCode < 200 || statusCode >= 300) {
+        response.resume?.();
+        session.metadataSupported = [400, 401, 403, 404, 405, 406, 416].includes(statusCode)
+          ? false
+          : null;
+        session.metadataRequest = null;
+        metadataFailure(session, generation, session.metadataSupported !== false);
+        return;
+      }
+
+      const interval = Number.parseInt(response.headers?.['icy-metaint'], 10);
+      if (!Number.isSafeInteger(interval) || interval < 1 || interval > MAX_METADATA_INTERVAL) {
+        session.metadataSupported = false;
+        session.metadataStatus = 'unsupported';
+        session.metadataRequest = null;
+        queueMetadataPanelUpdate(session);
+        response.destroy?.();
+        return;
+      }
+
+      session.metadataSupported = true;
+      session.metadataStatus = 'listening';
+      session.metadataResponse = response;
+      if (session.metadataRetryTimer) clearTimeout(session.metadataRetryTimer);
+      session.metadataRetryTimer = null;
+      queueMetadataPanelUpdate(session);
+
+      const parser = createIcyMetadataParser(interval, metadata => {
+        if (!metadataIsCurrent(session, generation)) return;
+        const nextMetadata = metadata.streamTitle ? metadata : null;
+        const previous = session.metadata ? JSON.stringify(session.metadata) : '';
+        const next = nextMetadata ? JSON.stringify(nextMetadata) : '';
+        if (previous === next) return;
+
+        session.metadata = nextMetadata;
+        session.metadataStatus = nextMetadata ? 'available' : 'listening';
+        queueMetadataPanelUpdate(session);
+      });
+
+      let disconnected = false;
+      const handleDisconnect = () => {
+        if (disconnected) return;
+        disconnected = true;
+        if (session.metadataRequest !== request) return;
+        metadataFailure(session, generation, true);
+      };
+
+      response.on('data', chunk => {
+        try { parser.push(chunk); }
+        catch { handleDisconnect(); }
+      });
+      response.once('end', handleDisconnect);
+      response.once('aborted', handleDisconnect);
+      response.once('error', handleDisconnect);
+      response.once('close', handleDisconnect);
+    });
+  }
+
+  function startMetadataReader(session) {
+    if (!session || session.stopping || sessions.get(session.guildId) !== session) return;
+    stopMetadataReader(session);
+    const generation = session.metadataGeneration;
+    session.metadataSupported = null;
+    session.metadataStatus = 'checking';
+    queueMetadataPanelUpdate(session);
+    openMetadataRequest(session, generation, session.station.url)
+      .catch(() => metadataFailure(session, generation, true));
+  }
+
   function teardown(session) {
     if (!session || session.stopping) return;
     session.stopping = true;
@@ -291,6 +587,9 @@ function createRadioManager(options = {}) {
     if (session.startupTimer) clearTimeout(session.startupTimer);
     session.retryTimer = null;
     session.startupTimer = null;
+    if (session.metadataPanelTimer) clearTimeout(session.metadataPanelTimer);
+    session.metadataPanelTimer = null;
+    stopMetadataReader(session);
     stopProcess(session);
     try { session.player?.stop(true); } catch {}
     try { session.connection?.destroy(); } catch {}
@@ -314,6 +613,7 @@ function createRadioManager(options = {}) {
       startStream(session, false).catch(startError => scheduleReconnect(session, startError));
     }, delay);
     session.retryTimer.unref?.();
+    stopMetadataReader(session);
     updatePanel(session);
     stopProcess(session);
     session.resource = null;
@@ -363,6 +663,7 @@ function createRadioManager(options = {}) {
         }
       }, 30_000);
       session.startupTimer.unref?.();
+      startMetadataReader(session);
       return true;
     } catch (error) {
       launchError = error;
@@ -421,6 +722,14 @@ function createRadioManager(options = {}) {
         startupTimer: null,
         reconnectCount: 0,
         liveSince: 0,
+        metadata: null,
+        metadataStatus: 'checking',
+        metadataSupported: null,
+        metadataRequest: null,
+        metadataResponse: null,
+        metadataGeneration: 0,
+        metadataRetryTimer: null,
+        metadataPanelTimer: null,
         status: 'connecting',
         lastError: '',
         volume: 0.7,
@@ -486,6 +795,22 @@ function createRadioManager(options = {}) {
       : 'STARTING';
     const volume = Number.isFinite(session.volume) ? session.volume : 0.7;
     const volumeText = session.muted ? 'MUTED' : Math.round(volume * 100) + '%';
+    const metadata = session.metadata;
+    const metadataFallback = session.metadataStatus === 'checking'
+      ? 'Mencari metadata ICY...'
+      : session.metadataStatus === 'listening'
+        ? 'Menunggu tajuk lagu...'
+        : session.metadataStatus === 'unsupported'
+          ? 'Metadata tidak tersedia'
+          : 'Metadata belum tersedia';
+    const metadataFields = metadata?.artist && metadata?.title
+      ? [
+          { name: 'ARTIST', value: escapeMarkdown(metadata.artist.slice(0, 450)), inline: true },
+          { name: 'TITLE', value: escapeMarkdown(metadata.title.slice(0, 450)), inline: true }
+        ]
+      : [{ name: 'NOW PLAYING', value: metadata?.streamTitle
+          ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
+          : metadataFallback, inline: false }];
     const started = session.liveSince
       ? '<t:' + Math.floor(session.liveSince / 1000) + ':R>'
       : 'Belum LIVE';
@@ -506,7 +831,8 @@ function createRadioManager(options = {}) {
           name: 'STATION',
           value: session.station.temporary ? 'Temporary test • Not saved' : 'Saved ID: ' + session.station.id,
           inline: true
-        }
+        },
+        ...metadataFields
       )
       .setFooter({ text: 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player' })
       .setTimestamp();
@@ -605,6 +931,7 @@ function createRadioManager(options = {}) {
     session.retryTimer = null;
     session.startupTimer = null;
     session.manualReconnect = true;
+    stopMetadataReader(session);
     session.status = 'reconnecting';
     session.generation += 1;
     stopProcess(session);
@@ -857,5 +1184,7 @@ module.exports = {
   isPublicIp,
   validateRadioUrl,
   ffmpegArguments,
+  parseIcyMetadataBlock,
+  createIcyMetadataParser,
   MAX_STATIONS_PER_GUILD
 };
