@@ -4,7 +4,42 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:23 MYT_
+_Generated: 25 Dec 2026 • 00:30 MYT_
+
+## 25 Dec 2026 • 00:29 MYT — `557bebb`
+
+**Port ICY station and track metadata parsing plus trusted artwork lookup to Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/557bebbbd4654b17b3d579d93a8ebdec4577eb71)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadata.kt`
+
+## 25 Dec 2026 • 00:26 MYT — `5fb50c2`
+
+**Document new Android command parity and synchronize prepared version**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5fb50c2b9f6639680cfca3c1fcc84f56645a8884)
+
+- ✏️ Updated: `android/README.md`
+
+## 25 Dec 2026 • 00:25 MYT — `e938ed3`
+
+**Document Android YouTube, Presence and Radio runtime compatibility limits**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e938ed3cfdc3b4fac14a7cbbd449f6568adcf060)
+
+- ✏️ Updated: `android/COMPATIBILITY.md`
+
+## 25 Dec 2026 • 00:25 MYT — `6c410a8`
+
+**Update Android port map with YouTube, Presence and Radio parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6c410a875578d599785fd2fbbdd5877a2a190a4c)
+
+- ✏️ Updated: `android/PORT_MAP.md`
+
+## 25 Dec 2026 • 00:25 MYT — `6a118c3`
+
+**Record Android Node.js parity work and remaining acceptance in roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a118c3e1414589100c14bfc6b0cd3e3ec81d812)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 25 Dec 2026 • 00:23 MYT — `c996f9e`
 
@@ -697,44 +732,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicy.kt`
 - ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicyTest.kt`
-
-## 21 Dec 2026 • 22:02 MYT — `24cc63a`
-
-**refactor: rename Windows bot folder to window-nodejs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24cc63a1028fd26e2da42883d2a2d693da9a6715)
-
-- ✏️ Updated: `android/PORT_MAP.md`
-- ✏️ Updated: `android/README.md`
-- ✏️ Updated: `android/docs/roadmap-music-streaming.txt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 21 Dec 2026 • 21:51 MYT — `9d281fc`
-
-**docs(readme): convert Android guide to dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d281fcdf02d44784e5088e39495915c09300f1f)
-
-- ✏️ Updated: `android/signing/README.md`
-
-## 21 Dec 2026 • 21:51 MYT — `617dc85`
-
-**docs(readme): convert Android guide to dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/617dc859e449f8fe7543be99177d3a4d4b790467)
-
-- ✏️ Updated: `android/release notes/BotsApp/README.md`
-
-## 21 Dec 2026 • 21:51 MYT — `be26689`
-
-**docs(readme): convert Android guide to dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be26689b6f029bb0c7cedc23e5195272a77a0190)
-
-- ✏️ Updated: `android/legacy-server/README.md`
-
-## 21 Dec 2026 • 21:51 MYT — `ae26947`
-
-**docs(readme): convert Android guide to dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ae26947c7b3d08c02f25ca25a24f143035888e27)
-
-- ✏️ Updated: `android/fastlane/README.md`
 
 ---
 
