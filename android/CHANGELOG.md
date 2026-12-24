@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:40 MYT_
 
+## 25 Dec 2026 • 00:40 MYT — `eab1bda`
+
+**Test YouTube thumbnail quality ranking and host restrictions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eab1bda3c7cdb673364f1bfc0ff75f8805d4cdd9)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/YouTubeThumbnailPolicyTest.kt`
+
 ## 25 Dec 2026 • 00:39 MYT — `f2589bb`
 
 **Fix bitrate test fixture so station metadata is retained**  
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4eecba833e212e8029a3c0f0921dff251713ca7)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-
-## 22 Dec 2026 • 01:16 MYT — `1dd2465`
-
-**Validate new Android playlist names**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1dd24652062e993dc78d790d740a7deadfc1e184)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicy.kt`
 
 ---
 
