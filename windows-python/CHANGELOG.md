@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:40 MYT_
+_Generated: 24 Dec 2026 • 23:41 MYT_
+
+## 24 Dec 2026 • 23:41 MYT — `fc09243`
+
+**Test YouTube attachment refresh and retained Live panels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fc092432d200c608f17a632783c03d88fc5ca81c)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_runtime.py`
 
 ## 24 Dec 2026 • 23:40 MYT — `2e9cce2`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c9d424894ea6d92253492a31d4551df070070e51)
 
 - ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:17 MYT — `b13a3af`
-
-**fix(python): detect Components V2 using Pycord API**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b13a3af115923cc01f267cbca88ddb3afe3da0ac)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
