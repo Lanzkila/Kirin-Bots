@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:21 MYT_
+_Generated: 24 Dec 2026 • 23:22 MYT_
+
+## 24 Dec 2026 • 23:21 MYT — `447ebe7`
+
+**Route bridge lyrics command correctly for slash and prefix use**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/447ebe7fb59bc6db1bfcafe155a2dcbe62411dbd)
+
+- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ## 24 Dec 2026 • 23:20 MYT — `3c8ba27`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cc62eb0195d5dda7659f6ea2599f3a7c9171eb1b)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 19:55 MYT — `704f3d7`
-
-**test(python): add non-music panel parity coverage**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/704f3d756ed8fc8510f3bba88638d155ca428136)
-
-- ➕ Added: `windows-python/tests/test_panel_parity.py`
 
 ---
 
