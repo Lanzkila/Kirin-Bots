@@ -21,16 +21,26 @@ import dev.kord.rest.builder.message.MessageBuilder
 import dev.kord.rest.builder.message.actionRow
 import dev.kord.rest.builder.message.embed
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import java.net.URI
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import dev.kord.core.behavior.edit
 
 /** Per-server Internet Radio commands and an isolated Radio control panel. */
 class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     private val store = RadioStationStore(context.applicationContext)
     private val activePanels = ConcurrentHashMap<String, RadioPanelRef>()
+    private val panelJobs = ConcurrentHashMap<String, Job>()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private data class RadioPanelRef(val messageId: String)
+    private data class RadioPanelRef(val messageId: String, val channelId: String)
 
     suspend fun register(kord: Kord, guildId: Snowflake, existingNames: MutableSet<String>) {
         if ("radio" in existingNames) return
@@ -141,7 +151,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     return true
                 }
                 music.stopRadio(guildId)
-                activePanels.remove(guildId)
+                finishPanel(event.kord, guildId)
                 interaction.respondEphemeral { content = "Radio dihentikan dan bot meninggalkan voice channel." }
             }
             else -> interaction.respondEphemeral {
@@ -234,7 +244,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     }
                 } else {
                     music.stopRadio(guildId)
-                    activePanels.remove(guildId)
+                    finishPanel(kord, guildId)
                     message.channel.createMessage { content = "Radio dihentikan." }
                 }
             }
@@ -275,6 +285,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                 "reconnect" -> music.reconnectRadio(guildId)
                 "stop" -> {
                     music.stopRadio(guildId)
+                    panelJobs.remove(guildId)?.cancel()
                     activePanels.remove(guildId)
                     null
                 }
@@ -317,10 +328,56 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
         val channel = kord.getChannel(channelId) as? MessageChannelBehavior ?: return false
         return runCatching {
             val message = channel.createMessage { buildRadioPanel(state) }
-            activePanels[state.guildId] = RadioPanelRef(message.id.toString())
+            activePanels[state.guildId] = RadioPanelRef(message.id.toString(), channelId.toString())
+            startPanelTicker(kord, state.guildId)
         }.onFailure {
             RuntimeEventMonitor.warning("Kirin Radio", "Radio started but the control panel could not be sent.", it)
         }.isSuccess
+    }
+
+    private fun startPanelTicker(kord: Kord, guildId: String) {
+        panelJobs.remove(guildId)?.cancel()
+        panelJobs[guildId] = scope.launch {
+            while (isActive) {
+                delay(RADIO_PANEL_REFRESH_MS)
+                val reference = activePanels[guildId] ?: break
+                val state = music.radioSnapshot(guildId) ?: break
+                refreshPanel(kord, reference, state)
+            }
+            panelJobs.remove(guildId)
+        }
+    }
+
+    private suspend fun refreshPanel(kord: Kord, reference: RadioPanelRef, state: RadioPlaybackState) {
+        try {
+            val channel = kord.getChannel(Snowflake(reference.channelId)) as? MessageChannelBehavior
+                ?: return
+            val message = channel.getMessage(Snowflake(reference.messageId))
+            message.edit { buildRadioPanel(state) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            RuntimeEventMonitor.warning("Kirin Radio", "Radio status panel could not be refreshed.", error)
+        }
+    }
+
+    private suspend fun finishPanel(kord: Kord, guildId: String) {
+        panelJobs.remove(guildId)?.cancel()
+        val reference = activePanels.remove(guildId) ?: return
+        try {
+            val channel = kord.getChannel(Snowflake(reference.channelId)) as? MessageChannelBehavior
+                ?: return
+            val message = channel.getMessage(Snowflake(reference.messageId))
+            message.edit {
+                content = "Radio dihentikan."
+                embeds.clear()
+                components.clear()
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            RuntimeEventMonitor.warning("Kirin Radio", "Stopped radio panel could not be finalized.", error)
+        }
     }
 
     private fun MessageBuilder.buildRadioPanel(state: RadioPlaybackState) {
@@ -449,6 +506,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
         RuntimeEventMonitor.sanitize(value).replace("@", "@\u200B").take(900)
 
     private companion object {
+        const val RADIO_PANEL_REFRESH_MS = 5_000L
         val SNOWFLAKE_PATTERN = Regex("^[0-9]{17,20}$")
     }
 }
