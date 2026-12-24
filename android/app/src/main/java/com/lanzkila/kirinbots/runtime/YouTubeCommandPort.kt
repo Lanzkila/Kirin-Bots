@@ -104,7 +104,7 @@ class YouTubeCommandPort(context: Context) {
         val live = metadata.optBoolean("is_live", parsed.isLivePath) ||
             metadata.optString("live_status").equals("is_live", ignoreCase = true)
         val duration = if (live) "LIVE" else formatDuration(metadata.optDouble("duration", Double.NaN))
-        val thumbnail = "https://i.ytimg.com/vi/" + parsed.videoId + "/hqdefault.jpg"
+        val thumbnailUrl = "https://i.ytimg.com/vi/" + parsed.videoId + "/hqdefault.jpg"
 
         try {
             channel.createMessage {
@@ -114,7 +114,7 @@ class YouTubeCommandPort(context: Context) {
                     this.title = title
                     url = parsed.canonicalUrl
                     this.description = description
-                    image { url = thumbnail }
+                    thumbnail { url = thumbnailUrl }
                     field {
                         name = "CHANNEL"
                         value = uploader.ifBlank { "Channel YouTube" }
