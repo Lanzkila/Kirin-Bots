@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:06 MYT_
+_Generated: 24 Dec 2026 • 23:07 MYT_
+
+## 24 Dec 2026 • 23:07 MYT — `ed538d7`
+
+**Preserve privacy when relocating slash lyrics panels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ed538d71e68bcb7185de7cb90ae48eb1b4f01a18)
+
+- ✏️ Updated: `window-nodejs/src/music.js`
 
 ## 24 Dec 2026 • 23:06 MYT — `dc6f9a1`
 
@@ -696,13 +703,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **feat(nodejs): prefetch upcoming track lyrics in bounded queue**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/08b9240a9cdf091769e4b1cce254d664272a8eb0)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:26 MYT — `15401fd`
-
-**fix(nodejs): validate empty manual lyrics query parts**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15401fd005d8f9d9561eae618f7bdfa023c8da89)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
