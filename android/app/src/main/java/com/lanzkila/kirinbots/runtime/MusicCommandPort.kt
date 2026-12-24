@@ -185,7 +185,7 @@ class MusicCommandPort(context: Context) {
         if (player.current?.source != RADIO_SOURCE) return null
         require(delta in -50..50) { "Perubahan volume Radio tidak sah." }
         player.radioVolume = (player.radioVolume + delta).coerceIn(0, 150)
-        restartCurrentStream(player)
+        if (!player.paused) restartCurrentStream(player)
         return radioSnapshot(guildId)
     }
 
@@ -193,7 +193,7 @@ class MusicCommandPort(context: Context) {
         val player = players[guildId] ?: return null
         if (player.current?.source != RADIO_SOURCE) return null
         player.radioMuted = !player.radioMuted
-        restartCurrentStream(player)
+        if (!player.paused) restartCurrentStream(player)
         return radioSnapshot(guildId)
     }
 
