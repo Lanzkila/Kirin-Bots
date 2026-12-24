@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:33 MYT_
+_Generated: 24 Dec 2026 • 23:34 MYT_
+
+## 24 Dec 2026 • 23:34 MYT — `e5eeebe`
+
+**Add bounded YouTube MP4 download and FFmpeg compression service**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e5eeebed22339ce92e96e5493abd798e7f504e4e)
+
+- ➕ Added: `windows-python/src/services/youtube_media.py`
 
 ## 24 Dec 2026 • 23:32 MYT — `3877081`
 
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(python): keep Rank fallback payload Components V2 compatible**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/099ddeb41c98110959dc0c94498af5dbce5d5a11)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 20:07 MYT — `f819efb`
-
-**fix(python): send Level Rewards V2 panels without embeds**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f819efb163b0b324176c1078ea018aca3548cfb7)
 
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
 
