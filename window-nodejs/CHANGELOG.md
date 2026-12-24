@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:52 MYT_
+_Generated: 24 Dec 2026 • 22:56 MYT_
+
+## 24 Dec 2026 • 22:56 MYT — `638cc27`
+
+**Document radio artwork lookup and panel spacing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/638cc270ace71a238e686566967adfedcc316272)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+
+## 24 Dec 2026 • 22:56 MYT — `4d4728a`
+
+**Test radio artwork lookup and vertical panel layout**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d4728a55d8ddf1d6db7ae7e2fa6eea1891a673e)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
+## 24 Dec 2026 • 22:56 MYT — `4e151be`
+
+**Add exact-match track artwork and clean radio panel spacing**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e151be8afa0f093fc49643010d41b6ce9a7346e)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 24 Dec 2026 • 22:51 MYT — `c8bdc2a`
 
@@ -684,27 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/533dc31b66b4648be994d5d0ce52acc105864173)
 
 - ✏️ Updated: `window-nodejs/src/music.js`
-
-## 24 Dec 2026 • 01:23 MYT — `fa664dc`
-
-**feat(nodejs): pass manual query to lyrics command**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fa664dcd201a963e2a7f88fb05dc150c346e8d95)
-
-- ✏️ Updated: `window-nodejs/src/index.js`
-
-## 24 Dec 2026 • 01:23 MYT — `5cecf56`
-
-**feat(nodejs): allow manual lyrics search**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5cecf562480a08faded6bb0b7b189ea6cf0575e6)
-
-- ✏️ Updated: `window-nodejs/src/commands.js`
-
-## 24 Dec 2026 • 01:23 MYT — `21f2262`
-
-**feat(nodejs): expand lyrics matching, caching and LRC handling**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21f2262299b38ea3338e1fbbbe6c0da0a87fa7d4)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ---
 
