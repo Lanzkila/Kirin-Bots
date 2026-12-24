@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:19 MYT_
 
+## 24 Dec 2026 • 23:19 MYT — `979a301`
+
+**Detect Pycord interaction followup correctly for lyrics**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/979a301ad0e9c8f3f4f006fdb0f3370c6c5ed875)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+
 ## 24 Dec 2026 • 23:19 MYT — `89eed67`
 
 **Cover kana nasal and Korean liaison romanization**  
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ef97cfc91ddc78ea36bab1ae4412cf8c87e584df)
 
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 21 Dec 2026 • 19:54 MYT — `e333f6b`
-
-**feat(python): add AniList feed follow and info panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e333f6b261b92d4e7c070410f78bdf1e0e3473f2)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
