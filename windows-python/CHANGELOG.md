@@ -6,6 +6,34 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:13 MYT_
 
+## 24 Dec 2026 • 23:13 MYT — `7b7d929`
+
+**Correct Korean Hangul liaison mapping**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7b7d929a9424dead3eab7f541e530e47a5ed663e)
+
+- ✏️ Updated: `windows-python/src/core/music_lyrics_localization.py`
+
+## 24 Dec 2026 • 23:13 MYT — `9d6e22d`
+
+**Add Chinese romanization dependency to Python voice extra**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9d6e22d972c466368ec72bda1b4500c3cc0f31c6)
+
+- ✏️ Updated: `windows-python/pyproject.toml`
+
+## 24 Dec 2026 • 23:13 MYT — `23323dc`
+
+**Support forced lyrics refresh in Python service**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/23323dcefaf83bf3eebb3cad9bea93545f4a8823)
+
+- ✏️ Updated: `windows-python/src/services/music_lyrics.py`
+
+## 24 Dec 2026 • 23:13 MYT — `16be229`
+
+**Add manual lyrics query parsing to Python core**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/16be229cfad2d59d04358cbfca2d4279eeaa2a8f)
+
+- ✏️ Updated: `windows-python/src/core/music_lyrics.py`
+
 ## 24 Dec 2026 • 23:13 MYT — `6879feb`
 
 **Port Node music lyrics translation and romanization to Python**  
@@ -682,34 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(python): track Node-compatible music panel parity**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4f60548b3609f1448e576ae60d45798d0b6325a)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 19:39 MYT — `d8dad15`
-
-**test(python): cover Node-compatible Components V2 music panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d8dad1579f2d8ef190a6043ba96e6ffd19904a3f)
-
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 21 Dec 2026 • 19:39 MYT — `864b59d`
-
-**fix(python): complete V2 idle panel action routing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/864b59db509d262c8239c9dc34999dd220010cca)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 21 Dec 2026 • 19:39 MYT — `028d48d`
-
-**feat(python): match music panel to Node Components V2 layout**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/028d48db17dfafcc07e465bfaab006d8590015e5)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 21 Dec 2026 • 19:25 MYT — `dd8e9e3`
-
-**docs(python): record music join interaction fix**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dd8e9e30f45abf1c6faa1bf7dec0b631f1604e1e)
 
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
 
