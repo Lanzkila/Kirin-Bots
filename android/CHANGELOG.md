@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:03 MYT_
 
+## 25 Dec 2026 • 00:03 MYT — `5dc8385`
+
+**Test radio URL validation and SSRF address restrictions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5dc83850aa87b64224b0863922024e236757cb6d)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RadioUrlPolicyTest.kt`
+
 ## 25 Dec 2026 • 00:02 MYT — `00ac7a2`
 
 **Add persistent per-server radio stations and public URL validation**  
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01c0ad0fa18a1d5a0ae5f5b5872687b037dddfea)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:09 MYT — `9580da3`
-
-**Show platform versions beneath splash heading**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9580da3a806fb1303f516345c27edf0b4b32d38c)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ---
 
