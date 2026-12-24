@@ -132,15 +132,15 @@ internal object RadioUrlPolicy {
 class RadioStationStore(context: Context) {
     private val file = AtomicFile(File(context.applicationContext.filesDir, "radio-stations.json"))
 
-    fun stations(guildId: String): List<RadioStation> = synchronized(LOCK) {
+    internal fun stations(guildId: String): List<RadioStation> = synchronized(LOCK) {
         requireGuildId(guildId)
         readStations()[guildId].orEmpty().toList()
     }
 
-    fun find(guildId: String, stationId: String): RadioStation? =
+    internal fun find(guildId: String, stationId: String): RadioStation? =
         stations(guildId).firstOrNull { it.id.equals(stationId.trim(), ignoreCase = true) }
 
-    suspend fun add(guildId: String, nameValue: String, urlValue: String): RadioStation {
+    internal suspend fun add(guildId: String, nameValue: String, urlValue: String): RadioStation {
         requireGuildId(guildId)
         val name = normalizeName(nameValue)
         val url = RadioUrlPolicy.validate(urlValue)
@@ -164,7 +164,7 @@ class RadioStationStore(context: Context) {
         }
     }
 
-    fun remove(guildId: String, stationId: String): RadioStation? = synchronized(LOCK) {
+    internal fun remove(guildId: String, stationId: String): RadioStation? = synchronized(LOCK) {
         requireGuildId(guildId)
         val root = readStations().toMutableMap()
         val current = root[guildId].orEmpty()
