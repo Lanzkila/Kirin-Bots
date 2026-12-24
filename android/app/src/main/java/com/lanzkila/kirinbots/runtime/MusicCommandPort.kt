@@ -121,6 +121,10 @@ class MusicCommandPort(context: Context) {
                 "Music player sedang digunakan. Hentikan sesi Music dahulu sebelum memulakan Radio."
             }
             player.stopped = false
+            player.paused = false
+            player.playbackFailed = false
+            player.lastPlaybackError = null
+            player.positionOffsetSeconds = 0L
             player.loop = false
             player.autoplay = false
             player.radioMuted = false
