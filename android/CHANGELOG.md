@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:15 MYT_
+_Generated: 25 Dec 2026 • 00:18 MYT_
+
+## 25 Dec 2026 • 00:18 MYT — `14173d2`
+
+**Expose Radio playback snapshot as a package-level internal model**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14173d20a4dcd35542cb080fe26e38336e5d23d2)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 25 Dec 2026 • 00:15 MYT — `18868ce`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPanelFormatter.kt`
 - ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPanelFormatterTest.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:54 MYT — `63ceb7e`
-
-**docs(android): record dashboard settings icon layout in 0.3.25 notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/63ceb7e8017a6ff092e33672334fe7f87906ad56)
-
-- ✏️ Updated: `android/release notes/0.3.25.md`
 
 ---
 
