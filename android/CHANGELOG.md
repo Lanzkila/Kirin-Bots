@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:05 MYT_
+_Generated: 25 Dec 2026 • 00:06 MYT_
+
+## 25 Dec 2026 • 00:06 MYT — `14e5876`
+
+**Add direct radio playback controls to Android music voice engine**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/14e587663ab8c8161f0789096d0808bc76bc664f)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 25 Dec 2026 • 00:05 MYT — `ebaf72d`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1186bfa111fbc28f0a9159678f449794ae7066a4)
 
 - ➕ Added: `android/app/src/main/res/drawable/platform_desktop.xml`
-
-## 20 Dec 2026 • 19:20 MYT — `443ed85`
-
-**Add transparent platform_android platform icon**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/443ed85b9981b6282b09b47f920032c2f75f9fcf)
-
-- ➕ Added: `android/app/src/main/res/drawable/platform_android.xml`
 
 ---
 
