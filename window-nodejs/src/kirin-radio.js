@@ -96,6 +96,39 @@ function safeName(value) {
   return name;
 }
 
+function isUrlInput(value) {
+  return /^[a-z][a-z\d+.-]*:\/\//i.test(String(value || '').trim());
+}
+
+async function resolvePlaybackStation(guildId, sourceValue, stationLookup, lookupHost) {
+  const source = String(sourceValue || '').trim();
+  if (!source) throw new Error('Masukkan URL stream HTTP/HTTPS atau Station ID daripada /radio add.');
+
+  if (isUrlInput(source)) {
+    const safeUrl = await validateRadioUrl(source, lookupHost);
+    const hostname = new URL(safeUrl).hostname;
+    const displayHost = hostname.length > MAX_STATION_NAME - 7
+      ? hostname.slice(0, MAX_STATION_NAME - 7)
+      : hostname;
+    return {
+      id: null,
+      name: safeName('Ujian: ' + displayHost),
+      url: safeUrl,
+      temporary: true
+    };
+  }
+
+  const station = stationLookup(guildId).find(item =>
+    item.id.toLowerCase() === source.toLowerCase()
+  );
+  if (!station) {
+    throw new Error('Station ID tidak dijumpai. Masukkan URL stream penuh atau gunakan ID daripada /radio add.');
+  }
+
+  const safeUrl = await validateRadioUrl(station.url, lookupHost);
+  return { ...station, url: safeUrl, temporary: false };
+}
+
 function loadStore(filePath) {
   try {
     const stat = fs.statSync(filePath);
@@ -337,7 +370,7 @@ function createRadioManager(options = {}) {
     return false;
   }
 
-  async function play(context, stationId, musicState) {
+  async function play(context, sourceValue, musicState) {
     const guildId = String(context?.guildId || context?.guild?.id || '');
     const voiceChannel = context?.member?.voice?.channel;
     if (!guildId || !context?.guild || !voiceChannel) {
@@ -354,9 +387,7 @@ function createRadioManager(options = {}) {
     startingGuilds.add(guildId);
     let session = null;
     try {
-      const station = stations(guildId).find(item => item.id.toLowerCase() === String(stationId || '').trim().toLowerCase());
-      if (!station) throw new Error('ID stesen tidak dijumpai. Gunakan /radio list untuk melihat ID yang sah.');
-      const safeUrl = await validateRadioUrl(station.url, lookupHost);
+      const station = await resolvePlaybackStation(guildId, sourceValue, stations, lookupHost);
       if (sessions.has(guildId)) throw new Error('Satu sesi radio baru telah dimulakan.');
 
       const connection = voiceApi.joinVoiceChannel({
@@ -367,7 +398,7 @@ function createRadioManager(options = {}) {
       });
       session = {
         guildId,
-        station: { ...station, url: safeUrl },
+        station: { ...station },
         voiceChannelId: voiceChannel.id,
         panelMessage: null,
         panelUpdatePending: false,
@@ -446,7 +477,10 @@ function createRadioManager(options = {}) {
       .addFields(
         { name: 'Status', value: status, inline: true },
         { name: 'Voice Channel', value: '<#' + session.voiceChannelId + '>', inline: true },
-        { name: 'Stream', value: host, inline: false }
+        { name: 'Stream', value: host, inline: false },
+        ...(session.station.temporary
+          ? [{ name: 'Mode', value: 'Ujian sementara • URL tidak disimpan', inline: false }]
+          : [])
       )
       .setFooter({ text: 'Kirin-Bots • Radio • /radio stop untuk berhenti' })
       .setTimestamp();
@@ -506,7 +540,9 @@ function createRadioManager(options = {}) {
       }
       if (subcommand === 'play') {
         await interaction.deferReply();
-        const session = await play(interaction, interaction.options.getString('station_id', true), musicState);
+        const source = interaction.options.getString('source') ||
+          interaction.options.getString('station_id');
+        const session = await play(interaction, source, musicState);
         const panelMessage = await interaction.editReply(panelPayload(session));
         setPanelMessage(guildId, panelMessage);
         return;
@@ -541,7 +577,7 @@ function createRadioManager(options = {}) {
     const requireAdmin = () => Boolean(message.member?.permissions?.has(PermissionFlagsBits.ManageGuild));
     try {
       if (sub === 'help') {
-        await message.reply('Radio: ~radio list, ~radio play <ID>, ~radio nowplaying, ~radio stop, ~radio add Nama | URL, ~radio remove <ID>.');
+        await message.reply('Radio: ~radio list, ~radio play <URL atau Station ID>, ~radio nowplaying, ~radio stop, ~radio add Nama | URL, ~radio remove <ID>.');
         return true;
       }
       if (sub === 'list') {
