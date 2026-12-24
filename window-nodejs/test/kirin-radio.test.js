@@ -210,6 +210,89 @@ test('starts radio in its own player and fully cleans up process and voice conne
   assert.equal(manager.stop('guild-a'), null);
 });
 
+test('plays a direct stream URL temporarily without saving it', async t => {
+  const directory = makeTemporaryDirectory();
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const { voiceApi, connection } = fakeVoiceApi();
+  const child = fakeChildProcess();
+  const spawnCalls = [];
+  const manager = createRadioManager({
+    stationFile: path.join(directory, 'stations.json'),
+    lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
+    voiceApi,
+    ffmpegPath: 'ffmpeg-test',
+    spawnProcess: (...args) => {
+      spawnCalls.push(args);
+      queueMicrotask(() => child.emit('spawn'));
+      return child;
+    }
+  });
+
+  const context = {
+    guildId: 'guild-a',
+    guild: { voiceAdapterCreator: {} },
+    member: { voice: { channel: { id: 'voice-a' } } }
+  };
+  const musicState = {
+    connection: null,
+    current: null,
+    queue: [],
+    player: { state: { status: 'idle' } }
+  };
+  const streamUrl = 'https://radio.example.org/live';
+
+  const session = await manager.play(context, streamUrl, musicState);
+  assert.equal(session.station.id, null);
+  assert.equal(session.station.temporary, true);
+  assert.equal(session.station.name, 'Ujian: radio.example.org');
+  assert.equal(session.station.url, streamUrl);
+  assert.equal(manager.stations('guild-a').length, 0);
+  assert.equal(spawnCalls.length, 1);
+  assert.ok(spawnCalls[0][1].includes(streamUrl));
+
+  const payload = manager.panelPayload(session);
+  assert.equal(payload.embeds[0].data.fields.some(field =>
+    field.name === 'Mode' && field.value.includes('Ujian sementara')
+  ), true);
+
+  manager.stop('guild-a');
+  assert.equal(child.killed, true);
+  assert.equal(connection.destroyed, true);
+});
+
+test('rejects unsupported stream protocols and unknown station IDs before joining voice', async t => {
+  const directory = makeTemporaryDirectory();
+  t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+  const { voiceApi } = fakeVoiceApi();
+  let joined = false;
+  const manager = createRadioManager({
+    stationFile: path.join(directory, 'stations.json'),
+    lookupHost: async () => [{ address: '93.184.216.34', family: 4 }],
+    voiceApi: {
+      ...voiceApi,
+      joinVoiceChannel: (...args) => {
+        joined = true;
+        return voiceApi.joinVoiceChannel(...args);
+      }
+    }
+  });
+  const context = {
+    guildId: 'guild-a',
+    guild: { voiceAdapterCreator: {} },
+    member: { voice: { channel: { id: 'voice-a' } } }
+  };
+  const musicState = {
+    connection: null,
+    current: null,
+    queue: [],
+    player: { state: { status: 'idle' } }
+  };
+
+  await assert.rejects(manager.play(context, 'rtmp://radio.example.org/live', musicState), /HTTP atau HTTPS/);
+  await assert.rejects(manager.play(context, 'unknown1', musicState), /Station ID tidak dijumpai/);
+  assert.equal(joined, false);
+});
+
 test('refuses to start radio while the Music Player owns an active voice session', async t => {
   const directory = makeTemporaryDirectory();
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
