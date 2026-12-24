@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:18 MYT_
+_Generated: 25 Dec 2026 • 00:20 MYT_
+
+## 25 Dec 2026 • 00:20 MYT — `c66fbfd`
+
+**Keep Radio panel status live and finalize controls after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c66fbfd6eea4ae48ba6a6d31f16f550b53d7a26a)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
 
 ## 25 Dec 2026 • 00:18 MYT — `14173d2`
 
@@ -730,16 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `android/buildsrc/version.kt`
 - ✏️ Updated: `android/docs/roadmap.txt`
 - ➕ Added: `android/release notes/0.3.26.md`
-
-## 21 Dec 2026 • 21:21 MYT — `532f0d9`
-
-**fix(android): align music panel metadata and voice spacing**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/532f0d9835614b9940af3a091fc4f8031970908e)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPanelFormatter.kt`
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPanelFormatterTest.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
