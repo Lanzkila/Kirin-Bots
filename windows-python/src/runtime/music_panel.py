@@ -2,12 +2,20 @@
 from __future__ import annotations
 
 import asyncio
+import copy
+import io
 import logging
+import re
+import secrets
+import time
+import unicodedata
 from collections.abc import Mapping, Sequence
 from typing import Any
 from urllib.parse import urlsplit
 
+from core.music_lyrics import parse_lyrics_search_query
 from services.music_lyrics import MusicLyricsService
+from services.music_lyrics_localization import MusicLyricsLocalization
 
 
 QUEUE_PAGE_SIZE = 10
@@ -82,6 +90,7 @@ class MusicPanelManager:
         *,
         discord_module: Any,
         presence_manager: Any = None,
+        lyrics_localization: MusicLyricsLocalization | None = None,
         logger: logging.Logger | None = None,
     ) -> None:
         self._bot = bot
@@ -89,6 +98,7 @@ class MusicPanelManager:
         self._queue = queue
         self._store = store
         self._lyrics = lyrics
+        self._lyrics_localization = lyrics_localization or MusicLyricsLocalization(logger=logger)
         self._discord = discord_module
         self._presence = presence_manager
         self._logger = logger or logging.getLogger(__name__)
@@ -96,6 +106,8 @@ class MusicPanelManager:
         self._locks: dict[str, asyncio.Lock] = {}
         self._last_render: dict[str, str] = {}
         self._refresh_requested: set[str] = set()
+        self._lyrics_sessions: dict[str, dict[str, Any]] = {}
+        self._background_tasks: set[asyncio.Task[Any]] = set()
 
     def attach(self, guild_id: object, message: Any) -> None:
         gid = _id(guild_id)
@@ -108,9 +120,13 @@ class MusicPanelManager:
             delete = getattr(old, "delete", None)
             if callable(delete):
                 try:
-                    asyncio.create_task(delete())
+                    self._spawn_task(delete(), "old music panel cleanup")
                 except RuntimeError:
                     self._logger.debug("[Music] Panel lama tidak dapat dijadualkan untuk dipadam.")
+            self._spawn_task(
+                self._relocate_active_lyrics_panels(gid, message),
+                "lyrics panel relocation",
+            )
 
     async def publish(self, guild: Any, channel: Any = None) -> Any:
         if guild is None:
@@ -162,6 +178,7 @@ class MusicPanelManager:
                     self._last_render.pop(gid, None)
                     return
                 snapshot = await self._queue.snapshot(gid)
+                self._update_following_lyrics(gid, snapshot.get("current"))
                 saved = await self._queue.last_session(gid)
                 settings = await asyncio.to_thread(self._store.settings, gid)
                 key = self._render_key(snapshot, saved, settings)
