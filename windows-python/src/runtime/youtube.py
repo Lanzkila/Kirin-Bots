@@ -1279,31 +1279,33 @@ class YouTubeRuntime:
             min_length=8,
             max_length=2048,
         )
-        async def youtube_command(ctx: Any, link: str) -> None:
-            await _defer(ctx, ephemeral=True)
+        async def handle_youtube_context(ctx: Any, link: str) -> None:
+            is_application_command = bool(getattr(ctx, "is_app", False))
+            if is_application_command:
+                await _defer(ctx, ephemeral=True)
             try:
                 result = await self.send_player_to_channel(getattr(ctx, "channel", None), link)
-                await _send(ctx, self.format_player_result(result), ephemeral=True)
+                await _send(
+                    ctx,
+                    self.format_player_result(result),
+                    ephemeral=is_application_command,
+                )
             except Exception as error:
-                self.logger.exception("[YouTube] /yt failed.")
+                self.logger.exception("[YouTube] /yt or prefix command failed.")
                 await _send(
                     ctx,
                     "❌ YouTube Player gagal: " + safe_youtube_message(error, 350),
-                    ephemeral=True,
+                    ephemeral=is_application_command,
                 )
+
+        async def youtube_command(ctx: Any, link: str) -> None:
+            await handle_youtube_context(ctx, link)
 
         async def prefix_youtube(ctx: Any, *, link: str) -> None:
-            try:
-                result = await self.send_player_to_channel(getattr(ctx, "channel", None), link)
-                await _send(ctx, self.format_player_result(result))
-            except Exception as error:
-                self.logger.exception("[YouTube] Prefix yt failed.")
-                await _send(
-                    ctx,
-                    "❌ YouTube Player gagal: " + safe_youtube_message(error, 350),
-                )
+            await handle_youtube_context(ctx, link)
 
-        bot.command(name="yt")(prefix_youtube)
+        # bridge_command already exposes /yt and the native ~yt prefix form.
+        # Register only the Node-compatible alternate spelling as a prefix alias.
         bot.command(name="youtube")(prefix_youtube)
 
 
