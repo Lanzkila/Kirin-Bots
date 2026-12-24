@@ -4683,6 +4683,8 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
         const val SELECTION_TTL_MS = 5 * 60_000L
         const val LYRICS_TTL_MS = 15 * 60_000L
         const val PLAYLIST_PANEL_TTL_MS = 15 * 60_000L
+        const val RADIO_SEGMENT_SECONDS = 300L
+        const val RADIO_SEGMENT_RESTART_DELAY_MS = 750L
         const val PLAYLIST_PANEL_MAX_SESSIONS = 500
         const val PLAYLIST_LIBRARY_PAGE_SIZE = 4
         const val PLAYLIST_DETAILS_PAGE_SIZE = 5
