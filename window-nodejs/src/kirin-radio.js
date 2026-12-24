@@ -196,22 +196,50 @@ function waitForSpawn(child, timeoutMs = PROCESS_SPAWN_TIMEOUT_MS) {
 }
 
 
+function cleanMetadataText(value, maxLength = 300) {
+  return String(value || '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
 function parseIcyMetadataBlock(block) {
   const decoded = Buffer.from(block)
     .toString('utf8')
     .replace(/\0/g, '')
     .trim();
-  const match = /(?:^|;)\s*StreamTitle\s*=\s*(['"])([\s\S]*?)\1\s*(?=;|$)/i.exec(decoded);
+  const match = /(?:^|;)\s*StreamTitle\s*=\s*(?:"((?:\\.|[^"])*)"|'((?:\\.|[^'])*)')\s*(?=;|$)/i.exec(decoded);
   if (!match) return null;
 
-  const streamTitle = String(match[2] || '').replace(/\s+/g, ' ').trim().slice(0, 450);
+  const streamTitle = cleanMetadataText(match[1] ?? match[2] ?? '', 450)
+    .replace(/\\(['"\\])/g, '$1');
   if (!streamTitle) return { streamTitle: '', artist: '', title: '' };
 
   const split = /^(.+?)\s+[-–—]\s+(.+)$/.exec(streamTitle);
   return {
     streamTitle,
-    artist: split ? split[1].trim().slice(0, 450) : '',
-    title: split ? split[2].trim().slice(0, 450) : ''
+    artist: split ? cleanMetadataText(split[1], 450) : '',
+    title: split ? cleanMetadataText(split[2], 450) : ''
+  };
+}
+
+function parseIcyStationInfo(headers = {}) {
+  const read = name => cleanMetadataText(headers[String(name).toLowerCase()], 300);
+  const name = read('icy-name');
+  const genre = read('icy-genre');
+  const description = read('icy-description');
+  const bitrateValue = read('icy-br');
+  const bitrateMatch = /\d{1,4}/.exec(bitrateValue);
+  const bitrate = bitrateMatch ? Number(bitrateMatch[0]) : 0;
+
+  if (!name && !genre && !description && !bitrate) return null;
+  return {
+    name,
+    genre,
+    description,
+    bitrate: bitrate >= 8 && bitrate <= 10_000 ? bitrate : 0
   };
 }
 
@@ -342,7 +370,9 @@ function createRadioManager(options = {}) {
       reconnectCount: session.reconnectCount,
       liveSince: session.liveSince,
       metadata: session.metadata ? { ...session.metadata } : null,
-      metadataStatus: session.metadataStatus || 'checking'
+      metadataStatus: session.metadataStatus || 'checking',
+      stationInfo: session.stationInfo ? { ...session.stationInfo } : null,
+      metadataHistory: (session.metadataHistory || []).map(item => ({ ...item }))
     };
   }
 
@@ -531,6 +561,7 @@ function createRadioManager(options = {}) {
 
       session.metadataSupported = true;
       session.metadataStatus = 'listening';
+      session.stationInfo = parseIcyStationInfo(response.headers);
       session.metadataResponse = response;
       if (session.metadataRetryTimer) clearTimeout(session.metadataRetryTimer);
       session.metadataRetryTimer = null;
@@ -545,6 +576,18 @@ function createRadioManager(options = {}) {
 
         session.metadata = nextMetadata;
         session.metadataStatus = nextMetadata ? 'available' : 'listening';
+        if (nextMetadata) {
+          const lastTrack = session.metadataHistory[0];
+          if (!lastTrack || lastTrack.streamTitle !== nextMetadata.streamTitle) {
+            session.metadataHistory.unshift({
+              streamTitle: nextMetadata.streamTitle,
+              artist: nextMetadata.artist,
+              title: nextMetadata.title,
+              seenAt: Date.now()
+            });
+            session.metadataHistory = session.metadataHistory.slice(0, 5);
+          }
+        }
         queueMetadataPanelUpdate(session);
       });
 
@@ -724,6 +767,8 @@ function createRadioManager(options = {}) {
         liveSince: 0,
         metadata: null,
         metadataStatus: 'checking',
+        stationInfo: null,
+        metadataHistory: [],
         metadataSupported: null,
         metadataRequest: null,
         metadataResponse: null,
@@ -811,6 +856,31 @@ function createRadioManager(options = {}) {
       : [{ name: 'NOW PLAYING', value: metadata?.streamTitle
           ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
           : metadataFallback, inline: false }];
+    const stationInfo = session.stationInfo;
+    const stationInfoLines = stationInfo
+      ? [
+          stationInfo.name ? '**Name:** ' + escapeMarkdown(stationInfo.name) : '',
+          stationInfo.genre ? '**Genre:** ' + escapeMarkdown(stationInfo.genre) : '',
+          stationInfo.bitrate ? '**Bitrate:** ' + stationInfo.bitrate + ' kbps' : '',
+          stationInfo.description ? '**Info:** ' + escapeMarkdown(stationInfo.description) : ''
+        ].filter(Boolean)
+      : [];
+    const stationInfoField = stationInfoLines.length
+      ? [{ name: 'STATION INFO', value: stationInfoLines.join('\n').slice(0, 1024), inline: false }]
+      : [];
+    const historyItems = (session.metadataHistory || []).slice(0, 5);
+    const historyText = historyItems.length
+      ? historyItems.map((item, index) => {
+          const label = item.artist && item.title
+            ? item.artist + ' — ' + item.title
+            : item.streamTitle;
+          const when = item.seenAt
+            ? ' · <t:' + Math.floor(item.seenAt / 1000) + ':R>'
+            : '';
+          return '**' + (index + 1) + '.** ' + escapeMarkdown(label.slice(0, 350)) + when;
+        }).join('\n')
+      : 'Belum ada rekod lagu.';
+    const historyField = [{ name: 'RECENT TRACKS · LAST 5', value: historyText.slice(0, 1024), inline: false }];
     const started = session.liveSince
       ? '<t:' + Math.floor(session.liveSince / 1000) + ':R>'
       : 'Belum LIVE';
@@ -832,7 +902,9 @@ function createRadioManager(options = {}) {
           value: session.station.temporary ? 'Temporary test • Not saved' : 'Saved ID: ' + session.station.id,
           inline: true
         },
-        ...metadataFields
+        ...stationInfoField,
+        ...metadataFields,
+        ...historyField
       )
       .setFooter({ text: 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player' })
       .setTimestamp();
@@ -1185,6 +1257,7 @@ module.exports = {
   validateRadioUrl,
   ffmpegArguments,
   parseIcyMetadataBlock,
+  parseIcyStationInfo,
   createIcyMetadataParser,
   MAX_STATIONS_PER_GUILD
 };
