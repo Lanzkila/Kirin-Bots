@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:18 MYT_
+_Generated: 24 Dec 2026 • 23:19 MYT_
+
+## 24 Dec 2026 • 23:19 MYT — `5f7283c`
+
+**Refine Japanese kana and Korean coda romanization**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f7283c35e5b7a00d18c351dfc0869e03ed59589)
+
+- ✏️ Updated: `windows-python/src/core/music_lyrics_localization.py`
 
 ## 24 Dec 2026 • 23:18 MYT — `b90cfab`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fdbd6416e2bb31d47c6a36a10615e25e4ed3ab37)
 
 - ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
-
-## 21 Dec 2026 • 19:52 MYT — `074c600`
-
-**feat(python): add rank menu and details controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/074c600873e945b305a5221d7ffbd7d270471fc1)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
 
 ---
 
