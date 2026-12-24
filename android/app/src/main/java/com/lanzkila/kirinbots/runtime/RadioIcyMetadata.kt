@@ -56,8 +56,7 @@ internal object RadioIcyParser {
         val genre = clean(headers["icy-genre"], 300)
         val description = clean(headers["icy-description"], 300)
         val bitrateRaw = clean(headers["icy-br"], 32)
-        val bitrate = Regex("\\d{1,4}").find(bitrateRaw)?.value?.toIntOrNull()
-            ?.takeIf { it in 8..10_000 } ?: 0
+        val bitrate = bitrateRaw.toIntOrNull()?.takeIf { it in 8..10_000 } ?: 0
         if (name.isEmpty() && genre.isEmpty() && description.isEmpty() && bitrate == 0) return null
         return RadioStationInfo(name, genre, description, bitrate)
     }
