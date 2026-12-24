@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:39 MYT_
+_Generated: 25 Dec 2026 • 00:40 MYT_
+
+## 25 Dec 2026 • 00:39 MYT — `f2589bb`
+
+**Fix bitrate test fixture so station metadata is retained**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f2589bb1bfb43da09d001178899d2b4871a8ec52)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadataTest.kt`
 
 ## 25 Dec 2026 • 00:38 MYT — `01c8c7c`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1dd24652062e993dc78d790d740a7deadfc1e184)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicy.kt`
-
-## 22 Dec 2026 • 01:16 MYT — `7fc4d5e`
-
-**Prevent duplicate playlist overwrite in Android Library**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7fc4d5ebfd5e5b9f774aaed21dde9bfd077e46aa)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
 
 ---
 
