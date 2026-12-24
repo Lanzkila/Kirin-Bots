@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:40 MYT_
+_Generated: 25 Dec 2026 • 00:43 MYT_
+
+## 25 Dec 2026 • 00:43 MYT — `7f670f7`
+
+**Parse complete ICY bitrate value and reject out-of-range numbers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7f670f7cfc1195afe0719a12f6868c766a7ce066)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadata.kt`
 
 ## 25 Dec 2026 • 00:40 MYT — `eab1bda`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/42f9264f0d2790a4614f94f0eb3f905319d4b2fb)
 
 - ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicyTest.kt`
-
-## 22 Dec 2026 • 01:16 MYT — `c4eecba`
-
-**Use duplicate-safe playlist creation flow**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c4eecba833e212e8029a3c0f0921dff251713ca7)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ---
 
