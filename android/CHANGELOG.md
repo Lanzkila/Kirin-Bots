@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:10 MYT_
+_Generated: 25 Dec 2026 • 00:15 MYT_
+
+## 25 Dec 2026 • 00:15 MYT — `616fd73`
+
+**Fix Radio API visibility and runtime constant declaration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/616fd7356080d9fc5cafde6c212d358c3c674505)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
 
 ## 25 Dec 2026 • 00:10 MYT — `f16d101`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d9ff75a18541258ee657ec699474a1ec9775f85c)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:50 MYT — `d63504d`
-
-**ui(android): move settings action beside refresh**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d63504d3c6979c31c757c09b88868cad70000bb0)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
