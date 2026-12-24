@@ -9,7 +9,6 @@ from core.music_lyrics_localization import (
     clean_lyrics_text,
     decode_translation_html,
     detect_lyrics_source_language,
-    romanize_kana,
     split_translation_chunks,
 )
 
@@ -37,10 +36,10 @@ class LyricsLocalizationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("".join(chunks).replace(" ", ""), source.replace(" ", ""))
 
     def test_romanizes_kana_and_preserves_kanji(self):
-        self.assertEqual(romanize_kana("きみのなまえ"), "kiminonamae")
-        self.assertEqual(romanize_kana("アイドル"), "aidoru")
-        self.assertEqual(romanize_kana("君のなまえ"), "君nonamae")
-        self.assertEqual(romanize_kana("がっこう"), "gakkou")
+        self.assertEqual(MusicLyricsLocalization.romanize("きみのなまえ")["text"], "kiminonamae")
+        self.assertEqual(MusicLyricsLocalization.romanize("アイドル")["text"], "aidoru")
+        self.assertEqual(MusicLyricsLocalization.romanize("君のなまえ")["text"], "君nonamae")
+        self.assertEqual(MusicLyricsLocalization.romanize("がっこう")["text"], "gakkou")
 
     def test_romanizes_korean_syllables_with_revised_romanization(self):
         result = MusicLyricsLocalization.romanize("안녕하세요")
