@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:51 MYT_
+_Generated: 24 Dec 2026 • 22:52 MYT_
+
+## 24 Dec 2026 • 22:51 MYT — `c8bdc2a`
+
+**Fix escaped quote case in radio metadata test**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8bdc2a728c2ba87fcb4cead49f8ee4afb22af52)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 24 Dec 2026 • 22:51 MYT — `f976ac7`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/21f2262299b38ea3338e1fbbbe6c0da0a87fa7d4)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:15 MYT — `56f817f`
-
-**docs(youtube): update verified YouTube Music CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/56f817f9e02bf98a4ad7b3265009cad24c7a8a96)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
