@@ -391,7 +391,7 @@ class YouTubeRuntimeTests(unittest.IsolatedAsyncioTestCase):
             "width": 640,
         }
         media = {
-            "buffer": b"\x00\x00\x00\x0cffypKirin",
+            "buffer": b"\x00\x00\x00\x0cftypKirin",
             "bytes": 14,
             "compressed": False,
             "height": 360,
@@ -472,14 +472,14 @@ class YouTubeRuntimeTests(unittest.IsolatedAsyncioTestCase):
             }],
         }
         source = {
-            "buffer": b"\x00\x00\x00\x0cffypSource",
+            "buffer": b"\x00\x00\x00\x0cftypSource",
             "bytes": 14,
             "compressed": False,
             "height": 720,
             "width": 1280,
         }
         compressed = {
-            "buffer": b"\x00\x00\x00\x0cffypOutput",
+            "buffer": b"\x00\x00\x00\x0cftypOutput",
             "bytes": 14,
             "compressed": True,
             "height": 360,
