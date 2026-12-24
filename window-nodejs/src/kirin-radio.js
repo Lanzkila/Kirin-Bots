@@ -243,6 +243,70 @@ function parseIcyStationInfo(headers = {}) {
   };
 }
 
+
+function normalizeCatalogText(value) {
+  return cleanMetadataText(value, 450)
+    .normalize('NFKD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLowerCase()
+    .replace(/\b(feat|ft)\.?\b.*$/i, '')
+    .replace(/[^\p{L}\p{N}]+/gu, '');
+}
+
+function isTrustedArtworkUrl(value) {
+  try {
+    const url = new URL(String(value || ''));
+    const host = url.hostname.toLowerCase();
+    return url.protocol === 'https:' &&
+      !url.username && !url.password &&
+      (host === 'mzstatic.com' || host.endsWith('.mzstatic.com')) &&
+      url.toString().length <= MAX_URL_LENGTH;
+  } catch {
+    return false;
+  }
+}
+
+async function lookupTrackArtwork(artistValue, titleValue, fetchImpl = globalThis.fetch) {
+  const artist = cleanMetadataText(artistValue, 200);
+  const title = cleanMetadataText(titleValue, 200);
+  if (!artist || !title || typeof fetchImpl !== 'function') return null;
+
+  try {
+    const endpoint = new URL('https://itunes.apple.com/search');
+    endpoint.searchParams.set('term', artist + ' ' + title);
+    endpoint.searchParams.set('entity', 'song');
+    endpoint.searchParams.set('limit', '15');
+
+    const response = await fetchImpl(endpoint, {
+      headers: { Accept: 'application/json', 'User-Agent': 'KirinRadio/1.0' },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!response?.ok) return null;
+
+    const payload = await response.json();
+    const expectedArtist = normalizeCatalogText(artist);
+    const expectedTitle = normalizeCatalogText(title);
+    const results = Array.isArray(payload?.results) ? payload.results.slice(0, 15) : [];
+    const match = results.find(item =>
+      normalizeCatalogText(item?.artistName) === expectedArtist &&
+      normalizeCatalogText(item?.trackName) === expectedTitle &&
+      isTrustedArtworkUrl(item?.artworkUrl100)
+    );
+    if (!match) return null;
+
+    const artwork = new URL(match.artworkUrl100);
+    artwork.pathname = artwork.pathname.replace(/\/100x100bb(?=\.|\/|$)/i, '/600x600bb');
+    return {
+      url: artwork.toString(),
+      album: cleanMetadataText(match.collectionName, 200),
+      artist: cleanMetadataText(match.artistName, 200),
+      title: cleanMetadataText(match.trackName, 200)
+    };
+  } catch {
+    return null;
+  }
+}
+
 function createIcyMetadataParser(intervalValue, onMetadata) {
   const interval = Number(intervalValue);
   if (!Number.isSafeInteger(interval) || interval < 1 || interval > MAX_METADATA_INTERVAL) {
@@ -311,6 +375,7 @@ function createRadioManager(options = {}) {
     const client = url.protocol === 'https:' ? https : http;
     return client.get(url, requestOptions);
   });
+  const artworkLookup = options.artworkLookup || lookupTrackArtwork;
   const ffmpegPath = typeof options.ffmpegPath === 'function'
     ? options.ffmpegPath
     : () => options.ffmpegPath || process.env.FFMPEG_PATH || 'ffmpeg';
@@ -372,7 +437,9 @@ function createRadioManager(options = {}) {
       metadata: session.metadata ? { ...session.metadata } : null,
       metadataStatus: session.metadataStatus || 'checking',
       stationInfo: session.stationInfo ? { ...session.stationInfo } : null,
-      metadataHistory: (session.metadataHistory || []).map(item => ({ ...item }))
+      metadataHistory: (session.metadataHistory || []).map(item => ({ ...item })),
+      artwork: session.artwork ? { ...session.artwork } : null,
+      artworkStatus: session.artworkStatus || 'unavailable'
     };
   }
 
@@ -418,6 +485,75 @@ function createRadioManager(options = {}) {
       session.metadataGeneration === generation;
   }
 
+
+  function artworkIsCurrent(session, generation) {
+    return !session.stopping &&
+      sessions.get(session.guildId) === session &&
+      session.artworkGeneration === generation;
+  }
+
+  function updateTrackArtwork(session, metadata) {
+    const artist = cleanMetadataText(metadata?.artist, 200);
+    const title = cleanMetadataText(metadata?.title, 200);
+    const cacheKey = artist && title
+      ? normalizeCatalogText(artist) + '\u0000' + normalizeCatalogText(title)
+      : '';
+
+    if (!cacheKey) {
+      session.artworkGeneration += 1;
+      session.artworkRequestKey = '';
+      session.artwork = null;
+      session.artworkStatus = 'unavailable';
+      queueMetadataPanelUpdate(session);
+      return;
+    }
+    if (session.artworkRequestKey === cacheKey) return;
+
+    session.artworkRequestKey = cacheKey;
+    const generation = ++session.artworkGeneration;
+    if (session.artworkCache.has(cacheKey)) {
+      session.artwork = session.artworkCache.get(cacheKey);
+      session.artworkStatus = session.artwork ? 'available' : 'not_found';
+      queueMetadataPanelUpdate(session);
+      return;
+    }
+
+    session.artwork = null;
+    session.artworkStatus = 'searching';
+    queueMetadataPanelUpdate(session);
+
+    Promise.resolve()
+      .then(() => artworkLookup(artist, title))
+      .then(result => {
+        if (!artworkIsCurrent(session, generation)) return;
+        const artwork = result && isTrustedArtworkUrl(result.url)
+          ? {
+              url: result.url,
+              album: cleanMetadataText(result.album, 200),
+              artist: cleanMetadataText(result.artist || artist, 200),
+              title: cleanMetadataText(result.title || title, 200)
+            }
+          : null;
+
+        session.artworkCache.set(cacheKey, artwork);
+        while (session.artworkCache.size > 20) {
+          const oldestKey = session.artworkCache.keys().next().value;
+          session.artworkCache.delete(oldestKey);
+        }
+
+        session.artwork = artwork;
+        session.artworkStatus = artwork ? 'available' : 'not_found';
+        queueMetadataPanelUpdate(session);
+      })
+      .catch(() => {
+        if (!artworkIsCurrent(session, generation)) return;
+        session.artworkCache.set(cacheKey, null);
+        session.artworkStatus = 'not_found';
+        session.artwork = null;
+        queueMetadataPanelUpdate(session);
+      });
+  }
+
   function queueMetadataPanelUpdate(session) {
     if (!session?.panelMessage?.edit || session.stopping) return;
     if (session.metadataPanelTimer) clearTimeout(session.metadataPanelTimer);
@@ -431,6 +567,7 @@ function createRadioManager(options = {}) {
   function stopMetadataReader(session) {
     if (!session) return;
     session.metadataGeneration = (session.metadataGeneration || 0) + 1;
+    session.artworkGeneration = (session.artworkGeneration || 0) + 1;
     if (session.metadataRetryTimer) clearTimeout(session.metadataRetryTimer);
     session.metadataRetryTimer = null;
 
@@ -576,6 +713,7 @@ function createRadioManager(options = {}) {
 
         session.metadata = nextMetadata;
         session.metadataStatus = nextMetadata ? 'available' : 'listening';
+        updateTrackArtwork(session, nextMetadata);
         if (nextMetadata) {
           const lastTrack = session.metadataHistory[0];
           if (!lastTrack || lastTrack.streamTitle !== nextMetadata.streamTitle) {
@@ -769,6 +907,11 @@ function createRadioManager(options = {}) {
         metadataStatus: 'checking',
         stationInfo: null,
         metadataHistory: [],
+        artwork: null,
+        artworkStatus: 'unavailable',
+        artworkRequestKey: '',
+        artworkGeneration: 0,
+        artworkCache: new Map(),
         metadataSupported: null,
         metadataRequest: null,
         metadataResponse: null,
@@ -850,8 +993,8 @@ function createRadioManager(options = {}) {
           : 'Metadata belum tersedia';
     const metadataFields = metadata?.artist && metadata?.title
       ? [
-          { name: 'ARTIST', value: escapeMarkdown(metadata.artist.slice(0, 450)), inline: true },
-          { name: 'TITLE', value: escapeMarkdown(metadata.title.slice(0, 450)), inline: true }
+          { name: 'ARTIST', value: escapeMarkdown(metadata.artist.slice(0, 450)), inline: false },
+          { name: 'TITLE', value: escapeMarkdown(metadata.title.slice(0, 450)), inline: false }
         ]
       : [{ name: 'NOW PLAYING', value: metadata?.streamTitle
           ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
@@ -866,7 +1009,7 @@ function createRadioManager(options = {}) {
         ].filter(Boolean)
       : [];
     const stationInfoField = stationInfoLines.length
-      ? [{ name: 'STATION INFO', value: stationInfoLines.join('\n').slice(0, 1024), inline: false }]
+      ? [{ name: 'STATION INFO', value: stationInfoLines.join('\n\n').slice(0, 1024), inline: false }]
       : [];
     const historyItems = (session.metadataHistory || []).slice(0, 5);
     const historyText = historyItems.length
@@ -878,7 +1021,7 @@ function createRadioManager(options = {}) {
             ? ' · <t:' + Math.floor(item.seenAt / 1000) + ':R>'
             : '';
           return '**' + (index + 1) + '.** ' + escapeMarkdown(label.slice(0, 350)) + when;
-        }).join('\n')
+        }).join('\n\n')
       : 'Belum ada rekod lagu.';
     const historyField = [{ name: 'RECENT TRACKS · LAST 5', value: historyText.slice(0, 1024), inline: false }];
     const started = session.liveSince
@@ -892,15 +1035,15 @@ function createRadioManager(options = {}) {
       .setTitle('KIRIN RADIO • LIVE PLAYER')
       .setDescription('**' + escapeMarkdown(session.station.name) + '**\nRadio internet • Dedicated playback')
       .addFields(
-        { name: 'STATUS', value: status, inline: true },
-        { name: 'VOLUME', value: volumeText, inline: true },
-        { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: true },
-        { name: 'STREAM SOURCE', value: host, inline: true },
-        { name: 'LIVE SINCE', value: started, inline: true },
+        { name: 'STATUS', value: status, inline: false },
+        { name: 'VOLUME', value: volumeText, inline: false },
+        { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: false },
+        { name: 'STREAM SOURCE', value: host, inline: false },
+        { name: 'LIVE SINCE', value: started, inline: false },
         {
           name: 'STATION',
           value: session.station.temporary ? 'Temporary test • Not saved' : 'Saved ID: ' + session.station.id,
-          inline: true
+          inline: false
         },
         ...stationInfoField,
         ...metadataFields,
@@ -908,6 +1051,10 @@ function createRadioManager(options = {}) {
       )
       .setFooter({ text: 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player' })
       .setTimestamp();
+
+    if (session.artwork?.url && isTrustedArtworkUrl(session.artwork.url)) {
+      embed.setThumbnail(session.artwork.url);
+    }
 
     const controls = [];
     if (withControls) {
@@ -1258,6 +1405,8 @@ module.exports = {
   ffmpegArguments,
   parseIcyMetadataBlock,
   parseIcyStationInfo,
+  lookupTrackArtwork,
+  isTrustedArtworkUrl,
   createIcyMetadataParser,
   MAX_STATIONS_PER_GUILD
 };
