@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:20 MYT_
+_Generated: 25 Dec 2026 • 00:21 MYT_
+
+## 25 Dec 2026 • 00:21 MYT — `385b153`
+
+**Prevent stale Radio panel ticker jobs from removing newer sessions**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/385b15372dd749c818410e3b2c26f005c355ab94)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
 
 ## 25 Dec 2026 • 00:20 MYT — `c66fbfd`
 
@@ -728,15 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1a34a7442d923b00a46cb8139c9014898e10be2)
 
 - ✏️ Updated: `android/README.md`
-
-## 21 Dec 2026 • 21:35 MYT — `1370593`
-
-**chore(android): prepare 0.3.26 prerelease**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1370593d85898e4c6004ffa0ea4f0642f2a2a390)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
-- ✏️ Updated: `android/docs/roadmap.txt`
-- ➕ Added: `android/release notes/0.3.26.md`
 
 ---
 
