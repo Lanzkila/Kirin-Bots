@@ -4,7 +4,21 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:09 MYT_
+_Generated: 25 Dec 2026 • 00:10 MYT_
+
+## 25 Dec 2026 • 00:10 MYT — `f16d101`
+
+**Use supported YouTube embed thumbnail builder**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f16d101c72033708a97a13d51b4a94d7db7dcd67)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeCommandPort.kt`
+
+## 25 Dec 2026 • 00:10 MYT — `bef884b`
+
+**Restrict radio station store API visibility to module scope**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bef884be857785587606ca619f358b9e96fbc673)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioStationStore.kt`
 
 ## 25 Dec 2026 • 00:09 MYT — `c43dd85`
 
@@ -726,20 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d63504d3c6979c31c757c09b88868cad70000bb0)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 20 Dec 2026 • 19:28 MYT — `c285c22`
-
-**docs(android): mark 0.3.25 release preparation complete**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c285c22e078251cb225cc045ac10c823f325dbe8)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:27 MYT — `2cf0cbb`
-
-**build(android): prepare pre-release 0.3.25**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2cf0cbb130c4002cf863e556d4e79e6d87ab896b)
-
-- ✏️ Updated: `android/buildsrc/version.kt`
 
 ---
 
