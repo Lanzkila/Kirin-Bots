@@ -474,8 +474,9 @@ test('reads live ICY StreamTitle metadata into the dedicated radio panel', async
   const payload = manager.nowPlayingPayload('guild-metadata');
   const fields = payload.embeds[0].data.fields;
   assert.equal(metadataRequestCount, 1);
-  assert.equal(fields.find(field => field.name === 'ARTIST').value, 'Coldplay');
-  assert.equal(fields.find(field => field.name === 'TITLE').value, 'Yellow');
+  const currentTrack = fields.find(field => field.name === 'NOW PLAYING').value;
+  assert.match(currentTrack, /Coldplay/);
+  assert.match(currentTrack, /Yellow/);
   assert.match(fields.find(field => field.name === 'STATION INFO').value, /Kirin Test FM/);
   assert.match(fields.find(field => field.name === 'STATION INFO').value, /128 kbps/);
   const history = fields.find(field => field.name === 'RECENT TRACKS · LAST 5').value;
@@ -556,7 +557,19 @@ test('creates a dedicated radio panel with independent playback and volume contr
   assert.deepEqual(rows[1].components.map(button => button.label), ['Stop Radio']);
   assert.equal(panel.embeds[0].data.title, 'KIRIN RADIO • LIVE PLAYER');
   assert.equal(panel.embeds[0].data.fields.find(field => field.name === 'VOLUME').value, '70%');
-  assert.ok(panel.embeds[0].data.fields.every(field => field.inline === false));
+  assert.deepEqual(
+    panel.embeds[0].data.fields.map(field => [field.name, field.inline]),
+    [
+      ['STATUS', true],
+      ['VOLUME', true],
+      ['LIVE SINCE', true],
+      ['VOICE CHANNEL', true],
+      ['STREAM SOURCE', true],
+      ['STATION', true],
+      ['NOW PLAYING', false],
+      ['RECENT TRACKS · LAST 5', false]
+    ]
+  );
   assert.equal(panel.embeds[0].data.thumbnail, undefined);
 
   const makeInteraction = action => {
