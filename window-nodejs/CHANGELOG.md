@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 22:35 MYT_
 
+## 24 Dec 2026 • 22:35 MYT — `68f37cc`
+
+**Align radio URL test with dedicated panel fields**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68f37cca4d91e580a788514c48898bde29e5b2b6)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
 ## 24 Dec 2026 • 22:35 MYT — `39146be`
 
 **Document dedicated Radio player panel**  
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2228fd453ad46a77b91cfa7dd491165701af03c9)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:08 MYT — `8b7a5ff`
-
-**docs(youtube): record verified 135-test CI run**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8b7a5ff5b171977e13a51e2ef18dc755210e9f71)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
