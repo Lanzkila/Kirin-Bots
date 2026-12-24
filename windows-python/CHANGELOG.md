@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:41 MYT_
+_Generated: 24 Dec 2026 • 23:42 MYT_
+
+## 24 Dec 2026 • 23:42 MYT — `6ed41a5`
+
+**Remove unused YouTube policy imports**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6ed41a502b7fd63d1c4c49d3547af7ffed268ffd)
+
+- ✏️ Updated: `windows-python/src/core/youtube.py`
+
+## 24 Dec 2026 • 23:42 MYT — `e0fc80d`
+
+**Remove duplicate YouTube panel constants**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e0fc80d3006ddd9de175ab14b9b644356a0856f6)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:41 MYT — `3fe3a5e`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b37b99fe1da5d4b466a74d93f5d4d566666b9673)
 
 - ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:18 MYT — `6080446`
-
-**fix(python): correct Components V2 helper signature**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6080446adcea5a66b69950950abcc3db148775d9)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:18 MYT — `73287d0`
-
-**fix(python): correct Components V2 helper signature**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73287d0973db1041428c34ecd2f4822b463c847a)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
