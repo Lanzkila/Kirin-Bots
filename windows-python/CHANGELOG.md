@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:19 MYT_
 
+## 24 Dec 2026 • 23:19 MYT — `89eed67`
+
+**Cover kana nasal and Korean liaison romanization**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/89eed675a293e02b4d5299788f85985b276e6620)
+
+- ✏️ Updated: `windows-python/tests/test_music_lyrics_localization.py`
+
+## 24 Dec 2026 • 23:19 MYT — `8950bbc`
+
+**Add Python lyrics session and relocation regression tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8950bbcd167bb575115680618ec695014747fc52)
+
+- ✏️ Updated: `windows-python/tests/test_music_panel.py`
+
 ## 24 Dec 2026 • 23:19 MYT — `5f7283c`
 
 **Refine Japanese kana and Korean coda romanization**  
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e333f6b261b92d4e7c070410f78bdf1e0e3473f2)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 19:53 MYT — `4520891`
-
-**feat(python): wire interactive level reward controls**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/45208914ccb788bbe2a6e7f86669ecbd47377e07)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 19:53 MYT — `fdbd641`
-
-**feat(python): add interactive level reward panels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fdbd6416e2bb31d47c6a36a10615e25e4ed3ab37)
-
-- ✏️ Updated: `windows-python/src/runtime/level_rewards.py`
 
 ---
 
