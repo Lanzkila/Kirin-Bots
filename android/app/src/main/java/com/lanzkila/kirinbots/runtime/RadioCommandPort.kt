@@ -383,8 +383,8 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
             val message = channel.getMessage(Snowflake(reference.messageId))
             message.edit {
                 content = "Radio dihentikan."
-                embeds.clear()
-                components.clear()
+                embeds = mutableListOf()
+                components = mutableListOf()
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
