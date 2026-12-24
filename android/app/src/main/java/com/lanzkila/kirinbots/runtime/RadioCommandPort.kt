@@ -48,6 +48,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     private val metadataStates = ConcurrentHashMap<String, RadioPanelMetadata>()
     private val metadataJobs = ConcurrentHashMap<String, Job>()
     private val metadataTokens = ConcurrentHashMap<String, Long>()
+    private val artworkTokens = ConcurrentHashMap<String, Long>()
     private val artworkJobs = ConcurrentHashMap<String, Job>()
     private val metadataSequence = AtomicLong(0L)
     private val metadataLock = Any()
@@ -338,6 +339,170 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
         return true
     }
 
+    private fun startMetadataReader(state: RadioPlaybackState) {
+        val guildId = state.guildId
+        stopMetadataReader(guildId)
+        val token = metadataSequence.incrementAndGet()
+        metadataTokens[guildId] = token
+        synchronized(metadataLock) {
+            metadataStates[guildId] = RadioPanelMetadata()
+        }
+
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                metadataReader.observe(
+                    sourceUrl = state.streamUrl,
+                    onStatus = { status ->
+                        updateMetadataState(guildId, token) { current -> current.copy(status = status) }
+                    },
+                    onStationInfo = { stationInfo ->
+                        updateMetadataState(guildId, token) { current ->
+                            current.copy(stationInfo = stationInfo)
+                        }
+                    },
+                    onTrack = { track ->
+                        if (track != null) {
+                            var changed = false
+                            updateMetadataState(guildId, token) { current ->
+                                if (current.currentTrack?.streamTitle == track.streamTitle) {
+                                    current
+                                } else {
+                                    changed = true
+                                    val history = (listOf(track) + current.history.filterNot {
+                                        it.streamTitle == track.streamTitle
+                                    }).take(MAX_TRACK_HISTORY)
+                                    current.copy(
+                                        currentTrack = track,
+                                        history = history,
+                                        artwork = null,
+                                        status = "available"
+                                    )
+                                }
+                            }
+                            if (changed) queueArtworkLookup(guildId, token, track)
+                        }
+                    }
+                )
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                RuntimeEventMonitor.warning(
+                    "Kirin Radio",
+                    "ICY metadata reader stopped unexpectedly; audio playback remains active.",
+                    error
+                )
+            } finally {
+                if (metadataTokens[guildId] == token) {
+                    metadataJobs.remove(guildId)
+                }
+            }
+        }
+        metadataJobs[guildId] = job
+        job.start()
+    }
+
+    private fun updateMetadataState(
+        guildId: String,
+        token: Long,
+        transform: (RadioPanelMetadata) -> RadioPanelMetadata
+    ) {
+        if (metadataTokens[guildId] != token || music.radioSnapshot(guildId) == null) return
+        synchronized(metadataLock) {
+            if (metadataTokens[guildId] != token) return
+            val current = metadataStates[guildId] ?: RadioPanelMetadata()
+            metadataStates[guildId] = transform(current)
+        }
+    }
+
+    private fun queueArtworkLookup(
+        guildId: String,
+        metadataToken: Long,
+        track: RadioTrackMetadata
+    ) {
+        val artist = track.artist.trim()
+        val title = track.title.trim()
+        val cacheKey = if (artist.isNotEmpty() && title.isNotEmpty()) {
+            RadioArtworkPolicy.normalizeCatalogText(artist) + "\u0000" +
+                RadioArtworkPolicy.normalizeCatalogText(title)
+        } else {
+            ""
+        }
+        artworkJobs.remove(guildId)?.cancel()
+        if (cacheKey.isEmpty()) {
+            updateMetadataState(guildId, metadataToken) { it.copy(artwork = null) }
+            return
+        }
+
+        val cachedResult: RadioArtwork?
+        val cached = synchronized(artworkCache) {
+            val found = artworkCache.containsKey(cacheKey)
+            Pair(found, artworkCache[cacheKey])
+        }
+        cachedResult = cached.second
+        if (cached.first) {
+            updateMetadataState(guildId, metadataToken) { current ->
+                if (current.currentTrack == track) current.copy(artwork = cachedResult) else current
+            }
+            return
+        }
+
+        val artworkToken = metadataSequence.incrementAndGet()
+        artworkTokens[guildId] = artworkToken
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            try {
+                val artwork = artworkLookup.lookup(artist, title)
+                synchronized(artworkCache) {
+                    artworkCache[cacheKey] = artwork
+                }
+                if (artworkTokens[guildId] == artworkToken) {
+                    updateMetadataState(guildId, metadataToken) { current ->
+                        if (current.currentTrack == track) current.copy(artwork = artwork) else current
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                RuntimeEventMonitor.warning(
+                    "Kirin Radio",
+                    "Track artwork lookup failed; the live stream will continue without artwork.",
+                    error
+                )
+            } finally {
+                if (artworkTokens.remove(guildId, artworkToken)) {
+                    artworkJobs.remove(guildId)
+                }
+            }
+        }
+        artworkJobs[guildId] = job
+        job.start()
+    }
+
+    private fun stopMetadataReader(guildId: String) {
+        metadataTokens.remove(guildId)
+        metadataJobs.remove(guildId)?.cancel()
+        artworkTokens.remove(guildId)
+        artworkJobs.remove(guildId)?.cancel()
+        synchronized(metadataLock) {
+            metadataStates.remove(guildId)
+        }
+    }
+
+    fun shutdown() {
+        panelTokens.clear()
+        metadataTokens.clear()
+        artworkTokens.clear()
+        panelJobs.values.forEach(Job::cancel)
+        metadataJobs.values.forEach(Job::cancel)
+        artworkJobs.values.forEach(Job::cancel)
+        panelJobs.clear()
+        metadataJobs.clear()
+        artworkJobs.clear()
+        activePanels.clear()
+        synchronized(metadataLock) { metadataStates.clear() }
+        synchronized(artworkCache) { artworkCache.clear() }
+        scope.cancel()
+    }
+
     private suspend fun resolveStation(guildId: String, sourceValue: String): RadioStation {
         val source = sourceValue.trim()
         require(source.isNotEmpty()) { "Masukkan Station ID atau URL stream." }
@@ -541,6 +706,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     private companion object {
         const val RADIO_PANEL_REFRESH_MS = 5_000L
         const val MAX_ARTWORK_CACHE_ENTRIES = 20
+        const val MAX_TRACK_HISTORY = 5
         val SNOWFLAKE_PATTERN = Regex("^[0-9]{17,20}$")
     }
 }
