@@ -38,7 +38,7 @@ from services.yt_dlp import YtDlpError, YtDlpTimeoutError
 
 LIVE_PANEL_FOOTER = "Kirin-Bots · YouTube Live"
 LIVE_PANEL_REFRESH_PREFIX = "kirin:ytlive:refresh:"
-VIDEO_PANEL_FOOTER = "Kirin-Bots · YouTube Video"
+VIDEO_PANEL_FOOTER = VIDEO_PANEL_FOOTER
 VIDEO_PLAYER_PANEL_FOOTER = "Kirin-Bots · YouTube Video Player"
 VIDEO_PANEL_REFRESH_PREFIX = "kirin:ytvideo:refresh:"
 REFRESH_ID_PATTERN = re.compile(r"^kirin:ytvideo:refresh:([A-Za-z0-9_-]{11})$")
@@ -69,10 +69,6 @@ def _clean_description(value: object, maximum: int) -> str:
 OEMBED_ENDPOINT = "https://www.youtube.com/oembed"
 OEMBED_TIMEOUT_SECONDS = 12.0
 LIVE_METADATA_TIMEOUT_SECONDS = 25.0
-LIVE_PANEL_FOOTER = "Kirin-Bots · YouTube Live"
-LIVE_PANEL_REFRESH_PREFIX = "kirin:ytlive:refresh:"
-VIDEO_PANEL_FOOTER = "Kirin-Bots · YouTube Video"
-VIDEO_PANEL_REFRESH_PREFIX = "kirin:ytvideo:refresh:"
 
 
 def _fetch_oembed_sync(url: str, timeout_seconds: float) -> tuple[int, Any]:
@@ -583,7 +579,7 @@ class YouTubeRuntime:
         thumbnail = live_thumbnail(metadata, str(parsed.get("videoId") or ""))
         if thumbnail:
             embed.set_image(url=thumbnail)
-        embed.set_footer(text="Kirin-Bots · YouTube Video")
+        embed.set_footer(text=VIDEO_PANEL_FOOTER)
         return embed
 
     def _build_video_attachment_view(
@@ -955,7 +951,7 @@ class YouTubeRuntime:
             (
                 _embed_footer_text(embed)
                 for embed in (embeds if isinstance(embeds, (list, tuple)) else [])
-                if _embed_footer_text(embed) in {VIDEO_PLAYER_PANEL_FOOTER, "Kirin-Bots · YouTube Video"}
+                if _embed_footer_text(embed) in {VIDEO_PLAYER_PANEL_FOOTER, VIDEO_PANEL_FOOTER}
             ),
             "",
         )
@@ -994,7 +990,7 @@ class YouTubeRuntime:
 
         try:
             allowed_mentions = self.discord.AllowedMentions.none()
-            if matched_footer == "Kirin-Bots · YouTube Video":
+            if matched_footer == VIDEO_PANEL_FOOTER:
                 selected = None
                 try:
                     selected = select_progressive_mp4(
