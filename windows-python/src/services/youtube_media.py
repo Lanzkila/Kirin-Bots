@@ -14,6 +14,7 @@ from urllib.parse import urljoin
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from core.youtube import YouTubeError, validate_media_url
+from services.yt_dlp import YtDlpError, YtDlpOutputLimitError, YtDlpTimeoutError
 
 
 MAX_REDIRECTS = 3
@@ -187,10 +188,23 @@ async def download_with_ytdlp(
             max_bytes=max_bytes,
             timeout_seconds=timeout_seconds,
         )
-    except Exception as error:
+    except YtDlpOutputLimitError as error:
+        raise YouTubeError(
+            "FILE_TOO_LARGE",
+            f"MP4 melebihi had muat turun {max_bytes} bait.",
+        ) from error
+    except YtDlpTimeoutError as error:
+        raise YouTubeError(
+            "MEDIA_DOWNLOAD_TIMEOUT",
+            "Muat turun MP4 melalui yt-dlp melebihi had masa.",
+        ) from error
+    except YtDlpError as error:
         message = str(error)
         if "max-filesize" in message.lower() or "maximum file size" in message.lower():
             raise YouTubeError("FILE_TOO_LARGE", f"MP4 melebihi had muat turun {max_bytes} bait.") from error
+        raise YouTubeError("YTDLP_DOWNLOAD_FAILED", f"yt-dlp gagal memuat turun MP4: {message[:320]}") from error
+    except Exception as error:
+        message = str(error)
         raise YouTubeError("YTDLP_DOWNLOAD_FAILED", f"yt-dlp gagal memuat turun MP4: {message[:320]}") from error
     _check_mp4(data)
     return {
