@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:46 MYT_
+_Generated: 24 Dec 2026 • 23:48 MYT_
+
+## 24 Dec 2026 • 23:48 MYT — `e4aa4f2`
+
+**Record Python CI green and YouTube runtime port**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e4aa4f2ecba929f46e98e38a1cf9f72407dc5dbf)
+
+- ✏️ Updated: `windows-python/README.md`
 
 ## 24 Dec 2026 • 23:46 MYT — `3b84917`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e5e44b7ee029b99df17cff01dec16d00208ee5b9)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:27 MYT — `f963519`
-
-**test(python): assert MAL News icon-only details action**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f9635191df3c56ffc85a54366b4ada029977fb01)
-
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
