@@ -144,7 +144,7 @@ class FakeDiscord:
     Embed = FakeEmbed
     SelectOption = FakeSelectOption
     AllowedMentions = FakeAllowedMentions
-    ButtonStyle = SimpleNamespace(primary=1, secondary=2, danger=3)
+    ButtonStyle = SimpleNamespace(primary=1, secondary=2, danger=3, success=4)
     ui = SimpleNamespace(
         View=FakeView,
         DesignerView=FakeDesignerView,
@@ -849,6 +849,250 @@ class MusicPanelTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("Delete Playlist?", text)
         self.assertIn("Road Mix", text)
         self.assertEqual({button.label for button in buttons}, {"Confirm Delete", "Keep Playlist"})
+
+
+
+class FakeLyricsMessage:
+    def __init__(self, message_id="lyrics-1"):
+        self.id = message_id
+        self.edits = []
+        self.deleted = False
+
+    async def edit(self, **kwargs):
+        self.edits.append(kwargs)
+        return self
+
+    async def delete(self):
+        self.deleted = True
+
+
+class FakeLyricsChannel:
+    def __init__(self, messages=None, *, fail=False):
+        self.id = "text-1"
+        self.messages = list(messages or [])
+        self.sent = []
+        self.fail = fail
+
+    async def send(self, **kwargs):
+        if self.fail:
+            raise RuntimeError("Discord send failed")
+        message = self.messages.pop(0) if self.messages else FakeLyricsMessage(
+            f"lyrics-new-{len(self.sent) + 1}"
+        )
+        message.payload = kwargs
+        self.sent.append(message)
+        return message
+
+
+class StubLyricsService:
+    def __init__(self):
+        self.calls = []
+
+    async def lookup(self, track, *, use_cache=True):
+        self.calls.append((dict(track), use_cache))
+        return {
+            "record": {
+                "title": str(track.get("title") or "Song"),
+                "artist": str(track.get("author") or "Artist"),
+                "album": "Album",
+                "providerName": "LRCLIB",
+                "sourceUrl": "https://lyrics.example.test/",
+                "plainLyrics": "First line\nSecond line",
+                "syncedLyrics": "",
+                "instrumental": False,
+            },
+            "reason": None,
+        }
+
+    @staticmethod
+    def pages(record):
+        return [line for line in str(record.get("plainLyrics") or "").split("\n") if line]
+
+
+class LyricsPanelFeatureTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.user = SimpleNamespace(id="user-lyrics")
+        self.guild = SimpleNamespace(
+            id="guild-lyrics",
+            voice_client=SimpleNamespace(is_connected=lambda: True),
+        )
+        self.snapshot = {
+            "state": "playing",
+            "current": {
+                "requestId": "request-current",
+                "url": "https://youtube.com/watch?v=abcdefghijk",
+                "title": "Current Song",
+                "author": "Current Artist",
+                "duration": 180,
+            },
+            "queue": [],
+            "history": [],
+            "volume": 70,
+            "loop": False,
+            "autoplay": False,
+            "paused": False,
+            "voiceChannelId": "voice-lyrics",
+            "position": 10,
+        }
+        self.queue = FakeQueue(self.snapshot)
+        self.store = SimpleNamespace(settings=lambda _guild_id: {}, sessions=lambda: [])
+        self.lyrics = StubLyricsService()
+        self.manager = MusicPanelManager(
+            FakeBot(self.guild),
+            SimpleNamespace(),
+            self.queue,
+            self.store,
+            self.lyrics,
+            discord_module=FakeDiscord,
+        )
+
+    def make_interaction(self, *, user=None, events=None, message=None):
+        events = events if events is not None else []
+
+        async def defer(**_kwargs):
+            events.append("defer")
+
+        async def followup_send(**kwargs):
+            events.append("send")
+            return FakeLyricsMessage("lyrics-ephemeral")
+
+        return SimpleNamespace(
+            user=user or self.user,
+            guild=self.guild,
+            guild_id=self.guild.id,
+            channel=SimpleNamespace(id="text-1"),
+            message=message,
+            data={},
+            response=SimpleNamespace(
+                is_done=lambda: False,
+                defer=AsyncMock(side_effect=defer),
+                edit_message=AsyncMock(),
+                send_message=AsyncMock(),
+            ),
+            followup=SimpleNamespace(send=AsyncMock(side_effect=followup_send)),
+            _events=events,
+        )
+
+    async def test_slash_lyrics_defers_before_lookup_and_keeps_ephemeral_message_handle(self):
+        interaction = self.make_interaction()
+        original_lookup = self.lyrics.lookup
+
+        async def verify_deferred(track, *, use_cache=True):
+            self.assertEqual(interaction._events, ["defer"])
+            return await original_lookup(track, use_cache=use_cache)
+
+        self.lyrics.lookup = verify_deferred
+        message = await self.manager.show_lyrics(
+            interaction,
+            self.snapshot["current"],
+            public=False,
+        )
+
+        self.assertEqual(interaction._events, ["defer", "send"])
+        self.assertIsInstance(message, FakeLyricsMessage)
+        self.assertIs(self.manager._lyrics_sessions[next(iter(self.manager._lyrics_sessions))]["message"], message)
+        sent = interaction.followup.send.await_args.kwargs
+        self.assertTrue(sent["ephemeral"])
+        self.assertTrue(sent["wait"])
+        self.assertIn("First line", sent["embed"].description)
+
+    async def test_lyrics_page_controls_are_user_bound_and_change_display_page(self):
+        interaction = self.make_interaction()
+        await self.manager.show_lyrics(interaction, self.snapshot["current"], public=False)
+        session = next(iter(self.manager._lyrics_sessions.values()))
+
+        await self.manager._handle_lyrics_action(interaction, session["token"], "next")
+        self.assertEqual(session["page"], 1)
+        edited_embed = interaction.response.edit_message.await_args.kwargs["embed"]
+        self.assertEqual(edited_embed.description, "Second line")
+
+        other_user = self.make_interaction(user=SimpleNamespace(id="different-user"))
+        await self.manager._handle_lyrics_action(other_user, session["token"], "prev")
+        self.assertEqual(session["page"], 1)
+        other_user.response.send_message.assert_awaited_once()
+
+    async def test_auto_follow_loads_new_track_and_refreshes_existing_lyrics_message(self):
+        interaction = self.make_interaction()
+        await self.manager.show_lyrics(interaction, self.snapshot["current"], public=False)
+        session = next(iter(self.manager._lyrics_sessions.values()))
+        old_message = session["message"]
+
+        next_track = {
+            "requestId": "request-next",
+            "url": "https://youtube.com/watch?v=zyxwvutsrqp",
+            "title": "Next Song",
+            "author": "Next Artist",
+            "duration": 200,
+        }
+        self.manager._update_following_lyrics(self.guild.id, next_track)
+        tasks = list(self.manager._background_tasks)
+        self.assertTrue(tasks)
+        await asyncio.gather(*tasks)
+
+        self.assertEqual(session["track"]["title"], "Next Song")
+        self.assertEqual(session["record"]["title"], "Next Song")
+        self.assertEqual(session["plain_pages"], ["First line", "Second line"])
+        self.assertIs(session["message"], old_message)
+        self.assertTrue(old_message.edits)
+
+    async def test_relocates_public_lyrics_below_new_player_but_keeps_private_lyrics_private(self):
+        channel = FakeLyricsChannel()
+        anchor = SimpleNamespace(id="player-new", channel=channel)
+        self.manager._panels[self.guild.id] = anchor
+
+        public_session = self.manager._new_lyrics_session(
+            self.guild.id,
+            self.user,
+            self.snapshot["current"],
+            {"title": "Public Song", "artist": "Artist", "providerName": "LRCLIB"},
+            ["Public line"],
+            follow_enabled=True,
+            public=True,
+        )
+        public_old = FakeLyricsMessage("lyrics-public-old")
+        public_session["message"] = public_old
+
+        private_session = self.manager._new_lyrics_session(
+            self.guild.id,
+            self.user,
+            self.snapshot["current"],
+            {"title": "Private Song", "artist": "Artist", "providerName": "LRCLIB"},
+            ["Private line"],
+            follow_enabled=True,
+            public=False,
+        )
+        private_old = FakeLyricsMessage("lyrics-private-old")
+        private_session["message"] = private_old
+
+        await self.manager._relocate_active_lyrics_panels(self.guild.id, anchor)
+
+        self.assertEqual(len(channel.sent), 1)
+        self.assertIs(public_session["message"], channel.sent[0])
+        self.assertTrue(public_old.deleted)
+        self.assertIs(private_session["message"], private_old)
+        self.assertFalse(private_old.deleted)
+
+    async def test_failed_lyrics_relocation_keeps_original_message(self):
+        channel = FakeLyricsChannel(fail=True)
+        anchor = SimpleNamespace(id="player-new", channel=channel)
+        self.manager._panels[self.guild.id] = anchor
+        session = self.manager._new_lyrics_session(
+            self.guild.id,
+            self.user,
+            self.snapshot["current"],
+            {"title": "Public Song", "artist": "Artist", "providerName": "LRCLIB"},
+            ["Public line"],
+            follow_enabled=True,
+            public=True,
+        )
+        old_message = FakeLyricsMessage("lyrics-old")
+        session["message"] = old_message
+
+        await self.manager._relocate_active_lyrics_panels(self.guild.id, anchor)
+
+        self.assertIs(session["message"], old_message)
+        self.assertFalse(old_message.deleted)
+
 
 
 
