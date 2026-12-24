@@ -991,25 +991,24 @@ function createRadioManager(options = {}) {
         : session.metadataStatus === 'unsupported'
           ? 'Metadata tidak tersedia'
           : 'Metadata belum tersedia';
-    const metadataFields = metadata?.artist && metadata?.title
-      ? [
-          { name: 'ARTIST', value: escapeMarkdown(metadata.artist.slice(0, 450)), inline: false },
-          { name: 'TITLE', value: escapeMarkdown(metadata.title.slice(0, 450)), inline: false }
-        ]
-      : [{ name: 'NOW PLAYING', value: metadata?.streamTitle
-          ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
-          : metadataFallback, inline: false }];
+    const currentTrack = metadata?.artist && metadata?.title
+      ? '**' + escapeMarkdown(metadata.artist.slice(0, 300)) + '**\n' +
+        escapeMarkdown(metadata.title.slice(0, 400))
+      : metadata?.streamTitle
+        ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
+        : metadataFallback;
     const stationInfo = session.stationInfo;
     const stationInfoLines = stationInfo
       ? [
-          stationInfo.name ? '**Name:** ' + escapeMarkdown(stationInfo.name) : '',
+          stationInfo.name && stationInfo.name !== session.station.name
+            ? '**Name:** ' + escapeMarkdown(stationInfo.name) : '',
           stationInfo.genre ? '**Genre:** ' + escapeMarkdown(stationInfo.genre) : '',
           stationInfo.bitrate ? '**Bitrate:** ' + stationInfo.bitrate + ' kbps' : '',
           stationInfo.description ? '**Info:** ' + escapeMarkdown(stationInfo.description) : ''
         ].filter(Boolean)
       : [];
     const stationInfoField = stationInfoLines.length
-      ? [{ name: 'STATION INFO', value: stationInfoLines.join('\n\n').slice(0, 1024), inline: false }]
+      ? [{ name: 'STATION INFO', value: stationInfoLines.join('\n').slice(0, 1024), inline: false }]
       : [];
     const historyItems = (session.metadataHistory || []).slice(0, 5);
     const historyText = historyItems.length
@@ -1020,10 +1019,14 @@ function createRadioManager(options = {}) {
           const when = item.seenAt
             ? ' · <t:' + Math.floor(item.seenAt / 1000) + ':R>'
             : '';
-          return '**' + (index + 1) + '.** ' + escapeMarkdown(label.slice(0, 350)) + when;
-        }).join('\n\n')
+          return '**' + (index + 1) + '.** ' + escapeMarkdown(label.slice(0, 300)) + when;
+        }).join('\n')
       : 'Belum ada rekod lagu.';
-    const historyField = [{ name: 'RECENT TRACKS · LAST 5', value: historyText.slice(0, 1024), inline: false }];
+    const historyField = [{
+      name: 'RECENT TRACKS · LAST 5',
+      value: historyText.slice(0, 1024),
+      inline: false
+    }];
     const started = session.liveSince
       ? '<t:' + Math.floor(session.liveSince / 1000) + ':R>'
       : 'Belum LIVE';
@@ -1035,18 +1038,18 @@ function createRadioManager(options = {}) {
       .setTitle('KIRIN RADIO • LIVE PLAYER')
       .setDescription('**' + escapeMarkdown(session.station.name) + '**\nRadio internet • Dedicated playback')
       .addFields(
-        { name: 'STATUS', value: status, inline: false },
-        { name: 'VOLUME', value: volumeText, inline: false },
-        { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: false },
-        { name: 'STREAM SOURCE', value: host, inline: false },
-        { name: 'LIVE SINCE', value: started, inline: false },
+        { name: 'STATUS', value: status, inline: true },
+        { name: 'VOLUME', value: volumeText, inline: true },
+        { name: 'LIVE SINCE', value: started, inline: true },
+        { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: true },
+        { name: 'STREAM SOURCE', value: host, inline: true },
         {
           name: 'STATION',
-          value: session.station.temporary ? 'Temporary test • Not saved' : 'Saved ID: ' + session.station.id,
-          inline: false
+          value: session.station.temporary ? 'Temporary test' : 'ID: ' + session.station.id,
+          inline: true
         },
+        { name: 'NOW PLAYING', value: currentTrack, inline: false },
         ...stationInfoField,
-        ...metadataFields,
         ...historyField
       )
       .setFooter({ text: 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player' })
