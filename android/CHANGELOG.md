@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:31 MYT_
+_Generated: 25 Dec 2026 • 00:32 MYT_
+
+## 25 Dec 2026 • 00:32 MYT — `12e4b0e`
+
+**Show ICY now-playing, station details, track history and artwork in Radio panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/12e4b0e7a2f8017825fc80844a18ed88a84989a6)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
 
 ## 25 Dec 2026 • 00:31 MYT — `b1105cd`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6447e9dcd9639d7e2f5d35fdd5e4421e8f9a8715)
 
 - ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_splash_background.xml`
-
-## 22 Dec 2026 • 01:03 MYT — `3eb1826`
-
-**fix(android): hide redundant native splash logo**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3eb1826751f3997534376dcb05d0b70578ac98af)
-
-- ✏️ Updated: `android/app/src/main/res/values-v31/styles.xml`
 
 ---
 
