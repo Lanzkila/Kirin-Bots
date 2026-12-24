@@ -1030,28 +1030,29 @@ def register_music_commands(
         except Exception as error:
             await report_error(ctx, error)
 
-    @bot.bridge_command(name="lyrics", description="Lihat lirik lagu yang sedang dimainkan")
-    async def music_lyrics(ctx: Any) -> None:
+    @bot.bridge_command(name="lyrics", description="Lihat lirik lagu atau cari tajuk dan artis")
+    @bridge.bridge_option(
+        "query",
+        str,
+        description="Pilihan: Tajuk Lagu - Nama Artis",
+        required=False,
+        min_length=3,
+        max_length=240,
+    )
+    async def music_lyrics(ctx: Any, query: str | None = None) -> None:
         guild = _guild(ctx)
         if guild is None or panel_manager is None:
             await report_error(ctx, ValueError("Panel lirik tidak tersedia."))
             return
         try:
-            snapshot = await queue.snapshot(guild.id)
-            track = snapshot.get("current")
-            if not isinstance(track, Mapping):
-                raise ValueError("Tiada lagu sedang dimainkan.")
-            await _defer(ctx, ephemeral=True)
-            result = await panel_manager._lyrics.lookup(track)
-            record = result.get("record")
-            if not isinstance(record, Mapping):
-                raise ValueError(result.get("reason") or "Lirik tidak dijumpai.")
-            pages = panel_manager._lyrics.pages(record)
-            if not pages:
-                raise ValueError("Lagu ini ditandakan sebagai instrumental atau tiada teks lirik.")
-            owner = type("MusicLyricsOwner", (), {"user": _member(ctx), "guild": guild})()
-            embed, view = panel_manager._lyrics_payload(owner, record, pages, 0)
-            await _send(ctx, "🎤 Lirik lagu:", embed=embed, view=view, ephemeral=True)
+            snapshot = await queue.snapshot(guild.id) if not query else {}
+            track = snapshot.get("current") if not query else None
+            await panel_manager.show_lyrics(
+                ctx,
+                track,
+                query=query,
+                public=False,
+            )
         except Exception as error:
             await report_error(ctx, error)
 
@@ -1583,13 +1584,26 @@ def register_music_commands(
     async def music_prefix_color(ctx: Any, value: str | None = None) -> None:
         await _call_bridge(music_skin, ctx, value)
 
+    async def _send_prefix_lyrics(ctx: Any, query: str | None = None) -> None:
+        if panel_manager is None:
+            await report_error(ctx, ValueError("Panel lirik tidak tersedia."))
+            return
+        try:
+            await panel_manager.send_lyrics(ctx, query)
+        except Exception as error:
+            await report_error(ctx, error)
+
+    @bot.command(name="lyrics")
+    async def music_prefix_lyrics(ctx: Any, *, query: str | None = None) -> None:
+        await _send_prefix_lyrics(ctx, query)
+
     @bot.command(name="lyric")
-    async def music_prefix_lyric(ctx: Any) -> None:
-        await _call_bridge(music_lyrics, ctx)
+    async def music_prefix_lyric(ctx: Any, *, query: str | None = None) -> None:
+        await _send_prefix_lyrics(ctx, query)
 
     @bot.command(name="lirik")
-    async def music_prefix_lirik(ctx: Any) -> None:
-        await _call_bridge(music_lyrics, ctx)
+    async def music_prefix_lirik(ctx: Any, *, query: str | None = None) -> None:
+        await _send_prefix_lyrics(ctx, query)
 
     logger.info(
         "Registered Python music Bridge commands, Node-compatible prefix-only aliases and playlist/DJ groups: join, play, queue, nowplaying, pause, resume, "
