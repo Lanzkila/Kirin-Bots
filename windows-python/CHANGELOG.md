@@ -4,7 +4,28 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:35 MYT_
+_Generated: 24 Dec 2026 • 23:36 MYT_
+
+## 24 Dec 2026 • 23:35 MYT — `c8e9dc4`
+
+**Configure YouTube media runtime limits and FFmpeg**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8e9dc4f00eec9d590da11d5d6d1b1db60d9ffd3)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
+## 24 Dec 2026 • 23:35 MYT — `6fa298a`
+
+**Document optional YouTube MP4 size limits**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6fa298a1b282025c09032a9c15b906badf1e072f)
+
+- ✏️ Updated: `windows-python/.env.example`
+
+## 24 Dec 2026 • 23:35 MYT — `9b9c414`
+
+**Test YouTube media limit settings validation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b9c41422c82342858e6a564f375dc344e3e4fb3)
+
+- ✏️ Updated: `windows-python/tests/test_runtime_services.py`
 
 ## 24 Dec 2026 • 23:35 MYT — `8964fde`
 
@@ -691,27 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/80798df2c6050c8857bc8020fe99b5ec572bca42)
 
 - ✏️ Updated: `windows-python/tests/test_anime_tools.py`
-
-## 21 Dec 2026 • 20:11 MYT — `1a03597`
-
-**feat(python): align Anime Tools More Info modal**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1a03597dc2f9cff63822d46b508cf62a076bb767)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
-
-## 21 Dec 2026 • 20:10 MYT — `58ac6ba`
-
-**feat(python): match Video More Info modal behavior**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/58ac6ba5d0cfc55e98502006086fde18e13c7b31)
-
-- ✏️ Updated: `windows-python/src/runtime/video.py`
-
-## 21 Dec 2026 • 20:10 MYT — `e70a717`
-
-**test(python): cover Level Rewards V2 container**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e70a71732d246fab1ac025cd159317435441d4ff)
-
-- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
 
 ---
 
