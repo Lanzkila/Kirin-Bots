@@ -359,6 +359,25 @@ def to_liriqo_record(data: object, track: Mapping[str, Any]) -> dict[str, Any] |
     }
 
 
+def parse_lyrics_search_query(value: object) -> dict[str, Any] | None:
+    """Parse the Node-compatible 'Title - Artist' manual lyrics query."""
+    query = str(value or "").strip()
+    if not query:
+        return None
+    if len(query) > 240:
+        raise ValueError("Carian lirik maksimum 240 aksara.")
+    match = re.search(r"\s+(?:-|–|—|\|)\s+|\s+by\s+|^[-–—|]\s+", query, re.IGNORECASE)
+    if not match:
+        raise ValueError("Gunakan format carian: Tajuk Lagu - Nama Artis.")
+    title = query[:match.start()].strip()
+    artist = query[match.end():].strip()
+    if not title or not artist:
+        raise ValueError("Tajuk lagu dan nama artis mesti diisi.")
+    if len(title) > 120 or len(artist) > 100:
+        raise ValueError("Tajuk maksimum 120 aksara dan nama artis maksimum 100 aksara.")
+    return {"title": title, "author": artist, "album": "", "duration": 0, "url": None}
+
+
 def _utf16_length(value: str) -> int:
     return len(value.encode("utf-16-le")) // 2
 
