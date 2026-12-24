@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 22:35 MYT_
+_Generated: 24 Dec 2026 • 22:36 MYT_
+
+## 24 Dec 2026 • 22:36 MYT — `9461870`
+
+**Fix radio panel component test fixture**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/946187015f0cb0559989241f467a440b7004bf96)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 24 Dec 2026 • 22:35 MYT — `68f37cc`
 
@@ -698,13 +705,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/82b7e83db4bcddf842c4727e6ae5376490311ec2)
 
 - ✏️ Updated: `window-nodejs/src/youtube.js`
-
-## 24 Dec 2026 • 01:08 MYT — `2228fd4`
-
-**docs(youtube): update verified native preview CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2228fd453ad46a77b91cfa7dd491165701af03c9)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
