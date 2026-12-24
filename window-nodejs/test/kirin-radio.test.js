@@ -324,9 +324,9 @@ test('creates a dedicated radio panel with independent playback and volume contr
       return child;
     }
   });
-  const station = await manager.addStation('guild-a', 'Panel Radio', 'https://radio.example.org/live');
+  const station = await manager.addStation('12345678901234567', 'Panel Radio', 'https://radio.example.org/live');
   const context = {
-    guildId: 'guild-a',
+    guildId: '12345678901234567',
     guild: { voiceAdapterCreator: {} },
     member: { voice: { channel: { id: 'voice-a' } } }
   };
@@ -334,7 +334,7 @@ test('creates a dedicated radio panel with independent playback and volume contr
     connection: null, current: null, queue: [], player: { state: { status: 'idle' } }
   });
   const panelMessage = { id: 'panel-radio-1', edit: async payload => { panelMessage.payload = payload; } };
-  manager.setPanelMessage('guild-a', panelMessage);
+  manager.setPanelMessage('12345678901234567', panelMessage);
 
   const panel = manager.panelPayload(session);
   const rows = panel.components.map(row => row.toJSON());
@@ -346,8 +346,8 @@ test('creates a dedicated radio panel with independent playback and volume contr
 
   const makeInteraction = action => {
     const interaction = {
-      customId: 'kirin_radio:' + action + ':guild-a',
-      guildId: 'guild-a',
+      customId: 'kirin_radio:' + action + ':12345678901234567',
+      guildId: '12345678901234567',
       message: panelMessage,
       member: { voice: { channel: { id: 'voice-a' } } },
       memberPermissions: { has: () => false },
@@ -387,7 +387,7 @@ test('creates a dedicated radio panel with independent playback and volume contr
   await manager.component(interaction);
   assert.equal(interaction.replied.content.includes('Masuk voice channel'), true);
 
-  manager.stop('guild-a');
+  manager.stop('12345678901234567');
   assert.equal(child.killed, true);
 });
 
