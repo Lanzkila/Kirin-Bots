@@ -73,6 +73,19 @@ internal object MusicStreamingFallbackPolicy {
         !isLive && emittedFrames == 0L
 }
 
+internal data class RadioPlaybackState(
+    val guildId: String,
+    val stationName: String,
+    val streamUrl: String,
+    val voiceChannelId: String,
+    val status: String,
+    val volume: Int,
+    val muted: Boolean,
+    val paused: Boolean,
+    val startedAtMillis: Long,
+    val lastError: String?
+)
+
 class MusicCommandPort(context: Context) {
     private val app = context.applicationContext
     private val store = MusicDataStore(app)
@@ -225,19 +238,6 @@ class MusicCommandPort(context: Context) {
     }
 
     private val RADIO_SOURCE = "Internet Radio"
-
-internal data class RadioPlaybackState(
-    val guildId: String,
-    val stationName: String,
-    val streamUrl: String,
-    val voiceChannelId: String,
-    val status: String,
-    val volume: Int,
-    val muted: Boolean,
-    val paused: Boolean,
-    val startedAtMillis: Long,
-    val lastError: String?
-)
 
 private data class FramePacket(val generation: Long, val bytes: ByteArray)
     private data class MusicRequestResolution(
