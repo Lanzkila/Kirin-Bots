@@ -88,6 +88,11 @@ test('parses ICY metadata packets across arbitrary network chunk boundaries', ()
   ]);
 });
 
+test('rejects invalid ICY metadata intervals', () => {
+  assert.throws(() => createIcyMetadataParser(0, () => {}), /icy-metaint/);
+  assert.throws(() => createIcyMetadataParser(10_000_001, () => {}), /icy-metaint/);
+});
+
 test('builds a restricted FFmpeg HTTP stream to Discord PCM pipeline', () => {
   const args = ffmpegArguments('https://radio.example.org/live.m3u8');
   assert.ok(args.includes('-protocol_whitelist'));
