@@ -1,6 +1,6 @@
 # Kirin Bots — Windows Python
 
-Status: **WIP — major Python ports are now wired for Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center, AniList/MAL, Social, Video, Telegram Bridge, Health Watch, L4D2/Adult publishers, Auto-Link, Anime Tools/Compare and Rank Cards. Automated CI and live Discord/API acceptance remain; Desktop parity is deferred.**
+Status: **WIP — major Python ports are now wired for Music, Community/Moderation/Tickets, Advanced XP/Voice/AI, KirinBackup, Notification Center, AniList/MAL, Social, Video/YouTube, Telegram Bridge, Health Watch, L4D2/Adult publishers, Auto-Link, Anime Tools/Compare and Rank Cards. Automated CI is green; live Discord/API acceptance remains. Desktop parity is deferred.**
 
 This is an isolated Python implementation under `windows-python/`. Its `src/` root mirrors the source-directory boundary used by `window-nodejs/src/`; Python modules live directly under `src/` without an extra package wrapper. It does not replace `window-nodejs/`, and it is not connected to `desktop/`. The existing Node.js bot remains the working runtime and the Desktop app continues to package that runtime.
 
