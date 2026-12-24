@@ -11,6 +11,7 @@ import dev.kord.core.behavior.interaction.respondPublic
 import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
 import dev.kord.core.event.message.MessageCreateEvent
 import dev.kord.rest.builder.interaction.string
+import dev.kord.rest.builder.message.actionRow
 import dev.kord.rest.builder.message.embed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -136,6 +137,11 @@ class YouTubeCommandPort(context: Context) {
                         inline = false
                     }
                     footer { text = "Kirin-Bots · YouTube Video Player" }
+                }
+                actionRow {
+                    linkButton(parsed.canonicalUrl) {
+                        label = "BUKA YOUTUBE"
+                    }
                 }
             }
         } catch (cancelled: CancellationException) {
