@@ -28,6 +28,9 @@ Ported in the source set (independent verification in this repository remains pe
 - Encrypted local bot-token storage.
 - READY-based slash-command registration. The runtime reads existing global and guild command names and creates only missing guild definitions, preserving the laptop bot's existing global command set.
 - Core command handlers: `/ping`, `/help`, `/userinfo`, `/serverinfo`.
+- YouTube parity: `/yt` sends the canonical native Discord preview URL plus a separate metadata/thumbnail embed; `~yt` and `~youtube` use each server's configured prefix. `/video` remains separate.
+- Global Presence parity: owner-verified `/presence set`, `/presence auto`, `/presence status` and `/presence reset`, backed by the Android Presence manager and persisted settings.
+- Internet Radio parity in progress: `/radio` and prefix controls, per-server Station ID store, public-address URL validation, raw FFmpegKit Opus streaming, independent live panel and pause/volume/mute/reconnect/stop controls. ICY track metadata and artwork are still missing.
 - Member and channel moderation ports.
 - AutoMod and temporary-role expiry.
 - Suggestions and private tickets with app-private persistent state.
