@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:21 MYT_
+_Generated: 25 Dec 2026 • 00:22 MYT_
+
+## 25 Dec 2026 • 00:22 MYT — `a34bbc7`
+
+**Update Android help with YouTube, Radio and Presence commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a34bbc7e89a83cd38dbf83bb91cbaa565e26f891)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ## 25 Dec 2026 • 00:21 MYT — `385b153`
 
@@ -728,13 +735,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b72a27a2c041e04f69449a8436b2eb82b56dc489)
 
 - ✏️ Updated: `android/branding/README.md`
-
-## 21 Dec 2026 • 21:50 MYT — `b1a34a7`
-
-**docs(readme): convert repository guide to dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1a34a7442d923b00a46cb8139c9014898e10be2)
-
-- ✏️ Updated: `android/README.md`
 
 ---
 
