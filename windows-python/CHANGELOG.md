@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:39 MYT_
+_Generated: 24 Dec 2026 • 23:40 MYT_
+
+## 24 Dec 2026 • 23:40 MYT — `73c6939`
+
+**Port retained YouTube Live preview and refresh helpers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/73c6939ad94048de811fa8e4e2f1e33c8936c6f8)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
 
 ## 24 Dec 2026 • 23:39 MYT — `1043be6`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7510c03a51f96795e5c87f4d09735e5d156aace1)
 
 - ✏️ Updated: `windows-python/src/runtime/advanced.py`
-
-## 21 Dec 2026 • 20:16 MYT — `8829949`
-
-**fix(python): preserve Social role pings in V2 cards**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8829949c8ba003ec3c4d93d88cb0a24eadd994e7)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
 
 ---
 
