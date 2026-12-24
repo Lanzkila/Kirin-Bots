@@ -13,7 +13,9 @@ const {
   isPublicIp,
   validateRadioUrl,
   ffmpegArguments,
-  createIcyMetadataParser
+  createIcyMetadataParser,
+  parseIcyStationInfo,
+  parseIcyMetadataBlock
 } = require('../src/kirin-radio');
 
 test('blocks private, loopback, link-local and reserved addresses', () => {
@@ -86,6 +88,31 @@ test('parses ICY metadata packets across arbitrary network chunk boundaries', ()
     { streamTitle: 'Queen - Dont Stop Me Now', artist: 'Queen', title: 'Dont Stop Me Now' },
     { streamTitle: 'Coldplay - Yellow', artist: 'Coldplay', title: 'Yellow' }
   ]);
+});
+
+test('parses escaped ICY titles and station response headers', () => {
+  const raw = Buffer.from("StreamTitle='Guns N Roses - Dont Stop';", 'utf8');
+  assert.deepEqual(parseIcyMetadataBlock(raw), {
+    streamTitle: 'Guns N Roses - Dont Stop',
+    artist: 'Guns N Roses',
+    title: 'Dont Stop'
+  });
+
+  const quoted = parseIcyMetadataBlock(Buffer.from(String.raw`StreamTitle="Artist \\"Live\\" - Track";`));
+  assert.equal(quoted.streamTitle, 'Artist "Live" - Track');
+
+  assert.deepEqual(parseIcyStationInfo({
+    'icy-name': 'Kirin Test FM',
+    'icy-genre': 'Pop / Hits',
+    'icy-br': '128',
+    'icy-description': 'Music all day'
+  }), {
+    name: 'Kirin Test FM',
+    genre: 'Pop / Hits',
+    description: 'Music all day',
+    bitrate: 128
+  });
+  assert.equal(parseIcyStationInfo({}), null);
 });
 
 test('rejects invalid ICY metadata intervals', () => {
@@ -349,16 +376,29 @@ test('reads live ICY StreamTitle metadata into the dedicated radio panel', async
         if (request.destroyed) return;
         metadataResponse = new PassThrough();
         metadataResponse.statusCode = 200;
-        metadataResponse.headers = { 'icy-metaint': '4' };
+        metadataResponse.headers = {
+          'icy-metaint': '4',
+          'icy-name': 'Kirin Test FM',
+          'icy-genre': 'Pop / Hits',
+          'icy-br': '128',
+          'icy-description': 'Music all day'
+        };
         request.emit('response', metadataResponse);
         const raw = Buffer.from("StreamTitle='Adele - Hello';", 'utf8');
         const paddedLength = Math.ceil(raw.length / 16) * 16;
         const padded = Buffer.alloc(paddedLength);
         raw.copy(padded);
+        const nextRaw = Buffer.from("StreamTitle='Coldplay - Yellow';", 'utf8');
+        const nextPaddedLength = Math.ceil(nextRaw.length / 16) * 16;
+        const nextPadded = Buffer.alloc(nextPaddedLength);
+        nextRaw.copy(nextPadded);
         metadataResponse.write(Buffer.concat([
           Buffer.alloc(4, 0x44),
           Buffer.from([paddedLength / 16]),
-          padded
+          padded,
+          Buffer.alloc(4, 0x45),
+          Buffer.from([nextPaddedLength / 16]),
+          nextPadded
         ]));
       });
       return request;
@@ -384,8 +424,13 @@ test('reads live ICY StreamTitle metadata into the dedicated radio panel', async
   const payload = manager.nowPlayingPayload('guild-metadata');
   const fields = payload.embeds[0].data.fields;
   assert.equal(metadataRequestCount, 1);
-  assert.equal(fields.find(field => field.name === 'ARTIST').value, 'Adele');
-  assert.equal(fields.find(field => field.name === 'TITLE').value, 'Hello');
+  assert.equal(fields.find(field => field.name === 'ARTIST').value, 'Coldplay');
+  assert.equal(fields.find(field => field.name === 'TITLE').value, 'Yellow');
+  assert.match(fields.find(field => field.name === 'STATION INFO').value, /Kirin Test FM/);
+  assert.match(fields.find(field => field.name === 'STATION INFO').value, /128 kbps/);
+  const history = fields.find(field => field.name === 'RECENT TRACKS · LAST 5').value;
+  assert.match(history, /Coldplay — Yellow/);
+  assert.match(history, /Adele — Hello/);
 
   manager.stop('guild-metadata');
   assert.equal(child.killed, true);
