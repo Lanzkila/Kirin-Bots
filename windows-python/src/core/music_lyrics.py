@@ -366,7 +366,7 @@ def parse_lyrics_search_query(value: object) -> dict[str, Any] | None:
         return None
     if len(query) > 240:
         raise ValueError("Carian lirik maksimum 240 aksara.")
-    match = re.search(r"\s+(?:-|–|—|\|)\s+|\s+by\s+|^[-–—|]\s+", query, re.IGNORECASE)
+    match = re.search(r"\s+(?:-|–|—|\|)\s*|\s+by\s+|^[-–—|]\s*", query, re.IGNORECASE)
     if not match:
         raise ValueError("Gunakan format carian: Tajuk Lagu - Nama Artis.")
     title = query[:match.start()].strip()
