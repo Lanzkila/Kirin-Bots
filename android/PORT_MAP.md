@@ -30,7 +30,7 @@ Ported in the source set (independent verification in this repository remains pe
 - Core command handlers: `/ping`, `/help`, `/userinfo`, `/serverinfo`.
 - YouTube parity: `/yt` sends the canonical native Discord preview URL plus a separate metadata/thumbnail embed; `~yt` and `~youtube` use each server's configured prefix. `/video` remains separate.
 - Global Presence parity: owner-verified `/presence set`, `/presence auto`, `/presence status` and `/presence reset`, backed by the Android Presence manager and persisted settings.
-- Internet Radio parity in progress: `/radio` and prefix controls, per-server Station ID store, public-address URL validation, raw FFmpegKit Opus streaming, independent live panel and pause/volume/mute/reconnect/stop controls. ICY track metadata and artwork are still missing.
+- Internet Radio parity in progress: `/radio` and prefix controls, per-server Station ID store, public-address URL validation, raw FFmpegKit Opus streaming, independent live panel, pause/volume/mute/reconnect/stop controls, ICY `StreamTitle`, station metadata, five-track history and exact-match iTunes artwork lookup restricted to trusted HTTPS `mzstatic.com` URLs. Source/unit verification and live station acceptance remain open.
 - Member and channel moderation ports.
 - AutoMod and temporary-role expiry.
 - Suggestions and private tickets with app-private persistent state.
