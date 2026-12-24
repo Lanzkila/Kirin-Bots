@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:13 MYT_
+_Generated: 24 Dec 2026 • 23:14 MYT_
+
+## 24 Dec 2026 • 23:14 MYT — `4311619`
+
+**Test Python lyrics translation and romanization parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/43116193377d76d4e9c5c8cada3304750680df1f)
+
+- ➕ Added: `windows-python/tests/test_music_lyrics_localization.py`
 
 ## 24 Dec 2026 • 23:13 MYT — `7b7d929`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a7593c2be9c0a854825fedf14c543794c236235b)
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 21 Dec 2026 • 19:40 MYT — `d4f6054`
-
-**docs(python): track Node-compatible music panel parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d4f60548b3609f1448e576ae60d45798d0b6325a)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
