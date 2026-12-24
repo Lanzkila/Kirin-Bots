@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:34 MYT_
+_Generated: 24 Dec 2026 • 23:35 MYT_
+
+## 24 Dec 2026 • 23:34 MYT — `df4655a`
+
+**Add bounded yt-dlp MP4 format downloader**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/df4655a5bc629c906bad6501023e78f5be0c2e92)
+
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
 
 ## 24 Dec 2026 • 23:34 MYT — `e5eeebe`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c1de61a61b538f371dc9eadaae7be9357c9909a)
 
 - ✏️ Updated: `windows-python/tests/test_panel_parity.py`
-
-## 21 Dec 2026 • 20:08 MYT — `099ddeb`
-
-**fix(python): keep Rank fallback payload Components V2 compatible**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/099ddeb41c98110959dc0c94498af5dbce5d5a11)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
 
 ---
 
