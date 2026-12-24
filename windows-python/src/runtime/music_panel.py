@@ -13,7 +13,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from urllib.parse import urlsplit
 
-from core.music_lyrics import parse_lyrics_search_query
+from core.music_lyrics import parse_lyrics_search_query, split_pages
 from services.music_lyrics import MusicLyricsService
 from services.music_lyrics_localization import MusicLyricsLocalization
 
@@ -1911,74 +1911,753 @@ class MusicPanelManager:
             page=0,
         )
 
-    async def _show_lyrics(self, interaction: Any, track: object) -> None:
-        if not isinstance(track, Mapping):
-            await self._respond(interaction, "Tiada lagu sedang dimainkan.")
+    def _spawn_task(self, awaitable: Any, label: str) -> asyncio.Task[Any]:
+        """Track background work and consume task errors so callbacks never leak tasks."""
+        try:
+            task = asyncio.create_task(awaitable)
+        except RuntimeError:
+            close = getattr(awaitable, "close", None)
+            if callable(close):
+                close()
+            raise
+
+        self._background_tasks.add(task)
+
+        def completed(done: asyncio.Task[Any]) -> None:
+            self._background_tasks.discard(done)
+            if done.cancelled():
+                return
+            try:
+                error = done.exception()
+            except asyncio.CancelledError:
+                return
+            if error is not None:
+                self._logger.error(
+                    "[Music] Background task %s failed: %s",
+                    label,
+                    error,
+                    exc_info=(type(error), error, error.__traceback__),
+                )
+
+        task.add_done_callback(completed)
+        return task
+
+    @staticmethod
+    def _same_lyrics_track(left: object, right: object) -> bool:
+        if not isinstance(left, Mapping) or not isinstance(right, Mapping):
+            return False
+        left_url = str(left.get("url") or "").strip()
+        right_url = str(right.get("url") or "").strip()
+        if left_url and right_url:
+            return left_url == right_url
+        left_request = str(left.get("requestId") or "").strip()
+        right_request = str(right.get("requestId") or "").strip()
+        if left_request and right_request and left_request == right_request:
+            return True
+
+        def normalized(value: object) -> str:
+            source = unicodedata.normalize("NFKC", str(value or "")).casefold()
+            return " ".join(re.findall(r"[\w]+", source, flags=re.UNICODE))
+
+        return (
+            normalized(left.get("title")) == normalized(right.get("title"))
+            and normalized(left.get("author")) == normalized(right.get("author"))
+        )
+
+    def _new_lyrics_session(
+        self,
+        guild_id: object,
+        user_id: object,
+        track: Mapping[str, Any],
+        record: Mapping[str, Any],
+        pages: list[str],
+        *,
+        follow_enabled: bool,
+        public: bool,
+    ) -> dict[str, Any]:
+        now = time.monotonic()
+        for token, session in tuple(self._lyrics_sessions.items()):
+            if float(session.get("expires_at", 0)) <= now:
+                self._lyrics_sessions.pop(token, None)
+        while len(self._lyrics_sessions) >= 100:
+            oldest = next(iter(self._lyrics_sessions), None)
+            if oldest is None:
+                break
+            self._lyrics_sessions.pop(oldest, None)
+
+        token = secrets.token_hex(10)
+        while token in self._lyrics_sessions:
+            token = secrets.token_hex(10)
+        session: dict[str, Any] = {
+            "token": token,
+            "guild_id": _id(guild_id),
+            "user_id": _id(user_id),
+            "track": copy.deepcopy(dict(track)),
+            "record": copy.deepcopy(dict(record)),
+            "plain_pages": list(pages),
+            "translated_pages": None,
+            "romanized_pages": None,
+            "display_mode": "original",
+            "target_language": "ms",
+            "view_note": "",
+            "notice": None,
+            "page": 0,
+            "follow_enabled": bool(follow_enabled),
+            "follow_sequence": 0,
+            "translating": False,
+            "expires_at": now + 15 * 60,
+            "message": None,
+            "public": bool(public),
+            "move_sequence": 0,
+        }
+        self._lyrics_sessions[token] = session
+        return session
+
+    @staticmethod
+    def _active_lyrics_pages(session: Mapping[str, Any]) -> list[str]:
+        if session.get("display_mode") == "translated":
+            translated = session.get("translated_pages")
+            if isinstance(translated, list):
+                return translated
+        if session.get("display_mode") == "romanized":
+            romanized = session.get("romanized_pages")
+            if isinstance(romanized, list):
+                return romanized
+        pages = session.get("plain_pages")
+        return pages if isinstance(pages, list) else []
+
+    @staticmethod
+    def _lyrics_view_label(session: Mapping[str, Any]) -> str:
+        if session.get("display_mode") == "translated":
+            language = str(session.get("target_language") or "ms")
+            return "Translation: " + str(self_language := {"ms": "Bahasa Melayu", "en": "English"}.get(language, language))
+        if session.get("display_mode") == "romanized":
+            return "Romanized"
+        return "Original"
+
+    def _lyrics_payload(self, session: Mapping[str, Any]) -> tuple[Any, Any]:
+        pages = self._active_lyrics_pages(session)
+        page_count = max(1, len(pages))
+        selected_page = max(0, min(page_count - 1, int(session.get("page", 0))))
+        record = session.get("record") if isinstance(session.get("record"), Mapping) else {}
+        track = session.get("track") if isinstance(session.get("track"), Mapping) else {}
+        provider = str(record.get("providerName") or "Kirin Lyrics")
+        title = _short(record.get("title") or track.get("title") or "Unknown", 180)
+        artist = str(record.get("artist") or track.get("author") or "").strip()
+        album = str(record.get("album") or "").strip()
+        description = session.get("notice") or (pages[selected_page] if pages else "Lirik tidak tersedia.")
+        from core.music_colors import resolve_player_color
+
+        try:
+            settings = self._store.settings(session.get("guild_id"))
+            colour = resolve_player_color(settings, 0)
+        except Exception:
+            colour = 0x5865F2
+        embed = self._discord.Embed(
+            title=f"🎤 Lyrics • {title}",
+            description=str(description)[:3900],
+            colour=colour,
+            url=_safe_url(record.get("sourceUrl")),
+        )
+        if artist:
+            embed.add_field(name="Artist", value=_short(artist, 240), inline=True)
+        if album:
+            embed.add_field(name="Album", value=_short(album, 240), inline=True)
+        if session.get("view_note"):
+            embed.add_field(name="Nota", value=_short(session.get("view_note"), 700), inline=False)
+        embed.set_footer(
+            text=(
+                f"Page {selected_page + 1}/{page_count} • {provider} • "
+                f"{self._lyrics_view_label(session)} • "
+                f"Follow {'ON' if session.get('follow_enabled') else 'OFF'}"
+            )
+        )
+        return embed, self._lyrics_view(session)
+
+    def _lyrics_view(self, session: Mapping[str, Any]) -> Any:
+        ui = self._discord.ui
+        style = self._discord.ButtonStyle
+        token = str(session.get("token") or "")
+        pages = self._active_lyrics_pages(session)
+        page = max(0, min(max(0, len(pages) - 1), int(session.get("page", 0))))
+        plain_pages = session.get("plain_pages")
+        has_plain = isinstance(plain_pages, list) and bool(plain_pages)
+        view = ui.View(timeout=15 * 60)
+
+        buttons = (
+            ("prev", "Previous", "◀️", page <= 0, style.secondary),
+            ("next", "Next", "▶️", not pages or page >= len(pages) - 1, style.secondary),
+            (
+                "romanize",
+                "Restore" if session.get("display_mode") == "romanized" else "Romanize",
+                "🔤",
+                not has_plain,
+                style.secondary,
+            ),
+            ("download", "Download", "📥", not pages, style.secondary),
+            ("refresh", "Refresh", "🔄", False, style.secondary),
+        )
+        for action, label, emoji, disabled, button_style in buttons:
+            button = ui.Button(
+                label=label,
+                emoji=emoji,
+                style=button_style,
+                custom_id=f"kirin_music:lyrics:{token}:{action}",
+                disabled=disabled,
+                row=0,
+            )
+
+            async def invoke(interaction: Any, selected_action: str = action) -> None:
+                await self._handle_lyrics_action(interaction, token, selected_action)
+
+            button.callback = invoke
+            view.add_item(button)
+
+        options = [
+            self._option(
+                "Bahasa Melayu",
+                "ms",
+                "🇲🇾",
+                "Terjemahan mesin melalui MyMemory",
+            ),
+            self._option(
+                "English",
+                "en",
+                "🇬🇧",
+                "Machine translation through MyMemory",
+            ),
+        ]
+        translation = ui.Select(
+            custom_id=f"kirin_music:lyrics:{token}:translate",
+            placeholder=(
+                "Translated: " + str({"ms": "Bahasa Melayu", "en": "English"}.get(
+                    str(session.get("target_language") or ""), "Choose language"
+                ))
+                if session.get("display_mode") == "translated"
+                else "Translate lyrics to…"
+            ),
+            min_values=1,
+            max_values=1,
+            options=options,
+            disabled=not has_plain,
+            row=1,
+        )
+
+        async def translate_action(interaction: Any) -> None:
+            values = list(getattr(translation, "values", []) or [])
+            if not values:
+                data = getattr(interaction, "data", {})
+                values = list(data.get("values", []) or []) if isinstance(data, Mapping) else []
+            await self._handle_lyrics_action(
+                interaction,
+                token,
+                "translate",
+                str(values[0]) if values else "",
+            )
+
+        translation.callback = translate_action
+        view.add_item(translation)
+
+        row_actions: list[Any] = []
+        if session.get("display_mode") != "original":
+            original = ui.Button(
+                label="Original Lyrics",
+                emoji="↩️",
+                style=style.primary,
+                custom_id=f"kirin_music:lyrics:{token}:original",
+                row=2,
+            )
+            original.callback = lambda interaction: self._handle_lyrics_action(
+                interaction, token, "original"
+            )
+            row_actions.append(original)
+
+        follow_enabled = bool(session.get("follow_enabled"))
+        follow = ui.Button(
+            label="Auto Follow: ON" if follow_enabled else "Auto Follow: OFF",
+            emoji="🔁",
+            style=style.success if follow_enabled else style.secondary,
+            custom_id=f"kirin_music:lyrics:{token}:follow",
+            row=2,
+        )
+        follow.callback = lambda interaction: self._handle_lyrics_action(
+            interaction, token, "follow"
+        )
+        row_actions.append(follow)
+        for button in row_actions:
+            view.add_item(button)
+        return view
+
+    async def _respond_lyrics(self, interaction: Any, content: str) -> None:
+        await self._respond(interaction, content, ephemeral=True)
+
+    async def _edit_lyrics_interaction(self, interaction: Any, session: dict[str, Any]) -> None:
+        embed, view = self._lyrics_payload(session)
+        response = getattr(interaction, "response", None)
+        is_done = getattr(response, "is_done", None)
+        done = bool(is_done()) if callable(is_done) else False
+        if not done and callable(getattr(response, "edit_message", None)):
+            await response.edit_message(embed=embed, view=view)
             return
-        await self._defer(interaction)
-        result = await self._lyrics.lookup(track)
-        record = result.get("record")
-        if not isinstance(record, Mapping):
-            await interaction.followup.send(
-                f"🎤 {result.get('reason') or 'Lirik tidak dijumpai.'}",
-                ephemeral=True,
+        message = session.get("message") or getattr(interaction, "message", None)
+        edit = getattr(message, "edit", None)
+        if not callable(edit):
+            raise RuntimeError("Mesej panel lirik tidak lagi boleh dikemas kini.")
+        session["message"] = await edit(embed=embed, view=view)
+
+    async def _edit_lyrics_session(self, session: dict[str, Any]) -> bool:
+        token = str(session.get("token") or "")
+        if self._lyrics_sessions.get(token) is not session:
+            return False
+        message = session.get("message")
+        edit = getattr(message, "edit", None)
+        if not callable(edit):
+            self._lyrics_sessions.pop(token, None)
+            return False
+        embed, view = self._lyrics_payload(session)
+        kwargs: dict[str, Any] = {"embed": embed, "view": view}
+        allowed_mentions = self._no_mentions()
+        if allowed_mentions is not None:
+            kwargs["allowed_mentions"] = allowed_mentions
+        try:
+            session["message"] = await edit(**kwargs)
+            return True
+        except Exception as error:
+            if getattr(error, "status", None) == 404 or getattr(error, "code", None) == 10008:
+                self._lyrics_sessions.pop(token, None)
+            else:
+                self._logger.warning("[Music] Gagal refresh panel lirik: %s", error)
+            return False
+
+    def _lyrics_download_content(self, session: Mapping[str, Any]) -> str:
+        record = session.get("record") if isinstance(session.get("record"), Mapping) else {}
+        track = session.get("track") if isinstance(session.get("track"), Mapping) else {}
+        pages = self._active_lyrics_pages(session)
+        title = record.get("title") or track.get("title") or "Unknown"
+        artist = record.get("artist") or track.get("author") or ""
+        album = str(record.get("album") or "").strip()
+        return "\n".join([
+            str(title),
+            str(artist),
+            f"Album: {album}" if album else "",
+            "View: " + self._lyrics_view_label(session),
+            "Provider: " + str(record.get("providerName") or "Kirin Lyrics"),
+            "",
+            "\n\n".join(pages),
+        ]).strip() + "\n"
+
+    @staticmethod
+    def _lyrics_download_name(session: Mapping[str, Any]) -> str:
+        record = session.get("record") if isinstance(session.get("record"), Mapping) else {}
+        track = session.get("track") if isinstance(session.get("track"), Mapping) else {}
+        value = " - ".join(
+            str(part).strip()
+            for part in (
+                record.get("title") or track.get("title"),
+                record.get("artist") or track.get("author"),
+            )
+            if str(part or "").strip()
+        )
+        value = unicodedata.normalize("NFKC", value)
+        value = re.sub(r"[^\w.-]+", "_", value, flags=re.UNICODE)
+        value = re.sub(r"^[-_.]+|[-_.]+$", "", value)[:90]
+        return (value or "Kirin-Lyrics") + ".txt"
+
+    async def _handle_lyrics_action(
+        self,
+        interaction: Any,
+        token: str,
+        action: str,
+        value: str = "",
+    ) -> None:
+        session = self._lyrics_sessions.get(token)
+        if session is None or float(session.get("expires_at", 0)) <= time.monotonic():
+            self._lyrics_sessions.pop(token, None)
+            await self._respond_lyrics(
+                interaction,
+                "Panel lirik ini sudah tamat. Jalankan /lyrics semula.",
             )
             return
+        if (
+            session.get("guild_id") != _id(getattr(interaction, "guild", None) or getattr(interaction, "guild_id", None))
+            or session.get("user_id") != _id(getattr(interaction, "user", None))
+        ):
+            await self._respond_lyrics(interaction, "Panel lirik ini dibuka oleh pengguna lain.")
+            return
+
+        session["expires_at"] = time.monotonic() + 15 * 60
+        if action == "download":
+            pages = self._active_lyrics_pages(session)
+            if not pages:
+                await self._respond_lyrics(interaction, "Tiada lirik untuk dimuat turun.")
+                return
+            content = self._lyrics_download_content(session).encode("utf-8")
+            if len(content) > 256 * 1024:
+                await self._respond_lyrics(interaction, "Fail lirik melebihi had muat turun 256 KiB.")
+                return
+            file_factory = getattr(self._discord, "File", None)
+            if not callable(file_factory):
+                await self._respond_lyrics(interaction, "Muat turun fail tidak tersedia dalam versi Pycord ini.")
+                return
+            file = file_factory(io.BytesIO(content), filename=self._lyrics_download_name(session))
+            response = interaction.response
+            is_done = getattr(response, "is_done", None)
+            if callable(is_done) and is_done():
+                await interaction.followup.send(
+                    "Lirik dimuat turun dalam format teks.",
+                    file=file,
+                    ephemeral=True,
+                    allowed_mentions=self._no_mentions(),
+                )
+            else:
+                await response.send_message(
+                    "Lirik dimuat turun dalam format teks.",
+                    file=file,
+                    ephemeral=True,
+                    allowed_mentions=self._no_mentions(),
+                )
+            return
+
+        if action == "prev":
+            session["page"] = max(0, int(session.get("page", 0)) - 1)
+            await self._edit_lyrics_interaction(interaction, session)
+            return
+        if action == "next":
+            pages = self._active_lyrics_pages(session)
+            session["page"] = min(max(0, len(pages) - 1), int(session.get("page", 0)) + 1)
+            await self._edit_lyrics_interaction(interaction, session)
+            return
+        if action == "original":
+            session["display_mode"] = "original"
+            session["view_note"] = ""
+            session["notice"] = None
+            session["page"] = 0
+            await self._edit_lyrics_interaction(interaction, session)
+            return
+        if action == "romanize":
+            if session.get("display_mode") == "romanized":
+                session["display_mode"] = "original"
+                session["view_note"] = ""
+                session["page"] = 0
+                await self._edit_lyrics_interaction(interaction, session)
+                return
+            try:
+                original_pages = session.get("plain_pages") or []
+                result = self._lyrics_localization.romanize("\n".join(original_pages))
+                session["romanized_pages"] = split_pages(result["text"])
+                session["display_mode"] = "romanized"
+                session["view_note"] = " • ".join(result["languages"])
+                if result.get("note"):
+                    session["view_note"] += " — " + str(result["note"])
+                session["notice"] = None
+                session["page"] = 0
+                await self._edit_lyrics_interaction(interaction, session)
+            except Exception as error:
+                await self._respond_lyrics(interaction, "❌ " + str(error))
+            return
+        if action == "follow":
+            session["follow_enabled"] = not bool(session.get("follow_enabled"))
+            if not session["follow_enabled"]:
+                session["follow_sequence"] = int(session.get("follow_sequence", 0)) + 1
+            await self._edit_lyrics_interaction(interaction, session)
+            if session["follow_enabled"]:
+                snapshot = await self._queue.snapshot(session.get("guild_id"))
+                self._update_following_lyrics(session.get("guild_id"), snapshot.get("current"))
+            return
+        if action == "refresh":
+            response = interaction.response
+            is_done = getattr(response, "is_done", None)
+            if not (callable(is_done) and is_done()):
+                await response.defer()
+            revision = int(session.get("follow_sequence", 0))
+            track = copy.deepcopy(session.get("track") or {})
+            try:
+                result = await self._lyrics.lookup(track, use_cache=False)
+                if (
+                    self._lyrics_sessions.get(token) is not session
+                    or int(session.get("follow_sequence", 0)) != revision
+                ):
+                    return
+                record = result.get("record")
+                if not isinstance(record, Mapping):
+                    raise ValueError(result.get("reason") or "Lirik tidak dijumpai.")
+                pages = self._lyrics.pages(record)
+                if not pages:
+                    raise ValueError("Rekod lagu dijumpai tetapi teks lirik belum tersedia.")
+                session["record"] = dict(record)
+                session["plain_pages"] = pages
+                session["translated_pages"] = None
+                session["romanized_pages"] = None
+                session["display_mode"] = "original"
+                session["view_note"] = ""
+                session["notice"] = None
+                session["page"] = 0
+            except Exception as error:
+                if self._lyrics_sessions.get(token) is session:
+                    session["notice"] = "Refresh lirik gagal: " + str(error)[:500]
+            await self._edit_lyrics_session(session)
+            return
+        if action == "translate":
+            target = str(value or "").strip().lower()
+            if target not in {"ms", "en"}:
+                await self._respond_lyrics(interaction, "Bahasa terjemahan tidak sah.")
+                return
+            if session.get("translating"):
+                await self._respond_lyrics(interaction, "Terjemahan untuk panel ini sedang diproses.")
+                return
+            original_pages = session.get("plain_pages") or []
+            if not original_pages:
+                await self._respond_lyrics(interaction, "Tiada lirik untuk diterjemahkan.")
+                return
+            response = interaction.response
+            is_done = getattr(response, "is_done", None)
+            if not (callable(is_done) and is_done()):
+                await response.defer()
+            revision = int(session.get("follow_sequence", 0))
+            track = copy.deepcopy(session.get("track") or {})
+            session["translating"] = True
+            session["notice"] = "Sedang menterjemah lirik…"
+            await self._edit_lyrics_session(session)
+            try:
+                result = await self._lyrics_localization.translate(
+                    "\n".join(original_pages),
+                    target,
+                )
+                if (
+                    self._lyrics_sessions.get(token) is not session
+                    or int(session.get("follow_sequence", 0)) != revision
+                    or not self._same_lyrics_track(session.get("track"), track)
+                ):
+                    return
+                session["translated_pages"] = split_pages(result["text"])
+                session["target_language"] = target
+                session["display_mode"] = "translated"
+                session["view_note"] = (
+                    f"Sumber dikesan: {result['sourceLanguage']} • Sasaran: {result['targetName']} "
+                    "• Terjemahan mesin; semak konteks lirik asal."
+                )
+                session["notice"] = None
+                session["page"] = 0
+            except Exception as error:
+                if self._lyrics_sessions.get(token) is session:
+                    session["display_mode"] = "original"
+                    session["view_note"] = ""
+                    session["notice"] = "Terjemahan gagal: " + str(error)[:500]
+            finally:
+                if (
+                    self._lyrics_sessions.get(token) is session
+                    and int(session.get("follow_sequence", 0)) == revision
+                    and self._same_lyrics_track(session.get("track"), track)
+                ):
+                    session["translating"] = False
+                    await self._edit_lyrics_session(session)
+            return
+
+        await self._respond_lyrics(interaction, "Tindakan panel lirik tidak dikenali.")
+
+    async def _show_lyrics(self, interaction: Any, track: object) -> None:
+        await self.show_lyrics(interaction, track, public=False)
+
+    async def show_lyrics(
+        self,
+        context: Any,
+        track: object = None,
+        *,
+        query: str | None = None,
+        public: bool = False,
+    ) -> Any:
+        """Open a user-bound lyrics panel for slash, component and prefix commands."""
+        guild = getattr(context, "guild", None)
+        user = getattr(context, "user", None) or getattr(context, "author", None)
+        if guild is None or user is None:
+            raise ValueError("Panel lirik hanya tersedia dalam server.")
+        selected_track = parse_lyrics_search_query(query) if query else track
+        if not isinstance(selected_track, Mapping):
+            raise ValueError("Tiada lagu sedang dimainkan. Gunakan Tajuk Lagu - Nama Artis untuk carian manual.")
+
+        result = await self._lyrics.lookup(selected_track)
+        record = result.get("record")
+        if not isinstance(record, Mapping):
+            raise ValueError(result.get("reason") or "Lirik tidak dijumpai.")
         pages = self._lyrics.pages(record)
         if not pages:
-            await interaction.followup.send("Lagu ini ditandakan sebagai instrumental.", ephemeral=True)
+            raise ValueError("Lagu ini instrumental atau teks lirik belum tersedia.")
+
+        session = self._new_lyrics_session(
+            guild.id,
+            user,
+            selected_track,
+            record,
+            pages,
+            follow_enabled=not bool(query),
+            public=public,
+        )
+        embed, view = self._lyrics_payload(session)
+        allowed_mentions = self._no_mentions()
+        is_interaction = callable(getattr(context, "followup", None)) and getattr(context, "response", None) is not None
+
+        try:
+            if is_interaction:
+                await self._defer(context)
+                kwargs: dict[str, Any] = {
+                    "embed": embed,
+                    "view": view,
+                    "ephemeral": not public,
+                }
+                if allowed_mentions is not None:
+                    kwargs["allowed_mentions"] = allowed_mentions
+                message = await context.followup.send(**kwargs)
+            else:
+                sender = getattr(context, "reply", None) if public else None
+                if not callable(sender):
+                    channel = getattr(context, "channel", None)
+                    sender = getattr(channel, "send", None)
+                if not callable(sender):
+                    raise RuntimeError("Context Discord tidak menyediakan kaedah menghantar panel lirik.")
+                kwargs = {"embed": embed, "view": view}
+                if allowed_mentions is not None:
+                    kwargs["allowed_mentions"] = allowed_mentions
+                message = await sender(**kwargs)
+        except Exception:
+            self._lyrics_sessions.pop(session["token"], None)
+            raise
+
+        session["message"] = message
+        return message
+
+    async def send_lyrics(self, context: Any, query: str | None = None) -> Any:
+        guild = getattr(context, "guild", None)
+        if guild is None:
+            raise ValueError("Lirik hanya tersedia dalam server.")
+        snapshot = await self._queue.snapshot(guild.id)
+        return await self.show_lyrics(
+            context,
+            snapshot.get("current"),
+            query=query,
+            public=True,
+        )
+
+    def _update_following_lyrics(self, guild_id: object, track: object) -> None:
+        if not isinstance(track, Mapping):
             return
-        embed, view = self._lyrics_payload(interaction, record, pages, 0)
-        await interaction.followup.send(embed=embed, view=view, ephemeral=True)
+        gid = _id(guild_id)
+        now = time.monotonic()
+        for session in tuple(self._lyrics_sessions.values()):
+            if (
+                session.get("guild_id") != gid
+                or not session.get("follow_enabled")
+                or float(session.get("expires_at", 0)) <= now
+                or self._same_lyrics_track(session.get("track"), track)
+            ):
+                continue
+            revision = int(session.get("follow_sequence", 0)) + 1
+            session["follow_sequence"] = revision
+            session["track"] = copy.deepcopy(dict(track))
+            session["record"] = {
+                "title": str(track.get("title") or "Unknown"),
+                "artist": str(track.get("author") or ""),
+                "album": str(track.get("album") or ""),
+                "providerName": "Kirin Lyrics",
+            }
+            session["plain_pages"] = []
+            session["translated_pages"] = None
+            session["romanized_pages"] = None
+            session["display_mode"] = "original"
+            session["view_note"] = ""
+            session["notice"] = "Mencari lirik untuk lagu baharu…"
+            session["page"] = 0
+            session["translating"] = False
+            session["expires_at"] = now + 15 * 60
+            self._spawn_task(
+                self._load_following_lyrics(session, revision),
+                "auto-follow lyrics lookup",
+            )
 
-    def _lyrics_payload(
-        self,
-        owner: Any,
-        record: Mapping[str, Any],
-        pages: list[str],
-        page: int,
-    ) -> tuple[Any, Any]:
-        page = max(0, min(len(pages) - 1, int(page)))
-        embed = self._discord.Embed(
-            title=_short(f"🎤 {record.get('title')} — {record.get('artist')}", 250),
-            description=pages[page],
-            colour=0x5865F2,
-        )
-        provider = str(record.get("providerName") or "Lyrics")
-        embed.set_footer(text=f"{provider} · Halaman {page + 1}/{len(pages)}")
-        view = self._lyrics_view(owner, record, pages, page) if len(pages) > 1 else None
-        return embed, view
-
-    def _lyrics_view(
-        self,
-        owner: Any,
-        record: Mapping[str, Any],
-        pages: list[str],
-        page: int,
-    ) -> Any:
-        view = self._view()
-        previous = self._discord.ui.Button(
-            label="Sebelumnya", emoji="◀️", style=self._discord.ButtonStyle.secondary,
-            custom_id=f"kirin_music:lyrics_prev:{page}", disabled=page <= 0,
-        )
-        following = self._discord.ui.Button(
-            label="Seterusnya", emoji="▶️", style=self._discord.ButtonStyle.secondary,
-            custom_id=f"kirin_music:lyrics_next:{page}", disabled=page >= len(pages) - 1,
-        )
-
-        async def move(interaction: Any, delta: int) -> None:
-            if _id(interaction.user) != _id(owner.user):
-                await self._respond(interaction, "Panel lirik ini dibuka oleh pengguna lain.")
+    async def _load_following_lyrics(self, session: dict[str, Any], revision: int) -> None:
+        token = str(session.get("token") or "")
+        track = copy.deepcopy(session.get("track") or {})
+        try:
+            result = await self._lyrics.lookup(track)
+            if (
+                self._lyrics_sessions.get(token) is not session
+                or int(session.get("follow_sequence", 0)) != revision
+                or not session.get("follow_enabled")
+            ):
                 return
-            next_page = max(0, min(len(pages) - 1, page + delta))
-            embed, next_view = self._lyrics_payload(owner, record, pages, next_page)
-            await interaction.response.edit_message(embed=embed, view=next_view)
+            record = result.get("record")
+            if not isinstance(record, Mapping):
+                raise ValueError(result.get("reason") or "Lirik tidak dijumpai.")
+            pages = self._lyrics.pages(record)
+            if not pages:
+                raise ValueError("Teks lirik belum tersedia.")
+            session["record"] = dict(record)
+            session["plain_pages"] = pages
+            session["notice"] = None
+        except Exception as error:
+            if (
+                self._lyrics_sessions.get(token) is not session
+                or int(session.get("follow_sequence", 0)) != revision
+                or not session.get("follow_enabled")
+            ):
+                return
+            session["record"] = {
+                "title": str(track.get("title") or "Unknown"),
+                "artist": str(track.get("author") or ""),
+                "providerName": "Kirin Lyrics",
+            }
+            session["plain_pages"] = []
+            session["notice"] = "Lirik untuk lagu ini tidak dijumpai.\n" + str(error)[:220]
+        session["page"] = 0
+        session["expires_at"] = time.monotonic() + 15 * 60
+        await self._edit_lyrics_session(session)
 
-        previous.callback = lambda interaction: move(interaction, -1)
-        following.callback = lambda interaction: move(interaction, 1)
-        view.add_item(previous)
-        view.add_item(following)
-        return view
+    async def _relocate_active_lyrics_panels(self, guild_id: object, anchor_message: Any) -> None:
+        gid = _id(guild_id)
+        channel = getattr(anchor_message, "channel", None)
+        sender = getattr(channel, "send", None)
+        if not callable(sender):
+            return
+        for session in tuple(self._lyrics_sessions.values()):
+            if (
+                session.get("guild_id") != gid
+                or not session.get("public")
+                or session.get("message") is None
+                or float(session.get("expires_at", 0)) <= time.monotonic()
+            ):
+                continue
+
+            previous_message = session.get("message")
+            sequence = int(session.get("move_sequence", 0)) + 1
+            session["move_sequence"] = sequence
+            embed, view = self._lyrics_payload(session)
+            kwargs: dict[str, Any] = {"embed": embed, "view": view}
+            allowed_mentions = self._no_mentions()
+            if allowed_mentions is not None:
+                kwargs["allowed_mentions"] = allowed_mentions
+            try:
+                replacement = await sender(**kwargs)
+            except Exception as error:
+                self._logger.warning("[Music] Gagal memindahkan panel lirik: %s", error)
+                continue
+
+            still_current = (
+                self._lyrics_sessions.get(str(session.get("token"))) is session
+                and int(session.get("move_sequence", 0)) == sequence
+                and self._panels.get(gid) is anchor_message
+            )
+            if not still_current:
+                delete_new = getattr(replacement, "delete", None)
+                if callable(delete_new):
+                    await delete_new()
+                continue
+
+            session["message"] = replacement
+            delete_old = getattr(previous_message, "delete", None)
+            if callable(delete_old):
+                try:
+                    await delete_old()
+                except Exception:
+                    pass
 
     async def _show_add_modal(self, interaction: Any) -> None:
         manager = self
