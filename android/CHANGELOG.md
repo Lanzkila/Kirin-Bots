@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:30 MYT_
+_Generated: 25 Dec 2026 • 00:31 MYT_
+
+## 25 Dec 2026 • 00:30 MYT — `9678562`
+
+**Preserve every ICY metadata packet read in one stream chunk**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9678562eee24271e19722a8653e0a1a557dcaf70)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadata.kt`
 
 ## 25 Dec 2026 • 00:30 MYT — `238bc91`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5ad0b3e3d68da04b085ba8048627f136d91f815)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 00:49 MYT — `61e5884`
-
-**docs(android): record music playlist library redesign**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61e58847fae793da3e09b222f8f8fb27af17c8da)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
