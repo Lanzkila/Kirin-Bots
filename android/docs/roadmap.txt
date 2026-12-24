@@ -1,14 +1,15 @@
-Android — Node.js feature parity expansion (WIP 2026-12-24)
+Android — Node.js feature parity expansion (WIP 2026-12-25)
 - [WIP] Compare the active Windows Node.js command modules with the Android Kotlin runtime; preserve Android-native architecture and existing command registrations.
 - [WIP] Port `/yt` and `~yt` / `~youtube`: strict YouTube single-video URL validation, canonical Discord native-preview URL, metadata lookup and compact thumbnail/details embed. Keep `/video` separate.
 - [WIP] Port global owner-controlled `/presence set|auto|status|reset` using the existing Android Presence settings/manager; deny the command when application-owner verification fails.
 - [WIP] Port per-server `/radio` and `<prefix>radio`: saved Station IDs, add/remove/list, temporary stream URLs, raw HTTP(S)-to-Opus playback through FFmpegKit, Pause/Resume, volume, mute, reconnect, stop and a separate live-updating panel.
 - [WIP] Add Android URL/IP policy and regression coverage for YouTube links, Presence owner parsing and public-only Radio URL resolution.
-- [TODO] Pass fresh Android Kotlin unit tests, all debug APK/ABI checks and source-contract verification after the ICY metadata/artwork integration.
+- [WIP] Source verification #411 passed Kotlin tests, debug APK assembly and all five APK/ABI checks on the source baseline. Re-run verification for the new version code 55 before marking this version build-verified.
 - [WIP] Port Radio ICY `StreamTitle`, station name/genre/bitrate, five-track history and exact-match iTunes artwork lookup with HTTPS `mzstatic.com` validation; parser and artwork policy tests are added, awaiting fresh CI and controlled-server stream acceptance.
 - [TODO] Verify slash commands and prefix aliases on a controlled Discord server; test saved Station ID playback, live stream reconnect, panel controls and YouTube preview on physical Android devices.
 - [TODO] Complete real voice/audio acceptance for Android Radio, including long-session stability and permission/error handling. Do not mark parity complete based on source compilation alone.
-- Scope: Android only. No version increment, APK publication or GitHub Release as part of this parity pass.
+- [WIP] Prepare Android PRE_RELEASE 0.3.28 / version code 55 and add the matching release notes file. This is version preparation only; no signed APK or GitHub Release has been published.
+- Scope: Android only. Windows Node.js, Windows Python and Desktop versions remain unchanged.
 
 Android 0.3.27 — custom branded Compose splash paused (WIP)
 - [DONE] Keep the `KirinSplashScreen` import, Compose state and launch branch in `MainActivity.kt` commented out; do not delete the original implementation.
