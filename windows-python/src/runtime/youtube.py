@@ -766,6 +766,21 @@ class YouTubeRuntime:
     @staticmethod
     def format_result(result: Mapping[str, Any]) -> str:
         status = str(result.get("status") or "UNKNOWN")
+        if status == "LIVE_PREVIEW_SENT":
+            reason = str(result.get("reason") or "")
+            if result.get("previewAllowed") is False:
+                message = (
+                    "✅ Pautan YouTube Live dihantar sebagai mesej berasingan. "
+                    "Bot tiada permission Embed Links, jadi panel status tidak dihantar."
+                )
+            else:
+                message = "✅ Preview YouTube Live dihantar secara berasingan. Panel status gagal dihantar."
+            return message + ((" " + reason[:320]) if reason else "")
+        if status == "LIVE_PANEL_SENT":
+            return (
+                "✅ Preview YouTube Live dan panel status dihantar sebagai dua mesej berasingan. "
+                "Cuba player pada preview asal; gunakan REFRESH pada panel untuk mengemas kini status."
+            )
         if status == "ATTACHMENT_SENT":
             panel_text = (
                 "Panel metadata YouTube turut dipaparkan."
