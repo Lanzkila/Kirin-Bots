@@ -6,6 +6,20 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:38 MYT_
 
+## 24 Dec 2026 • 23:38 MYT — `b393e73`
+
+**Pass YouTube media limits and FFmpeg configuration to runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b393e7323fff18a0ae21f67358e4a5b2cabba2f2)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+
+## 24 Dec 2026 • 23:38 MYT — `c1ecfbf`
+
+**Refresh YouTube MP4 panels without removing attachments**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1ecfbff01d319638ddcd120193e8f2c97451236)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
 ## 24 Dec 2026 • 23:37 MYT — `6494e9c`
 
 **Port YouTube MP4 attachment and FFmpeg compatibility route**  
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e4bde12a017c79de108aaad0e694c9f7b5b368d)
 
 - ✏️ Updated: `windows-python/tests/test_community.py`
-
-## 21 Dec 2026 • 20:13 MYT — `6967e62`
-
-**fix(python): import Mapping for suggestion view data**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6967e6269d7d5481b4ddc06c87140b9bb45f2cf1)
-
-- ✏️ Updated: `windows-python/src/runtime/community.py`
-
-## 21 Dec 2026 • 20:12 MYT — `139c15a`
-
-**fix(python): match Community suggestion vote buttons**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/139c15ac0dd1bc9238149bc245ac79fdc22979e6)
-
-- ✏️ Updated: `windows-python/src/runtime/community.py`
 
 ---
 
