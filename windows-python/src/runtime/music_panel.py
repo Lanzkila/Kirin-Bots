@@ -2480,8 +2480,9 @@ class MusicPanelManager:
         if not isinstance(selected_track, Mapping):
             raise ValueError("Tiada lagu sedang dimainkan. Gunakan Tajuk Lagu - Nama Artis untuk carian manual.")
 
+        followup = getattr(context, "followup", None)
         is_interaction = (
-            callable(getattr(context, "followup", None))
+            callable(getattr(followup, "send", None))
             and getattr(context, "response", None) is not None
         )
         if is_interaction:
