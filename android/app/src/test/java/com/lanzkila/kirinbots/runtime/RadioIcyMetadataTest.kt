@@ -13,9 +13,9 @@ class RadioIcyMetadataTest {
         val results = mutableListOf<RadioTrackMetadata?>()
         val parser = RadioIcyParser.parser(4) { results += it }
         val block = "StreamTitle='Artist - Song';".toByteArray()
-        val padded = ByteArray(32)
-        padded[0] = block.size.div(16).toByte()
-        block.copyInto(padded, 1)
+        val metadataUnits = (block.size + 15) / 16
+        val padded = byteArrayOf(metadataUnits.toByte()) + block +
+            ByteArray(metadataUnits * 16 - block.size)
         val audioPrefix = byteArrayOf(1, 2, 3, 4)
         val payload = audioPrefix + padded
 
@@ -52,7 +52,7 @@ class RadioIcyMetadataTest {
     @Test
     fun parsesQuotedAndEscapedTitlesAndRejectsMalformedBlocks() {
         val parsed = RadioIcyParser.parseMetadataBlock(
-            """StreamTitle="Artist - A \\"Quoted\\" Song";""".toByteArray()
+            """StreamTitle="Artist - A \"Quoted\" Song";""".toByteArray()
         )
         assertEquals("Artist", parsed?.artist)
         assertEquals("A \"Quoted\" Song", parsed?.title)
