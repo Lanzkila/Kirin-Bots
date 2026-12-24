@@ -116,13 +116,15 @@ class MusicPanelManager:
         old = self._panels.get(gid)
         self._panels[gid] = message
         self._last_render.pop(gid, None)
-        if old is not None and _id(old) != _id(message):
+        replaced = old is None or _id(old) != _id(message)
+        if old is not None and replaced:
             delete = getattr(old, "delete", None)
             if callable(delete):
                 try:
                     self._spawn_task(delete(), "old music panel cleanup")
                 except RuntimeError:
                     self._logger.debug("[Music] Panel lama tidak dapat dijadualkan untuk dipadam.")
+        if replaced:
             self._spawn_task(
                 self._relocate_active_lyrics_panels(gid, message),
                 "lyrics panel relocation",
