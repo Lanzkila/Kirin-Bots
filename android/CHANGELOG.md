@@ -2,9 +2,37 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
+_Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:59 MYT_
+_Generated: 25 Dec 2026 • 00:00 MYT_
+
+## 25 Dec 2026 • 00:00 MYT — `c21c2e4`
+
+**Wire Android /yt, ~yt, ~youtube and global /presence commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c21c2e442aa121d9055c1d5fca9431b10ecb77a7)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+
+## 25 Dec 2026 • 00:00 MYT — `c5fc70b`
+
+**Expose per-guild music prefix to adjacent text command ports**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c5fc70ba530601440b594f9ac9a0039191ddbec1)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
+## 25 Dec 2026 • 00:00 MYT — `80b710f`
+
+**Cover YouTube text-prefix aliases in parser tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/80b710fb9b7bf59346641fb3150275fc9e9bfc32)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommandsTest.kt`
+
+## 25 Dec 2026 • 00:00 MYT — `81c8cd0`
+
+**Add Node-compatible ~yt and ~youtube text aliases**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/81c8cd0e43bd916088611143965ca6800ac0e969)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommands.kt`
 
 ## 24 Dec 2026 • 23:59 MYT — `f22405f`
 
@@ -710,34 +738,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **Document platform-neutral Kirin Bots branding**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/05e3e9271a9a2efc7ce55d335f59f6dc27b4edbf)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:08 MYT — `893dec0`
-
-**Make Kirin Bots splash platform-neutral**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/893dec0f33bbba53ad94767e083883cdff4db499)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 20 Dec 2026 • 19:07 MYT — `f57d92b`
-
-**docs(android): track platform versions on splash**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f57d92b7fae739b3183f588be7d905765ec6ac38)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:07 MYT — `1e17304`
-
-**feat(android): show platform versions on splash screen**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1e17304f5285c527dad4c054bbc142d734c12bf0)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 20 Dec 2026 • 19:03 MYT — `ccd8e71`
-
-**docs(android): track KirinDL-style splash refinement**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccd8e71dbff92fd79da8c9556a482ee60afe007d)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
 
