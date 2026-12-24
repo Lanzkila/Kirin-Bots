@@ -332,13 +332,15 @@ class DiscordBotRuntime(
                                     kord,
                                     musicCommands.textPrefix(event.guildId.toString())
                                 )
-                                val youtubeHandled = !radioHandled && youtubeCommands.handleMessage(
-                                    event,
-                                    musicCommands.textPrefix(event.guildId.toString())
-                                )
-                                if (!youtubeHandled) {
-                                    val musicHandled = musicCommands.handleMessage(event, kord)
-                                    if (!musicHandled) levelingCommands.onMessage(event, kord)
+                                if (!radioHandled) {
+                                    val youtubeHandled = youtubeCommands.handleMessage(
+                                        event,
+                                        musicCommands.textPrefix(event.guildId.toString())
+                                    )
+                                    if (!youtubeHandled) {
+                                        val musicHandled = musicCommands.handleMessage(event, kord)
+                                        if (!musicHandled) levelingCommands.onMessage(event, kord)
+                                    }
                                 }
                             }
                         }
