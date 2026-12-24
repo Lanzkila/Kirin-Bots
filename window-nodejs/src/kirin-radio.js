@@ -5,7 +5,10 @@ const net = require('node:net');
 const dns = require('node:dns').promises;
 const { randomUUID } = require('node:crypto');
 const { spawn } = require('node:child_process');
-const { EmbedBuilder, PermissionFlagsBits, MessageFlags, escapeMarkdown } = require('discord.js');
+const {
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder,
+  PermissionFlagsBits, MessageFlags, escapeMarkdown
+} = require('discord.js');
 const voice = require('@discordjs/voice');
 
 const MAX_STATIONS_PER_GUILD = 30;
@@ -244,7 +247,11 @@ function createRadioManager(options = {}) {
       station: { ...session.station },
       voiceChannelId: session.voiceChannelId,
       status: session.status,
-      reconnectCount: session.reconnectCount
+      volume: session.volume,
+      muted: session.muted,
+      paused: session.status === 'paused',
+      reconnectCount: session.reconnectCount,
+      liveSince: session.liveSince
     };
   }
 
@@ -342,8 +349,12 @@ function createRadioManager(options = {}) {
         return false;
       }
       if (child.exitCode != null || child.signalCode != null) throw new Error('FFmpeg berhenti sebelum audio dapat dimainkan.');
-      const resource = voiceApi.createAudioResource(child.stdout, { inputType: voiceApi.StreamType.Raw });
+      const resource = voiceApi.createAudioResource(child.stdout, {
+        inputType: voiceApi.StreamType.Raw,
+        inlineVolume: true
+      });
       session.resource = resource;
+      applySessionVolume(session);
       session.status = 'buffering';
       session.player.play(resource);
       session.startupTimer = setTimeout(() => {
@@ -412,6 +423,9 @@ function createRadioManager(options = {}) {
         liveSince: 0,
         status: 'connecting',
         lastError: '',
+        volume: 0.7,
+        muted: false,
+        manualReconnect: false,
         stopping: false,
         launching: false,
         generation: 0
@@ -432,7 +446,7 @@ function createRadioManager(options = {}) {
         updatePanel(session);
       });
       session.player.on(voiceApi.AudioPlayerStatus.Idle, () => {
-        if (!session.stopping && sessions.get(guildId) === session) {
+        if (!session.stopping && !session.manualReconnect && sessions.get(guildId) === session) {
           scheduleReconnect(session, new Error('Stream radio tamat atau terputus.'));
         }
       });
@@ -462,34 +476,219 @@ function createRadioManager(options = {}) {
     return current;
   }
 
-  function panelPayload(sessionValue, stopped = false) {
+  function panelPayload(sessionValue, stopped = false, withControls = true) {
     const session = sessionValue;
-    const status = stopped ? 'STOPPED' : session.status === 'live' ? 'LIVE'
+    const status = stopped ? 'STOPPED'
+      : session.status === 'live' ? 'LIVE'
+      : session.status === 'paused' ? 'PAUSED'
       : session.status === 'reconnecting' ? 'RECONNECTING'
       : session.status === 'buffering' ? 'CONNECTING'
       : 'STARTING';
+    const volume = Number.isFinite(session.volume) ? session.volume : 0.7;
+    const volumeText = session.muted ? 'MUTED' : Math.round(volume * 100) + '%';
+    const started = session.liveSince
+      ? '<t:' + Math.floor(session.liveSince / 1000) + ':R>'
+      : 'Belum LIVE';
     let host = 'Stream radio';
     try { host = new URL(session.station.url).host; } catch {}
+
     const embed = new EmbedBuilder()
-      .setColor(session.status === 'live' ? 0x57F287 : 0xFAA61A)
-      .setTitle('KIRIN RADIO')
-      .setDescription('**' + escapeMarkdown(session.station.name) + '**')
+      .setColor(stopped ? 0x747F8D : session.status === 'live' ? 0x57F287 : 0xFAA61A)
+      .setTitle('KIRIN RADIO • LIVE PLAYER')
+      .setDescription('**' + escapeMarkdown(session.station.name) + '**\nRadio internet • Dedicated playback')
       .addFields(
-        { name: 'Status', value: status, inline: true },
-        { name: 'Voice Channel', value: '<#' + session.voiceChannelId + '>', inline: true },
-        { name: 'Stream', value: host, inline: false },
-        ...(session.station.temporary
-          ? [{ name: 'Mode', value: 'Ujian sementara • URL tidak disimpan', inline: false }]
-          : [])
+        { name: 'STATUS', value: status, inline: true },
+        { name: 'VOLUME', value: volumeText, inline: true },
+        { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: true },
+        { name: 'STREAM SOURCE', value: host, inline: true },
+        { name: 'LIVE SINCE', value: started, inline: true },
+        {
+          name: 'STATION',
+          value: session.station.temporary ? 'Temporary test • Not saved' : 'Saved ID: ' + session.station.id,
+          inline: true
+        }
       )
-      .setFooter({ text: 'Kirin-Bots • Radio • /radio stop untuk berhenti' })
+      .setFooter({ text: 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player' })
       .setTimestamp();
-    return { embeds: [embed], allowedMentions: { parse: [] } };
+
+    const controls = [];
+    if (withControls) {
+      controls.push(
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:pause:' + session.guildId)
+            .setLabel(session.status === 'paused' ? 'Resume' : 'Pause')
+            .setStyle(session.status === 'paused' ? ButtonStyle.Success : ButtonStyle.Primary)
+            .setDisabled(stopped),
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:volume_down:' + session.guildId)
+            .setLabel('Vol −')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(stopped),
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:volume_up:' + session.guildId)
+            .setLabel('Vol +')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(stopped),
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:mute:' + session.guildId)
+            .setLabel(session.muted ? 'Unmute' : 'Mute')
+            .setStyle(session.muted ? ButtonStyle.Success : ButtonStyle.Secondary)
+            .setDisabled(stopped),
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:reconnect:' + session.guildId)
+            .setLabel('Reconnect')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(stopped)
+        ),
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:stop:' + session.guildId)
+            .setLabel('Stop Radio')
+            .setStyle(ButtonStyle.Danger)
+            .setDisabled(stopped)
+        )
+      );
+    }
+
+    return {
+      embeds: [embed],
+      components: controls,
+      allowedMentions: { parse: [] }
+    };
   }
 
   function nowPlayingPayload(guildId) {
     const session = sessions.get(String(guildId));
-    return session ? panelPayload(snapshot(session)) : { content: 'Tiada stesen radio sedang dimainkan.' };
+    return session
+      ? panelPayload(snapshot(session), false, false)
+      : { content: 'Tiada stesen radio sedang dimainkan.' };
+  }
+
+  function applySessionVolume(session) {
+    const target = session.muted ? 0 : session.volume;
+    if (session.resource?.volume?.setVolume) {
+      session.resource.volume.setVolume(target);
+    }
+  }
+
+  function setSessionVolume(session, value) {
+    session.volume = Math.max(0, Math.min(1.5, Math.round(value * 100) / 100));
+    applySessionVolume(session);
+    return snapshot(session);
+  }
+
+  function toggleSessionMute(session) {
+    session.muted = !session.muted;
+    applySessionVolume(session);
+    return snapshot(session);
+  }
+
+  function toggleSessionPause(session) {
+    if (session.status === 'paused') {
+      if (!session.player?.unpause?.()) throw new Error('Radio tidak dapat disambung semula sekarang.');
+      session.status = 'live';
+    } else {
+      if (!session.player?.pause?.(true)) throw new Error('Radio belum boleh dipause sekarang.');
+      session.status = 'paused';
+    }
+    return snapshot(session);
+  }
+
+  async function reconnect(guildId) {
+    const session = sessions.get(String(guildId));
+    if (!session || session.stopping) throw new Error('Tiada sesi radio aktif untuk reconnect.');
+    if (session.launching) throw new Error('Radio masih sedang menyediakan stream. Cuba semula sebentar lagi.');
+
+    if (session.retryTimer) clearTimeout(session.retryTimer);
+    if (session.startupTimer) clearTimeout(session.startupTimer);
+    session.retryTimer = null;
+    session.startupTimer = null;
+    session.manualReconnect = true;
+    session.status = 'reconnecting';
+    session.generation += 1;
+    stopProcess(session);
+    session.resource = null;
+    session.liveSince = 0;
+    try { session.player?.stop(true); } catch {}
+
+    let launchError = null;
+    try {
+      await startStream(session, true);
+    } catch (error) {
+      launchError = error;
+    } finally {
+      session.manualReconnect = false;
+    }
+
+    if (launchError) {
+      scheduleReconnect(session, launchError);
+      throw launchError;
+    }
+    updatePanel(session);
+    return snapshot(session);
+  }
+
+  async function component(interaction) {
+    const match = /^kirin_radio:(pause|volume_down|volume_up|mute|reconnect|stop):(\d{1,24})$/
+      .exec(String(interaction.customId || ''));
+    if (!match) return false;
+
+    const [, action, guildId] = match;
+    if (String(interaction.guildId || '') !== guildId) {
+      await interaction.reply({ content: 'Panel radio ini bukan untuk server ini.', flags: MessageFlags.Ephemeral });
+      return true;
+    }
+
+    const session = sessions.get(guildId);
+    if (!session || session.panelMessage?.id !== interaction.message?.id) {
+      await interaction.reply({ content: 'Panel ini sudah tamat atau bukan panel radio yang aktif.', flags: MessageFlags.Ephemeral });
+      return true;
+    }
+
+    const inSameVoice = interaction.member?.voice?.channel?.id === session.voiceChannelId;
+    const canManage = Boolean(interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild));
+    if (!inSameVoice && !canManage) {
+      await interaction.reply({
+        content: 'Masuk voice channel radio yang sama atau gunakan permission Manage Server untuk mengawal panel ini.',
+        flags: MessageFlags.Ephemeral
+      });
+      return true;
+    }
+
+    try {
+      if (action === 'stop') {
+        await interaction.deferUpdate();
+        stop(guildId);
+        return true;
+      }
+      if (action === 'reconnect') {
+        await interaction.deferUpdate();
+        await reconnect(guildId);
+        await interaction.message.edit(panelPayload(snapshot(session)));
+        return true;
+      }
+
+      if (action === 'pause') toggleSessionPause(session);
+      else if (action === 'volume_down') setSessionVolume(session, session.volume - 0.1);
+      else if (action === 'volume_up') setSessionVolume(session, session.volume + 0.1);
+      else if (action === 'mute') toggleSessionMute(session);
+
+      await interaction.update(panelPayload(snapshot(session)));
+      return true;
+    } catch (error) {
+      const payload = {
+        content: 'Kawalan Radio gagal: ' + String(error?.message || error).slice(0, 500),
+        flags: MessageFlags.Ephemeral,
+        allowedMentions: { parse: [] }
+      };
+      if (interaction.deferred || interaction.replied) {
+        await interaction.followUp(payload).catch(() => {});
+      } else {
+        await interaction.reply(payload).catch(() => {});
+      }
+      return true;
+    }
   }
 
   function listPayload(guildId) {
@@ -646,7 +845,7 @@ function createRadioManager(options = {}) {
 
   return {
     addStation, removeStation, stations, play, stop, isActive,
-    nowPlayingPayload, listPayload, panelPayload, setPanelMessage, handleInteraction, handlePrefix, shutdown
+    nowPlayingPayload, listPayload, panelPayload, setPanelMessage, handleInteraction, handlePrefix, component, reconnect, shutdown
   };
 }
 
