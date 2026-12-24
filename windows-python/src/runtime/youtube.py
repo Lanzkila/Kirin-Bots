@@ -1,21 +1,39 @@
 """Dedicated YouTube preview/player runtime ported from window-nodejs/src/youtube.js."""
 from __future__ import annotations
 
+import asyncio
+import inspect
 import logging
+import math
 import re
+import time
 from collections.abc import Mapping
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 
 from core.youtube import (
+    DEFAULT_MAX_SOURCE_BYTES,
+    DEFAULT_MAX_UPLOAD_BYTES,
     YouTubeError,
     format_live_duration,
+    format_size,
+    format_viewer_count,
     highest_video_resolution,
     live_thumbnail,
+    parse_source_limit,
+    parse_upload_limit,
     parse_youtube_url,
+    progressive_formats,
     resolve_live_state,
+    safe_youtube_filename,
     safe_youtube_message,
+    select_compression_source,
+    select_progressive_mp4,
 )
 from runtime.music_commands import _defer, _send
+from services.youtube_media import download_youtube_candidate, transcode_mp4_for_discord
 from services.yt_dlp import YtDlpError
 
 
@@ -55,10 +73,20 @@ class YouTubeRuntime:
         logger: logging.Logger,
         *,
         discord_module: Any,
+        ffmpeg_path: str = "ffmpeg",
+        max_upload_bytes: int = DEFAULT_MAX_UPLOAD_BYTES,
+        max_source_bytes: int = DEFAULT_MAX_SOURCE_BYTES,
     ) -> None:
+        if isinstance(max_upload_bytes, bool) or not isinstance(max_upload_bytes, int):
+            raise ValueError("Had attachment YouTube mesti nombor bulat.")
+        if isinstance(max_source_bytes, bool) or not isinstance(max_source_bytes, int):
+            raise ValueError("Had sumber YouTube mesti nombor bulat.")
         self.ytdlp = ytdlp
         self.logger = logger
         self.discord = discord_module
+        self.ffmpeg_path = str(ffmpeg_path or "ffmpeg")
+        self.max_upload_bytes = parse_upload_limit(max_upload_bytes)
+        self.max_source_bytes = parse_source_limit(max_source_bytes)
 
     async def prepare_player_request(self, link: object) -> dict[str, Any]:
         try:
