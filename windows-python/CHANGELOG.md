@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:36 MYT_
 
+## 24 Dec 2026 • 23:36 MYT — `ba2965d`
+
+**Port YouTube oEmbed precheck and lifecycle classification**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ba2965d65512d9730695a9a18bcbc31f9d4bd19a)
+
+- ✏️ Updated: `windows-python/src/runtime/youtube.py`
+
 ## 24 Dec 2026 • 23:35 MYT — `c8e9dc4`
 
 **Configure YouTube media runtime limits and FFmpeg**  
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **test(python): update Anime Tools info button expectations**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3acbe6553fcf7cc4d8b40b24f6753fd1713f0b3b)
-
-- ✏️ Updated: `windows-python/tests/test_anime_tools.py`
-
-## 21 Dec 2026 • 20:11 MYT — `80798df`
-
-**test(python): match Anime Tools info button icon**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/80798df2c6050c8857bc8020fe99b5ec572bca42)
 
 - ✏️ Updated: `windows-python/tests/test_anime_tools.py`
 
