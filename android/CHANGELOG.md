@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:30 MYT_
 
+## 25 Dec 2026 • 00:30 MYT — `238bc91`
+
+**Test ICY stream metadata parser and exact-match trusted artwork policy**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/238bc91f71c1e1450ed314bd23faf0985a218d6a)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RadioIcyMetadataTest.kt`
+
 ## 25 Dec 2026 • 00:29 MYT — `557bebb`
 
 **Port ICY station and track metadata parsing plus trusted artwork lookup to Android**  
@@ -722,16 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61e58847fae793da3e09b222f8f8fb27af17c8da)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 00:44 MYT — `0079ea8`
-
-**feat(android): redesign music playlist library panel**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0079ea870bbca7ef558b777c30d8d0cab39b6628)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
-- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicy.kt`
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/MusicPlaylistPanelPolicyTest.kt`
 
 ---
 
