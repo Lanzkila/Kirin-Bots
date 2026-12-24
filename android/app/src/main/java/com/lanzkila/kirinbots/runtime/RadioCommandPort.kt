@@ -22,9 +22,11 @@ import dev.kord.rest.builder.message.actionRow
 import dev.kord.rest.builder.message.embed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -41,6 +43,20 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     private val panelJobs = ConcurrentHashMap<String, Job>()
     private val panelTokens = ConcurrentHashMap<String, Long>()
     private val panelSequence = AtomicLong(0L)
+    private val metadataReader = RadioIcyMetadataReader()
+    private val artworkLookup = RadioArtworkLookup()
+    private val metadataStates = ConcurrentHashMap<String, RadioPanelMetadata>()
+    private val metadataJobs = ConcurrentHashMap<String, Job>()
+    private val metadataTokens = ConcurrentHashMap<String, Long>()
+    private val artworkJobs = ConcurrentHashMap<String, Job>()
+    private val metadataSequence = AtomicLong(0L)
+    private val metadataLock = Any()
+    private val artworkCache = java.util.Collections.synchronizedMap(
+        object : LinkedHashMap<String, RadioArtwork?>(24, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, RadioArtwork?>?): Boolean =
+                size > MAX_ARTWORK_CACHE_ENTRIES
+        }
+    )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private data class RadioPanelRef(val messageId: String, val channelId: String)
@@ -126,6 +142,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     val state = music.startRadio(
                         event.kord, interaction.guildId, interaction.user.id, interaction.channelId, station
                     )
+                    startMetadataReader(state)
                     val panelSent = sendPanel(event.kord, interaction.channelId, state)
                     response.respond {
                         content = if (panelSent) {
@@ -226,6 +243,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     val state = music.startRadio(
                         kord, Snowflake(guildId), author.id, message.channelId, station
                     )
+                    startMetadataReader(state)
                     if (!sendPanel(kord, message.channelId, state)) {
                         message.channel.createMessage {
                             content = "Radio dimulakan tetapi panel gagal dihantar. Semak permission bot."
@@ -288,6 +306,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                 "reconnect" -> music.reconnectRadio(guildId)
                 "stop" -> {
                     music.stopRadio(guildId)
+                    stopMetadataReader(guildId)
                     panelTokens.remove(guildId)
                     panelJobs.remove(guildId)?.cancel()
                     activePanels.remove(guildId)
@@ -374,6 +393,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
     }
 
     private suspend fun finishPanel(kord: Kord, guildId: String) {
+        stopMetadataReader(guildId)
         panelTokens.remove(guildId)
         panelJobs.remove(guildId)?.cancel()
         val reference = activePanels.remove(guildId) ?: return
@@ -520,6 +540,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
 
     private companion object {
         const val RADIO_PANEL_REFRESH_MS = 5_000L
+        const val MAX_ARTWORK_CACHE_ENTRIES = 20
         val SNOWFLAKE_PATTERN = Regex("^[0-9]{17,20}$")
     }
 }
