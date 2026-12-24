@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:45 MYT_
+_Generated: 24 Dec 2026 • 23:46 MYT_
+
+## 24 Dec 2026 • 23:45 MYT — `09db7b8`
+
+**Map yt-dlp output limits and timeouts to MP4 fallback statuses**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/09db7b8bc1de83e254c98d0620fc34d544791aa9)
+
+- ✏️ Updated: `windows-python/src/services/youtube_media.py`
 
 ## 24 Dec 2026 • 23:45 MYT — `2779459`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad103ee3de47c4f1b60671a48263c64317efd746)
 
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 21 Dec 2026 • 20:25 MYT — `8967cfe`
-
-**test(python): inspect AniList action row before footer**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8967cfe63903bb19faa2c81e08aa848b4772a779)
-
-- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
 
 ---
 
