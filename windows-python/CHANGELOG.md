@@ -4,7 +4,14 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:24 MYT_
+_Generated: 24 Dec 2026 • 23:26 MYT_
+
+## 24 Dec 2026 • 23:26 MYT — `478e5b8`
+
+**Relocate active lyrics when a missing player panel is recreated**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/478e5b8ec98310fbf4c339387515d00d80cc2d0b)
+
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ## 24 Dec 2026 • 23:24 MYT — `7aa1171`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/77f7b299ec22d07b7ad63a4878f15901cbca1169)
 
 - ✏️ Updated: `windows-python/src/runtime/help.py`
-
-## 21 Dec 2026 • 19:58 MYT — `39f7f52`
-
-**docs(python): track non-music panel parity**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/39f7f528cb5c024cf208d604a804235aaab6c8b8)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
