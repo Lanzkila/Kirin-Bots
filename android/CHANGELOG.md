@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:33 MYT_
+_Generated: 25 Dec 2026 • 00:34 MYT_
+
+## 25 Dec 2026 • 00:33 MYT — `8499fcd`
+
+**Add explicit LinkedHashMap import for bounded artwork cache**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8499fcda4eb4212302b490dd60eabe002347808e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
 
 ## 25 Dec 2026 • 00:33 MYT — `6bb7e2c`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad8b6be9d71bbc345e3f443d24b65bb1e6a4e39b)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 01:05 MYT — `ddef23f`
-
-**ui(android): slightly extend complete splash display**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ddef23f8e58f0c5138b6c3b98b80e829028f1e2f)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ---
 
