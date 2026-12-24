@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:07 MYT_
+_Generated: 25 Dec 2026 • 00:08 MYT_
+
+## 25 Dec 2026 • 00:08 MYT — `cdaea8c`
+
+**Add Android /radio and prefix controls with a dedicated live player panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/cdaea8c3f2f7d8ec221b4f81135ddc94b20d120d)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
 
 ## 25 Dec 2026 • 00:07 MYT — `b211691`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d7da328d87093715b0d18293e560cfee5119a3e)
 
 - ➕ Added: `android/release notes/0.3.25.md`
-
-## 20 Dec 2026 • 19:21 MYT — `00e2b16`
-
-**Show transparent platform logos on Android splash screen**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/00e2b160eabf1ad1b9be17ac9041fd8266649e23)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
 
 ---
 
