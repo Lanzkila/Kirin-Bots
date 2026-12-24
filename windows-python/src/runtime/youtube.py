@@ -928,9 +928,15 @@ class YouTubeRuntime:
         bot_user_id = _id(getattr(client, "user", None))
         author_id = _id(getattr(message, "author", None))
         embeds = getattr(message, "embeds", None)
-        footer_matches = isinstance(embeds, (list, tuple)) and any(
-            _embed_footer_text(embed) == VIDEO_PLAYER_PANEL_FOOTER for embed in embeds
+        matched_footer = next(
+            (
+                _embed_footer_text(embed)
+                for embed in (embeds if isinstance(embeds, (list, tuple)) else [])
+                if _embed_footer_text(embed) in {VIDEO_PLAYER_PANEL_FOOTER, "Kirin-Bots · YouTube Video"}
+            ),
+            "",
         )
+        footer_matches = bool(matched_footer)
         if (
             message is None
             or not bot_user_id
@@ -964,12 +970,33 @@ class YouTubeRuntime:
             }
 
         try:
-            payload = self.build_panel_payload(parsed, metadata)
-            await message.edit(
-                embed=payload["embed"],
-                view=payload["view"],
-                allowed_mentions=payload["allowed_mentions"],
-            )
+            allowed_mentions = self.discord.AllowedMentions.none()
+            if matched_footer == "Kirin-Bots · YouTube Video":
+                selected = None
+                try:
+                    selected = select_progressive_mp4(
+                        metadata.get("formats"),
+                        self.max_upload_bytes,
+                    )
+                except YouTubeError:
+                    selected = None
+                embed = self.create_video_attachment_embed(parsed, metadata, selected or {})
+                view = self._build_video_attachment_view(parsed, metadata)
+                attachments = list(getattr(message, "attachments", []) or [])
+                edit_kwargs: dict[str, Any] = {
+                    "embed": embed,
+                    "view": view,
+                    "allowed_mentions": allowed_mentions,
+                    "attachments": attachments,
+                }
+            else:
+                payload = self.build_panel_payload(parsed, metadata)
+                edit_kwargs = {
+                    "embed": payload["embed"],
+                    "view": payload["view"],
+                    "allowed_mentions": payload["allowed_mentions"],
+                }
+            await message.edit(**edit_kwargs)
         except Exception as error:
             return {
                 "status": "VIDEO_PANEL_REFRESH_FAILED",
