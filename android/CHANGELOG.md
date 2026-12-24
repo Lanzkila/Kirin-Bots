@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:38 MYT_
+_Generated: 25 Dec 2026 • 00:39 MYT_
+
+## 25 Dec 2026 • 00:38 MYT — `01c8c7c`
+
+**Add native YouTube link button and best trusted thumbnail selection**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01c8c7c9ec6cabc8cedcef6c6b1ec1cf42c54194)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeCommandPort.kt`
 
 ## 25 Dec 2026 • 00:38 MYT — `eacc7cc`
 
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7fc4d5ebfd5e5b9f774aaed21dde9bfd077e46aa)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicDataStore.kt`
-
-## 22 Dec 2026 • 01:15 MYT — `69fdb6f`
-
-**Document Android playlist menu route**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69fdb6f61bc62dc463bd3353d12afc4eec5ccfa4)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
