@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:03 MYT_
+_Generated: 25 Dec 2026 • 00:04 MYT_
+
+## 25 Dec 2026 • 00:03 MYT — `610fea8`
+
+**Fix Android Kord response and embed builder imports for YouTube**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/610fea8112ed572a56735d62d53eb2722b488da0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/YouTubeCommandPort.kt`
 
 ## 25 Dec 2026 • 00:03 MYT — `5dc8385`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8809eaa46299779859ea312b99c847868aa97163)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/KirinSplashScreen.kt`
-
-## 20 Dec 2026 • 19:10 MYT — `01c0ad0`
-
-**Document platform versions under splash heading**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01c0ad0fa18a1d5a0ae5f5b5872687b037dddfea)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
