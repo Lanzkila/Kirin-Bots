@@ -95,12 +95,151 @@ class MusicCommandPort(context: Context) {
 
     fun textPrefix(guildId: String): String = store.settings(guildId).prefix
 
+    suspend fun startRadio(
+        kord: Kord,
+        guildId: Snowflake,
+        userId: Snowflake,
+        textChannelId: Snowflake,
+        station: RadioStation
+    ): RadioPlaybackState {
+        val player = connectForUser(kord, guildId, userId, textChannelId, enforceRequestChannel = false)
+        player.queueMutationMutex.withLock {
+            require(player.current == null && player.queue.isEmpty()) {
+                "Music player sedang digunakan. Hentikan sesi Music dahulu sebelum memulakan Radio."
+            }
+            player.stopped = false
+            player.loop = false
+            player.autoplay = false
+            player.radioMuted = false
+            player.radioVolume = store.settings(player.guildId).volume
+            player.radioStartedAtMillis = System.currentTimeMillis()
+            player.panelMessage?.let { runCatching { it.delete() } }
+            player.panelMessage = null
+            player.renderedPanelKey = null
+            val host = runCatching { java.net.URI(station.url).host }.getOrNull() ?: "Internet Stream"
+            player.queue.addLast(
+                MusicTrack(
+                    id = "radio-" + station.id,
+                    url = station.url,
+                    title = station.name,
+                    durationSeconds = 0.0,
+                    author = host,
+                    source = RADIO_SOURCE
+                )
+            )
+            playNext(player)
+        }
+        return radioSnapshot(guildId.toString())
+            ?: throw IllegalStateException("Sesi Radio tidak berjaya dimulakan.")
+    }
+
+    fun radioSnapshot(guildId: String): RadioPlaybackState? {
+        val player = players[guildId] ?: return null
+        val track = player.current?.takeIf { it.source == RADIO_SOURCE } ?: return null
+        val status = when {
+            player.paused -> "paused"
+            player.lastPlaybackError != null -> "reconnecting"
+            player.delivered.get() > 0L && player.voiceTransportReady -> "live"
+            else -> "connecting"
+        }
+        return RadioPlaybackState(
+            guildId = guildId,
+            stationName = track.title,
+            streamUrl = track.url,
+            voiceChannelId = player.voiceId ?: player.lastVoiceId ?: "",
+            status = status,
+            volume = player.radioVolume.coerceIn(0, 150),
+            muted = player.radioMuted,
+            paused = player.paused,
+            startedAtMillis = player.radioStartedAtMillis,
+            lastError = player.lastPlaybackError
+        )
+    }
+
+    suspend fun setRadioPaused(guildId: String, paused: Boolean): RadioPlaybackState? {
+        val player = players[guildId] ?: return null
+        if (player.current?.source != RADIO_SOURCE) return null
+        if (player.paused == paused) return radioSnapshot(guildId)
+        player.paused = paused
+        if (paused) {
+            player.generation += 1L
+            player.producer?.cancel()
+            player.producer = null
+            while (player.frames.tryReceive().getOrNull() != null) Unit
+            player.provider.dispose()
+            player.delivered.set(0L)
+            player.finished = -1L
+            player.notified = -1L
+            player.playbackFailed = false
+            player.lastPlaybackError = null
+            save(player)
+        } else {
+            player.positionOffsetSeconds = 0L
+            restartCurrentStream(player)
+        }
+        return radioSnapshot(guildId)
+    }
+
+    suspend fun adjustRadioVolume(guildId: String, delta: Int): RadioPlaybackState? {
+        val player = players[guildId] ?: return null
+        if (player.current?.source != RADIO_SOURCE) return null
+        require(delta in -50..50) { "Perubahan volume Radio tidak sah." }
+        player.radioVolume = (player.radioVolume + delta).coerceIn(0, 150)
+        restartCurrentStream(player)
+        return radioSnapshot(guildId)
+    }
+
+    suspend fun toggleRadioMute(guildId: String): RadioPlaybackState? {
+        val player = players[guildId] ?: return null
+        if (player.current?.source != RADIO_SOURCE) return null
+        player.radioMuted = !player.radioMuted
+        restartCurrentStream(player)
+        return radioSnapshot(guildId)
+    }
+
+    suspend fun reconnectRadio(guildId: String): RadioPlaybackState? {
+        val player = players[guildId] ?: return null
+        if (player.current?.source != RADIO_SOURCE) return null
+        player.paused = false
+        player.positionOffsetSeconds = 0L
+        restartCurrentStream(player)
+        return radioSnapshot(guildId)
+    }
+
+    suspend fun stopRadio(guildId: String): Boolean {
+        val player = players[guildId] ?: return false
+        if (player.current?.source != RADIO_SOURCE) return false
+        stopPlayer(player, keepVoice = false)
+        player.radioStartedAtMillis = 0L
+        player.radioMuted = false
+        player.radioVolume = 70
+        player.panelMessage?.let { runCatching { it.delete() } }
+        player.panelMessage = null
+        player.renderedPanelKey = null
+        return true
+    }
+
     private fun notifyMusicRequest(query: String) {
         runCatching { presenceRequestListener?.invoke(query) }
             .onFailure { RuntimeEventMonitor.warning("Discord Presence", "Music request activity could not be queued.", it) }
     }
 
-    private data class FramePacket(val generation: Long, val bytes: ByteArray)
+    private const val RADIO_SOURCE = "Internet Radio"
+
+internal data class RadioPlaybackState(
+    val guildId: String,
+    val stationName: String,
+    val streamUrl: String,
+    val voiceChannelId: String,
+    val status: String,
+    val volume: Int,
+    val muted: Boolean,
+    val paused: Boolean,
+    val startedAtMillis: Long,
+    val lastError: String?
+)
+
+private data class FramePacket(val generation: Long, val bytes: ByteArray)
     private data class MusicRequestResolution(
         val tracks: List<MusicTrack>,
         val playlist: YouTubeMusicPlaylist? = null
@@ -173,6 +312,9 @@ class MusicCommandPort(context: Context) {
         @Volatile var accentIndex: Int = 0
         @Volatile var accentKey: String? = null
         @Volatile var paused = false
+        @Volatile var radioMuted = false
+        @Volatile var radioVolume = 70
+        @Volatile var radioStartedAtMillis = 0L
         @Volatile var playbackFailed = false
         @Volatile var lastPlaybackError: String? = null
         @Volatile var positionOffsetSeconds = 0L
@@ -1961,6 +2103,7 @@ class MusicCommandPort(context: Context) {
     }
 
     private suspend fun refreshPanel(player: Player) = player.panelMutex.withLock {
+        if (player.current?.source == RADIO_SOURCE) return@withLock
         val kord = player.client ?: return@withLock
         val channelId = player.textId?.let(::Snowflake) ?: return@withLock
         val channel = runCatching { kord.getChannel(channelId) as? MessageChannelBehavior }.getOrNull()
@@ -2640,14 +2783,20 @@ class MusicCommandPort(context: Context) {
     private suspend fun connectForUser(event: GuildChatInputCommandInteractionCreateEvent): Player =
         connectForUser(event.kord, event.interaction.guildId, event.interaction.user.id, event.interaction.channelId)
 
-    private suspend fun connectForUser(kord: Kord, guildId: Snowflake, userId: Snowflake, textChannelId: Snowflake): Player {
+    private suspend fun connectForUser(
+        kord: Kord,
+        guildId: Snowflake,
+        userId: Snowflake,
+        textChannelId: Snowflake,
+        enforceRequestChannel: Boolean = true
+    ): Player {
         val guild = kord.getGuild(guildId)
         val member = guild.getMember(userId)
         val voiceState = member.getVoiceStateOrNull() ?: throw IllegalStateException("Masuk voice channel dahulu.")
         val channel = voiceState.getChannelOrNull() ?: throw IllegalStateException("Masuk voice channel dahulu.")
         val guildIdText = guildId.toString()
         val settings = store.settings(guildIdText)
-        if (settings.requestChannelId != null && settings.requestChannelId != textChannelId.toString()) {
+        if (enforceRequestChannel && settings.requestChannelId != null && settings.requestChannelId != textChannelId.toString()) {
             throw IllegalStateException("Gunakan channel request muzik yang ditetapkan.")
         }
         val player = player(guildIdText)
@@ -3182,7 +3331,7 @@ class MusicCommandPort(context: Context) {
 
     private fun launchTrackProducer(player: Player, track: MusicTrack, generation: Long) {
         val settings = store.settings(player.guildId)
-        val seekFrom = player.positionOffsetSeconds
+        val seekFrom = if (track.source == RADIO_SOURCE) 0L else player.positionOffsetSeconds
         player.producer?.cancel()
         player.producer = scope.launch(Dispatchers.IO) {
             val trace = player.playbackTrace
@@ -3192,6 +3341,10 @@ class MusicCommandPort(context: Context) {
                 }
             val opus = File(app.cacheDir, "music-" + player.guildId + "-" + generation + ".ogg")
             try {
+                if (track.source == RADIO_SOURCE) {
+                    streamRadioSegments(player, track, generation, opus, trace)
+                    return@launch
+                }
                 trace.mark(MusicPlaybackStage.RESOLVER_STARTED)
                 val resolved = yt.resolveAudioStream(track.url)
                 trace.mark(MusicPlaybackStage.RESOLVER_COMPLETED)
@@ -3306,7 +3459,8 @@ class MusicCommandPort(context: Context) {
 
     private fun restartCurrentStream(player: Player) {
         val track = player.current ?: return
-        val listened = player.positionOffsetSeconds + player.delivered.get() * FRAME_MS / 1000L
+        val listened = if (track.source == RADIO_SOURCE) 0L else
+            player.positionOffsetSeconds + player.delivered.get() * FRAME_MS / 1000L
         player.positionOffsetSeconds = listened
         player.generation += 1
         val generation = player.generation
@@ -3510,6 +3664,10 @@ class MusicCommandPort(context: Context) {
     }
 
     private fun save(player: Player) {
+        if (player.current?.source == RADIO_SOURCE) {
+            store.clearSession(player.guildId)
+            return
+        }
         if (player.current == null && player.queue.isEmpty()) return
         val voice = player.voiceId ?: player.lastVoiceId ?: return
         store.saveSession(
@@ -3526,6 +3684,13 @@ class MusicCommandPort(context: Context) {
                 autoplay = player.autoplay
             )
         )
+    }
+
+    private fun radioFilters(player: Player): List<String> {
+        val settings = store.settings(player.guildId)
+        val normalizedVolume = player.radioVolume.coerceIn(0, 150)
+        val base = filters(settings.copy(volume = normalizedVolume.coerceIn(10, 150)))
+        return if (player.radioMuted || normalizedVolume == 0) base + "volume=0" else base
     }
 
     private fun filters(settings: MusicSettings): List<String> {
