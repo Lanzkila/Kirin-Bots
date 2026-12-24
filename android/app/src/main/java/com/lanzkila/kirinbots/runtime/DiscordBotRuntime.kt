@@ -62,6 +62,7 @@ class DiscordBotRuntime(
     private val autoLinkPublisher = AutoLinkPublisherPort()
     private val contentPublisherCommands = ContentPublisherCommandPort()
     private val musicCommands = MusicCommandPort(context.applicationContext)
+    private val radioCommands = RadioCommandPort(context.applicationContext, musicCommands)
     private val presenceManager = DiscordPresenceManager(context.applicationContext)
     private val presenceCommands = PresenceCommandPort(context.applicationContext, token, presenceManager)
     private val backupManager = DataBackupManager(context.applicationContext)
@@ -225,7 +226,8 @@ class DiscordBotRuntime(
                 .filterIsInstance<GuildButtonInteractionCreateEvent>()
                 .onEach { event ->
                     try {
-                        val musicHandled = musicCommands.handleButton(event)
+                        val radioHandled = radioCommands.handleButton(event)
+                        val musicHandled = if (radioHandled) true else musicCommands.handleButton(event)
                         if (!musicHandled) {
                             val levelingHandled = levelingCommands.handleButton(event)
                             if (!levelingHandled) {
@@ -325,7 +327,12 @@ class DiscordBotRuntime(
                             val autoLinkHandled = autoLinkPublisher.onMessage(event, kord)
                             if (!autoLinkHandled) {
                                 advancedCommands.onMessage(event, kord)
-                                val youtubeHandled = youtubeCommands.handleMessage(
+                                val radioHandled = radioCommands.handleMessage(
+                                    event,
+                                    kord,
+                                    musicCommands.textPrefix(event.guildId.toString())
+                                )
+                                val youtubeHandled = !radioHandled && youtubeCommands.handleMessage(
                                     event,
                                     musicCommands.textPrefix(event.guildId.toString())
                                 )
@@ -412,7 +419,7 @@ class DiscordBotRuntime(
                     }
                     try {
                         val handled = if (event is GuildChatInputCommandInteractionCreateEvent) {
-                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || youtubeCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
+                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || radioCommands.handle(event) || youtubeCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
                         } else {
                             false
                         }
@@ -529,6 +536,7 @@ class DiscordBotRuntime(
         contentPublisherCommands.register(kord, guildId, existingNames)
         videoCommands.register(kord, guildId, existingNames)
         youtubeCommands.register(kord, guildId, existingNames)
+        radioCommands.register(kord, guildId, existingNames)
         musicCommands.register(kord, guildId, existingNames)
         presenceCommands.register(kord, guildId, existingNames)
         ownerCommands.register(kord, guildId, existingNames)
