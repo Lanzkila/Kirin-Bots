@@ -50,12 +50,19 @@ class RuntimeServicesTests(unittest.TestCase):
                 encoding="utf-8",
             )
             settings = Settings.from_environment(
-                {"DISCORD_TOKEN": "process-token", "BOT_OWNER_ID": "999;888"},
+                {
+                    "DISCORD_TOKEN": "process-token",
+                    "BOT_OWNER_ID": "999;888",
+                    "KIRIN_YOUTUBE_MAX_UPLOAD_BYTES": str(5 * 1024 * 1024),
+                    "KIRIN_YOUTUBE_MAX_SOURCE_BYTES": str(128 * 1024 * 1024),
+                },
                 env_file=env_file,
             )
             self.assertEqual(settings.discord_token, "process-token")
             self.assertEqual(settings.log_level, "DEBUG")
             self.assertEqual(settings.bot_owner_id, "999;888")
+            self.assertEqual(settings.youtube_max_upload_bytes, 5 * 1024 * 1024)
+            self.assertEqual(settings.youtube_max_source_bytes, 128 * 1024 * 1024)
             file_owner_settings = Settings.from_environment(
                 {"DISCORD_TOKEN": "process-token"}, env_file=env_file
             )
@@ -63,6 +70,8 @@ class RuntimeServicesTests(unittest.TestCase):
             self.assertNotIn("process-token", repr(settings))
             self.assertEqual(settings.data_dir.name, "data")
             self.assertEqual(settings.data_dir, Path(__file__).resolve().parents[1] / "data")
+            self.assertEqual(settings.youtube_max_upload_bytes, 19_000_000)
+            self.assertEqual(settings.youtube_max_source_bytes, 256 * 1024 * 1024)
 
             no_token_env = Path(tmp) / "empty.env"
             no_token_env.write_text("", encoding="utf-8")
@@ -76,6 +85,11 @@ class RuntimeServicesTests(unittest.TestCase):
             with self.assertRaises(ConfigurationError):
                 Settings.from_environment(
                     {"DISCORD_TOKEN": "x", "BOT_TIMEZONE": "Mars/NotAZone"},
+                    env_file=no_token_env,
+                )
+            with self.assertRaises(ConfigurationError):
+                Settings.from_environment(
+                    {"DISCORD_TOKEN": "x", "KIRIN_YOUTUBE_MAX_UPLOAD_BYTES": "512"},
                     env_file=no_token_env,
                 )
 
