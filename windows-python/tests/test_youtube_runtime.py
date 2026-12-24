@@ -4,12 +4,13 @@ import asyncio
 import logging
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from runtime.youtube import (
     VIDEO_PANEL_REFRESH_PREFIX,
     VIDEO_PLAYER_PANEL_FOOTER,
     YouTubeRuntime,
+    check_embeddability,
     register_youtube_commands,
 )
 
@@ -50,6 +51,12 @@ class FakeButton:
         self.callback = None
 
 
+class FakeFile:
+    def __init__(self, fp, *, filename):
+        self.fp = fp
+        self.filename = filename
+
+
 class FakeAllowedMentions:
     @staticmethod
     def none():
@@ -58,6 +65,7 @@ class FakeAllowedMentions:
 
 class FakeDiscord:
     Embed = FakeEmbed
+    File = FakeFile
     AllowedMentions = FakeAllowedMentions
     ButtonStyle = SimpleNamespace(link=5, secondary=2)
     ui = SimpleNamespace(View=FakeView, Button=FakeButton)
@@ -70,6 +78,7 @@ class FakeChannel:
             view_channel=True,
             send_messages=can_send,
             embed_links=embed_links,
+            attach_files=True,
         )
         self.payloads = []
         self.messages = []
@@ -98,6 +107,7 @@ class FakeMessage:
     def __init__(self, *, author, embeds=None):
         self.author = author
         self.embeds = list(embeds or [])
+        self.attachments = []
         self.edits = []
 
     async def edit(self, **kwargs):
@@ -258,6 +268,237 @@ class YouTubeRuntimeTests(unittest.IsolatedAsyncioTestCase):
         result = await self.runtime.refresh_panel(interaction)
         self.assertEqual(result["status"], "INVALID_VIDEO_PANEL")
         interaction.response.defer.assert_not_awaited()
+
+    async def test_oembed_401_is_uncertain_and_stops_attachment_inspection(self):
+        class Response:
+            status = 401
+
+            async def json(self):
+                return {}
+
+        result = await check_embeddability(
+            {"videoId": "abcdefghijk", "canonicalUrl": "https://www.youtube.com/watch?v=abcdefghijk"},
+            fetch_impl=lambda *_args, **_kwargs: Response(),
+        )
+        self.assertEqual(result["status"], "PRECHECK_UNAVAILABLE")
+        self.assertIn("tidak membuktikan", result["reason"])
+
+        inspected = await self.runtime.inspect_youtube(
+            "https://youtu.be/abcdefghijk",
+            fetch_impl=lambda *_args, **_kwargs: Response(),
+        )
+        self.assertEqual(inspected["status"], "PRECHECK_UNAVAILABLE")
+        self.ytdlp.fetch_youtube_metadata.assert_not_awaited()
+
+    async def test_oembed_403_and_404_are_not_treated_as_success(self):
+        class Response:
+            def __init__(self, status):
+                self.status = status
+
+            async def json(self):
+                return {}
+
+        parsed = {
+            "videoId": "abcdefghijk",
+            "canonicalUrl": "https://www.youtube.com/watch?v=abcdefghijk",
+        }
+        forbidden = await check_embeddability(
+            parsed,
+            fetch_impl=lambda *_args, **_kwargs: Response(403),
+        )
+        unavailable = await check_embeddability(
+            parsed,
+            fetch_impl=lambda *_args, **_kwargs: Response(404),
+        )
+        self.assertEqual(forbidden["status"], "ACCESS_RESTRICTED")
+        self.assertEqual(unavailable["status"], "VIDEO_UNAVAILABLE")
+
+    async def test_inspection_selects_native_mp4_candidate_after_oembed_precheck(self):
+        class Response:
+            status = 200
+
+            async def json(self):
+                return {"title": "oEmbed Title", "author_name": "oEmbed Channel"}
+
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Metadata Title",
+            "channel": "Metadata Channel",
+            "duration": 120,
+            "formats": [
+                {
+                    "format_id": "18",
+                    "ext": "mp4",
+                    "protocol": "https",
+                    "url": "https://rr4---sn.example.googlevideo.com/videoplayback",
+                    "acodec": "mp4a.40.2",
+                    "vcodec": "avc1.42001E",
+                    "height": 360,
+                    "width": 640,
+                    "filesize": 500_000,
+                }
+            ],
+        }
+        inspected = await self.runtime.inspect_youtube(
+            "https://youtu.be/abcdefghijk",
+            fetch_impl=lambda *_args, **_kwargs: Response(),
+        )
+        self.assertEqual(inspected["status"], "CANDIDATE_READY")
+        self.assertEqual(inspected["candidate"]["formatId"], "18")
+        self.assertEqual(inspected["title"], "Metadata Title")
+        self.assertEqual(inspected["author"], "oEmbed Channel")
+
+    async def test_inspection_detects_live_metadata_before_mp4_selection(self):
+        class Response:
+            status = 200
+
+            async def json(self):
+                return {"title": "Live title", "author_name": "Channel"}
+
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Live title",
+            "is_live": True,
+            "live_status": "is_live",
+            "concurrent_view_count": 1200,
+            "formats": [],
+        }
+        inspected = await self.runtime.inspect_youtube(
+            "https://youtu.be/abcdefghijk",
+            fetch_impl=lambda *_args, **_kwargs: Response(),
+        )
+        self.assertEqual(inspected["status"], "LIVE_STREAM_DETECTED")
+        self.assertEqual(inspected["liveStatus"], "is_live")
+        self.assertEqual(inspected["liveMetadata"]["concurrent_view_count"], 1200)
+
+    async def test_attachment_path_sends_mp4_and_separate_metadata_panel(self):
+        class Response:
+            status = 200
+
+            async def json(self):
+                return {"title": "Attachment", "author_name": "Channel"}
+
+        channel = FakeChannel(embed_links=True)
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Attachment Video",
+            "channel": "Kirin",
+            "description": "A video",
+            "duration": 60,
+            "thumbnail": "https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg",
+            "formats": [],
+        }
+        candidate = {
+            "formatId": "18",
+            "height": 360,
+            "width": 640,
+        }
+        media = {
+            "buffer": b"\x00\x00\x00\x0cffypKirin",
+            "bytes": 14,
+            "compressed": False,
+            "height": 360,
+            "width": 640,
+        }
+        with patch("runtime.youtube.download_youtube_candidate", new=AsyncMock(return_value=media)):
+            inspected = await self.runtime.send_to_channel(
+                channel,
+                "https://youtu.be/abcdefghijk",
+                fetch_impl=lambda *_args, **_kwargs: Response(),
+            )
+
+        self.assertEqual(inspected["status"], "NO_DISCORD_FRIENDLY_MP4")
+        self.assertEqual(channel.payloads, [])
+
+        # Use a valid progressive candidate so the compatibility sender can attach it.
+        self.ytdlp.fetch_youtube_metadata.return_value["formats"] = [{
+            "format_id": "18",
+            "ext": "mp4",
+            "protocol": "https",
+            "url": "https://rr4---sn.example.googlevideo.com/videoplayback",
+            "acodec": "mp4a.40.2",
+            "vcodec": "avc1.42001E",
+            "height": 360,
+            "width": 640,
+            "filesize": 500_000,
+        }]
+        with patch("runtime.youtube.download_youtube_candidate", new=AsyncMock(return_value=media)) as download:
+            result = await self.runtime.send_to_channel(
+                channel,
+                "https://youtu.be/abcdefghijk",
+                fetch_impl=lambda *_args, **_kwargs: Response(),
+            )
+        self.assertEqual(result["status"], "ATTACHMENT_SENT")
+        self.assertEqual(result["filename"], "Attachment Video.mp4")
+        self.assertEqual(len(channel.payloads), 1)
+        self.assertEqual(channel.payloads[0]["file"].filename, "Attachment Video.mp4")
+        self.assertEqual(channel.payloads[0]["embed"].fields[2]["value"], "MP4")
+        download.assert_awaited_once()
+
+    async def test_attachment_path_requires_attach_files_permission(self):
+        channel = FakeChannel()
+        channel.permissions.attach_files = False
+        result = await self.runtime.send_to_channel(channel, "https://youtu.be/abcdefghijk")
+        self.assertEqual(result["status"], "MISSING_CHANNEL_PERMISSIONS")
+        self.assertEqual(channel.payloads, [])
+        self.ytdlp.fetch_youtube_metadata.assert_not_awaited()
+
+    async def test_oversized_attachment_uses_ffmpeg_compression_path(self):
+        class Response:
+            status = 200
+
+            async def json(self):
+                return {"title": "Large", "author_name": "Channel"}
+
+        channel = FakeChannel(embed_links=True)
+        runtime = YouTubeRuntime(
+            self.ytdlp,
+            logging.getLogger("test.youtube.compression"),
+            discord_module=FakeDiscord,
+            ffmpeg_path="ffmpeg-test",
+            max_upload_bytes=1024 * 1024,
+            max_source_bytes=16 * 1024 * 1024,
+        )
+        self.ytdlp.fetch_youtube_metadata.return_value = {
+            "title": "Large Video",
+            "duration": 120,
+            "formats": [{
+                "format_id": "22",
+                "ext": "mp4",
+                "protocol": "https",
+                "url": "https://rr4---sn.example.googlevideo.com/videoplayback",
+                "acodec": "mp4a.40.2",
+                "vcodec": "avc1.42001E",
+                "height": 720,
+                "width": 1280,
+                "filesize": 2 * 1024 * 1024,
+            }],
+        }
+        source = {
+            "buffer": b"\x00\x00\x00\x0cffypSource",
+            "bytes": 14,
+            "compressed": False,
+            "height": 720,
+            "width": 1280,
+        }
+        compressed = {
+            "buffer": b"\x00\x00\x00\x0cffypOutput",
+            "bytes": 14,
+            "compressed": True,
+            "height": 360,
+        }
+        with (
+            patch("runtime.youtube.download_youtube_candidate", new=AsyncMock(return_value=source)) as download,
+            patch("runtime.youtube.transcode_mp4_for_discord", new=AsyncMock(return_value=compressed)) as transcode,
+        ):
+            result = await runtime.send_to_channel(
+                channel,
+                "https://youtu.be/abcdefghijk",
+                fetch_impl=lambda *_args, **_kwargs: Response(),
+            )
+
+        self.assertEqual(result["status"], "ATTACHMENT_SENT")
+        self.assertTrue(result["compressed"])
+        download.assert_awaited_once()
+        transcode.assert_awaited_once()
+        self.assertEqual(transcode.await_args.kwargs["ffmpeg_path"], "ffmpeg-test")
 
     async def test_command_registration_matches_node_slash_and_prefix_names(self):
         bot = FakeBot()
