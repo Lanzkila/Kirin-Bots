@@ -81,7 +81,7 @@ class RadioIcyMetadataTest {
         assertEquals("Live music", station?.description)
         assertEquals(192, station?.bitrateKbps)
 
-        val unsafeBitrate = Headers.Builder().add("icy-br", "99999").build()
+        val unsafeBitrate = Headers.Builder().add("icy-name", "Station").add("icy-br", "99999").build()
         assertEquals(0, RadioIcyParser.stationInfo(unsafeBitrate)?.bitrateKbps)
     }
 
