@@ -4,7 +4,21 @@
 
 _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:26 MYT_
+_Generated: 24 Dec 2026 • 23:30 MYT_
+
+## 24 Dec 2026 • 23:30 MYT — `26242ea`
+
+**Add raw bounded YouTube metadata extraction**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26242ea98913984a5a3c698540c6d358dc93b5b8)
+
+- ✏️ Updated: `windows-python/src/services/yt_dlp.py`
+
+## 24 Dec 2026 • 23:30 MYT — `a210b71`
+
+**Port YouTube URL and media format policies to Python**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a210b71a05ed8cf83f83fd8c1b3fc2cbcdf0cb88)
+
+- ➕ Added: `windows-python/src/core/youtube.py`
 
 ## 24 Dec 2026 • 23:26 MYT — `2042df5`
 
@@ -698,20 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9356f7660d4b6c1f75772ec1e3d4880076f27772)
 
 - ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:00 MYT — `a8e4ed4`
-
-**test(python): exercise Rank menu selector callback**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a8e4ed44714a011c396d30f49df657f450415b79)
-
-- ✏️ Updated: `windows-python/tests/test_panel_parity.py`
-
-## 21 Dec 2026 • 19:59 MYT — `5841ff5`
-
-**fix(python): use the Pycord SelectOption public class**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5841ff50fd73f97155fafa85140ca36421ba57f4)
-
-- ✏️ Updated: `windows-python/src/runtime/advanced.py`
 
 ---
 
