@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:08 MYT_
+_Generated: 25 Dec 2026 • 00:09 MYT_
+
+## 25 Dec 2026 • 00:08 MYT — `1d0f6cc`
+
+**Wire Android Radio slash, prefix and panel button handlers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1d0f6cce7a5d13f809f1a142bf73348fea4815d4)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
 
 ## 25 Dec 2026 • 00:08 MYT — `cdaea8c`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ac860bbeae938a907af00a2bb9918260a89a21d1)
 
 - ✏️ Updated: `android/docs/roadmap.txt`
-
-## 20 Dec 2026 • 19:27 MYT — `3d7da32`
-
-**docs(android): add 0.3.25 splash platform logo notes**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3d7da328d87093715b0d18293e560cfee5119a3e)
-
-- ➕ Added: `android/release notes/0.3.25.md`
 
 ---
 
