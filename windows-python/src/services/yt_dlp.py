@@ -5,6 +5,8 @@ import asyncio
 import json
 import math
 import logging
+import re
+import tempfile
 import os
 import signal
 import subprocess
@@ -437,6 +439,183 @@ class YtDlpClient:
         if not title:
             raise YtDlpError("Metadata YouTube tidak mengandungi tajuk video.")
         return dict(metadata)
+
+    def _download_video_format_worker(
+        self,
+        source: str,
+        format_id: str,
+        max_bytes: int,
+        timeout_seconds: float,
+        cancel_event: threading.Event,
+    ) -> bytes:
+        """Download one selected format into a private temp file with process cleanup."""
+        with tempfile.TemporaryDirectory(prefix="kirin-youtube-download-") as directory:
+            output_path = Path(directory) / "video.mp4"
+            args = (
+                "--js-runtimes", "node",
+                "--ignore-config",
+                "--no-warnings",
+                "--no-progress",
+                "--no-call-home",
+                "--no-playlist",
+                "--abort-on-error",
+                "--format", format_id,
+                "--max-filesize", str(max_bytes),
+                "--no-part",
+                "--no-continue",
+                "--output", str(output_path),
+                source,
+            )
+            command = [*(self._command_prefix or (self._executable,)), *args]
+            if os.name == "nt":
+                options: dict[str, Any] = {
+                    "creationflags": (
+                        getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+                        | getattr(subprocess, "CREATE_NO_WINDOW", 0)
+                    )
+                }
+            else:
+                options = {"start_new_session": True}
+
+            try:
+                process = subprocess.Popen(
+                    command,
+                    stdin=subprocess.DEVNULL,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.PIPE,
+                    shell=False,
+                    **options,
+                )
+            except (OSError, ValueError) as error:
+                raise YtDlpError(f"yt-dlp tidak dapat memulakan muat turun: {error}") from error
+
+            windows_job = _create_windows_job(process, self._logger) if os.name == "nt" else None
+            stderr_buffer = bytearray()
+            assert process.stderr is not None
+            stderr_reader = threading.Thread(
+                target=_drain_pipe,
+                args=(process.stderr, stderr_buffer, self._max_stderr),
+                name="kirin-ytdlp-download-stderr",
+                daemon=True,
+            )
+            stderr_reader.start()
+            deadline = time.monotonic() + timeout_seconds
+            try:
+                while process.poll() is None:
+                    if cancel_event.is_set():
+                        _terminate_process(process, self._logger, windows_job)
+                        raise YtDlpError("Muat turun yt-dlp dibatalkan dan process telah dihentikan.")
+                    try:
+                        current_size = output_path.stat().st_size
+                    except FileNotFoundError:
+                        current_size = 0
+                    except OSError:
+                        current_size = 0
+                    if current_size > max_bytes:
+                        _terminate_process(process, self._logger, windows_job)
+                        raise YtDlpOutputLimitError(
+                            f"MP4 melebihi had muat turun {max_bytes} bait."
+                        )
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        _terminate_process(process, self._logger, windows_job)
+                        raise YtDlpTimeoutError("Muat turun terus melalui yt-dlp melebihi had masa.")
+                    try:
+                        process.wait(timeout=min(0.05, remaining))
+                    except subprocess.TimeoutExpired:
+                        continue
+
+                stderr_reader.join(timeout=5.0)
+                if stderr_reader.is_alive():
+                    _terminate_process(process, self._logger, windows_job)
+                    try:
+                        process.stderr.close()
+                    except OSError:
+                        pass
+                    stderr_reader.join(timeout=1.0)
+                if cancel_event.is_set():
+                    raise YtDlpError("Muat turun yt-dlp dibatalkan dan process telah dihentikan.")
+
+                return_code = process.wait(timeout=5.0)
+                stderr = stderr_buffer.decode("utf-8", errors="replace").strip()
+                if return_code != 0:
+                    detail = stderr[:420] or f"yt-dlp keluar dengan kod {return_code}."
+                    if "larger than max-filesize" in detail.lower() or "maximum file size" in detail.lower():
+                        raise YtDlpOutputLimitError(
+                            f"MP4 melebihi had muat turun {max_bytes} bait."
+                        )
+                    raise YtDlpError("yt-dlp gagal memuat turun MP4: " + detail)
+
+                try:
+                    stat = output_path.stat()
+                except OSError as error:
+                    raise YtDlpError("yt-dlp tidak menghasilkan satu fail MP4.") from error
+                if not output_path.is_file() or stat.st_size < 12:
+                    raise YtDlpError("yt-dlp menghasilkan fail MP4 kosong atau tidak lengkap.")
+                if stat.st_size > max_bytes:
+                    raise YtDlpOutputLimitError(
+                        f"MP4 melebihi had muat turun {max_bytes} bait."
+                    )
+                try:
+                    data = output_path.read_bytes()
+                except OSError as error:
+                    raise YtDlpError("Fail MP4 hasil yt-dlp tidak dapat dibaca.") from error
+                if len(data) < 12 or data[4:8] != b"ftyp":
+                    raise YtDlpError("yt-dlp tidak menghasilkan kandungan MP4 yang sah.")
+                return data
+            finally:
+                if process.poll() is None:
+                    _terminate_process(process, self._logger, windows_job)
+                try:
+                    process.stderr.close()
+                except OSError:
+                    pass
+                stderr_reader.join(timeout=1.0)
+                _close_windows_job(windows_job)
+
+    async def download_youtube_format(
+        self,
+        source: str,
+        format_id: str,
+        *,
+        max_bytes: int,
+        timeout_seconds: float = 180.0,
+    ) -> bytes:
+        """Download one prevalidated progressive MP4 format without invoking a shell."""
+        source = _http_source(source)
+        selected_format = str(format_id or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,63}", selected_format):
+            raise ValueError("ID format MP4 yt-dlp tidak sah.")
+        if isinstance(max_bytes, bool) or not isinstance(max_bytes, int) or max_bytes <= 0:
+            raise ValueError("Had muat turun MP4 tidak sah.")
+        try:
+            timeout = float(timeout_seconds)
+        except (TypeError, ValueError, OverflowError) as error:
+            raise ValueError("Timeout muat turun yt-dlp tidak sah.") from error
+        if not 1.0 <= timeout <= 600.0:
+            raise ValueError("Timeout muat turun yt-dlp mesti antara 1 hingga 600 saat.")
+
+        cancel_event = threading.Event()
+        worker = asyncio.create_task(
+            asyncio.to_thread(
+                self._download_video_format_worker,
+                source,
+                selected_format,
+                max_bytes,
+                timeout,
+                cancel_event,
+            ),
+            name="kirin-ytdlp-mp4-download",
+        )
+        try:
+            return await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            cancel_event.set()
+            try:
+                await asyncio.shield(worker)
+            except Exception:
+                pass
+            raise
 
     async def fetch_video_info(self, source: str) -> dict[str, Any]:
         """Inspect one video URL without downloading media or accepting a playlist."""
