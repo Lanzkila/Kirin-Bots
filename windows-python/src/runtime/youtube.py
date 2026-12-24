@@ -56,16 +56,6 @@ def _embed_footer_text(embed: Any) -> str:
     return str(getattr(footer, "text", "") or "")
 
 
-def _clean_description(value: object, maximum: int) -> str:
-    text = str(value or "")
-    text = "".join(
-        character if character in "\n\t" or ord(character) >= 32 and ord(character) != 127 else " "
-        for character in text
-    )
-    text = text.replace("@", "@\u200b").strip()
-    return text[:maximum]
-
-
 OEMBED_ENDPOINT = "https://www.youtube.com/oembed"
 OEMBED_TIMEOUT_SECONDS = 12.0
 LIVE_METADATA_TIMEOUT_SECONDS = 25.0
