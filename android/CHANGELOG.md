@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:04 MYT_
+_Generated: 25 Dec 2026 • 00:05 MYT_
+
+## 25 Dec 2026 • 00:05 MYT — `ebaf72d`
+
+**Add bounded-duration segments to FFmpeg streaming for long-lived radio playback**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ebaf72d8ed44fd56a90c2ba8380a1e49a3c93a76)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/media/FfmpegEngine.kt`
 
 ## 25 Dec 2026 • 00:04 MYT — `7a31542`
 
@@ -733,13 +740,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/443ed85b9981b6282b09b47f920032c2f75f9fcf)
 
 - ➕ Added: `android/app/src/main/res/drawable/platform_android.xml`
-
-## 20 Dec 2026 • 19:10 MYT — `f5a0e17`
-
-**Document concise platform-only splash labels**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f5a0e1777755de7bb8b04640f0240f35fa18315f)
-
-- ✏️ Updated: `android/docs/roadmap.txt`
 
 ---
 
