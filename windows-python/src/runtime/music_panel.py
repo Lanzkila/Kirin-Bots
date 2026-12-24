@@ -2113,18 +2113,21 @@ class MusicPanelManager:
             button.callback = invoke
             view.add_item(button)
 
+        target_language = str(session.get("target_language") or "ms")
         options = [
-            self._option(
-                "Bahasa Melayu",
-                "ms",
-                "🇲🇾",
-                "Terjemahan mesin melalui MyMemory",
+            self._discord.SelectOption(
+                label="Bahasa Melayu",
+                value="ms",
+                emoji="🇲🇾",
+                description="Terjemahan mesin melalui MyMemory",
+                default=target_language == "ms",
             ),
-            self._option(
-                "English",
-                "en",
-                "🇬🇧",
-                "Machine translation through MyMemory",
+            self._discord.SelectOption(
+                label="English",
+                value="en",
+                emoji="🇬🇧",
+                description="Machine translation through MyMemory",
+                default=target_language == "en",
             ),
         ]
         translation = ui.Select(
@@ -2361,9 +2364,10 @@ class MusicPanelManager:
                 session["follow_sequence"] = int(session.get("follow_sequence", 0)) + 1
                 if session.get("translating"):
                     session["translating"] = False
-                    session["notice"] = None
                     session["display_mode"] = "original"
                     session["view_note"] = ""
+                if str(session.get("notice") or "").startswith("Mencari lirik"):
+                    session["notice"] = None
             await self._edit_lyrics_interaction(interaction, session)
             if session["follow_enabled"]:
                 snapshot = await self._queue.snapshot(session.get("guild_id"))
