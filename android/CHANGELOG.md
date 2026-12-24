@@ -6,6 +6,20 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:32 MYT_
 
+## 25 Dec 2026 • 00:32 MYT — `e9447cb`
+
+**Cancel Radio metadata and panel jobs when Discord runtime stops**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9447cbb1ce8e6b65d8130c25862cbc51fa2f305)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+
+## 25 Dec 2026 • 00:32 MYT — `4c34180`
+
+**Reset reused player pause and error state before starting a Radio session**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c341805d4a5160e9c02fc70d8b71932dff890c0)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+
 ## 25 Dec 2026 • 00:32 MYT — `12e4b0e`
 
 **Show ICY now-playing, station details, track history and artwork in Radio panel**  
@@ -715,20 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c3a55a4f8a11233a76116b7315f18820fe23a02)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 01:03 MYT — `27b830f`
-
-**fix(android): add transparent native splash icon**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/27b830f2612c08c95708b62f822e40347c47b583)
-
-- ➕ Added: `android/app/src/main/res/drawable/kirinbots_splash_empty.xml`
-
-## 22 Dec 2026 • 01:03 MYT — `6447e9d`
-
-**fix(android): remove logo from legacy splash background**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6447e9dcd9639d7e2f5d35fdd5e4421e8f9a8715)
-
-- ✏️ Updated: `android/app/src/main/res/drawable/kirinbots_splash_background.xml`
 
 ---
 
