@@ -6,6 +6,13 @@ _Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
 
 _Generated: 24 Dec 2026 • 23:39 MYT_
 
+## 24 Dec 2026 • 23:39 MYT — `b140497`
+
+**Fix MP4 magic bytes in YouTube attachment tests**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b140497a3391db5fe44b73ad9ff57e1e6efebb14)
+
+- ✏️ Updated: `windows-python/tests/test_youtube_runtime.py`
+
 ## 24 Dec 2026 • 23:38 MYT — `b97bfa1`
 
 **Test YouTube oEmbed inspection and MP4 attachment path**  
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **fix(python): preserve AniList feed role and user mentions**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c1b0c0dfb86d54064ca100315f4acfd5729bf1fe)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:14 MYT — `8d1d278`
-
-**feat(python): align MAL News More Info modal**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8d1d278bc0ebe71f11559b6f1e8bfc1bbacf5965)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
