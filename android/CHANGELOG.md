@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 00:31 MYT_
 
+## 25 Dec 2026 • 00:31 MYT — `b1105cd`
+
+**Add cancellable ICY metadata and artwork lookup lifecycle for Radio**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b1105cd70c9ae90e24074647af3101cbe4636b8d)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+
 ## 25 Dec 2026 • 00:31 MYT — `5d5ac3d`
 
 **Wire ICY metadata reader and artwork cache into Radio sessions**  
@@ -722,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3eb1826751f3997534376dcb05d0b70578ac98af)
 
 - ✏️ Updated: `android/app/src/main/res/values-v31/styles.xml`
-
-## 22 Dec 2026 • 00:54 MYT — `dbd228c`
-
-**docs(android): record About page crash fix for 0.3.26**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbd228c296c1d83e80fc2e5eeeecc569436a6319)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
