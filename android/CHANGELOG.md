@@ -4,7 +4,23 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 01:04 MYT_
+_Generated: 26 Dec 2026 • 01:08 MYT_
+
+## 26 Dec 2026 • 01:08 MYT — `be3212d`
+
+**test(android): correct percentage regression expectation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/be3212d652b6117d85ecd36a2652ddb152ee8701)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UtilityCalculatorTest.kt`
+
+## 26 Dec 2026 • 01:08 MYT — `69f2ff5`
+
+**fix(android): align utility rounding and percentage precision**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/69f2ff5b6b9e2a3e7c8f49c5d4c3177f1db12614)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCalculator.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UtilityCalculatorTest.kt`
 
 ## 26 Dec 2026 • 01:04 MYT — `9aee5c8`
 
@@ -715,20 +731,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9628e9c66d1d16a770a0158ca5c54906e742905)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
-
-## 22 Dec 2026 • 15:40 MYT — `866cfc1`
-
-**feat(android): scope app refresh to Home Console and Notifications**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/866cfc17e91c847845639e26eaf037921c4fafdd)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:33 MYT — `6ce3305`
-
-**docs(android): document focus behavior across Settings menus**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6ce3305655bf98c2b3228d408a591338204f7968)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
