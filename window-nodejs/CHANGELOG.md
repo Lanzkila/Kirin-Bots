@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 22:20 MYT_
 
+## 25 Dec 2026 • 22:20 MYT — `9b42489`
+
+**test(radio): cover title-only artwork matching**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b42489d778ba114be6d4d651313f65ebd987a82)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
 ## 25 Dec 2026 • 22:19 MYT — `824db42`
 
 **fix(radio): allow title-only artwork lookup**  
@@ -701,13 +708,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(nodejs): close expanded lyrics CI checks**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d094f0bf66873d375bd755c255e89d732cd89c1)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:27 MYT — `c8661f8`
-
-**docs(nodejs): track Morphe-inspired lyric prefetch**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8661f8867b2a158f7f5d8495e0cc1e15306e769)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
