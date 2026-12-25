@@ -221,9 +221,20 @@ class RadioPanelTests(unittest.TestCase):
             "Direct Stream",
         )
         self.assertTrue(all(button.disabled for button in view.children))
+        self.assertEqual(embed.title, "KIRIN RADIO • SESSION ENDED")
+        self.assertIn("Sesi radio tamat", embed.description)
+        self.assertIn("Radio dihentikan", embed.description)
         self.assertEqual(
             next(field["value"] for field in embed.fields if field["name"] == "STATUS"),
-            "STOPPED",
+            "SESI TAMAT",
+        )
+        self.assertEqual(
+            next(field["name"] for field in embed.fields if field["name"] in {"NOW PLAYING", "LAST TRACK"}),
+            "LAST TRACK",
+        )
+        self.assertEqual(
+            next(field["value"] for field in embed.fields if field["name"] == "LAST TRACK"),
+            "Tiada metadata lagu direkodkan.",
         )
 
 
