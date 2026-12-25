@@ -4,7 +4,18 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 21:44 MYT_
+_Generated: 25 Dec 2026 • 21:46 MYT_
+
+## 25 Dec 2026 • 21:46 MYT — `9df9134`
+
+**Integrate Python Kirin Radio with Music audio guard**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9df9134d783c9e8e2cd56a83b17fe523f28834f8)
+
+- ✏️ Updated: `windows-python/pyproject.toml`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
+- ✏️ Updated: `windows-python/src/runtime/music_player.py`
+- ✏️ Updated: `windows-python/src/runtime/radio.py`
 
 ## 25 Dec 2026 • 21:44 MYT — `351c56f`
 
@@ -705,13 +716,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54974098bae74d4cc8b58b037435d96d7a76913c)
 
 - ✏️ Updated: `windows-python/src/runtime/anilist.py`
-
-## 21 Dec 2026 • 20:27 MYT — `0131f47`
-
-**fix(python): restrict Social V2 mentions to configured role**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0131f4762b660099c0106081ed8ef82c5c5804d4)
-
-- ✏️ Updated: `windows-python/src/runtime/social.py`
 
 ---
 
