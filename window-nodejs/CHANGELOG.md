@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 22:40 MYT_
 
+## 25 Dec 2026 • 22:40 MYT — `2875716`
+
+**fix(radio): keep ended session panel after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2875716ef17ea7ac1a860915ab69018cb8c844d0)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
+
 ## 25 Dec 2026 • 22:39 MYT — `6f6b121`
 
 **test(radio): inspect serialized stopped button state**  
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1af6878e34c0710fa053961e46ab3c0b788a9d8a)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:32 MYT — `6778763`
-
-**feat(nodejs): add direct Morphe-inspired lyric providers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/677876314981b9b52d5073eb2f8fd7e5e3ac4c1e)
-
-- ➕ Added: `window-nodejs/src/music-lyrics-providers.js`
 
 ---
 
