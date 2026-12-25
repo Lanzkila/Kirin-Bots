@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:39 MYT_
+_Generated: 25 Dec 2026 • 22:40 MYT_
+
+## 25 Dec 2026 • 22:39 MYT — `6f6b121`
+
+**test(radio): inspect serialized stopped button state**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6f6b1212eec9de4ab47d87ff571055c327577378)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 25 Dec 2026 • 22:39 MYT — `44e83c2`
 
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/677876314981b9b52d5073eb2f8fd7e5e3ac4c1e)
 
 - ➕ Added: `window-nodejs/src/music-lyrics-providers.js`
-
-## 24 Dec 2026 • 01:28 MYT — `5712609`
-
-**docs(nodejs): explain slash command deployment for lyrics search**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57126097c99de30f2edadab2d03360ecd3ab7427)
-
-- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
 
 ---
 
