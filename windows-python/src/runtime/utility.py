@@ -33,7 +33,7 @@ def evaluate_expression(expression: str) -> float:
     if len(nodes) > 64:
         raise ValueError("Formula terlalu panjang.")
     allowed = (ast.Expression, ast.Constant, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load,
-               ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow, ast.UAdd, ast.USub)
+               ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow, ast.BitXor, ast.UAdd, ast.USub)
     for node in nodes:
         if not isinstance(node, allowed):
             raise ValueError("Formula mengandungi operasi yang tidak dibenarkan.")
