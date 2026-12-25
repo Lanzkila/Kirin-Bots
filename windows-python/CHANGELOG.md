@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 21:49 MYT_
+_Generated: 25 Dec 2026 • 22:20 MYT_
+
+## 25 Dec 2026 • 22:20 MYT — `15daa7c`
+
+**fix(radio): add Python track artwork lookup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/15daa7caa45ece59601c018efbda580f7a4cae3f)
+
+- ✏️ Updated: `windows-python/src/runtime/radio.py`
 
 ## 25 Dec 2026 • 21:48 MYT — `f3ecb31`
 
@@ -712,13 +719,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd881e2c730f3e7ccc0f3a749c17f1a09b199f5a)
 
 - ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
-
-## 21 Dec 2026 • 20:30 MYT — `2a4037a`
-
-**fix(python): label Anime Tools info button**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a4037aa835178e2d29991ffe2d8fd4a4fd7c65b)
-
-- ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
 
 ---
 
