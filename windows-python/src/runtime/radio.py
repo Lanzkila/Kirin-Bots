@@ -994,13 +994,15 @@ class RadioRuntime:
                 import discord as discord
             except ImportError as error:
                 raise RuntimeError("Pycord belum dipasang.") from error
-        status = "STOPPED" if stopped else session.status
+        status = "SESI TAMAT" if stopped else session.status
         volume_text = "MUTED" if session.muted else f"{round(session.volume * 100)}%"
         current = session.metadata
         if current and current.get("artist") and current.get("title"):
             now_playing = f"**{current['artist'][:300]}**\n{current['title'][:400]}"
         elif current and current.get("stream_title"):
             now_playing = current["stream_title"][:450]
+        elif stopped:
+            now_playing = "Tiada metadata lagu direkodkan."
         elif session.metadata_status == "checking":
             now_playing = "Mencari metadata ICY..."
         elif session.metadata_status == "listening":
@@ -1011,9 +1013,24 @@ class RadioRuntime:
             now_playing = "Metadata belum tersedia"
 
         host = urlsplit(session.station["url"]).netloc or "Stream radio"
+        if stopped:
+            connection = (
+                "Bersambung · sedia untuk Music Player"
+                if self._connected(session.voice)
+                else "Terputus"
+            )
+            description = (
+                f"**{session.station['name']}**\n\n"
+                "### Sesi radio tamat\n"
+                "Radio dihentikan dan sesi audio ditutup.\n\n"
+                f"🔈 <#{session.voice_channel_id}> • {connection}"
+            )
+        else:
+            description = f"**{session.station['name']}**\nRadio internet • Dedicated playback"
+
         embed = discord.Embed(
-            title="KIRIN RADIO • LIVE PLAYER",
-            description=f"**{session.station['name']}**\nRadio internet • Dedicated playback",
+            title="KIRIN RADIO • SESSION ENDED" if stopped else "KIRIN RADIO • LIVE PLAYER",
+            description=description,
             colour=0x747F8D if stopped else (0x57F287 if status == "LIVE" else 0xFAA61A),
         )
         started = f"<t:{int(session.live_since)}:R>" if session.live_since else "Belum LIVE"
@@ -1028,7 +1045,11 @@ class RadioRuntime:
             else f"Saved Station · ID: {session.station.get('id')}"
         )
         embed.add_field(name="STATION", value=station_label, inline=True)
-        embed.add_field(name="NOW PLAYING", value=now_playing or "Metadata belum tersedia", inline=False)
+        embed.add_field(
+            name="LAST TRACK" if stopped else "NOW PLAYING",
+            value=now_playing,
+            inline=False,
+        )
 
         info = session.station_info or {}
         info_lines = []
@@ -1061,7 +1082,13 @@ class RadioRuntime:
         if session.artwork and is_trusted_artwork_url(session.artwork.get("url")):
             embed.set_thumbnail(url=session.artwork["url"])
 
-        embed.set_footer(text="Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player")
+        embed.set_footer(
+            text=(
+                "Kirin Radio • Sesi tamat • Gunakan /radio play untuk mula semula"
+                if stopped
+                else "Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player"
+            )
+        )
         from datetime import datetime, timezone
         embed.timestamp = datetime.now(timezone.utc)
         view = RadioPanelView(self, session, stopped=stopped).view
