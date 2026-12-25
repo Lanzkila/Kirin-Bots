@@ -10,6 +10,7 @@ const { getSettings, updateSettings, addWarning, getWarnings, clearWarnings } = 
 const advanced = require('./advanced');
 const music = require('./music');
 const radio = require('./kirin-radio');
+const utility = require('./utility');
 const anilist = require('./anilist');
 const malNews = require('./mal-news');
 const social = require('./social');
@@ -214,7 +215,9 @@ client.on(Events.MessageCreate, async message => {
     voteskip:'voteskip', mystats:'mystats', musicstats:'musicstats', mstats:'musicstats', character:'character', char:'character', seiyuu:'seiyuu',
     animerandom:'animerandom', randomanime:'animerandom', countdown:'countdown', changelog:'changelog',
     equalizer:'equalizer', eq:'equalizer', skin:'skin', playercolor:'skin', color:'skin', karaoke:'karaoke',
-    lyrics:'lyrics', lyric:'lyrics', lirik:'lyrics', radio:'radio'
+    lyrics:'lyrics', lyric:'lyrics', lirik:'lyrics', radio:'radio',
+    calc:'utility_calc', currency:'utility_currency', unit:'utility_unit', percent:'utility_percent',
+    time:'utility_time', bmi:'utility_bmi', random:'utility_random'
   };
   const name = aliases[match[1].toLowerCase()];
   if (!name) return;
@@ -222,6 +225,10 @@ client.on(Events.MessageCreate, async message => {
   try {
     if (name === 'radio') {
       await radio.handlePrefix(message, match[2], music.state(message.guildId));
+      return;
+    }
+    if (name.startsWith('utility_')) {
+      await utility.handlePrefix(message, name.slice('utility_'.length), match[2]);
       return;
     }
     if (radio.isActive(message.guildId) && RADIO_LOCKED_PREFIX_COMMANDS.has(name)) {
@@ -718,6 +725,12 @@ client.on(Events.InteractionCreate, async interaction => {
     const name = slashAliases[interaction.commandName] || interaction.commandName;
     if (name === 'radio') {
       await radio.handleInteraction(interaction, music.state(interaction.guildId));
+      return;
+    }
+    if (name === 'utility') {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      const payload = await utility.handleInteraction(interaction);
+      await interaction.editReply(payload);
       return;
     }
     if (radio.isActive(interaction.guildId) && RADIO_LOCKED_SLASH_COMMANDS.has(name)) {

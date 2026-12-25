@@ -23,6 +23,7 @@ from storage.music_store import MusicStore
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 from .commands import handle_prefix_message, register_core_commands
+from .utility import register_utility_commands
 from .advanced import register_advanced_commands
 from .community import register_community_commands
 from .music_commands import register_music_commands
@@ -502,6 +503,7 @@ def create_bot(
         owner_check,
         resolved_logger,
     )
+    register_utility_commands(bot, bridge, discord_module=discord)
     register_music_commands(
         bot,
         bridge,
