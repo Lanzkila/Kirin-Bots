@@ -4,7 +4,21 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 00:36 MYT_
+_Generated: 26 Dec 2026 • 00:37 MYT_
+
+## 26 Dec 2026 • 00:36 MYT — `d945b27`
+
+**Use Kord public defer interaction member**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d945b275a40141a0453b7de6c32432afa3086774)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCommandPort.kt`
+
+## 26 Dec 2026 • 00:36 MYT — `c784b3a`
+
+**Fix Android calculator source closing brace**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c784b3a9353620e6d8adc724c1756f4c07cf41ef)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCalculator.kt`
 
 ## 26 Dec 2026 • 00:35 MYT — `db7c462`
 
@@ -711,20 +725,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02757f71f997ed9b5d899ff2431f7324ed5d7856)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:33 MYT — `d0ec83e`
-
-**feat(android): auto-focus Settings preference dropdowns**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d0ec83ef3c28ac5dcb7de44f7924a2dfe6e326fe)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 22 Dec 2026 • 15:31 MYT — `64aac79`
-
-**docs(android): note Settings accordion auto-focus in 0.3.26**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/64aac79afee6be7d2268baef046b6d69fb3c135c)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
