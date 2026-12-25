@@ -4,7 +4,21 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 00:34 MYT_
+_Generated: 26 Dec 2026 • 00:36 MYT_
+
+## 26 Dec 2026 • 00:35 MYT — `db7c462`
+
+**Verify Node.js negative rounding parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db7c46245735577e0bee456731797ff97472edab)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UtilityCalculatorTest.kt`
+
+## 26 Dec 2026 • 00:35 MYT — `38d1df6`
+
+**Match Node.js negative calculator rounding**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/38d1df6d5b3e43fe12c06847d509edda93eadcfb)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCalculator.kt`
 
 ## 26 Dec 2026 • 00:34 MYT — `aa7b0a3`
 
@@ -709,20 +723,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **docs(android): note Settings accordion auto-focus in 0.3.26**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/64aac79afee6be7d2268baef046b6d69fb3c135c)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:31 MYT — `a62d6e0`
-
-**feat(android): auto-focus expanded Settings engine sections**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a62d6e0a3ca812ee863f7f8bed48a63def85ce17)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:27 MYT — `9b8a401`
-
-**docs(android): record About and Media engines layout in 0.3.26**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b8a4015f678638897df9db84ae8c0f4ad06506b)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
 
