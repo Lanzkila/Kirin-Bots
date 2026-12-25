@@ -1,3 +1,10 @@
+Windows NodeJS — Utility module scientific expansion (WIP 2026-12-25)
+- [WIP] Expand the safe calculator with scientific functions/constants, retain parser/token limits and strict function allowlists, and add domain, arity and exponent-precedence tests.
+- [WIP] Extend Unit Converter with volume, area and decimal/binary data categories; add reverse percentage math, configurable dice/coin counts and adult BMI healthy-weight reference.
+- [WIP] Preserve currency reference-rate caching and IANA timezone conversion; update Slash/prefix routing and shared utility documentation.
+- [WIP] Pass Node.js syntax validation and complete test suite; verify command JSON can be deployed.
+- Scope: window-nodejs/src/utility.js, window-nodejs/src/commands.js and utility tests. Python runtime is updated in parallel; Music and Radio are unchanged.
+
 Windows NodeJS 2.2.3 — Radio ICY/artwork and Music Lyrics panel placement (WIP 2026-12-25)
 - [DONE] Add the independent ICY metadata reader for StreamTitle and station response headers; keep metadata parsing separate from the FFmpeg audio stream.
 - [DONE] Add five-track session history and exact artist/title iTunes artwork lookup with trusted HTTPS mzstatic.com host validation.

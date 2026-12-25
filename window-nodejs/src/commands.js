@@ -172,20 +172,20 @@ const commands = [
   new SlashCommandBuilder().setName('q').setDescription('Alias pendek /queue'),
   new SlashCommandBuilder().setName('l').setDescription('Alias pendek /loop'),
   new SlashCommandBuilder().setName('n').setDescription('Alias pendek /nowplaying'),
-  new SlashCommandBuilder().setName('utility').setDescription('Calculator, currency dan alat pengiraan')
+  new SlashCommandBuilder().setName('utility').setDescription('Alat saintifik, tukaran dan kalkulator umum')
     .addSubcommand(s => s.setName('calc').setDescription('Kira formula matematik dengan selamat')
-      .addStringOption(o => o.setName('expression').setDescription('Contoh: (250 + 150) * 3 atau sqrt(81)').setMaxLength(160).setRequired(true)))
+      .addStringOption(o => o.setName('expression').setDescription('Contoh: sin(pi/2), log(100), factorial(5), min(2, 3) atau sqrt(81)').setMaxLength(160).setRequired(true)))
     .addSubcommand(s => s.setName('currency').setDescription('Tukar mata wang menggunakan kadar rujukan')
       .addNumberOption(o => o.setName('amount').setDescription('Jumlah mata wang').setMinValue(0.000001).setMaxValue(1000000000000).setRequired(true))
       .addStringOption(o => o.setName('base').setDescription('Kod asal, contoh USD').setMinLength(3).setMaxLength(3).setRequired(true))
       .addStringOption(o => o.setName('quote').setDescription('Kod sasaran, contoh MYR').setMinLength(3).setMaxLength(3).setRequired(true)))
-    .addSubcommand(s => s.setName('unit').setDescription('Tukar unit panjang, berat, suhu atau kelajuan')
-      .addStringOption(o => o.setName('category').setDescription('Kategori unit').setRequired(true).addChoices({name:'Length',value:'length'},{name:'Mass',value:'mass'},{name:'Temperature',value:'temperature'},{name:'Speed',value:'speed'}))
+    .addSubcommand(s => s.setName('unit').setDescription('Tukar unit panjang, berat, suhu, kelajuan, isipadu, luas atau data')
+      .addStringOption(o => o.setName('category').setDescription('Kategori unit').setRequired(true).addChoices({name:'Length',value:'length'},{name:'Mass',value:'mass'},{name:'Temperature',value:'temperature'},{name:'Speed',value:'speed'},{name:'Volume',value:'volume'},{name:'Area',value:'area'},{name:'Data',value:'data'}))
       .addNumberOption(o => o.setName('amount').setDescription('Nilai asal').setRequired(true))
       .addStringOption(o => o.setName('from_unit').setDescription('Unit asal, contoh km / kg / c').setMaxLength(8).setRequired(true))
       .addStringOption(o => o.setName('to_unit').setDescription('Unit sasaran, contoh mi / lb / f').setMaxLength(8).setRequired(true)))
     .addSubcommand(s => s.setName('percent').setDescription('Kira nilai peratus, kenaikan atau pengurangan')
-      .addStringOption(o => o.setName('operation').setDescription('Jenis pengiraan').setRequired(true).addChoices({name:'Percent of',value:'of'},{name:'Increase by',value:'increase'},{name:'Decrease by',value:'decrease'}))
+      .addStringOption(o => o.setName('operation').setDescription('Jenis pengiraan').setRequired(true).addChoices({name:'Percent of',value:'of'},{name:'Increase by',value:'increase'},{name:'Decrease by',value:'decrease'},{name:'Reverse percent',value:'reverse'}))
       .addNumberOption(o => o.setName('percentage').setDescription('Nilai peratus').setMinValue(0).setMaxValue(1000000).setRequired(true))
       .addNumberOption(o => o.setName('amount').setDescription('Jumlah asas').setRequired(true)))
     .addSubcommand(s => s.setName('time').setDescription('Tukar masa ISO 8601 ke zon masa pilihan')
@@ -197,7 +197,9 @@ const commands = [
     .addSubcommand(s => s.setName('random').setDescription('Jana nombor rawak, dadu atau coin toss')
       .addStringOption(o => o.setName('mode').setDescription('Jenis rawak').setRequired(true).addChoices({name:'Number',value:'number'},{name:'Dice',value:'dice'},{name:'Coin',value:'coin'}))
       .addIntegerOption(o => o.setName('minimum').setDescription('Minimum untuk mode number (default 1)').setMinValue(-1000000).setMaxValue(1000000))
-      .addIntegerOption(o => o.setName('maximum').setDescription('Maximum untuk mode number (default 100)').setMinValue(-1000000).setMaxValue(1000000)))
+      .addIntegerOption(o => o.setName('maximum').setDescription('Maximum untuk mode number (default 100)').setMinValue(-1000000).setMaxValue(1000000))
+      .addIntegerOption(o => o.setName('sides').setDescription('Bilangan sisi dadu (default 6)').setMinValue(2).setMaxValue(1000))
+      .addIntegerOption(o => o.setName('count').setDescription('Bilangan dadu atau coin toss (1–20)').setMinValue(1).setMaxValue(20)))
 ];
 
 module.exports = [...commands, ...extraCommands];
