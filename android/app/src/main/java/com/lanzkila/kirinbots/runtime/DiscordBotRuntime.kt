@@ -59,6 +59,7 @@ class DiscordBotRuntime(
     private val telegramBridgeCommands = TelegramBridgePort(context.applicationContext)
     private val videoCommands = VideoCommandPort(context.applicationContext)
     private val youtubeCommands = YouTubeCommandPort(context.applicationContext)
+    private val utilityCommands = UtilityCommandPort()
     private val autoLinkPublisher = AutoLinkPublisherPort()
     private val contentPublisherCommands = ContentPublisherCommandPort()
     private val musicCommands = MusicCommandPort(context.applicationContext)
@@ -338,8 +339,14 @@ class DiscordBotRuntime(
                                         musicCommands.textPrefix(event.guildId.toString())
                                     )
                                     if (!youtubeHandled) {
-                                        val musicHandled = musicCommands.handleMessage(event, kord)
-                                        if (!musicHandled) levelingCommands.onMessage(event, kord)
+                                        val utilityHandled = utilityCommands.handleMessage(
+                                            event,
+                                            musicCommands.textPrefix(event.guildId.toString())
+                                        )
+                                        if (!utilityHandled) {
+                                            val musicHandled = musicCommands.handleMessage(event, kord)
+                                            if (!musicHandled) levelingCommands.onMessage(event, kord)
+                                        }
                                     }
                                 }
                             }
@@ -421,7 +428,7 @@ class DiscordBotRuntime(
                     }
                     try {
                         val handled = if (event is GuildChatInputCommandInteractionCreateEvent) {
-                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || radioCommands.handle(event) || youtubeCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
+                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || radioCommands.handle(event) || youtubeCommands.handle(event) || utilityCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
                         } else {
                             false
                         }
@@ -539,6 +546,7 @@ class DiscordBotRuntime(
         contentPublisherCommands.register(kord, guildId, existingNames)
         videoCommands.register(kord, guildId, existingNames)
         youtubeCommands.register(kord, guildId, existingNames)
+        utilityCommands.register(kord, guildId, existingNames)
         radioCommands.register(kord, guildId, existingNames)
         musicCommands.register(kord, guildId, existingNames)
         presenceCommands.register(kord, guildId, existingNames)
@@ -660,6 +668,7 @@ class DiscordBotRuntime(
                     "/social — Feed YouTube, GitHub dan Twitch",
                     "/telegram — Urus Telegram bridge ke Discord",
                     "/video — Lihat metadata video daripada link",
+                    "/utility calc/currency/unit/percent/time/bmi/random — Kalkulator dan alat tukaran",
                     "/yt — YouTube native preview, thumbnail dan metadata (alias prefix ~yt/~youtube)",
                     "/radio — Stesen internet radio per-server, Station ID, live panel dan kawalan playback",
                     "/presence set/auto/status/reset — Kawalan Discord Activity global (pemilik bot)",
