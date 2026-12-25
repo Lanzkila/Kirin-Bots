@@ -4,7 +4,14 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 00:30 MYT_
+_Generated: 26 Dec 2026 • 00:32 MYT_
+
+## 26 Dec 2026 • 00:32 MYT — `68bce84`
+
+**Port Node.js utility commands to Android Kotlin runtime**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/68bce84d7bedcde72c19a6e2f7cd5ae8c79c595a)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCommandPort.kt`
 
 ## 26 Dec 2026 • 00:30 MYT — `ce87b74`
 
@@ -718,13 +725,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c0960e3f47df8ef6c130fbc9a050369d41ea03f)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:09 MYT — `aa5d29e`
-
-**Remove redundant Settings page intro text**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aa5d29ec4ba96cfa386ad335475ce811c9a23092)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
