@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
+_Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 00:54 MYT_
+_Generated: 26 Dec 2026 • 00:29 MYT_
+
+## 26 Dec 2026 • 00:29 MYT — `f0f976d`
+
+**Add regression tests for Android utility calculations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f0f976d956f8285153c723a6d79d259a1983fe14)
+
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UtilityCalculatorTest.kt`
+
+## 26 Dec 2026 • 00:28 MYT — `37cd2f4`
+
+**Add Android-native utility calculation engine**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/37cd2f4d201c382482d11735eeebf82bfefa0f2d)
+
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCalculator.kt`
 
 ## 25 Dec 2026 • 00:54 MYT — `fcb182f`
 
@@ -709,20 +723,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **Document spaced Kirin Bots dashboard branding**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d94ef1a988ee13c3ea4624823afa17efd320f4d)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:06 MYT — `3e0953f`
-
-**Add spacing to Android dashboard Kirin Bots branding**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3e0953f08fa42413a3aff2c2cb93b16122b8d313)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:03 MYT — `34faf0b`
-
-**Document Android Commands page cleanup in 0.3.26 notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/34faf0b7981cd0b79d9152125609c37528e5d2a7)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
 
