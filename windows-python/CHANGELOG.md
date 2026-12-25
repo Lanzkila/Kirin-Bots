@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:55 MYT_
+_Generated: 25 Dec 2026 • 22:56 MYT_
+
+## 25 Dec 2026 • 22:55 MYT — `17b4cc0`
+
+**fix(utility): normalize percentage calculation precision**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/17b4cc075e661f38a658d109052cd2fadb390641)
+
+- ✏️ Updated: `windows-python/src/runtime/utility.py`
 
 ## 25 Dec 2026 • 22:54 MYT — `dbc15af`
 
@@ -714,13 +721,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 - ✏️ Updated: `windows-python/docs/music-runtime.md`
 - ✏️ Updated: `windows-python/docs/porting-matrix.md`
 - ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 21 Dec 2026 • 21:52 MYT — `72a1b7b`
-
-**docs(python): show current recommended runtime patch**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72a1b7bf3a0126ee5a0c134f0d609402be734cfe)
-
-- ✏️ Updated: `windows-python/README.md`
 
 ---
 
