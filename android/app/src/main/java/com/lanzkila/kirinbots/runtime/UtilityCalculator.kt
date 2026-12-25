@@ -23,8 +23,6 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.ln
 import kotlin.math.log10
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.sin
 import kotlin.math.sinh
 import kotlin.math.sqrt
@@ -343,7 +341,7 @@ internal object UtilityCalculator {
             "exp" -> exp(first)
             "floor" -> floor(first)
             "ceil" -> ceil(first)
-            "round" -> if (first < 0.0) -floor(-first + 0.5) else floor(first + 0.5)
+            "round" -> floor(first + 0.5)
             "factorial" -> factorial(first)
             "min" -> arguments.minOrNull() ?: 0.0
             "max" -> arguments.maxOrNull() ?: 0.0
