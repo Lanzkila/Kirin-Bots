@@ -261,7 +261,7 @@ internal object UtilityCalculator {
                     "*" -> left * right
                     "/" -> left / right
                     "%" -> left % right
-                    "^", "**" -> left.pow(right)
+                    "^", "**" -> Math.pow(left, right)
                     else -> throw IllegalArgumentException("Operator tidak disokong.")
                 }
                 left = validate(left)
@@ -347,7 +347,7 @@ internal object UtilityCalculator {
             "factorial" -> factorial(first)
             "min" -> arguments.minOrNull() ?: 0.0
             "max" -> arguments.maxOrNull() ?: 0.0
-            "pow" -> arguments[0].pow(arguments[1])
+            "pow" -> Math.pow(arguments[0], arguments[1])
             "hypot" -> hypot(arguments[0], arguments[1]).let { initial ->
                 arguments.drop(2).fold(initial) { total, value -> hypot(total, value) }
             }
@@ -548,8 +548,4 @@ internal object UtilityCalculator {
 
     private val OFFSET_SUFFIX = Regex("(?:Z|[+-][0-9]{2}:[0-9]{2})$", RegexOption.IGNORE_CASE)
 
-    private fun Double.pow(exponent: Double): Double = this.powInternal(exponent)
-
-    private fun Double.powInternal(exponent: Double): Double =
-        kotlin.math.pow(this, exponent)
-}
+}}
