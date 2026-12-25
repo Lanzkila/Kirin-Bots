@@ -4,7 +4,16 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:58 MYT_
+_Generated: 25 Dec 2026 • 23:35 MYT_
+
+## 25 Dec 2026 • 23:35 MYT — `2997d56`
+
+**Upgrade cross-runtime Utility module**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2997d56d5d3906b16184921f36ce6cf903aac002)
+
+- ✏️ Updated: `windows-python/docs/roadmap.txt`
+- ✏️ Updated: `windows-python/src/runtime/utility.py`
+- ✏️ Updated: `windows-python/tests/test_utility.py`
 
 ## 25 Dec 2026 • 22:57 MYT — `2579954`
 
@@ -708,13 +717,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dc407d346517737284c92951c713aa326ac27e4a)
 
 - ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 22 Dec 2026 • 01:35 MYT — `f22c004`
-
-**fix(music): clamp Python queue titles and add reveal buttons**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f22c004fd7aab47c1a1238ec1cc53b7fffec8010)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ---
 
