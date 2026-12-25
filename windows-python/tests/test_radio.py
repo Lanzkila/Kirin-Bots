@@ -238,6 +238,45 @@ class RadioPanelTests(unittest.TestCase):
         )
 
 
+class RadioPanelStopTests(unittest.IsolatedAsyncioTestCase):
+    async def test_stop_edits_existing_panel_to_session_ended(self):
+        runtime = RadioRuntime(
+            Path(tempfile.gettempdir()) / "radio-stop-panel-unit.json",
+            discord_module=FakeDiscord,
+        )
+        session = RadioSession(
+            guild=SimpleNamespace(id="52345678901234567"),
+            voice=None,
+            station={
+                "id": "a1b2c3d4",
+                "name": "Kirin FM",
+                "url": "https://radio.example.com/live",
+                "temporary": False,
+            },
+            voice_channel_id="62345678901234567",
+            owned_connection=False,
+            status="LIVE",
+            live_since=1_700_000_000,
+        )
+
+        class FakePanelMessage:
+            embed = None
+            view = None
+
+            async def edit(self, *, embed, view):
+                self.embed = embed
+                self.view = view
+
+        message = FakePanelMessage()
+        session.panel_message = message
+        runtime.sessions[str(session.guild.id)] = session
+
+        self.assertTrue(await runtime.stop(session.guild.id))
+        self.assertEqual(message.embed.title, "KIRIN RADIO • SESSION ENDED")
+        self.assertIn("Sesi radio tamat", message.embed.description)
+        self.assertTrue(all(button.disabled for button in message.view.children))
+
+
 class RadioArtworkTests(unittest.IsolatedAsyncioTestCase):
     def _session(self):
         return RadioSession(
