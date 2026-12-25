@@ -15,6 +15,7 @@ import re
 import secrets
 import socket
 import time
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,6 +30,8 @@ MAX_URL_LENGTH = 2048
 MAX_METADATA_INTERVAL = 10_000_000
 MAX_METADATA_BLOCK = 255 * 16
 MAX_METADATA_HISTORY = 5
+MAX_ARTWORK_CACHE = 20
+ARTWORK_LOOKUP_TIMEOUT = 7.0
 MAX_RECONNECT_ATTEMPTS = 6
 DEFAULT_RECONNECT_DELAY = 2.0
 MAX_RECONNECT_DELAY = 30.0
@@ -135,6 +138,96 @@ def parse_icy_metadata(block: bytes | bytearray | memoryview) -> dict[str, str] 
     }
 
 
+def normalize_catalog_text(value: object) -> str:
+    """Normalize artist and track names for exact iTunes catalogue matching."""
+    normalized = unicodedata.normalize("NFKD", clean_text(value, 450))
+    normalized = "".join(char for char in normalized if not unicodedata.combining(char))
+    normalized = re.sub(r"\b(?:feat|ft)\.?\b.*$", "", normalized, flags=re.IGNORECASE)
+    return re.sub(r"[\W_]+", "", normalized.casefold())
+
+
+def is_trusted_artwork_url(value: object) -> bool:
+    """Accept only HTTPS artwork hosted on Apple's static media CDN."""
+    try:
+        parsed = urlsplit(str(value or ""))
+        host = (parsed.hostname or "").lower()
+        return (
+            parsed.scheme.lower() == "https"
+            and bool(host)
+            and not parsed.username
+            and not parsed.password
+            and (host == "mzstatic.com" or host.endswith(".mzstatic.com"))
+            and len(str(value)) <= MAX_URL_LENGTH
+        )
+    except ValueError:
+        return False
+
+
+async def lookup_track_artwork(artist_value: object, title_value: object) -> dict[str, str] | None:
+    """Find exact track artwork using the public iTunes Search API."""
+    artist = clean_text(artist_value, 200)
+    title = clean_text(title_value, 200)
+    if not title or not normalize_catalog_text(title):
+        return None
+
+    try:
+        import aiohttp
+    except ImportError:
+        return None
+
+    params = {
+        "term": f"{artist} {title}" if artist else title,
+        "entity": "song",
+        "limit": "15",
+    }
+    headers = {
+        "Accept": "application/json",
+        "User-Agent": "KirinRadio-Python/1.0",
+    }
+    expected_artist = normalize_catalog_text(artist)
+    expected_title = normalize_catalog_text(title)
+    timeout = aiohttp.ClientTimeout(total=ARTWORK_LOOKUP_TIMEOUT)
+
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as client:
+            async with client.get(
+                "https://itunes.apple.com/search",
+                params=params,
+                headers=headers,
+            ) as response:
+                if response.status < 200 or response.status >= 300:
+                    return None
+                payload = await response.json(content_type=None)
+
+        results = payload.get("results", []) if isinstance(payload, dict) else []
+        if not isinstance(results, list):
+            return None
+        for item in results[:15]:
+            if not isinstance(item, dict):
+                continue
+            if normalize_catalog_text(item.get("trackName")) != expected_title:
+                continue
+            if expected_artist and normalize_catalog_text(item.get("artistName")) != expected_artist:
+                continue
+            artwork_url = item.get("artworkUrl100")
+            if not is_trusted_artwork_url(artwork_url):
+                continue
+
+            parsed = urlsplit(str(artwork_url))
+            artwork_path = re.sub(r"/100x100bb(?=\.|/|$)", "/600x600bb", parsed.path, flags=re.IGNORECASE)
+            return {
+                "url": urlunsplit((parsed.scheme, parsed.netloc, artwork_path, parsed.query, "")),
+                "album": clean_text(item.get("collectionName"), 200),
+                "artist": clean_text(item.get("artistName"), 200),
+                "title": clean_text(item.get("trackName"), 200),
+            }
+    except asyncio.CancelledError:
+        raise
+    except Exception:
+        return None
+    return None
+
+
 def parse_icy_station_info(headers: Mapping[str, object]) -> dict[str, Any] | None:
     """Extract the standard ICY station response headers."""
     values = {str(key).lower(): value for key, value in headers.items()}
@@ -147,114 +240,6 @@ def parse_icy_station_info(headers: Mapping[str, object]) -> dict[str, Any] | No
     if not any((name, genre, description, bitrate)):
         return None
     return {"name": name, "genre": genre, "description": description, "bitrate": bitrate}
-
-
-class RadioStationStore:
-    """Atomic per-guild persistent store for named internet-radio stations."""
-
-    def __init__(self, file_path: Path | str) -> None:
-        import threading
-
-        self.path = Path(file_path)
-        self._lock = threading.RLock()
-        self._store = self._load()
-
-    def _load(self) -> dict[str, Any]:
-        try:
-            if self.path.stat().st_size > MAX_STORE_BYTES:
-                raise ValueError("Fail stesen radio melebihi had saiz.")
-            parsed = json.loads(self.path.read_text(encoding="utf-8"))
-            if parsed.get("version") != 1 or not isinstance(parsed.get("guilds"), dict):
-                raise ValueError("Format simpanan stesen radio tidak disokong.")
-            guilds: dict[str, list[dict[str, str]]] = {}
-            for guild_id, raw_items in parsed["guilds"].items():
-                if not isinstance(raw_items, list):
-                    continue
-                items: list[dict[str, str]] = []
-                for item in raw_items[:MAX_STATIONS_PER_GUILD]:
-                    if not isinstance(item, Mapping):
-                        continue
-                    station_id = str(item.get("id") or "").strip()
-                    name = clean_text(item.get("name"), MAX_STATION_NAME)
-                    url = str(item.get("url") or "").strip()
-                    if re.fullmatch(r"[a-f0-9]{8}", station_id) and name and url and len(url) <= MAX_URL_LENGTH:
-                        items.append({"id": station_id, "name": name, "url": url})
-                if items:
-                    guilds[str(guild_id)] = items
-            return {"version": 1, "guilds": guilds}
-        except FileNotFoundError:
-            return {"version": 1, "guilds": {}}
-        except (OSError, ValueError, TypeError, json.JSONDecodeError):
-            logging.getLogger(__name__).exception("[Radio] Simpanan stesen tidak dapat dibaca.")
-            return {"version": 1, "guilds": {}}
-
-    def _save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        temp_path = self.path.with_name(
-            self.path.name + f".{os.getpid()}.{secrets.token_hex(6)}.tmp"
-        )
-        try:
-            temp_path.write_text(
-                json.dumps(self._store, ensure_ascii=False, indent=2),
-                encoding="utf-8",
-            )
-            os.replace(temp_path, self.path)
-        except OSError as error:
-            try:
-                temp_path.unlink(missing_ok=True)
-            except OSError:
-                pass
-            raise RuntimeError(f"Simpanan stesen radio gagal dikemas kini: {error}") from error
-
-    def list(self, guild_id: object) -> list[dict[str, str]]:
-        with self._lock:
-            return [dict(item) for item in self._store["guilds"].get(str(guild_id), [])]
-
-    def add(self, guild_id: object, name: object, url: str) -> dict[str, str]:
-        gid = str(guild_id or "").strip()
-        station_name = clean_text(name, MAX_STATION_NAME)
-        if not gid:
-            raise ValueError("Server tidak sah.")
-        if not station_name:
-            raise ValueError("Nama stesen mesti antara 1 hingga 50 aksara.")
-        with self._lock:
-            items = self._store["guilds"].setdefault(gid, [])
-            if len(items) >= MAX_STATIONS_PER_GUILD:
-                raise ValueError(f"Hanya {MAX_STATIONS_PER_GUILD} stesen dibenarkan bagi setiap server.")
-            if any(item["url"] == url for item in items):
-                raise ValueError("URL radio itu sudah berada dalam senarai.")
-            station_id = secrets.token_hex(4)
-            while any(item["id"] == station_id for item in items):
-                station_id = secrets.token_hex(4)
-            station = {"id": station_id, "name": station_name, "url": url}
-            items.append(station)
-            try:
-                self._save()
-            except Exception:
-                items.pop()
-                if not items:
-                    self._store["guilds"].pop(gid, None)
-                raise
-            return dict(station)
-
-    def remove(self, guild_id: object, station_id: object) -> dict[str, str] | None:
-        gid = str(guild_id or "")
-        wanted = str(station_id or "").strip().lower()
-        with self._lock:
-            items = self._store["guilds"].get(gid, [])
-            index = next((i for i, item in enumerate(items) if item["id"].lower() == wanted), -1)
-            if index < 0:
-                return None
-            removed = items.pop(index)
-            if not items:
-                self._store["guilds"].pop(gid, None)
-            try:
-                self._save()
-            except Exception:
-                self._store["guilds"].setdefault(gid, []).insert(index, removed)
-                raise
-            return dict(removed)
-
 
 @dataclass(slots=True)
 class RadioSession:
@@ -271,6 +256,12 @@ class RadioSession:
     station_info: dict[str, Any] | None = None
     metadata_status: str = "checking"
     history: list[dict[str, Any]] = field(default_factory=list)
+    artwork: dict[str, str] | None = None
+    artwork_status: str = "unavailable"
+    artwork_request_key: str = ""
+    artwork_generation: int = 0
+    artwork_cache: dict[str, dict[str, str] | None] = field(default_factory=dict)
+    artwork_task: asyncio.Task[Any] | None = None
     panel_message: Any = None
     source: Any = None
     generation: int = 0
@@ -325,6 +316,7 @@ class RadioRuntime:
         music_player: Any = None,
         discord_module: Any = None,
         lookup_host: Any = None,
+        artwork_lookup: Any = None,
         logger: logging.Logger | None = None,
     ) -> None:
         self.store = RadioStationStore(station_file)
@@ -333,6 +325,7 @@ class RadioRuntime:
         self.music_player = music_player
         self.discord = discord_module
         self.lookup_host = lookup_host
+        self.artwork_lookup = artwork_lookup or lookup_track_artwork
         self.logger = logger or logging.getLogger(__name__)
         self.sessions: dict[str, RadioSession] = {}
         self._starting: set[str] = set()
@@ -740,6 +733,7 @@ class RadioRuntime:
 
     def _accept_metadata(self, session: RadioSession, metadata: dict[str, str]) -> None:
         session.metadata = metadata
+        self._update_track_artwork(session, metadata)
         title = metadata["stream_title"]
         previous = session.history[0]["stream_title"] if session.history else None
         if title and title != previous:
@@ -752,6 +746,98 @@ class RadioRuntime:
             del session.history[MAX_METADATA_HISTORY:]
         self._schedule_panel_update(session)
 
+    def _update_track_artwork(self, session: RadioSession, metadata: dict[str, str]) -> None:
+        artist = clean_text(metadata.get("artist"), 200)
+        title = clean_text(metadata.get("title") or metadata.get("stream_title"), 200)
+        cache_key = f"{normalize_catalog_text(artist)}\0{normalize_catalog_text(title)}" if title else ""
+
+        if not cache_key or not normalize_catalog_text(title):
+            session.artwork_generation += 1
+            session.artwork_request_key = ""
+            session.artwork = None
+            session.artwork_status = "unavailable"
+            previous_task = session.artwork_task
+            if previous_task is not None and not previous_task.done():
+                previous_task.cancel()
+            session.artwork_task = None
+            self._schedule_panel_update(session)
+            return
+
+        if session.artwork_request_key == cache_key:
+            return
+
+        session.artwork_request_key = cache_key
+        session.artwork_generation += 1
+        generation = session.artwork_generation
+        previous_task = session.artwork_task
+        if previous_task is not None and not previous_task.done():
+            previous_task.cancel()
+        session.artwork_task = None
+
+        if cache_key in session.artwork_cache:
+            session.artwork = session.artwork_cache[cache_key]
+            session.artwork_status = "available" if session.artwork else "not_found"
+            self._schedule_panel_update(session)
+            return
+
+        session.artwork = None
+        session.artwork_status = "searching"
+        self._schedule_panel_update(session)
+        task = asyncio.create_task(
+            self._resolve_track_artwork(session, generation, cache_key, artist, title),
+            name=f"kirin-radio-artwork-{session.guild.id}",
+        )
+        session.artwork_task = task
+        self._track_task(task)
+
+    async def _resolve_track_artwork(
+        self,
+        session: RadioSession,
+        generation: int,
+        cache_key: str,
+        artist: str,
+        title: str,
+    ) -> None:
+        try:
+            result = await self.artwork_lookup(artist, title)
+            current = (
+                not session.stopping
+                and self.sessions.get(str(session.guild.id)) is session
+                and session.artwork_generation == generation
+            )
+            if not current:
+                return
+
+            artwork = None
+            if isinstance(result, Mapping) and is_trusted_artwork_url(result.get("url")):
+                artwork = {
+                    "url": str(result["url"]),
+                    "album": clean_text(result.get("album"), 200),
+                    "artist": clean_text(result.get("artist") or artist, 200),
+                    "title": clean_text(result.get("title") or title, 200),
+                }
+            session.artwork_cache[cache_key] = artwork
+            while len(session.artwork_cache) > MAX_ARTWORK_CACHE:
+                session.artwork_cache.pop(next(iter(session.artwork_cache)))
+            session.artwork = artwork
+            session.artwork_status = "available" if artwork else "not_found"
+            self._schedule_panel_update(session)
+        except asyncio.CancelledError:
+            raise
+        except Exception as error:
+            self.logger.debug("[Radio] Artwork track tidak dapat dicari: %s", error)
+            if (
+                not session.stopping
+                and self.sessions.get(str(session.guild.id)) is session
+                and session.artwork_generation == generation
+            ):
+                session.artwork_cache[cache_key] = None
+                session.artwork = None
+                session.artwork_status = "not_found"
+                self._schedule_panel_update(session)
+        finally:
+            if session.artwork_task is asyncio.current_task():
+                session.artwork_task = None
     def _track_task(self, task: asyncio.Task[Any]) -> None:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
@@ -863,6 +949,9 @@ class RadioRuntime:
             value="\n".join(history_lines)[:1024] if history_lines else "Belum ada rekod lagu.",
             inline=False,
         )
+        if session.artwork and is_trusted_artwork_url(session.artwork.get("url")):
+            embed.set_thumbnail(url=session.artwork["url"])
+
         embed.set_footer(text="Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player")
         from datetime import datetime, timezone
         embed.timestamp = datetime.now(timezone.utc)
@@ -974,8 +1063,9 @@ class RadioRuntime:
             return
         session.stopping = True
         session.generation += 1
+        session.artwork_generation += 1
         session.status = "STOPPED"
-        for task in (session.metadata_task, session.reconnect_task):
+        for task in (session.metadata_task, session.reconnect_task, session.artwork_task):
             if task is not None and task is not asyncio.current_task() and not task.done():
                 task.cancel()
         voice = session.voice
@@ -1006,7 +1096,7 @@ class RadioRuntime:
                 self.logger.debug("[Radio] Panel STOPPED tidak dapat dikemas kini.", exc_info=True)
         await asyncio.gather(
             *(
-                task for task in (session.metadata_task, session.reconnect_task)
+                task for task in (session.metadata_task, session.reconnect_task, session.artwork_task)
                 if task is not None and task is not asyncio.current_task()
             ),
             return_exceptions=True,
