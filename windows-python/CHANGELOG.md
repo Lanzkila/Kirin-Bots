@@ -4,7 +4,17 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 21:46 MYT_
+_Generated: 25 Dec 2026 • 21:49 MYT_
+
+## 25 Dec 2026 • 21:48 MYT — `f3ecb31`
+
+**Test and document Python Kirin Radio integration**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f3ecb31f6daeb1b4fcc3734e5d00618b00f9f269)
+
+- ➕ Added: `windows-python/docs/kirin-radio.md`
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+- ✏️ Updated: `windows-python/tests/test_music_player.py`
+- ➕ Added: `windows-python/tests/test_radio.py`
 
 ## 25 Dec 2026 • 21:46 MYT — `9df9134`
 
@@ -709,13 +719,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a4037aa835178e2d29991ffe2d8fd4a4fd7c65b)
 
 - ✏️ Updated: `windows-python/src/runtime/anime_tools.py`
-
-## 21 Dec 2026 • 20:29 MYT — `5497409`
-
-**fix(python): add label to MAL News info button**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/54974098bae74d4cc8b58b037435d96d7a76913c)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
