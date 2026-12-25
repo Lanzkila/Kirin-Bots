@@ -102,7 +102,8 @@ class UtilityCalculatorTest {
         val number = UtilityCalculator.randomResult("number", -5, 5).toInt()
         assertTrue(number in -5..5)
         assertEquals(3, UtilityCalculator.randomResult("coin", countInput = 3).split(" · ").size)
-        assertEquals(3, UtilityCalculator.randomResult("dice", sides = 20, countInput = 3).split(" + ").size.let { it })
+        val dice = UtilityCalculator.randomResult("dice", sides = 20, countInput = 3)
+        assertEquals(3, dice.substringBefore(" = ").split(" + ").size)
         assertThrows(IllegalArgumentException::class.java) {
             UtilityCalculator.randomResult("dice", sides = 1)
         }
