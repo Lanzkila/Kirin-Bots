@@ -269,11 +269,11 @@ function isTrustedArtworkUrl(value) {
 async function lookupTrackArtwork(artistValue, titleValue, fetchImpl = globalThis.fetch) {
   const artist = cleanMetadataText(artistValue, 200);
   const title = cleanMetadataText(titleValue, 200);
-  if (!artist || !title || typeof fetchImpl !== 'function') return null;
+  if (!title || typeof fetchImpl !== 'function') return null;
 
   try {
     const endpoint = new URL('https://itunes.apple.com/search');
-    endpoint.searchParams.set('term', artist + ' ' + title);
+    endpoint.searchParams.set('term', artist ? artist + ' ' + title : title);
     endpoint.searchParams.set('entity', 'song');
     endpoint.searchParams.set('limit', '15');
 
@@ -288,8 +288,8 @@ async function lookupTrackArtwork(artistValue, titleValue, fetchImpl = globalThi
     const expectedTitle = normalizeCatalogText(title);
     const results = Array.isArray(payload?.results) ? payload.results.slice(0, 15) : [];
     const match = results.find(item =>
-      normalizeCatalogText(item?.artistName) === expectedArtist &&
       normalizeCatalogText(item?.trackName) === expectedTitle &&
+      (!expectedArtist || normalizeCatalogText(item?.artistName) === expectedArtist) &&
       isTrustedArtworkUrl(item?.artworkUrl100)
     );
     if (!match) return null;
@@ -306,7 +306,6 @@ async function lookupTrackArtwork(artistValue, titleValue, fetchImpl = globalThi
     return null;
   }
 }
-
 function createIcyMetadataParser(intervalValue, onMetadata) {
   const interval = Number(intervalValue);
   if (!Number.isSafeInteger(interval) || interval < 1 || interval > MAX_METADATA_INTERVAL) {
@@ -492,10 +491,10 @@ function createRadioManager(options = {}) {
       session.artworkGeneration === generation;
   }
 
-  function updateTrackArtwork(session, metadata) {
+    function updateTrackArtwork(session, metadata) {
     const artist = cleanMetadataText(metadata?.artist, 200);
-    const title = cleanMetadataText(metadata?.title, 200);
-    const cacheKey = artist && title
+    const title = cleanMetadataText(metadata?.title || metadata?.streamTitle, 200);
+    const cacheKey = title
       ? normalizeCatalogText(artist) + '\u0000' + normalizeCatalogText(title)
       : '';
 
