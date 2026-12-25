@@ -1,8 +1,8 @@
-Windows Python — Utility module scientific expansion (WIP 2026-12-25)
-- [WIP] Match Node.js scientific calculator using AST allowlisting and explicit numeric evaluation; add constants, trigonometric/logarithmic/statistical functions and domain/arity tests.
-- [WIP] Mirror six Unit Converter categories, reverse percentage mode, configurable dice/coin options and adult BMI healthy-weight reference.
-- [WIP] Preserve Frankfurter rate-date/cache handling and strict IANA/ISO timezone validation; update Pycord bridge options and shared utility documentation.
-- [WIP] Pass the full Windows/Linux Python and Pycord CI matrix before marking DONE. Music and Radio are unchanged.
+Windows Python — Utility module scientific expansion (DONE 2026-12-25)
+- [DONE] Match Node.js scientific calculator using AST allowlisting and explicit numeric evaluation; add constants, trigonometric/logarithmic/statistical functions and domain/arity tests.
+- [DONE] Mirror six Unit Converter categories, reverse percentage mode, configurable dice/coin options and adult BMI healthy-weight reference.
+- [DONE] Preserve Frankfurter rate-date/cache handling and strict IANA/ISO timezone validation; update Pycord bridge options and shared utility documentation.
+- [DONE] Pass all 16 Windows/Linux/Python/Pycord CI jobs in [CI #51808322733](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51808322733). Music and Radio are unchanged.
 
 - [DONE] Port the four latest Node.js Music UI commits (`622dfcc`, `198d1d5`, `bf11473`, `7b5beb4`) to Python: Components V2 Queue (current track, queue rows, wait estimate, artwork, pagination and full-title reveal), Added to Queue/playlist/cancelled receipts, V2 search-selection conversion, and the dedicated Now Playing receipt. Regression tests cover queue pagination/title reveal, stale actions, receipt states, cancel/delete ownership and search conversion. Full Python CI [#50866397827](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50866397827) passed all 16 Windows/Linux/Python 3.11–3.15/Pycord jobs. Live Discord UI/interaction acceptance remains tracked in the broader Music runtime WIP; no package version or release was changed.
 - [WIP] Match Node.js long-title queue handling: keep queued video titles within a 56-character preview ending in an ellipsis, show a small `…` action only when necessary, and display the full title privately after owner and stale-item validation. Python CI [#50859904894](https://github.com/Lanzkila/Kirin-Bots/actions/runs/50859904894) passed across the configured Windows/Linux and Python-version matrix. Live Discord UI acceptance remains required.

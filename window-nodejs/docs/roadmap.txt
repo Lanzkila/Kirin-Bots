@@ -1,8 +1,8 @@
-Windows NodeJS — Utility module scientific expansion (WIP 2026-12-25)
-- [WIP] Expand the safe calculator with scientific functions/constants, retain parser/token limits and strict function allowlists, and add domain, arity and exponent-precedence tests.
-- [WIP] Extend Unit Converter with volume, area and decimal/binary data categories; add reverse percentage math, configurable dice/coin counts and adult BMI healthy-weight reference.
-- [WIP] Preserve currency reference-rate caching and IANA timezone conversion; update Slash/prefix routing and shared utility documentation.
-- [WIP] Pass Node.js syntax validation and complete test suite; verify command JSON can be deployed.
+Windows NodeJS — Utility module scientific expansion (DONE 2026-12-25)
+- [DONE] Expand the safe calculator with scientific functions/constants, retain parser/token limits and strict function allowlists, and add domain, arity and exponent-precedence tests.
+- [DONE] Extend Unit Converter with volume, area and decimal/binary data categories; add reverse percentage math, configurable dice/coin counts and adult BMI healthy-weight reference.
+- [DONE] Preserve currency reference-rate caching and IANA timezone conversion; update Slash/prefix routing and shared utility documentation.
+- [DONE] Pass Node.js syntax validation and the complete test suite in [CI #51808084821](https://github.com/Lanzkila/Kirin-Bots/actions/runs/51808084821).
 - Scope: window-nodejs/src/utility.js, window-nodejs/src/commands.js and utility tests. Python runtime is updated in parallel; Music and Radio are unchanged.
 
 Windows NodeJS 2.2.3 — Radio ICY/artwork and Music Lyrics panel placement (WIP 2026-12-25)
