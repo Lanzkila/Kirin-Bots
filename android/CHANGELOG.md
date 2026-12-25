@@ -6,6 +6,20 @@ _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
 _Generated: 26 Dec 2026 • 00:34 MYT_
 
+## 26 Dec 2026 • 00:34 MYT — `aa7b0a3`
+
+**Test negative calculator rounding parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aa7b0a37920d4e1eab4c06c555f5731206625f2e)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UtilityCalculatorTest.kt`
+
+## 26 Dec 2026 • 00:34 MYT — `5e5b172`
+
+**Clean Android calculator and match Node.js rounding**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e5b172ae1db46055cc7c5388befe8732aa5fa18)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCalculator.kt`
+
 ## 26 Dec 2026 • 00:33 MYT — `5f4ef81`
 
 **Document Android utility parity mapping**  
@@ -709,20 +723,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **docs(android): record About and Media engines layout in 0.3.26**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9b8a4015f678638897df9db84ae8c0f4ad06506b)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:26 MYT — `783c5b3`
-
-**feat(android): reorganize About and add media engines detail page**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/783c5b3c6d58fb08c40d0ccfffdd824ab79852ce)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:16 MYT — `912743f`
-
-**docs(android): clarify Language settings cleanup in 0.3.26 notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912743f681bd39c82d9c6e34f7a86d8b87523c86)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
 
