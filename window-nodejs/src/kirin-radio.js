@@ -974,7 +974,7 @@ function createRadioManager(options = {}) {
 
   function panelPayload(sessionValue, stopped = false, withControls = true) {
     const session = sessionValue;
-    const status = stopped ? 'STOPPED'
+    const status = stopped ? 'SESSION ENDED'
       : session.status === 'live' ? 'LIVE'
       : session.status === 'paused' ? 'PAUSED'
       : session.status === 'reconnecting' ? 'RECONNECTING'
@@ -990,12 +990,18 @@ function createRadioManager(options = {}) {
         : session.metadataStatus === 'unsupported'
           ? 'Metadata tidak tersedia'
           : 'Metadata belum tersedia';
-    const currentTrack = metadata?.artist && metadata?.title
-      ? '**' + escapeMarkdown(metadata.artist.slice(0, 300)) + '**\n' +
-        escapeMarkdown(metadata.title.slice(0, 400))
-      : metadata?.streamTitle
-        ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
-        : metadataFallback;
+    const currentTrack = stopped
+      ? metadata?.artist && metadata?.title
+        ? '**' + escapeMarkdown(metadata.artist.slice(0, 300)) + '**\n' + escapeMarkdown(metadata.title.slice(0, 400))
+        : metadata?.streamTitle
+          ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
+          : 'Tiada metadata lagu direkodkan.'
+      : metadata?.artist && metadata?.title
+        ? '**' + escapeMarkdown(metadata.artist.slice(0, 300)) + '**\n' +
+          escapeMarkdown(metadata.title.slice(0, 400))
+        : metadata?.streamTitle
+          ? escapeMarkdown(metadata.streamTitle.slice(0, 450))
+          : metadataFallback;
     const stationInfo = session.stationInfo;
     const stationInfoLines = stationInfo
       ? [
@@ -1034,8 +1040,10 @@ function createRadioManager(options = {}) {
 
     const embed = new EmbedBuilder()
       .setColor(stopped ? 0x747F8D : session.status === 'live' ? 0x57F287 : 0xFAA61A)
-      .setTitle('KIRIN RADIO • LIVE PLAYER')
-      .setDescription('**' + escapeMarkdown(session.station.name) + '**\nRadio internet • Dedicated playback')
+      .setTitle(stopped ? 'KIRIN RADIO • SESSION ENDED' : 'KIRIN RADIO • LIVE PLAYER')
+      .setDescription(stopped
+        ? '**' + escapeMarkdown(session.station.name) + '**\n\n### Sesi radio tamat\nRadio dihentikan dan sesi audio ditutup.\n\n🔈 Terputus dari <#' + session.voiceChannelId + '>'
+        : '**' + escapeMarkdown(session.station.name) + '**\nRadio internet • Dedicated playback')
       .addFields(
         { name: 'STATUS', value: status, inline: true },
         { name: 'VOLUME', value: volumeText, inline: true },
@@ -1047,11 +1055,15 @@ function createRadioManager(options = {}) {
           value: session.station.temporary ? 'Direct Stream' : 'Saved Station · ID: ' + session.station.id,
           inline: true
         },
-        { name: 'NOW PLAYING', value: currentTrack, inline: false },
+        { name: stopped ? 'LAST TRACK' : 'NOW PLAYING', value: currentTrack, inline: false },
         ...stationInfoField,
         ...historyField
       )
-      .setFooter({ text: 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player' })
+      .setFooter({
+        text: stopped
+          ? 'Kirin Radio • Sesi tamat • Gunakan /radio play untuk mula semula'
+          : 'Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player'
+      })
       .setTimestamp();
 
     if (session.artwork?.url && isTrustedArtworkUrl(session.artwork.url)) {
