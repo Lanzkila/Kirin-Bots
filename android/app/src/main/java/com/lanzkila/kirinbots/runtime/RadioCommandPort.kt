@@ -74,6 +74,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                 }
             }
             subCommand("nowplaying", "Lihat sesi radio semasa")
+            subCommand("reconnect", "Sambung semula stream radio aktif")
             subCommand("stop", "Hentikan sesi radio")
             subCommand("add", "Simpan stesen radio untuk server") {
                 string("name", "Nama stesen radio") {
@@ -160,6 +161,35 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     response.respond { content = "Radio gagal dimulakan: " + safe(error.message ?: "ralat tidak diketahui.") }
                 }
             }
+            "reconnect" -> {
+                val state = music.radioSnapshot(guildId)
+                if (state == null) {
+                    interaction.respondEphemeral { content = "Tiada sesi radio aktif untuk reconnect." }
+                    return true
+                }
+                if (!canControl(event.kord, interaction.guildId, interaction.user.id, state)) {
+                    interaction.respondEphemeral {
+                        content = "Masuk voice channel radio yang sama atau gunakan permission Manage Server."
+                    }
+                    return true
+                }
+                try {
+                    val updated = music.reconnectRadio(guildId)
+                    if (updated == null) {
+                        interaction.respondEphemeral { content = "Sesi Radio sudah tamat." }
+                    } else {
+                        startMetadataReader(updated)
+                        activePanels[guildId]?.let { refreshPanel(event.kord, it, updated) }
+                        interaction.respondEphemeral { content = "Sambungan Radio sedang dimulakan semula." }
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    interaction.respondEphemeral {
+                        content = "Reconnect Radio gagal: " + safe(error.message ?: "ralat tidak diketahui.")
+                    }
+                }
+            }
             "stop" -> {
                 val state = music.radioSnapshot(guildId)
                 if (state == null) {
@@ -173,7 +203,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     return true
                 }
                 music.stopRadio(guildId)
-                finishPanel(event.kord, guildId)
+                finishPanel(event.kord, guildId, state)
                 interaction.respondEphemeral { content = "Radio dihentikan dan bot meninggalkan voice channel." }
             }
             else -> interaction.respondEphemeral {
@@ -199,7 +229,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
 
         when (action) {
             "", "help" -> message.channel.createMessage {
-                content = "Radio: " + prefix + "radio list | play StationID/URL | now | stop | " +
+                content = "Radio: " + prefix + "radio list | play StationID/URL | now | reconnect | stop | " +
                     "add nama | URL | remove StationID"
             }
             "list" -> message.channel.createMessage { content = listText(guildId) }
@@ -257,6 +287,33 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     }
                 }
             }
+            "reconnect" -> {
+                val state = music.radioSnapshot(guildId)
+                if (state == null) {
+                    message.channel.createMessage { content = "Tiada sesi radio aktif untuk reconnect." }
+                } else if (!canControl(kord, Snowflake(guildId), author.id, state)) {
+                    message.channel.createMessage {
+                        content = "Masuk voice channel radio yang sama atau gunakan permission Manage Server."
+                    }
+                } else {
+                    try {
+                        val updated = music.reconnectRadio(guildId)
+                        if (updated == null) {
+                            message.channel.createMessage { content = "Sesi Radio sudah tamat." }
+                        } else {
+                            startMetadataReader(updated)
+                            activePanels[guildId]?.let { refreshPanel(kord, it, updated) }
+                            message.channel.createMessage { content = "Sambungan Radio sedang dimulakan semula." }
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (error: Exception) {
+                        message.channel.createMessage {
+                            content = "Reconnect Radio gagal: " + safe(error.message ?: "ralat tidak diketahui.")
+                        }
+                    }
+                }
+            }
             "stop" -> {
                 val state = music.radioSnapshot(guildId)
                 if (state == null) {
@@ -267,7 +324,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     }
                 } else {
                     music.stopRadio(guildId)
-                    finishPanel(kord, guildId)
+                    finishPanel(kord, guildId, state)
                     message.channel.createMessage { content = "Radio dihentikan." }
                 }
             }
@@ -300,18 +357,15 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
         }
 
         try {
+            var endedMetadata: RadioPanelMetadata? = null
             val updated = when (action) {
                 "pause" -> music.setRadioPaused(guildId, !state.paused)
                 "volume_down" -> music.adjustRadioVolume(guildId, -10)
                 "volume_up" -> music.adjustRadioVolume(guildId, 10)
                 "mute" -> music.toggleRadioMute(guildId)
-                "reconnect" -> music.reconnectRadio(guildId)
                 "stop" -> {
                     music.stopRadio(guildId)
-                    stopMetadataReader(guildId)
-                    panelTokens.remove(guildId)
-                    panelJobs.remove(guildId)?.cancel()
-                    activePanels.remove(guildId)
+                    endedMetadata = stopPanelTracking(guildId).second
                     null
                 }
                 else -> {
@@ -321,9 +375,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
             }
             if (action == "stop") {
                 interaction.updatePublicMessage {
-                    content = "Radio dihentikan."
-                    embeds = mutableListOf()
-                    components = mutableListOf()
+                    buildRadioPanel(state, endedMetadata, stopped = true)
                 }
             } else if (updated != null) {
                 interaction.updatePublicMessage { buildRadioPanel(updated) }
@@ -558,19 +610,24 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
         }
     }
 
-    private suspend fun finishPanel(kord: Kord, guildId: String) {
-        stopMetadataReader(guildId)
+    private fun stopPanelTracking(guildId: String): Pair<RadioPanelRef?, RadioPanelMetadata?> {
+        val metadata = synchronized(metadataLock) { metadataStates[guildId] }
+        val reference = activePanels.remove(guildId)
         panelTokens.remove(guildId)
         panelJobs.remove(guildId)?.cancel()
-        val reference = activePanels.remove(guildId) ?: return
+        stopMetadataReader(guildId)
+        return reference to metadata
+    }
+
+    private suspend fun finishPanel(kord: Kord, guildId: String, state: RadioPlaybackState) {
+        val (reference, metadata) = stopPanelTracking(guildId)
+        if (reference == null) return
         try {
             val channel = kord.getChannel(Snowflake(reference.channelId)) as? MessageChannelBehavior
                 ?: return
             val message = channel.getMessage(Snowflake(reference.messageId))
             message.edit {
-                content = "Radio dihentikan."
-                embeds = mutableListOf()
-                components = mutableListOf()
+                buildRadioPanel(state, metadata, stopped = true)
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -581,24 +638,15 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
 
     private fun MessageBuilder.buildRadioPanel(
         state: RadioPlaybackState,
-        metadata: RadioPanelMetadata? = metadataStates[state.guildId]
+        metadata: RadioPanelMetadata? = metadataStates[state.guildId],
+        stopped: Boolean = false
     ) {
         content = null
         embeds = mutableListOf()
         components = mutableListOf()
-        val statusText = state.status.uppercase(Locale.ROOT)
-        val currentTrack = metadata?.currentTrack
-        val nowPlaying = when {
-            currentTrack == null && metadata?.status == "checking" -> "Mencari metadata ICY…"
-            currentTrack == null && metadata?.status == "listening" -> "Menunggu tajuk lagu…"
-            currentTrack == null && metadata?.status == "unsupported" -> "Stesen tidak menyediakan metadata ICY."
-            currentTrack == null -> "Metadata belum tersedia."
-            currentTrack.artist.isNotBlank() && currentTrack.title.isNotBlank() ->
-                safe(currentTrack.artist).take(200) + " — " + safe(currentTrack.title).take(300)
-            else -> safe(currentTrack.streamTitle).take(450)
-        }
-        val stationInfo = metadata?.stationInfo
-        val stationInfoText = stationInfo?.let { info ->
+        val statusText = RadioPanelPresentation.statusText(state.status, stopped)
+        val nowPlaying = safe(RadioPanelPresentation.currentTrackText(metadata, stopped)).take(1000)
+        val stationInfoText = metadata?.stationInfo?.let { info ->
             buildList {
                 if (info.name.isNotBlank() && !info.name.equals(state.stationName, ignoreCase = true)) {
                     add("Name: " + safe(info.name).take(200))
@@ -616,16 +664,32 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
             }
             (index + 1).toString() + ". " + safe(label).take(180)
         }.joinToString("\n").take(1000)
+        val started = if (state.startedAtMillis > 0L) {
+            "<t:" + (state.startedAtMillis / 1000L) + ":R>"
+        } else "Belum LIVE"
 
         embed {
-            color = when (state.status) {
-                "live" -> Color(0x57F287)
-                "reconnecting" -> Color(0xFAA61A)
-                "paused" -> Color(0x5865F2)
-                else -> Color(0x747F8D)
+            color = if (stopped) {
+                Color(0x747F8D)
+            } else {
+                when (state.status) {
+                    "live" -> Color(0x57F287)
+                    "reconnecting" -> Color(0xFAA61A)
+                    "paused" -> Color(0x5865F2)
+                    else -> Color(0xFAA61A)
+                }
             }
-            title = "KIRIN RADIO • LIVE PLAYER"
-            description = "Station: **" + safe(state.stationName) + "**\nStatus: **" + statusText + "**"
+            title = if (stopped) "KIRIN RADIO • SESSION ENDED" else "KIRIN RADIO • LIVE PLAYER"
+            description = if (stopped) {
+                RadioPanelPresentation.endedDescription(safe(state.stationName), state.voiceChannelId)
+            } else {
+                "**" + safe(state.stationName) + "**\nRadio internet • Dedicated playback"
+            }
+            field {
+                name = "STATUS"
+                value = statusText
+                inline = true
+            }
             field {
                 name = "VOLUME"
                 value = if (state.muted) "MUTED" else state.volume.toString() + "%"
@@ -633,19 +697,27 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
             }
             field {
                 name = "LIVE SINCE"
-                value = if (state.startedAtMillis > 0L) {
-                    "<t:" + (state.startedAtMillis / 1000L) + ":R>"
-                } else "—"
+                value = started
                 inline = true
             }
             field {
-                name = "VOICE"
+                name = "VOICE CHANNEL"
                 value = if (state.voiceChannelId.isNotBlank()) "<#" + state.voiceChannelId + ">" else "—"
                 inline = true
             }
             field {
-                name = "NOW PLAYING"
-                value = nowPlaying.ifBlank { "Metadata belum tersedia." }.take(1000)
+                name = "STREAM SOURCE"
+                value = safeHost(state.streamUrl)
+                inline = true
+            }
+            field {
+                name = "STATION"
+                value = safe(state.stationName).take(200)
+                inline = true
+            }
+            field {
+                name = if (stopped) "LAST TRACK" else "NOW PLAYING"
+                value = nowPlaying.ifBlank { "Metadata belum tersedia." }
                 inline = false
             }
             if (stationInfoText.isNotBlank()) {
@@ -655,52 +727,51 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                     inline = false
                 }
             }
-            if (historyText.isNotBlank()) {
-                field {
-                    name = "RECENT TRACKS"
-                    value = historyText
-                    inline = false
-                }
-            }
             field {
-                name = "STREAM SOURCE"
-                value = safeHost(state.streamUrl)
+                name = "RECENT TRACKS · LAST 5"
+                value = historyText.ifBlank { "Belum ada rekod lagu." }
                 inline = false
             }
-            if (!state.lastError.isNullOrBlank()) {
+            if (!state.lastError.isNullOrBlank() && !stopped) {
                 field {
                     name = "CONNECTION"
                     value = safe(state.lastError).take(900)
                     inline = false
                 }
             }
-            if (metadata?.artwork?.let { RadioArtworkPolicy.isTrustedArtworkUrl(it.url) } == true) {
-                thumbnail { url = metadata.artwork.url }
+            RadioPanelPresentation.artworkUrl(metadata)?.let { artworkUrl ->
+                thumbnail { url = artworkUrl }
             }
-            footer { text = "Kirin Radio • Dedicated controls • ICY metadata and artwork" }
-        }
-        actionRow {
-            interactionButton(ButtonStyle.Primary, "kirin_radio:pause:" + state.guildId) {
-                label = if (state.paused) "Resume" else "Pause"
-            }
-            interactionButton(ButtonStyle.Secondary, "kirin_radio:volume_down:" + state.guildId) {
-                label = "Vol -"
-                disabled = state.volume <= 0
-            }
-            interactionButton(ButtonStyle.Secondary, "kirin_radio:volume_up:" + state.guildId) {
-                label = "Vol +"
-                disabled = state.volume >= 150
-            }
-            interactionButton(ButtonStyle.Secondary, "kirin_radio:mute:" + state.guildId) {
-                label = if (state.muted) "Unmute" else "Mute"
-            }
-            interactionButton(ButtonStyle.Secondary, "kirin_radio:reconnect:" + state.guildId) {
-                label = "Reconnect"
+            footer {
+                text = if (stopped) {
+                    "Kirin Radio • Sesi tamat • Gunakan /radio play untuk mula semula"
+                } else {
+                    "Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player"
+                }
             }
         }
         actionRow {
-            interactionButton(ButtonStyle.Danger, "kirin_radio:stop:" + state.guildId) {
-                label = "Stop Radio"
+            RadioPanelPresentation.controlActions.forEach { action ->
+                val label = when (action) {
+                    "pause" -> if (state.paused) "Resume" else "Pause"
+                    "volume_down" -> "Vol −"
+                    "volume_up" -> "Vol +"
+                    "mute" -> if (state.muted) "Unmute" else "Mute"
+                    "stop" -> "Stop"
+                    else -> action
+                }
+                val style = when (action) {
+                    "pause" -> if (state.paused) ButtonStyle.Success else ButtonStyle.Primary
+                    "mute" -> if (state.muted) ButtonStyle.Success else ButtonStyle.Secondary
+                    "stop" -> ButtonStyle.Danger
+                    else -> ButtonStyle.Secondary
+                }
+                interactionButton(style, "kirin_radio:" + action + ":" + state.guildId) {
+                    this.label = label
+                    disabled = stopped ||
+                        (action == "volume_down" && state.volume <= 0) ||
+                        (action == "volume_up" && state.volume >= 150)
+                }
             }
         }
     }
