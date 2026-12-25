@@ -4,7 +4,21 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 00:29 MYT_
+_Generated: 26 Dec 2026 • 00:30 MYT_
+
+## 26 Dec 2026 • 00:30 MYT — `ce87b74`
+
+**Correct Android utility dice regression assertion**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ce87b742b749c4842a1b46b68f0cc54160c08dd3)
+
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/UtilityCalculatorTest.kt`
+
+## 26 Dec 2026 • 00:30 MYT — `d94368f`
+
+**Fix Android utility calculator exponent evaluation**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d94368f6f83ba840a146e68b3a36588f92cccf1e)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/UtilityCalculator.kt`
 
 ## 26 Dec 2026 • 00:29 MYT — `f0f976d`
 
@@ -711,20 +725,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/aa5d29ec4ba96cfa386ad335475ce811c9a23092)
 
 - ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:06 MYT — `d09734d`
-
-**Point 0.3.26 notes to latest Android verification**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d09734d46c4534f546660b9643d73743e44b2a7b)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:06 MYT — `5d94ef1`
-
-**Document spaced Kirin Bots dashboard branding**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5d94ef1a988ee13c3ea4624823afa17efd320f4d)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
 
 ---
 
