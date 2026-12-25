@@ -6,6 +6,13 @@ _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
 _Generated: 25 Dec 2026 • 22:20 MYT_
 
+## 25 Dec 2026 • 22:20 MYT — `33e04e3`
+
+**test(radio): verify artwork thumbnails and URL trust**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/33e04e3c50a5f45d0535265d0609f8de8555bc11)
+
+- ✏️ Updated: `windows-python/tests/test_radio.py`
+
 ## 25 Dec 2026 • 22:20 MYT — `15daa7c`
 
 **fix(radio): add Python track artwork lookup**  
@@ -712,13 +719,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/798f0102a1d868042c40ac34cf1d46856b3e19dd)
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 21 Dec 2026 • 20:33 MYT — `fd881e2`
-
-**test(python): expect MAL news info button label**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fd881e2c730f3e7ccc0f3a749c17f1a09b199f5a)
-
-- ✏️ Updated: `windows-python/tests/test_anime_integrations.py`
 
 ---
 
