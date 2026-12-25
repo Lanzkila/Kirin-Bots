@@ -4,7 +4,21 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:20 MYT_
+_Generated: 25 Dec 2026 • 22:39 MYT_
+
+## 25 Dec 2026 • 22:39 MYT — `44e83c2`
+
+**feat(radio): show session ended panel after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/44e83c2c7b72ba5031d1a325b4e31068f744bb29)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
+
+## 25 Dec 2026 • 22:39 MYT — `fe93e83`
+
+**feat(radio): show session ended panel after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fe93e83a1c95677a2f0f799348c9e90314a824c0)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 25 Dec 2026 • 22:20 MYT — `9b42489`
 
@@ -696,20 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/57126097c99de30f2edadab2d03360ecd3ab7427)
 
 - ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
-
-## 24 Dec 2026 • 01:28 MYT — `ad5be84`
-
-**docs(nodejs): record successful expanded lyrics CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad5be845b795ee80e21a700f868e2ad6b302674b)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:28 MYT — `4d094f0`
-
-**docs(nodejs): close expanded lyrics CI checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4d094f0bf66873d375bd755c255e89d732cd89c1)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
