@@ -972,6 +972,7 @@ function createRadioManager(options = {}) {
     return current;
   }
 
+  // Keep the panel visible in a final session-ended state after playback is stopped.
   function panelPayload(sessionValue, stopped = false, withControls = true) {
     const session = sessionValue;
     const status = stopped ? 'SESSION ENDED'
