@@ -26,13 +26,13 @@ def evaluate_expression(expression: str) -> float:
     if not isinstance(expression, str) or not expression.strip() or len(expression) > MAX_EXPRESSION_LENGTH:
         raise ValueError("Masukkan formula matematik yang sah (maksimum 160 aksara).")
     try:
-        tree = ast.parse(expression, mode="eval")
+        tree = ast.parse(expression.replace("^", "**"), mode="eval")
     except (SyntaxError, ValueError) as error:
         raise ValueError("Formula matematik tidak sah.") from error
     nodes = list(ast.walk(tree))
     if len(nodes) > 100: raise ValueError("Formula terlalu panjang.")
     allowed = (ast.Expression, ast.Constant, ast.BinOp, ast.UnaryOp, ast.Call, ast.Name, ast.Load,
-               ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow, ast.BitXor, ast.UAdd, ast.USub)
+               ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Mod, ast.Pow, ast.UAdd, ast.USub)
     if any(not isinstance(node, allowed) for node in nodes): raise ValueError("Formula mengandungi operasi yang tidak dibenarkan.")
     if any(isinstance(node, ast.Constant) and (isinstance(node.value, bool) or not isinstance(node.value, (int, float))) for node in nodes):
         raise ValueError("Formula hanya menerima nombor.")
@@ -86,7 +86,7 @@ def evaluate_expression(expression: str) -> float:
                 elif isinstance(node.op, ast.Mod):
                     if right == 0: raise ValueError("Tidak boleh bahagi dengan sifar.")
                     result = math.fmod(left, right)
-                elif isinstance(node.op, (ast.Pow, ast.BitXor)):
+                elif isinstance(node.op, ast.Pow):
                     if abs(right) > 100: raise ValueError("Kuasa terlalu besar.")
                     result = left ** right
                 else: raise ValueError("Operator tidak disokong.")
@@ -95,9 +95,11 @@ def evaluate_expression(expression: str) -> float:
                 raise ValueError("Hasil pengiraan terlalu besar atau tidak sah.") from error
             return safe_result(result)
         if isinstance(node, ast.Call):
-            if not isinstance(node.func, ast.Name) or node.func.id.lower() not in functions or node.keywords:
+            if not isinstance(node.func, ast.Name) or node.keywords:
                 raise ValueError("Fungsi kalkulator tidak dibenarkan.")
             name = node.func.id.lower()
+            if name not in functions:
+                raise ValueError(f"Fungsi kalkulator tidak dibenarkan atau tidak dikenali: {name}().")
             if len(node.args) > 8: raise ValueError("Terlalu banyak argumen fungsi.")
             args = [evaluate(argument) for argument in node.args]
             minimum, maximum, function = functions[name]

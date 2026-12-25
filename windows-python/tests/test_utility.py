@@ -85,6 +85,8 @@ class CurrencyRateTests(unittest.TestCase):
         self.assertEqual(evaluate_expression("max(8, 2, 5)"), 8.0)
         self.assertEqual(evaluate_expression("deg(pi)"), 180.0)
         self.assertEqual(evaluate_expression("2^3^2"), 512.0)
+        self.assertEqual(evaluate_expression("2^-2"), 0.25)
+        self.assertEqual(evaluate_expression("-2^2"), -4.0)
 
     def test_scientific_calculator_rejects_invalid_domains_and_names(self):
         with self.assertRaisesRegex(ValueError, "negatif"): evaluate_expression("sqrt(-1)")
