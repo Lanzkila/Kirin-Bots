@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 21:40 MYT_
+_Generated: 25 Dec 2026 • 22:20 MYT_
+
+## 25 Dec 2026 • 22:19 MYT — `824db42`
+
+**fix(radio): allow title-only artwork lookup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/824db429eda73d5fd40c57797bc41218837d3f08)
+
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
 
 ## 25 Dec 2026 • 21:40 MYT — `ec13776`
 
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c8661f8867b2a158f7f5d8495e0cc1e15306e769)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:27 MYT — `0a91c68`
-
-**docs(nodejs): add queued lyric prefetch note**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a91c6853dc0078415a8053265f6ab6e69b97b4a)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
