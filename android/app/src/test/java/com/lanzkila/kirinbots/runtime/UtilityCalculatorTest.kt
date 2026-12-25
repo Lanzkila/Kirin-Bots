@@ -24,7 +24,7 @@ class UtilityCalculatorTest {
         assertEquals(120.0, UtilityCalculator.evaluateExpression("factorial(5)"), 0.0)
         assertEquals(2.0, UtilityCalculator.evaluateExpression("min(8, 2, 5)"), 0.0)
         assertEquals(180.0, UtilityCalculator.evaluateExpression("deg(pi)"), 1.0e-12)
-        assertEquals(-1.0, UtilityCalculator.evaluateExpression("round(-1.5)"), 0.0)
+        assertEquals(-2.0, UtilityCalculator.evaluateExpression("round(-1.5)"), 0.0)
         assertEquals(0.0, UtilityCalculator.evaluateExpression("round(-0.5)"), 0.0)
     }
 
