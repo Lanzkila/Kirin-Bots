@@ -592,6 +592,15 @@ test('creates a dedicated radio panel with independent playback and volume contr
   );
   assert.equal(panel.embeds[0].data.thumbnail, undefined);
 
+  const stoppedPanel = manager.panelPayload(session, true);
+  const stoppedFields = stoppedPanel.embeds[0].data.fields;
+  assert.equal(stoppedPanel.embeds[0].data.title, 'KIRIN RADIO • SESSION ENDED');
+  assert.match(stoppedPanel.embeds[0].data.description, /Sesi radio tamat/);
+  assert.match(stoppedPanel.embeds[0].data.description, /Radio dihentikan/);
+  assert.equal(stoppedFields.find(field => field.name === 'STATUS').value, 'SESSION ENDED');
+  assert.equal(stoppedFields.find(field => field.name === 'LAST TRACK').value, 'Tiada metadata lagu direkodkan.');
+  assert.ok(stoppedPanel.components[0].components.every(button => button.disabled));
+
   const makeInteraction = action => {
     const interaction = {
       customId: 'kirin_radio:' + action + ':12345678901234567',
