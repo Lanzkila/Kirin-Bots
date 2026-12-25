@@ -207,7 +207,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                 interaction.respondEphemeral { content = "Radio dihentikan dan bot meninggalkan voice channel." }
             }
             else -> interaction.respondEphemeral {
-                content = "Gunakan /radio list, play, nowplaying, stop, add atau remove."
+                content = "Gunakan /radio list, play, nowplaying, reconnect, stop, add atau remove."
             }
         }
         return true

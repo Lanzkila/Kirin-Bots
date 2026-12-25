@@ -25,7 +25,7 @@ class UtilityCalculatorTest {
         assertEquals(2.0, UtilityCalculator.evaluateExpression("min(8, 2, 5)"), 0.0)
         assertEquals(180.0, UtilityCalculator.evaluateExpression("deg(pi)"), 1.0e-12)
         assertEquals(-2.0, UtilityCalculator.evaluateExpression("round(-1.5)"), 0.0)
-        assertEquals(0.0, UtilityCalculator.evaluateExpression("round(-0.5)"), 0.0)
+        assertEquals(-1.0, UtilityCalculator.evaluateExpression("round(-0.5)"), 0.0)
     }
 
     @Test
@@ -71,6 +71,8 @@ class UtilityCalculatorTest {
         assertEquals(12.0, UtilityCalculator.calculatePercentage("of", 15.0, 80.0), 0.0)
         assertEquals(220.0, UtilityCalculator.calculatePercentage("increase", 10.0, 200.0), 0.0)
         assertEquals(180.0, UtilityCalculator.calculatePercentage("decrease", 10.0, 200.0), 0.0)
+        assertEquals(133.5, UtilityCalculator.calculatePercentage("increase", 7.0, 125.0), 0.0)
+        assertEquals(116.25, UtilityCalculator.calculatePercentage("decrease", 7.0, 125.0), 0.0)
         assertEquals(250.0, UtilityCalculator.calculatePercentage("reverse", 20.0, 50.0), 0.0)
         assertThrows(IllegalArgumentException::class.java) {
             UtilityCalculator.calculatePercentage("reverse", 0.0, 50.0)

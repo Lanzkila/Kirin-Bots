@@ -429,8 +429,8 @@ internal object UtilityCalculator {
                 }
                 amount / (percentage / 100.0)
             }
-            "increase" -> amount * (1.0 + percentage / 100.0)
-            "decrease" -> amount * (1.0 - percentage / 100.0)
+            "increase" -> amount * (100.0 + percentage) / 100.0
+            "decrease" -> amount * (100.0 - percentage) / 100.0
             else -> throw IllegalArgumentException("Operasi peratus tidak dikenali.")
         }
         return validate(result)
