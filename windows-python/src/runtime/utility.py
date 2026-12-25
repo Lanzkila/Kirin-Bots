@@ -109,10 +109,17 @@ def calculate_percentage(operation: str, percentage: float, amount: float) -> fl
     rate, value = float(percentage), float(amount)
     if not math.isfinite(rate) or rate < 0 or rate > 1_000_000 or not math.isfinite(value):
         raise ValueError("Nilai peratus atau jumlah tidak sah.")
-    if operation == "of": return value * rate / 100
-    if operation == "increase": return value * (1 + rate / 100)
-    if operation == "decrease": return value * (1 - rate / 100)
-    raise ValueError("Operasi peratus tidak dikenali.")
+    if operation == "of":
+        result = value * rate / 100
+    elif operation == "increase":
+        result = value * (1 + rate / 100)
+    elif operation == "decrease":
+        result = value * (1 - rate / 100)
+    else:
+        raise ValueError("Operasi peratus tidak dikenali.")
+    if not math.isfinite(result):
+        raise ValueError("Hasil peratus terlalu besar atau tidak sah.")
+    return float(format(result, ".12g"))
 
 
 def calculate_bmi(weight_kg: float, height_cm: float) -> tuple[float, str]:

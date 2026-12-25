@@ -144,10 +144,13 @@ function calculatePercentage(operation, percentage, amount) {
   if (!Number.isFinite(rate) || rate < 0 || rate > 1000000 || !Number.isFinite(value)) {
     throw new Error('Nilai peratus atau jumlah tidak sah.');
   }
-  if (operation === 'of') return value * rate / 100;
-  if (operation === 'increase') return value * (1 + rate / 100);
-  if (operation === 'decrease') return value * (1 - rate / 100);
-  throw new Error('Operasi peratus tidak dikenali.');
+  let result;
+  if (operation === 'of') result = value * rate / 100;
+  else if (operation === 'increase') result = value * (1 + rate / 100);
+  else if (operation === 'decrease') result = value * (1 - rate / 100);
+  else throw new Error('Operasi peratus tidak dikenali.');
+  if (!Number.isFinite(result)) throw new Error('Hasil peratus terlalu besar atau tidak sah.');
+  return Number(result.toPrecision(12));
 }
 
 function calculateBmi(weightKg, heightCm) {
