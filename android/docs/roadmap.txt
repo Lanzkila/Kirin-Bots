@@ -1,5 +1,6 @@
 Android — Node.js feature parity expansion (WIP 2026-12-25)
 - [WIP] Compare the active Windows Node.js command modules with the Android Kotlin runtime; preserve Android-native architecture and existing command registrations.
+- [WIP] Port Node.js `/utility` and text-prefix aliases `~calc`, `~currency`, `~unit`, `~percent`, `~time`, `~bmi` and `~random` into the Kotlin runtime: scientific calculator, Frankfurter rates, seven unit categories, percentage operations, IANA time conversion, adult BMI reference and random generator. Kotlin engine, command handler and regression tests are added; fresh Android CI and controlled Discord acceptance are still required.
 - [WIP] Port `/yt` and `~yt` / `~youtube`: strict YouTube single-video URL validation, canonical Discord native-preview URL, metadata lookup and compact thumbnail/details embed. Keep `/video` separate.
 - [WIP] Port global owner-controlled `/presence set|auto|status|reset` using the existing Android Presence settings/manager; deny the command when application-owner verification fails.
 - [WIP] Port per-server `/radio` and `<prefix>radio`: saved Station IDs, add/remove/list, temporary stream URLs, raw HTTP(S)-to-Opus playback through FFmpegKit, Pause/Resume, volume, mute, reconnect, stop and a separate live-updating panel.
