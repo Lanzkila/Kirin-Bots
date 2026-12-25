@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:57 MYT_
+_Generated: 25 Dec 2026 • 22:58 MYT_
+
+## 25 Dec 2026 • 22:57 MYT — `2579954`
+
+**fix(utility): allow power alias in Python calculator**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/25799540f5050e1ca305a63243b74d6b8940f102)
+
+- ✏️ Updated: `windows-python/src/runtime/utility.py`
 
 ## 25 Dec 2026 • 22:56 MYT — `926af14`
 
@@ -708,17 +715,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f22c004fd7aab47c1a1238ec1cc53b7fffec8010)
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 22 Dec 2026 • 00:34 MYT — `5ef645e`
-
-**feat(python): redesign music playlist library panel**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5ef645e6e69e47a16400f1977cf714fd2ab92fe2)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-- ✏️ Updated: `windows-python/src/storage/music_store.py`
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-- ✏️ Updated: `windows-python/tests/test_music_store.py`
 
 ---
 
