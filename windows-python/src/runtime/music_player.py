@@ -88,9 +88,21 @@ class DiscordMusicPlayer:
         self._presence_listener: Callable[[], Any] | None = None
         self._checkpoint_task: asyncio.Task[None] | None = None
         self._shutting_down = False
+        self._external_audio_guard: Callable[[str], bool] | None = None
 
     def set_panel_manager(self, manager: Any) -> None:
         self._panel_manager = manager
+
+    def set_external_audio_guard(self, guard: Callable[[str], bool] | None) -> None:
+        """Block Music Player audio actions while another runtime owns guild audio."""
+        if guard is not None and not callable(guard):
+            raise TypeError("External audio guard mesti boleh dipanggil.")
+        self._external_audio_guard = guard
+
+    def _ensure_audio_available(self, guild_id: object) -> None:
+        guard = self._external_audio_guard
+        if guard is not None and guard(str(guild_id)):
+            raise RuntimeError("Kirin Radio sedang aktif. Hentikan Radio dahulu sebelum menggunakan Music Player.")
 
     def set_presence_listener(self, listener: Callable[[], Any] | None) -> None:
         """Register the callback used to refresh Discord Presence on player state changes."""
@@ -218,6 +230,7 @@ class DiscordMusicPlayer:
         if guild is None:
             return
         gid = str(guild.id)
+        self._ensure_audio_available(gid)
         settings = self._settings(gid)
         snapshot = await self._queue.snapshot(gid)
         raw_idle = settings.get("idleMinutes", 5)
@@ -237,6 +250,7 @@ class DiscordMusicPlayer:
         if guild is None or member is None:
             raise ValueError("Server dan ahli Discord diperlukan.")
         gid = str(guild.id)
+        self._ensure_audio_available(gid)
         lock = self._vote_locks.setdefault(gid, asyncio.Lock())
         async with lock:
             settings = self._settings(gid)
@@ -376,6 +390,7 @@ class DiscordMusicPlayer:
         if guild is None:
             raise ValueError("Server tidak dijumpai.")
         gid = str(guild.id)
+        self._ensure_audio_available(gid)
         active = await self._queue.snapshot(gid)
         if active.get("current") is not None or active.get("queue"):
             raise RuntimeError("Sesi muzik sedang aktif. Hentikan sesi semasa dahulu.")
@@ -444,6 +459,7 @@ class DiscordMusicPlayer:
         if guild is None or isinstance(attempts, bool) or not 1 <= int(attempts) <= 3:
             return False
         gid, slot = self._slot(guild.id)
+        self._ensure_audio_available(gid)
         snapshot = await self._queue.snapshot(gid)
         if snapshot.get("current") is None:
             return False
@@ -609,6 +625,7 @@ class DiscordMusicPlayer:
         if guild is None or channel is None:
             raise ValueError("Guild dan voice channel diperlukan.")
         gid = str(guild.id)
+        self._ensure_audio_available(gid)
         self._guild_refs[gid] = guild
         self._cancel_idle(gid)
 
@@ -652,6 +669,7 @@ class DiscordMusicPlayer:
         if guild is None or channel is None:
             raise ValueError("Masuk voice channel dahulu.")
 
+        self._ensure_audio_available(guild.id)
         self._cancel_idle(guild.id)
         await self.connect(
             guild, channel,
@@ -731,6 +749,7 @@ class DiscordMusicPlayer:
                 voice = getattr(guild, "voice_client", None)
                 if track is None:
                     return False
+                self._ensure_audio_available(gid)
                 if not self._connected(voice):
                     return False
                 if slot.preparing or slot.source is not None or self._playing(voice) or self._paused(voice):
@@ -969,6 +988,7 @@ class DiscordMusicPlayer:
 
     async def pause(self, guild: Any) -> bool:
         gid = str(guild.id)
+        self._ensure_audio_available(gid)
         voice = getattr(guild, "voice_client", None)
         if not self._connected(voice) or not self._playing(voice):
             return False
@@ -983,6 +1003,7 @@ class DiscordMusicPlayer:
 
     async def resume(self, guild: Any) -> bool:
         gid = str(guild.id)
+        self._ensure_audio_available(gid)
         voice = getattr(guild, "voice_client", None)
         if not self._connected(voice) or not self._paused(voice):
             return False
@@ -996,6 +1017,7 @@ class DiscordMusicPlayer:
             raise
 
     async def skip(self, guild: Any) -> bool:
+        self._ensure_audio_available(guild.id)
         gid, slot = self._slot(guild.id)
         self._votes.pop(gid, None)
         self._vote_track_ids.pop(gid, None)
@@ -1033,6 +1055,7 @@ class DiscordMusicPlayer:
         """Cancel a specific current or queued request without recording it as played."""
         if guild is None:
             raise ValueError("Server Discord diperlukan.")
+        self._ensure_audio_available(guild.id)
         wanted = str(request_id or "").strip()
         if not wanted:
             raise ValueError("ID request tidak sah.")
@@ -1081,6 +1104,7 @@ class DiscordMusicPlayer:
 
     async def previous(self, guild: Any) -> bool:
         """Replay the latest completed track and retain the active track as next."""
+        self._ensure_audio_available(guild.id)
         gid, slot = self._slot(guild.id)
         voice = getattr(guild, "voice_client", None)
         async with slot.lock:
@@ -1113,6 +1137,7 @@ class DiscordMusicPlayer:
         return True
 
     async def set_volume(self, guild: Any, value: object) -> int:
+        self._ensure_audio_available(guild.id)
         gid, slot = self._slot(guild.id)
         before = await self._queue.snapshot(gid)
         volume = await self._queue.set_volume(gid, value)
@@ -1148,6 +1173,7 @@ class DiscordMusicPlayer:
         return volume
 
     async def stop(self, guild: Any, *, disconnect: bool = False) -> bool:
+        self._ensure_audio_available(guild.id)
         gid, slot = self._slot(guild.id)
         self._cancel_idle(gid)
         self._votes.pop(gid, None)

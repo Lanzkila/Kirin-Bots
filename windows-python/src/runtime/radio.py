@@ -545,7 +545,14 @@ class RadioRuntime:
         session = self.sessions.get(guild_id)
         if session is None or session.stopping or session.generation != generation:
             return
+        source = session.source
         session.source = None
+        cleanup = getattr(source, "cleanup", None)
+        if callable(cleanup):
+            try:
+                cleanup()
+            except Exception:
+                self.logger.debug("[Radio] AudioSource cleanup selepas tamat gagal.", exc_info=True)
         if error is not None:
             self.logger.warning("[Radio] Audio stream terhenti untuk guild %s: %s", guild_id, error)
         if session.manual_reconnect or session.reconnect_task is not None:
@@ -568,10 +575,20 @@ class RadioRuntime:
                 await asyncio.sleep(delay)
                 try:
                     voice = getattr(session.guild, "voice_client", None)
-                    if not self._connected(voice):
-                        channel = self._find_voice_channel(session.guild, session.voice_channel_id)
-                        if channel is None:
-                            raise RuntimeError("Voice channel radio tidak lagi wujud.")
+                    channel = self._find_voice_channel(session.guild, session.voice_channel_id)
+                    if channel is None:
+                        raise RuntimeError("Voice channel radio tidak lagi wujud.")
+                    if self._connected(voice):
+                        current_channel = getattr(voice, "channel", None)
+                        if str(getattr(current_channel, "id", "")) != session.voice_channel_id:
+                            mover = getattr(voice, "move_to", None)
+                            if callable(mover):
+                                await mover(channel)
+                            else:
+                                await voice.disconnect(force=True)
+                                voice = await channel.connect(timeout=20.0, reconnect=True)
+                                session.owned_connection = True
+                    else:
                         voice = await channel.connect(timeout=20.0, reconnect=True)
                         session.owned_connection = True
                     session.voice = voice
@@ -622,10 +639,20 @@ class RadioRuntime:
                 session.voice.stop()
                 await asyncio.sleep(0.15)
             voice = getattr(session.guild, "voice_client", None)
-            if not self._connected(voice):
-                channel = self._find_voice_channel(session.guild, session.voice_channel_id)
-                if channel is None:
-                    raise RuntimeError("Voice channel radio tidak lagi wujud.")
+            channel = self._find_voice_channel(session.guild, session.voice_channel_id)
+            if channel is None:
+                raise RuntimeError("Voice channel radio tidak lagi wujud.")
+            if self._connected(voice):
+                current_channel = getattr(voice, "channel", None)
+                if str(getattr(current_channel, "id", "")) != session.voice_channel_id:
+                    mover = getattr(voice, "move_to", None)
+                    if callable(mover):
+                        await mover(channel)
+                    else:
+                        await voice.disconnect(force=True)
+                        voice = await channel.connect(timeout=20.0, reconnect=True)
+                        session.owned_connection = True
+            else:
                 voice = await channel.connect(timeout=20.0, reconnect=True)
                 session.owned_connection = True
             session.voice = voice
@@ -837,7 +864,8 @@ class RadioRuntime:
             inline=False,
         )
         embed.set_footer(text="Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player")
-        embed.timestamp = time.time()
+        from datetime import datetime, timezone
+        embed.timestamp = datetime.now(timezone.utc)
         view = RadioPanelView(self, session, stopped=stopped).view
         return embed, view
 

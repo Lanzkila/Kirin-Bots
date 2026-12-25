@@ -108,6 +108,13 @@ class MusicPanelManager:
         self._refresh_requested: set[str] = set()
         self._lyrics_sessions: dict[str, dict[str, Any]] = {}
         self._background_tasks: set[asyncio.Task[Any]] = set()
+        self._external_audio_guard: Any = None
+
+    def set_external_audio_guard(self, guard: Any) -> None:
+        """Prevent Music panel actions from controlling a Radio voice stream."""
+        if guard is not None and not callable(guard):
+            raise TypeError("External audio guard mesti boleh dipanggil.")
+        self._external_audio_guard = guard
 
     def attach(self, guild_id: object, message: Any) -> None:
         gid = _id(guild_id)
@@ -622,6 +629,10 @@ class MusicPanelManager:
         return True
 
     async def _control_guard(self, interaction: Any) -> None:
+        guild = getattr(interaction, "guild", None)
+        guard = self._external_audio_guard
+        if guild is not None and guard is not None and guard(str(guild.id)):
+            raise ValueError("Kirin Radio sedang aktif. Hentikan Radio dahulu sebelum menggunakan kawalan Music Player.")
         from runtime.music_commands import _control_context
         await _control_context(interaction, self._store)
 

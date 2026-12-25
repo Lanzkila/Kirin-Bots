@@ -13,6 +13,7 @@ from core.prefix import DEFAULT_PREFIX, is_valid_prefix
 from runtime.music_player import DiscordMusicPlayer
 from runtime.music_queue import MusicQueueManager
 from runtime.music_panel import MusicPanelManager
+from runtime.radio import RadioRuntime, register_radio_commands
 from runtime.notification_center import NotificationRuntime, register_notification_commands
 from services.yt_dlp import YtDlpClient
 from services.music_lyrics import MusicLyricsService
@@ -183,6 +184,7 @@ def create_bot(
             self._kirin_music_queue = queue
             self._kirin_music_player = player
             self._kirin_music_panel: MusicPanelManager | None = None
+            self._kirin_radio: RadioRuntime | None = None
             self._kirin_notifications = notification_runtime
             self._kirin_anime: Any = None
             self._kirin_social: Any = None
@@ -374,6 +376,12 @@ def create_bot(
             await self.process_commands(message)
 
         async def on_voice_state_update(self, member: Any, before: Any, after: Any) -> None:
+            radio = getattr(self, "_kirin_radio", None)
+            if radio is not None:
+                try:
+                    await radio.on_voice_state_update(member, before, after)
+                except Exception:
+                    self._kirin_logger.exception("[Radio] Voice-state recovery gagal.")
             music_panel = getattr(self, "_kirin_music_panel", None)
             if music_panel is not None:
                 try:
@@ -433,6 +441,12 @@ def create_bot(
                     await healthwatch.shutdown()
                 except Exception:
                     self._kirin_logger.exception("[Health Watch] Shutdown gagal membersihkan poller.")
+            radio = getattr(self, "_kirin_radio", None)
+            if radio is not None:
+                try:
+                    await radio.shutdown()
+                except Exception:
+                    self._kirin_logger.exception("[Radio] Shutdown gagal membersihkan stream radio.")
             try:
                 await self._kirin_music_player.shutdown()
             except Exception:
@@ -458,6 +472,23 @@ def create_bot(
     if callable(set_panel_manager):
         set_panel_manager(music_panel)
     bot._kirin_music_panel = music_panel
+    radio = RadioRuntime(
+        settings.data_dir / "radio-stations.json",
+        ffmpeg_path=settings.ffmpeg_path,
+        queue=queue,
+        music_player=player,
+        discord_module=discord,
+        logger=resolved_logger,
+    )
+    music_panel.set_external_audio_guard(radio.is_active)
+    bot._kirin_radio = radio
+    register_radio_commands(
+        bot,
+        bridge,
+        radio,
+        discord_module=discord,
+        logger=resolved_logger,
+    )
     configured_owner_ids = resolve_owner_ids(settings.bot_owner_id)
 
     async def owner_check(user_id: int) -> bool:
