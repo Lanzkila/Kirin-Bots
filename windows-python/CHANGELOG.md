@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:20 MYT_
+_Generated: 25 Dec 2026 • 22:21 MYT_
+
+## 25 Dec 2026 • 22:21 MYT — `46d033c`
+
+**fix(radio): preserve Python station store with artwork helper**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/46d033cbd167998e3d8ee7394cdcb75a26fd7b68)
+
+- ✏️ Updated: `windows-python/src/runtime/radio.py`
 
 ## 25 Dec 2026 • 22:20 MYT — `33e04e3`
 
@@ -712,13 +719,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3bca247e08774afa74a93601d7ecea986bc0daeb)
 
 - ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 21 Dec 2026 • 21:05 MYT — `798f010`
-
-**fix(music): space player metadata in Python panel**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/798f0102a1d868042c40ac34cf1d46856b3e19dd)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ---
 
