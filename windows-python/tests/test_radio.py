@@ -7,7 +7,14 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from runtime.music_player import DiscordMusicPlayer
-from runtime.radio import RadioRuntime, RadioSession, parse_icy_metadata, parse_icy_station_info, validate_radio_url
+from runtime.radio import (
+    RadioRuntime,
+    RadioSession,
+    is_trusted_artwork_url,
+    parse_icy_metadata,
+    parse_icy_station_info,
+    validate_radio_url,
+)
 
 
 class FakeButton:
@@ -34,12 +41,16 @@ class FakeEmbed:
         self.fields = []
         self.footer = None
         self.timestamp = None
+        self.thumbnail = None
 
     def add_field(self, *, name, value, inline=False):
         self.fields.append({"name": name, "value": value, "inline": inline})
 
     def set_footer(self, *, text):
         self.footer = text
+
+    def set_thumbnail(self, *, url):
+        self.thumbnail = url
 
 
 class FakeDiscord:
@@ -195,6 +206,7 @@ class RadioPanelTests(unittest.TestCase):
         )
         self.assertEqual(embed.title, "KIRIN RADIO • LIVE PLAYER")
         self.assertIsInstance(embed.timestamp, datetime)
+        self.assertIsNone(embed.thumbnail)
         self.assertEqual(
             next(field["value"] for field in embed.fields if field["name"] == "STATION"),
             "Saved Station · ID: a1b2c3d4",
@@ -213,6 +225,114 @@ class RadioPanelTests(unittest.TestCase):
             next(field["value"] for field in embed.fields if field["name"] == "STATUS"),
             "STOPPED",
         )
+
+
+class RadioArtworkTests(unittest.IsolatedAsyncioTestCase):
+    def _session(self):
+        return RadioSession(
+            guild=SimpleNamespace(id="32345678901234567"),
+            voice=None,
+            station={
+                "id": "a1b2c3d4",
+                "name": "Kirin FM",
+                "url": "https://radio.example.com/live",
+                "temporary": False,
+            },
+            voice_channel_id="42345678901234567",
+            owned_connection=False,
+            status="LIVE",
+        )
+
+    async def test_icy_metadata_lookup_sets_trusted_embed_thumbnail(self):
+        calls = []
+
+        async def artwork_lookup(artist, title):
+            calls.append((artist, title))
+            return {
+                "url": "https://is1-ssl.mzstatic.com/image/600x600bb.jpg",
+                "album": "25",
+                "artist": artist,
+                "title": title,
+            }
+
+        runtime = RadioRuntime(
+            Path(tempfile.gettempdir()) / "radio-artwork-unit.json",
+            discord_module=FakeDiscord,
+            artwork_lookup=artwork_lookup,
+        )
+        session = self._session()
+        runtime.sessions[str(session.guild.id)] = session
+        runtime._accept_metadata(
+            session,
+            {"stream_title": "Adele - Hello", "artist": "Adele", "title": "Hello"},
+        )
+        artwork_task = session.artwork_task
+        self.assertIsNotNone(artwork_task)
+        await artwork_task
+
+        self.assertEqual(calls, [("Adele", "Hello")])
+        self.assertEqual(session.artwork_status, "available")
+        embed, _view = runtime.panel_payload(session)
+        self.assertEqual(embed.thumbnail, "https://is1-ssl.mzstatic.com/image/600x600bb.jpg")
+
+    async def test_title_only_metadata_can_still_resolve_artwork(self):
+        calls = []
+
+        async def artwork_lookup(artist, title):
+            calls.append((artist, title))
+            return {
+                "url": "https://is1-ssl.mzstatic.com/image/600x600bb.jpg",
+                "album": "25",
+                "artist": "Adele",
+                "title": title,
+            }
+
+        runtime = RadioRuntime(
+            Path(tempfile.gettempdir()) / "radio-artwork-title-only.json",
+            discord_module=FakeDiscord,
+            artwork_lookup=artwork_lookup,
+        )
+        session = self._session()
+        runtime.sessions[str(session.guild.id)] = session
+        runtime._accept_metadata(
+            session,
+            {"stream_title": "Hello", "artist": "", "title": "Hello"},
+        )
+        artwork_task = session.artwork_task
+        self.assertIsNotNone(artwork_task)
+        await artwork_task
+
+        self.assertEqual(calls, [("", "Hello")])
+        self.assertEqual(session.artwork_status, "available")
+        self.assertTrue(is_trusted_artwork_url(session.artwork["url"]))
+
+    async def test_untrusted_artwork_url_is_never_attached(self):
+        async def artwork_lookup(_artist, _title):
+            return {
+                "url": "https://example.com/fake-cover.jpg",
+                "album": "",
+                "artist": "Adele",
+                "title": "Hello",
+            }
+
+        runtime = RadioRuntime(
+            Path(tempfile.gettempdir()) / "radio-artwork-untrusted.json",
+            discord_module=FakeDiscord,
+            artwork_lookup=artwork_lookup,
+        )
+        session = self._session()
+        runtime.sessions[str(session.guild.id)] = session
+        runtime._accept_metadata(
+            session,
+            {"stream_title": "Adele - Hello", "artist": "Adele", "title": "Hello"},
+        )
+        artwork_task = session.artwork_task
+        self.assertIsNotNone(artwork_task)
+        await artwork_task
+
+        self.assertIsNone(session.artwork)
+        embed, _view = runtime.panel_payload(session)
+        self.assertIsNone(embed.thumbnail)
 
 
 class MusicRadioIsolationTests(unittest.IsolatedAsyncioTestCase):
