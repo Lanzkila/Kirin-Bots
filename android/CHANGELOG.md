@@ -4,7 +4,18 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 00:37 MYT_
+_Generated: 26 Dec 2026 • 01:04 MYT_
+
+## 26 Dec 2026 • 01:04 MYT — `9aee5c8`
+
+**feat(android-radio): port one-row controls and ended session panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9aee5c8d0bc74dfd5622853a5d2810ae2556a267)
+
+- ✏️ Updated: `android/PORT_MAP.md`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioPanelPresentation.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/RadioPanelPresentationTest.kt`
+- ✏️ Updated: `android/docs/roadmap.txt`
 
 ## 26 Dec 2026 • 00:36 MYT — `d945b27`
 
@@ -718,13 +729,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6ce3305655bf98c2b3228d408a591338204f7968)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:33 MYT — `02757f7`
-
-**feat(android): auto-focus nested Engine Updates menu**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/02757f71f997ed9b5d899ff2431f7324ed5d7856)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
 
 ---
 
