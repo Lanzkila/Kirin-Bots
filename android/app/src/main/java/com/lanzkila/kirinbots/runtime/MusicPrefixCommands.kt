@@ -32,7 +32,10 @@ internal object MusicPrefixCommands {
         "karaoke" to "karaoke",
         "skin" to "skin", "playercolor" to "skin", "color" to "skin",
         "lyrics" to "lyrics", "lyric" to "lyrics", "lirik" to "lyrics",
-        "yt" to "youtube", "youtube" to "youtube"
+        "yt" to "youtube", "youtube" to "youtube",
+        "calc" to "utility_calc", "currency" to "utility_currency",
+        "unit" to "utility_unit", "percent" to "utility_percent",
+        "time" to "utility_time", "bmi" to "utility_bmi", "random" to "utility_random"
     )
 
     fun isValidPrefix(value: String): Boolean =
