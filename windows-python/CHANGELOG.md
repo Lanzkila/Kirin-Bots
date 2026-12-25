@@ -4,7 +4,15 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 23:35 MYT_
+_Generated: 25 Dec 2026 • 23:37 MYT_
+
+## 25 Dec 2026 • 23:37 MYT — `07a1934`
+
+**Fix Python scientific calculator exponent parity**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/07a1934c8565d5bc0b5904742437b0b8aeb7c762)
+
+- ✏️ Updated: `windows-python/src/runtime/utility.py`
+- ✏️ Updated: `windows-python/tests/test_utility.py`
 
 ## 25 Dec 2026 • 23:35 MYT — `2997d56`
 
@@ -710,13 +718,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d62a955280a12cafb81e63bc326b9415315c8b8c)
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 22 Dec 2026 • 01:35 MYT — `dc407d3`
-
-**test(music): cover Python queue title reveal and stale actions**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dc407d346517737284c92951c713aa326ac27e4a)
-
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
 
 ---
 
