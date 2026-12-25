@@ -4,7 +4,18 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:41 MYT_
+_Generated: 25 Dec 2026 • 22:55 MYT_
+
+## 25 Dec 2026 • 22:54 MYT — `dbc15af`
+
+**feat(utility): add cross-runtime Discord utility commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbc15afe1630fdfcac6b8f45bbf628db7c4707bd)
+
+- ✏️ Updated: `window-nodejs/package.json`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ➕ Added: `window-nodejs/src/utility.js`
+- ➕ Added: `window-nodejs/test/utility.test.js`
 
 ## 25 Dec 2026 • 22:41 MYT — `0d92149`
 
@@ -701,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **test(nodejs): import complete lyrics provider match helpers**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b69f9b19516ea1397de61b4396bd333a2b7fb3a)
-
-- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
-
-## 24 Dec 2026 • 01:33 MYT — `6bed4f1`
-
-**test(nodejs): cover expanded Morphe-inspired lyric providers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bed4f1501f54f686186ce6f44dd3c81dc3f2a22)
 
 - ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
