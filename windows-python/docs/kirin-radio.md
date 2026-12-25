@@ -26,6 +26,8 @@ Pause · Vol − · Vol + · Mute · Stop
 
 Reconnect is a command rather than a button, because Discord permits at most five buttons in one action row.
 
+When Radio is stopped, its existing panel changes to a **SESSION ENDED** state, identifies the station and last detected track, reports the voice connection state, and disables playback controls. Use `/radio play` or the prefix equivalent to start a new session.
+
 ## Runtime and compatibility
 
 - FFmpeg decodes the HTTP/HTTPS stream to PCM through Pycord's FFmpegPCMAudio; PCMVolumeTransformer provides volume and mute controls.
