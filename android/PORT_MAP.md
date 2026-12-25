@@ -30,6 +30,7 @@ Ported in the source set (independent verification in this repository remains pe
 - Core command handlers: `/ping`, `/help`, `/userinfo`, `/serverinfo`.
 - YouTube parity: `/yt` sends the canonical native Discord preview URL plus a separate metadata embed, selects the highest-quality trusted thumbnail from available metadata, and exposes a `BUKA YOUTUBE` link button; `~yt` and `~youtube` use each server's configured prefix. `/video` remains separate.
 - Global Presence parity: owner-verified `/presence set`, `/presence auto`, `/presence status` and `/presence reset`, backed by the Android Presence manager and persisted settings.
+- Utility parity in progress: Kotlin scientific calculator, seven-category unit converter, percentage operations, IANA timezone conversion, adult BMI reference, random number/dice/coin tools and Frankfurter currency rates with a bounded 15-minute cache; `/utility` plus Node.js text-prefix aliases. Fresh Android CI and Discord acceptance are pending.
 - Internet Radio parity in progress: `/radio` and prefix controls, per-server Station ID store, public-address URL validation, raw FFmpegKit Opus streaming, independent live panel, pause/volume/mute/reconnect/stop controls, ICY `StreamTitle`, station metadata, five-track history and exact-match iTunes artwork lookup restricted to trusted HTTPS `mzstatic.com` URLs. Source/unit verification and live station acceptance remain open.
 - Member and channel moderation ports.
 - AutoMod and temporary-role expiry.
@@ -66,6 +67,7 @@ Not yet accepted as fully working:
 | `social.js`, `telegram-bridge.js`, `notification-center.js`, `health-watch.js` | Port only supported source integrations; use cancellable coroutine jobs, backoff and notification channels instead of unmanaged Node timers. |
 | `music.js`, `music-panel.js` | Progressive Kotlin stream/player, prefix commands, selection menu, panel controls, queue cancellation, library/stats, DJ settings and session lifecycle are implemented in source; audible voice and device acceptance remain open. |
 | `video.js` | Keep URL validation, metadata fields and cache behavior; route Android extraction and downloads through the native `YoutubeDL` adapter. |
+| `utility.js` | Port to `UtilityCommandPort.kt` and `UtilityCalculator.kt`; retain parser-based safe evaluation, conversion semantics, currency-rate source/cache and prefix aliases. Android CI and Discord acceptance remain pending. |
 | `auto-link-publisher.js` | Ported to `AutoLinkPublisherPort.kt`: paste-to-embed Adult Cosplay/Manga/Hentai Anime and L4D2 Steam Workshop/GameMaps links; keeps the existing `VideoCommandPort` separate and unchanged. |
 | `system.js` | Replace executable/version checks and process/memory diagnostics with Android runtime diagnostics. |
 | `full-backup.js` | Rebuild backup/restore using Android app-private files and Storage Access Framework. |
