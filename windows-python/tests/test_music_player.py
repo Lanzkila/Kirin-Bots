@@ -941,5 +941,23 @@ class DiscordMusicPlayerTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+class MusicRadioGuardTests(unittest.IsolatedAsyncioTestCase):
+    async def test_music_player_audio_controls_are_blocked_when_radio_is_active(self):
+        player = DiscordMusicPlayer.__new__(DiscordMusicPlayer)
+        player._external_audio_guard = lambda guild_id: guild_id == "guild-a"
+        guild = SimpleNamespace(id="guild-a")
+        for method, args in (
+            (player.pause, (guild,)),
+            (player.resume, (guild,)),
+            (player.skip, (guild,)),
+            (player.previous, (guild,)),
+            (player.set_volume, (guild, 80)),
+            (player.stop, (guild,)),
+        ):
+            with self.subTest(method=method.__name__):
+                with self.assertRaisesRegex(RuntimeError, "Kirin Radio sedang aktif"):
+                    await method(*args)
+
+
 if __name__ == "__main__":
     unittest.main()

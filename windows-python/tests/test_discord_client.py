@@ -202,8 +202,11 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
                 registered = {command.name for command in bot.bridge_commands}
-                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "social", "video", "telegram", "healthwatch", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "social", "video", "telegram", "healthwatch", "radio", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
                 self.assertLessEqual(len(bot.bridge_commands), 100)
+                radio_group = next(command for command in bot.bridge_commands if command.name == "radio")
+                self.assertEqual({command.name for command in radio_group.subcommands}, {"list", "play", "nowplaying", "reconnect", "stop", "add", "remove"})
+                self.assertIsNotNone(bot._kirin_radio)
                 prefix_group = next(command for command in bot.bridge_commands if command.name == "prefix")
                 presence_group = next(command for command in bot.bridge_commands if command.name == "presence")
                 suggestion_group = next(command for command in bot.bridge_commands if command.name == "suggestconfig")
