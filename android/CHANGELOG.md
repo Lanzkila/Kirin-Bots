@@ -4,7 +4,35 @@
 
 _Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 00:32 MYT_
+_Generated: 26 Dec 2026 • 00:33 MYT_
+
+## 26 Dec 2026 • 00:33 MYT — `5f4ef81`
+
+**Document Android utility parity mapping**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5f4ef813a5d4ad463484254930964c3768401320)
+
+- ✏️ Updated: `android/PORT_MAP.md`
+
+## 26 Dec 2026 • 00:33 MYT — `ee015d1`
+
+**Track Android utility parity port in roadmap**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ee015d14d31ea09ec686d9a4f6f98aafaf8305c1)
+
+- ✏️ Updated: `android/docs/roadmap.txt`
+
+## 26 Dec 2026 • 00:33 MYT — `ee9763f`
+
+**Wire Android utility slash and prefix handlers**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ee9763f3ef292d1e9d58b5a834f3a62a377dc499)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+
+## 26 Dec 2026 • 00:33 MYT — `5e52348`
+
+**Add Node.js utility text-prefix aliases to Android**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e523486fd078b238e9eb2abcf26c1cd218625d9)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicPrefixCommands.kt`
 
 ## 26 Dec 2026 • 00:32 MYT — `68bce84`
 
@@ -695,34 +723,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 
 **docs(android): clarify Language settings cleanup in 0.3.26 notes**  
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/912743f681bd39c82d9c6e34f7a86d8b87523c86)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:12 MYT — `f6fe2fc`
-
-**Document Android Settings layout cleanup in 0.3.26 notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f6fe2fc0b5cc9985794e820a8c115a041472ed9d)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:12 MYT — `8bab803`
-
-**Compact Android settings subpages**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8bab8036765a5a650d9ec1c6854463fb12221ae8)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/AdditionalSettingsPage.kt`
-
-## 22 Dec 2026 • 15:12 MYT — `26c6b0e`
-
-**Remove redundant Android Settings and engine subtitles**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26c6b0e177fc9bab311ea10e93226d5f62298b9a)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerScreen.kt`
-
-## 22 Dec 2026 • 15:09 MYT — `4c0960e`
-
-**Document Android Settings page cleanup in 0.3.26 notes**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4c0960e3f47df8ef6c130fbc9a050369d41ea03f)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
 
