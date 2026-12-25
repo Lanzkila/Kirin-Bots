@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:55 MYT_
+_Generated: 25 Dec 2026 • 22:56 MYT_
+
+## 25 Dec 2026 • 22:55 MYT — `17b4cc0`
+
+**fix(utility): normalize percentage calculation precision**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/17b4cc075e661f38a658d109052cd2fadb390641)
+
+- ✏️ Updated: `window-nodejs/src/utility.js`
 
 ## 25 Dec 2026 • 22:54 MYT — `dbc15af`
 
@@ -707,13 +714,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a3f607d5a50cde19f669f726a354effbca9fbd7)
 
 - ✏️ Updated: `window-nodejs/package.json`
-
-## 24 Dec 2026 • 01:33 MYT — `6b69f9b`
-
-**test(nodejs): import complete lyrics provider match helpers**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b69f9b19516ea1397de61b4396bd333a2b7fb3a)
-
-- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
 ---
 
