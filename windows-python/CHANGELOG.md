@@ -4,7 +4,16 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:41 MYT_
+_Generated: 25 Dec 2026 • 22:55 MYT_
+
+## 25 Dec 2026 • 22:54 MYT — `dbc15af`
+
+**feat(utility): add cross-runtime Discord utility commands**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/dbc15afe1630fdfcac6b8f45bbf628db7c4707bd)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ➕ Added: `windows-python/src/runtime/utility.py`
+- ➕ Added: `windows-python/tests/test_utility.py`
 
 ## 25 Dec 2026 • 22:41 MYT — `4e0851a`
 
@@ -710,13 +719,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(python): show current recommended runtime patch**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72a1b7bf3a0126ee5a0c134f0d609402be734cfe)
-
-- ✏️ Updated: `windows-python/README.md`
-
-## 21 Dec 2026 • 21:51 MYT — `f787c24`
-
-**docs(readme): add runtime badges and dropdown sections**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f787c2405efe59917f5de7778336b6383e40bf67)
 
 - ✏️ Updated: `windows-python/README.md`
 
