@@ -11,6 +11,7 @@ class UtilityCalculationTests(unittest.TestCase):
         self.assertEqual(evaluate_expression("2 + 3 * 4"), 14)
         self.assertEqual(evaluate_expression("sqrt(81) + abs(-2)"), 11)
         self.assertEqual(evaluate_expression("-2**2"), -4)
+        self.assertEqual(evaluate_expression("2^3"), 8)
 
     def test_calculator_rejects_code_and_division_by_zero(self):
         with self.assertRaisesRegex(ValueError, "tidak dibenarkan|tidak disokong"):
@@ -34,8 +35,8 @@ class UtilityCalculationTests(unittest.TestCase):
     def test_timezone_validation_and_conversion(self):
         instant = datetime.fromisoformat("2026-12-25T18:30:00+08:00")
         output = convert_time("Asia/Kuala_Lumpur", "2026-12-25T18:30:00+08:00")
-        self.assertIn("25 December 2026", output)
-        self.assertIn("MYT", output)
+        self.assertIn("2026-12-25", output)
+        self.assertIn("UTC+08:00", output)
         with self.assertRaisesRegex(ValueError, "UTC offset"): convert_time("UTC", "2026-12-25T18:30:00")
         with self.assertRaisesRegex(ValueError, "tidak dikenali"): convert_time("Invalid/Timezone", now=instant)
 

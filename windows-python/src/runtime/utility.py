@@ -59,7 +59,7 @@ def evaluate_expression(expression: str) -> float:
             elif isinstance(node.op, ast.Mod):
                 if right == 0: raise ValueError("Tidak boleh bahagi dengan sifar.")
                 result = math.fmod(left, right)
-            elif isinstance(node.op, ast.Pow):
+            elif isinstance(node.op, (ast.Pow, ast.BitXor)):
                 if abs(right) > 100: raise ValueError("Kuasa terlalu besar.")
                 try: result = left ** right
                 except (OverflowError, ValueError) as error:
@@ -144,7 +144,15 @@ def convert_time(timezone_name: str, date_time: str | None = None, *, now: datet
     else:
         instant = now or datetime.now(timezone.utc)
         if instant.tzinfo is None: raise ValueError("Masa semasa mesti mempunyai zon waktu.")
-    return instant.astimezone(zone).strftime("%A, %d %B %Y • %H:%M:%S %Z (UTC%z)")
+    local = instant.astimezone(zone)
+    offset = local.utcoffset()
+    if offset is None:
+        raise ValueError("Offset zon masa tidak tersedia.")
+    total_minutes = int(offset.total_seconds() // 60)
+    sign = "+" if total_minutes >= 0 else "-"
+    absolute_minutes = abs(total_minutes)
+    offset_text = "UTC" + sign + f"{absolute_minutes // 60:02d}:{absolute_minutes % 60:02d}"
+    return local.strftime("%Y-%m-%d %H:%M:%S") + " " + name + " (" + offset_text + ")"
 
 
 def random_result(mode: str, minimum: int | None = None, maximum: int | None = None) -> str:
