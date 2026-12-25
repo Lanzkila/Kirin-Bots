@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 23:35 MYT_
+_Generated: 25 Dec 2026 • 23:39 MYT_
+
+## 25 Dec 2026 • 23:39 MYT — `c338f54`
+
+**Mark Utility module upgrade complete**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c338f54c457694e42ba888525f1084945cf2c05c)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ## 25 Dec 2026 • 23:35 MYT — `2997d56`
 
@@ -710,13 +717,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d7640f748b396d2f8d5200e15f4c8c2bdcc2ac9a)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:34 MYT — `5102546`
-
-**docs(nodejs): document expanded Morphe lyrics provider catalogue**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5102546ac9b7677164b52e0548580e283e4b0694)
-
-- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
 
 ---
 
