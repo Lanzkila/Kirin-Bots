@@ -599,7 +599,8 @@ test('creates a dedicated radio panel with independent playback and volume contr
   assert.match(stoppedPanel.embeds[0].data.description, /Radio dihentikan/);
   assert.equal(stoppedFields.find(field => field.name === 'STATUS').value, 'SESSION ENDED');
   assert.equal(stoppedFields.find(field => field.name === 'LAST TRACK').value, 'Tiada metadata lagu direkodkan.');
-  assert.ok(stoppedPanel.components[0].components.every(button => button.disabled));
+  const stoppedRows = stoppedPanel.components.map(row => row.toJSON());
+  assert.ok(stoppedRows[0].components.every(button => button.disabled));
 
   const makeInteraction = action => {
     const interaction = {
