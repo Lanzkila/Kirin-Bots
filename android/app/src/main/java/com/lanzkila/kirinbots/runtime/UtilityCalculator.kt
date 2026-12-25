@@ -341,7 +341,7 @@ internal object UtilityCalculator {
             "exp" -> exp(first)
             "floor" -> floor(first)
             "ceil" -> ceil(first)
-            "round" -> floor(first + 0.5)
+            "round" -> if (first < 0.0) -floor(-first + 0.5) else floor(first + 0.5)
             "factorial" -> factorial(first)
             "min" -> arguments.minOrNull() ?: 0.0
             "max" -> arguments.maxOrNull() ?: 0.0
