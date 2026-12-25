@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:40 MYT_
+_Generated: 25 Dec 2026 • 22:41 MYT_
+
+## 25 Dec 2026 • 22:41 MYT — `0d92149`
+
+**test(radio): verify stop edits the active panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0d921490d840d73684a5c544e05bfd24aedbe9f5)
+
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 25 Dec 2026 • 22:40 MYT — `2875716`
 
@@ -703,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6bed4f1501f54f686186ce6f44dd3c81dc3f2a22)
 
 - ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
-
-## 24 Dec 2026 • 01:33 MYT — `1af6878`
-
-**feat(nodejs): connect additional lyrics provider fallback**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1af6878e34c0710fa053961e46ab3c0b788a9d8a)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ---
 
