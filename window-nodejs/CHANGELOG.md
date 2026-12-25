@@ -4,7 +4,17 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 14:34 MYT_
+_Generated: 25 Dec 2026 • 21:40 MYT_
+
+## 25 Dec 2026 • 21:40 MYT — `ec13776`
+
+**Use one-row Kirin Radio controls and add reconnect command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ec137760e32a17c8db137e1a8fec0aebacecca88)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 25 Dec 2026 • 14:34 MYT — `4f4c68d`
 
@@ -700,13 +710,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0a91c6853dc0078415a8053265f6ab6e69b97b4a)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:27 MYT — `90d3343`
-
-**docs(nodejs): document bounded lyrics prefetch**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90d3343f6b5c3ba35733fc95f1a8c9d5077fe77e)
-
-- ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
 
 ---
 
