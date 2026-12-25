@@ -121,7 +121,7 @@ async function resolvePlaybackStation(guildId, sourceValue, stationLookup, looku
       : hostname;
     return {
       id: null,
-      name: safeName('Ujian: ' + displayHost),
+      name: safeName('Radio: ' + displayHost),
       url: safeUrl,
       temporary: true
     };
@@ -1045,7 +1045,7 @@ function createRadioManager(options = {}) {
         { name: 'STREAM SOURCE', value: host, inline: true },
         {
           name: 'STATION',
-          value: session.station.temporary ? 'Temporary test' : 'ID: ' + session.station.id,
+          value: session.station.temporary ? 'Direct Stream' : 'Saved Station · ID: ' + session.station.id,
           inline: true
         },
         { name: 'NOW PLAYING', value: currentTrack, inline: false },
@@ -1069,13 +1069,15 @@ function createRadioManager(options = {}) {
             .setStyle(session.status === 'paused' ? ButtonStyle.Success : ButtonStyle.Primary)
             .setDisabled(stopped),
           new ButtonBuilder()
+            .setCustomId('kirin_radio:reconnect:' + session.guildId)
+            .setLabel('Reconnect')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(stopped)
+        ),
+        new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
             .setCustomId('kirin_radio:volume_down:' + session.guildId)
             .setLabel('Vol −')
-            .setStyle(ButtonStyle.Secondary)
-            .setDisabled(stopped),
-          new ButtonBuilder()
-            .setCustomId('kirin_radio:volume_up:' + session.guildId)
-            .setLabel('Vol +')
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(stopped),
           new ButtonBuilder()
@@ -1084,8 +1086,8 @@ function createRadioManager(options = {}) {
             .setStyle(session.muted ? ButtonStyle.Success : ButtonStyle.Secondary)
             .setDisabled(stopped),
           new ButtonBuilder()
-            .setCustomId('kirin_radio:reconnect:' + session.guildId)
-            .setLabel('Reconnect')
+            .setCustomId('kirin_radio:volume_up:' + session.guildId)
+            .setLabel('Vol +')
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(stopped)
         ),

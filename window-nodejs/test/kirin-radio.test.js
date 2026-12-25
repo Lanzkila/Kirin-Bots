@@ -338,7 +338,7 @@ test('starts radio in its own player and fully cleans up process and voice conne
   assert.equal(manager.stop('guild-a'), null);
 });
 
-test('plays a direct stream URL temporarily without saving it', async t => {
+test('plays a direct stream URL without adding it to the saved station list', async t => {
   const directory = makeTemporaryDirectory();
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
   const { voiceApi, connection } = fakeVoiceApi();
@@ -373,7 +373,7 @@ test('plays a direct stream URL temporarily without saving it', async t => {
   const session = await manager.play(context, streamUrl, musicState);
   assert.equal(session.station.id, null);
   assert.equal(session.station.temporary, true);
-  assert.equal(session.station.name, 'Ujian: radio.example.org');
+  assert.equal(session.station.name, 'Radio: radio.example.org');
   assert.equal(session.station.url, streamUrl);
   assert.equal(manager.stations('guild-a').length, 0);
   assert.equal(spawnCalls.length, 1);
@@ -382,7 +382,7 @@ test('plays a direct stream URL temporarily without saving it', async t => {
   const payload = manager.panelPayload(session);
   assert.equal(
     payload.embeds[0].data.fields.find(field => field.name === 'STATION').value,
-    'Temporary test'
+    'Direct Stream'
   );
 
   manager.stop('guild-a');
@@ -552,9 +552,18 @@ test('creates a dedicated radio panel with independent playback and volume contr
 
   const panel = manager.panelPayload(session);
   const rows = panel.components.map(row => row.toJSON());
-  assert.equal(rows.length, 2);
-  assert.deepEqual(rows[0].components.map(button => button.label), ['Pause', 'Vol −', 'Vol +', 'Mute', 'Reconnect']);
-  assert.deepEqual(rows[1].components.map(button => button.label), ['Stop Radio']);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows[0].components.map(button => button.label), ['Pause', 'Reconnect']);
+  assert.deepEqual(rows[1].components.map(button => button.label), ['Vol −', 'Mute', 'Vol +']);
+  assert.deepEqual(rows[2].components.map(button => button.label), ['Stop Radio']);
+  assert.deepEqual(rows.flatMap(row => row.components.map(button => button.custom_id)), [
+    'kirin_radio:pause:12345678901234567',
+    'kirin_radio:reconnect:12345678901234567',
+    'kirin_radio:volume_down:12345678901234567',
+    'kirin_radio:mute:12345678901234567',
+    'kirin_radio:volume_up:12345678901234567',
+    'kirin_radio:stop:12345678901234567'
+  ]);
   assert.equal(panel.embeds[0].data.title, 'KIRIN RADIO • LIVE PLAYER');
   assert.equal(panel.embeds[0].data.fields.find(field => field.name === 'VOLUME').value, '70%');
   assert.deepEqual(
