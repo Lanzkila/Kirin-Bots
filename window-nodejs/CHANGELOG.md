@@ -4,7 +4,17 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:56 MYT_
+_Generated: 25 Dec 2026 • 23:35 MYT_
+
+## 25 Dec 2026 • 23:35 MYT — `2997d56`
+
+**Upgrade cross-runtime Utility module**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2997d56d5d3906b16184921f36ce6cf903aac002)
+
+- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/utility.js`
+- ✏️ Updated: `window-nodejs/test/utility.test.js`
 
 ## 25 Dec 2026 • 22:55 MYT — `17b4cc0`
 
@@ -707,13 +717,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5102546ac9b7677164b52e0548580e283e4b0694)
 
 - ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
-
-## 24 Dec 2026 • 01:33 MYT — `2a3f607`
-
-**build(nodejs): include provider module in syntax checks**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/2a3f607d5a50cde19f669f726a354effbca9fbd7)
-
-- ✏️ Updated: `window-nodejs/package.json`
 
 ---
 
