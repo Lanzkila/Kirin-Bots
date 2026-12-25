@@ -4,7 +4,16 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 01:38 MYT_
+_Generated: 25 Dec 2026 • 14:34 MYT_
+
+## 25 Dec 2026 • 14:34 MYT — `4f4c68d`
+
+**Rework Kirin Radio controls and station labels**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4f4c68d5ecbb570b4624af3e4390cebe54e156a4)
+
+- ✏️ Updated: `window-nodejs/docs/kirin-radio.md`
+- ✏️ Updated: `window-nodejs/src/kirin-radio.js`
+- ✏️ Updated: `window-nodejs/test/kirin-radio.test.js`
 
 ## 25 Dec 2026 • 01:38 MYT — `c9a93a9`
 
@@ -698,13 +707,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/90d3343f6b5c3ba35733fc95f1a8c9d5077fe77e)
 
 - ✏️ Updated: `window-nodejs/docs/music-lyrics.md`
-
-## 24 Dec 2026 • 01:27 MYT — `0114302`
-
-**test(nodejs): verify bounded lyrics prefetch queue**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0114302dd3ae159142f8e6fab9bc0eef71395db0)
-
-- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
 ---
 
