@@ -4,7 +4,14 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:39 MYT_
+_Generated: 25 Dec 2026 • 22:41 MYT_
+
+## 25 Dec 2026 • 22:41 MYT — `4e0851a`
+
+**test(radio): verify Python stop edits the active panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4e0851a2eeabd57958b5f1aa0f3b3e855b3f2686)
+
+- ✏️ Updated: `windows-python/tests/test_radio.py`
 
 ## 25 Dec 2026 • 22:39 MYT — `61690c3`
 
@@ -710,13 +717,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 
 **docs(readme): add runtime badges and dropdown sections**  
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f787c2405efe59917f5de7778336b6383e40bf67)
-
-- ✏️ Updated: `windows-python/README.md`
-
-## 21 Dec 2026 • 21:38 MYT — `b382ab4`
-
-**docs(python): add Windows environment activation and startup guide**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b382ab4b551825568f6adba4ebc67a35e8e929cf)
 
 - ✏️ Updated: `windows-python/README.md`
 
