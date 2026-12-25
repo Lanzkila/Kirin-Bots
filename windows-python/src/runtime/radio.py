@@ -241,6 +241,114 @@ def parse_icy_station_info(headers: Mapping[str, object]) -> dict[str, Any] | No
         return None
     return {"name": name, "genre": genre, "description": description, "bitrate": bitrate}
 
+
+class RadioStationStore:
+    """Atomic per-guild persistent store for named internet-radio stations."""
+
+    def __init__(self, file_path: Path | str) -> None:
+        import threading
+
+        self.path = Path(file_path)
+        self._lock = threading.RLock()
+        self._store = self._load()
+
+    def _load(self) -> dict[str, Any]:
+        try:
+            if self.path.stat().st_size > MAX_STORE_BYTES:
+                raise ValueError("Fail stesen radio melebihi had saiz.")
+            parsed = json.loads(self.path.read_text(encoding="utf-8"))
+            if parsed.get("version") != 1 or not isinstance(parsed.get("guilds"), dict):
+                raise ValueError("Format simpanan stesen radio tidak disokong.")
+            guilds: dict[str, list[dict[str, str]]] = {}
+            for guild_id, raw_items in parsed["guilds"].items():
+                if not isinstance(raw_items, list):
+                    continue
+                items: list[dict[str, str]] = []
+                for item in raw_items[:MAX_STATIONS_PER_GUILD]:
+                    if not isinstance(item, Mapping):
+                        continue
+                    station_id = str(item.get("id") or "").strip()
+                    name = clean_text(item.get("name"), MAX_STATION_NAME)
+                    url = str(item.get("url") or "").strip()
+                    if re.fullmatch(r"[a-f0-9]{8}", station_id) and name and url and len(url) <= MAX_URL_LENGTH:
+                        items.append({"id": station_id, "name": name, "url": url})
+                if items:
+                    guilds[str(guild_id)] = items
+            return {"version": 1, "guilds": guilds}
+        except FileNotFoundError:
+            return {"version": 1, "guilds": {}}
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            logging.getLogger(__name__).exception("[Radio] Simpanan stesen tidak dapat dibaca.")
+            return {"version": 1, "guilds": {}}
+
+    def _save(self) -> None:
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        temp_path = self.path.with_name(
+            self.path.name + f".{os.getpid()}.{secrets.token_hex(6)}.tmp"
+        )
+        try:
+            temp_path.write_text(
+                json.dumps(self._store, ensure_ascii=False, indent=2),
+                encoding="utf-8",
+            )
+            os.replace(temp_path, self.path)
+        except OSError as error:
+            try:
+                temp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise RuntimeError(f"Simpanan stesen radio gagal dikemas kini: {error}") from error
+
+    def list(self, guild_id: object) -> list[dict[str, str]]:
+        with self._lock:
+            return [dict(item) for item in self._store["guilds"].get(str(guild_id), [])]
+
+    def add(self, guild_id: object, name: object, url: str) -> dict[str, str]:
+        gid = str(guild_id or "").strip()
+        station_name = clean_text(name, MAX_STATION_NAME)
+        if not gid:
+            raise ValueError("Server tidak sah.")
+        if not station_name:
+            raise ValueError("Nama stesen mesti antara 1 hingga 50 aksara.")
+        with self._lock:
+            items = self._store["guilds"].setdefault(gid, [])
+            if len(items) >= MAX_STATIONS_PER_GUILD:
+                raise ValueError(f"Hanya {MAX_STATIONS_PER_GUILD} stesen dibenarkan bagi setiap server.")
+            if any(item["url"] == url for item in items):
+                raise ValueError("URL radio itu sudah berada dalam senarai.")
+            station_id = secrets.token_hex(4)
+            while any(item["id"] == station_id for item in items):
+                station_id = secrets.token_hex(4)
+            station = {"id": station_id, "name": station_name, "url": url}
+            items.append(station)
+            try:
+                self._save()
+            except Exception:
+                items.pop()
+                if not items:
+                    self._store["guilds"].pop(gid, None)
+                raise
+            return dict(station)
+
+    def remove(self, guild_id: object, station_id: object) -> dict[str, str] | None:
+        gid = str(guild_id or "")
+        wanted = str(station_id or "").strip().lower()
+        with self._lock:
+            items = self._store["guilds"].get(gid, [])
+            index = next((i for i, item in enumerate(items) if item["id"].lower() == wanted), -1)
+            if index < 0:
+                return None
+            removed = items.pop(index)
+            if not items:
+                self._store["guilds"].pop(gid, None)
+            try:
+                self._save()
+            except Exception:
+                self._store["guilds"].setdefault(gid, []).insert(index, removed)
+                raise
+            return dict(removed)
+
+
 @dataclass(slots=True)
 class RadioSession:
     guild: Any
@@ -838,6 +946,7 @@ class RadioRuntime:
         finally:
             if session.artwork_task is asyncio.current_task():
                 session.artwork_task = None
+
     def _track_task(self, task: asyncio.Task[Any]) -> None:
         self._tasks.add(task)
         task.add_done_callback(self._tasks.discard)
