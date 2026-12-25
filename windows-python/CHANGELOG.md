@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Python Changelog**.
 
-_Period: **24 Nov 2026 — 24 Dec 2026** (rolling one-month window)_
+_Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 24 Dec 2026 • 23:48 MYT_
+_Generated: 25 Dec 2026 • 21:44 MYT_
+
+## 25 Dec 2026 • 21:44 MYT — `351c56f`
+
+**Add Python Kirin Radio runtime and one-row control panel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/351c56f9fcb96461acc8a8d41a80c34a3db9e2df)
+
+- ➕ Added: `windows-python/src/runtime/radio.py`
 
 ## 24 Dec 2026 • 23:48 MYT — `e4aa4f2`
 
@@ -705,13 +712,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0131f4762b660099c0106081ed8ef82c5c5804d4)
 
 - ✏️ Updated: `windows-python/src/runtime/social.py`
-
-## 21 Dec 2026 • 20:27 MYT — `e5e44b7`
-
-**fix(python): restrict AniList V2 mentions to configured targets**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e5e44b7ee029b99df17cff01dec16d00208ee5b9)
-
-- ✏️ Updated: `windows-python/src/runtime/anilist.py`
 
 ---
 
