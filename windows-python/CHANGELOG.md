@@ -4,7 +4,28 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:21 MYT_
+_Generated: 25 Dec 2026 • 22:39 MYT_
+
+## 25 Dec 2026 • 22:39 MYT — `61690c3`
+
+**feat(radio): show session ended panel after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/61690c33cab66bbcc6ced378cd0357bdb3a4b3d9)
+
+- ✏️ Updated: `windows-python/docs/kirin-radio.md`
+
+## 25 Dec 2026 • 22:39 MYT — `1c1d2da`
+
+**feat(radio): show session ended panel after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1c1d2dac054bd1812ea364dcb2211bbab1a1aef1)
+
+- ✏️ Updated: `windows-python/tests/test_radio.py`
+
+## 25 Dec 2026 • 22:39 MYT — `01f4e22`
+
+**feat(radio): show session ended panel after stop**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/01f4e220aff0d74f9d4acaa7faeddd37493cef54)
+
+- ✏️ Updated: `windows-python/src/runtime/radio.py`
 
 ## 25 Dec 2026 • 22:21 MYT — `46d033c`
 
@@ -698,27 +719,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b382ab4b551825568f6adba4ebc67a35e8e929cf)
 
 - ✏️ Updated: `windows-python/README.md`
-
-## 21 Dec 2026 • 21:07 MYT — `c113242`
-
-**fix(music): replace unresolved Python panel spacing token**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/c113242d41c7ce84f4c695f4a17f499593fbc905)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 21 Dec 2026 • 21:06 MYT — `b9a8d12`
-
-**test(music): fix metadata spacing assertion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b9a8d12e1c67b2e45a586b93ed4338903da37e75)
-
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
-
-## 21 Dec 2026 • 21:05 MYT — `3bca247`
-
-**test(music): assert spaced linked player metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/3bca247e08774afa74a93601d7ecea986bc0daeb)
-
-- ✏️ Updated: `windows-python/tests/test_music_panel.py`
 
 ---
 
