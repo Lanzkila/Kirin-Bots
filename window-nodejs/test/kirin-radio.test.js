@@ -159,6 +159,20 @@ test('finds artwork only for an exact artist and track match', async () => {
     })
   }));
   assert.equal(wrongHost, null);
+
+  const titleOnly = await lookupTrackArtwork('', 'Hello', async () => ({
+    ok: true,
+    json: async () => ({
+      results: [{
+        artistName: 'Adele',
+        trackName: 'Hello',
+        artworkUrl100: 'https://is1-ssl.mzstatic.com/image/100x100bb.jpg'
+      }]
+    })
+  }));
+  assert.equal(titleOnly.artist, 'Adele');
+  assert.equal(titleOnly.title, 'Hello');
+  assert.match(titleOnly.url, /600x600bb/);
 });
 
 test('rejects invalid ICY metadata intervals', () => {
