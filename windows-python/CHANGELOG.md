@@ -4,7 +4,15 @@
 
 _Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 22:56 MYT_
+_Generated: 25 Dec 2026 • 22:57 MYT_
+
+## 25 Dec 2026 • 22:56 MYT — `926af14`
+
+**fix(utility): make timezone output portable on Windows**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/926af14143ae7a1d3c8d002eba5003402ffb3f99)
+
+- ✏️ Updated: `windows-python/src/runtime/utility.py`
+- ✏️ Updated: `windows-python/tests/test_utility.py`
 
 ## 25 Dec 2026 • 22:55 MYT — `17b4cc0`
 
@@ -711,16 +719,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 - ✏️ Updated: `windows-python/src/storage/music_store.py`
 - ✏️ Updated: `windows-python/tests/test_music_panel.py`
 - ✏️ Updated: `windows-python/tests/test_music_store.py`
-
-## 21 Dec 2026 • 22:02 MYT — `24cc63a`
-
-**refactor: rename Windows bot folder to window-nodejs**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/24cc63a1028fd26e2da42883d2a2d693da9a6715)
-
-- ✏️ Updated: `windows-python/README.md`
-- ✏️ Updated: `windows-python/docs/music-runtime.md`
-- ✏️ Updated: `windows-python/docs/porting-matrix.md`
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
