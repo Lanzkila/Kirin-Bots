@@ -647,6 +647,8 @@ test('creates a dedicated radio panel with independent playback and volume contr
 
   manager.stop('12345678901234567');
   assert.equal(child.killed, true);
+  assert.equal(panelMessage.payload.embeds[0].data.title, 'KIRIN RADIO • SESSION ENDED');
+  assert.match(panelMessage.payload.embeds[0].data.description, /Sesi radio tamat/);
 });
 
 test('refuses to start radio while the Music Player owns an active voice session', async t => {
