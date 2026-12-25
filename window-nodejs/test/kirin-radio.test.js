@@ -552,16 +552,13 @@ test('creates a dedicated radio panel with independent playback and volume contr
 
   const panel = manager.panelPayload(session);
   const rows = panel.components.map(row => row.toJSON());
-  assert.equal(rows.length, 3);
-  assert.deepEqual(rows[0].components.map(button => button.label), ['Pause', 'Reconnect']);
-  assert.deepEqual(rows[1].components.map(button => button.label), ['Vol −', 'Mute', 'Vol +']);
-  assert.deepEqual(rows[2].components.map(button => button.label), ['Stop Radio']);
-  assert.deepEqual(rows.flatMap(row => row.components.map(button => button.custom_id)), [
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows[0].components.map(button => button.label), ['Pause', 'Vol −', 'Vol +', 'Mute', 'Stop']);
+  assert.deepEqual(rows[0].components.map(button => button.custom_id), [
     'kirin_radio:pause:12345678901234567',
-    'kirin_radio:reconnect:12345678901234567',
     'kirin_radio:volume_down:12345678901234567',
-    'kirin_radio:mute:12345678901234567',
     'kirin_radio:volume_up:12345678901234567',
+    'kirin_radio:mute:12345678901234567',
     'kirin_radio:stop:12345678901234567'
   ]);
   assert.equal(panel.embeds[0].data.title, 'KIRIN RADIO • LIVE PLAYER');

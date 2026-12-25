@@ -1069,15 +1069,13 @@ function createRadioManager(options = {}) {
             .setStyle(session.status === 'paused' ? ButtonStyle.Success : ButtonStyle.Primary)
             .setDisabled(stopped),
           new ButtonBuilder()
-            .setCustomId('kirin_radio:reconnect:' + session.guildId)
-            .setLabel('Reconnect')
-            .setStyle(ButtonStyle.Secondary)
-            .setDisabled(stopped)
-        ),
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
             .setCustomId('kirin_radio:volume_down:' + session.guildId)
             .setLabel('Vol −')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(stopped),
+          new ButtonBuilder()
+            .setCustomId('kirin_radio:volume_up:' + session.guildId)
+            .setLabel('Vol +')
             .setStyle(ButtonStyle.Secondary)
             .setDisabled(stopped),
           new ButtonBuilder()
@@ -1086,15 +1084,8 @@ function createRadioManager(options = {}) {
             .setStyle(session.muted ? ButtonStyle.Success : ButtonStyle.Secondary)
             .setDisabled(stopped),
           new ButtonBuilder()
-            .setCustomId('kirin_radio:volume_up:' + session.guildId)
-            .setLabel('Vol +')
-            .setStyle(ButtonStyle.Secondary)
-            .setDisabled(stopped)
-        ),
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
             .setCustomId('kirin_radio:stop:' + session.guildId)
-            .setLabel('Stop Radio')
+            .setLabel('Stop')
             .setStyle(ButtonStyle.Danger)
             .setDisabled(stopped)
         )
@@ -1181,7 +1172,7 @@ function createRadioManager(options = {}) {
   }
 
   async function component(interaction) {
-    const match = /^kirin_radio:(pause|volume_down|volume_up|mute|reconnect|stop):(\d{1,24})$/
+    const match = /^kirin_radio:(pause|volume_down|volume_up|mute|stop):(\d{1,24})$/
       .exec(String(interaction.customId || ''));
     if (!match) return false;
 
@@ -1213,13 +1204,6 @@ function createRadioManager(options = {}) {
         stop(guildId);
         return true;
       }
-      if (action === 'reconnect') {
-        await interaction.deferUpdate();
-        await reconnect(guildId);
-        await interaction.message.edit(panelPayload(snapshot(session)));
-        return true;
-      }
-
       if (action === 'pause') toggleSessionPause(session);
       else if (action === 'volume_down') setSessionVolume(session, session.volume - 0.1);
       else if (action === 'volume_up') setSessionVolume(session, session.volume + 0.1);
@@ -1297,6 +1281,26 @@ function createRadioManager(options = {}) {
         setPanelMessage(guildId, panelMessage);
         return;
       }
+      if (subcommand === 'reconnect') {
+        const session = sessions.get(String(guildId));
+        if (!session) {
+          await interaction.reply({ content: 'Tiada sesi radio aktif untuk reconnect.', flags: MessageFlags.Ephemeral });
+          return;
+        }
+        const inSameVoice = interaction.member?.voice?.channel?.id === session.voiceChannelId;
+        if (!inSameVoice && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+          await interaction.reply({
+            content: 'Masuk voice channel radio yang sama atau gunakan permission Manage Server untuk reconnect.',
+            flags: MessageFlags.Ephemeral
+          });
+          return;
+        }
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+        await reconnect(guildId);
+        await interaction.editReply('Sambungan radio berjaya dimulakan semula.');
+        return;
+      }
+
       if (subcommand === 'stop') {
         const session = sessions.get(String(guildId));
         if (!session) {
@@ -1327,7 +1331,7 @@ function createRadioManager(options = {}) {
     const requireAdmin = () => Boolean(message.member?.permissions?.has(PermissionFlagsBits.ManageGuild));
     try {
       if (sub === 'help') {
-        await message.reply('Radio: ~radio list, ~radio play <URL atau Station ID>, ~radio nowplaying, ~radio stop, ~radio add Nama | URL, ~radio remove <ID>.');
+        await message.reply('Radio: ~radio list, ~radio play <URL atau Station ID>, ~radio nowplaying, ~radio reconnect, ~radio stop, ~radio add Nama | URL, ~radio remove <ID>.');
         return true;
       }
       if (sub === 'list') {
@@ -1367,6 +1371,22 @@ function createRadioManager(options = {}) {
         setPanelMessage(message.guildId, panelMessage);
         return true;
       }
+      if (sub === 'reconnect') {
+        const session = sessions.get(String(message.guildId));
+        if (!session) {
+          await message.reply('Tiada sesi radio aktif untuk reconnect.');
+          return true;
+        }
+        const inSameVoice = message.member?.voice?.channel?.id === session.voiceChannelId;
+        if (!inSameVoice && !requireAdmin()) {
+          await message.reply('Masuk voice channel radio yang sama atau gunakan permission Manage Server untuk reconnect.');
+          return true;
+        }
+        await reconnect(message.guildId);
+        await message.reply('Sambungan radio berjaya dimulakan semula.');
+        return true;
+      }
+
       if (sub === 'stop') {
         const session = sessions.get(String(message.guildId));
         if (!session) {
