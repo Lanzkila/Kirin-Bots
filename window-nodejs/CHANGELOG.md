@@ -2,9 +2,16 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
+_Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 23:39 MYT_
+_Generated: 26 Dec 2026 • 22:39 MYT_
+
+## 26 Dec 2026 • 22:39 MYT — `85816e3`
+
+**docs(nodejs): complete 2.2.3 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/85816e30cc68499df7613e6db7a8815cea092685)
+
+- ✏️ Updated: `window-nodejs/release notes/2.2.3.md`
 
 ## 25 Dec 2026 • 23:39 MYT — `c338f54`
 
@@ -710,13 +717,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8119f8a5aeb7747f214610800a0b9eccc12cfbc9)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:34 MYT — `d7640f7`
-
-**docs(nodejs): record Morphe-inspired provider expansion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d7640f748b396d2f8d5200e15f4c8c2bdcc2ac9a)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
