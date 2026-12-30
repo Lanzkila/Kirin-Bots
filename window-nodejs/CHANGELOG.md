@@ -4,7 +4,18 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:49 MYT_
+_Generated: 30 Dec 2026 • 22:17 MYT_
+
+## 30 Dec 2026 • 22:17 MYT — `bc5d19b`
+
+**fix(nodejs): route notification feeds to command channel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bc5d19b7827517a01a56ab7b910a1cd3e99d10d9)
+
+- ✏️ Updated: `window-nodejs/src/advanced.js`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/src/notification-config.js`
+- ✏️ Updated: `window-nodejs/test/notification-config.test.js`
 
 ## 30 Dec 2026 • 21:48 MYT — `a03b344`
 
@@ -720,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72468f46e1ef10dfa942fa6c53e824932358a9e9)
 
 - ✏️ Updated: `window-nodejs/docs/roadmap.txt`
-
-## 24 Dec 2026 • 01:36 MYT — `5e98d5a`
-
-**test(nodejs): cover AMLL lyrics provider metadata shape**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e98d5abaf1b3af327b82678078cc1e4a323e1e1)
-
-- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
 ---
 
