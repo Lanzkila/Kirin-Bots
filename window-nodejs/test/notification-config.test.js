@@ -58,8 +58,13 @@ test('rejects mismatched platform URLs and insecure/local feed URLs', async () =
   await assert.rejects(resolveNotificationSource('rss', 'https://localhost/feed.xml'));
 });
 
-test('prefers the server notification channel and keeps legacy feed fallback', () => {
-  assert.equal(notificationChannelId({ notifyChannelId: 'server-channel' }, { channelId: 'old-channel' }), 'server-channel');
-  assert.equal(notificationChannelId({}, { channelId: 'old-channel' }), 'old-channel');
+test('prefers the channel assigned to each feed', () => {
+  assert.equal(notificationChannelId({ notifyChannelId: 'legacy-channel' }, { channelId: 'youtube-channel' }), 'youtube-channel');
+  assert.equal(notificationChannelId({ notifyChannelId: 'legacy-channel' }, { channelId: 'twitch-channel' }), 'twitch-channel');
+});
+
+test('keeps the old guild channel only as a fallback for existing feeds', () => {
+  assert.equal(notificationChannelId({ notifyChannelId: 'legacy-channel' }, {}), 'legacy-channel');
+  assert.equal(notificationChannelId({}, { channelId: 'feed-channel' }), 'feed-channel');
   assert.equal(notificationChannelId({}, {}), null);
 });

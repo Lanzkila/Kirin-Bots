@@ -487,18 +487,6 @@ async function interaction(i) {
     db.write();
     return i.reply({ content: '✅ Voice pencipta temp disimpan.', ephemeral: true });
   }
-  if (n === 'notifsetchannel') {
-    const channel = i.options.getChannel('channel', true);
-    if (!channel?.isTextBased?.()) {
-      return i.reply({ content: '❌ Pilih channel teks untuk notifikasi.', ephemeral: true });
-    }
-    g.notifyChannelId = channel.id;
-    db.write();
-    return i.reply({
-      content: `✅ Channel notifikasi ditetapkan ke <#${channel.id}>. Semua feed /notify akan menggunakan channel ini.`,
-      ephemeral: true
-    });
-  }
   if (n === 'rank') {
     await i.deferReply();
     return i.editReply(await rankPayload(i, i.options.getUser('user') || i.user));
@@ -547,13 +535,11 @@ async function notify(i, g) {
   if (sub === 'list') {
     const rows = g.feeds.map((feed, index) => {
       const channelId = notificationChannelId(g, feed);
-      const url = (feed.url || feedUrl(feed)).slice(0, 260);
       const label = ({ youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', rss: 'RSS/Atom' })[feed.type] || feed.type;
       return `${index + 1}. **${label}** — ${feed.url || feed.source}\n   → ${channelId ? `<#${channelId}>` : "channel belum ditetapkan"}`;
     });
-    const target = g.notifyChannelId ? `<#${g.notifyChannelId}>` : 'belum ditetapkan';
     return i.reply({
-      content: `Channel notifikasi: **${target}**\n${rows.join("\n") || "Tiada sumber."}`.slice(0, 1900),
+      content: `Destinasi setiap feed:\n${rows.join("\n") || "Tiada sumber."}`.slice(0, 1900),
       ephemeral: true
     });
   }
@@ -565,9 +551,10 @@ async function notify(i, g) {
     return i.reply({ content: '✅ Sumber dibuang.', ephemeral: true });
   }
 
-  if (!g.notifyChannelId) {
+  const targetChannel = i.channel;
+  if (!targetChannel?.isTextBased?.() || typeof targetChannel.send !== 'function') {
     return i.reply({
-      content: '❌ Tetapkan channel notifikasi dahulu menggunakan /notifsetchannel.',
+      content: '❌ Jalankan /notify add dalam channel teks yang boleh menerima notifikasi.',
       ephemeral: true
     });
   }
@@ -579,13 +566,16 @@ async function notify(i, g) {
   try {
     const resolved = await resolveNotificationSource(sourceType, inputUrl);
     const duplicate = g.feeds.some(feed =>
-      feed.type === resolved.type && feed.source === resolved.source
+      feed.type === resolved.type &&
+      feed.source === resolved.source &&
+      notificationChannelId(g, feed) === targetChannel.id
     );
-    if (duplicate) return i.editReply('⚠️ Source ini sudah didaftarkan.');
+    if (duplicate) return i.editReply('⚠️ Source ini sudah didaftarkan dalam channel tersebut.');
 
     const now = Date.now();
     g.feeds.push({
       ...resolved,
+      channelId: targetChannel.id,
       lastKey: null,
       lastSeenAt: now,
       createdAt: now,
@@ -595,7 +585,7 @@ async function notify(i, g) {
 
     const label = ({ youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', rss: 'RSS/Atom' })[resolved.type] || resolved.type;
     return i.editReply(
-      `✅ **${label}** source berjaya ditambah.\nURL: ${resolved.url}\nNotifikasi akan dihantar ke <#${g.notifyChannelId}>.`
+      `✅ **${label}** source berjaya ditambah.\nURL: ${resolved.url}\nNotifikasi akan dihantar ke <#${targetChannel.id}>.`
     );
   } catch (error) {
     return i.editReply(`❌ ${error.message}`);

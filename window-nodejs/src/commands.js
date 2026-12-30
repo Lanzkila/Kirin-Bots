@@ -92,8 +92,6 @@ const commands = [
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role ping berita'))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan berita MAL'))
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
-  new SlashCommandBuilder().setName('notifsetchannel').setDescription('Tetapkan channel untuk semua notifikasi RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addChannelOption(o => o.setName('channel').setDescription('Channel teks destinasi notifikasi').addChannelTypes(ChannelType.GuildText).setRequired(true)),
   new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi YouTube, Twitch, GitHub dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah source menggunakan URL channel atau source')
       .addStringOption(o => o.setName('source').setDescription('Platform source').setRequired(true).addChoices(

@@ -1010,7 +1010,7 @@ client.on(Events.InteractionCreate, async interaction => {
       await adultPublisher.interaction(interaction);
       return;
     }
-    if (['ai','setaichannel','rank','leaderboard','settempvoice','notifsetchannel','reminder','serverstats','animeairing','notify'].includes(name)) {
+    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing','notify'].includes(name)) {
       await advanced.interaction(interaction);
       return;
     }

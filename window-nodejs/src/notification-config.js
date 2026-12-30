@@ -97,7 +97,8 @@ async function resolveNotificationSource(sourceType, value, fetchImpl = globalTh
 }
 
 function notificationChannelId(guild, feed) {
-  return guild?.notifyChannelId || feed?.channelId || null;
+  // Prefer each feed's own destination; keep the guild value only for legacy feeds.
+  return feed?.channelId || guild?.notifyChannelId || null;
 }
 
 module.exports = {
