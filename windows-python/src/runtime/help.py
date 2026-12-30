@@ -227,12 +227,22 @@ def _qualified_name(command: Any) -> str:
 
 
 def _registered_commands(bot: Any) -> dict[str, str]:
-    # After slash-family migration, application_commands is the authoritative
-    # tree. Bridge prefix commands still retain their original legacy names.
-    application_commands = getattr(bot, "application_commands", None)
-    if application_commands is not None:
+    # Before global sync, Pycord exposes Bridge slash roots in
+    # pending_application_commands. After sync they move to application_commands.
+    application_commands = (
+        tuple(getattr(bot, "pending_application_commands", ()) or ())
+        + tuple(getattr(bot, "application_commands", ()) or ())
+    )
+    unique_commands = []
+    seen = set()
+    for root in application_commands:
+        marker = id(root)
+        if marker not in seen:
+            seen.add(marker)
+            unique_commands.append(root)
+    if unique_commands:
         result: dict[str, str] = {}
-        for root in application_commands or ():
+        for root in unique_commands:
             walker = getattr(root, "walk_commands", None)
             try:
                 commands = tuple(walker()) if callable(walker) else (root,)
@@ -250,8 +260,7 @@ def _registered_commands(bot: Any) -> dict[str, str]:
                     or "Command Kirin Bots."
                 )
                 result[name] = _safe_text(description, 180)
-        if result:
-            return result
+        return result
 
     # Compatibility fallback for lightweight test doubles and older adapters.
     walker = getattr(bot, "walk_bridge_commands", None)

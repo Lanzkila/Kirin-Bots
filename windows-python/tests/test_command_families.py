@@ -41,18 +41,19 @@ class FakeSlashCommandGroup(FakeSlashCommand):
 
 class FakeBot:
     def __init__(self, commands):
-        self.application_commands = list(commands)
+        self.pending_application_commands = list(commands)
+        self.application_commands = []
         self.bridge_commands = [
             SimpleNamespace(name="playlistlist", qualified_name="playlistlist"),
             SimpleNamespace(name="djstatus", qualified_name="djstatus"),
         ]
 
     def remove_application_command(self, command):
-        self.application_commands.remove(command)
+        self.pending_application_commands.remove(command)
         return command
 
     def add_application_command(self, command):
-        self.application_commands.append(command)
+        self.pending_application_commands.append(command)
         return command
 
 
@@ -129,7 +130,9 @@ def _registry() -> list[FakeSlashCommand]:
 
 class CommandFamilyTests(unittest.TestCase):
     def test_slash_roots_are_consolidated_without_mutating_prefix_commands(self):
-        bot = FakeBot(_registry())
+        registry = _registry()
+        original_slash_commands = {command.name: command for command in registry}
+        bot = FakeBot(registry)
         prefix_commands = tuple(bot.bridge_commands)
 
         register_command_families(
@@ -138,7 +141,7 @@ class CommandFamilyTests(unittest.TestCase):
             logger=logging.getLogger("test.command_families"),
         )
 
-        roots = {command.name: command for command in bot.application_commands}
+        roots = {command.name: command for command in bot.pending_application_commands}
         self.assertEqual(
             set(roots),
             {
@@ -148,6 +151,9 @@ class CommandFamilyTests(unittest.TestCase):
         )
         self.assertEqual(tuple(bot.bridge_commands), prefix_commands)
         self.assertEqual([item.name for item in bot.bridge_commands], ["playlistlist", "djstatus"])
+        # Aliases are slash-only copies; Bridge wrapper and prefix names remain intact.
+        for name in ("video", "youtube", "animeairing", "musicconfig", "music247"):
+            self.assertEqual(original_slash_commands[name].name, name)
 
     def test_existing_handlers_appear_under_their_feature_family_paths(self):
         bot = FakeBot(_registry())

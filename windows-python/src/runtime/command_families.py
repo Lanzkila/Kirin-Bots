@@ -5,12 +5,30 @@ remain registered on their original command objects.
 """
 from __future__ import annotations
 
+import copy
 import logging
 from typing import Any
 
 
+def _application_roots(bot: Any) -> tuple[Any, ...]:
+    # Pycord keeps commands registered before sync in pending_application_commands.
+    # Once synced, they appear in application_commands instead.
+    commands = (
+        tuple(getattr(bot, "pending_application_commands", ()) or ())
+        + tuple(getattr(bot, "application_commands", ()) or ())
+    )
+    result = []
+    seen = set()
+    for command in commands:
+        marker = id(command)
+        if marker not in seen:
+            seen.add(marker)
+            result.append(command)
+    return tuple(result)
+
+
 def _root_commands(bot: Any) -> dict[str, Any]:
-    commands = tuple(getattr(bot, "application_commands", ()) or ())
+    commands = _application_roots(bot)
     roots: dict[str, Any] = {}
     for command in commands:
         name = str(getattr(command, "name", "") or "").strip().casefold()
@@ -70,7 +88,10 @@ def _append_child(parent: Any, command: Any, alias: str | None = None) -> Any:
     if not isinstance(children, list) or not callable(add_command):
         raise RuntimeError(f"Slash command /{getattr(parent, 'name', '?')} has no Pycord child-registration API.")
 
-    if alias:
+    if alias and alias != getattr(command, "name", None):
+        # BridgeCommand delegates .name to its slash variant. Clone aliased slash
+        # leaves so the Bridge wrapper and legacy prefix name remain unchanged.
+        command = copy.copy(command)
         command.name = alias
 
     name = str(getattr(command, "name", "") or "").strip().casefold()
@@ -97,7 +118,7 @@ def _subgroup(parent: Any, name: str, description: str) -> Any:
 
 
 def _validate_tree(bot: Any) -> dict[str, Any]:
-    roots = tuple(getattr(bot, "application_commands", ()) or ())
+    roots = _application_roots(bot)
     by_name = {str(getattr(command, "name", "")).casefold(): command for command in roots}
     expected = {
         "music", "video", "anilist", "notify", "moderation", "server",
@@ -137,7 +158,9 @@ def register_command_families(bot: Any, *, discord_module: Any, logger: logging.
     roots = _root_commands(bot)
 
     music = _register_family(bot, discord_module, roots, "music", "Music player, playlist, DJ, radio dan tetapan audio")
+    existing_video = _take_root(bot, roots, "video")
     video = _register_family(bot, discord_module, roots, "video", "Player video daripada YouTube dan sumber lain")
+    _append_child(video, existing_video, "watch")
     server = _register_family(bot, discord_module, roots, "server", "Maklumat, konfigurasi dan tetapan server")
     community = _register_family(bot, discord_module, roots, "community", "Suggestion, ticket dan role komuniti")
 
@@ -190,7 +213,6 @@ def register_command_families(bot: Any, *, discord_module: Any, logger: logging.
         _discard_root(bot, roots, name)
 
     # Video playback remains backed by the same yt-dlp and YouTube handlers.
-    _move(video, bot, roots, "video", "watch")
     _move(video, bot, roots, "youtube", "youtube")
 
     # AniList and watchlist share one command family; MAL News belongs to notifications.

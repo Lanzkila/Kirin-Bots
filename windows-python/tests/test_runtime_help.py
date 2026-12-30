@@ -151,7 +151,8 @@ class HelpCoreTests(unittest.TestCase):
         family.subcommands.append(playlist)
         playlist.subcommands.append(FakeLeaf("save", playlist, "Save playlist"))
         bot = SimpleNamespace(
-            application_commands=[family],
+            pending_application_commands=[family],
+            application_commands=[],
             bridge_commands=[SimpleNamespace(name="oldprefix", description="Prefix only")],
             walk_bridge_commands=lambda: iter([SimpleNamespace(name="oldprefix", description="Prefix only")]),
         )
@@ -160,6 +161,29 @@ class HelpCoreTests(unittest.TestCase):
             "music play": "Play music",
             "music playlist save": "Save playlist",
         })
+
+
+    def test_registered_commands_reads_synced_application_commands(self):
+        family = SimpleNamespace(
+            name="bot",
+            qualified_name="bot",
+            description="Bot family",
+            subcommands=[],
+        )
+        leaf = SimpleNamespace(
+            name="help",
+            qualified_name="bot help",
+            description="Open Help",
+            parent=family,
+        )
+        family.subcommands.append(leaf)
+        family.walk_commands = lambda: iter([leaf])
+        bot = SimpleNamespace(
+            pending_application_commands=[],
+            application_commands=[family],
+            bridge_commands=[],
+        )
+        self.assertEqual(_registered_commands(bot), {"bot help": "Open Help"})
 
     def test_categories_filter_missing_commands_and_include_new_paths(self):
         categories = _available_categories({
