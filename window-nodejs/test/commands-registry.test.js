@@ -150,3 +150,27 @@ test('help panel lists Video commands under Video, not Notification', async () =
   const notification = await selectCategory('notify');
   assert.doesNotMatch(notification.description, /video watch|video youtube/);
 });
+
+test('help panel exposes every Bot Presence subcommand in Admin', async () => {
+  const userId = '12345678901234567';
+  let updated;
+  const interaction = {
+    customId: 'help_panel:choose:' + userId,
+    user: { id: userId },
+    guildId: 'guild-test',
+    client: { user: { id: 'bot-test' } },
+    message: { author: { id: 'bot-test' } },
+    inGuild: () => true,
+    isModalSubmit: () => true,
+    fields: { getStringSelectValues: () => ['admin:1'] },
+    update: async payload => { updated = payload; },
+    reply: async payload => { throw new Error('Unexpected help reply: ' + JSON.stringify(payload)); }
+  };
+
+  await help.component(interaction);
+  assert.ok(updated, 'Admin page 2 should update the help panel');
+  assert.match(updated.embeds[0].data.title, /Admin \/ Owner/);
+  for (const path of ['bot presence set', 'bot presence auto', 'bot presence status', 'bot presence reset']) {
+    assert.match(updated.embeds[0].data.description, new RegExp(path.replace(/ /g, '\\s+')));
+  }
+});

@@ -153,6 +153,7 @@ const categories = {
       [['community suggestconfig setchannel', 'moderation automod status'], 'Tetapan komuniti dan AutoMod.'],
       [['bot diagnostics', 'bot cleanup', 'bot cache', 'bot reload'], 'Diagnostik dan pengurusan dalaman untuk owner.'],
       [['bot backup', 'bot owner'], 'Backup data dan Owner Dashboard Kirin.']
+      [['bot presence set', 'bot presence auto', 'bot presence status', 'bot presence reset'], 'Tetapkan Activity Discord secara manual atau automatik.'],
     ],
     examples: [
       ['/server config export', 'Eksport tetapan untuk simpanan backup.'],
@@ -182,13 +183,39 @@ function validCommand(name) {
   return true;
 }
 
-// Keep curated descriptions, but never omit a newly registered command from the help panel.
+// Keep curated descriptions, but never omit a newly registered command or subcommand.
 const entries = Object.fromEntries(Object.entries(categories).map(([key, category]) => [key,
   category.items.map(([names, description]) => ({ names: names.filter(validCommand), description })).filter(item => item.names.length)
 ]));
-const covered = new Set(Object.values(entries).flatMap(items => items.flatMap(item => item.names.map(name => name.split(' ')[0]))));
+const covered = new Set(Object.values(entries).flatMap(items => items.flatMap(item => item.names)));
+
+function registeredCommandPaths(command) {
+  const nested = (command.options || []).filter(option => [1, 2].includes(option.type));
+  if (!nested.length) return [{ name: command.name, description: command.description }];
+  const paths = [];
+  for (const option of nested) {
+    if (option.type === 1) {
+      paths.push({ name: command.name + ' ' + option.name, description: option.description || command.description });
+    } else {
+      for (const child of option.options || []) {
+        if (child.type === 1) {
+          paths.push({
+            name: command.name + ' ' + option.name + ' ' + child.name,
+            description: child.description || option.description || command.description
+          });
+        }
+      }
+    }
+  }
+  return paths;
+}
+
 for (const command of registry.values()) {
-  if (!covered.has(command.name)) entries.utility.push({ names: [command.name], description: command.description });
+  for (const path of registeredCommandPaths(command)) {
+    if (!covered.has(path.name)) {
+      entries.utility.push({ names: [path.name], description: path.description || 'Command tambahan.' });
+    }
+  }
 }
 
 function state(category = 'home', page = 0) {
