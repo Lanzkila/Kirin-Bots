@@ -4,7 +4,14 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 22:17 MYT_
+_Generated: 30 Dec 2026 • 22:18 MYT_
+
+## 30 Dec 2026 • 22:18 MYT — `350fb59`
+
+**fix(nodejs): clean retired notification command**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/350fb59049610de7ad2ff59489be761ee31fd049)
+
+- ✏️ Updated: `window-nodejs/src/deploy-commands.js`
 
 ## 30 Dec 2026 • 22:17 MYT — `bc5d19b`
 
@@ -724,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c1241787460e1b533fda3b59158cae5e259a437)
 
 - ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
-
-## 24 Dec 2026 • 01:37 MYT — `72468f4`
-
-**docs(nodejs): record passing expanded lyric provider CI**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/72468f46e1ef10dfa942fa6c53e824932358a9e9)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
