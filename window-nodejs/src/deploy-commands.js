@@ -17,7 +17,8 @@ if (duplicateNames.length) {
   throw new Error(`Nama slash command berganda dalam registry: ${duplicateNames.join(', ')}`);
 }
 
-const managedCommandNames = new Set(commandNames);
+const deprecatedCommandNames = new Set(['notifsetchannel']);
+const managedCommandNames = new Set([...commandNames, ...deprecatedCommandNames]);
 const rest = new REST({ version: '10' }).setToken(DISCORD_TOKEN);
 const globalRoute = Routes.applicationCommands(CLIENT_ID);
 
