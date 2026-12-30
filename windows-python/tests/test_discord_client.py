@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from config import Settings
 from core.prefix import DEFAULT_PREFIX
-from runtime.discord_client import create_bot, is_bot_owner, resolve_prefix, resolve_owner_ids
+from runtime.discord_client import create_bot, is_bot_owner, resolve_prefix, resolve_owner_ids, remove_global_shadowed_guild_commands
 from runtime.presence import PresenceManager
 
 
@@ -32,6 +32,59 @@ class FakeAdvancedStore:
 
     def update_guild_fields(self, guild_id, patch):
         return dict(patch)
+
+
+class GlobalGuildCommandCleanupTests(unittest.IsolatedAsyncioTestCase):
+    async def test_removes_only_guild_chat_input_commands_that_duplicate_global(self):
+        http = SimpleNamespace(
+            get_global_commands=AsyncMock(return_value=[
+                {"id": "global-1", "name": "ping", "type": 1},
+                {"id": "global-2", "name": "help", "type": 1},
+                {"id": "global-context", "name": "help", "type": 2},
+            ]),
+            get_guild_commands=AsyncMock(return_value=[
+                {"id": "guild-1", "name": "ping", "type": 1},
+                {"id": "guild-2", "name": "guildonly", "type": 1},
+                {"id": "guild-context", "name": "help", "type": 2},
+            ]),
+            delete_guild_command=AsyncMock(),
+        )
+        bot = SimpleNamespace(
+            user=SimpleNamespace(id=123),
+            http=http,
+            guilds=[SimpleNamespace(id=456)],
+            _kirin_logger=SimpleNamespace(info=lambda *args, **kwargs: None),
+        )
+
+        checked, removed = await remove_global_shadowed_guild_commands(bot)
+
+        self.assertEqual((checked, removed), (1, 1))
+        http.get_global_commands.assert_awaited_once_with(123)
+        http.get_guild_commands.assert_awaited_once_with(123, 456)
+        http.delete_guild_command.assert_awaited_once_with(123, 456, "guild-1")
+
+    async def test_does_not_remove_commands_without_global_conflict(self):
+        http = SimpleNamespace(
+            get_global_commands=AsyncMock(return_value=[
+                {"id": "global-context", "name": "context", "type": 2},
+            ]),
+            get_guild_commands=AsyncMock(return_value=[
+                {"id": "guild-1", "name": "guildonly", "type": 1},
+                {"id": "guild-2", "name": "context", "type": 2},
+            ]),
+            delete_guild_command=AsyncMock(),
+        )
+        bot = SimpleNamespace(
+            user=SimpleNamespace(id=123),
+            http=http,
+            guilds=[SimpleNamespace(id=456)],
+            _kirin_logger=SimpleNamespace(info=lambda *args, **kwargs: None),
+        )
+
+        checked, removed = await remove_global_shadowed_guild_commands(bot)
+
+        self.assertEqual((checked, removed), (1, 0))
+        http.delete_guild_command.assert_not_awaited()
 
 
 class OwnerIdResolverTests(unittest.TestCase):
