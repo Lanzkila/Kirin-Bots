@@ -777,6 +777,6 @@ async function poll(client) {
 
 module.exports = {
   onMessage, onVoice, interaction, poll, restore, checkpointVoice, component,
-  normalizeNotificationFeedUrl, notificationChannelId
+  notificationChannelId
 };
 
