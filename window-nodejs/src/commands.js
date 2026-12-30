@@ -94,10 +94,15 @@ const commands = [
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
   new SlashCommandBuilder().setName('notifsetchannel').setDescription('Tetapkan channel untuk semua notifikasi RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption(o => o.setName('channel').setDescription('Channel teks destinasi notifikasi').addChannelTypes(ChannelType.GuildText).setRequired(true)),
-  new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi source dan RSS/Atom').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand(s => s.setName('add').setDescription('Tambah source melalui RSS/Atom URL')
-      .addStringOption(o => o.setName('source').setDescription('Nama atau label source').setMaxLength(100).setRequired(true))
-      .addStringOption(o => o.setName('url').setDescription('URL penuh RSS/Atom (HTTPS)').setMaxLength(2048).setRequired(true)))
+  new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi YouTube, Twitch, GitHub dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s => s.setName('add').setDescription('Tambah source menggunakan URL channel atau source')
+      .addStringOption(o => o.setName('source').setDescription('Platform source').setRequired(true).addChoices(
+        { name: 'YouTube channel', value: 'youtube' },
+        { name: 'Twitch channel', value: 'twitch' },
+        { name: 'GitHub repository releases', value: 'github' },
+        { name: 'RSS / Atom feed', value: 'rss' }
+      ))
+      .addStringOption(o => o.setName('url').setDescription('URL channel YouTube/Twitch, repository GitHub atau RSS').setMaxLength(2048).setRequired(true)))
     .addSubcommand(s => s.setName('list').setDescription('Senarai sumber'))
     .addSubcommand(s => s.setName('remove').setDescription('Buang sumber').addIntegerOption(o => o.setName('id').setDescription('ID dari /notify list').setMinValue(1).setRequired(true))),
   new SlashCommandBuilder().setName('social').setDescription('Notifikasi YouTube, Twitch dan GitHub melalui link')

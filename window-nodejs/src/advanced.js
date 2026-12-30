@@ -9,7 +9,7 @@ const db = require('./advanced-store');
 const music = require('./music');
 const rankCards = require('./rank-card');
 const levelRewards = require('./level-rewards');
-const { normalizeNotificationFeedUrl, notificationChannelId } = require('./notification-config');
+const { resolveNotificationSource, notificationChannelId } = require('./notification-config');
 
 const parser = new Parser();
 const CATCHUP_WINDOW_MS = 7 * 24 * 60 * 60_000;
@@ -548,7 +548,8 @@ async function notify(i, g) {
     const rows = g.feeds.map((feed, index) => {
       const channelId = notificationChannelId(g, feed);
       const url = (feed.url || feedUrl(feed)).slice(0, 260);
-      return `${index + 1}. **${feed.source || feed.type || "Feed"}**\n   ${url}\n   → ${channelId ? `<#${channelId}>` : "channel belum ditetapkan"}`;
+      const label = ({ youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', rss: 'RSS/Atom' })[feed.type] || feed.type;
+      return `${index + 1}. **${label}** — ${feed.url || feed.source}\n   → ${channelId ? `<#${channelId}>` : "channel belum ditetapkan"}`;
     });
     const target = g.notifyChannelId ? `<#${g.notifyChannelId}>` : 'belum ditetapkan';
     return i.reply({
@@ -571,51 +572,40 @@ async function notify(i, g) {
     });
   }
 
-  const source = i.options.getString('source', true).trim();
-  if (!source) {
-    return i.reply({ content: '❌ Nama source tidak boleh kosong.', ephemeral: true });
-  }
+  const sourceType = i.options.getString('source', true);
+  const inputUrl = i.options.getString('url', true);
+  await i.deferReply({ ephemeral: true });
 
-  let url;
   try {
-    url = normalizeNotificationFeedUrl(i.options.getString('url', true));
+    const resolved = await resolveNotificationSource(sourceType, inputUrl);
+    const duplicate = g.feeds.some(feed =>
+      feed.type === resolved.type && feed.source === resolved.source
+    );
+    if (duplicate) return i.editReply('⚠️ Source ini sudah didaftarkan.');
+
+    const now = Date.now();
+    g.feeds.push({
+      ...resolved,
+      lastKey: null,
+      lastSeenAt: now,
+      createdAt: now,
+      lastCheckedAt: now
+    });
+    db.write();
+
+    const label = ({ youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', rss: 'RSS/Atom' })[resolved.type] || resolved.type;
+    return i.editReply(
+      `✅ **${label}** source berjaya ditambah.\nURL: ${resolved.url}\nNotifikasi akan dihantar ke <#${g.notifyChannelId}>.`
+    );
   } catch (error) {
-    return i.reply({ content: `❌ ${error.message}`, ephemeral: true });
+    return i.editReply(`❌ ${error.message}`);
   }
-
-  const duplicate = g.feeds.some(feed => {
-    try {
-      return normalizeNotificationFeedUrl(feed.url || feedUrl(feed)) === url;
-    } catch {
-      return false;
-    }
-  });
-  if (duplicate) {
-    return i.reply({ content: '⚠️ URL feed ini sudah didaftarkan.', ephemeral: true });
-  }
-
-  const now = Date.now();
-  g.feeds.push({
-    type: 'rss',
-    source: source.slice(0, 100),
-    url,
-    lastKey: null,
-    lastSeenAt: now,
-    createdAt: now,
-    lastCheckedAt: now
-  });
-  db.write();
-  return i.reply({
-    content: `✅ Source **${source.slice(0, 100)}** ditambah. Notifikasi akan dihantar ke <#${g.notifyChannelId}>.`,
-    ephemeral: true
-  });
 }
-
 function feedUrl(f) {
-  if (f.url) return f.url;
   if (f.type === 'youtube') return `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(f.source)}`;
   if (f.type === 'github') return `https://github.com/${f.source}/releases.atom`;
-  return f.source;
+  if (f.type === 'rss') return f.url || f.source;
+  return f.url || f.source;
 }
 
 function feedItem(item) {
