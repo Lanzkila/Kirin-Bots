@@ -152,7 +152,7 @@ const categories = {
       [['music settings requestchannel', 'music settings 247', 'music settings filter', 'music settings equalizer', 'music settings skin'], 'Urus channel request dan tetapan audio lanjutan.'],
       [['community suggestconfig setchannel', 'moderation automod status'], 'Tetapan komuniti dan AutoMod.'],
       [['bot diagnostics', 'bot cleanup', 'bot cache', 'bot reload'], 'Diagnostik dan pengurusan dalaman untuk owner.'],
-      [['bot backup', 'bot owner'], 'Backup data dan Owner Dashboard Kirin.']
+      [['bot backup', 'bot owner'], 'Backup data dan Owner Dashboard Kirin.'],
       [['bot presence set', 'bot presence auto', 'bot presence status', 'bot presence reset'], 'Tetapkan Activity Discord secara manual atau automatik.'],
     ],
     examples: [
