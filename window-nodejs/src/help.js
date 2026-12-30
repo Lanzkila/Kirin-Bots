@@ -50,6 +50,20 @@ const categories = {
     ],
     guide: 'Gunakan nama atau AniList ID yang diminta oleh pilihan command. Watchlist dan reminder peribadi disimpan untuk akaun masing-masing.'
   },
+  adult: {
+    label: 'Adult 18+', emoji: '🔞', description: 'Manual publisher cosplay, manga dan video untuk channel age-restricted.',
+    items: [
+      [['adult cosplay'], 'Post kad koleksi cosplay dengan maklumat karakter, cosplayer dan credit.'],
+      [['adult manga'], 'Post kad manga dengan sinopsis, author, artist, genre dan chapter.'],
+      [['adult video'], 'Post kad video dengan creator, kategori dan durasi.']
+    ],
+    examples: [
+      ['/adult cosplay name:Tajuk description:Penerangan link:https://example.com', 'Post kad cosplay dalam channel 18+.'],
+      ['/adult manga title:Tajuk description:Sinopsis link:https://example.com', 'Post kad manga dalam channel 18+.'],
+      ['/adult video title:Tajuk description:Penerangan link:https://example.com', 'Post kad video dalam channel 18+.']
+    ],
+    guide: 'Keluarga ini kekal berasingan daripada command umum. Ia memerlukan Manage Server dan hanya boleh menerbitkan kad terus dalam channel yang ditandakan Age-Restricted (18+).'
+  },
   notify: {
     label: 'Notification', emoji: '🔔', description: 'Feed, MAL News, Social, Telegram dan notifikasi tertangguh.',
     items: [
@@ -266,7 +280,7 @@ async function component(i) {
   const legacy = /^help_category_(\d{17,20})$/.exec(customId);
   const submit = /^help_panel:modal:(\d{17,20})$/.exec(customId);
   const choose = /^help_panel:choose:(\d{17,20})$/.exec(customId);
-  const button = /^help_panel:(prev|next|page|menu|info):(\d{17,20}):(home|music|anime|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(customId);
+  const button = /^help_panel:(prev|next|page|menu|info):(\d{17,20}):(home|music|anime|adult|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(customId);
   if (!customId.startsWith('help_category_') && !customId.startsWith(`${PANEL}:`)) return false;
   const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
   const owner = legacy?.[1] || submit?.[1] || choose?.[1] || button?.[2];

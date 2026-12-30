@@ -81,3 +81,17 @@ test('deploy registry exposes all migrated legacy roots for stale-command cleanu
     assert.ok(commands.legacyRootNames.has(name), '/' + name + ' must be cleaned from old scopes');
   }
 });
+
+test('adult remains a dedicated 18+ command family with its original subcommands', () => {
+  const adult = serialized.get('adult');
+  assert.ok(adult, '/adult must remain registered as its own family');
+  assert.deepEqual(adult.options.map(item => item.name), ['cosplay', 'manga', 'video']);
+  for (const name of ['cosplay', 'manga', 'video']) {
+    assert.ok(option('adult', name), '/adult ' + name + ' must be registered');
+  }
+  assert.ok(adult.default_member_permissions, '/adult must retain Manage Server restriction');
+  assert.ok(commands.resolveRoute(fakeInteraction('adult', null, 'cosplay')).permission);
+  assert.ok(commands.resolveRoute(fakeInteraction('adult', null, 'manga')).permission);
+  assert.ok(commands.resolveRoute(fakeInteraction('adult', null, 'video')).permission);
+  assert.equal(commands.legacyRootNames.has('adult'), false, '/adult must not be removed during legacy cleanup');
+});
