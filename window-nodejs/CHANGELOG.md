@@ -4,7 +4,14 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 22:18 MYT_
+_Generated: 30 Dec 2026 • 22:19 MYT_
+
+## 30 Dec 2026 • 22:18 MYT — `ca0d154`
+
+**test(nodejs): assert retired notification command is removed**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ca0d15427b5c6f2f68f0af07d95b642fbe64e246)
+
+- ✏️ Updated: `window-nodejs/test/commands-registry.test.js`
 
 ## 30 Dec 2026 • 22:18 MYT — `350fb59`
 
@@ -724,13 +731,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/adf9821da271c81048f6a60a0347b57b7d68459b)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:37 MYT — `9c12417`
-
-**docs(nodejs): record 150 passing tests for lyrics provider expansion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9c1241787460e1b533fda3b59158cae5e259a437)
-
-- ✏️ Updated: `window-nodejs/release notes/2.2.2.md`
 
 ---
 
