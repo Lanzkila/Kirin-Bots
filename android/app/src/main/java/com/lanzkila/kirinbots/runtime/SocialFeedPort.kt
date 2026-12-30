@@ -88,9 +88,9 @@ class SocialFeedPort(context: android.content.Context) {
         notifications: NotificationCommandPort
     ): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "social") return false
+        if (interaction.command.legacyFamilyRootName() != "social") return false
         val guildId = interaction.guildId.toString()
-        val sub = (interaction.command as? SubCommand)?.name
+        val sub = interaction.command.legacyFamilySubCommandName()
 
         when (sub) {
             "list" -> {

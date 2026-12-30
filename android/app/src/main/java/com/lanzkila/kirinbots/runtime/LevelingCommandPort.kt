@@ -80,7 +80,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
         val interaction = event.interaction
         val command = interaction.command
         val guildId = interaction.guildId.toString()
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "rank" -> {
                 val target = command.users["user"] ?: interaction.user
                 val response = interaction.deferEphemeralResponse()

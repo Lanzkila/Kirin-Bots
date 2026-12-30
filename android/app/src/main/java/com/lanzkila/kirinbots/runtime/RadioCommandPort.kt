@@ -100,10 +100,10 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "radio") return false
+        if (interaction.command.legacyFamilyRootName() != "radio") return false
         val guildId = interaction.guildId.toString()
 
-        when ((interaction.command as? SubCommand)?.name) {
+        when (interaction.command.legacyFamilySubCommandName()) {
             "list" -> interaction.respondEphemeral { content = listText(guildId) }
             "nowplaying" -> interaction.respondEphemeral {
                 content = music.radioSnapshot(guildId)?.let(::stateText)

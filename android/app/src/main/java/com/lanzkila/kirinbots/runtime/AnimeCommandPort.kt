@@ -109,7 +109,7 @@ class AnimeCommandPort(context:android.content.Context) {
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val command = event.interaction.command
-        val name = command.rootName
+        val name = command.legacyFamilyRootName()
         if (name !in COMMANDS) return false
         if(name=="animerandom"){
             val response=event.interaction.deferEphemeralResponse()
@@ -159,7 +159,7 @@ class AnimeCommandPort(context:android.content.Context) {
     private suspend fun handleWatchlist(event:GuildChatInputCommandInteractionCreateEvent):Boolean{
         val interaction=event.interaction
         val userId=interaction.user.id.toString()
-        val sub=(interaction.command as? dev.kord.core.entity.interaction.SubCommand)?.name
+        val sub=interaction.command.legacyFamilySubCommandName()
         when(sub){
             "add"->{
                 val id=interaction.command.integers["id"]?.toInt()?:0
@@ -203,7 +203,7 @@ class AnimeCommandPort(context:android.content.Context) {
                 }.joinToString("\n").ifBlank{"Watchlist masih kosong."}
                 interaction.respondEphemeral{content=("📺 **Anime Watchlist** ("+list.size+")\n"+text).take(1900)}
             }
-            else->interaction.respondEphemeral{content="Gunakan /watchlist add, remove, status atau list."}
+            else->interaction.respondEphemeral{content="Gunakan /anilist watchlist add, remove, status atau list."}
         }
         return true
     }

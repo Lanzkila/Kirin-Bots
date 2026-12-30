@@ -157,7 +157,7 @@ class ServerCommandPort(context: android.content.Context) {
         val guild = interaction.getGuild()
         val guildId = guild.id.toString()
 
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "setup" -> {
                 if (!requirePermission(event, Permission.ManageGuild, "Manage Server")) return true
                 val patch = buildMap {
@@ -205,12 +205,12 @@ class ServerCommandPort(context: android.content.Context) {
 
             "caseadmin" -> {
                 if (!requirePermission(event, Permission.ManageGuild, "Manage Server")) return true
-                val sub = command as? SubCommand
-                if (sub?.name != "delete") {
-                    interaction.respondEphemeral { content = "Gunakan /caseadmin delete id:<case>." }
+                val sub = command.legacyFamilySubCommandName()
+                if (sub != "delete") {
+                    interaction.respondEphemeral { content = "Gunakan /moderation caseadmin delete id:<case>." }
                     return true
                 }
-                val caseId = sub.integers["id"]?.toInt() ?: 0
+                val caseId = command.integers["id"]?.toInt() ?: 0
                 val deleted = store.deleteCase(guildId, caseId)
                 interaction.respondEphemeral {
                     content = if (deleted) "✅ Moderation case #$caseId dipadam." else "❌ Case #$caseId tidak dijumpai."
@@ -248,7 +248,7 @@ class ServerCommandPort(context: android.content.Context) {
             else -> return false
         }
 
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "purge" -> return handlePurge(event, guild)
             "lock" -> return handleLock(event, guild)
             "unlock" -> return handleUnlock(event, guild)
@@ -267,7 +267,7 @@ class ServerCommandPort(context: android.content.Context) {
             return true
         }
 
-        if (command.rootName in setOf("warn", "timeout", "kick", "ban")) {
+        if (command.legacyFamilyRootName() in setOf("warn", "timeout", "kick", "ban")) {
             val hierarchyError = moderationHierarchyError(event, guild, targetMember.id, targetMember.roleIds)
             if (hierarchyError != null) {
                 interaction.respondEphemeral { content = hierarchyError }
@@ -275,7 +275,7 @@ class ServerCommandPort(context: android.content.Context) {
             }
         }
 
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "warn" -> {
                 val reason = command.strings["reason"]?.take(500) ?: "Tiada sebab diberikan"
                 val count = store.addWarning(
@@ -372,7 +372,7 @@ class ServerCommandPort(context: android.content.Context) {
                 }
             }
         }
-        val auditTitle = when (command.rootName) {
+        val auditTitle = when (command.legacyFamilyRootName()) {
             "warn" -> "Amaran ahli"
             "clearwarnings" -> "Amaran dibersihkan"
             "timeout" -> "Timeout ahli"

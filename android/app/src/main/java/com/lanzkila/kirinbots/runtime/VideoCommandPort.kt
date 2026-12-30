@@ -30,7 +30,7 @@ class VideoCommandPort(context: android.content.Context) {
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "video") return false
+        if (interaction.command.legacyFamilyRootName() != "video") return false
         val input = interaction.command.strings["link"].orEmpty().trim()
         if (input.isBlank()) {
             interaction.respondEphemeral { content = "Masukkan link video http:// atau https:// yang sah." }

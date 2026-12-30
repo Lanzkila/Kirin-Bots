@@ -76,10 +76,10 @@ class GenericRssFeedPort(context: android.content.Context) {
     }
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
-        if (event.interaction.command.rootName != "notify") return false
+        if (event.interaction.command.legacyFamilyRootName() != "notify") return false
         val interaction = event.interaction
         val guildId = interaction.guildId.toString()
-        when ((interaction.command as? SubCommand)?.name) {
+        when (interaction.command.legacyFamilySubCommandName()) {
             "add" -> {
                 if (!requireManageGuild(event)) return true
                 if (interaction.command.strings["type"] != "rss") {

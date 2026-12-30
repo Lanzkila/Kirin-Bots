@@ -82,10 +82,10 @@ class TelegramBridgePort(context: android.content.Context) {
         kord: Kord,
         notifications: NotificationCommandPort
     ): Boolean {
-        if (event.interaction.command.rootName != "telegram") return false
+        if (event.interaction.command.legacyFamilyRootName() != "telegram") return false
         val interaction = event.interaction
         val guildId = interaction.guildId.toString()
-        val sub = (interaction.command as? SubCommand)?.name
+        val sub = interaction.command.legacyFamilySubCommandName()
 
         when (sub) {
             "list" -> {

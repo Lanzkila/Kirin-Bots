@@ -65,7 +65,7 @@ class CommunityCommandPort(context: android.content.Context) {
         val guild = interaction.getGuild()
         val guildId = guild.id.toString()
 
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "automod" -> {
                 if (!requirePermission(event, Permission.ManageGuild, "Manage Server")) return true
                 val filter = command.strings["filter"]?.lowercase()?.trim()

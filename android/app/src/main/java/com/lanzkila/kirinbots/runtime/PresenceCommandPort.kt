@@ -77,7 +77,7 @@ class PresenceCommandPort(
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "presence") return false
+        if (interaction.command.legacyFamilyRootName() != "presence") return false
         if (!isBotOwner(interaction.user.id.toString())) {
             interaction.respondEphemeral {
                 content = "Command /presence hanya boleh digunakan oleh pemilik bot."
@@ -85,7 +85,7 @@ class PresenceCommandPort(
             return true
         }
 
-        when ((interaction.command as? SubCommand)?.name) {
+        when (interaction.command.legacyFamilySubCommandName()) {
             "set" -> {
                 val type = interaction.command.strings["type"].orEmpty()
                 val text = interaction.command.strings["text"].orEmpty()

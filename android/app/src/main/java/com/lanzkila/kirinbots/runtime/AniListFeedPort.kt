@@ -88,10 +88,10 @@ class AniListFeedPort(context:android.content.Context){
         notifications:NotificationCommandPort
     ):Boolean{
         val interaction=event.interaction
-        if(interaction.command.rootName!="anilist")return false
-        val sub=interaction.command as? SubCommand
+        if(interaction.command.legacyFamilyRootName()!="anilist")return false
+        val sub=interaction.command.legacyFamilySubCommandName()
         val guildId=interaction.guildId.toString()
-        when(sub?.name){
+        when(sub){
             "setchannel"->{
                 if(!requireManageGuild(event))return true
                 store.setChannel(guildId,interaction.channelId.toString())
@@ -139,12 +139,12 @@ class AniListFeedPort(context:android.content.Context){
             "mylist"->{
                 val list=store.settings(guildId).userSubscriptions[interaction.user.id.toString()].orEmpty()
                 val body=list.mapIndexed{index,item->(index+1).toString()+". **"+item.title+"** — AniList `"+item.mediaId+"` • <#"+item.channelId+">"}
-                    .joinToString("\n").ifBlank{"Belum ada reminder. Gunakan /anilist follow."}
+                    .joinToString("\n").ifBlank{"Belum ada reminder. Gunakan /anilist feed follow."}
                 interaction.respondEphemeral{content=("🌸 **Reminder anime kamu**\n"+body).take(1900)}
             }
             "seasonal","schedule","studio","manga","staff","trending"->{
                 val response=interaction.deferEphemeralResponse()
-                val text=runCatching{explore(sub?.name.orEmpty(),interaction.command.strings["name"],interaction.command.strings["type"],
+                val text=runCatching{explore(sub.orEmpty(),interaction.command.strings["name"],interaction.command.strings["type"],
                     interaction.command.strings["season"],interaction.command.integers["year"]?.toInt())}
                     .getOrElse{error->
                         RuntimeEventMonitor.warning("AniList discovery","AniList explore request failed.",error)

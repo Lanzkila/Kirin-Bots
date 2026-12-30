@@ -647,8 +647,8 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
         val i = event.interaction
         val cmd = i.command
         val guildId = i.guildId.toString()
-        val rootName = MusicCommandAliases.canonical(cmd.rootName)
-        val sub = (cmd as? dev.kord.core.entity.interaction.SubCommand)?.name
+        val rootName = MusicCommandAliases.canonical(cmd.legacyFamilyRootName())
+        val sub = cmd.legacyFamilySubCommandName()
 
         when (rootName) {
             "lyrics" -> {
@@ -834,7 +834,7 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
                         updateSettings(guildId) { it.copy(prefix = MusicPrefixCommands.DEFAULT_PREFIX) }
                         i.respondEphemeral { content = "✅ Prefix dikembalikan kepada `~`." }
                     }
-                    else -> i.respondEphemeral { content = "Gunakan /prefix show, set atau reset." }
+                    else -> i.respondEphemeral { content = "Gunakan /music settings show, set atau reset." }
                 }
                 return true
             }
@@ -1002,7 +1002,7 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
                     "status" -> i.respondEphemeral {
                         content = "🎚️ Equalizer: Bass " + settings.bass + " dB · Mid " + settings.mid + " dB · Treble " + settings.treble + " dB."
                     }
-                    else -> i.respondEphemeral { content = "Gunakan /equalizer set, reset atau status." }
+                    else -> i.respondEphemeral { content = "Gunakan /music equalizer set, reset atau status." }
                 }
                 return true
             }
@@ -4156,7 +4156,7 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
         val now = System.currentTimeMillis()
         if (panel == null || panel.expiresAt <= now) {
             pendingPlaylistPanels.remove(token)
-            interaction.respondEphemeral { content = "Panel playlist ini sudah tamat. Buka semula /playlist list." }
+            interaction.respondEphemeral { content = "Panel playlist ini sudah tamat. Buka semula /music playlist list." }
             return true
         }
         if (panel.guildId != interaction.guildId.toString() ||
@@ -4369,7 +4369,7 @@ private data class FramePacket(val generation: Long, val bytes: ByteArray)
         val panel = pendingPlaylistPanels[token]
         if (panel == null || panel.expiresAt <= System.currentTimeMillis()) {
             pendingPlaylistPanels.remove(token)
-            interaction.respondEphemeral { content = "Borang playlist ini sudah tamat. Buka semula /playlist list." }
+            interaction.respondEphemeral { content = "Borang playlist ini sudah tamat. Buka semula /music playlist list." }
             return true
         }
         if (panel.guildId != interaction.guildId.toString() ||
