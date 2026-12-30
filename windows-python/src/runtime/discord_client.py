@@ -23,6 +23,7 @@ from storage.music_store import MusicStore
 from storage.notification_store import NotificationStore
 from storage.settings_warning_store import SettingsWarningStore
 from .commands import handle_prefix_message, register_core_commands
+from .command_families import register_command_families
 from .utility import register_utility_commands
 from .advanced import register_advanced_commands
 from .community import register_community_commands
@@ -717,6 +718,10 @@ def create_bot(
         logger=resolved_logger,
         discord_module=discord,
     )
+
+    # Consolidate only the slash variants into command families. Pycord's Bridge
+    # prefix variants remain registered under their original names and callbacks.
+    register_command_families(bot, discord_module=discord, logger=resolved_logger)
 
     # Bridge commands are the slash-command registry exposed to Discord.
     # Validate once after every feature module has registered its commands so

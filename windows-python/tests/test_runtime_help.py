@@ -117,16 +117,65 @@ class HelpCoreTests(unittest.TestCase):
             "quiet": "Quiet Hours", "quiet set": "Set quiet hours",
         })
 
-    def test_categories_filter_missing_commands_and_include_new_roots(self):
+    def test_registered_commands_prefers_nested_application_command_tree(self):
+        class FakeLeaf:
+            def __init__(self, name, parent, description):
+                self.name = name
+                self.parent = parent
+                self.description = description
+
+            @property
+            def qualified_name(self):
+                return f"{self.parent.qualified_name} {self.name}"
+
+        class FakeGroup:
+            def __init__(self, name, parent=None):
+                self.name = name
+                self.parent = parent
+                self.description = "Family"
+                self.subcommands = []
+
+            @property
+            def qualified_name(self):
+                return f"{self.parent.qualified_name} {self.name}" if self.parent else self.name
+
+            def walk_commands(self):
+                for command in self.subcommands:
+                    yield command
+                    if hasattr(command, "walk_commands"):
+                        yield from command.walk_commands()
+
+        family = FakeGroup("music")
+        family.subcommands.append(FakeLeaf("play", family, "Play music"))
+        playlist = FakeGroup("playlist", family)
+        family.subcommands.append(playlist)
+        playlist.subcommands.append(FakeLeaf("save", playlist, "Save playlist"))
+        bot = SimpleNamespace(
+            application_commands=[family],
+            bridge_commands=[SimpleNamespace(name="oldprefix", description="Prefix only")],
+            walk_bridge_commands=lambda: iter([SimpleNamespace(name="oldprefix", description="Prefix only")]),
+        )
+
+        self.assertEqual(_registered_commands(bot), {
+            "music play": "Play music",
+            "music playlist save": "Save playlist",
+        })
+
+    def test_categories_filter_missing_commands_and_include_new_paths(self):
         categories = _available_categories({
-            "play": "Play", "help": "Help", "newcommand": "New command",
+            "music play": "Play",
+            "bot help": "Help",
+            "utility calc": "Calculator",
+            "newcommand": "New command",
         })
         self.assertIn("music", categories)
+        self.assertIn("bot", categories)
         self.assertIn("utility", categories)
-        self.assertEqual(categories["music"]["items"][0][0], ("play",))
+        self.assertEqual(categories["music"]["items"][0][0], ("music play",))
         extra_names = {
             name for names, _ in categories["utility"]["items"] for name in names
         }
+        self.assertIn("utility calc", extra_names)
         self.assertIn("newcommand", extra_names)
 
     def test_view_has_category_selector_and_timeout(self):

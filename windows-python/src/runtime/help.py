@@ -13,65 +13,90 @@ PAGE_SIZE = 6
 VIEW_TIMEOUT_SECONDS = 180
 _CONTROL_RE = re.compile(r"[\x00-\x1f\x7f]")
 
-# Descriptions stay curated, but availability comes from the live Bridge registry.
-# New top-level commands are appended to Utility automatically.
+# Descriptions stay curated, but availability comes from the live slash-command tree.
+# Any unlisted command path is surfaced in Utility automatically.
 HELP_CATEGORIES: dict[str, dict[str, Any]] = {
     "music": {
         "label": "Music", "emoji": "🎵",
-        "description": "Main lagu, urus queue, playlist dan audio player.",
+        "description": "Playback, queue, playlist, DJ, radio dan tetapan audio.",
         "items": [
-            (("play",), "Cari lagu, pautan audio atau YouTube playlist."),
-            (("join",), "Sambungkan bot ke voice channel."),
-            (("pause", "resume"), "Jeda atau sambung lagu semasa."),
-            (("skip", "back", "stop"), "Langkau, ulang lagu terdahulu atau hentikan player."),
-            (("queue", "nowplaying"), "Lihat queue dan lagu yang sedang dimainkan."),
-            (("loop", "shuffle", "autoplay"), "Urus loop, susunan queue dan AutoPlay."),
-            (("volume", "musicfilter", "equalizer", "karaoke"), "Laraskan volume dan audio filter."),
-            (("playlistlist", "playlistsave", "playlistload", "playlistdelete"), "Urus playlist tersimpan."),
-            (("history", "favorites"), "Pilih lagu daripada sejarah atau kegemaran."),
-            (("mystats", "musicstats"), "Lihat statistik muzik sendiri atau server."),
-            (("djstatus", "djmode", "djrole", "djremoverole", "djidle"), "Urus DJ Mode, role DJ dan Idle Disconnect."),
-            (("musicconfig", "music247", "voteskiptoggle", "voteskip", "musicrequestchannel", "musicremovechannel", "musicresume", "skin"), "Urus 24/7, Vote Skip, request channel dan Player Skin."),
+            (("music play", "music join"), "Main lagu atau sambungkan bot ke voice channel."),
+            (("music pause", "music resume", "music skip", "music stop"), "Kawal playback semasa."),
+            (("music queue", "music nowplaying"), "Lihat queue dan player semasa."),
+            (("music loop", "music back", "music shuffle", "music autoplay"), "Urus loop, history dan autoplay."),
+            (("music volume", "music lyrics", "music clear", "music remove", "music voteskip"), "Laraskan audio dan queue."),
+            (("music playlist list", "music playlist save", "music playlist load", "music playlist delete"), "Simpan dan urus playlist."),
+            (("music dj status", "music dj mode", "music dj role", "music dj removerole", "music dj idle"), "Urus DJ Mode dan idle disconnect."),
+            (("music radio list", "music radio play", "music radio nowplaying", "music radio reconnect", "music radio stop", "music radio add", "music radio remove"), "Main dan urus internet radio."),
+            (("music settings config", "music settings 247", "music settings voteskiptoggle", "music settings requestchannel", "music settings removechannel", "music settings resume", "music settings filter", "music settings equalizer", "music settings karaoke", "music settings skin"), "Tetapan player, audio dan request channel."),
+            (("music shortcuts j", "music shortcuts p", "music shortcuts u", "music shortcuts r", "music shortcuts k", "music shortcuts s", "music shortcuts q", "music shortcuts l", "music shortcuts n"), "Alias slash pendek untuk kawalan muzik."),
+            (("music stats mystats", "music stats musicstats"), "Statistik muzik sendiri dan server."),
         ],
         "examples": [
-            ("/play query:Gurenge", "Cari lagu melalui slash command."),
+            ("/music play", "Cari lagu melalui slash command."),
+            ("/music playlist list", "Lihat playlist tersimpan."),
             ("{prefix}p Gurenge", "Main lagu menggunakan prefix server."),
-            ("/equalizer preset:bass", "Pilih preset equalizer."),
         ],
-        "guide": "Masuk voice channel sebelum memainkan lagu. Sesetengah kawalan mengikuti DJ Mode dan permission server.",
+        "guide": "Masuk voice channel sebelum memainkan lagu. Tetapan DJ dan audio mengikuti permission server.",
     },
     "anime": {
         "label": "Anime", "emoji": "🌸",
-        "description": "Jadual airing, feed AniList, carian anime, watak, seiyuu dan watchlist.",
+        "description": "AniList, airing, manga, watak, seiyuu dan watchlist.",
         "items": [
-            (("animeairing",), "Lihat anime Jepun bukan dewasa yang akan airing dalam tempoh 1–168 jam."),
-            (("anilist",), "Jadual, seasonal, studio, manga, staff dan reminder airing."),
-            (("character", "seiyuu"), "Cari watak dan pelakon suara."),
-            (("animerandom", "countdown", "animecompare"), "Anime rawak, countdown episod dan perbandingan MAL."),
-            (("watchlist",), "Urus Plan to Watch, Watching, Completed dan status lain."),
+            (("anilist airing", "anilist seasonal", "anilist schedule", "anilist trending", "anilist studio", "anilist manga", "anilist staff"), "Terokai jadual dan maklumat anime."),
+            (("anilist list", "anilist setchannel", "anilist removechannel", "anilist setrole", "anilist removerole", "anilist add", "anilist remove", "anilist clear", "anilist test", "anilist follow", "anilist unfollow", "anilist mylist"), "Urus feed dan reminder AniList."),
+            (("anilist character", "anilist seiyuu", "anilist random", "anilist countdown", "anilist compare"), "Cari watak, pelakon suara dan perbandingan anime."),
+            (("anilist watchlist list", "anilist watchlist add", "anilist watchlist remove", "anilist watchlist status"), "Urus status watchlist peribadi."),
         ],
         "examples": [
-            ("/animeairing hours:24", "Lihat anime yang akan airing dalam 24 jam."),
-            ("/character name:Frieren", "Cari maklumat watak."),
+            ("/anilist character", "Cari maklumat watak."),
             ("/anilist seasonal", "Lihat anime mengikut musim."),
-            ("/watchlist list", "Lihat watchlist peribadi."),
+            ("/anilist watchlist add", "Tambah anime ke watchlist."),
         ],
-        "guide": "Watchlist dan reminder peribadi disimpan mengikut akaun pengguna.",
+        "guide": "Reminder dan watchlist peribadi disimpan mengikut akaun pengguna.",
+    },
+    "adult": {
+        "label": "Adult 18+", "emoji": "🔞",
+        "description": "Manual publisher cosplay, manga dan video untuk koleksi 18+.",
+        "items": [
+            (("adult cosplay",), "Post kad cosplay bersama karakter, cosplayer dan credit."),
+            (("adult manga",), "Post kad manga bersama sinopsis dan maklumat author."),
+            (("adult video",), "Post kad video bersama creator, kategori dan durasi."),
+        ],
+        "examples": [
+            ("/adult cosplay", "Post kad cosplay dalam channel 18+."),
+            ("/adult manga", "Post kad manga dalam channel 18+."),
+            ("/adult video", "Post kad video dalam channel 18+."),
+        ],
+        "guide": "Memerlukan Manage Server dan hanya boleh menerbitkan kad dalam channel Age-Restricted (18+).",
+    },
+    "video": {
+        "label": "Video", "emoji": "🎬",
+        "description": "Player video YouTube dan sumber lain yang disokong.",
+        "items": [
+            (("video watch", "video youtube"), "Buka player video daripada pautan yang disokong."),
+        ],
+        "examples": [
+            ("/video watch", "Mainkan pautan video menggunakan yt-dlp."),
+            ("/video youtube", "Buka player preview YouTube."),
+        ],
+        "guide": "Player video dan enjin yt-dlp kekal menggunakan runtime asal.",
     },
     "notify": {
         "label": "Notification", "emoji": "🔔",
-        "description": "AniList, MAL News, Notify/RSS, Social, Video, Telegram dan Quiet Hours.",
+        "description": "Feed, MAL News, Social, Telegram, Health Watch dan Quiet Hours.",
         "items": [
-            (("notify", "malnews", "social"), "Urus feed RSS, MAL, YouTube, Twitch dan GitHub."),
-            (("video",), "Paparkan maklumat video daripada pautan disokong."),
-            (("telegram",), "Urus bridge Telegram ke Discord."),
-            (("quiet", "notiftest", "sources"), "Quiet Hours, ujian notifikasi dan status sumber."),
-            (("healthwatch",), "Semak yt-dlp, FFmpeg, AniList dan MAL RSS."),
+            (("notify list", "notify add", "notify remove"), "Tambah atau buang sumber YouTube, Twitch, GitHub dan RSS."),
+            (("notify malnews status", "notify malnews setchannel", "notify malnews removechannel", "notify malnews setrole", "notify malnews removerole", "notify malnews test"), "Urus berita MyAnimeList."),
+            (("notify social list", "notify social add", "notify social remove", "notify social test"), "Urus sumber sosial."),
+            (("notify telegram list", "notify telegram add", "notify telegram remove", "notify telegram discover", "notify telegram test", "notify telegram status"), "Urus bridge Telegram."),
+            (("notify quiet status", "notify quiet set", "notify quiet off", "notify quiet flush"), "Tetapkan Quiet Hours dan hantar notifikasi tertangguh."),
+            (("notify healthwatch status", "notify healthwatch test", "notify notiftest", "notify sources"), "Uji dependency dan kesihatan sumber notifikasi."),
         ],
         "examples": [
-            ("/malnews test", "Uji penghantaran berita MAL."),
-            ("/quiet status", "Semak Quiet Hours server."),
-            ("/healthwatch test", "Jalankan pemeriksaan dependency."),
+            ("/notify add", "Tambah feed notifikasi."),
+            ("/notify telegram add", "Sambungkan Telegram ke Discord."),
+            ("/notify quiet status", "Semak Quiet Hours server."),
         ],
         "guide": "Tetapan channel, role dan sumber memerlukan permission server yang sesuai.",
     },
@@ -79,15 +104,15 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
         "label": "Community", "emoji": "💬",
         "description": "Suggestion, ticket, role menu dan pengurusan komuniti.",
         "items": [
-            (("suggest", "suggestconfig", "suggeststatus"), "Hantar dan urus suggestion."),
-            (("ticket",), "Sediakan panel support dan tutup ticket."),
-            (("rolemenu", "moderation temprole"), "Role menu dan temporary role."),
-            (("setup",), "Welcome, leave, log, auto-role dan channel server."),
+            (("community suggest", "community suggeststatus"), "Hantar dan urus suggestion."),
+            (("community suggestconfig setchannel", "community suggestconfig removechannel"), "Tetapkan channel suggestion."),
+            (("community ticket panel", "community ticket close"), "Sediakan panel support dan tutup ticket."),
+            (("community rolemenu create",), "Bina self-role menu."),
         ],
         "examples": [
-            ("/suggest text:Tambah malam movie anime", "Hantar cadangan komuniti."),
-            ("/ticket panel", "Sediakan panel support."),
-            ("/rolemenu create", "Bina pilihan role."),
+            ("/community suggest", "Hantar cadangan komuniti."),
+            ("/community ticket panel", "Sediakan panel support."),
+            ("/community rolemenu create", "Bina pilihan role."),
         ],
         "guide": "Konfigurasi panel dan role mengikuti permission server serta hierarki role bot.",
     },
@@ -95,51 +120,78 @@ HELP_CATEGORIES: dict[str, dict[str, Any]] = {
         "label": "Moderation", "emoji": "🛡️",
         "description": "Amaran, sekatan, AutoMod dan rekod kes.",
         "items": [
-            (("moderation warn", "moderation warnings", "moderation clearwarnings"), "Beri, semak dan kosongkan amaran."),
-            (("moderation timeout", "moderation kick", "moderation ban", "moderation unban"), "Urus sekatan dan akses ahli."),
-            (("moderation purge", "moderation lock", "moderation unlock", "moderation slowmode"), "Kawal mesej dan akses channel."),
-            (("moderation case", "moderation cases", "caseadmin", "automod"), "Urus rekod kes dan AutoMod."),
+            (("moderation case", "moderation cases"), "Lihat moderation case."),
+            (("moderation help",), "Lihat arahan untuk keluarga moderation."),
+            (("moderation temprole",), "Beri role sementara dengan tempoh tamat."),
+            (("moderation caseadmin delete",), "Padam rekod case."),
+            (("moderation automod status", "moderation automod spam", "moderation automod duplicates", "moderation automod mentions", "moderation automod invites", "moderation automod caps"), "Urus perlindungan spam dan mesej mencurigakan."),
         ],
         "examples": [
-            ("/moderation warn user:@Ahli reason:Spam", "Beri amaran berserta sebab."),
-            ("/moderation warnings user:@Ahli", "Semak amaran ahli."),
-            ("/automod", "Lihat tetapan AutoMod."),
+            ("/moderation case", "Lihat satu rekod case."),
+            ("/moderation automod status", "Semak tetapan AutoMod."),
         ],
         "guide": "Tindakan mengikuti permission dan hierarki role. Bot memerlukan permission Discord yang sepadan.",
     },
-    "utility": {
-        "label": "Utility", "emoji": "🧰",
-        "description": "Bantuan, prefix, level, reminder, AI dan statistik.",
+    "server": {
+        "label": "Server", "emoji": "🏠",
+        "description": "Maklumat server, level, konfigurasi dan tetapan.",
         "items": [
-            (("help", "ping", "prefix"), "Pusat bantuan, latency dan prefix."),
-            (("rank", "leaderboard", "serverstats"), "Lihat level, XP dan statistik server."),
-            (("reminder", "ai", "setaichannel"), "Reminder dan Gemini AI."),
-            (("system status", "system userinfo", "system serverinfo", "system avatar"), "Status bot, profil pengguna dan maklumat server."),
+            (("server rank", "server leaderboard", "server levelrewards", "server serverstats"), "Level, leaderboard dan statistik server."),
+            (("server reminder", "server ai"), "Reminder dan Gemini AI."),
+            (("server setaichannel", "server settempvoice", "server setup"), "Tetapan channel dan temporary voice."),
+            (("server prefix show", "server prefix set", "server prefix reset"), "Semak atau tukar prefix server."),
+            (("server config export", "server config import"), "Backup dan pulihkan tetapan server."),
+            (("server system help", "server system status", "server system userinfo", "server system serverinfo", "server system avatar"), "Bantuan sistem, status bot, profil ahli dan maklumat server."),
         ],
         "examples": [
-            ("/help", "Buka pusat bantuan Kirin."),
-            ("{prefix}p Gurenge", "Contoh command prefix."),
-            ("/rank", "Lihat kad level sendiri."),
+            ("/server rank", "Lihat kad level sendiri."),
+            ("/server system status", "Semak status bot."),
+            ("/server config export", "Eksport tetapan server."),
         ],
         "guide": "Tetapan server memerlukan permission pengurusan yang sesuai.",
     },
-    "admin": {
-        "label": "Admin / Owner", "emoji": "⚙️",
-        "description": "Backup, operasi owner dan tetapan pengurusan.",
+    "bot": {
+        "label": "Bot", "emoji": "🤖",
+        "description": "Bantuan, Presence, changelog dan operasi owner Kirin Bot.",
         "items": [
-            (("musicconfig", "settempvoice"), "Tetapan Music dan temporary voice."),
-            (("presence",), "Tetapkan Activity global, Auto rotation, lihat status dan reset Presence."),
-            (("backup",), "Sediakan KirinBackup untuk owner."),
-            (("owner",), "Dashboard operasi owner bot."),
+            (("bot help", "bot ping", "bot changelog"), "Pusat bantuan, latency dan perubahan versi."),
+            (("bot presence status", "bot presence set", "bot presence auto", "bot presence reset"), "Tetapkan dan semak Discord Activity global."),
+            (("bot backup", "bot owner"), "Backup data dan Owner Dashboard."),
+            (("bot cleanup", "bot reload", "bot cache", "bot diagnostics"), "Operasi dan diagnostik owner."),
         ],
         "examples": [
-            ("/musicconfig", "Semak tetapan Music server."),
-            ("/presence status", "Lihat Discord Activity global bot."),
-            ("/presence auto state:on interval:60", "Hidupkan Auto Presence dengan sela 60 saat."),
-            ("/backup", "Hantar backup kepada owner bot."),
-            ("/owner", "Buka dashboard operasi."),
+            ("/bot help", "Buka pusat bantuan Kirin."),
+            ("/bot presence status", "Lihat Discord Activity global."),
+            ("/bot diagnostics", "Semak diagnostik owner."),
         ],
-        "guide": "Command owner hanya boleh digunakan oleh pemilik bot yang disahkan.",
+        "guide": "Command operasi dan Presence hanya boleh digunakan oleh pemilik bot yang disahkan.",
+    },
+    "utility": {
+        "label": "Utility", "emoji": "🧰",
+        "description": "Kalkulator, pertukaran mata wang, unit, masa dan alat tambahan.",
+        "items": [
+            (("utility help", "utility calc", "utility percent", "utility random"), "Kalkulator, peratus dan nombor rawak."),
+            (("utility currency", "utility unit", "utility time"), "Tukar mata wang, unit dan zon masa."),
+            (("utility bmi",), "Kira BMI sebagai rujukan umum."),
+        ],
+        "examples": [
+            ("/utility calc", "Kira formula matematik."),
+            ("/utility currency", "Tukar mata wang."),
+            ("/utility unit", "Tukar unit."),
+        ],
+        "guide": "Nilai dan pilihan input disahkan oleh utility runtime.",
+    },
+    "l4d2": {
+        "label": "Left 4 Dead 2", "emoji": "🧟",
+        "description": "Manual publisher map dan add-on Left 4 Dead 2.",
+        "items": [
+            (("l4d2 map", "l4d2 addon"), "Post kad map atau add-on L4D2."),
+        ],
+        "examples": [
+            ("/l4d2 map", "Post kad map L4D2."),
+            ("/l4d2 addon", "Post kad add-on L4D2."),
+        ],
+        "guide": "Publisher L4D2 kekal sebagai keluarga khas.",
     },
 }
 
@@ -175,12 +227,39 @@ def _qualified_name(command: Any) -> str:
 
 
 def _registered_commands(bot: Any) -> dict[str, str]:
+    # After slash-family migration, application_commands is the authoritative
+    # tree. Bridge prefix commands still retain their original legacy names.
+    application_commands = getattr(bot, "application_commands", None)
+    if application_commands is not None:
+        result: dict[str, str] = {}
+        for root in application_commands or ():
+            walker = getattr(root, "walk_commands", None)
+            try:
+                commands = tuple(walker()) if callable(walker) else (root,)
+            except Exception:
+                commands = (root,)
+            for command in commands:
+                if hasattr(command, "subcommands"):
+                    continue
+                name = _qualified_name(command)
+                if not name:
+                    continue
+                description = (
+                    getattr(command, "description", None)
+                    or getattr(command, "brief", None)
+                    or "Command Kirin Bots."
+                )
+                result[name] = _safe_text(description, 180)
+        if result:
+            return result
+
+    # Compatibility fallback for lightweight test doubles and older adapters.
     walker = getattr(bot, "walk_bridge_commands", None)
     try:
         commands = walker() if callable(walker) else getattr(bot, "bridge_commands", ())
     except Exception:
         commands = getattr(bot, "bridge_commands", ())
-    result: dict[str, str] = {}
+    result = {}
     for command in commands or ():
         name = _qualified_name(command)
         if name:
@@ -190,23 +269,22 @@ def _registered_commands(bot: Any) -> dict[str, str]:
 
 
 def _available_categories(registry: Mapping[str, str]) -> dict[str, dict[str, Any]]:
-    roots = {name.split(" ", 1)[0] for name in registry}
     result: dict[str, dict[str, Any]] = {}
     covered: set[str] = set()
     for key, definition in HELP_CATEGORIES.items():
         rows = []
         for names, description in definition["items"]:
-            matches = tuple(name for name in names if name in registry or (" " not in name and name in roots))
+            matches = tuple(name for name in names if name in registry)
             if matches:
                 rows.append((matches, description))
-                covered.update(name.split(" ", 1)[0] for name in matches)
+                covered.update(matches)
         if rows:
             result[key] = {**definition, "items": rows}
 
     extras = [
         ((name,), description or "Command Kirin Bots.")
         for name, description in sorted(registry.items())
-        if " " not in name and name not in covered and name != "help"
+        if name not in covered
     ]
     if extras:
         utility = result.setdefault("utility", {**HELP_CATEGORIES["utility"], "items": []})
