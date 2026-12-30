@@ -292,7 +292,7 @@ async function component(i) {
     let value;
     try { value = i.fields.getStringSelectValues('help_destination')?.[0]; }
     catch { await reply('❌ Pilihan menu tidak dapat dibaca. Cuba buka Menu semula.'); return true; }
-    const destination = /^(home|music|anime|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(String(value || ''));
+    const destination = /^(home|music|anime|adult|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(String(value || ''));
     if (!destination) { await reply('❌ Kategori atau halaman ini tidak tersedia.'); return true; }
     const current = state(destination[1], Number(destination[2]));
     if (current.page !== Number(destination[2])) { await reply('❌ Halaman ini tidak tersedia.'); return true; }

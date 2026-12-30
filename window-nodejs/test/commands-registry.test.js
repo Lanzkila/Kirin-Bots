@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const commands = require('../src/commands');
+const help = require('../src/help');
 
 const serialized = new Map(commands.map(command => [command.name, command.toJSON()]));
 const option = (root, path) => {
@@ -94,4 +95,28 @@ test('adult remains a dedicated 18+ command family with its original subcommands
   assert.ok(commands.resolveRoute(fakeInteraction('adult', null, 'manga')).permission);
   assert.ok(commands.resolveRoute(fakeInteraction('adult', null, 'video')).permission);
   assert.equal(commands.legacyRootNames.has('adult'), false, '/adult must not be removed during legacy cleanup');
+});
+
+test('help panel exposes and accepts the Adult 18+ command family', async () => {
+  const userId = '12345678901234567';
+  let updated;
+  const interaction = {
+    customId: 'help_panel:choose:' + userId,
+    user: { id: userId },
+    guildId: 'guild-test',
+    client: { user: { id: 'bot-test' } },
+    message: { author: { id: 'bot-test' } },
+    inGuild: () => true,
+    isModalSubmit: () => true,
+    fields: { getStringSelectValues: () => ['adult:0'] },
+    update: async payload => { updated = payload; },
+    reply: async payload => { throw new Error('Unexpected help reply: ' + JSON.stringify(payload)); }
+  };
+
+  await help.component(interaction);
+  assert.ok(updated, 'Adult category selection should update the help panel');
+  assert.match(updated.embeds[0].data.title, /Adult 18\+/);
+  assert.match(updated.embeds[0].data.description, /adult cosplay/);
+  assert.match(updated.embeds[0].data.description, /adult manga/);
+  assert.match(updated.embeds[0].data.description, /adult video/);
 });
