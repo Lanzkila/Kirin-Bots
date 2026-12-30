@@ -2,9 +2,23 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Python Changelog**.
 
-_Period: **25 Nov 2026 — 25 Dec 2026** (rolling one-month window)_
+_Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 25 Dec 2026 • 23:39 MYT_
+_Generated: 30 Dec 2026 • 21:55 MYT_
+
+## 30 Dec 2026 • 21:55 MYT — `4729f87`
+
+**test(python): assert unique slash command names**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4729f87b71d5c49632e8b458f0a66a907023d823)
+
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+
+## 30 Dec 2026 • 21:55 MYT — `0cd9073`
+
+**fix(python): reject duplicate slash command registrations**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0cd9073ab17aacc781d06c6565c9ed3a4a6103e7)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 
 ## 25 Dec 2026 • 23:39 MYT — `c338f54`
 
@@ -704,20 +718,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/10d0f334bedc28fe6239bb9e27014bff6c2b85f2)
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 22 Dec 2026 • 01:39 MYT — `b67f1bd`
-
-**docs(music): record queue title CI verification**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b67f1bde941a710debab7f8dba92fbb3f74dc2fb)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
-
-## 22 Dec 2026 • 01:37 MYT — `b08da46`
-
-**docs(music): track Python queue title overflow parity**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b08da4640081a1442e0b5db36d6b3c2f30ceb92b)
-
-- ✏️ Updated: `windows-python/docs/roadmap.txt`
 
 ---
 
