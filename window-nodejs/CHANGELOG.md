@@ -4,7 +4,19 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:13 MYT_
+_Generated: 30 Dec 2026 • 21:23 MYT_
+
+## 30 Dec 2026 • 21:22 MYT — `ccc83ea`
+
+**feat(nodejs): simplify notify feeds and set shared channel**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ccc83eac242afd2cfe9ab5aa16b63ab48d33d3c7)
+
+- ✏️ Updated: `window-nodejs/package.json`
+- ✏️ Updated: `window-nodejs/src/advanced.js`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ➕ Added: `window-nodejs/src/notification-config.js`
+- ➕ Added: `window-nodejs/test/notification-config.test.js`
 
 ## 30 Dec 2026 • 21:13 MYT — `b2502ec`
 
@@ -711,13 +723,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fb696904ca7528bdab0b578f5737bbddb07dbd7c)
 
 - ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
-
-## 24 Dec 2026 • 01:35 MYT — `a96a950`
-
-**fix(nodejs): preserve Genius nested lyric line boundaries**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a96a950213e5c57c5ffb8ba5f132bf19dc633a8e)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics-providers.js`
 
 ---
 
