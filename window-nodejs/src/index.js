@@ -84,8 +84,8 @@ const RADIO_LOCKED_SLASH_COMMANDS = new Set([
   'join', 'play', 'pause', 'resume', 'skip', 'stop', 'queue', 'nowplaying',
   'loop', 'back', 'shuffle', 'autoplay', 'volume', 'playlist'
 ]);
-const ok = text => ({ content: `✅ ${text}`, ephemeral: true });
-const fail = text => ({ content: `❌ ${text}`, ephemeral: true });
+const ok = text => ({ content: `✅ ${text}`, flags: MessageFlags.Ephemeral });
+const fail = text => ({ content: `❌ ${text}`, flags: MessageFlags.Ephemeral });
 
 function musicJoinEmbed(voice, requester) {
   const requesterName = requester?.tag || requester?.username || 'Pengguna';
@@ -1097,7 +1097,7 @@ client.on(Events.InteractionCreate, async interaction => {
     if (name === 'warnings') {
       const warnings = getWarnings(interaction.guildId, user.id);
       const text = warnings.length ? warnings.map((w, i) => `**${i + 1}.** ${w.reason} — <@${w.moderatorId}> <t:${Math.floor(w.at / 1000)}:R>`).join('\n') : 'Tiada amaran.';
-      return interaction.reply({ ephemeral: true, embeds: [new EmbedBuilder().setColor(color).setTitle(`Amaran ${user.tag}`).setDescription(text.slice(0, 4000))] });
+      return interaction.reply({ flags: MessageFlags.Ephemeral, embeds: [new EmbedBuilder().setColor(color).setTitle(`Amaran ${user.tag}`).setDescription(text.slice(0, 4000))] });
     }
     if (name === 'clearwarnings') {
       clearWarnings(interaction.guildId, user.id);

@@ -456,7 +456,7 @@ async function showLeaderboard(i, privateReply = false) {
 
   collector.on('collect', async button => {
     if (button.user.id !== i.user.id) {
-      return button.reply({ content: '❌ Hanya orang yang membuka leaderboard ini boleh menukar halaman.', ephemeral: true }).catch(() => {});
+      return button.reply({ content: '❌ Hanya orang yang membuka leaderboard ini boleh menukar halaman.', flags: MessageFlags.Ephemeral }).catch(() => {});
     }
 
     await button.deferUpdate().catch(() => {});
@@ -480,12 +480,12 @@ async function interaction(i) {
   if (n === 'setaichannel') {
     g.aiChannelId = i.options.getChannel('channel', true).id;
     db.write();
-    return i.reply({ content: '✅ Channel AI disimpan.', ephemeral: true });
+    return i.reply({ content: '✅ Channel AI disimpan.', flags: MessageFlags.Ephemeral });
   }
   if (n === 'settempvoice') {
     g.tempCreatorId = i.options.getChannel('channel', true).id;
     db.write();
-    return i.reply({ content: '✅ Voice pencipta temp disimpan.', ephemeral: true });
+    return i.reply({ content: '✅ Voice pencipta temp disimpan.', flags: MessageFlags.Ephemeral });
   }
   if (n === 'rank') {
     await i.deferReply();
@@ -497,7 +497,7 @@ async function interaction(i) {
     const text = i.options.getString('text', true);
     db.read().reminders.push({ guildId: i.guildId, channelId: i.channelId, userId: i.user.id, text, at: Date.now() + mins * 60000 });
     db.write();
-    return i.reply({ content: `✅ Aku ingatkan dalam ${mins} minit.`, ephemeral: true });
+    return i.reply({ content: `✅ Aku ingatkan dalam ${mins} minit.`, flags: MessageFlags.Ephemeral });
   }
   if (n === 'serverstats') {
     return i.reply({ embeds: [new EmbedBuilder().setColor(0x57f287).setTitle(`Statistik ${i.guild.name}`).addFields(
@@ -540,28 +540,28 @@ async function notify(i, g) {
     });
     return i.reply({
       content: `Destinasi setiap feed:\n${rows.join("\n") || "Tiada sumber."}`.slice(0, 1900),
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     });
   }
   if (sub === 'remove') {
     const id = i.options.getInteger('id', true) - 1;
-    if (!g.feeds[id]) return i.reply({ content: '❌ ID tidak dijumpai.', ephemeral: true });
+    if (!g.feeds[id]) return i.reply({ content: '❌ ID tidak dijumpai.', flags: MessageFlags.Ephemeral });
     g.feeds.splice(id, 1);
     db.write();
-    return i.reply({ content: '✅ Sumber dibuang.', ephemeral: true });
+    return i.reply({ content: '✅ Sumber dibuang.', flags: MessageFlags.Ephemeral });
   }
 
   const targetChannel = i.channel;
   if (!targetChannel?.isTextBased?.() || typeof targetChannel.send !== 'function') {
     return i.reply({
       content: '❌ Jalankan /notify add dalam channel teks yang boleh menerima notifikasi.',
-      ephemeral: true
+      flags: MessageFlags.Ephemeral
     });
   }
 
   const sourceType = i.options.getString('source', true);
   const inputUrl = i.options.getString('url', true);
-  await i.deferReply({ ephemeral: true });
+  await i.deferReply({ flags: MessageFlags.Ephemeral });
 
   try {
     const resolved = await resolveNotificationSource(sourceType, inputUrl);
