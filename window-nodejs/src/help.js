@@ -64,6 +64,17 @@ const categories = {
     ],
     guide: 'Keluarga ini kekal berasingan daripada command umum. Ia memerlukan Manage Server dan hanya boleh menerbitkan kad terus dalam channel yang ditandakan Age-Restricted (18+).'
   },
+  video: {
+    label: 'Video', emoji: '🎬', description: 'Player video YouTube dan sumber lain yang disokong yt-dlp.',
+    items: [
+      [['video watch', 'video youtube'], 'Buka player untuk pautan video daripada sumber yang disokong.']
+    ],
+    examples: [
+      ['/video watch link:https://example.com/video', 'Mainkan video daripada sumber yang disokong.'],
+      ['/video youtube link:https://youtube.com/watch?v=...', 'Buka player preview YouTube.']
+    ],
+    guide: 'Gunakan /video watch untuk pautan yt-dlp dan /video youtube untuk player preview YouTube.'
+  },
   notify: {
     label: 'Notification', emoji: '🔔', description: 'Feed, MAL News, Social, Telegram dan notifikasi tertangguh.',
     items: [
@@ -73,7 +84,6 @@ const categories = {
       [['notify telegram add', 'notify telegram list', 'notify telegram remove', 'notify telegram test', 'notify telegram discover', 'notify telegram status'], 'Urus bridge dan notifikasi Telegram.'],
       [['notify quiet set', 'notify quiet status', 'notify quiet off', 'notify quiet flush'], 'Tetapkan Quiet Hours dan urus notifikasi yang menunggu.'],
       [['notify notiftest', 'notify sources'], 'Uji penghantaran dan semak kesihatan source.'],
-      [['video watch', 'video youtube'], 'Paparkan player video daripada sumber yang disokong.']
     ],
     examples: [
       ['/notify add source:YouTube channel url:https://youtube.com/@channel', 'Tambah feed dalam channel tempat command dijalankan.'],
@@ -280,7 +290,7 @@ async function component(i) {
   const legacy = /^help_category_(\d{17,20})$/.exec(customId);
   const submit = /^help_panel:modal:(\d{17,20})$/.exec(customId);
   const choose = /^help_panel:choose:(\d{17,20})$/.exec(customId);
-  const button = /^help_panel:(prev|next|page|menu|info):(\d{17,20}):(home|music|anime|adult|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(customId);
+  const button = /^help_panel:(prev|next|page|menu|info):(\d{17,20}):(home|music|anime|adult|video|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(customId);
   if (!customId.startsWith('help_category_') && !customId.startsWith(`${PANEL}:`)) return false;
   const reply = content => i.reply({ content, flags: MessageFlags.Ephemeral, allowedMentions: { parse: [] } });
   const owner = legacy?.[1] || submit?.[1] || choose?.[1] || button?.[2];
@@ -292,7 +302,7 @@ async function component(i) {
     let value;
     try { value = i.fields.getStringSelectValues('help_destination')?.[0]; }
     catch { await reply('❌ Pilihan menu tidak dapat dibaca. Cuba buka Menu semula.'); return true; }
-    const destination = /^(home|music|anime|adult|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(String(value || ''));
+    const destination = /^(home|music|anime|adult|video|notify|community|moderation|utility|admin):(\d{1,4})$/.exec(String(value || ''));
     if (!destination) { await reply('❌ Kategori atau halaman ini tidak tersedia.'); return true; }
     const current = state(destination[1], Number(destination[2]));
     if (current.page !== Number(destination[2])) { await reply('❌ Halaman ini tidak tersedia.'); return true; }

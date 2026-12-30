@@ -120,3 +120,33 @@ test('help panel exposes and accepts the Adult 18+ command family', async () => 
   assert.match(updated.embeds[0].data.description, /adult manga/);
   assert.match(updated.embeds[0].data.description, /adult video/);
 });
+
+test('help panel lists Video commands under Video, not Notification', async () => {
+  async function selectCategory(category) {
+    const userId = '12345678901234567';
+    let updated;
+    const interaction = {
+      customId: 'help_panel:choose:' + userId,
+      user: { id: userId },
+      guildId: 'guild-test',
+      client: { user: { id: 'bot-test' } },
+      message: { author: { id: 'bot-test' } },
+      inGuild: () => true,
+      isModalSubmit: () => true,
+      fields: { getStringSelectValues: () => [category + ':0'] },
+      update: async payload => { updated = payload; },
+      reply: async payload => { throw new Error('Unexpected help reply: ' + JSON.stringify(payload)); }
+    };
+    await help.component(interaction);
+    assert.ok(updated, category + ' category selection should update the help panel');
+    return updated.embeds[0].data;
+  }
+
+  const video = await selectCategory('video');
+  assert.match(video.title, /Video/);
+  assert.match(video.description, /video watch/);
+  assert.match(video.description, /video youtube/);
+
+  const notification = await selectCategory('notify');
+  assert.doesNotMatch(notification.description, /video watch|video youtube/);
+});
