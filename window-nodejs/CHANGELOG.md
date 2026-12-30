@@ -4,7 +4,14 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:32 MYT_
+_Generated: 30 Dec 2026 • 21:49 MYT_
+
+## 30 Dec 2026 • 21:48 MYT — `a03b344`
+
+**fix(nodejs): remove stale notification export**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a03b344eba58e851dc01f28f3c888c96d9a07b2d)
+
+- ✏️ Updated: `window-nodejs/src/advanced.js`
 
 ## 30 Dec 2026 • 21:32 MYT — `81aab6e`
 
@@ -720,13 +727,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5e98d5abaf1b3af327b82678078cc1e4a323e1e1)
 
 - ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
-
-## 24 Dec 2026 • 01:36 MYT — `eeb61cf`
-
-**fix(nodejs): parse AMLL artist arrays and duration metadata**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eeb61cf68db7f4b1b82a267553b39aa8f25ec9ae)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics-providers.js`
 
 ---
 
