@@ -635,4 +635,25 @@ def create_bot(
         logger=resolved_logger,
         discord_module=discord,
     )
+
+    # Bridge commands are the slash-command registry exposed to Discord.
+    # Validate once after every feature module has registered its commands so
+    # duplicate root names cannot silently enter the application command list.
+    bridge_commands = tuple(getattr(bot, "bridge_commands", ()) or ())
+    seen_command_names = set()
+    duplicate_command_names = set()
+    for command in bridge_commands:
+        command_name = str(getattr(command, "name", "")).strip().casefold()
+        if not command_name:
+            continue
+        if command_name in seen_command_names:
+            duplicate_command_names.add(command_name)
+        else:
+            seen_command_names.add(command_name)
+
+    if duplicate_command_names:
+        duplicates = ", ".join(f"/{name}" for name in sorted(duplicate_command_names))
+        resolved_logger.error("Duplicate slash command registrations detected: %s", duplicates)
+        raise RuntimeError(f"Duplicate slash command registrations: {duplicates}")
+
     return bot
