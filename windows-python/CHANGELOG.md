@@ -2,9 +2,20 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Python Changelog**.
 
-_Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
+_Period: **01 Dec 2026 — 31 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 22:00 MYT_
+_Generated: 31 Dec 2026 • 00:27 MYT_
+
+## 31 Dec 2026 • 00:27 MYT — `9a1709f`
+
+**Group Windows Python slash commands into feature families**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/9a1709fecc1cce048df1d0c7c3f20ff448822d07)
+
+- ➕ Added: `windows-python/src/runtime/command_families.py`
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
+- ✏️ Updated: `windows-python/src/runtime/help.py`
+- ➕ Added: `windows-python/tests/test_command_families.py`
+- ✏️ Updated: `windows-python/tests/test_runtime_help.py`
 
 ## 30 Dec 2026 • 21:59 MYT — `a527a44`
 
@@ -711,13 +722,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/26559b1b3471fc0c9ef49450cd1bdce226dd714f)
 
 - ✏️ Updated: `windows-python/src/runtime/music_panel.py`
-
-## 22 Dec 2026 • 02:00 MYT — `db69b62`
-
-**Fix Python music receipt identity matching**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db69b6295b13d300044f4568a6b19f1a3c550bb0)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
 
 ---
 
