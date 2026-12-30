@@ -93,6 +93,56 @@ async def is_bot_owner(
     return False
 
 
+async def remove_global_shadowed_guild_commands(
+    bot: Any,
+    guild_ids: list[int] | None = None,
+) -> tuple[int, int]:
+    """Remove guild-scoped chat-input commands that duplicate global commands."""
+    user = getattr(bot, "user", None)
+    http = getattr(bot, "http", None)
+    application_id = getattr(user, "id", None)
+    if application_id is None or http is None:
+        raise RuntimeError("Discord application identity is not ready for command cleanup.")
+
+    global_commands = await http.get_global_commands(application_id)
+    global_slash_names = {
+        str(command.get("name", "")).strip().casefold()
+        for command in global_commands
+        if int(command.get("type", 1)) == 1
+    }
+
+    target_guild_ids = guild_ids
+    if target_guild_ids is None:
+        target_guild_ids = [int(guild.id) for guild in getattr(bot, "guilds", ())]
+
+    checked_guilds = 0
+    removed_commands = 0
+    logger = getattr(bot, "_kirin_logger", logging.getLogger("kirin_bot.discord"))
+
+    for guild_id in sorted({int(value) for value in target_guild_ids}):
+        guild_commands = await http.get_guild_commands(application_id, guild_id)
+        checked_guilds += 1
+        for command in guild_commands:
+            command_name = str(command.get("name", "")).strip().casefold()
+            command_type = int(command.get("type", 1))
+            if command_type != 1 or command_name not in global_slash_names:
+                continue
+            await http.delete_guild_command(
+                application_id,
+                guild_id,
+                command["id"],
+            )
+            removed_commands += 1
+            logger.info(
+                "Removed duplicate guild-scoped slash command /%s from guild %s; "
+                "the global command remains active.",
+                command_name,
+                guild_id,
+            )
+
+    return checked_guilds, removed_commands
+
+
 async def resolve_prefix(message: Any, store: AdvancedStore) -> str:
     """Resolve a guild prefix without blocking the Gateway event loop."""
     guild = getattr(message, "guild", None)
@@ -196,13 +246,45 @@ def create_bot(
             self._kirin_ytdlp = ytdlp
             self._kirin_logger = resolved_logger
             self._kirin_started_monotonic = time.monotonic()
+            self._kirin_command_scope_cleanup_complete = False
 
         async def _apply_presence(self, activity: dict[str, str]) -> None:
             activity_type = getattr(discord.ActivityType, activity["type"])
             payload = discord.Activity(type=activity_type, name=activity["text"])
             await self.change_presence(activity=payload)
 
+        async def on_guild_join(self, guild: Any) -> None:
+            try:
+                checked_guilds, removed_commands = await remove_global_shadowed_guild_commands(
+                    self,
+                    [int(guild.id)],
+                )
+                self._kirin_logger.info(
+                    "Global slash-command scope checked for newly joined guild %s; "
+                    "removed %s duplicate guild command(s).",
+                    guild.id,
+                    removed_commands,
+                )
+            except Exception:
+                self._kirin_logger.exception(
+                    "Could not clean duplicate guild slash commands for newly joined guild %s.",
+                    getattr(guild, "id", "unknown"),
+                )
+
         async def on_ready(self) -> None:
+            if not self._kirin_command_scope_cleanup_complete:
+                try:
+                    checked_guilds, removed_commands = await remove_global_shadowed_guild_commands(self)
+                    self._kirin_command_scope_cleanup_complete = True
+                    self._kirin_logger.info(
+                        "Global slash-command scope checked in %s guild(s); removed %s duplicate guild command(s).",
+                        checked_guilds,
+                        removed_commands,
+                    )
+                except Exception:
+                    self._kirin_logger.exception(
+                        "Global slash-command scope cleanup failed; duplicate guild commands may remain."
+                    )
             try:
                 if self._kirin_presence.running:
                     await self._kirin_presence.refresh(force=True)
