@@ -65,14 +65,14 @@ class SocialFeedPort(context: android.content.Context) {
             }
             subCommand("list", "Lihat semua sumber sosial")
             subCommand("remove", "Buang sumber sosial") {
-                integer("id", "ID daripada /social list") {
+                integer("id", "ID daripada /notify social list") {
                     required = true
                     minValue = 1L
                     maxValue = MAX_SOURCES.toLong()
                 }
             }
             subCommand("test", "Uji sumber sosial") {
-                integer("id", "ID daripada /social list") {
+                integer("id", "ID daripada /notify social list") {
                     required = true
                     minValue = 1L
                     maxValue = MAX_SOURCES.toLong()
@@ -88,9 +88,9 @@ class SocialFeedPort(context: android.content.Context) {
         notifications: NotificationCommandPort
     ): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "social") return false
+        if (interaction.command.legacyFamilyRootName() != "social") return false
         val guildId = interaction.guildId.toString()
-        val sub = (interaction.command as? SubCommand)?.name
+        val sub = interaction.command.legacyFamilySubCommandName()
 
         when (sub) {
             "list" -> {
@@ -220,7 +220,7 @@ class SocialFeedPort(context: android.content.Context) {
             }
 
             else -> interaction.respondEphemeral {
-                content = "Gunakan /social add, /social list, /social remove atau /social test."
+                content = "Gunakan /notify social add, /notify social list, /notify social remove atau /notify social test."
             }
         }
         return true

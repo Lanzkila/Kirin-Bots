@@ -97,10 +97,10 @@ class CommunityFlowPort(context: android.content.Context) {
         val guild = interaction.getGuild()
         val guildId = guild.id.toString()
 
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "suggestconfig" -> {
                 if (!requirePermission(event, Permission.ManageGuild, "Manage Server")) return true
-                when ((command as? SubCommand)?.name) {
+                when (command.legacyFamilySubCommandName()) {
                     "setchannel" -> {
                         val channelId = command.channels["channel"]?.id
                         val target = channelId?.let {
@@ -120,7 +120,7 @@ class CommunityFlowPort(context: android.content.Context) {
                         }
                     }
                     else -> interaction.respondEphemeral {
-                        content = "Gunakan /suggestconfig setchannel atau /suggestconfig removechannel."
+                        content = "Gunakan /community suggestconfig setchannel atau /community suggestconfig removechannel."
                     }
                 }
                 return true
@@ -138,7 +138,7 @@ class CommunityFlowPort(context: android.content.Context) {
                 }.getOrNull()
                 if (channel == null) {
                     interaction.respondEphemeral {
-                        content = "Suggestion channel tidak sah. Tetapkan semula dengan /suggestconfig setchannel."
+                        content = "Suggestion channel tidak sah. Tetapkan semula dengan /community suggestconfig setchannel."
                     }
                     return true
                 }
@@ -196,7 +196,7 @@ class CommunityFlowPort(context: android.content.Context) {
             }
 
             "ticket" -> {
-                when ((command as? SubCommand)?.name) {
+                when (command.legacyFamilySubCommandName()) {
                     "panel" -> {
                         if (!requirePermission(event, Permission.ManageGuild, "Manage Server")) return true
                         val panelId = command.channels["channel"]?.id ?: interaction.channelId
@@ -234,7 +234,7 @@ class CommunityFlowPort(context: android.content.Context) {
                         return true
                     }
                     else -> {
-                        interaction.respondEphemeral { content = "Gunakan /ticket panel atau /ticket close." }
+                        interaction.respondEphemeral { content = "Gunakan /community ticket panel atau /community ticket close." }
                         return true
                     }
                 }

@@ -80,7 +80,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
         val interaction = event.interaction
         val command = interaction.command
         val guildId = interaction.guildId.toString()
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "rank" -> {
                 val target = command.users["user"] ?: interaction.user
                 val response = interaction.deferEphemeralResponse()
@@ -136,7 +136,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
                         val roles = store.getRewardRoles(guildId)
                         interaction.respondEphemeral {
                             content = if (roles.isEmpty()) {
-                                "Ganjaran level belum disediakan. Admin boleh jalankan /levelrewards action:setup."
+                                "Ganjaran level belum disediakan. Admin boleh jalankan /server levelrewards action:setup."
                             } else {
                                 "✅ Ganjaran level tersedia · ${roles.size}/20 tier dipautkan.\n" +
                                     roles.joinToString("\n") { "• Level ${it.level} — ${it.roleName}" }
@@ -182,7 +182,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
         val targetId = rank.groupValues[2]
         val action = rank.groupValues[3]
         if (ownerId != interaction.user.id.toString()) {
-            interaction.respondEphemeral { content = "Menu Rank ini milik pengguna yang membuka kad. Gunakan /rank untuk kad sendiri." }
+            interaction.respondEphemeral { content = "Menu Rank ini milik pengguna yang membuka kad. Gunakan /server rank untuk kad sendiri." }
             return true
         }
         when (action) {
@@ -221,7 +221,7 @@ class LevelingCommandPort(context: android.content.Context, private val discordT
                         append(if (reached) " · Dicapai" else " · Terkunci")
                         append('\n')
                     }
-                    if (saved.isEmpty()) append("\nAdmin boleh jalankan /levelrewards action:setup untuk sediakan role.")
+                    if (saved.isEmpty()) append("\nAdmin boleh jalankan /server levelrewards action:setup untuk sediakan role.")
                 }
                 interaction.respondEphemeral { content = result.take(1950) }
                 return true

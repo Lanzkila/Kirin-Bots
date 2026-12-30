@@ -38,7 +38,7 @@ class YouTubeCommandPort(context: Context) {
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "yt") return false
+        if (interaction.command.legacyFamilyRootName() != "yt") return false
         val parsed = try {
             YouTubeLinkPolicy.parse(interaction.command.strings["link"].orEmpty())
         } catch (error: IllegalArgumentException) {

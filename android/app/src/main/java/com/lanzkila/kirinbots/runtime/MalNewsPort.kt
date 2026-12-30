@@ -54,8 +54,8 @@ class MalNewsPort(context: android.content.Context) {
         kord: Kord,
         notifications: NotificationCommandPort
     ): Boolean {
-        if (event.interaction.command.rootName != "malnews") return false
-        val sub = (event.interaction.command as? SubCommand)?.name
+        if (event.interaction.command.legacyFamilyRootName() != "malnews") return false
+        val sub = event.interaction.command.legacyFamilySubCommandName()
         val guildId = event.interaction.guildId.toString()
         when (sub) {
             "setchannel" -> {
@@ -99,7 +99,7 @@ class MalNewsPort(context: android.content.Context) {
                 if (!requireManageGuild(event)) return true
                 val channelId = store.settings(guildId).channelId
                 if (channelId == null) {
-                    event.interaction.respondEphemeral { content = "Tetapkan channel dahulu melalui /malnews setchannel." }
+                    event.interaction.respondEphemeral { content = "Tetapkan channel dahulu melalui /notify malnews setchannel." }
                     return true
                 }
                 val response = event.interaction.deferEphemeralResponse()
@@ -121,7 +121,7 @@ class MalNewsPort(context: android.content.Context) {
                 }
             }
             else -> event.interaction.respondEphemeral {
-                content = "Gunakan /malnews setchannel, removechannel, setrole, removerole, status atau test."
+                content = "Gunakan /notify malnews setchannel, removechannel, setrole, removerole, status atau test."
             }
         }
         return true

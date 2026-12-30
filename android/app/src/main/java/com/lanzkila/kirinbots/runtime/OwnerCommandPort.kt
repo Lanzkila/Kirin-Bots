@@ -60,7 +60,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
         add("config", "Export atau import konfigurasi server") {
             subCommand("export", "Hantar fail JSON konfigurasi server")
             subCommand("import", "Import config daripada fail JSON") {
-                attachment("file", "Fail JSON daripada /config export") { required = true }
+                attachment("file", "Fail JSON daripada /server config export") { required = true }
             }
         }
     }
@@ -73,7 +73,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
         advanced: AdvancedCommandPort
     ): Boolean {
         val interaction = event.interaction
-        val rootName = interaction.command.rootName
+        val rootName = interaction.command.legacyFamilyRootName()
         if (rootName !in ROOTS) return false
         val guild = interaction.getGuild()
         val isServerOwner = guild.ownerId == interaction.user.id
@@ -132,8 +132,8 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                         "Servers: **" + guildIds.count() + "**\n" +
                         "Runtime events: **" + entries.size + "** · Errors: **" + errors + "**\n" +
                         "Memory used: **" + used + " MB**\n" +
-                        "Console: /bot diagnostics, /bot cleanup, /bot cache, /bot reload\n" +
-                        "Data tools: /backup, /config export, /config import"
+                        "Console: /bot tools diagnostics, /bot tools cleanup, /bot tools cache, /bot tools reload\n" +
+                        "Data tools: /bot backup, /server config export, /server config import"
                 }
                 return true
             }
@@ -142,7 +142,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                     interaction.respondEphemeral { content = "Owner console hanya untuk pemilik server ini." }
                     return true
                 }
-                when ((interaction.command as? SubCommand)?.name) {
+                when (interaction.command.legacyFamilySubCommandName()) {
                     "diagnostics" -> {
                         val entries = RuntimeEventMonitor.entries.value.takeLast(12)
                         val details = entries.joinToString("\n") { entry ->
@@ -185,7 +185,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                         }
                     }
                     else -> interaction.respondEphemeral {
-                        content = "Gunakan /bot diagnostics, cleanup, cache atau reload."
+                        content = "Gunakan /bot tools diagnostics, cleanup, cache atau reload."
                     }
                 }
                 return true
@@ -226,7 +226,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                     interaction.respondEphemeral { content = "Config transfer memerlukan permission Manage Server." }
                     return true
                 }
-                when ((interaction.command as? SubCommand)?.name) {
+                when (interaction.command.legacyFamilySubCommandName()) {
                     "export" -> {
                         val response = interaction.deferEphemeralResponse()
                         var file: File? = null
@@ -250,8 +250,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                         }
                     }
                     "import" -> {
-                        val subcommand = interaction.command as? SubCommand
-                        val attachment = subcommand?.attachments?.get("file")
+                        val attachment = interaction.command.attachments["file"]
                         val url = attachment?.url ?: interaction.command.strings["url"]?.trim().orEmpty()
                         val fileName = attachment?.filename
                         val response = interaction.deferEphemeralResponse()
@@ -270,7 +269,7 @@ class OwnerCommandPort(context: Context, private val discordToken: String) {
                         }
                     }
                     else -> interaction.respondEphemeral {
-                        content = "Gunakan /config export atau /config import file:<JSON>."
+                        content = "Gunakan /server config export atau /server config import file:<JSON>."
                     }
                 }
                 return true

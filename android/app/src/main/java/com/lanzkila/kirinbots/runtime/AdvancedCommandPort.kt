@@ -84,7 +84,7 @@ class AdvancedCommandPort(context: Context, private val discordToken: String) {
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val interaction = event.interaction
         val command = interaction.command
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "ai" -> {
                 val prompt = command.strings["prompt"]?.trim().orEmpty()
                 if (prompt.isBlank()) {

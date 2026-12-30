@@ -59,9 +59,9 @@ class NotificationCommandPort(context: android.content.Context) {
         val command = interaction.command
         val guildId = interaction.guildId.toString()
 
-        when (command.rootName) {
+        when (command.legacyFamilyRootName()) {
             "quiet" -> {
-                when ((command as? SubCommand)?.name) {
+                when (command.legacyFamilySubCommandName()) {
                     "status" -> {
                         val quiet = store.quietHours(guildId)
                         interaction.respondEphemeral {
@@ -113,7 +113,7 @@ class NotificationCommandPort(context: android.content.Context) {
                         }
                     }
                     else -> interaction.respondEphemeral {
-                        content = "Gunakan /quiet status, /quiet set, /quiet off atau /quiet flush."
+                        content = "Gunakan /notify quiet status, /notify quiet set, /notify quiet off atau /notify quiet flush."
                     }
                 }
                 return true

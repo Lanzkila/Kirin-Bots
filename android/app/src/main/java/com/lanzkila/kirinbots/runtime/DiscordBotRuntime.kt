@@ -3,6 +3,7 @@ package com.lanzkila.kirinbots.runtime
 import android.content.Context
 import dev.kord.common.entity.Snowflake
 import dev.kord.common.Color
+import dev.kord.core.entity.application.ChatInputCommandCommand
 import dev.kord.core.Kord
 import dev.kord.core.behavior.ChatInputCommandBehavior
 import dev.kord.core.behavior.interaction.respondEphemeral
@@ -183,13 +184,15 @@ class DiscordBotRuntime(
                         .filter { it is ChatInputCommandBehavior }
                         .map { normalizeCommandName(it.name) }
                         .toSet()
+                    val globalFamilyCommands = globalCommands.filterIsInstance<ChatInputCommandCommand>()
                     event.guildIds.forEach { guildId ->
                         runCatching {
                             registerGuildCommands(
                                 kord,
                                 guildId,
                                 globalCommandNames,
-                                globalSlashCommandNames
+                                globalSlashCommandNames,
+                                globalFamilyCommands
                             )
                         }.onFailure { error ->
                             RuntimeEventMonitor.error("Slash command setup", "Slash command registration failed for a Discord server.", error)
@@ -483,7 +486,8 @@ class DiscordBotRuntime(
         kord: Kord,
         guildId: Snowflake,
         globalCommandNames: Set<String>,
-        globalSlashCommandNames: Set<String>
+        globalSlashCommandNames: Set<String>,
+        globalFamilyCommands: List<ChatInputCommandCommand>
     ) {
         val existingGuildCommands = kord.getGuildApplicationCommands(guildId).toList()
         val existingGuildCommandNames = mutableSetOf<String>()
@@ -528,10 +532,50 @@ class DiscordBotRuntime(
                 }
         }
 
+        val globalFamiliesAlreadyCurrent = AndroidCommandFamilies.isGlobalCurrent(globalFamilyCommands)
+        val familiesAlreadyCurrent = runCatching {
+            AndroidCommandFamilies.isCurrent(kord, guildId)
+        }.onFailure { error ->
+            RuntimeEventMonitor.warning(
+                "Slash command setup",
+                "Could not verify the current Android slash command layout; checking and registering legacy definitions.",
+                error
+            )
+        }.getOrDefault(false)
+
         val existingNames = globalCommandNames.toMutableSet().apply {
             addAll(existingGuildCommandNames)
         }
 
+        if (globalFamiliesAlreadyCurrent) {
+            // The Windows runtimes already published the shared family roots globally.
+            // Remove only their superseded guild-scoped leaf roots, then keep Android-only
+            // publisher and utility commands available in the guild.
+            val obsoleteRoots = AndroidCommandFamilies.obsoleteGuildSourceNames()
+            existingGuildCommands
+                .filter { normalizeCommandName(it.name) in obsoleteRoots }
+                .forEach { command -> runCatching { command.delete() } }
+            contentPublisherCommands.register(kord, guildId, existingNames)
+            utilityCommands.register(kord, guildId, existingNames)
+            RuntimeEventMonitor.info(
+                "Slash command setup",
+                "Global feature families are active; Android-only /adult, /l4d2 and /utility commands remain guild-scoped."
+            )
+            return
+        }
+
+        if (familiesAlreadyCurrent) {
+            contentPublisherCommands.register(kord, guildId, existingNames)
+            utilityCommands.register(kord, guildId, existingNames)
+            RuntimeEventMonitor.info(
+                "Slash command setup",
+                "All Android slash commands already use the feature-family layout; Android-only commands were checked."
+            )
+            return
+        }
+
+        // Register the original definitions first. The family migrator then reparents their
+        // raw Kord option payloads, retaining all existing arguments and choice constraints.
         serverCommands.register(kord, guildId, existingNames)
         advancedCommands.register(kord, guildId, existingNames)
         communityCommands.register(kord, guildId, existingNames)
@@ -553,9 +597,23 @@ class DiscordBotRuntime(
         ownerCommands.register(kord, guildId, existingNames)
         registerStarterCommands(kord, guildId, existingNames)
 
+        val migrated = runCatching {
+            AndroidCommandFamilies.migrate(kord, guildId, globalSlashCommandNames)
+        }.onFailure { error ->
+            RuntimeEventMonitor.error(
+                "Slash command setup",
+                "Android slash command family migration failed; legacy commands were kept wherever possible.",
+                error
+            )
+        }.getOrDefault(false)
+
         RuntimeEventMonitor.info(
             "Slash command setup",
-            "Registered ${existingNames.size} slash commands; removed ${removedDuplicateCount} duplicate guild command(s)."
+            if (migrated) {
+                "Android slash commands were grouped into feature families; removed $removedDuplicateCount duplicate guild command(s)."
+            } else {
+                "Legacy Android slash commands remain registered because family migration could not be verified."
+            }
         )
     }
 
@@ -583,7 +641,7 @@ class DiscordBotRuntime(
 
     private suspend fun handleCoreCommand(event: ChatInputCommandInteractionCreateEvent) {
         val interaction = event.interaction
-        when (interaction.command.rootName) {
+        when (interaction.command.legacyFamilyRootName()) {
             "status", "owner", "changelog", "backup", "bot", "config" -> {
                 if (event is GuildChatInputCommandInteractionCreateEvent) {
                     ownerCommands.handle(
@@ -629,63 +687,44 @@ class DiscordBotRuntime(
             "help" -> interaction.respondEphemeral {
                 content = listOf(
                     "Kirin Bot — Android",
-                    "/ping — Semak respons bot",
-                    "/help — Lihat command tersedia",
-                    "/userinfo — Maklumat akaun pengguna",
-                    "/serverinfo — Maklumat server",
-                    "/setup — Simpan channel dan role server",
-                    "/warn, /warnings, /clearwarnings — Sistem amaran",
-                    "/timeout, /kick, /ban, /unban — Moderation",
-                    "/case, /cases — Rekod tindakan moderation",
-                    "/purge — Padam mesej terkini",
-                    "/lock, /unlock — Kunci/buka channel",
-                    "/slowmode — Tetapkan tempoh antara mesej",
-                    "/automod — Anti-spam, duplicate, mention, invite dan caps",
-                    "/temprole — Role sementara dengan auto-expiry",
-                    "/suggestconfig — Tetapkan/buang channel cadangan",
-                    "/suggest — Hantar cadangan dengan undian 👍/👎",
-                    "/suggeststatus — Tukar status cadangan",
-                    "/ticket panel — Buat panel ticket peribadi",
-                    "/ticket close — Tutup ticket semasa",
-                    "/rank — Kad rank bergambar dengan XP dan kedudukan server",
-                    "/leaderboard — Leaderboard bergambar dengan butang Previous/Next",
-                    "/reminder — Peringatan yang kekal selepas restart",
-                    "/levelrewards — Setup/status 20 role ganjaran level",
-                    "/quiet — Tetapkan waktu senyap notifikasi",
-                    "/notiftest — Hantar atau queue contoh notifikasi",
-                    "/sources — Semak notification queue",
-                    "/notify add/list/remove — RSS, RSSHub dan TikTok RSS ke Discord",
-                    "/anime — Cari anime di AniList",
-                    "/animecompare — Banding skor AniList dan MAL",
-                    "/animerandom — Anime rawak dengan genre, score dan status",
-                    "/animeairing — Jadual anime yang akan bersiaran",
-                    "/watchlist add/remove/status/list — Watchlist AniList peribadi",
-                    "/countdown — Countdown episod seterusnya",
-                    "/character — Cari watak anime",
-                    "/seiyuu — Cari voice actor/seiyuu",
-                    "/anilist — Server feed, role ping, personal reminder, seasonal, schedule, studio, manga dan trending",
-                    "/malnews — MAL news channel dan role ping",
-                    "/social — Feed YouTube, GitHub dan Twitch",
-                    "/telegram — Urus Telegram bridge ke Discord",
-                    "/video — Lihat metadata video daripada link",
-                    "/utility calc/currency/unit/percent/time/bmi/random — Kalkulator dan alat tukaran",
-                    "/yt — YouTube native preview, thumbnail dan metadata (alias prefix ~yt/~youtube)",
-                    "/radio — Stesen internet radio per-server, Station ID, live panel dan kawalan playback",
-                    "/presence set/auto/status/reset — Kawalan Discord Activity global (pemilik bot)",
-                    "/ai, /setaichannel — Gemini AI dan channel auto-reply",
-                    "/settempvoice — Temporary voice channel automatik",
-                    "/serverstats, /avatar — Statistik server dan avatar",
-                    "/caseadmin delete — Padam rekod moderation",
-                    "/rolemenu create — Button self-role",
-                    "/owner, /status, /changelog — Dashboard dan maklumat runtime",
-                    "/bot diagnostics/cleanup/cache/reload — Owner tools",
-                    "/backup — Backup config server dalam ZIP",
-                    "/config export/import file — Pindah konfigurasi server",
-                    "/play — Cari dan mainkan audio muzik",
-                    "/join, /pause, /resume, /skip, /stop — Kawalan voice player",
-                    "/queue, /nowplaying, /volume, /loop — Kawalan queue dan audio",
-                    "/musicconfig — Tetapan request channel, 24/7, vote skip dan filter",
-                    "/dj — Tetapan DJ dan idle disconnect"
+                    "/bot ping — Semak respons bot",
+                    "/bot help — Senarai arahan",
+                    "/server userinfo/serverinfo — Maklumat pengguna dan server",
+                    "/server setup — Tetapan channel dan role server",
+                    "/moderation warn/warnings/clearwarnings — Sistem amaran",
+                    "/moderation timeout/kick/ban/unban — Tindakan moderation",
+                    "/moderation case/cases/caseadmin delete — Rekod moderation",
+                    "/moderation purge/lock/unlock/slowmode — Kawalan channel",
+                    "/moderation automod/temprole — AutoMod dan temporary role",
+                    "/community suggest/suggeststatus — Cadangan komuniti",
+                    "/community suggestconfig setchannel/removechannel — Tetapan suggestion",
+                    "/community ticket panel/close — Sistem support ticket",
+                    "/server rank/leaderboard/reminder/levelrewards — Leveling",
+                    "/notify quiet status/set/off/flush — Waktu senyap notifikasi",
+                    "/notify notiftest/sources — Ujian dan queue notifikasi",
+                    "/notify rss add/list/remove — Sumber RSS/RSSHub",
+                    "/anilist anime search/compare/countdown/character/seiyuu/random/airing — Carian anime dan jadual",
+                    "/anilist watchlist add/remove/status/list — Watchlist peribadi",
+                    "/anilist feed setchannel/removechannel/follow/unfollow/seasonal/schedule/studio/manga/staff/trending",
+                    "/notify malnews — Feed berita MyAnimeList",
+                    "/notify social — Feed YouTube, GitHub dan Twitch",
+                    "/notify telegram — Bridge Telegram ke Discord",
+                    "/video watch/youtube — Metadata video dan YouTube preview",
+                    "/utility calc/currency/unit/percent/time/bmi/random — Alat dan kalkulator",
+                    "/music play/join/pause/resume/skip/stop — Player muzik",
+                    "/music queue/nowplaying/lyrics/loop/back/shuffle/autoplay/volume/voteskip",
+                    "/music settings show/set/reset/requestchannel/removechannel/247/voteskip/filter/skin/status/resume",
+                    "/music dj mode/role/removerole/idle/status — Tetapan DJ",
+                    "/music playlist save/load/delete/list — Playlist",
+                    "/music favorites toggle/list · /music equalizer set/preset/reset/status",
+                    "/music radio list/play/nowplaying/reconnect/stop/add/remove",
+                    "/music stats mine/server · /music shortcuts j/p/u/r/k/s/q/l/n",
+                    "/server ai/setaichannel/settempvoice/serverstats/avatar — Fungsi server",
+                    "/bot owner/status/changelog/backup — Dashboard dan maklumat runtime",
+                    "/bot tools diagnostics/cleanup/cache/reload — Owner tools",
+                    "/bot presence set/auto/status/reset — Discord Activity",
+                    "/server config export/import — Pindah konfigurasi server",
+                    "/adult cosplay/manga/video · /l4d2 map/addon — Kad post manual"
                 ).joinToString("\n")
             }
 
@@ -713,7 +752,7 @@ class DiscordBotRuntime(
             }
 
             else -> interaction.respondEphemeral {
-                content = "Arahan /" + interaction.command.rootName +
+                content = "Arahan /" + interaction.command.legacyFamilyRootName() +
                     " belum tersedia dalam KirinBots Android. Ciri ini belum dipindahkan daripada versi laptop Kirin-Bots."
             }
         }

@@ -66,10 +66,10 @@ class TelegramBridgePort(context: android.content.Context) {
             }
             subCommand("list", "Lihat semua Telegram bridge")
             subCommand("remove", "Buang Telegram bridge") {
-                integer("id", "ID daripada /telegram list") { required = true; minValue = 1L; maxValue = 20L }
+                integer("id", "ID daripada /notify telegram list") { required = true; minValue = 1L; maxValue = 20L }
             }
             subCommand("test", "Uji Discord channel untuk bridge") {
-                integer("id", "ID daripada /telegram list") { required = true; minValue = 1L; maxValue = 20L }
+                integer("id", "ID daripada /notify telegram list") { required = true; minValue = 1L; maxValue = 20L }
             }
             subCommand("discover", "Lihat Telegram channel/group yang pernah dikesan")
             subCommand("status", "Semak status Telegram bridge dan pending notification")
@@ -82,10 +82,10 @@ class TelegramBridgePort(context: android.content.Context) {
         kord: Kord,
         notifications: NotificationCommandPort
     ): Boolean {
-        if (event.interaction.command.rootName != "telegram") return false
+        if (event.interaction.command.legacyFamilyRootName() != "telegram") return false
         val interaction = event.interaction
         val guildId = interaction.guildId.toString()
-        val sub = (interaction.command as? SubCommand)?.name
+        val sub = interaction.command.legacyFamilySubCommandName()
 
         when (sub) {
             "list" -> {
@@ -226,7 +226,7 @@ class TelegramBridgePort(context: android.content.Context) {
 
             else -> {
                 interaction.respondEphemeral {
-                    content = "Gunakan /telegram add, list, remove, test, discover atau status."
+                    content = "Gunakan /notify telegram add, list, remove, test, discover atau status."
                 }
                 return true
             }
@@ -549,7 +549,7 @@ class TelegramBridgePort(context: android.content.Context) {
             }
             val part = uri.path.orEmpty().trim('/').split('/').firstOrNull().orEmpty()
             require(part.isNotBlank() && !part.startsWith("+") && part != "joinchat") {
-                "Invite link peribadi tidak boleh di-resolve terus. Guna /telegram discover."
+                "Invite link peribadi tidak boleh di-resolve terus. Guna /notify telegram discover."
             }
             part
         } else raw.removePrefix("@")

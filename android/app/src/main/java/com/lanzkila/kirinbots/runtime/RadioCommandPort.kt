@@ -100,10 +100,10 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
 
     suspend fun handle(event: GuildChatInputCommandInteractionCreateEvent): Boolean {
         val interaction = event.interaction
-        if (interaction.command.rootName != "radio") return false
+        if (interaction.command.legacyFamilyRootName() != "radio") return false
         val guildId = interaction.guildId.toString()
 
-        when ((interaction.command as? SubCommand)?.name) {
+        when (interaction.command.legacyFamilySubCommandName()) {
             "list" -> interaction.respondEphemeral { content = listText(guildId) }
             "nowplaying" -> interaction.respondEphemeral {
                 content = music.radioSnapshot(guildId)?.let(::stateText)
@@ -207,7 +207,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
                 interaction.respondEphemeral { content = "Radio dihentikan dan bot meninggalkan voice channel." }
             }
             else -> interaction.respondEphemeral {
-                content = "Gunakan /radio list, play, nowplaying, reconnect, stop, add atau remove."
+                content = "Gunakan /music radio list, play, nowplaying, reconnect, stop, add atau remove."
             }
         }
         return true
@@ -744,7 +744,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
             }
             footer {
                 text = if (stopped) {
-                    "Kirin Radio • Sesi tamat • Gunakan /radio play untuk mula semula"
+                    "Kirin Radio • Sesi tamat • Gunakan /music radio play untuk mula semula"
                 } else {
                     "Kirin Radio • Panel kawalan khas radio • Tidak berkongsi kawalan Music Player"
                 }
@@ -778,7 +778,7 @@ class RadioCommandPort(context: Context, private val music: MusicCommandPort) {
 
     private fun listText(guildId: String): String {
         val stations = store.stations(guildId)
-        if (stations.isEmpty()) return "Belum ada stesen radio. Admin boleh tambah melalui /radio add."
+        if (stations.isEmpty()) return "Belum ada stesen radio. Admin boleh tambah melalui /music radio add."
         return buildString {
             append("KIRIN RADIO • STATION LIST (")
             append(stations.size)
