@@ -28,19 +28,19 @@ class AndroidCommandFamilyRoutingTest {
 
     @Test
     fun animeAndFeedGroupsKeepTheirOriginalDispatchPaths() {
-        assertEquals(LegacyCommandRoute("animecompare"), resolveLegacyFamilyRoute("anilist", "anime", "compare"))
-        assertEquals(LegacyCommandRoute("animerandom"), resolveLegacyFamilyRoute("anilist", "anime", "random"))
+        assertEquals(LegacyCommandRoute("animecompare"), resolveLegacyFamilyRoute("anilist", leafName = "compare"))
+        assertEquals(LegacyCommandRoute("animerandom"), resolveLegacyFamilyRoute("anilist", leafName = "random"))
         assertEquals(LegacyCommandRoute("watchlist", "add"), resolveLegacyFamilyRoute("anilist", "watchlist", "add"))
-        assertEquals(LegacyCommandRoute("anilist", "schedule"), resolveLegacyFamilyRoute("anilist", "feed", "schedule"))
+        assertEquals(LegacyCommandRoute("anilist", "schedule"), resolveLegacyFamilyRoute("anilist", leafName = "schedule"))
     }
 
     @Test
     fun notificationVideoCommunityAndBotFamiliesKeepTheirOriginalDispatchPaths() {
-        assertEquals(LegacyCommandRoute("notify", "add"), resolveLegacyFamilyRoute("notify", "rss", "add"))
+        assertEquals(LegacyCommandRoute("notify", "add"), resolveLegacyFamilyRoute("notify", leafName = "add"))
         assertEquals(LegacyCommandRoute("social", "test"), resolveLegacyFamilyRoute("notify", "social", "test"))
         assertEquals(LegacyCommandRoute("yt"), resolveLegacyFamilyRoute("video", leafName = "youtube"))
         assertEquals(LegacyCommandRoute("ticket", "panel"), resolveLegacyFamilyRoute("community", "ticket", "panel"))
-        assertEquals(LegacyCommandRoute("bot", "diagnostics"), resolveLegacyFamilyRoute("bot", "tools", "diagnostics"))
+        assertEquals(LegacyCommandRoute("bot", "diagnostics"), resolveLegacyFamilyRoute("bot", leafName = "diagnostics"))
         assertEquals(LegacyCommandRoute("presence", "set"), resolveLegacyFamilyRoute("bot", "presence", "set"))
     }
 

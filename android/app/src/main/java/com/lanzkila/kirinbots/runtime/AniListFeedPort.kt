@@ -163,7 +163,7 @@ class AniListFeedPort(context:android.content.Context){
                 if(id<=0){interaction.respondEphemeral{content="AniList ID tidak sah."};return true}
                 val added=store.addSubscription(guildId,id)
                 interaction.respondEphemeral{
-                    content=if(added)"✅ AniList ID **"+id+"** ditambah. Feed channel perlu ditetapkan dengan `/anilist setchannel`."
+                    content=if(added)"✅ AniList ID **"+id+"** ditambah. Feed channel perlu ditetapkan dengan `/anilist feed setchannel`."
                     else "ℹ️ AniList ID itu sudah ada dalam senarai."
                 }
             }

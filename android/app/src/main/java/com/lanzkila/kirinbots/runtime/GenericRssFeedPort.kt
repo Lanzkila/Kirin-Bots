@@ -69,7 +69,7 @@ class GenericRssFeedPort(context: android.content.Context) {
             }
             subCommand("list", "Lihat semua sumber RSS server")
             subCommand("remove", "Buang sumber RSS") {
-                integer("id", "ID daripada /notify list") { required = true; minValue = 1L }
+                integer("id", "ID daripada /notify rss list") { required = true; minValue = 1L }
             }
         }
         existingNames += "notify"
@@ -110,7 +110,7 @@ class GenericRssFeedPort(context: android.content.Context) {
                 val summary = sources(guildId).joinToString("\n") {
                     "**#${it.id}** · <#${it.channelId}> · " +
                         (it.roleId?.let { role -> "<@&$role>" } ?: "tiada ping") + "\n${it.url}"
-                }.ifBlank { "Belum ada RSS feed. Gunakan /notify add." }
+                }.ifBlank { "Belum ada RSS feed. Gunakan /notify rss add." }
                 interaction.respondEphemeral { content = "## RSS / RSSHub Sources\n$summary".take(1900) }
             }
             "remove" -> {
@@ -119,7 +119,7 @@ class GenericRssFeedPort(context: android.content.Context) {
                 val removed = removeSource(guildId, id)
                 interaction.respondEphemeral { content = if (removed) "RSS source #$id dibuang." else "RSS source tidak dijumpai." }
             }
-            else -> interaction.respondEphemeral { content = "Gunakan /notify add, /notify list atau /notify remove." }
+            else -> interaction.respondEphemeral { content = "Gunakan /notify rss add, /notify rss list atau /notify rss remove." }
         }
         return true
     }

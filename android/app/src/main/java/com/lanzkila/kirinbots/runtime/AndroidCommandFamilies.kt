@@ -7,14 +7,15 @@ import dev.kord.common.entity.Snowflake
 import dev.kord.common.entity.optional.Optional
 import dev.kord.common.entity.optional.orEmpty
 import dev.kord.core.Kord
+import dev.kord.core.entity.application.ChatInputCommandCommand
 import dev.kord.common.entity.DiscordApplicationCommand
 import dev.kord.rest.json.request.ApplicationCommandCreateRequest
 import dev.kord.rest.json.request.ApplicationCommandModifyRequest
 
 /**
  * Reparents the already-registered Android slash commands into the shared feature-family
- * layout. Existing option definitions are copied from Discord's command payload, so argument
- * constraints, choices, channel types and permissions are not reconstructed from memory.
+ * layout. Existing option definitions are copied from Discord's command payload, retaining argument
+ * constraints, choices and channel types. Existing handler permission checks remain in place.
  */
 internal object AndroidCommandFamilies {
     private data class FamilySpec(
@@ -60,6 +61,20 @@ internal object AndroidCommandFamilies {
         val children = command.options.orEmpty()
         require(children.isNotEmpty()) { "Legacy slash command '/$sourceName' has no subcommands to move." }
         return group(groupName, description, children)
+    }
+
+    private fun sourceChildren(
+        sources: Map<String, DiscordApplicationCommand>,
+        sourceName: String
+    ): List<ApplicationCommandOption> {
+        val command = sources[sourceName]
+            ?: error("Missing legacy slash command '/$sourceName' while building Android command families.")
+        val children = command.options.orEmpty()
+        require(children.isNotEmpty()) { "Legacy slash command '/$sourceName' has no subcommands to move." }
+        require(children.all { it.type == ApplicationCommandOptionType.SubCommand }) {
+            "Legacy slash command '/$sourceName' contains an unsupported nested group."
+        }
+        return children
     }
 
     private fun mergedGroup(
@@ -146,42 +161,34 @@ internal object AndroidCommandFamilies {
         ) { src -> listOf(simple(src, "video", "watch"), simple(src, "yt", "youtube")) },
         FamilySpec(
             name = "anilist",
-            description = "Carian anime, watchlist dan feed AniList",
-            directChildren = emptySet(),
-            groupChildren = mapOf(
-                "feed" to setOf(
-                    "setchannel", "removechannel", "add", "remove", "list", "clear", "test",
-                    "setrole", "removerole", "follow", "unfollow", "mylist", "seasonal",
-                    "schedule", "studio", "manga", "staff", "trending"
-                ),
-                "anime" to setOf("search", "compare", "countdown", "character", "seiyuu", "random", "airing"),
-                "watchlist" to setOf("add", "remove", "status", "list")
+            description = "Carian anime, manga, watak, staff dan AniList",
+            directChildren = setOf(
+                "setchannel", "removechannel", "add", "remove", "list", "clear", "test",
+                "setrole", "removerole", "follow", "unfollow", "mylist", "seasonal",
+                "schedule", "studio", "manga", "staff", "trending",
+                "airing", "character", "seiyuu", "random", "countdown", "compare"
             ),
+            groupChildren = mapOf("watchlist" to setOf("add", "remove", "status", "list")),
             sourceNames = setOf(
                 "anilist", "anime", "animecompare", "countdown", "character", "seiyuu",
                 "animerandom", "animeairing", "watchlist"
             )
         ) { src ->
-            listOf(
-                sourceGroup(src, "anilist", "feed", "Pengurusan feed dan subscription AniList"),
-                group("anime", "Carian dan maklumat anime", listOf(
-                    simple(src, "anime", "search"),
-                    simple(src, "animecompare", "compare"),
-                    simple(src, "countdown"),
-                    simple(src, "character"),
-                    simple(src, "seiyuu"),
-                    simple(src, "animerandom", "random"),
-                    simple(src, "animeairing", "airing")
-                )),
+            sourceChildren(src, "anilist") + listOf(
+                simple(src, "animeairing", "airing"),
+                simple(src, "character"),
+                simple(src, "seiyuu"),
+                simple(src, "animerandom", "random"),
+                simple(src, "countdown"),
+                simple(src, "animecompare", "compare"),
                 sourceGroup(src, "watchlist", description = "Watchlist AniList peribadi")
             )
         },
         FamilySpec(
             name = "notify",
-            description = "RSS, quiet hours, MAL, social dan Telegram notifications",
-            directChildren = setOf("notiftest", "sources"),
+            description = "Feed, MAL News, Social, Telegram dan notifikasi",
+            directChildren = setOf("add", "list", "remove", "notiftest", "sources"),
             groupChildren = mapOf(
-                "rss" to setOf("add", "list", "remove"),
                 "quiet" to setOf("status", "set", "off", "flush"),
                 "malnews" to setOf("setchannel", "removechannel", "setrole", "removerole", "status", "test"),
                 "social" to setOf("add", "list", "remove", "test"),
@@ -189,8 +196,7 @@ internal object AndroidCommandFamilies {
             ),
             sourceNames = setOf("notify", "quiet", "notiftest", "sources", "malnews", "social", "telegram")
         ) { src ->
-            listOf(
-                sourceGroup(src, "notify", "rss", "Urus sumber RSS dan RSSHub"),
+            sourceChildren(src, "notify") + listOf(
                 sourceGroup(src, "quiet", description = "Tetapan waktu senyap"),
                 sourceGroup(src, "malnews", description = "Feed berita MyAnimeList"),
                 sourceGroup(src, "social", description = "Feed YouTube, Twitch dan GitHub"),
@@ -259,22 +265,23 @@ internal object AndroidCommandFamilies {
         },
         FamilySpec(
             name = "bot",
-            description = "Command bot, tools pemilik dan Discord Presence",
-            directChildren = setOf("ping", "help", "owner", "status", "changelog", "backup"),
+            description = "Bantuan, status dan pengurusan Kirin Bot",
+            directChildren = setOf(
+                "diagnostics", "cleanup", "cache", "reload",
+                "ping", "help", "owner", "status", "changelog", "backup"
+            ),
             groupChildren = mapOf(
-                "tools" to setOf("diagnostics", "cleanup", "cache", "reload"),
                 "presence" to setOf("set", "auto", "status", "reset")
             ),
             sourceNames = setOf("bot", "ping", "help", "owner", "status", "changelog", "backup", "presence")
         ) { src ->
-            listOf(
+            sourceChildren(src, "bot") + listOf(
                 simple(src, "ping"),
                 simple(src, "help"),
                 simple(src, "owner"),
                 simple(src, "status"),
                 simple(src, "changelog"),
                 simple(src, "backup"),
-                sourceGroup(src, "bot", "tools", "Tools diagnostik dan maintenance bot"),
                 sourceGroup(src, "presence", description = "Kawalan Discord Activity global")
             )
         }
@@ -285,10 +292,28 @@ internal object AndroidCommandFamilies {
 
     fun expectedTopLevelCounts(): Map<String, Int> = families.associate { it.name to it.childNames.size }
 
+    fun obsoleteGuildSourceNames(): Set<String> = legacySourceNames - familyNames
+
     fun layoutIsWithinDiscordLimits(): Boolean = families.all { family ->
         family.childNames.size <= MAX_OPTIONS &&
             family.groupChildren.values.all { it.size <= MAX_OPTIONS } &&
             family.sourceNames.size > 0
+    }
+
+    fun isGlobalCurrent(globalCommands: Collection<ChatInputCommandCommand>): Boolean {
+        val byName = globalCommands.associateBy { it.name }
+        return families.all { family ->
+            byName[family.name]?.let { matchesGlobal(it, family) } == true
+        }
+    }
+
+    private fun matchesGlobal(command: ChatInputCommandCommand, family: FamilySpec): Boolean {
+        if (command.subCommands.keys != family.directChildren) return false
+        val groups = command.groups
+        if (groups.keys != family.groupChildren.keys) return false
+        return family.groupChildren.all { (groupName, expectedChildren) ->
+            groups[groupName]?.subcommands?.keys == expectedChildren
+        }
     }
 
     suspend fun isCurrent(kord: Kord, guildId: Snowflake): Boolean {

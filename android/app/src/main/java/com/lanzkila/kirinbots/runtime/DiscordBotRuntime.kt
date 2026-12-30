@@ -3,6 +3,7 @@ package com.lanzkila.kirinbots.runtime
 import android.content.Context
 import dev.kord.common.entity.Snowflake
 import dev.kord.common.Color
+import dev.kord.core.entity.application.ChatInputCommandCommand
 import dev.kord.core.Kord
 import dev.kord.core.behavior.ChatInputCommandBehavior
 import dev.kord.core.behavior.interaction.respondEphemeral
@@ -183,13 +184,15 @@ class DiscordBotRuntime(
                         .filter { it is ChatInputCommandBehavior }
                         .map { normalizeCommandName(it.name) }
                         .toSet()
+                    val globalFamilyCommands = globalCommands.filterIsInstance<ChatInputCommandCommand>()
                     event.guildIds.forEach { guildId ->
                         runCatching {
                             registerGuildCommands(
                                 kord,
                                 guildId,
                                 globalCommandNames,
-                                globalSlashCommandNames
+                                globalSlashCommandNames,
+                                globalFamilyCommands
                             )
                         }.onFailure { error ->
                             RuntimeEventMonitor.error("Slash command setup", "Slash command registration failed for a Discord server.", error)
@@ -483,7 +486,8 @@ class DiscordBotRuntime(
         kord: Kord,
         guildId: Snowflake,
         globalCommandNames: Set<String>,
-        globalSlashCommandNames: Set<String>
+        globalSlashCommandNames: Set<String>,
+        globalFamilyCommands: List<ChatInputCommandCommand>
     ) {
         val existingGuildCommands = kord.getGuildApplicationCommands(guildId).toList()
         val existingGuildCommandNames = mutableSetOf<String>()
@@ -528,6 +532,7 @@ class DiscordBotRuntime(
                 }
         }
 
+        val globalFamiliesAlreadyCurrent = AndroidCommandFamilies.isGlobalCurrent(globalFamilyCommands)
         val familiesAlreadyCurrent = runCatching {
             AndroidCommandFamilies.isCurrent(kord, guildId)
         }.onFailure { error ->
@@ -538,16 +543,35 @@ class DiscordBotRuntime(
             )
         }.getOrDefault(false)
 
-        if (familiesAlreadyCurrent) {
+        val existingNames = globalCommandNames.toMutableSet().apply {
+            addAll(existingGuildCommandNames)
+        }
+
+        if (globalFamiliesAlreadyCurrent) {
+            // The Windows runtimes already published the shared family roots globally.
+            // Remove only their superseded guild-scoped leaf roots, then keep Android-only
+            // publisher and utility commands available in the guild.
+            val obsoleteRoots = AndroidCommandFamilies.obsoleteGuildSourceNames()
+            existingGuildCommands
+                .filter { normalizeCommandName(it.name) in obsoleteRoots }
+                .forEach { command -> runCatching { command.delete() } }
+            contentPublisherCommands.register(kord, guildId, existingNames)
+            utilityCommands.register(kord, guildId, existingNames)
             RuntimeEventMonitor.info(
                 "Slash command setup",
-                "All Android slash commands already use the feature-family layout; legacy registration was skipped."
+                "Global feature families are active; Android-only /adult, /l4d2 and /utility commands remain guild-scoped."
             )
             return
         }
 
-        val existingNames = globalCommandNames.toMutableSet().apply {
-            addAll(existingGuildCommandNames)
+        if (familiesAlreadyCurrent) {
+            contentPublisherCommands.register(kord, guildId, existingNames)
+            utilityCommands.register(kord, guildId, existingNames)
+            RuntimeEventMonitor.info(
+                "Slash command setup",
+                "All Android slash commands already use the feature-family layout; Android-only commands were checked."
+            )
+            return
         }
 
         // Register the original definitions first. The family migrator then reparents their
@@ -678,10 +702,10 @@ class DiscordBotRuntime(
                     "/server rank/leaderboard/reminder/levelrewards — Leveling",
                     "/notify quiet status/set/off/flush — Waktu senyap notifikasi",
                     "/notify notiftest/sources — Ujian dan queue notifikasi",
-                    "/notify rss add/list/remove — Sumber RSS/RSSHub",
-                    "/anilist anime search/compare/countdown/character/seiyuu/random/airing",
+                    "/notify add/list/remove — Sumber RSS/RSSHub",
+                    "/anilist airing/character/seiyuu/random/countdown/compare — Carian anime dan jadual",
                     "/anilist watchlist add/remove/status/list — Watchlist peribadi",
-                    "/anilist feed — Feed, role ping, seasonal, schedule, studio, manga dan trending",
+                    "/anilist setchannel/removechannel/follow/unfollow/seasonal/schedule/studio/manga/staff/trending",
                     "/notify malnews — Feed berita MyAnimeList",
                     "/notify social — Feed YouTube, GitHub dan Twitch",
                     "/notify telegram — Bridge Telegram ke Discord",
@@ -697,7 +721,7 @@ class DiscordBotRuntime(
                     "/music stats mine/server · /music shortcuts j/p/u/r/k/s/q/l/n",
                     "/server ai/setaichannel/settempvoice/serverstats/avatar — Fungsi server",
                     "/bot owner/status/changelog/backup — Dashboard dan maklumat runtime",
-                    "/bot tools diagnostics/cleanup/cache/reload — Owner tools",
+                    "/bot diagnostics/cleanup/cache/reload — Owner tools",
                     "/bot presence set/auto/status/reset — Discord Activity",
                     "/server config export/import — Pindah konfigurasi server",
                     "/adult cosplay/manga/video · /l4d2 map/addon — Kad post manual"

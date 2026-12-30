@@ -18,7 +18,7 @@ import okhttp3.Request
 import org.json.JSONObject
 import java.util.concurrent.TimeUnit
 
-/** Global /presence parity with Node.js. Owner lookup fails closed and is cached briefly. */
+/** Global /bot presence parity with Node.js. Owner lookup fails closed and is cached briefly. */
 class PresenceCommandPort(
     context: Context,
     private val botToken: String,
@@ -70,7 +70,7 @@ class PresenceCommandPort(
                 }
             }
             subCommand("status", "Lihat Presence bot sekarang")
-            subCommand("reset", "Kembalikan Activity kepada Playing /help")
+            subCommand("reset", "Kembalikan Activity kepada Playing /bot help")
         }
         existingNames += "presence"
     }
@@ -80,7 +80,7 @@ class PresenceCommandPort(
         if (interaction.command.legacyFamilyRootName() != "presence") return false
         if (!isBotOwner(interaction.user.id.toString())) {
             interaction.respondEphemeral {
-                content = "Command /presence hanya boleh digunakan oleh pemilik bot."
+                content = "Command /bot presence hanya boleh digunakan oleh pemilik bot."
             }
             return true
         }
@@ -168,7 +168,7 @@ class PresenceCommandPort(
                 store.reset()
                 manager.refresh()
                 interaction.respondEphemeral {
-                    content = "Presence direset kepada Playing /help. Auto rotation dimatikan."
+                    content = "Presence direset kepada Playing /bot help. Auto rotation dimatikan."
                 }
                 return true
             }
