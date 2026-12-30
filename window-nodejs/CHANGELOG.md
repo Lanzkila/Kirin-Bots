@@ -4,7 +4,17 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:23 MYT_
+_Generated: 30 Dec 2026 • 21:27 MYT_
+
+## 30 Dec 2026 • 21:27 MYT — `1f49748`
+
+**fix(nodejs): accept platform channel URLs in notify add**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/1f4974842dd68fa28af39b60bb914db7dce8ac52)
+
+- ✏️ Updated: `window-nodejs/src/advanced.js`
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/notification-config.js`
+- ✏️ Updated: `window-nodejs/test/notification-config.test.js`
 
 ## 30 Dec 2026 • 21:22 MYT — `ccc83ea`
 
@@ -716,13 +726,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8ca5f728d89179716e58f7727899dca8c04d3057)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics.js`
-
-## 24 Dec 2026 • 01:35 MYT — `fb69690`
-
-**test(nodejs): report provider adapter fallback diagnostics**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fb696904ca7528bdab0b578f5737bbddb07dbd7c)
-
-- ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
 
 ---
 
