@@ -2,9 +2,17 @@
 
 > Automatically generated from Git history by **Kirin-Bots Windows Changelog**.
 
-_Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
+_Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 22:39 MYT_
+_Generated: 30 Dec 2026 • 21:13 MYT_
+
+## 30 Dec 2026 • 21:13 MYT — `b2502ec`
+
+**feat(nodejs): retain queued notifications for 7 days**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/b2502ec50fa41a7c041907d21173534c5bd5a51a)
+
+- ✏️ Updated: `window-nodejs/src/notification-center.js`
+- ✏️ Updated: `window-nodejs/src/telegram-bridge.js`
 
 ## 26 Dec 2026 • 22:39 MYT — `85816e3`
 
@@ -710,13 +718,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a96a950213e5c57c5ffb8ba5f132bf19dc633a8e)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics-providers.js`
-
-## 24 Dec 2026 • 01:34 MYT — `8119f8a`
-
-**docs(nodejs): track Morphe lyrics provider expansion**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8119f8a5aeb7747f214610800a0b9eccc12cfbc9)
-
-- ✏️ Updated: `window-nodejs/docs/roadmap.txt`
 
 ---
 
