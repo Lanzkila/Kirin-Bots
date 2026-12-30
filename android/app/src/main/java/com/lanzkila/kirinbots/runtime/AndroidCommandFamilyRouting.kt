@@ -110,7 +110,6 @@ internal fun resolveLegacyFamilyRoute(
                 else -> leafName
             }
         )
-        "notify" -> LegacyCommandRoute(leafName)
         else -> LegacyCommandRoute(rootName, leafName)
     }
 }

@@ -9,6 +9,7 @@ class AndroidCommandFamilyRoutingTest {
     @Test
     fun musicFamilyUsesDiscordRootLimitExactly() {
         assertEquals(25, AndroidCommandFamilies.expectedTopLevelCounts()["music"])
+        assertEquals(25, AndroidCommandFamilies.expectedTopLevelCounts()["anilist"])
         assertTrue(AndroidCommandFamilies.layoutIsWithinDiscordLimits())
     }
 
@@ -32,11 +33,13 @@ class AndroidCommandFamilyRoutingTest {
         assertEquals(LegacyCommandRoute("animerandom"), resolveLegacyFamilyRoute("anilist", leafName = "random"))
         assertEquals(LegacyCommandRoute("watchlist", "add"), resolveLegacyFamilyRoute("anilist", "watchlist", "add"))
         assertEquals(LegacyCommandRoute("anilist", "schedule"), resolveLegacyFamilyRoute("anilist", leafName = "schedule"))
+        assertEquals(LegacyCommandRoute("animeairing"), resolveLegacyFamilyRoute("anilist", leafName = "airing"))
     }
 
     @Test
     fun notificationVideoCommunityAndBotFamiliesKeepTheirOriginalDispatchPaths() {
         assertEquals(LegacyCommandRoute("notify", "add"), resolveLegacyFamilyRoute("notify", leafName = "add"))
+        assertEquals(LegacyCommandRoute("notiftest"), resolveLegacyFamilyRoute("notify", leafName = "notiftest"))
         assertEquals(LegacyCommandRoute("social", "test"), resolveLegacyFamilyRoute("notify", "social", "test"))
         assertEquals(LegacyCommandRoute("yt"), resolveLegacyFamilyRoute("video", leafName = "youtube"))
         assertEquals(LegacyCommandRoute("ticket", "panel"), resolveLegacyFamilyRoute("community", "ticket", "panel"))
