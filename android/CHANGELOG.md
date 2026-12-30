@@ -2,9 +2,95 @@
 
 > Automatically generated from Git history by **Kirin-Bots Android Changelog**.
 
-_Period: **26 Nov 2026 — 26 Dec 2026** (rolling one-month window)_
+_Period: **01 Dec 2026 — 31 Dec 2026** (rolling one-month window)_
 
-_Generated: 26 Dec 2026 • 01:08 MYT_
+_Generated: 31 Dec 2026 • 01:39 MYT_
+
+## 31 Dec 2026 • 01:21 MYT — `192cf5f`
+
+**Match Android AniList and notification family groups to Python**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/192cf5fa6334359d7cd302fe23015e67c02d7421)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilies.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRoutingTest.kt`
+
+## 31 Dec 2026 • 01:13 MYT — `fb1b234`
+
+**Remove duplicate misplaced Android routing test**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/fb1b2346d2df851f014a8c0e8771a804e5785f5a)
+
+- ➖ Deleted: `android/app/src/test/java/com/lanzakila/kirinbots/runtime/AndroidCommandFamilyRoutingTest.kt`
+
+## 31 Dec 2026 • 01:12 MYT — `e61a1ee`
+
+**Preserve Android AniList search under its family**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e61a1ee969ebca69df32eb7bbc403f58a0b9055b)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilies.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRouting.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ➕ Added: `android/app/src/test/java/com/lanzakila/kirinbots/runtime/AndroidCommandFamilyRoutingTest.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRoutingTest.kt`
+
+## 31 Dec 2026 • 01:07 MYT — `f888bca`
+
+**Match Android subcommand paths to feature families**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/f888bca9e63208b1d67e34073a7948cbd1ef6805)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRouting.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRoutingTest.kt`
+
+## 31 Dec 2026 • 01:05 MYT — `377aed1`
+
+**Align Android slash families and handler routes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/377aed1bc2f90edd3f32ae9458ed4f7b0295b6cd)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilies.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRouting.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/GenericRssFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/PresenceCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/SocialFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
+- ✏️ Updated: `android/app/src/test/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRoutingTest.kt`
+
+## 31 Dec 2026 • 00:50 MYT — `5472c10`
+
+**Group Android slash commands into feature families**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/5472c10ee3a16ffb1181f2cb73a03b8a15f828a9)
+
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AdvancedCommandPort.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilies.kt`
+- ➕ Added: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AndroidCommandFamilyRouting.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AniListFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/AnimeCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/CommunityCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/CommunityFlowPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/DiscordBotRuntime.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/GenericRssFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/LevelingCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MalNewsPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/MusicCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/NotificationCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/OwnerCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/PresenceCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/RadioCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/ServerCommandPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/SocialFeedPort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/TelegramBridgePort.kt`
+- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/runtime/VideoCommandPort.kt`
+
+## 26 Dec 2026 • 22:33 MYT — `ad7e102`
+
+**docs(android): complete 0.3.28 release notes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad7e102dc3d4cf3bd80a3c29a1d40b5058a6a6f3)
+
+- ✏️ Updated: `android/release notes/0.3.28.md`
 
 ## 26 Dec 2026 • 01:08 MYT — `be3212d`
 
@@ -682,55 +768,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/0329a026cd3595d1b6565ed479cb1f3d5e3aa1cd)
 
 - ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:50 MYT — `6b4d37f`
-
-**test(android): cover notification relative update time**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6b4d37f65da9b7410c738512a94f4057f6c06b89)
-
-- ➕ Added: `android/app/src/test/java/com/lanzkila/kirinbots/ui/NotificationTimeAgoTest.kt`
-
-## 22 Dec 2026 • 15:49 MYT — `6a840cb`
-
-**ui(android): center notification relative update time**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a840cb1b9999d0e182f099c273be1090dc2d218)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
-
-## 22 Dec 2026 • 15:43 MYT — `ecfa82f`
-
-**docs(android): keep Social summary card in notifications**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ecfa82f909552d7013e979eea71dc3f13557b46c)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:43 MYT — `50eba32`
-
-**ui(android): keep Social platform summary in notifications**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/50eba32292782718f45b071196895bafafb76c56)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
-
-## 22 Dec 2026 • 15:41 MYT — `ad94cfc`
-
-**docs(android): record Notifications refresh and layout cleanup**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/ad94cfcfa1fd634686543664507e7ba879ae6113)
-
-- ✏️ Updated: `android/release notes/0.3.26.md`
-
-## 22 Dec 2026 • 15:40 MYT — `d860f06`
-
-**fix(android): refresh runtime event list from app bar**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/d860f0624e6f5a7bd256aa0f1ba82e357a17a70b)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/BotManagerViewModel.kt`
-
-## 22 Dec 2026 • 15:40 MYT — `e9628e9`
-
-**ui(android): simplify notifications feed and use app refresh**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/e9628e9c66d1d16a770a0158ca5c54906e742905)
-
-- ✏️ Updated: `android/app/src/main/java/com/lanzkila/kirinbots/ui/NotificationFeedPage.kt`
 
 ---
 
