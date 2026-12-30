@@ -228,10 +228,42 @@ function source(name) {
   return command.toJSON();
 }
 
+const optionMethods = {
+  3: 'addStringOption',
+  4: 'addIntegerOption',
+  5: 'addBooleanOption',
+  6: 'addUserOption',
+  7: 'addChannelOption',
+  8: 'addRoleOption',
+  9: 'addMentionableOption',
+  10: 'addNumberOption',
+  11: 'addAttachmentOption'
+};
+
+function addOptionFromJson(parent, data) {
+  const method = optionMethods[data.type];
+  if (!method || typeof parent[method] !== 'function') {
+    throw new Error('Unsupported command option type: ' + data.type);
+  }
+
+  parent[method](option => {
+    option.setName(data.name).setDescription(data.description || data.name);
+    if (data.required) option.setRequired(true);
+    if (data.autocomplete) option.setAutocomplete(true);
+    if (data.choices?.length) option.addChoices(...data.choices);
+    if (data.min_value !== undefined && typeof option.setMinValue === 'function') option.setMinValue(data.min_value);
+    if (data.max_value !== undefined && typeof option.setMaxValue === 'function') option.setMaxValue(data.max_value);
+    if (data.min_length !== undefined && typeof option.setMinLength === 'function') option.setMinLength(data.min_length);
+    if (data.max_length !== undefined && typeof option.setMaxLength === 'function') option.setMaxLength(data.max_length);
+    if (data.channel_types?.length && typeof option.addChannelTypes === 'function') option.addChannelTypes(...data.channel_types);
+    return option;
+  });
+}
+
 function addLeafFromJson(parent, data, name = data.name) {
   parent.addSubcommand(subcommand => {
     subcommand.setName(name).setDescription(data.description || ('Command ' + name));
-    if (data.options?.length) subcommand.addOptions(...data.options);
+    for (const option of data.options || []) addOptionFromJson(subcommand, option);
     return subcommand;
   });
 }
