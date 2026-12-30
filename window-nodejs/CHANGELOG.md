@@ -4,7 +4,16 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 22:19 MYT_
+_Generated: 30 Dec 2026 • 22:23 MYT_
+
+## 30 Dec 2026 • 22:22 MYT — `6a3e849`
+
+**fix(nodejs): replace deprecated ephemeral response options**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/6a3e849256197fb85e5db9c15646cd3ed317f1ca)
+
+- ✏️ Updated: `window-nodejs/src/advanced.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ➕ Added: `window-nodejs/test/discord-response-flags.test.js`
 
 ## 30 Dec 2026 • 22:18 MYT — `ca0d154`
 
@@ -724,13 +733,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4068e854e49c1b4e15da8b521d143158540d0324)
 
 - ✏️ Updated: `window-nodejs/src/music.js`
-
-## 24 Dec 2026 • 02:03 MYT — `adf9821`
-
-**Lyrics panel: render clean text without timestamps**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/adf9821da271c81048f6a60a0347b57b7d68459b)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ---
 
