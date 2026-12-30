@@ -2,16 +2,74 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 const commands = require('../src/commands');
 
+const serialized = new Map(commands.map(command => [command.name, command.toJSON()]));
+const option = (root, path) => {
+  let current = serialized.get(root);
+  for (const name of path.split(' ')) {
+    current = current?.options?.find(item => item.name === name && [1, 2].includes(item.type));
+  }
+  return current;
+};
+const fakeInteraction = (commandName, group, subcommand) => ({
+  commandName,
+  options: {
+    getSubcommandGroup: () => group,
+    getSubcommand: () => subcommand
+  }
+});
+
 test('slash command registry does not contain duplicate top-level names', () => {
   const names = commands.map(command => command.name);
   const duplicates = [...new Set(names.filter((name, index) => names.indexOf(name) !== index))];
-
   assert.deepEqual(duplicates, []);
 });
 
-test('notification slash commands expose /notify only', () => {
-  const names = commands.map(command => command.name);
+test('every slash command family stays within Discord 25-child limit', () => {
+  for (const command of serialized.values()) {
+    assert.ok((command.options || []).length <= 25, '/' + command.name + ' exceeds Discord child limit');
+  }
+  assert.equal(serialized.get('music').options.length, 24);
+  assert.equal(serialized.get('anilist').options.length, 25);
+});
 
-  assert.equal(names.filter(name => name === 'notify').length, 1);
-  assert.equal(names.filter(name => name === 'notifsetchannel').length, 0);
+test('legacy standalone commands are consolidated into their families', () => {
+  for (const name of ['play', 'pause', 'playlist', 'dj', 'musicconfig', 'warn', 'kick', 'userinfo',
+    'prefix', 'malnews', 'social', 'telegram', 'suggest', 'ticket', 'watchlist', 'character']) {
+    assert.equal(serialized.has(name), false, '/' + name + ' should no longer be a top-level command');
+  }
+  for (const path of ['music play', 'music playlist save', 'music settings status', 'anilist character',
+    'anilist watchlist add', 'notify add', 'notify malnews status', 'moderation warn',
+    'server userinfo', 'community ticket panel', 'bot diagnostics']) {
+    assert.ok(option(path.split(' ')[0], path.split(' ').slice(1).join(' ')), '/' + path + ' should be registered');
+  }
+  assert.equal(serialized.has('notifsetchannel'), false);
+});
+
+test('legacy routing resolves each family back to its existing handler', () => {
+  const routes = [
+    [fakeInteraction('music', null, 'play'), 'play', null],
+    [fakeInteraction('music', 'playlist', 'save'), 'playlist', 'save'],
+    [fakeInteraction('music', 'settings', 'status'), 'musicconfig', 'status'],
+    [fakeInteraction('music', 'shortcuts', 'p'), 'p', null],
+    [fakeInteraction('video', null, 'youtube'), 'yt', null],
+    [fakeInteraction('anilist', null, 'character'), 'character', null],
+    [fakeInteraction('anilist', 'watchlist', 'add'), 'watchlist', 'add'],
+    [fakeInteraction('notify', 'malnews', 'status'), 'malnews', 'status'],
+    [fakeInteraction('moderation', null, 'warn'), 'warn', null],
+    [fakeInteraction('server', 'prefix', 'set'), 'prefix', 'set'],
+    [fakeInteraction('community', 'ticket', 'panel'), 'ticket', 'panel'],
+    [fakeInteraction('bot', 'presence', 'set'), 'presence', 'set'],
+    [fakeInteraction('bot', null, 'diagnostics'), 'bot', 'diagnostics']
+  ];
+  for (const [interaction, expectedName, expectedSubcommand] of routes) {
+    const route = commands.resolveRoute(interaction);
+    assert.equal(route.name, expectedName);
+    assert.equal(route.subcommand, expectedSubcommand);
+  }
+});
+
+test('moved commands retain their legacy permission requirements', () => {
+  assert.ok(commands.resolveRoute(fakeInteraction('moderation', null, 'warn')).permission);
+  assert.ok(commands.resolveRoute(fakeInteraction('server', null, 'settempvoice')).permission);
+  assert.ok(commands.resolveRoute(fakeInteraction('notify', 'social', 'add')).permission);
 });

@@ -362,7 +362,7 @@ function resolveRoute(interaction) {
   let subcommand = sub;
 
   if (root === 'music') {
-    name = group === 'shortcuts' ? sub : (group || sub);
+    name = group === 'shortcuts' ? sub : (group === 'settings' ? 'musicconfig' : (group || sub));
     subcommand = group && group !== 'shortcuts' ? sub : null;
   } else if (root === 'video') {
     name = sub === 'youtube' ? 'yt' : 'video';

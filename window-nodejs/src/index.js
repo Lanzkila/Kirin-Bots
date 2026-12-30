@@ -7,6 +7,7 @@ const {
   PermissionFlagsBits, Events, MessageFlags
 } = require('discord.js');
 const { getSettings, updateSettings, addWarning, getWarnings, clearWarnings } = require('./store');
+const commandRegistry = require('./commands');
 const advanced = require('./advanced');
 const music = require('./music');
 const radio = require('./kirin-radio');
@@ -721,6 +722,16 @@ client.on(Events.InteractionCreate, async interaction => {
     console.error('Presence slash command:', error.message || error);
   });
   try {
+    const route = commandRegistry.resolveRoute(interaction);
+    const requiredPermission = route.permission ? BigInt(route.permission) : null;
+    if (requiredPermission !== null && !interaction.memberPermissions?.has(requiredPermission)) {
+      await interaction.reply({
+        content: '❌ Command ini memerlukan permission server yang sesuai.',
+        flags: MessageFlags.Ephemeral
+      });
+      return;
+    }
+    interaction = commandRegistry.adaptInteraction(interaction, route);
     const slashAliases = { j:'join', p:'play', u:'pause', r:'resume', k:'skip', s:'stop', q:'queue', l:'loop', n:'nowplaying' };
     const name = slashAliases[interaction.commandName] || interaction.commandName;
     if (name === 'radio') {

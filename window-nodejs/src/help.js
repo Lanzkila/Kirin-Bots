@@ -14,140 +14,127 @@ const registry = new Map(definitions.map(command => {
 
 const categories = {
   music: {
-    label: 'Music', emoji: '🎵', description: 'Main lagu, urus queue dan playlist.',
+    label: 'Music', emoji: '🎵', description: 'Playback, queue, playlist, DJ, radio dan tetapan player.',
     items: [
-      [['play'], 'Cari lagu atau mainkan pautan audio.'],
-      [['join'], 'Bawa bot masuk ke voice channel.'],
-      [['pause', 'resume'], 'Jeda dan sambung lagu semasa.'],
-      [['skip', 'stop'], 'Langkau lagu atau hentikan playback.'],
-      [['queue', 'nowplaying'], 'Lihat senarai lagu dan player semasa.'],
-      [['loop', 'back', 'shuffle', 'autoplay'], 'Ulang lagu, main semula, rawakkan queue dan sambung secara automatik.'],
-      [['volume'], 'Laraskan kelantangan player.'],
-      [['playlist'], 'Simpan, muatkan dan urus playlist sendiri.'],
-      [['history', 'favorites'], 'Lihat sejarah lagu dan lagu kegemaran.'],
-      [['voteskip'], 'Undi untuk melangkau lagu.'],
-      [['mystats', 'musicstats'], 'Lihat statistik muzik sendiri dan server.'],
-      [['dj', 'musicconfig'], 'Tetapan DJ dan player untuk pentadbir.'],
-      [['j', 'p', 'u', 'r', 'k', 's', 'q', 'l', 'n'], 'Alias pendek untuk join, play, pause, resume, skip, stop, queue, loop dan nowplaying.']
+      [['music play', 'music join'], 'Main lagu atau bawa bot masuk ke voice channel.'],
+      [['music pause', 'music resume', 'music skip', 'music stop'], 'Jeda, sambung, langkau atau hentikan playback.'],
+      [['music queue', 'music nowplaying'], 'Lihat queue dan player semasa.'],
+      [['music loop', 'music back', 'music shuffle', 'music autoplay'], 'Urus loop, history playback dan autoplay.'],
+      [['music volume', 'music lyrics'], 'Laraskan volume atau cari lirik lagu.'],
+      [['music playlist save', 'music playlist load', 'music playlist delete', 'music playlist list'], 'Simpan, muatkan dan urus playlist.'],
+      [['music dj status', 'music dj mode', 'music dj role', 'music dj removerole', 'music dj idle'], 'Urus DJ Mode, role DJ dan idle disconnect.'],
+      [['music settings status', 'music settings requestchannel', 'music settings removechannel', 'music settings 247', 'music settings voteskip', 'music settings filter', 'music settings equalizer', 'music settings skin', 'music settings karaoke', 'music settings resume'], 'Tetapan request channel, 24/7, filter audio, equalizer dan player.'],
+      [['music radio list', 'music radio play', 'music radio nowplaying', 'music radio reconnect', 'music radio stop', 'music radio add', 'music radio remove'], 'Mainkan dan urus internet radio.'],
+      [['music voteskip', 'music history', 'music favorites', 'music mystats', 'music musicstats'], 'Vote skip dan statistik muzik.'],
+      [['music shortcuts j', 'music shortcuts p', 'music shortcuts u', 'music shortcuts r', 'music shortcuts k', 'music shortcuts s', 'music shortcuts q', 'music shortcuts l', 'music shortcuts n'], 'Alias slash ringkas untuk kawalan muzik.']
     ],
     examples: [
-      ['/play query:Gurenge', 'Cari lagu menggunakan slash command.'],
-      ['{prefix}p Gurenge', 'Main lagu menggunakan prefix server.'],
-      ['/volume amount:80', 'Tetapkan kelantangan kepada 80%.']
+      ['/music play query:Gurenge', 'Cari lagu menggunakan slash command.'],
+      ['/music volume amount:80', 'Tetapkan kelantangan kepada 80%.'],
+      ['/music playlist list', 'Lihat playlist tersimpan.']
     ],
     guide: 'Masuk voice channel sebelum memainkan lagu. Kawalan tertentu mengikuti tetapan DJ server.'
   },
   anime: {
-    label: 'Anime', emoji: '🌸', description: 'Carian anime, watak, seiyuu dan watchlist.',
+    label: 'Anime', emoji: '🌸', description: 'AniList, airing, manga, watak, seiyuu dan watchlist.',
     items: [
-      [['anilist'], 'Terokai anime bermusim, trending, studio, manga dan staff; urus reminder airing sendiri.'],
-      [['character'], 'Cari maklumat watak daripada AniList.'],
-      [['seiyuu'], 'Cari pelakon suara dan watak lakonannya.'],
-      [['animerandom'], 'Dapatkan anime rawak mengikut pilihan carian.'],
-      [['watchlist'], 'Urus Plan to Watch, Watching dan Completed sendiri.'],
-      [['countdown'], 'Semak masa ke episod anime seterusnya.'],
-      [['animecompare'], 'Bandingkan maklumat MAL dengan AniList.'],
-      [['animeairing'], 'Lihat jadual anime akan datang.']
+      [['anilist seasonal', 'anilist schedule', 'anilist trending', 'anilist studio', 'anilist manga', 'anilist staff'], 'Terokai anime bermusim, jadual, trending, studio, manga dan staff.'],
+      [['anilist setchannel', 'anilist removechannel', 'anilist setrole', 'anilist removerole', 'anilist add', 'anilist remove', 'anilist list', 'anilist clear', 'anilist test', 'anilist follow', 'anilist unfollow', 'anilist mylist'], 'Urus langganan dan reminder airing AniList.'],
+      [['anilist airing', 'anilist compare', 'anilist character', 'anilist seiyuu', 'anilist random', 'anilist countdown'], 'Carian anime, watak, seiyuu, perbandingan dan countdown.'],
+      [['anilist watchlist add', 'anilist watchlist remove', 'anilist watchlist status', 'anilist watchlist list'], 'Urus Plan to Watch, Watching, Completed dan status lain.']
     ],
     examples: [
-      ['{prefix}character Frieren', 'Cari maklumat watak Frieren.'],
-      ['{prefix}seiyuu Kana Hanazawa', 'Cari maklumat seiyuu.'],
-      ['{prefix}compare Frieren', 'Buka perbandingan MAL dan AniList.']
+      ['/anilist character name:Frieren', 'Cari maklumat watak.'],
+      ['/anilist trending type:ANIME', 'Lihat anime trending.'],
+      ['/anilist watchlist add id:12345', 'Simpan anime ke watchlist.']
     ],
-    guide: 'Gunakan nama anime, watak atau seiyuu yang mahu dicari. Watchlist dan reminder peribadi disimpan untuk akaun kau.'
+    guide: 'Gunakan nama atau AniList ID yang diminta oleh pilihan command. Watchlist dan reminder peribadi disimpan untuk akaun masing-masing.'
   },
   notify: {
-    label: 'Notification', emoji: '🔔', description: 'AniList, MAL News, feed dan video.',
+    label: 'Notification', emoji: '🔔', description: 'Feed, MAL News, Social, Telegram dan notifikasi tertangguh.',
     items: [
-      [['anilist setchannel'], 'Tetapkan channel notifikasi airing server.'],
-      [['malnews'], 'Urus feed berita MyAnimeList dan role ping.'],
-      [['social'], 'Urus notifikasi YouTube, Twitch dan GitHub.'],
-      [['notify'], 'Urus RSS dan sumber notifikasi lain.'],
-      [['video'], 'Paparkan kad video daripada pautan yang disokong.'],
-      [['telegram'], 'Urus bridge dan notifikasi daripada Telegram.'],
-      [['notiftest'], 'Uji rupa dan penghantaran notifikasi.'],
-      [['sources'], 'Semak kesihatan sumber notifikasi.'],
-      [['quiet'], 'Tetapkan Quiet Hours dan urus notifikasi yang menunggu.']
+      [['notify add', 'notify list', 'notify remove'], 'Tambah, senaraikan dan buang feed YouTube, Twitch, GitHub atau RSS.'],
+      [['notify malnews setchannel', 'notify malnews removechannel', 'notify malnews setrole', 'notify malnews removerole', 'notify malnews status', 'notify malnews test'], 'Urus berita MyAnimeList dan role ping.'],
+      [['notify social add', 'notify social list', 'notify social remove', 'notify social test'], 'Urus notifikasi YouTube, Twitch dan GitHub.'],
+      [['notify telegram add', 'notify telegram list', 'notify telegram remove', 'notify telegram test', 'notify telegram discover', 'notify telegram status'], 'Urus bridge dan notifikasi Telegram.'],
+      [['notify quiet set', 'notify quiet status', 'notify quiet off', 'notify quiet flush'], 'Tetapkan Quiet Hours dan urus notifikasi yang menunggu.'],
+      [['notify notiftest', 'notify sources'], 'Uji penghantaran dan semak kesihatan source.'],
+      [['video watch', 'video youtube'], 'Paparkan player video daripada sumber yang disokong.']
     ],
     examples: [
-      ['/malnews status', 'Semak tetapan feed MAL News.'],
-      ['{prefix}video https://www.youtube.com/watch?v=DknvOzqQCTo', 'Paparkan kad untuk pautan video.'],
-      ['/quiet status', 'Semak tetapan Quiet Hours server.']
+      ['/notify add source:YouTube channel url:https://youtube.com/@channel', 'Tambah feed dalam channel tempat command dijalankan.'],
+      ['/notify malnews status', 'Semak tetapan feed MAL News.'],
+      ['/notify quiet status', 'Semak tetapan Quiet Hours server.']
     ],
-    guide: 'Pilih subcommand untuk sumber yang mahu diurus. Tetapan channel dan role memerlukan permission yang sesuai.'
+    guide: 'Pilih subcommand untuk sumber yang mahu diurus. Tetapan channel dan role memerlukan permission server yang sesuai.'
   },
   community: {
     label: 'Community', emoji: '💬', description: 'Suggestion, ticket dan role komuniti.',
     items: [
-      [['suggest'], 'Hantar cadangan untuk komuniti mengundi.'],
-      [['suggestconfig'], 'Tetapkan channel suggestion server.'],
-      [['suggeststatus'], 'Tandakan cadangan sebagai Pending, Accepted atau Rejected.'],
-      [['ticket'], 'Sediakan panel support dan tutup ticket.'],
-      [['rolemenu'], 'Sediakan pilihan role melalui butang.'],
-      [['temprole'], 'Beri role sementara dengan tempoh tamat.']
+      [['community suggest'], 'Hantar cadangan untuk komuniti mengundi.'],
+      [['community suggeststatus'], 'Tandakan cadangan sebagai Pending, Accepted atau Rejected.'],
+      [['community suggestconfig setchannel', 'community suggestconfig removechannel'], 'Tetapkan atau buang channel suggestion.'],
+      [['community ticket panel', 'community ticket close'], 'Sediakan panel support dan tutup ticket.'],
+      [['community rolemenu create'], 'Sediakan pilihan role melalui butang.']
     ],
     examples: [
-      ['/suggest text:Tambah malam movie anime', 'Hantar cadangan kepada komuniti.'],
-      ['/ticket panel', 'Sediakan panel support dalam channel.'],
-      ['/ticket close', 'Tutup ticket semasa.']
+      ['/community suggest text:Tambah malam movie anime', 'Hantar cadangan kepada komuniti.'],
+      ['/community ticket panel', 'Sediakan panel support dalam channel.'],
+      ['/community ticket close', 'Tutup ticket semasa.']
     ],
     guide: 'Gunakan ticket dan suggestion untuk urusan komuniti. Tetapan panel, status dan role mengikuti permission server.'
   },
   moderation: {
-    label: 'Moderation', emoji: '🛡️', description: 'Amaran, sekatan dan rekod kes.',
+    label: 'Moderation', emoji: '🛡️', description: 'Amaran, sekatan, AutoMod dan rekod kes.',
     items: [
-      [['warn', 'warnings', 'clearwarnings'], 'Beri, semak dan kosongkan amaran ahli.'],
-      [['timeout'], 'Hadkan interaksi ahli buat sementara waktu.'],
-      [['kick', 'ban', 'unban'], 'Urus akses ahli ke server.'],
-      [['purge'], 'Padam kumpulan mesej.'],
-      [['lock', 'unlock', 'slowmode'], 'Kawal akses dan kadar mesej dalam channel.'],
-      [['case', 'cases', 'caseadmin'], 'Semak dan urus rekod kes moderasi.'],
-      [['automod'], 'Urus perlindungan spam, invite dan mention berlebihan.']
+      [['moderation warn', 'moderation warnings', 'moderation clearwarnings'], 'Beri, semak dan kosongkan amaran ahli.'],
+      [['moderation timeout'], 'Hadkan interaksi ahli buat sementara waktu.'],
+      [['moderation kick', 'moderation ban', 'moderation unban'], 'Urus akses ahli ke server.'],
+      [['moderation purge', 'moderation lock', 'moderation unlock', 'moderation slowmode'], 'Padam mesej dan kawal akses atau kadar mesej channel.'],
+      [['moderation case', 'moderation cases', 'moderation caseadmin delete'], 'Semak dan urus rekod kes moderasi.'],
+      [['moderation automod status', 'moderation automod spam', 'moderation automod duplicates', 'moderation automod mentions', 'moderation automod invites', 'moderation automod caps'], 'Urus perlindungan spam, invite dan mention berlebihan.'],
+      [['moderation temprole'], 'Beri role sementara dengan tempoh tamat.']
     ],
     examples: [
-      ['/warn user:@Ahli reason:Spam', 'Beri amaran berserta sebab.'],
-      ['/warnings user:@Ahli', 'Semak amaran seorang ahli.']
+      ['/moderation warn user:@Ahli reason:Spam', 'Beri amaran berserta sebab.'],
+      ['/moderation warnings user:@Ahli', 'Semak amaran seorang ahli.']
     ],
     guide: 'Tindakan mengikuti permission dan hierarki role. Pilih ahli atau channel melalui pilihan slash command.'
   },
   utility: {
-    label: 'Utility', emoji: '🧰', description: 'Maklumat pengguna, reminder dan statistik.',
+    label: 'Utility', emoji: '🧰', description: 'Maklumat ahli, server, status bot dan alat tambahan.',
     items: [
-      [['help'], 'Buka pusat command Kirin.'],
-      [['status', 'ping'], 'Semak status bot dan respons sambungan.'],
-      [['userinfo', 'serverinfo', 'avatar'], 'Lihat maklumat pengguna, server dan gambar profil.'],
-      [['rank', 'leaderboard', 'serverstats'], 'Semak level, kedudukan dan statistik server.'],
-      [['reminder'], 'Tetapkan reminder peribadi.'],
-      [['ai', 'setaichannel'], 'Gunakan AI dan tetapkan channelnya.'],
-      [['prefix'], 'Semak atau ubah prefix command teks server.'],
-      [['config'], 'Eksport atau import tetapan server.'],
-      [['changelog'], 'Lihat perubahan versi Kirin.']
+      [['server userinfo', 'server serverinfo', 'server avatar'], 'Lihat maklumat pengguna, server dan gambar profil.'],
+      [['server rank', 'server leaderboard', 'server serverstats'], 'Semak level, kedudukan dan statistik server.'],
+      [['server reminder'], 'Tetapkan reminder peribadi.'],
+      [['bot help', 'bot ping', 'bot status'], 'Buka pusat bantuan dan semak status atau respons bot.'],
+      [['bot ai'], 'Tanya Gemini AI.'],
+      [['server prefix show', 'server prefix set', 'server prefix reset'], 'Semak atau ubah prefix command teks server.'],
+      [['bot changelog'], 'Lihat perubahan versi Kirin.']
     ],
     examples: [
-      ['/userinfo', 'Semak maklumat akaun sendiri.'],
-      ['/status', 'Buka laporan status bot.'],
-      ['/changelog', 'Lihat perubahan versi bot.']
+      ['/server userinfo', 'Semak maklumat akaun sendiri.'],
+      ['/bot status', 'Buka laporan status bot.'],
+      ['/bot changelog', 'Lihat perubahan versi bot.']
     ],
     guide: 'Command maklumat boleh digunakan terus. Sesetengah tetapan memerlukan permission pengurusan server.'
   },
   admin: {
-    label: 'Admin / Owner', emoji: '⚙️', description: 'Tetapan server dan pengurusan bot.',
+    label: 'Admin / Owner', emoji: '⚙️', description: 'Tetapan server dan pengurusan Kirin Bot.',
     items: [
-      [['setup'], 'Tetapkan welcome, leave, log, error-log dan auto-role.'],
-      [['musicconfig'], 'Urus channel request, 24/7, filter dan rupa player.'],
-      [['suggestconfig'], 'Urus channel sistem suggestion.'],
-      [['automod'], 'Tetapkan perlindungan automatik komuniti.'],
-      [['config export', 'config import'], 'Simpan dan pulihkan tetapan server.'],
-      [['bot'], 'Diagnostics, cleanup, cache dan reload untuk owner.'],
-      [['settempvoice'], 'Tetapkan voice channel pencipta temp channel.'],
-      [['backup'], 'Sediakan backup data bot untuk owner.'],
-      [['owner'], 'Buka Owner Dashboard Kirin.']
+      [['server setup', 'server setaichannel', 'server settempvoice'], 'Tetapkan welcome, leave, log, AI channel dan temporary voice.'],
+      [['server config export', 'server config import'], 'Simpan dan pulihkan tetapan server.'],
+      [['notify notiftest', 'notify sources'], 'Uji notification dan semak keadaan semua source.'],
+      [['music settings requestchannel', 'music settings 247', 'music settings filter', 'music settings equalizer', 'music settings skin'], 'Urus channel request dan tetapan audio lanjutan.'],
+      [['community suggestconfig setchannel', 'moderation automod status'], 'Tetapan komuniti dan AutoMod.'],
+      [['bot diagnostics', 'bot cleanup', 'bot cache', 'bot reload'], 'Diagnostik dan pengurusan dalaman untuk owner.'],
+      [['bot backup', 'bot owner'], 'Backup data dan Owner Dashboard Kirin.']
     ],
     examples: [
-      ['/config export', 'Eksport tetapan untuk simpanan backup.'],
+      ['/server config export', 'Eksport tetapan untuk simpanan backup.'],
       ['/bot diagnostics', 'Semak diagnostik melalui owner console.']
     ],
-    guide: 'Tetapan pentadbiran mengikuti permission server. Owner console hanya untuk owner bot atau server yang dibenarkan.'
+    guide: 'Tetapan pentadbiran mengikuti permission server. Owner console dan backup hanya untuk pemilik bot.'
   }
 };
 
