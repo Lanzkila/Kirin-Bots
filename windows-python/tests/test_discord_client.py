@@ -201,7 +201,16 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(bot.intents.voice_states)
                 message = SimpleNamespace(guild=SimpleNamespace(id="g"))
                 self.assertEqual(await bot.get_prefix(message), "!!")
-                registered = {command.name for command in bot.bridge_commands}
+                bridge_names = [
+                    str(command.name).strip().casefold()
+                    for command in bot.bridge_commands
+                ]
+                self.assertEqual(
+                    len(bridge_names),
+                    len(set(bridge_names)),
+                    f"Duplicate slash command names: {bridge_names}",
+                )
+                registered = set(bridge_names)
                 self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "social", "video", "telegram", "healthwatch", "radio", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
                 self.assertLessEqual(len(bot.bridge_commands), 100)
                 radio_group = next(command for command in bot.bridge_commands if command.name == "radio")
