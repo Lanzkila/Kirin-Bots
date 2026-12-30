@@ -9,9 +9,9 @@ test('slash command registry does not contain duplicate top-level names', () => 
   assert.deepEqual(duplicates, []);
 });
 
-test('notification slash commands are registered exactly once', () => {
+test('notification slash commands expose /notify only', () => {
   const names = commands.map(command => command.name);
 
   assert.equal(names.filter(name => name === 'notify').length, 1);
-  assert.equal(names.filter(name => name === 'notifsetchannel').length, 1);
+  assert.equal(names.filter(name => name === 'notifsetchannel').length, 0);
 });
