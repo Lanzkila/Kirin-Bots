@@ -162,12 +162,13 @@ internal object AndroidCommandFamilies {
         FamilySpec(
             name = "anilist",
             description = "Carian anime, manga, watak, staff dan AniList",
-            directChildren = setOf(
-                "setchannel", "removechannel", "add", "remove", "list", "clear", "test",
-                "setrole", "removerole", "follow", "unfollow", "mylist", "seasonal",
-                "schedule", "studio", "manga", "staff", "trending"
-            ),
+            directChildren = emptySet(),
             groupChildren = mapOf(
+                "feed" to setOf(
+                    "setchannel", "removechannel", "add", "remove", "list", "clear", "test",
+                    "setrole", "removerole", "follow", "unfollow", "mylist", "seasonal",
+                    "schedule", "studio", "manga", "staff", "trending"
+                ),
                 "anime" to setOf("search", "compare", "countdown", "character", "seiyuu", "random", "airing"),
                 "watchlist" to setOf("add", "remove", "status", "list")
             ),
@@ -176,7 +177,8 @@ internal object AndroidCommandFamilies {
                 "animerandom", "animeairing", "watchlist"
             )
         ) { src ->
-            sourceChildren(src, "anilist") + listOf(
+            listOf(
+                sourceGroup(src, "anilist", "feed", "Pengurusan feed dan subscription AniList"),
                 group("anime", "Carian dan maklumat anime", listOf(
                     simple(src, "anime", "search"),
                     simple(src, "animecompare", "compare"),
@@ -192,8 +194,9 @@ internal object AndroidCommandFamilies {
         FamilySpec(
             name = "notify",
             description = "Feed, MAL News, Social, Telegram dan notifikasi",
-            directChildren = setOf("add", "list", "remove", "notiftest", "sources"),
+            directChildren = setOf("notiftest", "sources"),
             groupChildren = mapOf(
+                "rss" to setOf("add", "list", "remove"),
                 "quiet" to setOf("status", "set", "off", "flush"),
                 "malnews" to setOf("setchannel", "removechannel", "setrole", "removerole", "status", "test"),
                 "social" to setOf("add", "list", "remove", "test"),
@@ -201,7 +204,8 @@ internal object AndroidCommandFamilies {
             ),
             sourceNames = setOf("notify", "quiet", "notiftest", "sources", "malnews", "social", "telegram")
         ) { src ->
-            sourceChildren(src, "notify") + listOf(
+            listOf(
+                sourceGroup(src, "notify", "rss", "Urus sumber RSS dan RSSHub"),
                 sourceGroup(src, "quiet", description = "Tetapan waktu senyap"),
                 sourceGroup(src, "malnews", description = "Feed berita MyAnimeList"),
                 sourceGroup(src, "social", description = "Feed YouTube, Twitch dan GitHub"),
@@ -271,22 +275,21 @@ internal object AndroidCommandFamilies {
         FamilySpec(
             name = "bot",
             description = "Bantuan, status dan pengurusan Kirin Bot",
-            directChildren = setOf(
-                "diagnostics", "cleanup", "cache", "reload",
-                "ping", "help", "owner", "status", "changelog", "backup"
-            ),
+            directChildren = setOf("ping", "help", "owner", "status", "changelog", "backup"),
             groupChildren = mapOf(
+                "tools" to setOf("diagnostics", "cleanup", "cache", "reload"),
                 "presence" to setOf("set", "auto", "status", "reset")
             ),
             sourceNames = setOf("bot", "ping", "help", "owner", "status", "changelog", "backup", "presence")
         ) { src ->
-            sourceChildren(src, "bot") + listOf(
+            listOf(
                 simple(src, "ping"),
                 simple(src, "help"),
                 simple(src, "owner"),
                 simple(src, "status"),
                 simple(src, "changelog"),
                 simple(src, "backup"),
+                sourceGroup(src, "bot", "tools", "Tools diagnostik dan maintenance bot"),
                 sourceGroup(src, "presence", description = "Kawalan Discord Activity global")
             )
         }
