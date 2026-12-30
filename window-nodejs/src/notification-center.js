@@ -10,7 +10,8 @@ const kirinBackup = require('./kirin-backup');
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'notification-center.json');
 const FILE_DIR = path.join(DATA_DIR, 'notification-pending');
-const LOCAL_RETENTION_MS = 48 * 60 * 60 * 1000;
+// Retention for notifications already stored in Kirin's local Quiet Hours queue.
+const LOCAL_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
 const DEFAULT_TIMEZONE = process.env.BOT_TIMEZONE || 'Asia/Kuala_Lumpur';
 const MAX_QUEUE_SEND_PER_FLUSH = 30;
 const MAX_LOG = 200;
@@ -462,7 +463,7 @@ async function startup(client, deps = {}) {
         { name: 'Quiet Hours', value: quietText(guild.id).slice(0, 1024), inline: false },
         { name: 'Service', value: healthSummary.slice(0, 1024), inline: false }
       )
-      .setFooter({ text: 'Late queue local: sehingga 48 jam • Telegram server backlog: maksimum 24 jam' })
+      .setFooter({ text: 'Late queue local: sehingga 7 hari • Telegram server backlog: maksimum 24 jam' })
       .setTimestamp();
     await channel.send({ embeds: [embed] }).catch(() => {});
   }

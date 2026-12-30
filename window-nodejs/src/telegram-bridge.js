@@ -13,7 +13,9 @@ const {
 
 const DATA_DIR = path.join(__dirname, '..', 'data');
 const DATA_FILE = path.join(DATA_DIR, 'telegram.json');
-const CATCHUP_WINDOW_MS = 48 * 60 * 60 * 1000;
+// Retention applies after Telegram updates have been fetched and stored locally.
+// Updates not yet fetched remain subject to Telegram's 24-hour upstream limit.
+const CATCHUP_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 const TELEGRAM_UPSTREAM_WINDOW_MS = 24 * 60 * 60 * 1000;
 const MAX_DOWNLOAD_BYTES = 20 * 1024 * 1024;
 const MAX_DELIVERIES_PER_POLL = 20;
@@ -464,7 +466,7 @@ async function testBridge(i, bridge) {
     .setDescription('✅ Sambungan Telegram → Discord untuk source ini aktif.')
     .addFields(
       { name: 'Telegram Chat ID', value: String(bridge.telegramChatId), inline: true },
-      { name: 'Late Notification', value: 'Telegram backlog 24j • local queue 48j', inline: true }
+      { name: 'Late Notification', value: 'Telegram upstream 24j • local queue 7 hari', inline: true }
     )
     .setTimestamp();
   await channel.send({ content: bridge.roleId ? `<@&${bridge.roleId}>` : undefined, embeds: [embed] });
@@ -505,7 +507,7 @@ async function interaction(i) {
         `Bridge server ini: **${bridges.length}**`,
         `Pending notification: **${pending}**`,
         `Telegram backlog: **maksimum 24 jam** (had Telegram)`,
-        `Local retry/quiet queue: **hingga 48 jam**`,
+        `Local retry/quiet queue: **hingga 7 hari**`,
         `Last poll: ${lastPollAt ? `<t:${Math.floor(lastPollAt / 1000)}:R>` : 'belum'}`,
         lastError ? `⚠️ Last error: ${lastError}` : 'Status poll: **OK**'
       ];
@@ -569,7 +571,7 @@ async function interaction(i) {
         `✅ **${bridge.title}** → <#${discordChannel.id}> berjaya ditambah.`,
         `Telegram Chat ID: \`${bridge.telegramChatId}\``,
         `Late notification Telegram: **hingga 24 jam** bila bot/PC offline (had Telegram).`,
-        `Jika update sudah sempat diterima Kirin, local retry/quiet queue disimpan **hingga 48 jam**.`,
+        `Jika update sudah sempat diterima Kirin, local retry/quiet queue disimpan **hingga 7 hari**.`,
         me?.username ? `Pastikan **@${me.username}** berada dalam Telegram channel/group itu supaya post baru masuk ke bridge.` : 'Pastikan Telegram bot berada dalam channel/group itu.'
       ].join('\n'));
     } catch (error) {
