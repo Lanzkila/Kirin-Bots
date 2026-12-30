@@ -213,7 +213,7 @@ def register_command_families(bot: Any, *, discord_module: Any, logger: logging.
         _discard_root(bot, roots, name)
 
     # Video playback remains backed by the same yt-dlp and YouTube handlers.
-    _move(video, bot, roots, "youtube", "youtube")
+    _move(video, bot, roots, "yt", "youtube")
 
     # AniList and watchlist share one command family; MAL News belongs to notifications.
     for source, alias in (

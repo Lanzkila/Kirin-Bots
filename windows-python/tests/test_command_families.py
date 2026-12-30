@@ -123,7 +123,7 @@ def _registry() -> list[FakeSlashCommand]:
         "setaichannel", "settempvoice", "ai", "setup",
         "suggest", "suggeststatus",
         "ping", "help", "changelog", "backup", "owner",
-        "video", "youtube",
+        "video", "yt",
     ]
     return [*groups, *(_leaf(name) for name in leaves)]
 
@@ -152,7 +152,7 @@ class CommandFamilyTests(unittest.TestCase):
         self.assertEqual(tuple(bot.bridge_commands), prefix_commands)
         self.assertEqual([item.name for item in bot.bridge_commands], ["playlistlist", "djstatus"])
         # Aliases are slash-only copies; Bridge wrapper and prefix names remain intact.
-        for name in ("video", "youtube", "animeairing", "musicconfig", "music247"):
+        for name in ("video", "yt", "animeairing", "musicconfig", "music247"):
             self.assertEqual(original_slash_commands[name].name, name)
 
     def test_existing_handlers_appear_under_their_feature_family_paths(self):
@@ -162,7 +162,7 @@ class CommandFamilyTests(unittest.TestCase):
             discord_module=FakeDiscord,
             logger=logging.getLogger("test.command_families"),
         )
-        roots = {command.name: command for command in bot.application_commands}
+        roots = {command.name: command for command in bot.pending_application_commands}
         paths = {name: _paths(command) for name, command in roots.items() if isinstance(command, FakeSlashCommandGroup)}
 
         expected = {
@@ -217,7 +217,7 @@ class CommandFamilyTests(unittest.TestCase):
             discord_module=FakeDiscord,
             logger=logging.getLogger("test.command_families"),
         )
-        roots = {command.name: command for command in bot.application_commands}
+        roots = {command.name: command for command in bot.pending_application_commands}
         self.assertEqual(len(roots["music"].subcommands), 25)
         self.assertEqual(len(roots["anilist"].subcommands), 25)
         for root in roots.values():
