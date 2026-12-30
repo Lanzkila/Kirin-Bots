@@ -4,7 +4,7 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:59 MYT_
+_Generated: 30 Dec 2026 • 22:00 MYT_
 
 ## 30 Dec 2026 • 21:59 MYT — `a527a44`
 
