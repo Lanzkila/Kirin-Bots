@@ -4,7 +4,15 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:27 MYT_
+_Generated: 30 Dec 2026 • 21:32 MYT_
+
+## 30 Dec 2026 • 21:32 MYT — `81aab6e`
+
+**fix(nodejs): remove duplicate slash command scopes**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/81aab6eca77c5b03c45cc7d573e296c73d2a0bc8)
+
+- ✏️ Updated: `window-nodejs/src/deploy-commands.js`
+- ➕ Added: `window-nodejs/test/commands-registry.test.js`
 
 ## 30 Dec 2026 • 21:27 MYT — `1f49748`
 
@@ -719,13 +727,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/eeb61cf68db7f4b1b82a267553b39aa8f25ec9ae)
 
 - ✏️ Updated: `window-nodejs/src/music-lyrics-providers.js`
-
-## 24 Dec 2026 • 01:35 MYT — `8ca5f72`
-
-**fix(nodejs): export lyrics duration scoring helper**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/8ca5f728d89179716e58f7727899dca8c04d3057)
-
-- ✏️ Updated: `window-nodejs/src/music-lyrics.js`
 
 ---
 
