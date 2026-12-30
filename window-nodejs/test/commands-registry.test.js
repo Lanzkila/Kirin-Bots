@@ -73,3 +73,11 @@ test('moved commands retain their legacy permission requirements', () => {
   assert.ok(commands.resolveRoute(fakeInteraction('server', null, 'settempvoice')).permission);
   assert.ok(commands.resolveRoute(fakeInteraction('notify', 'social', 'add')).permission);
 });
+
+test('deploy registry exposes all migrated legacy roots for stale-command cleanup', () => {
+  for (const name of ['play', 'playlist', 'dj', 'musicconfig', 'radio', 'yt', 'character',
+    'watchlist', 'malnews', 'social', 'telegram', 'warn', 'kick', 'userinfo', 'prefix',
+    'suggest', 'ticket', 'help', 'ping', 'presence', 'config']) {
+    assert.ok(commands.legacyRootNames.has(name), '/' + name + ' must be cleaned from old scopes');
+  }
+});

@@ -470,7 +470,8 @@ function adaptInteraction(interaction, route) {
 Object.defineProperties(finalCommands, {
   resolveRoute: { value: resolveRoute },
   adaptInteraction: { value: adaptInteraction },
-  permissionByLegacyName: { value: permissionByLegacyName }
+  permissionByLegacyName: { value: permissionByLegacyName },
+  legacyRootNames: { value: new Set(consumedCommands) }
 });
 
 module.exports = finalCommands;
