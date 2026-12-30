@@ -4,7 +4,21 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 21:56 MYT_
+_Generated: 30 Dec 2026 • 21:59 MYT_
+
+## 30 Dec 2026 • 21:59 MYT — `a527a44`
+
+**test(python): cover global guild slash command cleanup**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/a527a4439e2f21df776665696f4979278be379c9)
+
+- ✏️ Updated: `windows-python/tests/test_discord_client.py`
+
+## 30 Dec 2026 • 21:59 MYT — `7e61dbf`
+
+**fix(python): clean global and guild slash command overlaps**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7e61dbf493ba9d2627a82c6ddad9998b4b206dcc)
+
+- ✏️ Updated: `windows-python/src/runtime/discord_client.py`
 
 ## 30 Dec 2026 • 21:55 MYT — `4729f87`
 
@@ -704,20 +718,6 @@ By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commi
 By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/db69b6295b13d300044f4568a6b19f1a3c550bb0)
 
 - ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 22 Dec 2026 • 01:59 MYT — `7eb4f38`
-
-**Port Node.js Components V2 music request and Now Playing receipts to Python**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/7eb4f38061f288f331de608d4a44a36a0dd6c463)
-
-- ✏️ Updated: `windows-python/src/runtime/music_commands.py`
-
-## 22 Dec 2026 • 01:59 MYT — `10d0f33`
-
-**Port Node.js Components V2 music queue to Python**  
-By **LanzMagick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/10d0f334bedc28fe6239bb9e27014bff6c2b85f2)
-
-- ✏️ Updated: `windows-python/src/runtime/music_panel.py`
 
 ---
 
