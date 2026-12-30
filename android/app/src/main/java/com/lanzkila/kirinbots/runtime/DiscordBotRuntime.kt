@@ -703,7 +703,7 @@ class DiscordBotRuntime(
                     "/notify quiet status/set/off/flush — Waktu senyap notifikasi",
                     "/notify notiftest/sources — Ujian dan queue notifikasi",
                     "/notify add/list/remove — Sumber RSS/RSSHub",
-                    "/anilist airing/character/seiyuu/random/countdown/compare — Carian anime dan jadual",
+                    "/anilist anime search/compare/countdown/character/seiyuu/random/airing — Carian anime dan jadual",
                     "/anilist watchlist add/remove/status/list — Watchlist peribadi",
                     "/anilist setchannel/removechannel/follow/unfollow/seasonal/schedule/studio/manga/staff/trending",
                     "/notify malnews — Feed berita MyAnimeList",

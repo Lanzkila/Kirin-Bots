@@ -165,22 +165,27 @@ internal object AndroidCommandFamilies {
             directChildren = setOf(
                 "setchannel", "removechannel", "add", "remove", "list", "clear", "test",
                 "setrole", "removerole", "follow", "unfollow", "mylist", "seasonal",
-                "schedule", "studio", "manga", "staff", "trending",
-                "airing", "character", "seiyuu", "random", "countdown", "compare"
+                "schedule", "studio", "manga", "staff", "trending"
             ),
-            groupChildren = mapOf("watchlist" to setOf("add", "remove", "status", "list")),
+            groupChildren = mapOf(
+                "anime" to setOf("search", "compare", "countdown", "character", "seiyuu", "random", "airing"),
+                "watchlist" to setOf("add", "remove", "status", "list")
+            ),
             sourceNames = setOf(
                 "anilist", "anime", "animecompare", "countdown", "character", "seiyuu",
                 "animerandom", "animeairing", "watchlist"
             )
         ) { src ->
             sourceChildren(src, "anilist") + listOf(
-                simple(src, "animeairing", "airing"),
-                simple(src, "character"),
-                simple(src, "seiyuu"),
-                simple(src, "animerandom", "random"),
-                simple(src, "countdown"),
-                simple(src, "animecompare", "compare"),
+                group("anime", "Carian dan maklumat anime", listOf(
+                    simple(src, "anime", "search"),
+                    simple(src, "animecompare", "compare"),
+                    simple(src, "countdown"),
+                    simple(src, "character"),
+                    simple(src, "seiyuu"),
+                    simple(src, "animerandom", "random"),
+                    simple(src, "animeairing", "airing")
+                )),
                 sourceGroup(src, "watchlist", description = "Watchlist AniList peribadi")
             )
         },

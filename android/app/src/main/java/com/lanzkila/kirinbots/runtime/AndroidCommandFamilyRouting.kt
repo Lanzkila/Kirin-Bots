@@ -36,6 +36,15 @@ internal fun resolveLegacyFamilyRoute(
             }
 
             "anilist" -> when (groupName) {
+                "anime" -> LegacyCommandRoute(
+                    when (leafName) {
+                        "search" -> "anime"
+                        "compare" -> "animecompare"
+                        "random" -> "animerandom"
+                        "airing" -> "animeairing"
+                        else -> leafName ?: "anime"
+                    }
+                )
                 "watchlist" -> LegacyCommandRoute("watchlist", leafName)
                 else -> LegacyCommandRoute(rootName, leafName)
             }
@@ -77,22 +86,8 @@ internal fun resolveLegacyFamilyRoute(
     return when (rootName) {
         "music", "moderation", "server", "community" ->
             LegacyCommandRoute(leafName)
-        "anilist" -> LegacyCommandRoute(
-            when (leafName) {
-                "airing" -> "animeairing"
-                "character" -> "character"
-                "seiyuu" -> "seiyuu"
-                "random" -> "animerandom"
-                "countdown" -> "countdown"
-                "compare" -> "animecompare"
-                else -> "anilist"
-            },
-            if (leafName in setOf(
-                "setchannel", "removechannel", "add", "remove", "list", "clear", "test",
-                "setrole", "removerole", "follow", "unfollow", "mylist", "seasonal",
-                "schedule", "studio", "manga", "staff", "trending"
-            )) leafName else null
-        )
+        "anilist" -> LegacyCommandRoute(rootName, leafName)
+
         "notify" -> if (leafName in setOf("add", "list", "remove")) {
             LegacyCommandRoute("notify", leafName)
         } else {
