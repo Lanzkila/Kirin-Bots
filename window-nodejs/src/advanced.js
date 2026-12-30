@@ -9,9 +9,10 @@ const db = require('./advanced-store');
 const music = require('./music');
 const rankCards = require('./rank-card');
 const levelRewards = require('./level-rewards');
+const { normalizeNotificationFeedUrl, notificationChannelId } = require('./notification-config');
 
 const parser = new Parser();
-const CATCHUP_WINDOW_MS = 24 * 60 * 60_000;
+const CATCHUP_WINDOW_MS = 7 * 24 * 60 * 60_000;
 
 async function askAI(prompt, user) {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY belum diisi.');
@@ -486,6 +487,18 @@ async function interaction(i) {
     db.write();
     return i.reply({ content: '✅ Voice pencipta temp disimpan.', ephemeral: true });
   }
+  if (n === 'notifsetchannel') {
+    const channel = i.options.getChannel('channel', true);
+    if (!channel?.isTextBased?.()) {
+      return i.reply({ content: '❌ Pilih channel teks untuk notifikasi.', ephemeral: true });
+    }
+    g.notifyChannelId = channel.id;
+    db.write();
+    return i.reply({
+      content: `✅ Channel notifikasi ditetapkan ke <#${channel.id}>. Semua feed /notify akan menggunakan channel ini.`,
+      ephemeral: true
+    });
+  }
   if (n === 'rank') {
     await i.deferReply();
     return i.editReply(await rankPayload(i, i.options.getUser('user') || i.user));
@@ -531,7 +544,18 @@ async function interaction(i) {
 
 async function notify(i, g) {
   const sub = i.options.getSubcommand();
-  if (sub === 'list') return i.reply({ content: g.feeds.map((x, k) => `${k + 1}. ${x.type}: ${x.source} → <#${x.channelId}>`).join('\n') || 'Tiada sumber.', ephemeral: true });
+  if (sub === 'list') {
+    const rows = g.feeds.map((feed, index) => {
+      const channelId = notificationChannelId(g, feed);
+      const url = (feed.url || feedUrl(feed)).slice(0, 260);
+      return `${index + 1}. **${feed.source || feed.type || "Feed"}**\n   ${url}\n   → ${channelId ? `<#${channelId}>` : "channel belum ditetapkan"}`;
+    });
+    const target = g.notifyChannelId ? `<#${g.notifyChannelId}>` : 'belum ditetapkan';
+    return i.reply({
+      content: `Channel notifikasi: **${target}**\n${rows.join("\n") || "Tiada sumber."}`.slice(0, 1900),
+      ephemeral: true
+    });
+  }
   if (sub === 'remove') {
     const id = i.options.getInteger('id', true) - 1;
     if (!g.feeds[id]) return i.reply({ content: '❌ ID tidak dijumpai.', ephemeral: true });
@@ -539,20 +563,56 @@ async function notify(i, g) {
     db.write();
     return i.reply({ content: '✅ Sumber dibuang.', ephemeral: true });
   }
+
+  if (!g.notifyChannelId) {
+    return i.reply({
+      content: '❌ Tetapkan channel notifikasi dahulu menggunakan /notifsetchannel.',
+      ephemeral: true
+    });
+  }
+
+  const source = i.options.getString('source', true).trim();
+  if (!source) {
+    return i.reply({ content: '❌ Nama source tidak boleh kosong.', ephemeral: true });
+  }
+
+  let url;
+  try {
+    url = normalizeNotificationFeedUrl(i.options.getString('url', true));
+  } catch (error) {
+    return i.reply({ content: `❌ ${error.message}`, ephemeral: true });
+  }
+
+  const duplicate = g.feeds.some(feed => {
+    try {
+      return normalizeNotificationFeedUrl(feed.url || feedUrl(feed)) === url;
+    } catch {
+      return false;
+    }
+  });
+  if (duplicate) {
+    return i.reply({ content: '⚠️ URL feed ini sudah didaftarkan.', ephemeral: true });
+  }
+
+  const now = Date.now();
   g.feeds.push({
-    type: i.options.getString('type', true),
-    source: i.options.getString('source', true),
-    channelId: i.options.getChannel('channel', true).id,
+    type: 'rss',
+    source: source.slice(0, 100),
+    url,
     lastKey: null,
-    lastSeenAt: Date.now(),
-    createdAt: Date.now(),
-    lastCheckedAt: Date.now()
+    lastSeenAt: now,
+    createdAt: now,
+    lastCheckedAt: now
   });
   db.write();
-  return i.reply({ content: '✅ Sumber notifikasi ditambah.', ephemeral: true });
+  return i.reply({
+    content: `✅ Source **${source.slice(0, 100)}** ditambah. Notifikasi akan dihantar ke <#${g.notifyChannelId}>.`,
+    ephemeral: true
+  });
 }
 
 function feedUrl(f) {
+  if (f.url) return f.url;
   if (f.type === 'youtube') return `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(f.source)}`;
   if (f.type === 'github') return `https://github.com/${f.source}/releases.atom`;
   return f.source;
@@ -614,7 +674,7 @@ function unseenFeedItems(feed, items) {
     const time = itemTime(item);
     if (time !== null) return time >= cutoff;
     // Feed tanpa tarikh masih boleh dihantar jika checkpoint lama masih ada dalam feed
-    // dan poll terakhir berlaku dalam 24 jam. Selepas downtime >24 jam, ia diabaikan.
+    // dan poll terakhir berlaku dalam tempoh catch-up 7 hari. Selepas itu, ia diabaikan.
     return position >= 0 && checkedRecently;
   }).reverse();
 }
@@ -647,7 +707,8 @@ async function poll(client) {
       const f = g.feeds[k];
       try {
         if (migrateFeedState(g, k, f)) db.write();
-        const channel = client.guilds.cache.get(gid)?.channels.cache.get(f.channelId);
+        const targetChannelId = notificationChannelId(g, f);
+        const channel = targetChannelId && client.guilds.cache.get(gid)?.channels.cache.get(targetChannelId);
         if (!channel?.isTextBased()) continue;
 
         if (f.type === 'twitch') {
@@ -701,7 +762,7 @@ async function poll(client) {
 
         f.lastCheckedAt = Date.now();
         if (!unseen.length && f.lastKey !== newest.key) {
-          // Item tertunggak lebih daripada 24 jam tidak dihantar lagi.
+          // Item tertunggak lebih daripada 7 hari tidak dihantar lagi.
           f.lastKey = newest.key;
           f.lastSeenAt = itemTime(newest) || Date.now();
         }
@@ -724,5 +785,8 @@ async function poll(client) {
   }
 }
 
-module.exports = { onMessage, onVoice, interaction, poll, restore, checkpointVoice, component };
+module.exports = {
+  onMessage, onVoice, interaction, poll, restore, checkpointVoice, component,
+  normalizeNotificationFeedUrl, notificationChannelId
+};
 
