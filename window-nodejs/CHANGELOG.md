@@ -4,7 +4,18 @@
 
 _Period: **30 Nov 2026 — 30 Dec 2026** (rolling one-month window)_
 
-_Generated: 30 Dec 2026 • 22:23 MYT_
+_Generated: 30 Dec 2026 • 23:48 MYT_
+
+## 30 Dec 2026 • 23:47 MYT — `bba4cc8`
+
+**Group Windows Node.js slash commands into feature families**  
+By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bba4cc808523329c5a9fec54123049d712024dec)
+
+- ✏️ Updated: `window-nodejs/src/commands.js`
+- ✏️ Updated: `window-nodejs/src/deploy-commands.js`
+- ✏️ Updated: `window-nodejs/src/help.js`
+- ✏️ Updated: `window-nodejs/src/index.js`
+- ✏️ Updated: `window-nodejs/test/commands-registry.test.js`
 
 ## 30 Dec 2026 • 22:22 MYT — `6a3e849`
 
@@ -726,13 +737,6 @@ By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/comm
 By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/bbfd9025ec442cfca9b59a5f3b34bc40cbd4e3ab)
 
 - ✏️ Updated: `window-nodejs/test/music-lyrics.test.js`
-
-## 24 Dec 2026 • 02:03 MYT — `4068e85`
-
-**Player lyrics panel: text-only display, remove timestamp mode**  
-By **Lanz Magick** • [View commit](https://github.com/Lanzkila/Kirin-Bots/commit/4068e854e49c1b4e15da8b521d143158540d0324)
-
-- ✏️ Updated: `window-nodejs/src/music.js`
 
 ---
 
