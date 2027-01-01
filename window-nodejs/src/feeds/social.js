@@ -315,11 +315,12 @@ function socialModal(info, userId) {
   const creator = info.type === 'tiktok' && info.handle
     ? safe(info.author, 220) + ' · @' + safe(info.handle, 28)
     : safe(info.author, 220) || 'Tidak tersedia';
+  const isLiveRecord = info.type === 'twitch' || (info.type === 'tiktok' && info.kind === 'live');
   const dateLine = info.type === 'tiktok' && info.kind === 'live'
     ? (info.liveStatus === 'live'
       ? (info.date === null ? '**Mula LIVE** · Tidak disediakan oleh feed' : '**Mula LIVE** · ' + published)
       : '**Status** · Tidak sedang LIVE')
-    : '**Diterbitkan** · ' + published;
+    : isLiveRecord ? '**Mula LIVE** · ' + published : '**Diterbitkan** · ' + published;
   const note = info.type === 'twitch' ? 'Jumlah penonton ialah snapshot. Buka Twitch untuk menyemak sama ada strim masih berlangsung.'
     : info.type === 'github' ? 'Nota perubahan penuh tersedia pada halaman release asal.'
       : info.type === 'tiktok' && info.kind === 'live'

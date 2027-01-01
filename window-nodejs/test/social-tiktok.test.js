@@ -153,6 +153,7 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   const video = message(source, {
     kind: 'video', key: 'video-1', title: 'A new video', author: 'Creator',
     description: 'Video caption', profileDescription: 'Creator bio', avatar: 'https://p16-sign.tiktokcdn.com/avatar.jpeg',
+    image: 'https://p16-sign.tiktokcdn.com/video-cover.jpeg',
     link: 'https://www.tiktok.com/@creator/video/123', date: '2026-12-30T10:00:00.000Z'
   });
   const live = message(source, {
@@ -172,7 +173,7 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   const endedJson = JSON.stringify(ended);
   assert.match(videoJson, /VIDEO BAHARU/);
   assert.match(videoJson, /Tonton Video/);
-  assert.match(videoJson, /MediaGallery/);
+  assert.match(videoJson, /type\":12/);
   assert.match(videoJson, /video-cover/);
   assert.match(videoJson, /Bio Creator/);
   assert.match(videoJson, /@creator/);
@@ -184,7 +185,7 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   assert.match(endedJson, /LIVE TAMAT/);
   assert.match(endedJson, /Buka Profil/);
   assert.match(endedJson, /Status LIVE: Tidak sedang bersiaran/);
-  assert.doesNotMatch(endedJson, /<t:\\d+/);
+  assert.doesNotMatch(endedJson, /<t:\d+/);
 });
 
 test('tiktokItems reports RSSHub HTTP failures instead of silently accepting an empty feed', async () => {

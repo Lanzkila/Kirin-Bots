@@ -6,7 +6,7 @@ const { normalizeTikTokUsername } = require('./profile');
 const parser = new Parser();
 
 function clean(value = '') {
-  return String(value || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+  return String(value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 function liveStatusFromItem(item) {
