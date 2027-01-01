@@ -2,8 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseLink } = require('../src/feeds/social');
-const { normalizeTikTokUsername, parseTikTokProfileUrl, tiktokFeedUrl, tiktokItems } = require('../src/feeds/tiktok');
+const { parseLink, message } = require('../src/feeds/social');
+const { normalizeTikTokUsername, parseTikTokProfileUrl, tiktokFeedUrl, tiktokItems, liveStatusFromItem, tiktokLiveItem } = require('../src/feeds/tiktok');
 
 const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -74,6 +74,75 @@ test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata',
   assert.equal(items[0].link, 'https://www.tiktok.com/@creator/video/123456789');
   assert.equal(items[0].date, '2026-12-30T10:00:00.000Z');
   assert.equal(items[0].description, 'Video description');
+});
+
+
+const TIKTOK_LIVE_RSS = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Creator</title>
+    <image><url>https://p16-sign.tiktokcdn.com/avatar.jpeg</url></image>
+    <item>
+      <title>Creator's live stream title</title>
+      <link>https://www.tiktok.com/@creator/live</link>
+      <guid isPermaLink="false">room-123:stream-456:2</guid>
+      <pubDate>Tue, 30 Dec 2026 10:00:00 GMT</pubDate>
+      <author>Creator</author>
+    </item>
+  </channel>
+</rss>`;
+
+test('TikTok LIVE status is read from the RSSHub status suffix, not the stream title', () => {
+  assert.equal(liveStatusFromItem({ guid: 'room-123:stream-456:2', title: 'Offline title' }), 'live');
+  assert.equal(liveStatusFromItem({ guid: 'room-123:stream-456:4', title: 'Going live now' }), 'offline');
+  assert.equal(liveStatusFromItem({ guid: 'room-123:stream-456:9', title: 'Creator title' }), 'unknown');
+});
+
+test('tiktokLiveItem parses the public RSSHub LIVE status feed', async () => {
+  let requestedUrl;
+  const item = await tiktokLiveItem('creator', {
+    fetchImpl: async url => {
+      requestedUrl = url;
+      return { ok: true, status: 200, text: async () => TIKTOK_LIVE_RSS };
+    },
+    signal: AbortSignal.timeout(1000)
+  });
+  assert.equal(requestedUrl, 'https://rsshub.app/tiktok/live/@creator');
+  assert.equal(item.kind, 'live');
+  assert.equal(item.liveStatus, 'live');
+  assert.equal(item.title, "Creator's live stream title");
+  assert.equal(item.author, 'Creator');
+  assert.equal(item.link, 'https://www.tiktok.com/@creator/live');
+  assert.equal(item.key, 'room-123:stream-456:2');
+  assert.equal(item.image, 'https://p16-sign.tiktokcdn.com/avatar.jpeg');
+});
+
+test('TikTok video and LIVE states use separate notification panel layouts', () => {
+  const source = { type: 'tiktok', source: 'creator', url: 'https://www.tiktok.com/@creator' };
+  const video = message(source, {
+    kind: 'video', key: 'video-1', title: 'A new video', author: 'Creator',
+    description: 'Video caption', link: 'https://www.tiktok.com/@creator/video/123',
+    date: '2026-12-30T10:00:00.000Z'
+  });
+  const live = message(source, {
+    kind: 'live', liveStatus: 'live', liveEvent: 'started', key: 'room-123:stream-456:2',
+    title: 'Live stream title', author: 'Creator', description: 'Creator is live',
+    link: 'https://www.tiktok.com/@creator/live', date: '2026-12-30T10:00:00.000Z'
+  });
+  const ended = message(source, {
+    kind: 'live', liveStatus: 'offline', liveEvent: 'ended', key: 'room-123:stream-456:4',
+    title: 'Siaran LIVE telah tamat', author: 'Creator', description: 'Creator is offline',
+    link: 'https://www.tiktok.com/@creator/live', date: '2026-12-30T10:00:00.000Z'
+  });
+  const videoJson = JSON.stringify(video);
+  const liveJson = JSON.stringify(live);
+  const endedJson = JSON.stringify(ended);
+  assert.match(videoJson, /VIDEO BAHARU/);
+  assert.match(videoJson, /Tonton Video/);
+  assert.match(liveJson, /LIVE BERMULA/);
+  assert.match(liveJson, /Masuk LIVE/);
+  assert.match(endedJson, /LIVE TAMAT/);
+  assert.match(endedJson, /Buka Profil/);
 });
 
 test('tiktokItems reports RSSHub HTTP failures instead of silently accepting an empty feed', async () => {
