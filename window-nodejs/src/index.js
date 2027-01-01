@@ -538,7 +538,8 @@ client.on(Events.InteractionCreate, async interaction => {
     }).catch(() => {});
     return;
   }
-  if (interaction.inGuild() && interaction.isButton() && interaction.customId.startsWith('kirin_radio:')) {
+  if (interaction.inGuild() && (interaction.isButton() || interaction.isStringSelectMenu()) &&
+      interaction.customId.startsWith('kirin_radio:')) {
     await radio.component(interaction).catch(async error => {
       console.error(error);
       errorLog.report(interaction.guildId, 'Kirin Radio panel', error).catch(() => {});
