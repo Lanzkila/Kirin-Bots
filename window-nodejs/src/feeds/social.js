@@ -7,7 +7,7 @@ const {
 const db = require('../storage/advanced-store');
 const errorLog = require('../core/error-log');
 const notificationFeed = require('../storage/notification-feed');
-const { parseTikTokProfileUrl, tiktokItems } = require('./tiktok');
+const { parseTikTokProfileUrl, tiktokItems, tiktokLiveItem } = require('./tiktok');
 
 const parser = new Parser();
 const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x8B949E, tiktok: 0x111111 };
@@ -118,9 +118,28 @@ async function twitchLive(login) {
   };
 }
 
+async function getTikTokSnapshot(username) {
+  const [videoResult, liveResult] = await Promise.allSettled([
+    tiktokItems(username),
+    tiktokLiveItem(username)
+  ]);
+  const videos = videoResult.status === 'fulfilled' ? videoResult.value : [];
+  const live = liveResult.status === 'fulfilled' ? liveResult.value : null;
+  const errors = [];
+  if (videoResult.status === 'rejected') errors.push('Video: ' + String(videoResult.reason?.message || videoResult.reason));
+  if (liveResult.status === 'rejected') errors.push('LIVE: ' + String(liveResult.reason?.message || liveResult.reason));
+  if (videoResult.status === 'rejected' && liveResult.status === 'rejected') {
+    throw new Error(errors.join(' | '));
+  }
+  return { videos, live, errors };
+}
+
 async function getItems(source) {
   if (source.type === 'youtube') return youtubeItems(source.source);
-  if (source.type === 'tiktok') return tiktokItems(source.source);
+  if (source.type === 'tiktok') {
+    const snapshot = await getTikTokSnapshot(source.source);
+    return [...snapshot.videos, ...(snapshot.live ? [snapshot.live] : [])];
+  }
   if (source.type === 'github') return githubItems(source.source);
   const live = await twitchLive(source.source);
   return live ? [live] : [];
@@ -384,12 +403,15 @@ async function interaction(i) {
     const source = list[id];
     if (!source) return reply('❌ ID tidak dijumpai.');
     await i.deferReply({ flags: MessageFlags.Ephemeral });
-    const item = (await getItems(source))[0];
-    if (!item) return i.editReply('ℹ️ Tiada item terkini daripada sumber ini untuk diuji.');
+    const items = await getItems(source);
+    if (!items.length) return i.editReply('ℹ️ Tiada item terkini daripada sumber ini untuk diuji.');
     const channel = i.guild.channels.cache.get(source.channelId);
     if (!channel?.isTextBased()) return i.editReply('❌ Channel tujuan tidak dijumpai.');
-    await channel.send(message(source, item, true));
-    return i.editReply('✅ Notifikasi ujian dihantar.');
+    const selected = source.type === 'tiktok'
+      ? [items.find(item => item.kind === 'video'), items.find(item => item.kind === 'live')].filter(Boolean)
+      : [items[0]];
+    for (const item of selected) await channel.send(message(source, { ...item, liveEvent: 'status' }, true));
+    return i.editReply(`✅ ${selected.length} panel ujian dihantar.`);
   }
   await i.deferReply({ flags: MessageFlags.Ephemeral });
   const parsed = parseLink(i.options.getString('link', true));
@@ -400,11 +422,121 @@ async function interaction(i) {
   const duplicate = list.some(x => x.type === parsed.type && x.source.toLowerCase() === parsed.source.toLowerCase());
   if (duplicate) return i.editReply('❌ Sumber itu sudah ditambah.');
   const source = { ...parsed, channelId: i.options.getChannel('channel', true).id, roleId: i.options.getRole('role')?.id || null, lastKey: null, lastSeenAt: null, lastCheckedAt: null, lastError: null };
-  const item = (await getItems(source))[0];
-  source.lastKey = item?.key || null;
-  source.lastSeenAt = item?.date && Number.isFinite(Date.parse(item.date)) ? Date.parse(item.date) : Date.now();
+  if (source.type === 'tiktok') {
+    const snapshot = await getTikTokSnapshot(source.source);
+    const latestVideo = snapshot.videos[0] || null;
+    source.lastVideoKey = latestVideo?.key || null;
+    source.lastVideoSeenAt = itemTime(latestVideo) || Date.now();
+    source.lastKey = source.lastVideoKey;
+    source.lastSeenAt = source.lastVideoSeenAt;
+    source.lastLiveStatus = snapshot.live?.liveStatus || null;
+    source.lastLiveKey = snapshot.live?.key || null;
+    source.lastError = snapshot.errors.length ? snapshot.errors.join(' | ').slice(0, 300) : null;
+  } else {
+    const item = (await getItems(source))[0];
+    source.lastKey = item?.key || null;
+    source.lastSeenAt = item?.date && Number.isFinite(Date.parse(item.date)) ? Date.parse(item.date) : Date.now();
+  }
   list.push(source); db.write();
   return i.editReply(`✅ **${source.type.toUpperCase()}** berjaya ditambah. Kandungan lama direkod tanpa dihantar.`);
+}
+
+async function pollTikTokSource(client, guildId, source) {
+  const snapshot = await getTikTokSnapshot(source.source);
+  const errors = [...snapshot.errors];
+  const channel = client.guilds.cache.get(guildId)?.channels.cache.get(source.channelId);
+  const canSend = channel?.isTextBased();
+
+  // Migrate the old single video checkpoint without replaying the creator's existing videos.
+  if (!source.lastVideoKey && source.lastKey) {
+    source.lastVideoKey = source.lastKey;
+    source.lastVideoSeenAt = source.lastSeenAt || null;
+  }
+
+  if (snapshot.videos.length) {
+    const newestVideo = snapshot.videos[0];
+    if (!source.lastVideoKey) {
+      source.lastVideoKey = newestVideo.key;
+      source.lastVideoSeenAt = itemTime(newestVideo) || Date.now();
+    } else {
+      const cursor = { lastKey: source.lastVideoKey, lastSeenAt: source.lastVideoSeenAt };
+      const unseen = unseenItems(cursor, snapshot.videos);
+      if (unseen.length && canSend) {
+        for (const item of unseen) {
+          const delivery = await channel.send(message(source, item));
+          try {
+            notificationFeed.record({
+              platform: 'tiktok', title: item.title,
+              body: item.description || item.author || '',
+              source: item.author || source.source || source.url,
+              url: item.link, imageUrl: item.image, publishedAt: itemTime(item),
+              key: item.key, guildId, channelId: source.channelId,
+              status: delivery?.queued ? 'queued' : 'sent'
+            });
+          } catch (feedError) {
+            console.error('TikTok video notification history could not be saved:', feedError.message);
+          }
+          source.lastVideoKey = item.key;
+          source.lastVideoSeenAt = itemTime(item) || Date.now();
+          source.lastKey = source.lastVideoKey;
+          source.lastSeenAt = source.lastVideoSeenAt;
+          db.write();
+          await wait(750);
+        }
+      }
+      if ((!unseen.length || canSend) && source.lastVideoKey !== newestVideo.key) {
+        source.lastVideoKey = newestVideo.key;
+        source.lastVideoSeenAt = itemTime(newestVideo) || Date.now();
+      }
+    }
+    source.lastKey = source.lastVideoKey;
+    source.lastSeenAt = source.lastVideoSeenAt;
+  }
+
+  const live = snapshot.live;
+  if (live) {
+    if (source.lastLiveStatus === undefined || source.lastLiveStatus === null) {
+      // Existing subscriptions start with a baseline; never emit a false "LIVE ended" alert.
+      source.lastLiveStatus = live.liveStatus;
+      source.lastLiveKey = live.key;
+    } else {
+      const statusChanged = source.lastLiveStatus !== live.liveStatus;
+      const liveSessionChanged = live.liveStatus === 'live' && source.lastLiveStatus === 'live'
+        && source.lastLiveKey && source.lastLiveKey !== live.key;
+      if ((statusChanged || liveSessionChanged) && canSend) {
+        const eventItem = {
+          ...live,
+          liveEvent: live.liveStatus === 'live' ? 'started' : 'ended',
+          title: live.liveStatus === 'live' ? live.title : 'Siaran LIVE telah tamat'
+        };
+        const delivery = await channel.send(message(source, eventItem));
+        try {
+          notificationFeed.record({
+            platform: 'tiktok', title: eventItem.title,
+            body: eventItem.description || eventItem.author || '',
+            source: eventItem.author || source.source || source.url,
+            url: eventItem.link, imageUrl: eventItem.image, publishedAt: itemTime(eventItem),
+            key: eventItem.key, guildId, channelId: source.channelId,
+            status: delivery?.queued ? 'queued' : 'sent'
+          });
+        } catch (feedError) {
+          console.error('TikTok LIVE notification history could not be saved:', feedError.message);
+        }
+        await wait(750);
+      }
+      if (!statusChanged && !liveSessionChanged || canSend) {
+        source.lastLiveStatus = live.liveStatus;
+        source.lastLiveKey = live.key;
+      }
+    }
+  }
+
+  source.lastCheckedAt = Date.now();
+  source.lastError = errors.length ? errors.join(' | ').slice(0, 300) : null;
+  db.write();
+  if (errors.length) {
+    errorLog.report(guildId, 'TikTok partial feed', new Error(source.lastError), source.source).catch(() => {});
+  }
 }
 
 let polling = false;
@@ -415,6 +547,10 @@ async function poll(client) {
     for (const [guildId, g] of Object.entries(db.read().guilds)) {
       for (const source of g.social || []) {
         try {
+          if (source.type === 'tiktok') {
+            await pollTikTokSource(client, guildId, source);
+            continue;
+          }
           const items = await getItems(source);
           source.lastCheckedAt = Date.now();
           source.lastError = null;
