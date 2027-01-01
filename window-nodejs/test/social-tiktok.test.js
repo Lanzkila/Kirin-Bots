@@ -18,7 +18,7 @@ const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
       <description><![CDATA[<video controls loop poster="https://p16-sign.tiktokcdn.com/video-cover.jpeg">Video description</video>]]></description>
     </item>
   </channel>
-</rss>
+</rss>`;
 
 test('parseLink accepts TikTok public profile links and normalizes the saved source', () => {
   assert.deepEqual(parseLink('https://www.tiktok.com/@Creator/?lang=en'), {
@@ -58,7 +58,7 @@ test('TikTok feed URL rejects invalid handles', () => {
   assert.throws(() => tiktokFeedUrl('creator/video'), /Nama pengguna TikTok/);
 });
 
-test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata', async () => {
+test('tiktokItems parses an RSSHub RSS 2.0 feed and normalizes its video metadata', async () => {
   let requestedUrl;
   const items = await tiktokItems('creator', {
     fetchImpl: async (url, options) => {
