@@ -172,13 +172,88 @@ function webLink(value, type = null) {
   } catch { return null; }
 }
 
-function infoKey(type, link, date) {
+function infoKey(type, link, date, variant = '') {
   const at = Math.floor((Number(date) || 0) / 1000);
-  return createHash('sha256').update(`${type}:${link}:${at}`).digest('hex').slice(0, 20);
+  const identity = variant ? `${type}:${link}:${at}:${variant}` : `${type}:${link}:${at}`;
+  return createHash('sha256').update(identity).digest('hex').slice(0, 20);
+}
+
+function tiktokMessage(source, item, test = false) {
+  const kind = item.kind === 'live' ? 'live' : 'video';
+  const liveStatus = kind === 'live' ? item.liveStatus : null;
+  const link = webLink(item.link, 'tiktok');
+  if (!link) throw new Error('Pautan notifikasi TikTok tidak sah.');
+
+  const info = {
+    type: 'tiktok',
+    link,
+    title: crop(clean(item.title) || (kind === 'live' ? 'Status LIVE TikTok' : 'Video baharu'), 250),
+    author: crop(clean(item.author || source.source), 180),
+    description: crop(clean(item.description), 1900),
+    date: itemTime(item),
+    recovered: false,
+    kind,
+    liveStatus
+  };
+  const variant = kind === 'live' ? `live:${liveStatus}` : 'video';
+  const key = infoKey('tiktok', link, info.date, variant);
+  infoCache.delete(key);
+  infoCache.set(key, { info, at: Date.now() });
+  while (infoCache.size > INFO_LIMIT) infoCache.delete(infoCache.keys().next().value);
+
+  const container = new ContainerBuilder().setAccentColor(kind === 'live' ? 0xFE2C55 : COLORS.tiktok);
+  const eventLabel = kind === 'video'
+    ? 'VIDEO BAHARU'
+    : liveStatus === 'live' ? 'LIVE BERMULA' : 'LIVE TAMAT';
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+    `-# 🎵 TIKTOK • ${eventLabel}${test ? ' • UJIAN' : ''}`
+  ));
+
+  const heading = new TextDisplayBuilder().setContent(
+    `### ${safe(info.title, 300)}\n**Creator** · ${safe(info.author, 200)}`
+  );
+  const image = webLink(item.image);
+  if (image) {
+    container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(heading)
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(image).setDescription(crop(info.title, 100))));
+  } else {
+    container.addTextDisplayComponents(heading);
+  }
+
+  if (info.description) {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `**${kind === 'live' ? 'Status' : 'Caption'}**\n${safe(info.description, 700)}`
+    ));
+  }
+
+  const dateLabel = kind === 'live' ? 'Mula LIVE' : 'Diterbitkan';
+  const published = info.date === null ? 'Tarikh tidak tersedia' : `<t:${Math.floor(info.date / 1000)}:f>`;
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${dateLabel}: ${published}`));
+  container.addSeparatorComponents(new SeparatorBuilder());
+
+  const profileUrl = webLink(source.url || `https://www.tiktok.com/@${encodeURIComponent(source.source)}`, 'tiktok');
+  const primaryLabel = kind === 'live'
+    ? liveStatus === 'live' ? 'Masuk LIVE' : 'Buka Profil'
+    : 'Tonton Video';
+  const row = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(primaryLabel).setURL(link)
+  );
+  if (profileUrl && profileUrl !== link) {
+    row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Profil Creator').setURL(profileUrl));
+  }
+  row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Secondary).setEmoji('ℹ️')
+    .setCustomId(`social_info:open:tiktok:${key}`));
+  container.addActionRowComponents(row);
+
+  const roleId = /^\d{17,20}$/.test(String(source.roleId || '')) ? source.roleId : null;
+  const components = roleId ? [new TextDisplayBuilder().setContent(`<@&${roleId}>`).toJSON()] : [];
+  components.push(container.toJSON());
+  return { flags: MessageFlags.IsComponentsV2, components, allowedMentions: { parse: [], roles: roleId ? [roleId] : [] } };
 }
 
 function message(source, item, test = false) {
   const type = source.type;
+  if (type === 'tiktok') return tiktokMessage(source, item, test);
   if (!LABELS[type]) throw new Error('Platform sosial tidak disokong.');
   const link = webLink(item.link, type);
   if (!link) throw new Error('Pautan notifikasi sosial tidak sah.');
@@ -230,6 +305,9 @@ function readCard(message) {
 
 function restoreInfo(type, link, texts) {
   const unescape = value => String(value || '').replace(/\\([\\`*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
+  const banner = texts.find(text => text.startsWith('-# 🎵 TIKTOK •')) || '';
+  const kind = type === 'tiktok' && banner.includes('LIVE') ? 'live' : (type === 'tiktok' ? 'video' : null);
+  const liveStatus = kind !== 'live' ? null : banner.includes('LIVE BERMULA') ? 'live' : 'offline';
   const heading = texts.find(text => text.startsWith('### [')) || '';
   const title = /^### \[(.*)\]\(https?:\/\/[^\n]+\)\n([^\n]*)/.exec(heading);
   const timestamp = /<t:(\d{1,12}):f>/.exec(texts.join('\n'));
@@ -237,7 +315,7 @@ function restoreInfo(type, link, texts) {
   return {
     type, link, title: unescape(title?.[1]) || 'Kemas kini sosial', author: unescape(title?.[2]),
     description: unescape(description.replace(/^\*\*[^\n]+\*\*\n/, '')),
-    date: timestamp ? Number(timestamp[1]) * 1000 : null, recovered: true
+    date: timestamp ? Number(timestamp[1]) * 1000 : null, recovered: true, kind, liveStatus
   };
 }
 
@@ -246,11 +324,14 @@ function socialModal(info, userId) {
   const published = info.date === null ? 'Tidak tersedia' : `<t:${Math.floor(info.date / 1000)}:f>`;
   const note = info.type === 'twitch' ? 'Jumlah penonton ialah snapshot. Buka Twitch untuk menyemak sama ada strim masih berlangsung.'
     : info.type === 'github' ? 'Nota perubahan penuh tersedia pada halaman release asal.'
-      : info.type === 'tiktok' ? 'Buka TikTok untuk menonton video asal.'
-        : 'Buka YouTube untuk menonton video asal.';
+      : info.type === 'tiktok' && info.kind === 'live'
+        ? (info.liveStatus === 'live' ? 'Creator sedang bersiaran. Gunakan pautan untuk masuk ke LIVE TikTok.' : 'Siaran LIVE creator telah tamat. Buka profil untuk melihat video terkini.')
+        : info.type === 'tiktok' ? 'Buka TikTok untuk menonton video asal.'
+          : 'Buka YouTube untuk menonton video asal.';
+
   return new ModalBuilder().setCustomId(`social_info:close:${userId}`).setTitle(`${LABELS[info.type]} • More Info`)
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`### ${safe(info.title, 350)}\n**${authorLabel}** · ${safe(info.author, 220) || 'Tidak tersedia'}\n**${info.type === 'twitch' ? 'Mula live' : 'Diterbitkan'}** · ${published}`),
+      new TextDisplayBuilder().setContent(`### ${safe(info.title, 350)}\n**${authorLabel}** · ${safe(info.author, 220) || 'Tidak tersedia'}\n**${info.type === 'twitch' || (info.type === 'tiktok' && info.kind === 'live') ? 'Mula LIVE' : 'Diterbitkan'}** · ${published}`),
       new TextDisplayBuilder().setContent(`${info.description ? `**${info.type === 'twitch' ? 'Strim' : 'Ringkasan'}**\n${safe(info.description, 2000)}\n\n` : ''}${note}`),
       new TextDisplayBuilder().setContent(`**Pautan asal**\n[${LABELS[info.type]}](${info.link})`)
     );
@@ -271,7 +352,10 @@ async function component(i) {
   const { texts, buttons } = readCard(i.message);
   const link = webLink(buttons.find(button => button.style === ButtonStyle.Link)?.url, match[1]);
   const restored = restoreInfo(match[1], link, texts);
-  if (!buttons.some(button => button.custom_id === i.customId) || !link || infoKey(match[1], link, restored.date) !== match[2]) {
+  const variant = restored.type === 'tiktok'
+    ? (restored.kind === 'live' ? `live:${restored.liveStatus}` : 'video')
+    : '';
+  if (!buttons.some(button => button.custom_id === i.customId) || !link || infoKey(match[1], link, restored.date, variant) !== match[2]) {
     await reply('❌ Maklumat kad ini tidak dapat dibaca.'); return true;
   }
   const cached = infoCache.get(match[2]);
