@@ -64,7 +64,6 @@ FFMPEG_PATH=ffmpeg
 YTDLP_PATH=yt-dlp
 TWITCH_CLIENT_ID=
 TWITCH_CLIENT_SECRET=
-TIKTOK_RSSHUB_URL=
 ```
 
 Selepas `.env` siap, daftarkan slash commands kemudian hidupkan bot:
