@@ -58,10 +58,6 @@ async function tiktokItems(username, options = {}) {
     };
   }).filter(item => item.key && tiktokVideoLink(item.link));
 
-  if (!items.length) {
-    throw new Error('Feed TikTok kosong atau profil tidak dapat dibaca. Pastikan profil awam dan RSSHub boleh mengakses TikTok.');
-  }
-
   return items;
 }
 
