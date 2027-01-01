@@ -8,7 +8,7 @@ const dns = require('node:dns').promises;
 const { randomUUID } = require('node:crypto');
 const { spawn } = require('node:child_process');
 const {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder,
   PermissionFlagsBits, MessageFlags, escapeMarkdown
 } = require('discord.js');
 const voice = require('@discordjs/voice');
@@ -426,6 +426,7 @@ function createRadioManager(options = {}) {
     return {
       guildId: session.guildId,
       station: { ...session.station },
+      stationPage: Number.isSafeInteger(session.stationPage) ? session.stationPage : 0,
       voiceChannelId: session.voiceChannelId,
       status: session.status,
       volume: session.volume,
@@ -891,6 +892,7 @@ function createRadioManager(options = {}) {
       session = {
         guildId,
         station: { ...station },
+        stationPage: 0,
         voiceChannelId: voiceChannel.id,
         panelMessage: null,
         panelUpdatePending: false,
@@ -1039,6 +1041,12 @@ function createRadioManager(options = {}) {
     let host = 'Stream radio';
     try { host = new URL(session.station.url).host; } catch {}
 
+    const separatorField = () => ({
+      name: '\u200b',
+      value: '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      inline: false
+    });
+
     const embed = new EmbedBuilder()
       .setColor(stopped ? 0x747F8D : session.status === 'live' ? 0x57F287 : 0xFAA61A)
       .setTitle(stopped ? 'KIRIN RADIO • SESSION ENDED' : 'KIRIN RADIO • LIVE PLAYER')
@@ -1049,6 +1057,7 @@ function createRadioManager(options = {}) {
         { name: 'STATUS', value: status, inline: true },
         { name: 'VOLUME', value: volumeText, inline: true },
         { name: 'LIVE SINCE', value: started, inline: true },
+        separatorField(),
         { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: true },
         { name: 'STREAM SOURCE', value: host, inline: true },
         {
@@ -1056,8 +1065,10 @@ function createRadioManager(options = {}) {
           value: session.station.temporary ? 'Direct Stream' : 'Saved Station · ID: ' + session.station.id,
           inline: true
         },
+        separatorField(),
         { name: stopped ? 'LAST TRACK' : 'NOW PLAYING', value: currentTrack, inline: false },
-        ...stationInfoField,
+        ...(stationInfoField.length ? [separatorField(), ...stationInfoField] : []),
+        separatorField(),
         ...historyField
       )
       .setFooter({
@@ -1102,6 +1113,47 @@ function createRadioManager(options = {}) {
             .setDisabled(stopped)
         )
       );
+
+      const availableStations = stations(session.guildId);
+      if (availableStations.length) {
+        const pageSize = 24;
+        const pageCount = Math.max(1, Math.ceil(availableStations.length / pageSize));
+        const requestedPage = Number.isSafeInteger(session.stationPage) ? session.stationPage : 0;
+        const page = Math.max(0, Math.min(requestedPage, pageCount - 1));
+        const start = page * pageSize;
+        const pageStations = availableStations.slice(start, start + pageSize);
+        const options = pageStations.map(station => ({
+          label: station.name.slice(0, 100),
+          value: station.id,
+          description: station.id === session.station.id ? 'Sedang dimainkan' : 'Tukar ke stesen ini',
+          default: station.id === session.station.id
+        }));
+
+        if (page > 0) {
+          options.push({
+            label: 'Stesen sebelumnya',
+            value: '__previous',
+            description: 'Lihat halaman stesen sebelumnya'
+          });
+        }
+        if (page + 1 < pageCount) {
+          options.push({
+            label: 'Stesen seterusnya',
+            value: '__next',
+            description: 'Lihat halaman stesen seterusnya'
+          });
+        }
+
+        controls.push(new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder()
+            .setCustomId('kirin_radio:station:' + session.guildId)
+            .setPlaceholder('Pilih atau tukar stesen radio…')
+            .setMinValues(1)
+            .setMaxValues(1)
+            .addOptions(options)
+            .setDisabled(stopped)
+        ));
+      }
     }
 
     return {
@@ -1183,12 +1235,45 @@ function createRadioManager(options = {}) {
     return snapshot(session);
   }
 
-  async function component(interaction) {
-    const match = /^kirin_radio:(pause|volume_down|volume_up|mute|stop):(\d{1,24})$/
-      .exec(String(interaction.customId || ''));
-    if (!match) return false;
+  async function switchStation(guildId, stationId) {
+    const session = sessions.get(String(guildId));
+    if (!session || session.stopping) throw new Error('Tiada sesi radio aktif untuk menukar stesen.');
+    if (session.launching) throw new Error('Radio masih sedang menyediakan stream. Cuba semula sebentar lagi.');
 
-    const [, action, guildId] = match;
+    const availableStations = stations(guildId);
+    const stationIndex = availableStations.findIndex(item => item.id === String(stationId || ''));
+    if (stationIndex < 0) throw new Error('Stesen tidak dijumpai. Muat semula panel dan cuba lagi.');
+
+    const station = availableStations[stationIndex];
+    if (session.station.id === station.id && !session.station.temporary) {
+      return snapshot(session);
+    }
+
+    session.station = { ...station, temporary: false };
+    session.stationPage = Math.floor(stationIndex / 24);
+    session.metadata = null;
+    session.metadataStatus = 'checking';
+    session.stationInfo = null;
+    session.metadataHistory = [];
+    session.metadataSupported = null;
+    session.artwork = null;
+    session.artworkStatus = 'unavailable';
+    session.artworkRequestKey = '';
+    session.liveSince = 0;
+    session.reconnectCount = 0;
+
+    await reconnect(guildId);
+    return snapshot(session);
+  }
+
+  async function component(interaction) {
+    const customId = String(interaction.customId || '');
+    const buttonMatch = /^kirin_radio:(pause|volume_down|volume_up|mute|stop):(\d{1,24})$/.exec(customId);
+    const stationMatch = /^kirin_radio:station:(\d{1,24})$/.exec(customId);
+    if (!buttonMatch && !stationMatch) return false;
+
+    const action = buttonMatch ? buttonMatch[1] : 'station';
+    const guildId = buttonMatch ? buttonMatch[2] : stationMatch[1];
     if (String(interaction.guildId || '') !== guildId) {
       await interaction.reply({ content: 'Panel radio ini bukan untuk server ini.', flags: MessageFlags.Ephemeral });
       return true;
@@ -1211,6 +1296,37 @@ function createRadioManager(options = {}) {
     }
 
     try {
+      if (action === 'station') {
+        const selected = String(interaction.values?.[0] || '');
+        if (selected === '__next' || selected === '__previous') {
+          const availableStations = stations(guildId);
+          const pageCount = Math.max(1, Math.ceil(availableStations.length / 24));
+          const currentPage = Number.isSafeInteger(session.stationPage) ? session.stationPage : 0;
+          session.stationPage = selected === '__next'
+            ? Math.min(pageCount - 1, currentPage + 1)
+            : Math.max(0, currentPage - 1);
+          await interaction.update(panelPayload(snapshot(session)));
+          return true;
+        }
+
+        const targetStation = stations(guildId).find(item => item.id === selected);
+        if (!targetStation) {
+          await interaction.reply({
+            content: 'Stesen tidak dijumpai. Senarai stesen mungkin sudah berubah; gunakan semula dropdown.',
+            flags: MessageFlags.Ephemeral
+          });
+          return true;
+        }
+        if (session.station.id === targetStation.id && !session.station.temporary) {
+          await interaction.reply({ content: 'Stesen itu sedang dimainkan sekarang.', flags: MessageFlags.Ephemeral });
+          return true;
+        }
+
+        await interaction.deferUpdate();
+        await switchStation(guildId, targetStation.id);
+        return true;
+      }
+
       if (action === 'stop') {
         await interaction.deferUpdate();
         stop(guildId);
