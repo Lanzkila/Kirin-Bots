@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseLink, message } = require('../src/feeds/social');
+const { parseLink, message, restoreInfo, makeTikTokLiveEvent } = require('../src/feeds/social');
 const { normalizeTikTokUsername, parseTikTokProfileUrl, tiktokFeedUrl, tiktokItems, liveStatusFromItem, tiktokLiveItem } = require('../src/feeds/tiktok');
 
 const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
@@ -197,3 +197,37 @@ test('tiktokItems reports RSSHub HTTP failures instead of silently accepting an 
     /HTTP 503/
   );
 });
+
+test('TikTok LIVE transition events do not reuse the previous room start time after ending', () => {
+  const started = {
+    kind: 'live',
+    liveStatus: 'live',
+    key: 'room-123:stream-456:2',
+    title: 'Creator live title',
+    date: '2026-12-30T10:00:00.000Z'
+  };
+  const startedEvent = makeTikTokLiveEvent(started);
+  assert.equal(startedEvent.liveEvent, 'started');
+  assert.equal(startedEvent.date, started.date);
+  assert.equal(startedEvent.title, 'Creator live title');
+
+  const offline = {
+    ...started,
+    liveStatus: 'offline',
+    key: 'room-123:stream-456:4'
+  };
+  const endedEvent = makeTikTokLiveEvent(offline);
+  assert.equal(endedEvent.liveEvent, 'ended');
+  assert.equal(endedEvent.date, null);
+  assert.equal(endedEvent.title, 'Siaran LIVE telah tamat');
+});
+
+test('TikTok Info restoration unescapes backticks in card titles', () => {
+  const restored = restoreInfo('tiktok', 'https://www.tiktok.com/@creator/video/123', [
+    '-# 🎵 TIKTOK • VIDEO BAHARU',
+    "### [A \\\x60quoted\\\x60 title](https://www.tiktok.com/@creator/video/123)\n**Creator** · @creator"
+  ]);
+  assert.equal(restored.title, 'A ' + String.fromCharCode(96) + 'quoted' + String.fromCharCode(96) + ' title');
+  assert.equal(restored.handle, 'creator');
+});
+

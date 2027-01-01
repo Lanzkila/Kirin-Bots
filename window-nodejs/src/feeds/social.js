@@ -281,7 +281,7 @@ function readCard(message) {
 }
 
 function restoreInfo(type, link, texts) {
-  const unescape = value => String(value || '').replace(/\\([\\*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
+  const unescape = value => String(value || '').replace(/\\([\\\x60*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
   const banner = texts.find(text => text.startsWith('-# 🎵 TIKTOK •')) || '';
   const kind = type === 'tiktok' && (banner.includes('LIVE') || banner.includes('SEDANG LIVE') || banner.includes('TIDAK LIVE')) ? 'live' : (type === 'tiktok' ? 'video' : null);
   const liveStatus = kind !== 'live' ? null : (banner.includes('LIVE BERMULA') || banner.includes('SEDANG LIVE')) ? 'live' : 'offline';
@@ -429,6 +429,18 @@ async function interaction(i) {
   return i.editReply(`✅ **${source.type.toUpperCase()}** berjaya ditambah. Kandungan lama direkod tanpa dihantar.`);
 }
 
+function makeTikTokLiveEvent(live) {
+  const isLive = live.liveStatus === 'live';
+  return {
+    ...live,
+    // RSSHub can leave the previous room's start time on an offline status item.
+    // An ended notification is recorded at detection time, not at the old start time.
+    date: isLive ? live.date : null,
+    liveEvent: isLive ? 'started' : 'ended',
+    title: isLive ? live.title : 'Siaran LIVE telah tamat'
+  };
+}
+
 async function pollTikTokSource(client, guildId, source) {
   const snapshot = await getTikTokSnapshot(source.source);
   const errors = [...snapshot.errors];
@@ -492,11 +504,7 @@ async function pollTikTokSource(client, guildId, source) {
       const liveSessionChanged = live.liveStatus === 'live' && source.lastLiveStatus === 'live'
         && source.lastLiveKey && source.lastLiveKey !== live.key;
       if ((statusChanged || liveSessionChanged) && canSend) {
-        const eventItem = {
-          ...live,
-          liveEvent: live.liveStatus === 'live' ? 'started' : 'ended',
-          title: live.liveStatus === 'live' ? live.title : 'Siaran LIVE telah tamat'
-        };
+        const eventItem = makeTikTokLiveEvent(live);
         const delivery = await channel.send(message(source, eventItem));
         try {
           notificationFeed.record({
@@ -622,5 +630,5 @@ async function poll(client) {
   }
 }
 
-module.exports = { interaction, poll, parseLink, message, component };
+module.exports = { interaction, poll, parseLink, message, component, restoreInfo, makeTikTokLiveEvent };
 
