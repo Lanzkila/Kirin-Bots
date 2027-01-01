@@ -287,7 +287,7 @@ function restoreInfo(type, link, texts) {
   const heading = texts.find(text => text.startsWith('### [')) || '';
   const title = /^### \[(.*)\]\(https?:\/\/[^\n]+\)\n([^\n]*)/.exec(heading);
   const timestamp = /<t:(\d{1,12}):f>/.exec(texts.join('\n'));
-  const description = texts.find(text => /^(\*\*Ringkasan\*\*|\*\*Strim\*\*|\*\*Caption\*\*|\*\*Status\*\*)\n/.test(text)) || '';
+  const description = texts.find(text => /^(\*\*Ringkasan\*\*|\*\*Strim\*\*|\*\*Caption\*\*|\*\*Status\*\*|\*\*Status LIVE\*\*)\n/.test(text)) || '';
   return {
     type, link, title: unescape(title?.[1]) || 'Kemas kini sosial', author: unescape(title?.[2]),
     description: unescape(description.replace(/^\*\*[^\n]+\*\*\n/, '')),
