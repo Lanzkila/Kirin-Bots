@@ -2,7 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseLink, tiktokFeedUrl, tiktokItems } = require('../src/feeds/social');
+const { parseLink } = require('../src/feeds/social');
+const { normalizeTikTokUsername, parseTikTokProfileUrl, tiktokFeedUrl, tiktokItems } = require('../src/feeds/tiktok');
 
 const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
@@ -27,6 +28,12 @@ test('parseLink accepts TikTok public profile links and normalizes the saved sou
     source: 'creator',
     url: 'https://www.tiktok.com/@creator'
   });
+});
+
+test('TikTok profile module validates usernames and isolates unrelated hosts', () => {
+  assert.equal(normalizeTikTokUsername('@creator.name'), 'creator.name');
+  assert.equal(parseTikTokProfileUrl(new URL('https://www.youtube.com/@creator')), null);
+  assert.throws(() => normalizeTikTokUsername('creator/video'), /Nama pengguna TikTok/);
 });
 
 test('parseLink rejects TikTok video URLs when a profile feed is required', () => {
