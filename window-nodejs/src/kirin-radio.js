@@ -1039,6 +1039,12 @@ function createRadioManager(options = {}) {
     let host = 'Stream radio';
     try { host = new URL(session.station.url).host; } catch {}
 
+    const separatorField = () => ({
+      name: '\u200b',
+      value: '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━',
+      inline: false
+    });
+
     const embed = new EmbedBuilder()
       .setColor(stopped ? 0x747F8D : session.status === 'live' ? 0x57F287 : 0xFAA61A)
       .setTitle(stopped ? 'KIRIN RADIO • SESSION ENDED' : 'KIRIN RADIO • LIVE PLAYER')
@@ -1049,6 +1055,7 @@ function createRadioManager(options = {}) {
         { name: 'STATUS', value: status, inline: true },
         { name: 'VOLUME', value: volumeText, inline: true },
         { name: 'LIVE SINCE', value: started, inline: true },
+        separatorField(),
         { name: 'VOICE CHANNEL', value: '<#' + session.voiceChannelId + '>', inline: true },
         { name: 'STREAM SOURCE', value: host, inline: true },
         {
@@ -1056,8 +1063,10 @@ function createRadioManager(options = {}) {
           value: session.station.temporary ? 'Direct Stream' : 'Saved Station · ID: ' + session.station.id,
           inline: true
         },
+        separatorField(),
         { name: stopped ? 'LAST TRACK' : 'NOW PLAYING', value: currentTrack, inline: false },
-        ...stationInfoField,
+        ...(stationInfoField.length ? [separatorField(), ...stationInfoField] : []),
+        separatorField(),
         ...historyField
       )
       .setFooter({

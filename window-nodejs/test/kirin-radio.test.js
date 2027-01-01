@@ -493,6 +493,12 @@ test('reads live ICY StreamTitle metadata into the dedicated radio panel', async
   assert.match(currentTrack, /Yellow/);
   assert.match(fields.find(field => field.name === 'STATION INFO').value, /Kirin Test FM/);
   assert.match(fields.find(field => field.name === 'STATION INFO').value, /128 kbps/);
+  const nowPlayingIndex = fields.findIndex(field => field.name === 'NOW PLAYING');
+  const stationInfoIndex = fields.findIndex(field => field.name === 'STATION INFO');
+  const recentTracksIndex = fields.findIndex(field => field.name === 'RECENT TRACKS · LAST 5');
+  assert.equal(fields[nowPlayingIndex + 1].name, '\u200b');
+  assert.equal(fields[stationInfoIndex + 1].name, '\u200b');
+  assert.equal(fields[recentTracksIndex - 1].name, '\u200b');
   const history = fields.find(field => field.name === 'RECENT TRACKS · LAST 5').value;
   assert.match(history, /Coldplay — Yellow/);
   assert.match(history, /Adele — Hello/);
@@ -583,10 +589,13 @@ test('creates a dedicated radio panel with independent playback and volume contr
       ['STATUS', true],
       ['VOLUME', true],
       ['LIVE SINCE', true],
+      ['\u200b', false],
       ['VOICE CHANNEL', true],
       ['STREAM SOURCE', true],
       ['STATION', true],
+      ['\u200b', false],
       ['NOW PLAYING', false],
+      ['\u200b', false],
       ['RECENT TRACKS · LAST 5', false]
     ]
   );
