@@ -6,17 +6,19 @@ const { parseLink, message } = require('../src/feeds/social');
 const { normalizeTikTokUsername, parseTikTokProfileUrl, tiktokFeedUrl, tiktokItems, liveStatusFromItem, tiktokLiveItem } = require('../src/feeds/tiktok');
 
 const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-  <title>Creator (@creator)</title>
-  <entry>
-    <id>tiktok-video-123456789</id>
-    <title>First TikTok video</title>
-    <link rel="alternate" href="https://www.tiktok.com/@creator/video/123456789" />
-    <published>2026-12-30T10:00:00Z</published>
-    <description><![CDATA[<video controls loop poster="https://p16-sign.tiktokcdn.com/video-cover.jpeg"><source src="https://v16.tiktokcdn.com/video.mp4" /></video>]]></description>
-    <summary>Video description</summary>
-  </entry>
-</feed>`;
+<rss version="2.0">
+  <channel>
+    <title>Creator (@creator)</title>
+    <item>
+      <guid>tiktok-video-123456789</guid>
+      <title>First TikTok video</title>
+      <link>https://www.tiktok.com/@creator/video/123456789</link>
+      <author>Creator (@creator)</author>
+      <pubDate>Wed, 30 Dec 2026 10:00:00 GMT</pubDate>
+      <description><![CDATA[<video controls loop poster="https://p16-sign.tiktokcdn.com/video-cover.jpeg">Video description</video>]]></description>
+    </item>
+  </channel>
+</rss>
 
 test('parseLink accepts TikTok public profile links and normalizes the saved source', () => {
   assert.deepEqual(parseLink('https://www.tiktok.com/@Creator/?lang=en'), {
