@@ -9,10 +9,10 @@ function normalizeTikTokUsername(value) {
 }
 
 function parseTikTokProfileUrl(url) {
-  const host = url.hostname.toLowerCase().replace(/^www\\./, '');
+  const host = url.hostname.toLowerCase().replace(/^www\./, '');
   if (host !== 'tiktok.com' && host !== 'm.tiktok.com') return null;
 
-  const match = url.pathname.match(/^\\/@([A-Za-z0-9._]{2,24})\\/?$/);
+  const match = url.pathname.match(/^\/@([A-Za-z0-9._]{2,24})\/?$/);
   if (!match) {
     throw new Error('Masukkan link profil TikTok seperti https://www.tiktok.com/@nama, bukan pautan video.');
   }
@@ -21,7 +21,7 @@ function parseTikTokProfileUrl(url) {
   return {
     type: 'tiktok',
     source: username,
-    url: `https://www.tiktok.com/@${username}`
+    url: \`https://www.tiktok.com/@\${username}\`
   };
 }
 
