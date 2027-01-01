@@ -6,7 +6,7 @@ const {
   resolveNotificationSource,
   extractYoutubeChannelId,
   notificationChannelId
-} = require('../src/notification-config');
+} = require('../src/notifications/config');
 
 test('resolves a direct YouTube channel URL to its channel ID', async () => {
   const result = await resolveNotificationSource(

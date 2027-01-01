@@ -5,10 +5,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const backup = require('../src/kirin-backup');
-const fullBackup = require('../src/full-backup');
+const backup = require('../src/backup/kirin-backup');
+const fullBackup = require('../src/backup/full-backup');
 const { readKirinBackup } = require('../../backup/src');
-const { isRuntimeActive } = require('../src/runtime-lock');
+const { isRuntimeActive } = require('../src/core/runtime-lock');
 
 function temporaryDirectory() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'kirin-kbu-'));

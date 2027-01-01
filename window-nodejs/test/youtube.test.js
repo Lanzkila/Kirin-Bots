@@ -30,7 +30,7 @@ const {
   prepareYouTubePlayerRequest,
   sendPlayerToChannel,
   formatPlayerResult
-} = require('../src/youtube');
+} = require('../src/media/youtube');
 
 const VIDEO_ID = 'abcdefghijk';
 const WATCH_URL = 'https://www.youtube.com/watch?v=' + VIDEO_ID;

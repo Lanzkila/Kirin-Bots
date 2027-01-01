@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const utility = require('../src/utility');
+const utility = require('../src/utility/utility');
 
 test('calculator evaluates arithmetic, precedence, functions and exponentiation', () => {
   assert.equal(utility.evaluateExpression('(250 + 150) * 3'), 1200);

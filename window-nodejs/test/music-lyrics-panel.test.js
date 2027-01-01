@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { relocateLyricsPanel } = require('../src/music-lyrics-panel');
+const { relocateLyricsPanel } = require('../src/music/lyrics-panel');
 
 test('moves the lyrics panel only after the replacement has been created', async () => {
   const events = [];

@@ -2,8 +2,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseTtml, extractGeniusLyrics, lookupAdditionalLyrics, MORPHE_PROVIDER_CATALOG } = require('../src/music-lyrics-providers');
-const { splitTranslationChunks, detectLyricsSourceLanguage, translateLyrics, romanizeLyrics, clearTranslationCache } = require('../src/music-lyrics-localization');
+const { parseTtml, extractGeniusLyrics, lookupAdditionalLyrics, MORPHE_PROVIDER_CATALOG } = require('../src/music/lyrics-providers');
+const { splitTranslationChunks, detectLyricsSourceLanguage, translateLyrics, romanizeLyrics, clearTranslationCache } = require('../src/music/lyrics-localization');
 
 const {
   normalize,
@@ -24,7 +24,7 @@ const {
   toLiriQoRecord,
   formatLrcTimestamp,
   youtubeVideoId
-} = require('../src/music-lyrics');
+} = require('../src/music/lyrics');
 
 test('normalizes song and artist metadata consistently', () => {
   assert.equal(normalize('YOASOBI — アイドル'), 'yoasobi アイドル');

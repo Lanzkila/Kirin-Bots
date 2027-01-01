@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const commands = require('../src/commands');
-const help = require('../src/help');
+const commands = require('../src/commands/registry');
+const help = require('../src/commands/help');
 
 const serialized = new Map(commands.map(command => [command.name, command.toJSON()]));
 const option = (root, path) => {

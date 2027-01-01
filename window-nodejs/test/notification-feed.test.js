@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const{createStore,MAX_ENTRIES}=require('../src/notification-feed');
+const{createStore,MAX_ENTRIES}=require('../src/storage/notification-feed');
 function fixture(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kirin-feed-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));let now=1800000000000;return{db:createStore(path.join(dir,'feed.json'),()=>now),advance:n=>{now=n;}};}
 test('stores YouTube and Telegram events newest first',t=>{const{db,advance}=fixture(t);db.record({platform:'youtube',title:'New video',source:'Channel',url:'https://www.youtube.com/watch?v=abc',imageUrl:'https://i.ytimg.com/vi/abc/hqdefault.jpg',key:'yt:abc',publishedAt:1799999000000});advance(1800000010000);db.record({platform:'telegram',title:'New post',source:'Chat',url:'https://t.me/example/42',key:'tg:42',publishedAt:1800000010000,status:'queued'});assert.equal(db.list()[0].platform,'telegram');assert.equal(db.list()[1].imageUrl,'https://i.ytimg.com/vi/abc/hqdefault.jpg');});
 test('deduplicates repeated source IDs',t=>{const{db}=fixture(t),item={platform:'github',title:'v1',source:'owner/repo',url:'https://github.com/owner/repo/releases/tag/v1',key:'release:v1',publishedAt:1799999000000};db.record(item);db.record({...item,body:'Updated',publishedAt:1799999500000});assert.equal(db.list().length,1);assert.equal(db.list()[0].body,'Updated');});
