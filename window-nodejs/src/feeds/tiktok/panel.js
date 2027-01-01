@@ -118,10 +118,13 @@ function buildTikTokPanel(source, item, info, key, test = false) {
   const primaryLabel = kind === 'live'
     ? liveStatus === 'live' ? 'Masuk LIVE' : 'Buka Profil'
     : 'Tonton Video';
+  const primaryUrl = kind === 'live' && liveStatus !== 'live'
+    ? (profileUrl || link)
+    : link;
   const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(primaryLabel).setURL(link)
+    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(primaryLabel).setURL(primaryUrl)
   );
-  if (profileUrl && profileUrl !== link) {
+  if (profileUrl && profileUrl !== primaryUrl) {
     row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Profil Creator').setURL(profileUrl));
   }
   row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Secondary).setEmoji('ℹ️')

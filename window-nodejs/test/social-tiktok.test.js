@@ -185,6 +185,21 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   assert.match(endedJson, /LIVE TAMAT/);
   assert.match(endedJson, /Buka Profil/);
   assert.match(endedJson, /Status LIVE: Tidak sedang bersiaran/);
+  const findButtons = value => {
+    if (!value || typeof value !== 'object') return [];
+    const own = value.type === 2 ? [value] : [];
+    const nested = Object.values(value).flatMap(child =>
+      Array.isArray(child) ? child.flatMap(findButtons)
+        : child && typeof child === 'object' ? findButtons(child) : []
+    );
+    return own.concat(nested);
+  };
+  const activeButtons = findButtons(live);
+  const endedButtons = findButtons(ended);
+  assert.equal(activeButtons.find(button => button.label === 'Masuk LIVE')?.url, 'https://www.tiktok.com/@creator/live');
+  assert.equal(activeButtons.find(button => button.label === 'Profil Creator')?.url, source.url);
+  assert.equal(endedButtons.find(button => button.label === 'Buka Profil')?.url, source.url);
+  assert.equal(endedButtons.some(button => button.label === 'Profil Creator'), false);
   assert.doesNotMatch(endedJson, /<t:\d+/);
 });
 
