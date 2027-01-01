@@ -9,14 +9,14 @@ const [html, js, navigationColorSource, bridge, botIndex, botMusic, botPlaylist,
   readFile(resolve(root, 'ui/navigation-color.js'), 'utf8'),
   readFile(resolve(root, 'runtime-template/desktop-control.cjs'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/src/index.js'), 'utf8'),
-  readFile(resolve(root, '../window-nodejs/src/music.js'), 'utf8'),
-  readFile(resolve(root, '../window-nodejs/src/music-playlist.js'), 'utf8'),
-  readFile(resolve(root, '../window-nodejs/src/presence.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/music/player.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/music/playlist.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/core/presence.js'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/test/music-playlist.test.js'), 'utf8'),
   readFile(resolve(root, '../window-nodejs/test/presence.test.js'), 'utf8'),
   readFile(resolve(root, 'scripts/prepare-runtime.mjs'), 'utf8'),
   readFile(resolve(root, 'scripts/prepare-icons.ps1'), 'utf8'),
-  readFile(resolve(root, '../window-nodejs/src/kirin-backup.js'), 'utf8'),
+  readFile(resolve(root, '../window-nodejs/src/backup/kirin-backup.js'), 'utf8'),
   readFile(resolve(root, 'src-tauri/src/main.rs'), 'utf8'),
   readFile(resolve(root, 'src-tauri/tauri.conf.json'), 'utf8'),
   readFile(resolve(root, 'package.json'), 'utf8'),
@@ -231,7 +231,7 @@ const missingHandlers = !js.includes("presenceManualForm?.addEventListener('subm
 const sharedBotRuntime = runtimeScript.includes("await cp(join(nodejsDir, 'src'), join(botRuntimeDir, 'src'), { recursive: true });")
   && runtimeScript.includes("await cp(join(nodejsDir, 'package.json'), join(botRuntimeDir, 'package.json'));");
 const playlistRuntimeWired = sharedBotRuntime
-  && botMusic.includes("require('./music-playlist')")
+  && botMusic.includes("require('./playlist')")
   && botMusic.includes('--flat-playlist')
   && botMusic.includes('--yes-playlist')
   && botPlaylist.includes('function isPlaylistUrl')
