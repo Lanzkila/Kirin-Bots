@@ -9,6 +9,8 @@ const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>Creator (@creator)</title>
+    <description>Creator profile bio</description>
+    <image><url>https://p16-sign.tiktokcdn.com/avatar.jpeg</url></image>
     <item>
       <guid>tiktok-video-123456789</guid>
       <title>First TikTok video</title>
@@ -78,6 +80,8 @@ test('tiktokItems parses an RSSHub RSS 2.0 feed and normalizes its video metadat
   assert.equal(items[0].date, '2026-12-30T10:00:00.000Z');
   assert.equal(items[0].description, 'Video description');
   assert.equal(items[0].image, 'https://p16-sign.tiktokcdn.com/video-cover.jpeg');
+  assert.equal(items[0].avatar, 'https://p16-sign.tiktokcdn.com/avatar.jpeg');
+  assert.equal(items[0].profileDescription, 'Creator profile bio');
 });
 
 test('TikTok video items fall back to the creator avatar when a cover is absent', async () => {
@@ -105,6 +109,7 @@ const TIKTOK_LIVE_RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
     <title>Creator</title>
+    <description>Creator profile bio</description>
     <image><url>https://p16-sign.tiktokcdn.com/avatar.jpeg</url></image>
     <item>
       <title>Creator's live stream title</title>
@@ -139,23 +144,27 @@ test('tiktokLiveItem parses the public RSSHub LIVE status feed', async () => {
   assert.equal(item.link, 'https://www.tiktok.com/@creator/live');
   assert.equal(item.key, 'room-123:stream-456:2');
   assert.equal(item.image, 'https://p16-sign.tiktokcdn.com/avatar.jpeg');
+  assert.equal(item.avatar, 'https://p16-sign.tiktokcdn.com/avatar.jpeg');
+  assert.equal(item.profileDescription, 'Creator profile bio');
 });
 
 test('TikTok video and LIVE states use separate notification panel layouts', () => {
   const source = { type: 'tiktok', source: 'creator', url: 'https://www.tiktok.com/@creator' };
   const video = message(source, {
     kind: 'video', key: 'video-1', title: 'A new video', author: 'Creator',
-    description: 'Video caption', link: 'https://www.tiktok.com/@creator/video/123',
-    date: '2026-12-30T10:00:00.000Z'
+    description: 'Video caption', profileDescription: 'Creator bio', avatar: 'https://p16-sign.tiktokcdn.com/avatar.jpeg',
+    link: 'https://www.tiktok.com/@creator/video/123', date: '2026-12-30T10:00:00.000Z'
   });
   const live = message(source, {
     kind: 'live', liveStatus: 'live', liveEvent: 'started', key: 'room-123:stream-456:2',
-    title: 'Live stream title', author: 'Creator', description: 'Creator is live',
+    title: 'Live stream title', author: 'Creator', description: 'Creator is live', profileDescription: 'Creator bio',
+    avatar: 'https://p16-sign.tiktokcdn.com/avatar.jpeg', image: 'https://p16-sign.tiktokcdn.com/avatar.jpeg',
     link: 'https://www.tiktok.com/@creator/live', date: '2026-12-30T10:00:00.000Z'
   });
   const ended = message(source, {
     kind: 'live', liveStatus: 'offline', liveEvent: 'ended', key: 'room-123:stream-456:4',
     title: 'Siaran LIVE telah tamat', author: 'Creator', description: 'Creator is offline',
+    profileDescription: 'Creator bio', avatar: 'https://p16-sign.tiktokcdn.com/avatar.jpeg',
     link: 'https://www.tiktok.com/@creator/live', date: '2026-12-30T10:00:00.000Z'
   });
   const videoJson = JSON.stringify(video);
@@ -163,12 +172,19 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   const endedJson = JSON.stringify(ended);
   assert.match(videoJson, /VIDEO BAHARU/);
   assert.match(videoJson, /Tonton Video/);
+  assert.match(videoJson, /MediaGallery/);
+  assert.match(videoJson, /video-cover/);
+  assert.match(videoJson, /Bio Creator/);
+  assert.match(videoJson, /@creator/);
   assert.match(liveJson, /LIVE BERMULA/);
   assert.match(liveJson, /Masuk LIVE/);
-  assert.match(liveJson, /Status dikemas kini/);
+  assert.match(liveJson, /Mula LIVE/);
+  assert.match(liveJson, /Bio Creator/);
   assert.match(liveJson, /Profil Creator/);
   assert.match(endedJson, /LIVE TAMAT/);
   assert.match(endedJson, /Buka Profil/);
+  assert.match(endedJson, /Status LIVE: Tidak sedang bersiaran/);
+  assert.doesNotMatch(endedJson, /<t:\\d+/);
 });
 
 test('tiktokItems reports RSSHub HTTP failures instead of silently accepting an empty feed', async () => {

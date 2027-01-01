@@ -209,8 +209,10 @@ function tiktokMessage(source, item, test = false) {
     link,
     title: crop(clean(item.title) || (kind === 'live' ? 'Status LIVE TikTok' : 'Video baharu'), 250),
     author: crop(clean(item.author || source.source), 180),
+    handle: crop(String(source.source || '').replace(/^@/, ''), 28),
     description: crop(clean(item.description), 1900),
-    date: itemTime(item),
+    profileDescription: crop(clean(item.profileDescription), 420),
+    date: kind === 'live' && liveStatus !== 'live' ? null : itemTime(item),
     recovered: false,
     kind,
     liveStatus
@@ -279,7 +281,7 @@ function readCard(message) {
 }
 
 function restoreInfo(type, link, texts) {
-  const unescape = value => String(value || '').replace(/\\([\\`*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
+  const unescape = value => String(value || '').replace(/\\([\\*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
   const banner = texts.find(text => text.startsWith('-# 🎵 TIKTOK •')) || '';
   const kind = type === 'tiktok' && (banner.includes('LIVE') || banner.includes('SEDANG LIVE') || banner.includes('TIDAK LIVE')) ? 'live' : (type === 'tiktok' ? 'video' : null);
   const liveStatus = kind !== 'live' ? null : (banner.includes('LIVE BERMULA') || banner.includes('SEDANG LIVE')) ? 'live' : 'offline';
@@ -288,28 +290,56 @@ function restoreInfo(type, link, texts) {
   const title = /^### \[(.*)\]\(https?:\/\/[^\n]+\)\n([^\n]*)/.exec(heading);
   const timestamp = /<t:(\d{1,12}):f>/.exec(texts.join('\n'));
   const description = texts.find(text => /^(\*\*Ringkasan\*\*|\*\*Strim\*\*|\*\*Caption\*\*|\*\*Status\*\*|\*\*Status LIVE\*\*)\n/.test(text)) || '';
+  const profile = texts.find(text => text.startsWith('**Bio Creator**\n')) || '';
+  const identityLine = title?.[2] || '';
+  const identity = /^\*\*(.*?)\*\*\s+·\s+@([A-Za-z0-9._]{2,24})$/.exec(identityLine);
   return {
-    type, link, title: unescape(title?.[1]) || 'Kemas kini sosial', author: unescape(title?.[2]),
+    type,
+    link,
+    title: unescape(title?.[1]) || 'Kemas kini sosial',
+    author: unescape(identity?.[1] || identityLine),
+    handle: identity?.[2] || null,
     description: unescape(description.replace(/^\*\*[^\n]+\*\*\n/, '')),
-    date: timestamp ? Number(timestamp[1]) * 1000 : null, recovered: true, kind, liveStatus, liveEvent
+    profileDescription: unescape(profile.replace(/^\*\*Bio Creator\*\*\n/, '')),
+    date: timestamp ? Number(timestamp[1]) * 1000 : null,
+    recovered: true,
+    kind,
+    liveStatus,
+    liveEvent
   };
 }
 
 function socialModal(info, userId) {
   const authorLabel = info.type === 'github' ? 'Repository' : info.type === 'twitch' ? 'Streamer' : info.type === 'tiktok' ? 'Creator' : 'Channel';
-  const published = info.date === null ? 'Tidak tersedia' : `<t:${Math.floor(info.date / 1000)}:f>`;
+  const published = info.date === null ? 'Tidak tersedia' : '<t:' + Math.floor(info.date / 1000) + ':f>';
+  const creator = info.type === 'tiktok' && info.handle
+    ? safe(info.author, 220) + ' · @' + safe(info.handle, 28)
+    : safe(info.author, 220) || 'Tidak tersedia';
+  const dateLine = info.type === 'tiktok' && info.kind === 'live'
+    ? (info.liveStatus === 'live'
+      ? (info.date === null ? '**Mula LIVE** · Tidak disediakan oleh feed' : '**Mula LIVE** · ' + published)
+      : '**Status** · Tidak sedang LIVE')
+    : '**Diterbitkan** · ' + published;
   const note = info.type === 'twitch' ? 'Jumlah penonton ialah snapshot. Buka Twitch untuk menyemak sama ada strim masih berlangsung.'
     : info.type === 'github' ? 'Nota perubahan penuh tersedia pada halaman release asal.'
       : info.type === 'tiktok' && info.kind === 'live'
         ? (info.liveStatus === 'live' ? 'Creator sedang bersiaran. Gunakan pautan untuk masuk ke LIVE TikTok.' : 'Siaran LIVE creator telah tamat. Buka profil untuk melihat video terkini.')
         : info.type === 'tiktok' ? 'Buka TikTok untuk menonton video asal.'
           : 'Buka YouTube untuk menonton video asal.';
+  const detailLabel = info.type === 'twitch' ? 'Strim'
+    : info.type === 'tiktok' ? (info.kind === 'live' ? 'Status LIVE' : 'Caption')
+      : 'Ringkasan';
+  const details = [
+    info.description ? '**' + detailLabel + '**\n' + safe(info.description, 1600) : '',
+    info.profileDescription ? '**Bio Creator**\n' + safe(info.profileDescription, 420) : '',
+    note
+  ].filter(Boolean).join('\n\n');
 
-  return new ModalBuilder().setCustomId(`social_info:close:${userId}`).setTitle(`${LABELS[info.type]} • More Info`)
+  return new ModalBuilder().setCustomId('social_info:close:' + userId).setTitle(LABELS[info.type] + ' • More Info')
     .addTextDisplayComponents(
-      new TextDisplayBuilder().setContent(`### ${safe(info.title, 350)}\n**${authorLabel}** · ${safe(info.author, 220) || 'Tidak tersedia'}\n**${info.type === 'twitch' || (info.type === 'tiktok' && info.kind === 'live') ? 'Mula LIVE' : 'Diterbitkan'}** · ${published}`),
-      new TextDisplayBuilder().setContent(`${info.description ? `**${info.type === 'twitch' ? 'Strim' : info.type === 'tiktok' ? (info.kind === 'live' ? 'Status LIVE' : 'Caption') : 'Ringkasan'}**\n${safe(info.description, 2000)}\n\n` : ''}${note}`),
-      new TextDisplayBuilder().setContent(`**Pautan asal**\n[${LABELS[info.type]}](${info.link})`)
+      new TextDisplayBuilder().setContent('### ' + safe(info.title, 350) + '\n**' + authorLabel + '** · ' + creator + '\n' + dateLine),
+      new TextDisplayBuilder().setContent(details),
+      new TextDisplayBuilder().setContent('**Pautan asal**\n[' + LABELS[info.type] + '](' + info.link + ')')
     );
 }
 

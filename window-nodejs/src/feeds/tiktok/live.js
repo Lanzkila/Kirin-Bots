@@ -5,6 +5,10 @@ const { normalizeTikTokUsername } = require('./profile');
 
 const parser = new Parser();
 
+function clean(value = '') {
+  return String(value || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').trim();
+}
+
 function liveStatusFromItem(item) {
   const guid = String(item?.guid || item?.id || '');
   const statusCode = /:(\d+)$/.exec(guid)?.[1];
@@ -56,6 +60,8 @@ async function tiktokLiveItem(username, options = {}) {
   if (!safeLink) throw new Error('Pautan TikTok LIVE daripada feed tidak sah.');
 
   const date = item.isoDate || item.pubDate || item.date || null;
+  const profileDescription = clean(feed.description || '').slice(0, 420);
+  const avatar = feed.image?.url || feed.image?.href || null;
   const key = item.guid || item.id || (handle + ':' + liveStatus + ':' + (date || 'unknown'));
   return {
     kind: 'live',
@@ -70,7 +76,9 @@ async function tiktokLiveItem(username, options = {}) {
     description: liveStatus === 'live'
       ? 'Creator sedang bersiaran secara langsung di TikTok.'
       : 'Creator kini tidak lagi bersiaran secara langsung.',
-    image: feed.image?.url || null
+    profileDescription,
+    image: avatar,
+    avatar
   };
 }
 

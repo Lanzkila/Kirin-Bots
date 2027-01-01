@@ -13,7 +13,9 @@ function safeImage(value) {
   const candidate = typeof value === 'string' ? value : value?.url || value?.href || value?.$?.url;
   try {
     const url = new URL(String(candidate || ''));
-    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    const host = url.hostname.toLowerCase();
+    const isTikTokCdn = host === 'tiktokcdn.com' || host.endsWith('.tiktokcdn.com');
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.href.length > 2048 || !isTikTokCdn) return null;
     return url.href.replaceAll('(', '%28').replaceAll(')', '%29');
   } catch {
     return null;
@@ -69,6 +71,7 @@ async function tiktokItems(username, options = {}) {
 
   const feed = await parser.parseString(await response.text());
   const profileImage = safeImage(feed.image?.url || feed.image?.href || feed.itunes?.image || feed['media:thumbnail']?.$?.url);
+  const profileDescription = clean(feed.description || feed.itunes?.summary || '').slice(0, 420);
   const items = (feed.items || []).map(item => {
     const date = item.isoDate || item.pubDate || item.date;
     const link = item.link || item.guid || item.id;
@@ -80,6 +83,8 @@ async function tiktokItems(username, options = {}) {
       link,
       date,
       description: clean(item.contentSnippet || item.summary || item.description || item.content).slice(0, 700),
+      profileDescription,
+      avatar: profileImage,
       image: safeImage(item.enclosure?.url || item.itunes?.image || item['media:content']?.$?.url || item['media:thumbnail']?.$?.url || item.image?.url)
         || extractVideoCover(item.description || item.content || item['content:encoded'])
         || profileImage

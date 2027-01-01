@@ -2,7 +2,8 @@
 
 const {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ContainerBuilder,
-  SectionBuilder, TextDisplayBuilder, ThumbnailBuilder, SeparatorBuilder, escapeMarkdown
+  SectionBuilder, TextDisplayBuilder, ThumbnailBuilder, SeparatorBuilder,
+  MediaGalleryBuilder, MediaGalleryItemBuilder, escapeMarkdown
 } = require('discord.js');
 
 function crop(value, max) {
@@ -23,7 +24,7 @@ function safe(value, max = 500) {
 function webLink(value) {
   try {
     const url = new URL(String(value || ''));
-    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.href.length > 2048) return null;
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
     if (host !== 'tiktok.com' && host !== 'm.tiktok.com') return null;
     return url.href.replaceAll('(', '%28').replaceAll(')', '%29');
@@ -35,7 +36,9 @@ function webLink(value) {
 function safeImage(value) {
   try {
     const url = new URL(String(value || ''));
-    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    const host = url.hostname.toLowerCase();
+    const isTikTokCdn = host === 'tiktokcdn.com' || host.endsWith('.tiktokcdn.com');
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.href.length > 2048 || !isTikTokCdn) return null;
     return url.href;
   } catch {
     return null;
@@ -59,15 +62,28 @@ function buildTikTokPanel(source, item, info, key, test = false) {
     '-# 🎵 TIKTOK • ' + eventLabel + (test ? ' • UJIAN' : '')
   ));
 
+  const creatorName = safe(info.author, 180) || 'TikTok Creator';
+  const handle = safe(info.handle || source.source, 28);
   const heading = new TextDisplayBuilder().setContent(
-    '### [' + safe(info.title, 300) + '](' + link + ')\n' + safe(info.author, 200)
+    '### [' + safe(info.title, 300) + '](' + link + ')\n**' + creatorName + '** · @' + handle
   );
-  const image = safeImage(item.image);
-  if (image) {
+  const avatar = safeImage(item.avatar || (kind === 'live' ? item.image : null));
+  if (avatar) {
     container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(heading)
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(image).setDescription(crop(info.author || info.title, 100))));
+      .setThumbnailAccessory(new ThumbnailBuilder().setURL(avatar).setDescription(crop(info.author || info.handle, 100))));
   } else {
     container.addTextDisplayComponents(heading);
+  }
+
+  if (kind === 'video') {
+    const cover = safeImage(item.image);
+    if (cover) {
+      container.addMediaGalleryComponents(
+        new MediaGalleryBuilder().addItems(
+          new MediaGalleryItemBuilder().setURL(cover).setDescription(crop(info.title, 100))
+        )
+      );
+    }
   }
 
   if (info.description) {
@@ -76,11 +92,26 @@ function buildTikTokPanel(source, item, info, key, test = false) {
     ));
   }
 
-  const published = info.date === null
-    ? 'Tarikh tidak tersedia'
-    : '<t:' + Math.floor(info.date / 1000) + ':f>';
-  const dateLabel = kind === 'live' ? 'Status dikemas kini' : 'Diterbitkan';
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent('-# ' + dateLabel + ': ' + published));
+  if (info.profileDescription) {
+    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      '**Bio Creator**\n' + safe(info.profileDescription, 420)
+    ));
+  }
+
+  let timeLine;
+  if (kind === 'live') {
+    timeLine = liveStatus === 'live'
+      ? (info.date === null
+        ? '-# Mula LIVE: Masa mula tidak disediakan oleh feed.'
+        : '-# Mula LIVE: <t:' + Math.floor(info.date / 1000) + ':f>')
+      : '-# Status LIVE: Tidak sedang bersiaran.';
+  } else {
+    const published = info.date === null
+      ? 'Tarikh tidak tersedia'
+      : '<t:' + Math.floor(info.date / 1000) + ':f>';
+    timeLine = '-# Diterbitkan: ' + published;
+  }
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(timeLine));
   container.addSeparatorComponents(new SeparatorBuilder());
 
   const profileUrl = webLink(source.url || 'https://www.tiktok.com/@' + encodeURIComponent(source.source));
