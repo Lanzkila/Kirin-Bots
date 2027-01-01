@@ -2,5 +2,6 @@
 
 module.exports = {
   ...require('./profile'),
-  ...require('./rss')
+  ...require('./rss'),
+  ...require('./live')
 };
