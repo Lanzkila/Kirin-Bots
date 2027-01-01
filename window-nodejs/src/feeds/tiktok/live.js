@@ -63,7 +63,7 @@ async function tiktokLiveItem(username, options = {}) {
     key: String(key),
     title: liveStatus === 'live'
       ? String(item.title || 'Sedang bersiaran').trim()
-      : 'Siaran LIVE telah tamat',
+      : 'Tidak sedang LIVE',
     author: String(item.author || feed.title || '@' + handle).trim(),
     link: safeLink,
     date,
