@@ -59,20 +59,9 @@ function normalizeTikTokUsername(value) {
   return username;
 }
 
-function tiktokFeedUrl(username, baseUrl = process.env.TIKTOK_RSSHUB_URL) {
+function tiktokFeedUrl(username) {
   const handle = normalizeTikTokUsername(username);
-  const configured = String(baseUrl || '').trim();
-  let base = 'https://rsshub.app';
-  if (configured) {
-    let parsed;
-    try { parsed = new URL(configured); }
-    catch { throw new Error('TIKTOK_RSSHUB_URL mesti URL RSSHub yang sah.'); }
-    if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
-      throw new Error('TIKTOK_RSSHUB_URL mesti URL HTTP(S) tanpa username, password, query atau fragment.');
-    }
-    base = parsed.toString().replace(/\/+$/, '');
-  }
-  return `${base}/tiktok/user/@${encodeURIComponent(handle)}`;
+  return `https://rsshub.app/tiktok/user/@${encodeURIComponent(handle)}`;
 }
 
 async function resolveYouTube(url) {
