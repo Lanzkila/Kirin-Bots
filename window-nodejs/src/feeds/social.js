@@ -7,6 +7,7 @@ const {
 const db = require('../storage/advanced-store');
 const errorLog = require('../core/error-log');
 const notificationFeed = require('../storage/notification-feed');
+const { parseTikTokProfileUrl, tiktokItems } = require('./tiktok');
 
 const parser = new Parser();
 const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x8B949E, tiktok: 0x111111 };
@@ -31,12 +32,8 @@ function parseLink(input) {
   let url;
   try { url = new URL(input.trim()); } catch { throw new Error('Masukkan link penuh yang bermula dengan https://'); }
   const host = url.hostname.toLowerCase().replace(/^www\./, '');
-  if (host === 'tiktok.com' || host === 'm.tiktok.com') {
-    const match = url.pathname.match(/^\/@([A-Za-z0-9._]{2,24})\/?$/);
-    if (!match) throw new Error('Masukkan link profil TikTok seperti https://www.tiktok.com/@nama, bukan pautan video.');
-    const username = normalizeTikTokUsername(match[1]);
-    return { type: 'tiktok', source: username, url: `https://www.tiktok.com/@${username}` };
-  }
+  const tiktokProfile = parseTikTokProfileUrl(url);
+  if (tiktokProfile) return tiktokProfile;
   if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtu.be') return { type: 'youtube', url: url.href };
   if (host === 'twitch.tv' || host.endsWith('.twitch.tv')) {
     const login = url.pathname.split('/').filter(Boolean)[0]?.toLowerCase();
@@ -49,19 +46,6 @@ function parseLink(input) {
     return { type: 'github', source: `${parts[0]}/${parts[1].replace(/\.git$/i,'')}`, url: `https://github.com/${parts[0]}/${parts[1].replace(/\.git$/i,'')}` };
   }
   throw new Error('Link itu bukan YouTube, Twitch, GitHub, atau TikTok.');
-}
-
-function normalizeTikTokUsername(value) {
-  const username = String(value || '').trim().replace(/^@/, '');
-  if (!/^[A-Za-z0-9._]{2,24}$/.test(username)) {
-    throw new Error('Nama pengguna TikTok tidak sah. Gunakan link profil awam seperti https://www.tiktok.com/@nama.');
-  }
-  return username;
-}
-
-function tiktokFeedUrl(username) {
-  const handle = normalizeTikTokUsername(username);
-  return `https://rsshub.app/tiktok/user/@${encodeURIComponent(handle)}`;
 }
 
 async function resolveYouTube(url) {
@@ -91,36 +75,6 @@ async function youtubeItems(channelId) {
       image: videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null
     };
   });
-}
-
-async function tiktokItems(username, options = {}) {
-  const url = tiktokFeedUrl(username, options.baseUrl);
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const response = await fetchImpl(url, {
-    headers: {
-      'user-agent': 'KirinDiscordBot/2.x (TikTok RSS reader)',
-      accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
-    },
-    redirect: 'follow',
-    signal: options.signal || AbortSignal.timeout(15_000)
-  });
-  if (!response.ok) throw new Error(`RSSHub TikTok gagal membaca profil (HTTP ${response.status}).`);
-  const feed = await parser.parseString(await response.text());
-  const items = (feed.items || []).map(item => {
-    const date = item.isoDate || item.pubDate || item.date;
-    const link = item.link || item.guid || item.id;
-    return {
-      key: item.id || item.guid || link || `${username}:${date || item.title}`,
-      title: clean(item.title || item.contentSnippet || item.description || `Video baru @${username}`),
-      author: clean(item.creator || item.author || feed.title || `@${username}`),
-      link,
-      date,
-      description: clean(item.contentSnippet || item.summary || item.description || item.content).slice(0, 700),
-      image: item.enclosure?.url || item.itunes?.image || item['media:content']?.$?.url || null
-    };
-  }).filter(item => item.key && webLink(item.link, 'tiktok'));
-  if (!items.length) throw new Error('Feed TikTok kosong atau profil tidak dapat dibaca. Pastikan profil awam dan RSSHub boleh mengakses TikTok.');
-  return items;
 }
 
 async function githubItems(repo) {
@@ -460,5 +414,5 @@ async function poll(client) {
   }
 }
 
-module.exports = { interaction, poll, parseLink, message, component, tiktokFeedUrl, tiktokItems };
+module.exports = { interaction, poll, parseLink, message, component };
 
