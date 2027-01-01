@@ -33,30 +33,24 @@ test('parseLink rejects TikTok video URLs when a profile feed is required', () =
   assert.throws(() => parseLink('https://www.tiktok.com/@creator/video/123456789'), /profil TikTok/);
 });
 
-test('TikTok feed URL uses the public RSSHub route when the environment value is empty', () => {
+test('TikTok feed URL always uses the public RSSHub instance', () => {
   assert.equal(
-    tiktokFeedUrl('@creator', ''),
+    tiktokFeedUrl('@creator'),
     'https://rsshub.app/tiktok/user/@creator'
   );
-});
-
-test('TikTok feed URL uses a configured RSSHub instance from the environment', () => {
   assert.equal(
-    tiktokFeedUrl('creator', 'https://rsshub.example/custom/'),
-    'https://rsshub.example/custom/tiktok/user/@creator'
+    tiktokFeedUrl('Creator.Name'),
+    'https://rsshub.app/tiktok/user/@Creator.Name'
   );
 });
 
-test('TikTok feed URL rejects invalid handles and unsafe URL schemes', () => {
+test('TikTok feed URL rejects invalid handles', () => {
   assert.throws(() => tiktokFeedUrl('creator/video'), /Nama pengguna TikTok/);
-  assert.throws(() => tiktokFeedUrl('creator', 'file:///tmp/rsshub'), /HTTP\(S\)/);
-  assert.throws(() => tiktokFeedUrl('creator', 'https://user:pass@rsshub.example'), /username, password/);
 });
 
 test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata', async () => {
   let requestedUrl;
   const items = await tiktokItems('creator', {
-    baseUrl: 'https://rsshub.example',
     fetchImpl: async (url, options) => {
       requestedUrl = url;
       assert.equal(options.redirect, 'follow');
@@ -65,7 +59,7 @@ test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata',
     },
     signal: AbortSignal.timeout(1000)
   });
-  assert.equal(requestedUrl, 'https://rsshub.example/tiktok/user/@creator');
+  assert.equal(requestedUrl, 'https://rsshub.app/tiktok/user/@creator');
   assert.equal(items.length, 1);
   assert.equal(items[0].key, 'tiktok-video-123456789');
   assert.equal(items[0].title, 'First TikTok video');
