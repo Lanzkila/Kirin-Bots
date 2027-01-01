@@ -215,6 +215,7 @@ function tiktokMessage(source, item, test = false) {
     liveStatus
   };
   const liveEvent = kind === 'live' ? (item.liveEvent || 'status') : null;
+  info.liveEvent = liveEvent;
   const variant = kind === 'live' ? `live:${liveStatus}:${liveEvent}` : 'video';
   const key = infoKey('tiktok', link, info.date, variant);
   infoCache.delete(key);
@@ -355,7 +356,7 @@ function socialModal(info, userId) {
   return new ModalBuilder().setCustomId(`social_info:close:${userId}`).setTitle(`${LABELS[info.type]} • More Info`)
     .addTextDisplayComponents(
       new TextDisplayBuilder().setContent(`### ${safe(info.title, 350)}\n**${authorLabel}** · ${safe(info.author, 220) || 'Tidak tersedia'}\n**${info.type === 'twitch' || (info.type === 'tiktok' && info.kind === 'live') ? 'Mula LIVE' : 'Diterbitkan'}** · ${published}`),
-      new TextDisplayBuilder().setContent(`${info.description ? `**${info.type === 'twitch' ? 'Strim' : 'Ringkasan'}**\n${safe(info.description, 2000)}\n\n` : ''}${note}`),
+      new TextDisplayBuilder().setContent(`${info.description ? `**${info.type === 'twitch' ? 'Strim' : info.type === 'tiktok' ? (info.kind === 'live' ? 'Status LIVE' : 'Caption') : 'Ringkasan'}**\n${safe(info.description, 2000)}\n\n` : ''}${note}`),
       new TextDisplayBuilder().setContent(`**Pautan asal**\n[${LABELS[info.type]}](${info.link})`)
     );
 }
