@@ -23,7 +23,7 @@ function tiktokVideoLink(value) {
 
 function tiktokFeedUrl(username) {
   const handle = normalizeTikTokUsername(username);
-  return \`https://rsshub.app/tiktok/user/@\${encodeURIComponent(handle)}\`;
+  return 'https://rsshub.app/tiktok/user/@' + encodeURIComponent(handle);
 }
 
 async function tiktokItems(username, options = {}) {
@@ -39,7 +39,7 @@ async function tiktokItems(username, options = {}) {
   });
 
   if (!response.ok) {
-    throw new Error(\`RSSHub TikTok gagal membaca profil (HTTP \${response.status}).\`);
+    throw new Error('RSSHub TikTok gagal membaca profil (HTTP ' + response.status + ').');
   }
 
   const feed = await parser.parseString(await response.text());
@@ -47,9 +47,9 @@ async function tiktokItems(username, options = {}) {
     const date = item.isoDate || item.pubDate || item.date;
     const link = item.link || item.guid || item.id;
     return {
-      key: item.id || item.guid || link || \`\${username}:\${date || item.title}\`,
-      title: clean(item.title || item.contentSnippet || item.description || \`Video baru @\${username}\`),
-      author: clean(item.creator || item.author || feed.title || \`@\${username}\`),
+      key: item.id || item.guid || link || String(username) + ':' + (date || item.title),
+      title: clean(item.title || item.contentSnippet || item.description || 'Video baru @' + username),
+      author: clean(item.creator || item.author || feed.title || '@' + username),
       link,
       date,
       description: clean(item.contentSnippet || item.summary || item.description || item.content).slice(0, 700),
