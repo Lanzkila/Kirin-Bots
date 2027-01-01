@@ -21,7 +21,7 @@ function parseTikTokProfileUrl(url) {
   return {
     type: 'tiktok',
     source: username,
-    url: \`https://www.tiktok.com/@\${username}\`
+    url: 'https://www.tiktok.com/@' + username
   };
 }
 
