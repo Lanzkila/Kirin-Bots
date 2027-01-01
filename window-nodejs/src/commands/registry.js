@@ -92,7 +92,7 @@ const commands = [
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role ping berita'))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan berita MAL'))
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
-  new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi YouTube, Twitch, GitHub dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi YouTube, Twitch, GitHub, TikTok dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah source menggunakan URL channel atau source')
       .addStringOption(o => o.setName('source').setDescription('Platform source').setRequired(true).addChoices(
         { name: 'YouTube channel', value: 'youtube' },
@@ -103,10 +103,10 @@ const commands = [
       .addStringOption(o => o.setName('url').setDescription('URL channel YouTube/Twitch, repository GitHub atau RSS').setMaxLength(2048).setRequired(true)))
     .addSubcommand(s => s.setName('list').setDescription('Senarai sumber'))
     .addSubcommand(s => s.setName('remove').setDescription('Buang sumber').addIntegerOption(o => o.setName('id').setDescription('ID dari /notify list').setMinValue(1).setRequired(true))),
-  new SlashCommandBuilder().setName('social').setDescription('Notifikasi YouTube, Twitch dan GitHub melalui link')
+  new SlashCommandBuilder().setName('social').setDescription('Notifikasi YouTube, Twitch, GitHub dan TikTok melalui link')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah profil, channel, atau repository')
-      .addStringOption(o => o.setName('link').setDescription('Link YouTube, Twitch, atau GitHub').setRequired(true))
+      .addStringOption(o => o.setName('link').setDescription('Link YouTube, Twitch, GitHub, atau profil TikTok').setRequired(true))
       .addChannelOption(o => o.setName('channel').setDescription('Channel notifikasi').addChannelTypes(ChannelType.GuildText).setRequired(true))
       .addRoleOption(o => o.setName('role').setDescription('Role untuk di-ping (pilihan)')))
     .addSubcommand(s => s.setName('list').setDescription('Lihat semua sumber sosial'))
