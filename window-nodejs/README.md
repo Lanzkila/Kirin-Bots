@@ -26,7 +26,7 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - Player skin RGB dengan 14 warna berputar; warna aksen yang sama digunakan pada panel player dan paparan/receipt queue. HEX tersuai turut digunakan pada kedua-duanya (request batal kekal merah).
 - Lyrics panel untuk lagu semasa melalui butang **Lirik lagu** pada panel player, slash command `/lyrics` atau prefix `~lyrics`. LiriQo menggabungkan Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu dan KuGou; LRCLIB kekal sebagai fallback bebas. PetitLyrics diberi keutamaan untuk metadata Jepun, manakala sumber lain dicuba untuk lagu Melayu, Indonesia dan English. Panel menunjukkan provider, menyokong LRC bertimestamp serta pagination. Ketersediaan bergantung pada katalog setiap lagu.
 - AniList lengkap: notifikasi airing, seasonal, jadual season, studio, manga, staff/seiyuu dan trending
-- Notifikasi YouTube, Twitch live, GitHub releases dan TikTok melalui `/notify social add`. TikTok menggunakan RSSHub: tanpa konfigurasi tambahan, bot menggunakan `https://rsshub.app`; untuk RSSHub sendiri, isi `TIKTOK_RSSHUB_URL` dalam `.env`. Feed TikTok bergantung pada akses awam RSSHub dan boleh terjejas oleh sekatan anti-bot TikTok.
+- Notifikasi YouTube, Twitch live, GitHub releases dan TikTok melalui `/notify social add`. TikTok menggunakan satu feed umum daripada RSSHub awam (`https://rsshub.app`) tanpa konfigurasi tambahan. Feed bergantung pada akses RSSHub terhadap profil TikTok awam dan boleh terjejas oleh sekatan anti-bot TikTok.
 - Discord Presence global melalui `/presence set`, `auto`, `status` dan `reset`; Manual/Auto, Playing/Listening/Watching/Competing serta override sebenar daripada Music/Voice. Hanya pemilik bot atau pemilik aplikasi/team boleh mengubah tetapan.
 
 </details>
@@ -115,7 +115,7 @@ Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam 
 /presence reset     Kembali kepada Playing /help dan matikan Auto
 ```
 
-YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. TikTok menerima link profil awam seperti `https://www.tiktok.com/@nama` melalui `/notify social add`. Tetapan `TIKTOK_RSSHUB_URL` adalah pilihan: isi alamat RSSHub sendiri untuk laluan ENV, atau biarkan kosong untuk fallback RSSHub awam. Sumber MAL dan Telegram masih menggunakan URL RSS/feed yang boleh diakses; bot tidak memintas akaun private.
+YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. TikTok menerima link profil awam seperti `https://www.tiktok.com/@nama` melalui `/notify social add` dan sentiasa menggunakan RSSHub awam. Sumber MAL dan Telegram masih menggunakan URL RSS/feed yang boleh diakses; bot tidak memintas akaun private.
 
 </details>
 
