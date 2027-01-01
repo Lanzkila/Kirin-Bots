@@ -7,8 +7,9 @@ test('deduplicates repeated source IDs',t=>{const{db}=fixture(t),item={platform:
 test('rejects unsupported platforms and strips unsafe URLs',t=>{const{db}=fixture(t);assert.throws(()=>db.record({platform:'instagram',title:'X'}));const v=db.record({platform:'twitch',title:'Live',url:'javascript:alert(1)',imageUrl:'https://evil.example/x',key:'live',publishedAt:1799999000000});assert.equal(v.url,null);assert.equal(v.imageUrl,null);});
 
 test('stores TikTok video and LIVE notifications with TikTok CDN thumbnails',t=>{
- const{db}=fixture(t);
+ const{db,advance}=fixture(t);
  const video=db.record({platform:'tiktok',title:'New video',source:'creator',url:'https://www.tiktok.com/@creator/video/123',imageUrl:'https://p16-sign.tiktokcdn.com/video-cover.jpeg',key:'video:123',publishedAt:1799999000000});
+ advance(1800000001000);
  const live=db.record({platform:'tiktok',title:'LIVE started',source:'creator',url:'https://www.tiktok.com/@creator/live',imageUrl:'https://p16-sign-va.tiktokcdn.com/avatar.jpeg',key:'live:456',publishedAt:1799999500000});
  assert.equal(video.platform,'tiktok');
  assert.equal(video.url,'https://www.tiktok.com/@creator/video/123');
