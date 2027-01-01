@@ -71,7 +71,7 @@ test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata',
   assert.equal(items[0].title, 'First TikTok video');
   assert.equal(items[0].author, 'Creator (@creator)');
   assert.equal(items[0].link, 'https://www.tiktok.com/@creator/video/123456789');
-  assert.equal(items[0].date, '2026-12-30T10:00:00Z');
+  assert.equal(items[0].date, '2026-12-30T10:00:00.000Z');
   assert.equal(items[0].description, 'Video description');
 });
 
