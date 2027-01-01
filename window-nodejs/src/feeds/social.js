@@ -214,7 +214,8 @@ function tiktokMessage(source, item, test = false) {
     kind,
     liveStatus
   };
-  const variant = kind === 'live' ? `live:${liveStatus}` : 'video';
+  const liveEvent = kind === 'live' ? (item.liveEvent || 'status') : null;
+  const variant = kind === 'live' ? `live:${liveStatus}:${liveEvent}` : 'video';
   const key = infoKey('tiktok', link, info.date, variant);
   infoCache.delete(key);
   infoCache.set(key, { info, at: Date.now() });
@@ -223,13 +224,15 @@ function tiktokMessage(source, item, test = false) {
   const container = new ContainerBuilder().setAccentColor(kind === 'live' ? 0xFE2C55 : COLORS.tiktok);
   const eventLabel = kind === 'video'
     ? 'VIDEO BAHARU'
-    : liveStatus === 'live' ? 'LIVE BERMULA' : 'LIVE TAMAT';
+    : liveStatus === 'live'
+      ? (liveEvent === 'started' ? 'LIVE BERMULA' : 'SEDANG LIVE')
+      : liveEvent === 'ended' ? 'LIVE TAMAT' : 'TIDAK LIVE';
   container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
     `-# 🎵 TIKTOK • ${eventLabel}${test ? ' • UJIAN' : ''}`
   ));
 
   const heading = new TextDisplayBuilder().setContent(
-    `### ${safe(info.title, 300)}\n**Creator** · ${safe(info.author, 200)}`
+    `### [${safe(info.title, 300)}](${link})\n${safe(info.author, 200)}`
   );
   const image = webLink(item.image);
   if (image) {
@@ -325,16 +328,17 @@ function readCard(message) {
 function restoreInfo(type, link, texts) {
   const unescape = value => String(value || '').replace(/\\([\\`*_{}\[\]()<>#+\-.!|~])/g, '$1').replace(/@\u200b/g, '@');
   const banner = texts.find(text => text.startsWith('-# 🎵 TIKTOK •')) || '';
-  const kind = type === 'tiktok' && banner.includes('LIVE') ? 'live' : (type === 'tiktok' ? 'video' : null);
-  const liveStatus = kind !== 'live' ? null : banner.includes('LIVE BERMULA') ? 'live' : 'offline';
+  const kind = type === 'tiktok' && (banner.includes('LIVE') || banner.includes('SEDANG LIVE') || banner.includes('TIDAK LIVE')) ? 'live' : (type === 'tiktok' ? 'video' : null);
+  const liveStatus = kind !== 'live' ? null : (banner.includes('LIVE BERMULA') || banner.includes('SEDANG LIVE')) ? 'live' : 'offline';
+  const liveEvent = kind !== 'live' ? null : banner.includes('LIVE BERMULA') ? 'started' : banner.includes('LIVE TAMAT') ? 'ended' : 'status';
   const heading = texts.find(text => text.startsWith('### [')) || '';
   const title = /^### \[(.*)\]\(https?:\/\/[^\n]+\)\n([^\n]*)/.exec(heading);
   const timestamp = /<t:(\d{1,12}):f>/.exec(texts.join('\n'));
-  const description = texts.find(text => /^(\*\*Ringkasan\*\*|\*\*Strim\*\*)\n/.test(text)) || '';
+  const description = texts.find(text => /^(\*\*Ringkasan\*\*|\*\*Strim\*\*|\*\*Caption\*\*|\*\*Status\*\*)\n/.test(text)) || '';
   return {
     type, link, title: unescape(title?.[1]) || 'Kemas kini sosial', author: unescape(title?.[2]),
     description: unescape(description.replace(/^\*\*[^\n]+\*\*\n/, '')),
-    date: timestamp ? Number(timestamp[1]) * 1000 : null, recovered: true, kind, liveStatus
+    date: timestamp ? Number(timestamp[1]) * 1000 : null, recovered: true, kind, liveStatus, liveEvent
   };
 }
 
@@ -372,7 +376,7 @@ async function component(i) {
   const link = webLink(buttons.find(button => button.style === ButtonStyle.Link)?.url, match[1]);
   const restored = restoreInfo(match[1], link, texts);
   const variant = restored.type === 'tiktok'
-    ? (restored.kind === 'live' ? `live:${restored.liveStatus}` : 'video')
+    ? (restored.kind === 'live' ? `live:${restored.liveStatus}:${restored.liveEvent}` : 'video')
     : '';
   if (!buttons.some(button => button.custom_id === i.customId) || !link || infoKey(match[1], link, restored.date, variant) !== match[2]) {
     await reply('❌ Maklumat kad ini tidak dapat dibaca.'); return true;
