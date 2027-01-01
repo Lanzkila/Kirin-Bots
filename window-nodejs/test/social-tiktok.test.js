@@ -76,6 +76,7 @@ test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata',
   assert.equal(items[0].date, '2026-12-30T10:00:00.000Z');
   assert.equal(items[0].description, 'Video description');
   assert.equal(items[0].image, 'https://p16-sign.tiktokcdn.com/video-cover.jpeg');
+});
 
 test('TikTok video items fall back to the creator avatar when a cover is absent', async () => {
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
@@ -97,8 +98,6 @@ test('TikTok video items fall back to the creator avatar when a cover is absent'
   });
   assert.equal(items[0].image, 'https://p16-sign.tiktokcdn.com/avatar.jpeg');
 });
-});
-
 
 const TIKTOK_LIVE_RSS = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
