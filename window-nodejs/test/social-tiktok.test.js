@@ -13,6 +13,7 @@ const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
     <title>First TikTok video</title>
     <link rel="alternate" href="https://www.tiktok.com/@creator/video/123456789" />
     <published>2026-12-30T10:00:00Z</published>
+    <description><![CDATA[<video controls loop poster="https://p16-sign.tiktokcdn.com/video-cover.jpeg"><source src="https://v16.tiktokcdn.com/video.mp4" /></video>]]></description>
     <summary>Video description</summary>
   </entry>
 </feed>`;
@@ -74,6 +75,28 @@ test('tiktokItems parses an RSSHub Atom feed and normalizes its video metadata',
   assert.equal(items[0].link, 'https://www.tiktok.com/@creator/video/123456789');
   assert.equal(items[0].date, '2026-12-30T10:00:00.000Z');
   assert.equal(items[0].description, 'Video description');
+  assert.equal(items[0].image, 'https://p16-sign.tiktokcdn.com/video-cover.jpeg');
+
+test('TikTok video items fall back to the creator avatar when a cover is absent', async () => {
+  const feed = `<?xml version="1.0" encoding="UTF-8"?>
+  <rss version="2.0">
+    <channel>
+      <title>Creator (@creator)</title>
+      <image><url>https://p16-sign.tiktokcdn.com/avatar.jpeg</url><title>Creator</title><link>https://www.tiktok.com/@creator</link></image>
+      <item>
+        <guid>tiktok-video-no-cover</guid>
+        <title>Video without cover metadata</title>
+        <link>https://www.tiktok.com/@creator/video/987654321</link>
+        <pubDate>Tue, 30 Dec 2026 10:00:00 GMT</pubDate>
+      </item>
+    </channel>
+  </rss>`;
+  const items = await tiktokItems('creator', {
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => feed }),
+    signal: AbortSignal.timeout(1000)
+  });
+  assert.equal(items[0].image, 'https://p16-sign.tiktokcdn.com/avatar.jpeg');
+});
 });
 
 
@@ -141,6 +164,8 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   assert.match(videoJson, /Tonton Video/);
   assert.match(liveJson, /LIVE BERMULA/);
   assert.match(liveJson, /Masuk LIVE/);
+  assert.match(liveJson, /Status dikemas kini/);
+  assert.match(liveJson, /Profil Creator/);
   assert.match(endedJson, /LIVE TAMAT/);
   assert.match(endedJson, /Buka Profil/);
 });

@@ -9,6 +9,31 @@ function clean(value = '') {
   return String(value || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+function safeImage(value) {
+  const candidate = typeof value === 'string' ? value : value?.url || value?.href || value?.$?.url;
+  try {
+    const url = new URL(String(candidate || ''));
+    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    return url.href.replaceAll('(', '%28').replaceAll(')', '%29');
+  } catch {
+    return null;
+  }
+}
+
+function extractVideoCover(value) {
+  const html = String(value || '').replace(/&amp;/gi, '&');
+  const patterns = [
+    /\bposter\s*=\s*["']([^"']+)["']/i,
+    /<img\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/i
+  ];
+  for (const pattern of patterns) {
+    const match = pattern.exec(html);
+    const image = match ? safeImage(match[1]) : null;
+    if (image) return image;
+  }
+  return null;
+}
+
 function tiktokVideoLink(value) {
   try {
     const url = new URL(String(value || ''));
@@ -43,6 +68,7 @@ async function tiktokItems(username, options = {}) {
   }
 
   const feed = await parser.parseString(await response.text());
+  const profileImage = safeImage(feed.image?.url || feed.image?.href || feed.itunes?.image || feed['media:thumbnail']?.$?.url);
   const items = (feed.items || []).map(item => {
     const date = item.isoDate || item.pubDate || item.date;
     const link = item.link || item.guid || item.id;
@@ -54,11 +80,13 @@ async function tiktokItems(username, options = {}) {
       link,
       date,
       description: clean(item.contentSnippet || item.summary || item.description || item.content).slice(0, 700),
-      image: item.enclosure?.url || item.itunes?.image || item['media:content']?.$?.url || null
+      image: safeImage(item.enclosure?.url || item.itunes?.image || item['media:content']?.$?.url || item['media:thumbnail']?.$?.url || item.image?.url)
+        || extractVideoCover(item.description || item.content || item['content:encoded'])
+        || profileImage
     };
   }).filter(item => item.key && tiktokVideoLink(item.link));
 
   return items;
 }
 
-module.exports = { tiktokFeedUrl, tiktokItems };
+module.exports = { tiktokFeedUrl, tiktokItems, extractVideoCover };

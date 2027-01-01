@@ -8,6 +8,7 @@ const db = require('../storage/advanced-store');
 const errorLog = require('../core/error-log');
 const notificationFeed = require('../storage/notification-feed');
 const { parseTikTokProfileUrl, tiktokItems, tiktokLiveItem } = require('./tiktok');
+const { buildTikTokPanel } = require('./tiktok/panel');
 
 const parser = new Parser();
 const COLORS = { youtube: 0xFF0000, twitch: 0x9146FF, github: 0x8B949E, tiktok: 0x111111 };
@@ -222,56 +223,7 @@ function tiktokMessage(source, item, test = false) {
   infoCache.set(key, { info, at: Date.now() });
   while (infoCache.size > INFO_LIMIT) infoCache.delete(infoCache.keys().next().value);
 
-  const container = new ContainerBuilder().setAccentColor(kind === 'live' ? 0xFE2C55 : COLORS.tiktok);
-  const eventLabel = kind === 'video'
-    ? 'VIDEO BAHARU'
-    : liveStatus === 'live'
-      ? (liveEvent === 'started' ? 'LIVE BERMULA' : 'SEDANG LIVE')
-      : liveEvent === 'ended' ? 'LIVE TAMAT' : 'TIDAK LIVE';
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-    `-# 🎵 TIKTOK • ${eventLabel}${test ? ' • UJIAN' : ''}`
-  ));
-
-  const heading = new TextDisplayBuilder().setContent(
-    `### [${safe(info.title, 300)}](${link})\n${safe(info.author, 200)}`
-  );
-  const image = webLink(item.image);
-  if (image) {
-    container.addSectionComponents(new SectionBuilder().addTextDisplayComponents(heading)
-      .setThumbnailAccessory(new ThumbnailBuilder().setURL(image).setDescription(crop(info.title, 100))));
-  } else {
-    container.addTextDisplayComponents(heading);
-  }
-
-  if (info.description) {
-    container.addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `**${kind === 'live' ? 'Status' : 'Caption'}**\n${safe(info.description, 700)}`
-    ));
-  }
-
-  const dateLabel = kind === 'live' ? 'Mula LIVE' : 'Diterbitkan';
-  const published = info.date === null ? 'Tarikh tidak tersedia' : `<t:${Math.floor(info.date / 1000)}:f>`;
-  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(`-# ${dateLabel}: ${published}`));
-  container.addSeparatorComponents(new SeparatorBuilder());
-
-  const profileUrl = webLink(source.url || `https://www.tiktok.com/@${encodeURIComponent(source.source)}`, 'tiktok');
-  const primaryLabel = kind === 'live'
-    ? liveStatus === 'live' ? 'Masuk LIVE' : 'Buka Profil'
-    : 'Tonton Video';
-  const row = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel(primaryLabel).setURL(link)
-  );
-  if (profileUrl && profileUrl !== link) {
-    row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Link).setLabel('Profil Creator').setURL(profileUrl));
-  }
-  row.addComponents(new ButtonBuilder().setStyle(ButtonStyle.Secondary).setEmoji('ℹ️')
-    .setCustomId(`social_info:open:tiktok:${key}`));
-  container.addActionRowComponents(row);
-
-  const roleId = /^\d{17,20}$/.test(String(source.roleId || '')) ? source.roleId : null;
-  const components = roleId ? [new TextDisplayBuilder().setContent(`<@&${roleId}>`).toJSON()] : [];
-  components.push(container.toJSON());
-  return { flags: MessageFlags.IsComponentsV2, components, allowedMentions: { parse: [], roles: roleId ? [roleId] : [] } };
+  return buildTikTokPanel(source, item, info, key, test);
 }
 
 function message(source, item, test = false) {
