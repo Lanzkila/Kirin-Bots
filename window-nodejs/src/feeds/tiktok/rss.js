@@ -47,6 +47,7 @@ async function tiktokItems(username, options = {}) {
     const date = item.isoDate || item.pubDate || item.date;
     const link = item.link || item.guid || item.id;
     return {
+      kind: 'video',
       key: item.id || item.guid || link || String(username) + ':' + (date || item.title),
       title: clean(item.title || item.contentSnippet || item.description || 'Video baru @' + username),
       author: clean(item.creator || item.author || feed.title || '@' + username),
