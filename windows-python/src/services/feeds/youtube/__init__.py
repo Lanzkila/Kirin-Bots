@@ -1,8 +1,8 @@
 """YouTube channel Atom provider."""
 from __future__ import annotations
 
+import re
 from typing import Any
-from urllib.parse import urlsplit
 
 from services.social_sources import parse_social_link
 
@@ -10,7 +10,7 @@ from services.social_sources import parse_social_link
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
     raw = str(value or "").strip()
     if raw.startswith("UC") and len(raw) == 24:
-        if not raw[2:].isalnum() and any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" for char in raw[2:]):
+        if not re.fullmatch(r"UC[A-Za-z0-9_-]{22}", raw):
             raise ValueError("YouTube Channel ID tidak sah.")
         return {"type": "youtube", "source": raw, "url": f"https://www.youtube.com/channel/{raw}"}
     parsed = parse_social_link(raw)
