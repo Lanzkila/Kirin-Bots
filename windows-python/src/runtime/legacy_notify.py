@@ -269,7 +269,10 @@ class LegacyNotifyRuntime:
         await asyncio.to_thread(self.store.update_guild_fields, guild_id, patch)
 
     async def _items(self, feed: Mapping[str, Any]) -> Any:
-        result = await fetch_source(feed, self.social_sources)
+        if str(feed.get("type")) == "rss":
+            result = await self.rss_fetcher(str(feed.get("feedUrl") or feed.get("source") or ""))
+        else:
+            result = await fetch_source(feed, self.social_sources)
         if str(feed.get("type")) == "tiktok":
             return result
         if not isinstance(result, list):
@@ -387,7 +390,14 @@ class LegacyNotifyRuntime:
                 self.logger.exception("[Notify] Sejarah feed gagal disimpan.")
         return sent
 
-    async def _poll_tiktok(self, guild_id: str, feed: dict[str, Any], channel: Any) -> None:
+    async def _poll_tiktok(
+        self,
+        guild_id: str,
+        feed: dict[str, Any],
+        channel: Any,
+        feeds: list[Mapping[str, Any]],
+        migration_marker: object | None,
+    ) -> None:
         snapshot = await self._items(feed)
         errors = list(snapshot.get("errors") or [])
         videos = list(snapshot.get("videos") or [])
@@ -446,7 +456,7 @@ class LegacyNotifyRuntime:
 
         feed["lastError"] = " | ".join(str(error) for error in errors)[:300] if errors else None
         feed["lastCheckedAt"] = now_ms
-        await self._save(guild_id, [feed] if False else self._active_feeds, social_migrated_at=self._migration_marker)
+        await self._save(guild_id, feeds, social_migrated_at=migration_marker)
 
     async def _poll_guild(self, guild: Any) -> None:
         guild_id = str(getattr(guild, "id", "") or "")
@@ -458,8 +468,7 @@ class LegacyNotifyRuntime:
         dirty = not isinstance(raw, list) or len(feeds) != len(raw)
         migrated = migrate_legacy_social(state)
         dirty = dirty or migrated
-        self._active_feeds = feeds
-        self._migration_marker = state.get("socialMigratedAt")
+        migration_marker = state.get("socialMigratedAt")
         for index, feed in enumerate(feeds[:MAX_FEEDS]):
             dirty = migrate_feed_state(state, index, feed) or dirty
             kind = str(feed.get("type") or "").lower()
@@ -471,12 +480,12 @@ class LegacyNotifyRuntime:
                 channel = await self._channel(guild, channel_id)
                 if channel is None:
                     if dirty:
-                        await self._save(guild_id, feeds, social_migrated_at=self._migration_marker if migrated else None)
+                        await self._save(guild_id, feeds, social_migrated_at=migration_marker if migrated else None)
                         dirty = False
                     continue
                 if kind == "tiktok":
                     # TikTok maintains independent video and LIVE checkpoints.
-                    await self._poll_tiktok(guild_id, feed, channel)
+                    await self._poll_tiktok(guild_id, feed, channel, feeds, migration_marker if migrated else None)
                     dirty = False
                     continue
                 items = await self._items(feed)
@@ -516,14 +525,10 @@ class LegacyNotifyRuntime:
                 dirty = True
                 self.logger.warning("[Notify] Poll %s (%s) gagal: %s", kind, source[:100], _short(error, 180))
             if dirty:
-                await self._save(guild_id, feeds, social_migrated_at=self._migration_marker if migrated else None)
+                await self._save(guild_id, feeds, social_migrated_at=migration_marker if migrated else None)
                 dirty = False
         if dirty:
-            await self._save(guild_id, feeds, social_migrated_at=self._migration_marker if migrated else None)
-        # Never retain state for the next guild iteration.
-        self._active_feeds = []
-        self._migration_marker = None
-
+            await self._save(guild_id, feeds, social_migrated_at=migration_marker if migrated else None)
     async def poll_once(self) -> None:
         if self.client is None or self._lock.locked():
             return
@@ -587,8 +592,10 @@ class LegacyNotifyRuntime:
                 await _respond(ctx, "Command ini memerlukan permission Manage Server.")
                 return
             state = await self._guild_state(ctx.guild.id)
-            migrate_legacy_social(state)
+            migrated = migrate_legacy_social(state)
             feeds = state.get("feeds") if isinstance(state.get("feeds"), list) else []
+            if migrated:
+                await self._save(ctx.guild.id, feeds, social_migrated_at=state.get("socialMigratedAt"))
             rows = [
                 f"{index}. **{LABELS.get(str(item.get('type')), str(item.get('type')).upper())}** — "
                 f"{_short(item.get('url') or item.get('source'), 180)} → <#{item.get('channelId')}>"
