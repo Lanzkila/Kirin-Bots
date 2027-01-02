@@ -7,7 +7,8 @@ Python uses `snake_case` for module filenames while preserving the Node.js featu
 | `adult-commands.js`, `adult.js`, `adult-publisher.js` | `runtime/publishers.py`, `core/publisher_policy.py` |
 | `adult-link-preview.js` | `core/publisher_policy.py` |
 | `advanced.js` | `runtime/advanced.py`, `runtime/legacy_notify.py`, `services/notification_feed.py` |
-| `feeds/*` | `runtime/legacy_notify.py`, `services/feeds/registry.py`, `services/feeds/shared/`, `services/feeds/{youtube,twitch,github,tiktok,instagram,bluesky,mastodon,medium,tumblr,substack,rss}/` |
+| `feeds/*` | `runtime/feeds/{common,manager,poller,delivery,subscriptions}.py`, `services/feeds/registry.py`, `services/feeds/shared/`, `services/feeds/{youtube,twitch,github,tiktok,instagram,bluesky,mastodon,medium,tumblr,substack,rss}/` |
+
 | `advanced-store.js` | `storage/advanced_store.py` |
 | `anilist.js` | `runtime/anilist.py`, `services/anilist.py` |
 | `anilist-feed.js` | `services/anime_discovery.py` |
