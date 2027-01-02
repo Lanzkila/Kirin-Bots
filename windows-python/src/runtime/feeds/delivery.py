@@ -60,7 +60,13 @@ class FeedDeliveryMixin:
         guild_id: object | None = None,
         test: bool = False,
     ) -> Any:
-        payload = {"embed": self._embed(feed, item, test=test), "allowed_mentions": {"parse": []}}
+        role_id = str(feed.get("roleId") or "").strip()
+        allowed_mentions = {"parse": [], "roles": [role_id] if role_id.isdigit() else []}
+        payload = {
+            "content": f"<@&{role_id}>" if role_id.isdigit() else None,
+            "embed": self._embed(feed, item, test=test),
+            "allowed_mentions": allowed_mentions,
+        }
         source = f"Notify/{str(feed.get('type') or 'feed').upper()}"
         if self.notifications is not None:
             sent = await self.notifications.send_or_queue(channel, payload, source=source)
