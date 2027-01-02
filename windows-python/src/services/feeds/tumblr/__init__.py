@@ -2,12 +2,12 @@
 from __future__ import annotations
 from typing import Any
 from urllib.parse import urlsplit
-from ..shared.urls import public_url, decode_path
+from ..shared.urls import validated_public_url, decode_path
 from ..shared.rss import read
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    safe = public_url(value)
+    safe = await validated_public_url(value)
     parts = urlsplit(safe)
     host = (parts.hostname or "").lower()
     segments = decode_path(parts.path)
