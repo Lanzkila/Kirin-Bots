@@ -8,7 +8,7 @@ from ..shared.rss import read
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    host, path, _ = host_path(value)
+    host, path, _ = await host_path(value)
     parts = decode_path(path)
     if host != "bsky.app" or len(parts) not in {2, 3} or parts[0] != "profile" or (len(parts) == 3 and parts[2] != "rss"):
         raise ValueError("URL Bluesky mesti berupa profil bsky.app/profile/handle.")
