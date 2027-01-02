@@ -2,12 +2,12 @@
 from __future__ import annotations
 from typing import Any
 from urllib.parse import quote, urlsplit
-from ..shared.urls import public_url, decode_path
+from ..shared.urls import validated_public_url, decode_path
 from ..shared.rss import read
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    safe = public_url(value)
+    safe = await validated_public_url(value)
     parts = urlsplit(safe)
     paths = decode_path(parts.path)
     name = ""
@@ -24,7 +24,7 @@ async def resolve(value: object, client: Any = None) -> dict[str, str]:
 
 async def fetch(feed: dict[str, Any], client: Any = None) -> list[dict[str, Any]]:
     source = str(feed.get("source") or feed.get("url") or "")
-    parsed = urlsplit(public_url(source))
+    parsed = urlsplit(await validated_public_url(source))
     handle = parsed.path.rsplit("@", 1)[-1].strip("/")
     url = feed.get("feedUrl") or f"{parsed.scheme}://{parsed.netloc}/users/{quote(handle)}.rss"
     return await read(url, author=source)
