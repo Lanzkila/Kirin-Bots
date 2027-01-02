@@ -55,7 +55,7 @@ class UnifiedNotificationDataStore(context: Context) {
         val now = System.currentTimeMillis()
         val safeSource = UnifiedNotificationPolicy.clean(source, 180)
         val safeBody = UnifiedNotificationPolicy.clean(body, MAX_BODY)
-        val safeUrl = UnifiedNotificationPolicy.safeSourceUrl(safePlatform, url)
+        val safeUrl = UnifiedNotificationPolicy.safeItemUrl(url)
         val safeImage = UnifiedNotificationPolicy.safeImageUrl(imageUrl)
         val eventTime = (publishedAt ?: now).takeIf { it > 0L }?.coerceAtMost(now + MAX_FUTURE_SKEW_MS) ?: now
         val identityKey = UnifiedNotificationPolicy.clean(key, 240).ifBlank { safeUrl.orEmpty() }
@@ -207,6 +207,8 @@ internal object UnifiedNotificationPolicy {
         val allowed = fixedSourceHosts[platform] ?: return null
         return safeHttpsUrl(value, allowed)
     }
+
+    fun safeItemUrl(value: String?): String? = safePublicHttpsUrl(value)
 
     fun safeImageUrl(value: String?): String? = safeHttpsUrl(value, imageHosts)
 

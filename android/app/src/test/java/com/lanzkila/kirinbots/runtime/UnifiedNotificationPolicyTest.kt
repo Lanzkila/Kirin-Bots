@@ -53,6 +53,11 @@ class UnifiedNotificationPolicyTest {
         assertNull(UnifiedNotificationPolicy.safeSourceUrl("rss", "https://127.0.0.1/feed.xml"))
         assertNull(UnifiedNotificationPolicy.safeSourceUrl("mastodon", "https://printer.local/@user"))
         assertNull(UnifiedNotificationPolicy.safeSourceUrl("instagram", "https://rsshub.app/picnob/user/name"))
+        assertEquals(
+            "https://www.picnob.com/post/123",
+            UnifiedNotificationPolicy.safeItemUrl("https://www.picnob.com/post/123")
+        )
+        assertNull(UnifiedNotificationPolicy.safeItemUrl("https://printer.local/post/123"))
     }
 
     @Test
