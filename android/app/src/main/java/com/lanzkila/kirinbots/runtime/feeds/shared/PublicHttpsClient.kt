@@ -155,7 +155,12 @@ class PublicHttpsClient {
             if (value.isNullOrBlank() || value.length > 2048) return null
             val uri = runCatching { URI(value.trim()) }.getOrNull() ?: return null
             if (!uri.scheme.equals("https", true) || uri.host.isNullOrBlank() ||
-                uri.rawUserInfo != null || uri.port != -1
+                uri.rawUserInfo != null || uri.port != -1 || uri.fragment != null
+            ) return null
+            val host = uri.host.lowercase(Locale.ROOT).trimEnd('.')
+            if (host == "localhost" ||
+                listOf(".localhost", ".local", ".localdomain", ".internal", ".lan", ".home", ".test").any(host::endsWith) ||
+                host.matches(Regex("^[0-9.]+$")) || host.contains(":") || host.startsWith("[")
             ) return null
             return runCatching { uri.toASCIIString() }.getOrNull()
         }

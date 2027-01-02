@@ -9,6 +9,7 @@ class MediumProvider(http:PublicHttpsClient,reader:RssFeedReader):RssBackedProvi
    path=="/feed" || path.startsWith("/feed/")->path
    path.startsWith("/@") || path.startsWith("/tag/") || path.isNotBlank()->"/feed$path"
    uri.host.lowercase().endsWith(".medium.com")->"/feed"
+   !uri.host.lowercase().let { it=="medium.com"||it=="www.medium.com" } && path.isBlank()->"/feed"
    else->throw IllegalArgumentException("Masukkan URL profil, publication atau topic Medium.")
   }
   val base="${uri.scheme}://${uri.rawAuthority}"; val source="$base$path"

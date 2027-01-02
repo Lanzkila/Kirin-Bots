@@ -21,8 +21,9 @@ class TwitchProvider(context:android.content.Context):FeedProvider {
  override suspend fun resolve(value:String):FeedDefinition {
   val u=PublicHttpsClient.validatePublicHttps(value.trim()); val uri=URI(u)
   require(uri.host.lowercase() in setOf("twitch.tv","www.twitch.tv","m.twitch.tv")) { "Untuk source Twitch, masukkan URL channel Twitch." }
-  val login=uri.path.trim('/').split('/').firstOrNull().orEmpty().lowercase()
-  require(LOGIN.matches(login)&&login !in RESERVED) { "Masukkan pautan profil Twitch yang sah." }
+  val parts=uri.path.trim('/').split('/').filter(String::isNotBlank)
+  val login=parts.singleOrNull().orEmpty().lowercase()
+  require(LOGIN.matches(login)&&login !in RESERVED) { "URL Twitch mesti berupa pautan channel seperti https://www.twitch.tv/nama." }
   val canonical="https://www.twitch.tv/$login"
   return FeedDefinition(type,login,canonical,canonical)
  }
@@ -57,5 +58,5 @@ class TwitchProvider(context:android.content.Context):FeedProvider {
   tokenUntil=System.currentTimeMillis()+(lifetime-60L).coerceAtLeast(60L)*1000L
   return accessToken!!
  }
- companion object { private val LOGIN=Regex("^[a-z0-9_]{3,25}$");private val RESERVED=setOf("directory","downloads","jobs","p","videos","clip") }
+ companion object { private val LOGIN=Regex("^[a-z0-9_]{1,25}$");private val RESERVED=setOf("directory","downloads","jobs","p","videos","clip") }
 }

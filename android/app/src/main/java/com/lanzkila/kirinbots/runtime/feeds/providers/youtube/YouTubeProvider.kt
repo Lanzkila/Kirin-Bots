@@ -10,7 +10,9 @@ class YouTubeProvider(http:PublicHttpsClient,reader:RssFeedReader):RssBackedProv
   val id=when {
    p.size>=2 && p[0]=="channel" && CHANNEL.matches(p[1])->p[1]
    p.firstOrNull()?.startsWith("@")==true || p.firstOrNull() in setOf("c","user") -> {
-    val page=http.getText(u,"text/html","Mozilla/5.0 (compatible; KirinBots/0.9)")
+    val page=http.getText(u,"text/html","Mozilla/5.0 (compatible; KirinBot/2.x)")
+    val finalHost=runCatching { URI(page.finalUrl).host?.lowercase() }.getOrNull()
+    require(finalHost in HOSTS) { "Redirect URL YouTube tidak sah." }
     CHANNEL_PATTERNS.firstNotNullOfOrNull { it.find(page.body)?.groupValues?.get(1) }
    }
    else->null
