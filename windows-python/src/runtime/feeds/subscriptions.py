@@ -40,7 +40,7 @@ class FeedSubscriptionsMixin:
             "source", str, description="Platform feed",
             choices=["youtube", "twitch", "github", "tiktok", "instagram", "bluesky", "mastodon", "medium", "tumblr", "substack", "rss"],
         )
-        @bridge.bridge_option("url", str, description="URL channel, profil, repository atau RSS/Atom", min_length=8, max_length=2048)
+        @bridge.bridge_option("url", str, description="URL channel, profil, repository atau RSS/Atom", min_length=3, max_length=2048)
         async def notify_add(ctx: Any, source: str, url: str) -> None:
             if not admin(ctx):
                 await _respond(ctx, "Command ini memerlukan permission Manage Server.")
