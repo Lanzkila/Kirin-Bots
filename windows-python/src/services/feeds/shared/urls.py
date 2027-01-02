@@ -12,8 +12,12 @@ def public_url(value: object) -> str:
     return normalize_public_feed_url(str(value or "").strip())
 
 
+async def validated_public_url(value: object) -> str:
+    return await asyncio.to_thread(public_url, value)
+
+
 async def host_path(value: object) -> tuple[str, str, str]:
-    safe = await asyncio.to_thread(public_url, value)
+    safe = await validated_public_url(value)
     parts = urlsplit(safe)
     return parts.hostname or "", parts.path or "/", parts.scheme
 
