@@ -6,7 +6,7 @@ import re
 from typing import Any
 from urllib.parse import quote, urlsplit
 
-from ..shared.urls import public_url
+from ..shared.urls import validated_public_url
 from ..shared.rss import read
 
 
@@ -18,7 +18,7 @@ def normalize_username(value: object) -> str:
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    safe = public_url(value)
+    safe = await validated_public_url(value)
     parts = urlsplit(safe)
     segments = [part for part in parts.path.split("/") if part]
     if (parts.hostname or "").lower() not in {"tiktok.com", "www.tiktok.com", "m.tiktok.com"} or len(segments) != 1 or not segments[0].startswith("@"):
