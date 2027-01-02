@@ -604,10 +604,25 @@ function feedUrl(f) {
 }
 
 function feedItem(item) {
+  const rawTitle = item.title || item.contentSnippet || item.summary || item.description || item.content || 'Kemas kini baru';
+  const plainTitle = String(rawTitle)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 320);
+  let link = '';
+  try {
+    const parsed = new URL(String(item.link || ''));
+    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && !parsed.port) {
+      link = parsed.href;
+    }
+  } catch {}
   return {
-    key: item.guid || item.id || item.link,
-    title: item.title,
-    link: item.link,
+    key: item.guid || item.id || link || null,
+    title: escapeMarkdown(plainTitle.replace(/@/g, '@\u200b')) || 'Kemas kini baru',
+    link,
     date: item.pubDate || item.isoDate
   };
 }
@@ -739,7 +754,10 @@ async function poll(client) {
 
         const unseen = unseenFeedItems(f, items);
         for (const item of unseen) {
-          await channel.send(`🔔 **${item.title || 'Kemas kini baru'}**\n${item.link || ''}`);
+          await channel.send({
+          content: '🔔 **' + (item.title || 'Kemas kini baru') + '**' + (item.link ? '\n' + item.link : ''),
+          allowedMentions: { parse: [] }
+        });
           f.lastKey = item.key;
           f.lastSeenAt = itemTime(item) || Date.now();
           db.write();
@@ -772,6 +790,6 @@ async function poll(client) {
 
 module.exports = {
   onMessage, onVoice, interaction, poll, restore, checkpointVoice, component,
-  notificationChannelId
+  notificationChannelId, feedItem
 };
 
