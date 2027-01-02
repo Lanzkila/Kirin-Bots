@@ -1,12 +1,12 @@
 """Generic public RSS/Atom provider."""
 from __future__ import annotations
 from typing import Any
-from ..shared.urls import public_url
+from ..shared.urls import validated_public_url
 from ..shared.rss import read
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    url = public_url(value)
+    url = await validated_public_url(value)
     return {"type": "rss", "source": url, "url": url, "feedUrl": url}
 
 
