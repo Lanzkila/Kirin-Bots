@@ -17,7 +17,7 @@ const {
   parseIcyStationInfo,
   parseIcyMetadataBlock,
   lookupTrackArtwork
-} = require('../src/kirin-radio');
+} = require('../src/radio/service');
 
 test('blocks private, loopback, link-local and reserved addresses', () => {
   for (const address of [

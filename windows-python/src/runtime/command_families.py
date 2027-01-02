@@ -228,7 +228,7 @@ def register_command_families(bot: Any, *, discord_module: Any, logger: logging.
     _append_child(anilist, _take_root(bot, roots, "watchlist"))
 
     # Notifications use one entry point with one subgroup per provider or feature.
-    for name in ("malnews", "social", "telegram", "quiet", "healthwatch"):
+    for name in ("malnews", "telegram", "quiet", "healthwatch"):
         _append_child(notify, _take_root(bot, roots, name))
     _move(notify, bot, roots, "notiftest")
     _move(notify, bot, roots, "sources")

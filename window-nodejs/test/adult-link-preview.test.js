@@ -8,7 +8,7 @@ const {
   hostAllowed,
   extractPageInfo,
   fetchPageInfo
-} = require('../src/adult-link-preview');
+} = require('../src/adult/link-preview');
 
 test('extracts Open Graph metadata and resolves relative preview images', () => {
   const html = [

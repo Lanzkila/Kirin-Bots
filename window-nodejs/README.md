@@ -26,7 +26,10 @@ Bot Discord berasaskan Node.js dengan welcome, leave, auto-role, log dan moderat
 - Player skin RGB dengan 14 warna berputar; warna aksen yang sama digunakan pada panel player dan paparan/receipt queue. HEX tersuai turut digunakan pada kedua-duanya (request batal kekal merah).
 - Lyrics panel untuk lagu semasa melalui butang **Lirik lagu** pada panel player, slash command `/lyrics` atau prefix `~lyrics`. LiriQo menggabungkan Apple Music, YouTube Music, PetitLyrics, NetEase, Unison, QQ Music, Kuwo, Migu dan KuGou; LRCLIB kekal sebagai fallback bebas. PetitLyrics diberi keutamaan untuk metadata Jepun, manakala sumber lain dicuba untuk lagu Melayu, Indonesia dan English. Panel menunjukkan provider, menyokong LRC bertimestamp serta pagination. Ketersediaan bergantung pada katalog setiap lagu.
 - AniList lengkap: notifikasi airing, seasonal, jadual season, studio, manga, staff/seiyuu dan trending
-- Notifikasi YouTube, Twitch live, GitHub releases dan RSS (termasuk feed MAL/Telegram/TikTok yang tersedia)
+- Semua sumber notifikasi menggunakan satu laluan `/notify add`: pilih `Source` dalam dropdown sedia ada, kemudian isi `URL`. Pilihan termasuk YouTube, Twitch, GitHub, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS/Atom. Setiap platform mempunyai modul tersendiri di `src/feeds/<platform>/`; `src/feeds/index.js` menyelaraskan pendaftaran, polling, checkpoint dan penghantaran. Data langganan disimpan dalam `data/advanced.json` pada `guilds[].feeds[]`.
+- TikTok hanya menerima profil awam. Video dan LIVE menggunakan feed RSSHub berasingan (`/tiktok/user/@username` dan `/tiktok/live/@username`) tanpa TikTok ENV tambahan. Kad video memaparkan cover, avatar, nama/handle, caption, bio dan tarikh; kad LIVE memaparkan status, tajuk, bio dan butang masuk ke LIVE/profil. Checkpoint video dan LIVE disimpan berasingan. RSSHub boleh terjejas oleh sekatan anti-bot TikTok.
+- Instagram menggunakan laluan RSSHub awam berasaskan scraper (Picnob/Picuki). Ia pilihan best-effort: feed boleh gagal akibat perubahan sekatan Instagram atau gangguan penyedia RSSHub. Tiada login Instagram, akses akaun private atau pintasan anti-bot. Facebook dan X tidak disediakan kerana tiada laluan feed awam yang boleh diharap dalam integrasi ini.
+- Bluesky menggunakan RSS profil awam; Mastodon bergantung pada keterlihatan akaun dan RSS instance; Medium, Tumblr dan Substack menggunakan endpoint feed awam masing-masing. Feed RSS/Atom umum kekal tersedia untuk sumber lain.
 - Discord Presence global melalui `/presence set`, `auto`, `status` dan `reset`; Manual/Auto, Playing/Listening/Watching/Competing serta override sebenar daripada Music/Voice. Hanya pemilik bot atau pemilik aplikasi/team boleh mengubah tetapan.
 
 </details>
@@ -99,7 +102,9 @@ Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam 
 ```text
 /setaichannel       Channel yang semua mesejnya dibalas AI
 /settempvoice       Voice channel pencipta bilik sementara
-/notify add         YouTube Channel ID, GitHub owner/repo atau URL RSS
+/notify add         Pilih platform (Source), kemudian masukkan URL profil/channel/feed
+/notify list        Lihat semua sumber dan channel notifikasi
+/notify remove      Buang sumber mengikut ID
 /animeairing        Jadual AniList akan datang
 /anilist seasonal   Senarai anime season
 /anilist schedule   Jadual anime mengikut season/hari
@@ -114,7 +119,7 @@ Gunakan lokasi sebenar pada laptop. Tanda petik biasanya tidak diperlukan dalam 
 /presence reset     Kembali kepada Playing /help dan matikan Auto
 ```
 
-YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. Sumber MAL, Telegram atau TikTok perlu URL RSS/feed yang boleh diakses; bot tidak memintas akaun private.
+YouTube notification memerlukan **Channel ID** seperti `UC...`, bukan nama channel. GitHub memakai format `owner/repository`. Untuk TikTok dan Instagram, masukkan URL profil awam (contoh `https://www.tiktok.com/@nama` atau `https://www.instagram.com/nama/`). TikTok menggunakan RSSHub awam; Instagram bergantung pada scraper awam RSSHub dan tidak dijamin sentiasa tersedia. Bluesky, Mastodon, Medium, Tumblr dan Substack akan ditukar kepada URL feed awam platform masing-masing. Gunakan `/notify list` untuk melihat destinasi setiap feed dan `/notify remove` untuk membuangnya. Sumber MAL dan Telegram masih dikendalikan melalui modul notifikasi masing-masing; bot tidak memintas akaun private.
 
 </details>
 

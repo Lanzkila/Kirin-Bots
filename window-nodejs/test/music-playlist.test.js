@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { isPlaylistUrl, playlistTracksFromMetadata } = require('../src/music-playlist');
+const { isPlaylistUrl, playlistTracksFromMetadata } = require('../src/music/playlist');
 
 test('detects YouTube and YouTube Music playlist URLs', () => {
   assert.equal(isPlaylistUrl('https://music.youtube.com/playlist?list=PLabc123'), true);

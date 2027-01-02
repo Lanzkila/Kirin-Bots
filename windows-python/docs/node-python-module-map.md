@@ -7,6 +7,8 @@ Python uses `snake_case` for module filenames while preserving the Node.js featu
 | `adult-commands.js`, `adult.js`, `adult-publisher.js` | `runtime/publishers.py`, `core/publisher_policy.py` |
 | `adult-link-preview.js` | `core/publisher_policy.py` |
 | `advanced.js` | `runtime/advanced.py`, `runtime/legacy_notify.py`, `services/notification_feed.py` |
+| `feeds/*` | `runtime/feeds/{common,manager,poller,delivery,subscriptions}.py`, `services/feeds/registry.py`, `services/feeds/shared/`, `services/feeds/{youtube,twitch,github,tiktok,instagram,bluesky,mastodon,medium,tumblr,substack,rss}/` |
+
 | `advanced-store.js` | `storage/advanced_store.py` |
 | `anilist.js` | `runtime/anilist.py`, `services/anilist.py` |
 | `anilist-feed.js` | `services/anime_discovery.py` |
@@ -38,7 +40,7 @@ Python uses `snake_case` for module filenames while preserving the Node.js featu
 | `presence.js` | `runtime/presence.py`, `core/presence_policy.py` |
 | `rank-card.js` | `runtime/rank_card.py` |
 | `runtime-lock.js` | `runtime_lock.py` |
-| `social.js` | `runtime/social.py`, `services/social_sources.py` |
+| `social.js` | `services/social_sources.py` (legacy YouTube/Twitch/GitHub client reused by the unified `/notify` manager) |
 | `store.js` | `storage/json_store.py` |
 | `system.js` | `runtime/system.py` |
 | `telegram-bridge.js` | `runtime/telegram_bridge.py`, `services/telegram_api.py`, `storage/telegram_store.py` |

@@ -1,37 +1,38 @@
 require('dotenv').config();
-const { acquireRuntimeLock } = require('./runtime-lock');
+const { acquireRuntimeLock } = require('./core/runtime-lock');
 const releaseRuntimeLock = acquireRuntimeLock(require('node:path').join(__dirname, '..', 'data'));
 process.once('exit', releaseRuntimeLock);
 const {
   Client, GatewayIntentBits, Partials, EmbedBuilder,
   PermissionFlagsBits, Events, MessageFlags
 } = require('discord.js');
-const { getSettings, updateSettings, addWarning, getWarnings, clearWarnings } = require('./store');
-const commandRegistry = require('./commands');
-const advanced = require('./advanced');
-const music = require('./music');
-const radio = require('./kirin-radio');
-const utility = require('./utility');
-const anilist = require('./anilist');
-const malNews = require('./mal-news');
-const social = require('./social');
-const telegramBridge = require('./telegram-bridge');
-const video = require('./video');
-const youtube = require('./youtube');
-const prefixManager = require('./prefix');
-const system = require('./system');
-const help = require('./help');
-const animeCompare = require('./anime-compare');
-const errorLog = require('./error-log');
-const animeTools = require('./anime-tools');
-const community = require('./community');
-const healthWatch = require('./health-watch');
-const notificationCenter = require('./notification-center');
-const l4d2 = require('./l4d2');
-const adultPublisher = require('./adult-publisher');
-const autoLinkPublisher = require('./auto-link-publisher');
-const presence = require('./presence');
-const kirinBackup = require('./kirin-backup');
+const { getSettings, updateSettings, addWarning, getWarnings, clearWarnings } = require('./core/settings-store');
+const commandRegistry = require('./commands/registry');
+const advanced = require('./features/advanced');
+const music = require('./music/player');
+const radio = require('./radio/service');
+const utility = require('./utility/utility');
+const anilist = require('./anime/anilist');
+const malNews = require('./feeds/mal-news');
+const social = require('./feeds/social');
+const feeds = require('./feeds');
+const telegramBridge = require('./integrations/telegram-bridge');
+const video = require('./media/video');
+const youtube = require('./media/youtube');
+const prefixManager = require('./commands/prefix');
+const system = require('./core/system');
+const help = require('./commands/help');
+const animeCompare = require('./anime/compare');
+const errorLog = require('./core/error-log');
+const animeTools = require('./anime/tools');
+const community = require('./community/community');
+const healthWatch = require('./core/health-watch');
+const notificationCenter = require('./notifications/center');
+const l4d2 = require('./l4d2/publisher');
+const adultPublisher = require('./adult/publisher');
+const autoLinkPublisher = require('./publishers/auto-link');
+const presence = require('./core/presence');
+const kirinBackup = require('./backup/kirin-backup');
 const presenceManager = presence.createPresenceManager();
 process.once('exit', () => radio.shutdown());
 
@@ -152,9 +153,9 @@ client.once(Events.ClientReady, ready => {
   advanced.restore(client).catch(console.error);
   notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
   advanced.poll(notifyClient('Notify / Reminder')).catch(console.error);
+  feeds.poll(notifyClient('Feeds')).catch(console.error);
   anilist.poll(notifyClient('AniList')).catch(console.error);
   malNews.poll(notifyClient('MAL News')).catch(console.error);
-  social.poll(notifyClient('Social')).catch(console.error);
   telegramBridge.poll(notifyClient('Telegram')).catch(console.error);
   community.restore(client).catch(console.error);
   healthWatch.poll(client).catch(console.error);
@@ -162,9 +163,9 @@ client.once(Events.ClientReady, ready => {
   setInterval(() => advanced.checkpointVoice(client).catch(console.error), 60_000);
   setInterval(() => notificationCenter.poll(client).catch(console.error), 60_000);
   setInterval(() => advanced.poll(notifyClient('Notify / Reminder')).catch(console.error), 5 * 60_000);
+  setInterval(() => feeds.poll(notifyClient('Feeds')).catch(console.error), 5 * 60_000);
   setInterval(() => anilist.poll(notifyClient('AniList')).catch(console.error), 5 * 60_000);
   setInterval(() => malNews.poll(notifyClient('MAL News')).catch(console.error), 60_000);
-  setInterval(() => social.poll(notifyClient('Social')).catch(console.error), 5 * 60_000);
   setInterval(() => telegramBridge.poll(notifyClient('Telegram')).catch(console.error), 15_000);
   setInterval(() => community.poll(client).catch(console.error), 60_000);
   setInterval(() => healthWatch.poll(client).catch(console.error), 10 * 60_000);
@@ -1021,7 +1022,11 @@ client.on(Events.InteractionCreate, async interaction => {
       await adultPublisher.interaction(interaction);
       return;
     }
-    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing','notify'].includes(name)) {
+    if (name === 'notify') {
+      await feeds.interaction(interaction);
+      return;
+    }
+    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing'].includes(name)) {
       await advanced.interaction(interaction);
       return;
     }
@@ -1031,10 +1036,6 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (name === 'malnews') {
       await malNews.interaction(interaction);
-      return;
-    }
-    if (name === 'social') {
-      await social.interaction(interaction);
       return;
     }
     if (name === 'telegram') {

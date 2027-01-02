@@ -9,7 +9,7 @@ const {
   normalizeHexColor,
   resolvePlayerColor,
   resolveQueueColor
-} = require('../src/music-colors');
+} = require('../src/music/colors');
 
 test('keeps the original six RGB colors and adds eight more unique colors', () => {
   assert.deepEqual(RGB_COLORS.slice(0, 6), [

@@ -32,7 +32,6 @@ from .anilist import register_anime_commands
 from .anime_tools import register_anime_tools_commands
 from .publishers import register_publisher_commands
 from .auto_link_publisher import AutoLinkPublisher
-from .social import register_social_commands
 from .video import register_video_commands
 from .youtube import register_youtube_commands
 from .telegram_bridge import register_telegram_commands
@@ -42,6 +41,7 @@ from .system import register_system_commands
 from .error_log import ErrorLogRuntime
 from .legacy_notify import register_legacy_notify_commands
 from .feature_commands import register_admin_commands
+from services.social_sources import SocialSourcesClient
 from services.telegram_api import TelegramBotApi
 from storage.telegram_store import TelegramStore
 from storage.notification_feed_store import NotificationFeedStore
@@ -651,22 +651,20 @@ def create_bot(
     if notification_runtime is not None:
         notifications.register_commands(bot, bridge)
     bot._kirin_notifications = notifications
-    social_runtime = register_social_commands(
+    social_sources = SocialSourcesClient(
+        twitch_client_id=getattr(settings, "twitch_client_id", ""),
+        twitch_client_secret=getattr(settings, "twitch_client_secret", ""),
+    )
+    notification_feed_store = NotificationFeedStore(settings.data_dir / "notification-feed.json")
+    legacy_notify = register_legacy_notify_commands(
         bot,
         bridge,
         store,
-        NotificationFeedStore(settings.data_dir / "notification-feed.json"),
-        settings,
         resolved_logger,
         discord_module=discord,
+        social_sources=social_sources,
         notification_runtime=notifications,
-    )
-    bot._kirin_social = social_runtime
-    legacy_notify = register_legacy_notify_commands(
-        bot, bridge, store, resolved_logger,
-        discord_module=discord,
-        social_sources=social_runtime.sources,
-        notification_runtime=notifications,
+        feed_store=notification_feed_store,
     )
     bot._kirin_legacy_notify = legacy_notify
     video_runtime = register_video_commands(

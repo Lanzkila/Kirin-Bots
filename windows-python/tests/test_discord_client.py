@@ -264,7 +264,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                     f"Duplicate slash command names: {bridge_names}",
                 )
                 registered = set(bridge_names)
-                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "social", "video", "telegram", "healthwatch", "radio", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "video", "telegram", "healthwatch", "radio", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
                 self.assertLessEqual(len(bot.bridge_commands), 100)
                 radio_group = next(command for command in bot.bridge_commands if command.name == "radio")
                 self.assertEqual({command.name for command in radio_group.subcommands}, {"list", "play", "nowplaying", "reconnect", "stop", "add", "remove"})
@@ -281,7 +281,6 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 system_group = next(command for command in bot.bridge_commands if command.name == "system")
                 anilist_group = next(command for command in bot.bridge_commands if command.name == "anilist")
                 malnews_group = next(command for command in bot.bridge_commands if command.name == "malnews")
-                social_group = next(command for command in bot.bridge_commands if command.name == "social")
                 telegram_group = next(command for command in bot.bridge_commands if command.name == "telegram")
                 health_group = next(command for command in bot.bridge_commands if command.name == "healthwatch")
                 self.assertEqual({command.name for command in prefix_group.subcommands}, {"set", "reset"})
@@ -311,11 +310,9 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                     {"setchannel", "removechannel", "setrole", "removerole", "test"},
                 )
                 self.assertIsNotNone(bot._kirin_anime)
-                self.assertEqual(
-                    {command.name for command in social_group.subcommands},
-                    {"add", "remove", "test"},
-                )
-                self.assertIsNotNone(bot._kirin_social)
+                self.assertIsNotNone(bot._kirin_anime)
+                self.assertIsNone(bot._kirin_social)
+                self.assertIsNotNone(bot._kirin_legacy_notify)
                 self.assertIsNotNone(bot._kirin_video)
                 self.assertIs(bot._kirin_ytdlp, bot._kirin_video.ytdlp)
                 self.assertEqual({command.name for command in telegram_group.subcommands}, {"add", "remove", "discover", "test", "status"})

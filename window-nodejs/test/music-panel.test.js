@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { panelPayload } = require('../src/music-panel');
+const { panelPayload } = require('../src/music/panel');
 
 const ICONS = {
   duration: 'https://discord.com/assets/741452e67010d534.svg',

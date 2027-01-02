@@ -7,7 +7,7 @@ const {
   playlistLibraryPayload,
   playlistDetailsPayload,
   playlistDeleteConfirmPayload
-} = require('../src/music-panel');
+} = require('../src/music/panel');
 
 function collectNodes(value, output = []) {
   if (Array.isArray(value)) {

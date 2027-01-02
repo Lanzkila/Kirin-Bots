@@ -13,7 +13,7 @@ const {
   normalizeConfig,
   createPresenceManager,
   isBotOwner
-} = require('../src/presence');
+} = require('../src/core/presence');
 
 function createHarness(options = {}) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'kirin-presence-'));

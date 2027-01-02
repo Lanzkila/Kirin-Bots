@@ -1,0 +1,5 @@
+'use strict';
+const profile=require('./profile'),rss=require('./rss'),live=require('./live');
+async function resolve(v){let u;try{u=new URL(String(v||'').trim());}catch{throw new Error('URL TikTok tidak sah. Masukkan pautan profil awam.');}const r=profile.parseTikTokProfileUrl(u);if(!r)throw new Error('Untuk source TikTok, masukkan pautan profil seperti https://www.tiktok.com/@nama.');return r;}
+async function fetch(f,o={}){const name=profile.normalizeTikTokUsername(f.source),r=await Promise.allSettled([rss.tiktokItems(name,o),live.tiktokLiveItem(name,o)]),videos=r[0].status==='fulfilled'?r[0].value:[],liveItem=r[1].status==='fulfilled'?r[1].value:null,errors=[];if(r[0].status==='rejected')errors.push('Video: '+String(r[0].reason?.message||r[0].reason));if(r[1].status==='rejected')errors.push('LIVE: '+String(r[1].reason?.message||r[1].reason));if(r.every(x=>x.status==='rejected'))throw new Error(errors.join(' | '));return{videos,live:liveItem,errors};}
+module.exports={...profile,...rss,...live,resolve,fetch};

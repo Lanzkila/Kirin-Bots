@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const fullBackup = require('../src/full-backup');
+const fullBackup = require('../src/backup/full-backup');
 
 function createFixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'kirin-full-backup-'));

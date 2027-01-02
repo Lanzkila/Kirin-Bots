@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { MessageFlags } = require('discord.js');
-const { queuePayload, queueTrackToken } = require('../src/music-panel');
+const { queuePayload, queueTrackToken } = require('../src/music/panel');
 
 function collectNodes(value, output = []) {
   if (Array.isArray(value)) {
