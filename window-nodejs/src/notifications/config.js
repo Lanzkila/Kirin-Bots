@@ -133,7 +133,10 @@ async function resolveNotificationSource(sourceType, value, fetchImpl = globalTh
       } else if (mediumParts[0] === 'tag' && mediumParts[1]) {
         feedPath = '/feed/tag/' + encodeURIComponent(mediumParts[1]);
       } else if (mediumParts[0].startsWith('@')) {
-        feedPath = '/feed/' + encodeURIComponent(mediumParts[0]);
+        if (!/^@[A-Za-z0-9._-]{1,64}$/.test(mediumParts[0])) {
+          throw new Error('Username profil Medium tidak sah.');
+        }
+        feedPath = '/feed/' + mediumParts[0];
       } else if (mediumParts[0] && mediumParts[0] !== 'p') {
         feedPath = '/feed/' + encodeURIComponent(mediumParts[0]);
         if (mediumParts[1] === 'tagged' && mediumParts[2]) {
