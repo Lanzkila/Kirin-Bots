@@ -208,19 +208,19 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
         from services.feeds.tumblr import resolve as resolve_tumblr
         from services.feeds.substack import resolve as resolve_substack
         async def run():
-            tik = await resolve_tiktok("https://www.tiktok.com/@creator")
-            self.assertEqual(tik["source"], "creator")
-            self.assertIn("/tiktok/user/", tik["videoFeedUrl"])
-            self.assertIn("/tiktok/live/", tik["liveFeedUrl"])
-            blue = await resolve_bluesky("https://bsky.app/profile/alice.bsky.social")
-            self.assertEqual(blue["feedUrl"], "https://bsky.app/profile/alice.bsky.social/rss")
             with patch("services.notification_feed.socket.getaddrinfo", return_value=[
                 (2, 1, 6, "", ("93.184.216.34", 443))
             ]):
+                tik = await resolve_tiktok("https://www.tiktok.com/@creator")
+                blue = await resolve_bluesky("https://bsky.app/profile/alice.bsky.social")
                 masto = await resolve_mastodon("https://mastodon.example/@alice")
                 medium = await resolve_medium("https://medium.com/@alice")
                 tumblr = await resolve_tumblr("https://alice.tumblr.com")
                 substack = await resolve_substack("https://alice.substack.com")
+            self.assertEqual(tik["source"], "creator")
+            self.assertIn("/tiktok/user/", tik["videoFeedUrl"])
+            self.assertIn("/tiktok/live/", tik["liveFeedUrl"])
+            self.assertEqual(blue["feedUrl"], "https://bsky.app/profile/alice.bsky.social/rss")
             self.assertTrue(masto["feedUrl"].endswith("/users/alice.rss"))
             self.assertTrue(medium["feedUrl"].endswith("/feed/@alice"))
             self.assertEqual(tumblr["feedUrl"], "https://alice.tumblr.com/rss")
