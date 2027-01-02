@@ -2,12 +2,12 @@
 from __future__ import annotations
 from typing import Any
 from urllib.parse import urlsplit
-from ..shared.urls import public_url
+from ..shared.urls import validated_public_url
 from ..shared.rss import read
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    safe = public_url(value)
+    safe = await validated_public_url(value)
     parts = urlsplit(safe)
     host = (parts.hostname or "").lower()
     if not (host.endswith(".substack.com") or host in {"substack.com", "www.substack.com"}):
