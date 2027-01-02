@@ -1,5 +1,4 @@
 const { GoogleGenAI } = require('@google/genai');
-const Parser = require('rss-parser');
 const {
   EmbedBuilder, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder,
   ContainerBuilder, MediaGalleryBuilder, MediaGalleryItemBuilder, MessageFlags,
@@ -9,15 +8,9 @@ const db = require('../storage/advanced-store');
 const music = require('../music/player');
 const rankCards = require('../community/rank-card');
 const levelRewards = require('../community/level-rewards');
-const { resolveNotificationSource, notificationChannelId } = require('../notifications/config');
+const feeds = require('../feeds');
+const { notificationChannelId } = feeds;
 
-const parser = new Parser();
-const FEED_SOURCE_LABELS = Object.freeze({
-  youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub',
-  bluesky: 'Bluesky', mastodon: 'Mastodon', medium: 'Medium',
-  tumblr: 'Tumblr', substack: 'Substack', rss: 'RSS/Atom'
-});
-const CATCHUP_WINDOW_MS = 7 * 24 * 60 * 60_000;
 
 async function askAI(prompt, user) {
   if (!process.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY belum diisi.');
@@ -531,253 +524,13 @@ async function interaction(i) {
     const rows = [s.current && `▶️ ${s.current.title}`, ...s.queue.map((x, k) => `${k + 1}. ${x.title}`)].filter(Boolean);
     return i.reply(rows.join('\n').slice(0, 1900) || 'Queue kosong.');
   }
-  if (n === 'notify') return notify(i, g);
+  if (n === 'notify') return feeds.interaction(i);
   return false;
 }
 
-async function notify(i, g) {
-  const sub = i.options.getSubcommand();
-  if (sub === 'list') {
-    const rows = g.feeds.map((feed, index) => {
-      const channelId = notificationChannelId(g, feed);
-      const label = FEED_SOURCE_LABELS[feed.type] || feed.type;
-      return `${index + 1}. **${label}** — ${feed.url || feed.source}\n   → ${channelId ? `<#${channelId}>` : "channel belum ditetapkan"}`;
-    });
-    return i.reply({
-      content: `Destinasi setiap feed:\n${rows.join("\n") || "Tiada sumber."}`.slice(0, 1900),
-      flags: MessageFlags.Ephemeral
-    });
-  }
-  if (sub === 'remove') {
-    const id = i.options.getInteger('id', true) - 1;
-    if (!g.feeds[id]) return i.reply({ content: '❌ ID tidak dijumpai.', flags: MessageFlags.Ephemeral });
-    g.feeds.splice(id, 1);
-    db.write();
-    return i.reply({ content: '✅ Sumber dibuang.', flags: MessageFlags.Ephemeral });
-  }
-
-  const targetChannel = i.channel;
-  if (!targetChannel?.isTextBased?.() || typeof targetChannel.send !== 'function') {
-    return i.reply({
-      content: '❌ Jalankan /notify add dalam channel teks yang boleh menerima notifikasi.',
-      flags: MessageFlags.Ephemeral
-    });
-  }
-
-  const sourceType = i.options.getString('source', true);
-  const inputUrl = i.options.getString('url', true);
-  await i.deferReply({ flags: MessageFlags.Ephemeral });
-
-  try {
-    const resolved = await resolveNotificationSource(sourceType, inputUrl);
-    const duplicate = g.feeds.some(feed =>
-      feed.type === resolved.type &&
-      feed.source === resolved.source &&
-      notificationChannelId(g, feed) === targetChannel.id
-    );
-    if (duplicate) return i.editReply('⚠️ Source ini sudah didaftarkan dalam channel tersebut.');
-
-    const now = Date.now();
-    g.feeds.push({
-      ...resolved,
-      channelId: targetChannel.id,
-      lastKey: null,
-      lastSeenAt: now,
-      createdAt: now,
-      lastCheckedAt: now
-    });
-    db.write();
-
-    const label = FEED_SOURCE_LABELS[resolved.type] || resolved.type;
-    return i.editReply(
-      `✅ **${label}** source berjaya ditambah.\nURL: ${resolved.url}\nNotifikasi akan dihantar ke <#${targetChannel.id}>.`
-    );
-  } catch (error) {
-    return i.editReply(`❌ ${error.message}`);
-  }
-}
-function feedUrl(f) {
-  if (f.type === 'youtube') return `https://www.youtube.com/feeds/videos.xml?channel_id=${encodeURIComponent(f.source)}`;
-  if (f.type === 'github') return `https://github.com/${f.source}/releases.atom`;
-  if (f.type === 'rss') return f.url || f.source;
-  return f.url || f.source;
-}
-
-function feedItem(item) {
-  const rawTitle = item.title || item.contentSnippet || item.summary || item.description || item.content || 'Kemas kini baru';
-  const plainTitle = String(rawTitle)
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 320);
-  let link = '';
-  try {
-    const parsed = new URL(String(item.link || ''));
-    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && !parsed.port) {
-      link = parsed.href;
-    }
-  } catch {}
-  return {
-    key: item.guid || item.id || link || null,
-    title: escapeMarkdown(plainTitle.replace(/@/g, '@\u200b')) || 'Kemas kini baru',
-    link,
-    date: item.pubDate || item.isoDate
-  };
-}
-
-function itemTime(item) {
-  const value = Date.parse(item?.date);
-  return Number.isFinite(value) ? value : null;
-}
-
-function migrateFeedState(g, index, feed) {
-  let changed = false;
-  if (feed.lastKey === undefined) {
-    const prefix = `${index}:`;
-    const legacy = Object.entries(g.seen || {})
-      .filter(([key]) => key.startsWith(prefix))
-      .sort((a, b) => Number(b[1]) - Number(a[1]))[0];
-    if (legacy) {
-      feed.lastKey = feed.type === 'twitch' ? 'legacy-live' : legacy[0].slice(prefix.length);
-      if (!feed.lastSeenAt) feed.lastSeenAt = Number(legacy[1]) || null;
-    } else {
-      feed.lastKey = null;
-    }
-    changed = true;
-  }
-  if (feed.lastSeenAt === undefined) {
-    feed.lastSeenAt = feed.createdAt || null;
-    changed = true;
-  }
-  if (feed.lastCheckedAt === undefined) {
-    feed.lastCheckedAt = feed.lastSeenAt || feed.createdAt || null;
-    changed = true;
-  }
-  return changed;
-}
-
-function unseenFeedItems(feed, items) {
-  const cutoff = Date.now() - CATCHUP_WINDOW_MS;
-  if (!items.length) return [];
-  const position = feed.lastKey ? items.findIndex(item => item.key === feed.lastKey) : -1;
-  let candidates;
-  if (position >= 0) candidates = items.slice(0, position);
-  else if (feed.lastSeenAt) candidates = items.filter(item => {
-    const time = itemTime(item);
-    return time !== null && time > feed.lastSeenAt;
-  });
-  else candidates = [];
-  const checkedRecently = Boolean(feed.lastCheckedAt && feed.lastCheckedAt >= cutoff);
-  return candidates.filter(item => {
-    const time = itemTime(item);
-    if (time !== null) return time >= cutoff;
-    // Feed tanpa tarikh masih boleh dihantar jika checkpoint lama masih ada dalam feed
-    // dan poll terakhir berlaku dalam tempoh catch-up 7 hari. Selepas itu, ia diabaikan.
-    return position >= 0 && checkedRecently;
-  }).reverse();
-}
-
-let twitchToken = { value: null, until: 0 };
-async function twitch(login) {
-  if (!process.env.TWITCH_CLIENT_ID || !process.env.TWITCH_CLIENT_SECRET) throw new Error('Twitch credentials belum diisi');
-  if (Date.now() > twitchToken.until) {
-    const u = new URL('https://id.twitch.tv/oauth2/token');
-    u.search = new URLSearchParams({
-      client_id: process.env.TWITCH_CLIENT_ID,
-      client_secret: process.env.TWITCH_CLIENT_SECRET,
-      grant_type: 'client_credentials'
-    });
-    const x = await fetch(u, { method: 'POST' });
-    const j = await x.json();
-    if (!x.ok) throw new Error(j.message || 'Twitch token gagal');
-    twitchToken = { value: j.access_token, until: Date.now() + (j.expires_in - 60) * 1000 };
-  }
-  const x = await fetch(`https://api.twitch.tv/helix/streams?user_login=${encodeURIComponent(login)}`, {
-    headers: { 'Client-Id': process.env.TWITCH_CLIENT_ID, Authorization: `Bearer ${twitchToken.value}` }
-  });
-  if (!x.ok) throw new Error('Twitch API gagal');
-  return (await x.json()).data?.[0];
-}
-
 async function poll(client) {
-  for (const [gid, g] of Object.entries(db.read().guilds)) {
-    for (let k = 0; k < g.feeds.length; k++) {
-      const f = g.feeds[k];
-      try {
-        if (migrateFeedState(g, k, f)) db.write();
-        const targetChannelId = notificationChannelId(g, f);
-        const channel = targetChannelId && client.guilds.cache.get(gid)?.channels.cache.get(targetChannelId);
-        if (!channel?.isTextBased()) continue;
-
-        if (f.type === 'twitch') {
-          const live = await twitch(f.source);
-          if (!live) {
-            f.lastKey = 'offline';
-            f.lastSeenAt = Date.now();
-            f.lastCheckedAt = Date.now();
-            db.write();
-            continue;
-          }
-          const started = Date.parse(live.started_at);
-          const cutoff = Date.now() - CATCHUP_WINDOW_MS;
-          if (f.lastKey === live.id) continue;
-          if (!Number.isFinite(started) || started < cutoff || (f.lastSeenAt && started <= f.lastSeenAt)) {
-            f.lastKey = live.id;
-            f.lastSeenAt = Number.isFinite(started) ? started : Date.now();
-            f.lastCheckedAt = Date.now();
-            db.write();
-            continue;
-          }
-          await channel.send(`🔔 **${live.user_name} sedang LIVE: ${live.title}**\nhttps://twitch.tv/${f.source}`);
-          f.lastKey = live.id;
-          f.lastSeenAt = started;
-          f.lastCheckedAt = Date.now();
-          db.write();
-          continue;
-        }
-
-        const r = await parser.parseURL(feedUrl(f));
-        const items = (r.items || []).map(feedItem).filter(item => item.key);
-        items.sort((a, b) => (itemTime(b) || 0) - (itemTime(a) || 0));
-        if (!items.length) continue;
-        const newest = items[0];
-
-        if (!f.lastKey && !f.lastSeenAt) {
-          f.lastKey = newest.key;
-          f.lastSeenAt = itemTime(newest) || Date.now();
-          f.lastCheckedAt = Date.now();
-          db.write();
-          continue;
-        }
-
-        const unseen = unseenFeedItems(f, items);
-        for (const item of unseen) {
-          await channel.send({
-          content: '🔔 **' + (item.title || 'Kemas kini baru') + '**' + (item.link ? '\n' + item.link : ''),
-          allowedMentions: { parse: [] }
-        });
-          f.lastKey = item.key;
-          f.lastSeenAt = itemTime(item) || Date.now();
-          db.write();
-        }
-
-        f.lastCheckedAt = Date.now();
-        if (!unseen.length && f.lastKey !== newest.key) {
-          // Item tertunggak lebih daripada 7 hari tidak dihantar lagi.
-          f.lastKey = newest.key;
-          f.lastSeenAt = itemTime(newest) || Date.now();
-        }
-        db.write();
-      } catch (e) {
-        console.error('Feed:', f.source, e.message);
-      }
-    }
-  }
-
   const now = Date.now();
-  const cutoff = now - CATCHUP_WINDOW_MS;
+  const cutoff = now - 7 * 24 * 60 * 60_000;
   const due = db.read().reminders.filter(x => x.at <= now);
   db.read().reminders = db.read().reminders.filter(x => x.at > now);
   if (due.length) db.write();
@@ -790,6 +543,6 @@ async function poll(client) {
 
 module.exports = {
   onMessage, onVoice, interaction, poll, restore, checkpointVoice, component,
-  notificationChannelId, feedItem
+  notificationChannelId, feedItem: feeds.feedItem
 };
 

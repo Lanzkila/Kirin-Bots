@@ -52,12 +52,13 @@ test('/notify add keeps the existing source dropdown and URL option for public f
   const source = add.options.find(item => item.name === 'source');
   const url = add.options.find(item => item.name === 'url');
   const values = new Set((source?.choices || []).map(choice => choice.value));
-  for (const platform of ['youtube', 'twitch', 'github', 'bluesky', 'mastodon', 'medium', 'tumblr', 'substack', 'rss']) {
+  for (const platform of ['youtube', 'twitch', 'github', 'tiktok', 'instagram', 'bluesky', 'mastodon', 'medium', 'tumblr', 'substack', 'rss']) {
     assert.ok(values.has(platform), 'missing /notify add source choice: ' + platform);
   }
   assert.ok(url?.required, 'URL must remain the next required option after choosing source');
   assert.equal(serialized.has('bluesky'), false, 'new feeds must not create separate root commands');
   assert.equal(commands.resolveRoute(fakeInteraction('notify', null, 'add')).name, 'notify');
+  assert.equal(option('notify', 'social add'), undefined, 'all providers use /notify add');
 });
 
 test('legacy routing resolves each family back to its existing handler', () => {
@@ -86,7 +87,7 @@ test('legacy routing resolves each family back to its existing handler', () => {
 test('moved commands retain their legacy permission requirements', () => {
   assert.ok(commands.resolveRoute(fakeInteraction('moderation', null, 'warn')).permission);
   assert.ok(commands.resolveRoute(fakeInteraction('server', null, 'settempvoice')).permission);
-  assert.ok(commands.resolveRoute(fakeInteraction('notify', 'social', 'add')).permission);
+  assert.ok(commands.resolveRoute(fakeInteraction('notify', null, 'add')).permission);
 });
 
 test('deploy registry exposes all migrated legacy roots for stale-command cleanup', () => {

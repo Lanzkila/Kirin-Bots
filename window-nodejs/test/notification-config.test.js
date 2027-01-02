@@ -46,6 +46,16 @@ test('resolves GitHub repository URLs to owner/repository', async () => {
   assert.equal(result.source, 'Lanzkila/Kirin-Bots');
 });
 
+test('resolves public TikTok and Instagram profile links for /notify', async () => {
+  const tiktok = await resolveNotificationSource('tiktok', 'https://www.tiktok.com/@Kirin');
+  assert.equal(tiktok.type, 'tiktok');
+  assert.equal(tiktok.source, 'Kirin');
+  const instagram = await resolveNotificationSource('instagram', 'https://www.instagram.com/Kirin/');
+  assert.equal(instagram.type, 'instagram');
+  assert.equal(instagram.source, 'kirin');
+  assert.equal(instagram.feedUrl, 'https://rsshub.app/picnob/user/kirin');
+});
+
 test('resolves public Bluesky profile links to the native RSS feed', async () => {
   const result = await resolveNotificationSource('bluesky', 'https://bsky.app/profile/Example.Bsky.Social');
   assert.equal(result.type, 'bluesky');
@@ -58,6 +68,7 @@ test('resolves Mastodon profile links to the instance RSS endpoint', async () =>
   assert.equal(result.type, 'mastodon');
   assert.equal(result.source, 'https://mastodon.social/@Kirin');
   assert.equal(result.url, 'https://mastodon.social/@Kirin.rss');
+  assert.equal(result.feedUrl, 'https://mastodon.social/users/Kirin.rss');
 });
 
 test('resolves Medium profile, publication and custom-domain links', async () => {

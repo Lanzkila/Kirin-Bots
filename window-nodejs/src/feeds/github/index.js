@@ -1,0 +1,5 @@
+'use strict';
+const{parseHttpsUrl,decodePathParts}=require('../shared/url'),{readRss}=require('../shared/rss');
+async function resolve(v){const u=parseHttpsUrl(v);if(!['github.com','www.github.com'].includes(u.hostname.toLowerCase()))throw new Error('Untuk source GitHub, masukkan URL repository GitHub.');const p=decodePathParts(u);if(p.length<2)throw new Error('URL GitHub mesti mengandungi owner dan nama repository.');const owner=p[0],repo=p[1].replace(/\.git$/i,'');if(!/^[A-Za-z0-9_.-]{1,100}$/.test(owner)||!/^[A-Za-z0-9_.-]{1,100}$/.test(repo))throw new Error('URL repository GitHub tidak sah.');return{type:'github',source:owner+'/'+repo,url:'https://github.com/'+owner+'/'+repo};}
+async function fetch(f,o={}){const m=/^([A-Za-z0-9_.-]{1,100})\/([A-Za-z0-9_.-]{1,100})$/.exec(String(f.source||''));if(!m)throw new Error('Identiti repository GitHub tidak sah.');const r=await readRss('https://github.com/'+m[1]+'/'+m[2]+'/releases.atom',o);return r.items.map(x=>({...x,author:m[1]+'/'+m[2]}));}
+module.exports={resolve,fetch};

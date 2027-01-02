@@ -15,6 +15,7 @@ const utility = require('./utility/utility');
 const anilist = require('./anime/anilist');
 const malNews = require('./feeds/mal-news');
 const social = require('./feeds/social');
+const feeds = require('./feeds');
 const telegramBridge = require('./integrations/telegram-bridge');
 const video = require('./media/video');
 const youtube = require('./media/youtube');
@@ -152,9 +153,9 @@ client.once(Events.ClientReady, ready => {
   advanced.restore(client).catch(console.error);
   notificationCenter.startup(client, { music, healthWatch, telegramBridge }).catch(console.error);
   advanced.poll(notifyClient('Notify / Reminder')).catch(console.error);
+  feeds.poll(notifyClient('Feeds')).catch(console.error);
   anilist.poll(notifyClient('AniList')).catch(console.error);
   malNews.poll(notifyClient('MAL News')).catch(console.error);
-  social.poll(notifyClient('Social')).catch(console.error);
   telegramBridge.poll(notifyClient('Telegram')).catch(console.error);
   community.restore(client).catch(console.error);
   healthWatch.poll(client).catch(console.error);
@@ -162,9 +163,9 @@ client.once(Events.ClientReady, ready => {
   setInterval(() => advanced.checkpointVoice(client).catch(console.error), 60_000);
   setInterval(() => notificationCenter.poll(client).catch(console.error), 60_000);
   setInterval(() => advanced.poll(notifyClient('Notify / Reminder')).catch(console.error), 5 * 60_000);
+  setInterval(() => feeds.poll(notifyClient('Feeds')).catch(console.error), 5 * 60_000);
   setInterval(() => anilist.poll(notifyClient('AniList')).catch(console.error), 5 * 60_000);
   setInterval(() => malNews.poll(notifyClient('MAL News')).catch(console.error), 60_000);
-  setInterval(() => social.poll(notifyClient('Social')).catch(console.error), 5 * 60_000);
   setInterval(() => telegramBridge.poll(notifyClient('Telegram')).catch(console.error), 15_000);
   setInterval(() => community.poll(client).catch(console.error), 60_000);
   setInterval(() => healthWatch.poll(client).catch(console.error), 10 * 60_000);
@@ -1021,7 +1022,11 @@ client.on(Events.InteractionCreate, async interaction => {
       await adultPublisher.interaction(interaction);
       return;
     }
-    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing','notify'].includes(name)) {
+    if (name === 'notify') {
+      await feeds.interaction(interaction);
+      return;
+    }
+    if (['ai','setaichannel','rank','leaderboard','settempvoice','reminder','serverstats','animeairing'].includes(name)) {
       await advanced.interaction(interaction);
       return;
     }
@@ -1031,10 +1036,6 @@ client.on(Events.InteractionCreate, async interaction => {
     }
     if (name === 'malnews') {
       await malNews.interaction(interaction);
-      return;
-    }
-    if (name === 'social') {
-      await social.interaction(interaction);
       return;
     }
     if (name === 'telegram') {

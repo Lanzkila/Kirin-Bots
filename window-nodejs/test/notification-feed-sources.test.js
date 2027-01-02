@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { feedItem } = require('../src/features/advanced');
+const { feedItem } = require('../src/feeds/shared/normalize');
 
 test('feed items use post text when a platform RSS feed omits its title', () => {
   const item = feedItem({

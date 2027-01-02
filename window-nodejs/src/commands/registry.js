@@ -92,12 +92,14 @@ const commands = [
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role ping berita'))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan berita MAL'))
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
-  new SlashCommandBuilder().setName('notify').setDescription('Kelola feed YouTube, Twitch, GitHub, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  new SlashCommandBuilder().setName('notify').setDescription('Kelola feed YouTube, Twitch, GitHub, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah source menggunakan URL channel atau source')
       .addStringOption(o => o.setName('source').setDescription('Platform source').setRequired(true).addChoices(
         { name: 'YouTube channel', value: 'youtube' },
         { name: 'Twitch channel', value: 'twitch' },
         { name: 'GitHub repository releases', value: 'github' },
+        { name: 'TikTok public profile', value: 'tiktok' },
+        { name: 'Instagram public profile', value: 'instagram' },
         { name: 'Bluesky profile', value: 'bluesky' },
         { name: 'Mastodon profile', value: 'mastodon' },
         { name: 'Medium profile / publication', value: 'medium' },
@@ -343,7 +345,7 @@ const notifyFamily = sourceByName.get('notify');
 if (!notifyFamily) throw new Error('Missing /notify command family');
 notifyFamily.setDescription('Urus feed sosial, blog, AniList, MAL News, Telegram dan Quiet Hours');
 addGroup(notifyFamily, 'malnews');
-addGroup(notifyFamily, 'social');
+source('social');
 addGroup(notifyFamily, 'telegram');
 addGroup(notifyFamily, 'quiet');
 addLeaf(notifyFamily, 'notiftest');
