@@ -12,6 +12,11 @@ const levelRewards = require('../community/level-rewards');
 const { resolveNotificationSource, notificationChannelId } = require('../notifications/config');
 
 const parser = new Parser();
+const FEED_SOURCE_LABELS = Object.freeze({
+  youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub',
+  bluesky: 'Bluesky', mastodon: 'Mastodon', medium: 'Medium',
+  tumblr: 'Tumblr', substack: 'Substack', rss: 'RSS/Atom'
+});
 const CATCHUP_WINDOW_MS = 7 * 24 * 60 * 60_000;
 
 async function askAI(prompt, user) {
@@ -535,7 +540,7 @@ async function notify(i, g) {
   if (sub === 'list') {
     const rows = g.feeds.map((feed, index) => {
       const channelId = notificationChannelId(g, feed);
-      const label = ({ youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', rss: 'RSS/Atom' })[feed.type] || feed.type;
+      const label = FEED_SOURCE_LABELS[feed.type] || feed.type;
       return `${index + 1}. **${label}** — ${feed.url || feed.source}\n   → ${channelId ? `<#${channelId}>` : "channel belum ditetapkan"}`;
     });
     return i.reply({
@@ -583,7 +588,7 @@ async function notify(i, g) {
     });
     db.write();
 
-    const label = ({ youtube: 'YouTube', twitch: 'Twitch', github: 'GitHub', rss: 'RSS/Atom' })[resolved.type] || resolved.type;
+    const label = FEED_SOURCE_LABELS[resolved.type] || resolved.type;
     return i.editReply(
       `✅ **${label}** source berjaya ditambah.\nURL: ${resolved.url}\nNotifikasi akan dihantar ke <#${targetChannel.id}>.`
     );

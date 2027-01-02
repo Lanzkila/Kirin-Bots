@@ -12,7 +12,7 @@ function parseHttpsUrl(value) {
   } catch {
     throw new Error('URL tidak sah. Masukkan pautan penuh source.');
   }
-  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password) {
+  if (url.protocol !== 'https:' || !url.hostname || url.username || url.password || url.port) {
     throw new Error('URL source mesti menggunakan HTTPS dan tidak boleh mengandungi username/password.');
   }
   const host = url.hostname.toLowerCase();
@@ -89,11 +89,106 @@ async function resolveNotificationSource(sourceType, value, fetchImpl = globalTh
     return { type: 'github', source: `${owner}/${repository}`, url: url.href };
   }
 
+  if (type === 'bluesky') {
+    if (host !== 'bsky.app') throw new Error('Untuk source Bluesky, masukkan link profil bsky.app.');
+    const match = url.pathname.match(/^\/profile\/([A-Za-z0-9.-]{1,253})(?:\/rss)?\/?$/i);
+    if (!match || !match[1].split('.').every(part => /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(part))) {
+      throw new Error('URL Bluesky mesti berupa profil seperti https://bsky.app/profile/nama.bsky.social.');
+    }
+    const handle = match[1].toLowerCase();
+    return {
+      type: 'bluesky',
+      source: handle,
+      url: 'https://bsky.app/profile/' + encodeURIComponent(handle) + '/rss'
+    };
+  }
+
+  if (type === 'mastodon') {
+    const match = url.pathname.match(/^\/@([A-Za-z0-9_.-]{1,64})(?:\.rss)?\/?$/i);
+    if (!match) {
+      throw new Error('URL Mastodon mesti berupa profil awam seperti https://mastodon.social/@nama.');
+    }
+    const username = match[1];
+    return {
+      type: 'mastodon',
+      source: url.origin + '/@' + username,
+      url: url.origin + '/@' + encodeURIComponent(username) + '.rss'
+    };
+  }
+
+  if (type === 'medium') {
+    const mediumHost = host === 'medium.com' || host === 'www.medium.com' || host.endsWith('.medium.com');
+    const normalizedPath = url.pathname.replace(/\/+$/, '');
+    let feedPath;
+    if (normalizedPath === '/feed' || normalizedPath.startsWith('/feed/')) {
+      feedPath = normalizedPath;
+    } else if (host.endsWith('.medium.com') && mediumHost) {
+      feedPath = '/feed';
+    } else {
+      const mediumParts = normalizedPath.split('/').filter(Boolean).map(decodeURIComponent);
+      if (!mediumParts.length) {
+        if (mediumHost && host !== 'medium.com' && host !== 'www.medium.com') feedPath = '/feed';
+        else if (!mediumHost) feedPath = '/feed';
+        else throw new Error('Masukkan profil atau publication Medium, bukan halaman utama medium.com.');
+      } else if (mediumParts[0] === 'tag' && mediumParts[1]) {
+        feedPath = '/feed/tag/' + encodeURIComponent(mediumParts[1]);
+      } else if (mediumParts[0].startsWith('@')) {
+        feedPath = '/feed/' + encodeURIComponent(mediumParts[0]);
+      } else if (mediumParts[0] && mediumParts[0] !== 'p') {
+        feedPath = '/feed/' + encodeURIComponent(mediumParts[0]);
+        if (mediumParts[1] === 'tagged' && mediumParts[2]) {
+          feedPath += '/tagged/' + encodeURIComponent(mediumParts[2]);
+        }
+      } else {
+        throw new Error('URL Medium mesti berupa profil, publication atau topic.');
+      }
+    }
+    const identity = mediumHost ? url.origin + normalizedPath : url.origin;
+    return {
+      type: 'medium',
+      source: identity,
+      url: new URL(feedPath, url.origin).href
+    };
+  }
+
+  if (type === 'tumblr') {
+    const normalizedPath = url.pathname.replace(/\/+$/, '');
+    const isTumblrSubdomain = host.endsWith('.tumblr.com') && host !== 'www.tumblr.com';
+    let feedPath;
+    if (normalizedPath === '/rss' || normalizedPath.endsWith('/rss')) {
+      feedPath = normalizedPath;
+    } else if (normalizedPath === '' || normalizedPath === '/') {
+      feedPath = '/rss';
+    } else if (isTumblrSubdomain && normalizedPath.startsWith('/tagged/')) {
+      feedPath = normalizedPath + '/rss';
+    } else {
+      throw new Error('URL Tumblr mesti berupa blog awam, contoh https://nama.tumblr.com.');
+    }
+    return {
+      type: 'tumblr',
+      source: url.origin + (normalizedPath === '/rss' ? '' : normalizedPath),
+      url: new URL(feedPath, url.origin).href
+    };
+  }
+
+  if (type === 'substack') {
+    const isSubstackSubdomain = host.endsWith('.substack.com') && host !== 'substack.com';
+    const normalizedPath = url.pathname.replace(/\/+$/, '');
+    if (!isSubstackSubdomain && normalizedPath !== '/feed' && normalizedPath !== '') {
+      throw new Error('URL Substack mesti berupa publication seperti https://nama.substack.com.');
+    }
+    return {
+      type: 'substack',
+      source: isSubstackSubdomain ? url.origin : url.origin,
+      url: new URL('/feed', url.origin).href
+    };
+  }
+
   if (type === 'rss') {
     return { type: 'rss', source: url.href, url: url.href };
   }
 
-  throw new Error('Source tidak disokong. Pilih YouTube, Twitch, GitHub atau RSS.');
+  throw new Error('Source tidak disokong. Pilih YouTube, Twitch, GitHub, Bluesky, Mastodon, Medium, Tumblr, Substack atau RSS.');
 }
 
 function notificationChannelId(guild, feed) {

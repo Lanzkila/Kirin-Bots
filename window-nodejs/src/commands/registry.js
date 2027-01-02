@@ -92,15 +92,20 @@ const commands = [
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role ping berita'))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan berita MAL'))
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
-  new SlashCommandBuilder().setName('notify').setDescription('Kelola notifikasi YouTube, Twitch, GitHub, TikTok dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  new SlashCommandBuilder().setName('notify').setDescription('Kelola feed YouTube, Twitch, GitHub, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah source menggunakan URL channel atau source')
       .addStringOption(o => o.setName('source').setDescription('Platform source').setRequired(true).addChoices(
         { name: 'YouTube channel', value: 'youtube' },
         { name: 'Twitch channel', value: 'twitch' },
         { name: 'GitHub repository releases', value: 'github' },
+        { name: 'Bluesky profile', value: 'bluesky' },
+        { name: 'Mastodon profile', value: 'mastodon' },
+        { name: 'Medium profile / publication', value: 'medium' },
+        { name: 'Tumblr blog', value: 'tumblr' },
+        { name: 'Substack publication', value: 'substack' },
         { name: 'RSS / Atom feed', value: 'rss' }
       ))
-      .addStringOption(o => o.setName('url').setDescription('URL channel YouTube/Twitch, repository GitHub atau RSS').setMaxLength(2048).setRequired(true)))
+      .addStringOption(o => o.setName('url').setDescription('Link profil, channel, publication, repository atau RSS').setMaxLength(2048).setRequired(true)))
     .addSubcommand(s => s.setName('list').setDescription('Senarai sumber'))
     .addSubcommand(s => s.setName('remove').setDescription('Buang sumber').addIntegerOption(o => o.setName('id').setDescription('ID dari /notify list').setMinValue(1).setRequired(true))),
   new SlashCommandBuilder().setName('social').setDescription('Notifikasi YouTube, Twitch, GitHub dan TikTok melalui link')
@@ -336,7 +341,7 @@ addGroup(anilistFamily, 'watchlist');
 // Notifications: /notify stays as the single entry point for every notification source.
 const notifyFamily = sourceByName.get('notify');
 if (!notifyFamily) throw new Error('Missing /notify command family');
-notifyFamily.setDescription('Urus feed, AniList, MAL News, Social, Telegram dan Quiet Hours');
+notifyFamily.setDescription('Urus feed sosial, blog, AniList, MAL News, Telegram dan Quiet Hours');
 addGroup(notifyFamily, 'malnews');
 addGroup(notifyFamily, 'social');
 addGroup(notifyFamily, 'telegram');
