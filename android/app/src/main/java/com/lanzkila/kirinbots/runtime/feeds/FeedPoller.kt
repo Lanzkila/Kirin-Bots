@@ -22,7 +22,7 @@ class FeedPoller(private val store:FeedSubscriptionStore,private val providers:F
    store.update(offline);return
   }
   val newest=items.first()
-  if(feed.lastKey.isNullOrBlank()){
+  if(feed.lastKey.isNullOrBlank()&&feed.lastSeenAt==null){
    store.update(feed.copy(lastKey=newest.key,lastSeenAt=newest.publishedAt?:now,lastCheckedAt=now,lastError=null));return
   }
   if(feed.type=="twitch"&&feed.lastKey=="offline"){
