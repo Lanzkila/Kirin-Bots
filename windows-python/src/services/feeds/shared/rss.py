@@ -4,12 +4,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from services.notification_feed import fetch_rss_items, normalize_public_feed_url
+from services.notification_feed import fetch_rss_items
 
 
 async def read(url: object, *, author: str = "") -> list[dict[str, Any]]:
-    safe_url = normalize_public_feed_url(str(url or ""))
-    items = await fetch_rss_items(safe_url)
+    items = await fetch_rss_items(str(url or ""))
     result: list[dict[str, Any]] = []
     for raw in items:
         if not isinstance(raw, Mapping):
