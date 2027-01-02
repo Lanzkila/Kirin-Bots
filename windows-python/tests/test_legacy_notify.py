@@ -88,14 +88,14 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(Exception):
             _feed_items(b"<!DOCTYPE rss [<!ENTITY x SYSTEM 'file:///etc/passwd'>]><rss><channel/></rss>", feed_type="rss")
 
-    def test_unseen_checkpoint_order_and_48_hour_window(self):
+    def test_unseen_checkpoint_order_and_7_day_window(self):
         now = 10_000_000
         feed = {"lastKey": "old", "lastSeenAt": now - 100_000, "lastCheckedAt": now}
         items = [
             {"key": "new", "date": now - 10_000},
             {"key": "middle", "date": now - 50_000},
             {"key": "old", "date": now - 100_000},
-            {"key": "stale", "date": now - 50 * 60 * 60 * 1000},
+            {"key": "stale", "date": now - 8 * 24 * 60 * 60 * 1000},
         ]
         self.assertEqual([item["key"] for item in unseen_feed_items(feed, items, now_ms=now)], ["middle", "new"])
 
@@ -292,6 +292,46 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
                 "url": "https://127.0.0.1/admin", "key": "unsafe",
             }, now=1_900_000_000_000)
             self.assertIsNone(blocked["url"])
+
+
+
+    async def test_poll_migrates_social_before_loading_feed_list_and_keeps_role_ping(self):
+        now = 2_300_000_000_000
+        channel = FakeChannel()
+        store = FakeStore({"social": [{
+            "type": "github",
+            "source": "owner/repo",
+            "channelId": "456",
+            "roleId": "789",
+            "lastKey": "old-release",
+            "lastSeenAt": now - 60_000,
+            "lastCheckedAt": now - 30_000,
+        }]})
+        notifications = FakeNotifications()
+        runtime = LegacyNotifyRuntime(
+            store,
+            logging.getLogger("test.notify"),
+            discord_module=SimpleNamespace(),
+            social_sources=FakeSources([{
+                "key": "new-release",
+                "title": "Migrated release",
+                "author": "owner/repo",
+                "link": "https://github.com/owner/repo/releases/tag/v3",
+                "date": now - 5_000,
+            }]),
+            notification_runtime=notifications,
+        )
+        runtime.client = SimpleNamespace(guilds=[FakeGuild(123, {456: channel})])
+        with patch("runtime.feeds.poller.time.time", return_value=now / 1000):
+            await runtime.poll_once()
+        self.assertEqual(store.data["socialMigratedAt"], now)
+        self.assertEqual(len(store.data["feeds"]), 1)
+        self.assertEqual(store.data["feeds"][0]["lastKey"], "new-release")
+        self.assertEqual(len(channel.sent), 1)
+        payload = channel.sent[0]
+        self.assertEqual(payload["content"], "<@&789>")
+        self.assertEqual(payload["allowed_mentions"], {"parse": [], "roles": ["789"]})
+        self.assertEqual(payload["embed"]["title"], "Migrated release")
 
 
 
