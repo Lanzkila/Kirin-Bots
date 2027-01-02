@@ -10,5 +10,5 @@ class MastodonProvider(http:PublicHttpsClient,reader:RssFeedReader):RssBackedPro
   val base="${uri.scheme}://${uri.rawAuthority}"; val canonical="$base/@$user"
   return FeedDefinition(type,canonical,canonical,"$base/users/$user.rss")
  }
- companion object { private val PROFILE=Regex("^/(?:@|users/)([A-Za-z0-9_.-]{1,64})(?:\\\\.rss)?$") }
+ companion object { private val PROFILE=Regex("^/(?:@|users/)([A-Za-z0-9_.-]{1,64})(?:\\.rss)?$") }
 }

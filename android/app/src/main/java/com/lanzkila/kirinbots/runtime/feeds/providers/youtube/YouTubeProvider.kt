@@ -25,11 +25,11 @@ class YouTubeProvider(http:PublicHttpsClient,reader:RssFeedReader):RssBackedProv
   private val HOSTS=setOf("youtube.com","www.youtube.com","m.youtube.com")
   private val CHANNEL=Regex("^UC[A-Za-z0-9_-]{22}$")
   private val CHANNEL_PATTERNS=listOf(
-   Regex(""""channelId"\\s*:\\s*"(UC[A-Za-z0-9_-]{22})""""),
-   Regex(""""externalId"\\s*:\\s*"(UC[A-Za-z0-9_-]{22})""""),
+   Regex(""""channelId"\s*:\s*"(UC[A-Za-z0-9_-]{22})""""),
+   Regex(""""externalId"\s*:\s*"(UC[A-Za-z0-9_-]{22})""""),
    Regex("""<meta[^>]*itemprop=["']channelId["'][^>]*content=["'](UC[A-Za-z0-9_-]{22})["']""",RegexOption.IGNORE_CASE),
    Regex("""<meta[^>]*content=["'](UC[A-Za-z0-9_-]{22})["'][^>]*itemprop=["']channelId["']""",RegexOption.IGNORE_CASE)
   )
-  private val VIDEO_ID=Regex("(?:[?&]v=|youtu\\\\.be/)([A-Za-z0-9_-]{11})")
+  private val VIDEO_ID=Regex("(?:[?&]v=|youtu\\.be/)([A-Za-z0-9_-]{11})")
  }
 }

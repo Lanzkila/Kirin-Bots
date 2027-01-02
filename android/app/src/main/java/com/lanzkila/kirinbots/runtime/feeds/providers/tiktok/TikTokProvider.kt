@@ -19,7 +19,7 @@ class TikTokProvider(private val reader:RssFeedReader):TikTokFeedProvider {
   val videos=async { reader.read(videoFeed(user),"@$user") }
   val live=async {
    val item=reader.read(liveFeed(user),"@$user").firstOrNull() ?: throw IllegalStateException("Feed TikTok LIVE kosong.")
-   val suffix=Regex(":(\\\\d+)$").find(item.key)?.groupValues?.get(1); val title=item.title.lowercase()
+   val suffix=Regex(":(\\d+)$").find(item.key)?.groupValues?.get(1); val title=item.title.lowercase()
    val status=when { suffix=="2"||title.contains("going live now")||title.contains("is live")->"live"; suffix=="4"||title.contains("not live currently")||title.contains("is not live")->"offline"; else->throw IllegalStateException("Status TikTok LIVE tidak dikenali daripada RSSHub.") }
    val parsed=runCatching { URI(item.link) }.getOrNull()
    val link=if(parsed?.host?.lowercase() in setOf("tiktok.com","www.tiktok.com","m.tiktok.com") && parsed?.scheme=="https") item.link else "https://www.tiktok.com/@$user/live"

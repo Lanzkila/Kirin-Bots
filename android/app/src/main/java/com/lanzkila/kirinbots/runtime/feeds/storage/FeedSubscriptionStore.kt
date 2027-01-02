@@ -80,6 +80,21 @@ class FeedSubscriptionStore(context: Context) {
         false
     }
 
+    fun updateError(guildId: String, feedId: String, checkedAt: Long, message: String): Boolean = synchronized(LOCK) {
+        val root = readRoot()
+        val feeds = guildObject(root, guildId).optJSONArray("feeds") ?: return@synchronized false
+        for (index in 0 until feeds.length()) {
+            val row = feeds.optJSONObject(index) ?: continue
+            if (row.optString("id") == feedId) {
+                row.put("lastCheckedAt", checkedAt)
+                row.put("lastError", message.take(300))
+                save(root)
+                return@synchronized true
+            }
+        }
+        false
+    }
+
     private fun feedGuildId(root: JSONObject, id: String): String? {
         val guilds = root.optJSONObject("guilds") ?: return null
         val keys = guilds.keys()

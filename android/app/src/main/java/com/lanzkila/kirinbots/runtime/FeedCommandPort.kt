@@ -78,9 +78,9 @@ class FeedCommandPort(context:Context) {
     val rows=store.subscriptions(guildId)
     val lines=rows.mapIndexed { index,feed ->
      val role=feed.roleId?.let { " · <@&$it>" } ?: ""
-     "**#${index+1} · ${feed.type.uppercase()}** · <#${feed.channelId}>$role\\n${feed.url}"
+     "**#${index+1} · ${feed.type.uppercase()}** · <#${feed.channelId}>$role\n${feed.url}"
     }
-    interaction.respondEphemeral{content=("## Notification Feeds\\n"+lines.joinToString("\\n")).take(1900).ifBlank{"Belum ada feed. Gunakan /notify add."}}
+    interaction.respondEphemeral{content=("## Notification Feeds\n"+lines.joinToString("\n")).take(1900).ifBlank{"Belum ada feed. Gunakan /notify add."}}
    }
    "remove"->{
     if(!requireManageGuild(event))return true
@@ -105,7 +105,7 @@ class FeedCommandPort(context:Context) {
  }
  suspend fun poll(kord:Kord,notifications:NotificationCommandPort)=poller.poll(kord,notifications)
  private suspend fun sendTest(kord:Kord,notifications:NotificationCommandPort,guild:String,feed:FeedSubscription,item:FeedItem):Boolean {
-  val content="🔔 **${feed.type.uppercase()} · UJIAN**\\n**${item.title.take(250)}**\\n${item.author.take(180)}\\n${item.link}"
+  val content="🔔 **${feed.type.uppercase()} · UJIAN**\n**${item.title.take(250)}**\n${item.author.take(180)}\n${item.link}"
   val role=feed.roleId?.takeIf { ROLE_ID.matches(it) }?.let(::listOf).orEmpty()
   val message=if(role.isEmpty())content else role.joinToString(" ") { "<@&$it>" }+"\n"+content
   val result=notifications.sendOrQueue(kord,guild,feed.channelId,feed.type,message,role)

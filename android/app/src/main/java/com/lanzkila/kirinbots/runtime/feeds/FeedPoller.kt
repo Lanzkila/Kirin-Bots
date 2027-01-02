@@ -11,7 +11,7 @@ class FeedPoller(private val store:FeedSubscriptionStore,private val providers:F
   if(!polling.compareAndSet(false,true))return
   try { for(guild in store.guildIds()) for(initial in store.subscriptions(guild)) {
    try { if(initial.type=="tiktok")pollTikTok(kord,notifications,guild,initial) else pollStandard(kord,notifications,guild,initial) }
-   catch(error:Exception) { store.update(initial.copy(lastCheckedAt=System.currentTimeMillis(),lastError=(error.message?:error.javaClass.simpleName).take(300))) }
+   catch(error:Exception) { store.updateError(guild,initial.id,System.currentTimeMillis(),error.message?:error.javaClass.simpleName) }
   } } finally { polling.set(false) }
  }
  private suspend fun pollStandard(kord:Kord,n:NotificationCommandPort,guild:String,feed:FeedSubscription) {
@@ -45,14 +45,18 @@ class FeedPoller(private val store:FeedSubscriptionStore,private val providers:F
   val snap=providers.tiktokSnapshot(feed);val now=System.currentTimeMillis();var current=feed
   val newest=snap.videos.maxByOrNull { it.publishedAt?:0L }
   if(newest!=null){
-   if(feed.lastVideoKey.isNullOrBlank())current=current.copy(lastVideoKey=newest.key,lastVideoSeenAt=newest.publishedAt?:now)
-   else{
+   val candidates=if(feed.lastVideoKey.isNullOrBlank()){
+    if(feed.lastVideoSeenAt==null){
+     current=current.copy(lastVideoKey=newest.key,lastVideoSeenAt=newest.publishedAt?:now)
+     emptyList()
+    } else snap.videos.filter {(it.publishedAt?:0L)>(feed.lastVideoSeenAt?:0L)}
+   } else {
     val pos=snap.videos.indexOfFirst { it.key==feed.lastVideoKey }
-    val candidates=if(pos>=0)snap.videos.take(pos) else snap.videos.filter {(it.publishedAt?:0L)>(feed.lastVideoSeenAt?:0L)}
-    val fresh=candidates.filter {(it.publishedAt?:0L)>=now-CATCHUP}.sortedBy { it.publishedAt?:0L }.take(MAX_PER_POLL)
-    for(item in fresh){if(!deliver(kord,n,guild,current,item))break;current=current.copy(lastVideoKey=item.key,lastVideoSeenAt=item.publishedAt?:now);store.update(current);delay(SPACING)}
-    if(fresh.isEmpty()&&newest.key!=feed.lastVideoKey)current=current.copy(lastVideoKey=newest.key,lastVideoSeenAt=newest.publishedAt?:now)
+    if(pos>=0)snap.videos.take(pos) else snap.videos.filter {(it.publishedAt?:0L)>(feed.lastVideoSeenAt?:0L)}
    }
+   val fresh=candidates.filter {(it.publishedAt?:0L)>=now-CATCHUP}.sortedBy { it.publishedAt?:0L }.take(MAX_PER_POLL)
+   for(item in fresh){if(!deliver(kord,n,guild,current,item))break;current=current.copy(lastVideoKey=item.key,lastVideoSeenAt=item.publishedAt?:now);store.update(current);delay(SPACING)}
+   if(candidates.isEmpty()&&newest.key!=current.lastVideoKey)current=current.copy(lastVideoKey=newest.key,lastVideoSeenAt=newest.publishedAt?:now)
   }
   val live=snap.live
   if(live!=null){
