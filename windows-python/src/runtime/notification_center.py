@@ -653,7 +653,7 @@ class NotificationRuntime:
             "anilist": ("AniList Airing • TEST", "Anime Example — Episode 7", "Contoh notifikasi airing AniList."),
             "mal": ("MyAnimeList News • TEST", "MAL News Test", "Contoh kad berita MyAnimeList."),
             "telegram": ("Telegram Bridge • TEST", "Telegram → Discord", "Contoh bridge Telegram."),
-            "notify": ("Notify / Feeds • TEST", "Feed Notification Test", "Contoh feed daripada YouTube, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS."),
+            "notify": ("Notify / Feeds • TEST", "Feed Notification Test", "Contoh feed daripada YouTube, Twitch, GitHub, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS."),
         }
         author, title, description = descriptions.get(source, descriptions["notify"])
         colors = {
