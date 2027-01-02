@@ -721,6 +721,14 @@ class NotificationRuntime:
         if guild is not None and self.advanced_store is not None:
             try:
                 data = await asyncio.to_thread(self.advanced_store.guild, guild.id)
+                from runtime.legacy_notify import migrate_legacy_social
+                migrated = migrate_legacy_social(data)
+                if migrated:
+                    await asyncio.to_thread(
+                        self.advanced_store.update_guild_fields,
+                        guild.id,
+                        {"feeds": data.get("feeds") or [], "socialMigratedAt": data["socialMigratedAt"]},
+                    )
                 feeds = data.get("feeds") if isinstance(data.get("feeds"), list) else []
                 errors = sum(bool(item.get("lastError")) for item in feeds if isinstance(item, Mapping))
                 latest = max(
