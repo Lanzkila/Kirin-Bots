@@ -2,6 +2,7 @@
 
 const Parser = require('rss-parser');
 const { normalizeTikTokUsername } = require('./profile');
+const { fetchPublicHttps } = require('../shared/url');
 
 const parser = new Parser();
 
@@ -24,14 +25,14 @@ function liveStatusFromItem(item) {
 async function tiktokLiveItem(username, options = {}) {
   const handle = normalizeTikTokUsername(username);
   const url = 'https://rsshub.app/tiktok/live/@' + encodeURIComponent(handle);
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const response = await fetchImpl(url, {
+  const response = await fetchPublicHttps(url, {
+    fetchImpl: options.fetchImpl,
     headers: {
       'user-agent': 'KirinDiscordBot/2.x (TikTok LIVE status reader)',
       accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
     },
-    redirect: 'follow',
-    signal: options.signal || AbortSignal.timeout(15_000)
+    signal: options.signal || AbortSignal.timeout(15_000),
+    maxRedirects: 5
   });
 
   if (!response.ok) {
@@ -63,13 +64,12 @@ async function tiktokLiveItem(username, options = {}) {
   const profileDescription = clean(feed.description || '').slice(0, 420);
   const avatar = feed.image?.url || feed.image?.href || null;
   const key = item.guid || item.id || (handle + ':' + liveStatus + ':' + (date || 'unknown'));
+
   return {
     kind: 'live',
     liveStatus,
     key: String(key),
-    title: liveStatus === 'live'
-      ? String(item.title || 'Sedang bersiaran').trim()
-      : 'Tidak sedang LIVE',
+    title: liveStatus === 'live' ? String(item.title || 'Sedang bersiaran').trim() : 'Tidak sedang LIVE',
     author: String(item.author || feed.title || '@' + handle).trim(),
     link: safeLink,
     date,

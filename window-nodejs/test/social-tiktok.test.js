@@ -71,7 +71,7 @@ test('tiktokItems parses an RSSHub RSS 2.0 feed and normalizes its video metadat
   const items = await tiktokItems('creator', {
     fetchImpl: async (url, options) => {
       requestedUrl = url;
-      assert.equal(options.redirect, 'follow');
+      assert.equal(options.redirect, 'manual');
       assert.match(options.headers.accept, /application\/atom\+xml/);
       return { ok: true, status: 200, text: async () => TIKTOK_RSS };
     },

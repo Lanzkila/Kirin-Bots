@@ -2,6 +2,7 @@
 
 const Parser = require('rss-parser');
 const { normalizeTikTokUsername } = require('./profile');
+const { fetchPublicHttps } = require('../shared/url');
 
 const parser = new Parser();
 
@@ -55,14 +56,14 @@ function tiktokFeedUrl(username) {
 
 async function tiktokItems(username, options = {}) {
   const url = tiktokFeedUrl(username);
-  const fetchImpl = options.fetchImpl || globalThis.fetch;
-  const response = await fetchImpl(url, {
+  const response = await fetchPublicHttps(url, {
+    fetchImpl: options.fetchImpl,
     headers: {
       'user-agent': 'KirinDiscordBot/2.x (TikTok RSS reader)',
       accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.8'
     },
-    redirect: 'follow',
-    signal: options.signal || AbortSignal.timeout(15_000)
+    signal: options.signal || AbortSignal.timeout(15_000),
+    maxRedirects: 5
   });
 
   if (!response.ok) {
