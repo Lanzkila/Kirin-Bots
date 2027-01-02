@@ -182,7 +182,7 @@ function safe(value, max = 500) {
 function webLink(value, type = null) {
   try {
     const url = new URL(String(value || ''));
-    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.href.length > 2048) return null;
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
     if (type === 'youtube' && !['youtube.com', 'm.youtube.com', 'youtu.be'].includes(host)) return null;
     if (type === 'twitch' && host !== 'twitch.tv' && !host.endsWith('.twitch.tv')) return null;

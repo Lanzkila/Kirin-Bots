@@ -90,6 +90,31 @@ test('tiktokItems parses an RSSHub RSS 2.0 feed and normalizes its video metadat
   assert.equal(items[0].profileDescription, 'Creator profile bio');
 });
 
+
+test('TikTok video feed filters non-standard-port URLs', async () => {
+  const invalidFeed = TIKTOK_RSS.replace(
+    'https://www.tiktok.com/@creator/video/123456789',
+    'https://www.tiktok.com:8443/@creator/video/123456789'
+  );
+  const items = await tiktokItems('creator', {
+    fetchImpl: async () => ({ ok: true, status: 200, text: async () => invalidFeed }),
+    signal: AbortSignal.timeout(1000)
+  });
+  assert.equal(items.length, 0);
+});
+
+test('TikTok notification cards reject non-standard-port source links', () => {
+  const source = { type: 'tiktok', source: 'creator', url: 'https://www.tiktok.com/@creator' };
+  assert.throws(() => message(source, {
+    kind: 'live',
+    liveStatus: 'live',
+    liveEvent: 'started',
+    title: 'Invalid external link',
+    author: 'Creator',
+    link: 'https://www.tiktok.com:8443/@creator/live'
+  }), /Pautan notifikasi TikTok tidak sah/);
+});
+
 test('TikTok video items fall back to the creator avatar when a cover is absent', async () => {
   const feed = `<?xml version="1.0" encoding="UTF-8"?>
   <rss version="2.0">

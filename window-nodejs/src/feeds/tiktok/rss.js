@@ -40,7 +40,7 @@ function tiktokVideoLink(value) {
   try {
     const url = new URL(String(value || ''));
     const host = url.hostname.toLowerCase().replace(/^www\./, '');
-    if (url.protocol !== 'https:' || url.username || url.password || url.href.length > 2048) return null;
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.href.length > 2048) return null;
     if (host !== 'tiktok.com' && host !== 'm.tiktok.com') return null;
     return url.href.replaceAll('(', '%28').replaceAll(')', '%29');
   } catch {
