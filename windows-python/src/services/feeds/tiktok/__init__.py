@@ -84,7 +84,8 @@ async def fetch(feed: dict[str, Any], client: Any = None) -> dict[str, Any]:
         parsed = urlsplit(link)
         if parsed.scheme == "https" and parsed.hostname in {"tiktok.com", "www.tiktok.com", "m.tiktok.com"} and re.search(r"/@[^/]+/video/\d+", parsed.path):
             item["kind"] = "video"
-            if item.get("image") and not (urlsplit(str(item["image"])).hostname or "").endswith("tiktokcdn.com"):
+            image_host = (urlsplit(str(item.get("image") or "")).hostname or "").lower()
+            if item.get("image") and not (image_host == "tiktokcdn.com" or image_host.endswith(".tiktokcdn.com")):
                 item["image"] = None
             safe_videos.append(item)
     safe_videos.sort(key=lambda item: int(item.get("date") or 0), reverse=True)
