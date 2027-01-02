@@ -88,7 +88,7 @@ internal fun resolveLegacyFamilyRoute(
             LegacyCommandRoute(leafName)
         "anilist" -> LegacyCommandRoute(rootName, leafName)
 
-        "notify" -> if (leafName in setOf("add", "list", "remove")) {
+        "notify" -> if (leafName in setOf("add", "list", "remove", "test")) {
             LegacyCommandRoute("notify", leafName)
         } else {
             LegacyCommandRoute(leafName)

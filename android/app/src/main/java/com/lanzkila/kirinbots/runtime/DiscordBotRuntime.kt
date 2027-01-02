@@ -57,6 +57,7 @@ class DiscordBotRuntime(
     private val malNewsCommands = MalNewsPort(context.applicationContext)
     private val socialFeedCommands = SocialFeedPort(context.applicationContext)
     private val genericRssCommands = GenericRssFeedPort(context.applicationContext)
+    private val feedCommands = FeedCommandPort(context.applicationContext)
     private val telegramBridgeCommands = TelegramBridgePort(context.applicationContext)
     private val videoCommands = VideoCommandPort(context.applicationContext)
     private val youtubeCommands = YouTubeCommandPort(context.applicationContext)
@@ -210,10 +211,8 @@ class DiscordBotRuntime(
                         .onFailure { error -> RuntimeEventMonitor.error("AniList", "Startup feed poll failed.", error) }
                     runCatching { malNewsCommands.poll(kord, notificationCommands) }
                         .onFailure { error -> RuntimeEventMonitor.error("MyAnimeList", "Startup RSS poll failed.", error) }
-                    runCatching { socialFeedCommands.poll(kord, notificationCommands) }
-                        .onFailure { error -> RuntimeEventMonitor.error("Social feeds", "Startup social feed poll failed.", error) }
-                    runCatching { genericRssCommands.poll(kord, notificationCommands) }
-                        .onFailure { error -> RuntimeEventMonitor.error("RSS feeds", "Startup RSS feed poll failed.", error) }
+                    runCatching { feedCommands.poll(kord, notificationCommands) }
+                        .onFailure { error -> RuntimeEventMonitor.error("Feeds", "Startup notification feed poll failed.", error) }
                     runCatching { telegramBridgeCommands.poll(kord, notificationCommands) }
                         .onFailure { error -> RuntimeEventMonitor.error("Telegram bridge", "Startup bridge poll failed.", error) }
                     runCatching { musicCommands.restoreAutoSessions(kord) }
@@ -379,8 +378,7 @@ class DiscordBotRuntime(
                 var backupCheckAt = System.currentTimeMillis()
                 var aniListCheckAt = 0L
                 var malNewsCheckAt = 0L
-                var socialFeedCheckAt = 0L
-                var genericRssCheckAt = 0L
+                var feedCheckAt = System.currentTimeMillis()
                 while (isActive) {
                     delay(60_000)
                     runCatching { communityCommands.poll(kord) }
@@ -402,15 +400,10 @@ class DiscordBotRuntime(
                         runCatching { malNewsCommands.poll(kord, notificationCommands) }
                             .onFailure { error -> RuntimeEventMonitor.error("MyAnimeList", "RSS polling failed.", error) }
                     }
-                    if (now - genericRssCheckAt >= 5L * 60L * 1000L) {
-                        genericRssCheckAt = now
-                        runCatching { genericRssCommands.poll(kord, notificationCommands) }
-                            .onFailure { error -> RuntimeEventMonitor.error("RSS feeds", "RSS feed polling failed.", error) }
-                    }
-                    if (now - socialFeedCheckAt >= 5L * 60L * 1000L) {
-                        socialFeedCheckAt = now
-                        runCatching { socialFeedCommands.poll(kord, notificationCommands) }
-                            .onFailure { error -> RuntimeEventMonitor.error("Social feeds", "Social feed polling failed.", error) }
+                    if (now - feedCheckAt >= 5L * 60L * 1000L) {
+                        feedCheckAt = now
+                        runCatching { feedCommands.poll(kord, notificationCommands) }
+                            .onFailure { error -> RuntimeEventMonitor.error("Feeds", "Notification feed polling failed.", error) }
                     }
                     if (now - backupCheckAt >= 60L * 60L * 1000L) {
                         backupCheckAt = now
@@ -431,7 +424,7 @@ class DiscordBotRuntime(
                     }
                     try {
                         val handled = if (event is GuildChatInputCommandInteractionCreateEvent) {
-                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || socialFeedCommands.handle(event, kord, notificationCommands) || genericRssCommands.handle(event) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || radioCommands.handle(event) || youtubeCommands.handle(event) || utilityCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
+                            communityCommands.handle(event) || serverCommands.handle(event) || advancedCommands.handle(event) || contentPublisherCommands.handle(event, kord) || levelingCommands.handle(event) || notificationCommands.handle(event, kord) || aniListFeedCommands.handle(event, kord, notificationCommands) || malNewsCommands.handle(event, kord, notificationCommands) || feedCommands.handle(event, kord, notificationCommands) || telegramBridgeCommands.handle(event, kord, notificationCommands) || presenceCommands.handle(event) || radioCommands.handle(event) || youtubeCommands.handle(event) || utilityCommands.handle(event) || videoCommands.handle(event) || animeCommands.handle(event) || musicCommands.handle(event)
                         } else {
                             false
                         }
@@ -586,6 +579,7 @@ class DiscordBotRuntime(
         malNewsCommands.register(kord, guildId, existingNames)
         socialFeedCommands.register(kord, guildId, existingNames)
         genericRssCommands.register(kord, guildId, existingNames)
+        feedCommands.register(kord, guildId, existingNames)
         telegramBridgeCommands.register(kord, guildId, existingNames)
         contentPublisherCommands.register(kord, guildId, existingNames)
         videoCommands.register(kord, guildId, existingNames)

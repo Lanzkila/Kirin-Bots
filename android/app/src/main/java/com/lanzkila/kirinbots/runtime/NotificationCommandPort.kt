@@ -46,8 +46,17 @@ class NotificationCommandPort(context: android.content.Context) {
                 required = true
                 choice("AniList", "anilist")
                 choice("MyAnimeList", "mal")
-                choice("Social", "social")
-                choice("RSS", "rss")
+                choice("YouTube", "youtube")
+                choice("Twitch", "twitch")
+                choice("GitHub", "github")
+                choice("TikTok", "tiktok")
+                choice("Instagram", "instagram")
+                choice("Bluesky", "bluesky")
+                choice("Mastodon", "mastodon")
+                choice("Medium", "medium")
+                choice("Tumblr", "tumblr")
+                choice("Substack", "substack")
+                choice("RSS / Atom", "rss")
                 choice("Telegram", "telegram")
             }
         }

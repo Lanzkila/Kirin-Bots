@@ -55,7 +55,7 @@ class UnifiedNotificationDataStore(context: Context) {
         val now = System.currentTimeMillis()
         val safeSource = UnifiedNotificationPolicy.clean(source, 180)
         val safeBody = UnifiedNotificationPolicy.clean(body, MAX_BODY)
-        val safeUrl = UnifiedNotificationPolicy.safeSourceUrl(safePlatform, url)
+        val safeUrl = UnifiedNotificationPolicy.safeItemUrl(url)
         val safeImage = UnifiedNotificationPolicy.safeImageUrl(imageUrl)
         val eventTime = (publishedAt ?: now).takeIf { it > 0L }?.coerceAtMost(now + MAX_FUTURE_SKEW_MS) ?: now
         val identityKey = UnifiedNotificationPolicy.clean(key, 240).ifBlank { safeUrl.orEmpty() }
@@ -167,21 +167,32 @@ class UnifiedNotificationDataStore(context: Context) {
         const val MAX_FUTURE_SKEW_MS = 5L * 60L * 1000L
         const val STATUS_SENT = "sent"
         const val STATUS_QUEUED = "queued"
-        val SUPPORTED_PLATFORMS = setOf("youtube", "twitch", "github", "telegram")
+        val SUPPORTED_PLATFORMS = setOf(
+            "youtube", "twitch", "github", "tiktok", "instagram", "bluesky",
+            "mastodon", "medium", "tumblr", "substack", "rss", "telegram"
+        )
         val LOCK = Any()
     }
 }
 
 internal object UnifiedNotificationPolicy {
-    private val sourceHosts = mapOf(
+    private val fixedSourceHosts = mapOf(
         "youtube" to setOf("youtube.com", "www.youtube.com", "m.youtube.com", "youtu.be"),
         "twitch" to setOf("twitch.tv", "www.twitch.tv", "m.twitch.tv"),
         "github" to setOf("github.com", "www.github.com"),
-        "telegram" to setOf("t.me", "www.t.me", "telegram.me", "www.telegram.me")
+        "telegram" to setOf("t.me", "www.t.me", "telegram.me", "www.telegram.me"),
+        "tiktok" to setOf("tiktok.com", "www.tiktok.com", "m.tiktok.com"),
+        "instagram" to setOf("instagram.com", "www.instagram.com"),
+        "bluesky" to setOf("bsky.app"),
+        "medium" to setOf("medium.com", "www.medium.com", "*.medium.com"),
+        "tumblr" to setOf("*.tumblr.com"),
+        "substack" to setOf("*.substack.com")
     )
     private val imageHosts = setOf(
         "i.ytimg.com", "static-cdn.jtvnw.net",
-        "avatars.githubusercontent.com", "user-images.githubusercontent.com"
+        "avatars.githubusercontent.com", "user-images.githubusercontent.com",
+        "*.tiktokcdn.com", "*.tiktokv.com", "*.cdninstagram.com", "*.fbcdn.net",
+        "cdn.bsky.app", "*.substackcdn.com", "64.media.tumblr.com"
     )
 
     fun clean(value: String?, max: Int): String = value.orEmpty()
@@ -192,20 +203,42 @@ internal object UnifiedNotificationPolicy {
         .take(max)
 
     fun safeSourceUrl(platform: String, value: String?): String? {
-        val allowed = sourceHosts[platform] ?: return null
+        if (platform == "rss" || platform == "mastodon") return safePublicHttpsUrl(value)
+        val allowed = fixedSourceHosts[platform] ?: return null
         return safeHttpsUrl(value, allowed)
     }
+
+    fun safeItemUrl(value: String?): String? = safePublicHttpsUrl(value)
 
     fun safeImageUrl(value: String?): String? = safeHttpsUrl(value, imageHosts)
 
     private fun safeHttpsUrl(value: String?, allowedHosts: Set<String>): String? {
-        if (value.isNullOrBlank() || value.length > 2048) return null
-        val uri = runCatching { URI(value) }.getOrNull() ?: return null
-        val host = uri.host?.lowercase(Locale.ROOT) ?: return null
-        if (!uri.scheme.equals("https", ignoreCase = true) ||
-            uri.rawUserInfo != null || uri.port != -1 || host !in allowedHosts
+        val uri = parseHttps(value) ?: return null
+        val host = uri.host.lowercase(Locale.ROOT)
+        if (allowedHosts.none { rule ->
+            if (rule.startsWith("*.")) host.endsWith(rule.removePrefix("*")) && host != rule.removePrefix("*").removePrefix(".")
+            else host == rule
+        }) return null
+        return runCatching { uri.toASCIIString() }.getOrNull()
+    }
+
+    private fun safePublicHttpsUrl(value: String?): String? {
+        val uri = parseHttps(value) ?: return null
+        val host = uri.host.lowercase(Locale.ROOT).trimEnd('.')
+        if (host.isBlank() || host == "localhost" ||
+            listOf(".localhost", ".local", ".localdomain", ".internal", ".lan", ".home", ".test").any(host::endsWith) ||
+            host.matches(Regex("^[0-9.]+$")) || host.contains(":")
         ) return null
         return runCatching { uri.toASCIIString() }.getOrNull()
+    }
+
+    private fun parseHttps(value: String?): URI? {
+        if (value.isNullOrBlank() || value.length > 2048) return null
+        val uri = runCatching { URI(value) }.getOrNull() ?: return null
+        if (!uri.scheme.equals("https", ignoreCase = true) ||
+            uri.host.isNullOrBlank() || uri.rawUserInfo != null || uri.port != -1 || uri.fragment != null
+        ) return null
+        return uri
     }
 
     fun hash(value: String): String {

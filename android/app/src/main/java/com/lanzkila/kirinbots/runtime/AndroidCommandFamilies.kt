@@ -193,22 +193,18 @@ internal object AndroidCommandFamilies {
         },
         FamilySpec(
             name = "notify",
-            description = "Feed, MAL News, Social, Telegram dan notifikasi",
-            directChildren = setOf("notiftest", "sources"),
+            description = "Feed YouTube, Twitch, GitHub dan platform sosial; MAL News, Quiet Hours serta Telegram",
+            directChildren = setOf("add", "list", "remove", "test", "notiftest", "sources"),
             groupChildren = mapOf(
-                "rss" to setOf("add", "list", "remove"),
                 "quiet" to setOf("status", "set", "off", "flush"),
                 "malnews" to setOf("setchannel", "removechannel", "setrole", "removerole", "status", "test"),
-                "social" to setOf("add", "list", "remove", "test"),
                 "telegram" to setOf("add", "list", "remove", "test", "discover", "status")
             ),
-            sourceNames = setOf("notify", "quiet", "notiftest", "sources", "malnews", "social", "telegram")
+            sourceNames = setOf("notify", "feedsetup", "quiet", "notiftest", "sources", "malnews", "social", "telegram")
         ) { src ->
-            listOf(
-                sourceGroup(src, "notify", "rss", "Urus sumber RSS dan RSSHub"),
+            sourceChildren(src, "feedsetup") + listOf(
                 sourceGroup(src, "quiet", description = "Tetapan waktu senyap"),
                 sourceGroup(src, "malnews", description = "Feed berita MyAnimeList"),
-                sourceGroup(src, "social", description = "Feed YouTube, Twitch dan GitHub"),
                 sourceGroup(src, "telegram", description = "Bridge Telegram ke Discord"),
                 simple(src, "notiftest"),
                 simple(src, "sources")
