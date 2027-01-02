@@ -58,7 +58,7 @@ def _safe_https(value: object) -> str | None:
     try:
         parts = urlsplit(value.strip())
         host = (parts.hostname or "").lower().rstrip(".")
-        if parts.scheme.lower() != "https" or not host or parts.username or parts.password or parts.port:
+        if parts.scheme.lower() != "https" or not host or parts.username or parts.password or parts.port is not None:
             return None
         if host == "localhost" or host.endswith((".localhost", ".local", ".internal", ".test", ".lan", ".home")):
             return None
