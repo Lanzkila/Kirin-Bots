@@ -52,7 +52,7 @@ async function tiktokLiveItem(username, options = {}) {
   try {
     const parsed = new URL(link);
     const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
-    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && (host === 'tiktok.com' || host === 'm.tiktok.com')) {
+    if (parsed.protocol === 'https:' && !parsed.username && !parsed.password && !parsed.port && parsed.href.length <= 2048 && (host === 'tiktok.com' || host === 'm.tiktok.com')) {
       safeLink = parsed.href;
     }
   } catch {}

@@ -45,6 +45,12 @@ test('parseLink rejects TikTok video URLs when a profile feed is required', () =
   assert.throws(() => parseLink('https://www.tiktok.com/@creator/video/123456789'), /profil TikTok/);
 });
 
+test('parseLink rejects insecure TikTok profile URLs and URL credentials or custom ports', () => {
+  assert.throws(() => parseLink('http://www.tiktok.com/@creator'), /HTTPS/);
+  assert.throws(() => parseLink('https://user@www.tiktok.com/@creator'), /HTTPS/);
+  assert.throws(() => parseLink('https://www.tiktok.com:8443/@creator'), /HTTPS/);
+});
+
 test('TikTok feed URL always uses the public RSSHub instance', () => {
   assert.equal(
     tiktokFeedUrl('@creator'),
@@ -125,6 +131,21 @@ test('TikTok LIVE status is read from the RSSHub status suffix, not the stream t
   assert.equal(liveStatusFromItem({ guid: 'room-123:stream-456:2', title: 'Offline title' }), 'live');
   assert.equal(liveStatusFromItem({ guid: 'room-123:stream-456:4', title: 'Going live now' }), 'offline');
   assert.equal(liveStatusFromItem({ guid: 'room-123:stream-456:9', title: 'Creator title' }), 'unknown');
+});
+
+
+test('tiktokLiveItem rejects insecure custom-port or oversized TikTok LIVE links', async () => {
+  const invalidFeed = TIKTOK_LIVE_RSS.replace(
+    'https://www.tiktok.com/@creator/live',
+    'https://www.tiktok.com:8443/@creator/live'
+  );
+  await assert.rejects(
+    tiktokLiveItem('creator', {
+      fetchImpl: async () => ({ ok: true, status: 200, text: async () => invalidFeed }),
+      signal: AbortSignal.timeout(1000)
+    }),
+    /Pautan TikTok LIVE daripada feed tidak sah/
+  );
 });
 
 test('tiktokLiveItem parses the public RSSHub LIVE status feed', async () => {
