@@ -170,7 +170,7 @@ class FeedSubscriptionStore(context: Context) {
                 val channel = old.optString("channelId")
                 if (url.isBlank() || !DISCORD_ID.matches(channel)) continue
                 val candidate = JSONObject()
-                    .put("id", "legacy-rss-" + old.optInt("id", index + 1))
+                    .put("id", "legacy-rss-$guildId-" + old.optInt("id", index + 1))
                     .put("type", "rss").put("source", url).put("url", url).put("feedUrl", url)
                     .put("channelId", channel)
                     .put("roleId", old.optString("roleId").takeIf { DISCORD_ID.matches(it) } ?: JSONObject.NULL)
