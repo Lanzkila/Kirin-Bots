@@ -10,7 +10,7 @@ RESERVED = {"about", "accounts", "api", "developer", "direct", "explore", "legal
 
 
 async def resolve(value: object, client: Any = None) -> dict[str, str]:
-    host, path, _ = host_path(value)
+    host, path, _ = await host_path(value)
     parts = [part for part in path.split("/") if part]
     if host not in {"instagram.com", "www.instagram.com"} or len(parts) != 1:
         raise ValueError("Instagram hanya menerima URL profil awam.")
