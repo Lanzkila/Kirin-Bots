@@ -13,9 +13,8 @@ async def resolve(value: object, client: Any = None) -> dict[str, str]:
     name = ""
     if len(paths) == 1 and paths[0].startswith("@"):
         name = paths[0][1:]
-    elif len(paths) in {2, 3} and paths[0] == "users" and paths[-1].endswith(".rss"):
-        name = paths[1] if len(paths) == 2 else paths[1]
-        name = name.removesuffix(".rss")
+    elif len(paths) == 2 and paths[0] == "users":
+        name = paths[1].removesuffix(".rss")
     if not name or len(name) > 64:
         raise ValueError("URL Mastodon mesti berupa profil awam /@nama pada instance.")
     feed_url = f"{parts.scheme}://{parts.netloc}/users/{quote(name, safe='')}.rss"
