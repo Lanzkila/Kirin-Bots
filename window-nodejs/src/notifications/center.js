@@ -490,16 +490,16 @@ function testPayload(source) {
   const base = new EmbedBuilder().setTimestamp(now).setFooter({ text: 'Kirin Notification Test • TEST sahaja' });
   if (source === 'anilist') return { embeds: [base.setColor(0x4169E1).setAuthor({ name: 'AniList Airing • TEST' }).setTitle('Anime Example — Episode 7').setDescription('Contoh notifikasi airing AniList. Sistem sebenar akan guna anime yang dilanggan.') ] };
   if (source === 'mal') return { embeds: [base.setColor(0x2E51A2).setAuthor({ name: 'MyAnimeList News • TEST' }).setTitle('MAL News Test').setDescription('Contoh kad berita MyAnimeList.') ] };
-  if (source === 'social') return { embeds: [base.setColor(0xFF0000).setAuthor({ name: 'Social Notification • TEST' }).setTitle('YouTube / Twitch / GitHub Test').setDescription('Contoh notifikasi daripada sumber Social.') ] };
+  if (source === 'social' || source === 'notify') return { embeds: [base.setColor(0x5865F2).setAuthor({ name: 'Notify / Feeds • TEST' }).setTitle('Feed Notification Test').setDescription('Contoh notifikasi feed daripada platform yang didaftarkan melalui /notify add.') ] };
   if (source === 'telegram') return { embeds: [base.setColor(0x229ED9).setAuthor({ name: 'Telegram Bridge • TEST' }).setTitle('Telegram → Discord').setDescription('Contoh bridge Telegram. Test ini tidak memerlukan post Telegram sebenar.') ] };
-  return { embeds: [base.setColor(0xFEE75C).setAuthor({ name: 'Notify / RSS • TEST' }).setTitle('Generic Feed Test').setDescription('Contoh notifikasi RSS / legacy notify.') ] };
+  return { embeds: [base.setColor(0x5865F2).setAuthor({ name: 'Notify / Feeds • TEST' }).setTitle('Feed Notification Test').setDescription('Contoh notifikasi feed daripada platform yang didaftarkan melalui /notify add.') ] };
 }
 
 async function notificationTest(i) {
   const source = i.options.getString('source', true);
   const channel = i.options.getChannel('channel') || i.channel;
   if (!channel?.isTextBased()) throw new Error('Channel test mesti text channel.');
-  const sources = source === 'all' ? ['anilist', 'mal', 'social', 'telegram', 'notify'] : [source];
+  const sources = source === 'all' ? ['anilist', 'mal', 'telegram', 'notify'] : [source];
   await i.deferReply({ flags: MessageFlags.Ephemeral });
   let sent = 0;
   for (const item of sources) {

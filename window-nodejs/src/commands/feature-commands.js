@@ -86,9 +86,8 @@ module.exports = [
       { name: 'Semua', value: 'all' },
       { name: 'AniList', value: 'anilist' },
       { name: 'MAL News', value: 'mal' },
-      { name: 'Social', value: 'social' },
       { name: 'Telegram', value: 'telegram' },
-      { name: 'Notify / RSS', value: 'notify' }
+      { name: 'Feeds (YouTube, TikTok, Instagram, RSS dan lain-lain)', value: 'notify' }
     ))
     .addChannelOption(o => o.setName('channel').setDescription('Channel test; kosong = channel semasa').addChannelTypes(ChannelType.GuildText)),
 
