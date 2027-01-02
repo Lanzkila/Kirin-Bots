@@ -16,10 +16,22 @@ class FeedPoller(private val store:FeedSubscriptionStore,private val providers:F
  }
  private suspend fun pollStandard(kord:Kord,n:NotificationCommandPort,guild:String,feed:FeedSubscription) {
   val items=providers.fetch(feed).sortedByDescending { it.publishedAt?:0L }; val now=System.currentTimeMillis()
-  if(items.isEmpty()){store.update(feed.copy(lastCheckedAt=now,lastError=null));return}
+  if(items.isEmpty()){
+   val offline=if(feed.type=="twitch")feed.copy(lastKey="offline",lastSeenAt=now,lastCheckedAt=now,lastError=null)
+    else feed.copy(lastCheckedAt=now,lastError=null)
+   store.update(offline);return
+  }
   val newest=items.first()
-  if(feed.lastKey.isNullOrBlank()||(feed.type=="twitch"&&feed.lastKey=="offline")){
+  if(feed.lastKey.isNullOrBlank()){
    store.update(feed.copy(lastKey=newest.key,lastSeenAt=newest.publishedAt?:now,lastCheckedAt=now,lastError=null));return
+  }
+  if(feed.type=="twitch"&&feed.lastKey=="offline"){
+   if((newest.publishedAt?:0L)>(feed.lastSeenAt?:0L)){
+    if(deliver(kord,n,guild,feed,newest)){
+     store.update(feed.copy(lastKey=newest.key,lastSeenAt=newest.publishedAt?:now,lastCheckedAt=now,lastError=null))
+    }
+   } else store.update(feed.copy(lastKey=newest.key,lastSeenAt=newest.publishedAt?:now,lastCheckedAt=now,lastError=null))
+   return
   }
   val pos=items.indexOfFirst { it.key==feed.lastKey }
   val candidates=if(pos>=0)items.take(pos) else items.filter {(it.publishedAt?:0L)>(feed.lastSeenAt?:0L)}
@@ -61,7 +73,8 @@ class FeedPoller(private val store:FeedSubscriptionStore,private val providers:F
   val time=item.publishedAt?.takeIf { it>0L }?.div(1000L)?.let {"<t:$it:F> · <t:$it:R>"}?:"Tarikh tidak tersedia"
   val message=buildString{appendLine("$icon **${feed.type.uppercase()} · Kemas kini baharu**");appendLine("**$title**");appendLine(author);if(body.isNotBlank())appendLine(body);appendLine("Diterbitkan: $time");append(item.link)}.take(3900)
   val roles=feed.roleId?.takeIf { ROLE.matches(it) }?.let(::listOf).orEmpty()
-  val result=n.sendOrQueue(kord,guild,feed.channelId,feed.type,message,roles)
+  val content=if(roles.isEmpty())message else roles.joinToString(" ") { "<@&$it>" }+"\n"+message
+  val result=n.sendOrQueue(kord,guild,feed.channelId,feed.type,content,roles)
   if(!result.sent&&!result.queued)return false
   history.record(platform=feed.type,title=item.title,body=item.description,source=feed.source,url=item.link,imageUrl=item.imageUrl,publishedAt=item.publishedAt,key=item.key,guildId=guild,channelId=feed.channelId,queued=result.queued)
   return true

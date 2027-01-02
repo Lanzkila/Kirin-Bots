@@ -7,6 +7,7 @@ import dev.kord.core.behavior.interaction.respondEphemeral
 import dev.kord.core.behavior.interaction.response.respond
 import dev.kord.core.event.interaction.GuildChatInputCommandInteractionCreateEvent
 import dev.kord.rest.builder.interaction.integer
+import dev.kord.rest.builder.interaction.role
 import dev.kord.rest.builder.interaction.string
 import dev.kord.rest.builder.interaction.subCommand
 import com.lanzkila.kirinbots.runtime.feeds.*
@@ -29,6 +30,7 @@ class FeedCommandPort(context:Context) {
      choice("Medium","medium");choice("Tumblr","tumblr");choice("Substack","substack");choice("RSS / Atom","rss")
     }
     string("url","Public profile, repository or RSS URL") { required=true;minLength=8;maxLength=2048 }
+    role("role","Optional role to ping on new items") { required=false }
    }
    subCommand("list","List the feed subscriptions for this server")
    subCommand("remove","Remove a feed subscription") {
@@ -55,7 +57,8 @@ class FeedCommandPort(context:Context) {
     val response=interaction.deferEphemeralResponse()
     try {
      val definition=providers.resolve(type,value);val channelId=interaction.channelId.toString()
-     var subscription=FeedSubscription(UUID.randomUUID().toString(),definition.type,definition.source,definition.url,definition.feedUrl,channelId)
+     var subscription=FeedSubscription(UUID.randomUUID().toString(),definition.type,definition.source,definition.url,definition.feedUrl,channelId,
+      roleId=command.roles["role"]?.id?.toString())
      val now=System.currentTimeMillis()
      if(type=="tiktok") {
       val snap=providers.tiktokSnapshot(subscription);val newest=snap.videos.maxByOrNull { it.publishedAt?:0L }
@@ -104,7 +107,8 @@ class FeedCommandPort(context:Context) {
  private suspend fun sendTest(kord:Kord,notifications:NotificationCommandPort,guild:String,feed:FeedSubscription,item:FeedItem):Boolean {
   val content="🔔 **${feed.type.uppercase()} · UJIAN**\\n**${item.title.take(250)}**\\n${item.author.take(180)}\\n${item.link}"
   val role=feed.roleId?.takeIf { ROLE_ID.matches(it) }?.let(::listOf).orEmpty()
-  val result=notifications.sendOrQueue(kord,guild,feed.channelId,feed.type,content,role)
+  val message=if(role.isEmpty())content else role.joinToString(" ") { "<@&$it>" }+"\n"+content
+  val result=notifications.sendOrQueue(kord,guild,feed.channelId,feed.type,message,role)
   if(result.sent||result.queued)history.record(platform=feed.type,title=item.title,body=item.description,source=feed.source,url=item.link,
    imageUrl=item.imageUrl,publishedAt=item.publishedAt,key="test:${item.key}",guildId=guild,channelId=feed.channelId,queued=result.queued)
   return result.sent||result.queued

@@ -73,6 +73,14 @@ private val notificationFilters = listOf(
     NotificationPlatformFilter("youtube", "YouTube"),
     NotificationPlatformFilter("twitch", "Twitch"),
     NotificationPlatformFilter("github", "GitHub"),
+    NotificationPlatformFilter("tiktok", "TikTok"),
+    NotificationPlatformFilter("instagram", "Instagram"),
+    NotificationPlatformFilter("bluesky", "Bluesky"),
+    NotificationPlatformFilter("mastodon", "Mastodon"),
+    NotificationPlatformFilter("medium", "Medium"),
+    NotificationPlatformFilter("tumblr", "Tumblr"),
+    NotificationPlatformFilter("substack", "Substack"),
+    NotificationPlatformFilter("rss", "RSS"),
     NotificationPlatformFilter("telegram", "Telegram")
 )
 
@@ -142,13 +150,15 @@ fun NotificationFeedPage(
                         Spacer(Modifier.width(8.dp))
                         Text("recent events", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 4.dp))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlatformCount("YT", "YouTube", notifications.count { it.platform == "youtube" }, Modifier.weight(1f))
-                        PlatformCount("TW", "Twitch", notifications.count { it.platform == "twitch" }, Modifier.weight(1f))
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PlatformCount("GH", "GitHub", notifications.count { it.platform == "github" }, Modifier.weight(1f))
-                        PlatformCount("TG", "Telegram", notifications.count { it.platform == "telegram" }, Modifier.weight(1f))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(notificationFilters.filter { it.id != "all" }, key = { it.id }) { filter ->
+                            PlatformCount(
+                                filter.label.take(2).uppercase(),
+                                filter.label,
+                                notifications.count { it.platform == filter.id },
+                                Modifier.width(124.dp)
+                            )
+                        }
                     }
                 }
             }
