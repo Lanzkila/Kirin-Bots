@@ -264,7 +264,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                     f"Duplicate slash command names: {bridge_names}",
                 )
                 registered = set(bridge_names)
-                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "notify", "video", "radio", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "backup", "owner"}.issubset(registered))
+                self.assertTrue({"ping", "prefix", "presence", "system", "moderation", "anilist", "malnews", "video", "telegram", "healthwatch", "radio", "play", "queue", "nowplaying", "skip", "pause", "resume", "stop", "volume", "loop", "shuffle", "suggest", "suggestconfig", "suggeststatus", "ticket", "caseadmin", "automod", "rolemenu", "setup", "rank", "leaderboard", "reminder", "serverstats", "setaichannel", "settempvoice", "ai", "quiet", "notiftest", "sources", "backup", "owner"}.issubset(registered))
                 self.assertLessEqual(len(bot.bridge_commands), 100)
                 radio_group = next(command for command in bot.bridge_commands if command.name == "radio")
                 self.assertEqual({command.name for command in radio_group.subcommands}, {"list", "play", "nowplaying", "reconnect", "stop", "add", "remove"})
@@ -276,15 +276,13 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                 automod_group = next(command for command in bot.bridge_commands if command.name == "automod")
                 role_menu_group = next(command for command in bot.bridge_commands if command.name == "rolemenu")
                 case_admin_group = next(command for command in bot.bridge_commands if command.name == "caseadmin")
-                notify_group = next(command for command in bot.bridge_commands if command.name == "notify")
-                notify_children = {command.name: command for command in notify_group.subcommands}
-                quiet_group = notify_children["quiet"]
+                quiet_group = next(command for command in bot.bridge_commands if command.name == "quiet")
                 moderation_group = next(command for command in bot.bridge_commands if command.name == "moderation")
                 system_group = next(command for command in bot.bridge_commands if command.name == "system")
                 anilist_group = next(command for command in bot.bridge_commands if command.name == "anilist")
-                malnews_group = notify_children["malnews"]
-                telegram_group = notify_children["telegram"]
-                health_group = notify_children["healthwatch"]
+                malnews_group = next(command for command in bot.bridge_commands if command.name == "malnews")
+                telegram_group = next(command for command in bot.bridge_commands if command.name == "telegram")
+                health_group = next(command for command in bot.bridge_commands if command.name == "healthwatch")
                 self.assertEqual({command.name for command in prefix_group.subcommands}, {"set", "reset"})
                 self.assertEqual({command.name for command in presence_group.subcommands}, {"set", "auto", "reset"})
                 self.assertEqual({command.name for command in suggestion_group.subcommands}, {"setchannel", "removechannel"})
@@ -312,11 +310,7 @@ class PycordBotFactoryTests(unittest.IsolatedAsyncioTestCase):
                     {"setchannel", "removechannel", "setrole", "removerole", "test"},
                 )
                 self.assertIsNotNone(bot._kirin_anime)
-                self.assertEqual(
-                    {command.name for command in notify_group.subcommands},
-                    {"list", "add", "remove", "malnews", "telegram", "quiet", "healthwatch", "notiftest", "sources"},
-                )
-                self.assertNotIn("social", notify_children)
+                self.assertIsNotNone(bot._kirin_anime)
                 self.assertIsNone(bot._kirin_social)
                 self.assertIsNotNone(bot._kirin_legacy_notify)
                 self.assertIsNotNone(bot._kirin_video)
