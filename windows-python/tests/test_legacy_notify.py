@@ -124,7 +124,7 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
             social_sources=FakeSources(items), notification_runtime=notifications,
         )
         runtime.client = SimpleNamespace(guilds=[guild])
-        with patch("runtime.legacy_notify.time.time", return_value=now / 1000):
+        with patch("runtime.feeds.poller.time.time", return_value=now / 1000):
             await runtime.poll_once()
         self.assertEqual(len(channel.sent), 1)
         self.assertIn("New Release", channel.sent[0]["embed"]["title"])
@@ -146,7 +146,7 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
             }]),
         )
         runtime.client = SimpleNamespace(guilds=[FakeGuild(123, {456: channel})])
-        with patch("runtime.legacy_notify.time.time", return_value=now / 1000):
+        with patch("runtime.feeds.poller.time.time", return_value=now / 1000):
             await runtime.poll_once()
         self.assertEqual(channel.sent, [])
         self.assertEqual(store.data["feeds"][0]["lastKey"], "old")
@@ -162,7 +162,7 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
             social_sources=FakeSources([]),
         )
         runtime.client = SimpleNamespace(guilds=[FakeGuild(123, {456: FakeChannel()})])
-        with patch("runtime.legacy_notify.time.time", return_value=now / 1000):
+        with patch("runtime.feeds.poller.time.time", return_value=now / 1000):
             await runtime.poll_once()
         self.assertEqual(store.data["feeds"][0]["lastKey"], "offline")
         self.assertEqual(store.data["feeds"][0]["lastSeenAt"], now)
@@ -256,8 +256,8 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
             notification_runtime=FakeNotifications(),
         )
         runtime.client = SimpleNamespace(guilds=[FakeGuild(123, {456: channel})])
-        with patch("runtime.legacy_notify.fetch_source", new=AsyncMock(return_value=snapshot)), \
-             patch("runtime.legacy_notify.time.time", return_value=now / 1000):
+        with patch("runtime.feeds.poller.fetch_source", new=AsyncMock(return_value=snapshot)), \
+             patch("runtime.feeds.poller.time.time", return_value=now / 1000):
             await runtime.poll_once()
         feed = store.data["feeds"][0]
         self.assertEqual(feed["lastVideoKey"], "new-video")
