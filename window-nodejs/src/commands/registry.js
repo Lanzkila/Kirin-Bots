@@ -92,7 +92,7 @@ const commands = [
     .addSubcommand(s => s.setName('removerole').setDescription('Buang role ping berita'))
     .addSubcommand(s => s.setName('status').setDescription('Lihat tetapan berita MAL'))
     .addSubcommand(s => s.setName('test').setDescription('Hantar berita MAL terkini sebagai ujian')),
-  new SlashCommandBuilder().setName('notify').setDescription('Kelola feed YouTube, Twitch, GitHub, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  new SlashCommandBuilder().setName('notify').setDescription('Urus feed YouTube, Twitch, TikTok, Instagram, GitHub dan sumber RSS lain').setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s => s.setName('add').setDescription('Tambah source menggunakan URL channel atau source')
       .addStringOption(o => o.setName('source').setDescription('Platform source').setRequired(true).addChoices(
         { name: 'YouTube channel', value: 'youtube' },

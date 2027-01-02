@@ -236,4 +236,5 @@ async function component(i) {
 }
 
 
+function makeTikTokLiveEvent(live){const isLive=live.liveStatus==='live';return{...live,date:isLive?live.date:null,liveEvent:isLive?'started':'ended',title:isLive?live.title:'Siaran LIVE telah tamat'};}
 module.exports={message,component,restoreInfo,makeTikTokLiveEvent,infoKey};
