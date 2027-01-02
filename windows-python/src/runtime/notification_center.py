@@ -652,14 +652,13 @@ class NotificationRuntime:
         descriptions = {
             "anilist": ("AniList Airing • TEST", "Anime Example — Episode 7", "Contoh notifikasi airing AniList."),
             "mal": ("MyAnimeList News • TEST", "MAL News Test", "Contoh kad berita MyAnimeList."),
-            "social": ("Social Notification • TEST", "YouTube / Twitch / GitHub Test", "Contoh notifikasi sumber Social."),
             "telegram": ("Telegram Bridge • TEST", "Telegram → Discord", "Contoh bridge Telegram."),
-            "notify": ("Notify / RSS • TEST", "Generic Feed Test", "Contoh notifikasi RSS / legacy notify."),
+            "notify": ("Notify / Feeds • TEST", "Feed Notification Test", "Contoh feed daripada YouTube, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack dan RSS."),
         }
         author, title, description = descriptions.get(source, descriptions["notify"])
         colors = {
-            "anilist": 0x4169E1, "mal": 0x2E51A2, "social": 0xFF0000,
-            "telegram": 0x229ED9, "notify": 0xFEE75C,
+            "anilist": 0x4169E1, "mal": 0x2E51A2,
+            "telegram": 0x229ED9, "notify": 0x5865F2,
         }
         embed = self.discord.Embed(title=title, description=description, color=colors[source])
         embed.set_author(name=author)
@@ -671,7 +670,7 @@ class NotificationRuntime:
         if target is None or not callable(getattr(target, "send", None)):
             await _respond(ctx, "Channel test mesti text channel.")
             return
-        sources = ["anilist", "mal", "social", "telegram", "notify"] if source == "all" else [source]
+        sources = ["anilist", "mal", "telegram", "notify"] if source == "all" else [source]
         await _defer(ctx)
         for item in sources:
             await self._send_raw(target, {"embed": self._test_embed(item)})
@@ -722,31 +721,28 @@ class NotificationRuntime:
         if guild is not None and self.advanced_store is not None:
             try:
                 data = await asyncio.to_thread(self.advanced_store.guild, guild.id)
-                social = data.get("social") if isinstance(data.get("social"), list) else []
                 feeds = data.get("feeds") if isinstance(data.get("feeds"), list) else []
-                errors = sum(bool(item.get("lastError")) for item in social if isinstance(item, Mapping))
-                latest_social = max(
-                    (int(item.get("lastCheckedAt") or 0) for item in social if isinstance(item, Mapping)),
-                    default=0,
-                )
-                latest_feed = max(
+                errors = sum(bool(item.get("lastError")) for item in feeds if isinstance(item, Mapping))
+                latest = max(
                     (int(item.get("lastCheckedAt") or 0) for item in feeds if isinstance(item, Mapping)),
                     default=0,
                 )
+                platforms = sorted({
+                    str(item.get("type") or "").upper()
+                    for item in feeds if isinstance(item, Mapping) and item.get("type")
+                })
                 failures = failures or errors > 0
+                state = "FAIL" if errors else "OK" if feeds else "CHECK"
                 rows.append(
-                    f"{'FAIL' if errors else 'OK' if social else 'CHECK'} **Social** — "
-                    f"{len(social)} source • error {errors} • last poll {latest_social or 'belum'}"
-                )
-                rows.append(
-                    f"{'OK' if feeds else 'CHECK'} **Notify / RSS** — "
-                    f"{len(feeds)} source • last poll {latest_feed or 'belum'}"
+                    f"{state} **Notify / Feeds** — {len(feeds)} source • "
+                    f"{', '.join(platforms) if platforms else 'tiada platform'} • "
+                    f"error {errors} • last poll {latest or 'belum'}"
                 )
             except Exception as error:
                 failures = True
-                rows.append(f"FAIL **Social / RSS store** — {_short(error, 120)}")
+                rows.append(f"FAIL **Notify / Feeds store** — {_short(error, 120)}")
         else:
-            rows.append("**Social / Notify / RSS** — source store belum tersedia.")
+            rows.append("**Notify / Feeds** — source store belum tersedia.")
 
         if self.telegram_bridge is not None:
             health = getattr(self.telegram_bridge, "health", None)
@@ -941,7 +937,7 @@ class NotificationRuntime:
         @bot.bridge_command(name="notiftest", description="Uji contoh notifikasi Kirin")
         @bridge.bridge_option(
             "source", str, description="Sumber notifikasi",
-            choices=["all", "anilist", "mal", "social", "telegram", "notify"],
+            choices=["all", "anilist", "mal", "telegram", "notify"],
         )
         @bridge.bridge_option("channel", discord.TextChannel, description="Channel sasaran", required=False)
         async def notiftest(ctx: Any, source: str, channel: Any = None) -> None:
