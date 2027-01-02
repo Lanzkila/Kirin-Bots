@@ -26,6 +26,7 @@ Selected direction:
 Ported in the source set (independent verification in this repository remains pending):
 - Local Kord runtime, ON/OFF owner and foreground-service notification.
 - Encrypted local bot-token storage.
+- Unified Android notification-feed port in progress on a separate feature branch: one /notify add|list|remove|test family, 11 isolated providers, shared RSS/Atom reader, bounded public-HTTPS fetching, one five-minute poller and app-private notification-feeds.json. Existing social-data.json and rss-feed-data.json are migrated without deleting the source files; role IDs and TikTok video/LIVE checkpoints are retained. Build and Discord acceptance remain pending.
 - READY-based slash-command registration. The runtime reads existing global and guild command names and creates only missing guild definitions, preserving the laptop bot's existing global command set.
 - Core command handlers: `/ping`, `/help`, `/userinfo`, `/serverinfo`.
 - YouTube parity: `/yt` sends the canonical native Discord preview URL plus a separate metadata embed, selects the highest-quality trusted thumbnail from available metadata, and exposes a `BUKA YOUTUBE` link button; `~yt` and `~youtube` use each server's configured prefix. `/video` remains separate.
@@ -47,7 +48,7 @@ Not yet accepted as fully working:
 - Self-role menu interactions.
 - Welcome/leave event handlers and auto-role assignment.
 - Moderation audit-log and error-log delivery.
-- Controlled-server and physical-device acceptance tests for leveling, reminders, AniList/MAL, YouTube/GitHub/Twitch social feeds and Telegram notifications.
+- Controlled-server and physical-device acceptance tests for leveling, reminders, AniList/MAL, unified YouTube/Twitch/GitHub/TikTok/Instagram/Bluesky/Mastodon/Medium/Tumblr/Substack/RSS feeds and Telegram notifications.
 - Physical-device verification of adaptive video/audio downloads, codec compatibility and merged output.
 - Audible Discord voice output, packet timing, real-world reconnect, Bluetooth/audio-route changes, audio focus and long-session stability on a physical device and controlled Discord server.
 - Verify streaming latency and supported source/protocol behavior on the actual supported Android devices.

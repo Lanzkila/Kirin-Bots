@@ -21,6 +21,7 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 - Kord handles the Discord Gateway and REST API.
 - A single Android foreground service owns the local Discord bot client.
 - Discord, Telegram, Twitch and Gemini credentials are stored using Android Keystore-backed encryption.
+- Notification feeds use one native Kotlin feed runtime with isolated YouTube, Twitch, GitHub, TikTok, Instagram, Bluesky, Mastodon, Medium, Tumblr, Substack and RSS providers; legacy Android social/RSS subscriptions are migrated into one app-private feed store.
 - yt-dlp uses the native `youtubedl-android` runtime and KirinDL's Stable/Nightly updater; FFmpegKit remains the Opus/live and post-processing engine.
 - The Android project is isolated inside this directory. The Windows Node.js bot remains under `../window-nodejs/` and is not bundled into this app.
 - Cross-runtime Discord commands: `/yt` posts a native YouTube preview and a separate metadata panel with best-quality trusted thumbnail and `BUKA YOUTUBE` link (`~yt`, `~youtube` prefix aliases); `/radio` supports saved per-server Station IDs, HTTP(S) streams, ICY track/station metadata, exact-match album artwork and a separate live control panel; owner-only `/presence` controls the global Discord Activity.
@@ -47,6 +48,8 @@ The app uses the shared transparent Kirin Bots mascot logo shown above. The cano
 
 - `app/src/main/java/com/lanzkila/kirinbots/ui/` — Compose screens, state and theme.
 - `app/src/main/java/com/lanzkila/kirinbots/runtime/` — Discord bot lifecycle, commands, data stores and integrations.
+- `app/src/main/java/com/lanzkila/kirinbots/runtime/feeds/providers/` — isolated native provider implementations for unified notification feeds.
+- `app/src/main/java/com/lanzkila/kirinbots/runtime/feeds/shared/` — shared public-HTTPS and RSS/Atom parsing.
 - `app/src/main/java/com/lanzkila/kirinbots/media/` — yt-dlp, FFmpeg and Opus/media adapters.
 - `app/src/main/java/com/lanzkila/kirinbots/media/YtDlpRuntime.kt` and `YtDlpUpdateManager.kt` — shared native runtime and KirinDL-style updater.
 - `app/src/test/` — Kotlin runtime, media and policy tests.
