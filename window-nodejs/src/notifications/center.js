@@ -3,6 +3,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { EmbedBuilder, MessageFlags } = require('discord.js');
 const advancedStore = require('../storage/advanced-store');
+const feeds = require('../feeds');
 const { getSettings } = require('../core/settings-store');
 const fullBackup = require('../backup/full-backup');
 const kirinBackup = require('../backup/kirin-backup');
@@ -519,11 +520,14 @@ async function sourceHealth(i, deps) {
   const tgHealth = await deps.telegramBridge?.health?.().catch(error => ({ ok: false, detail: error.message })) || { ok: false, detail: 'module tidak tersedia' };
   const tgStats = deps.telegramBridge?.stats?.(i.guildId) || {};
   const g = advancedStore.guild(i.guildId);
-  const socialSources = Array.isArray(g.social) ? g.social : [];
-  const legacyFeeds = Array.isArray(g.feeds) ? g.feeds : [];
-  const socialErrors = socialSources.filter(x => x.lastError).length;
-  const socialLast = socialSources.map(x => Number(x.lastCheckedAt || 0)).sort((a, b) => b - a)[0] || null;
-  const feedLast = legacyFeeds.map(x => Number(x.lastCheckedAt || 0)).sort((a, b) => b - a)[0] || null;
+  if (feeds.migrateLegacySocial(g)) advancedStore.write();
+  const configuredFeeds = Array.isArray(g.feeds) ? g.feeds : [];
+  const feedErrors = configuredFeeds.filter(feed => feed.lastError).length;
+  const feedLast = configuredFeeds
+    .map(feed => Number(feed.lastCheckedAt || 0))
+    .sort((a, b) => b - a)[0] || null;
+  const feedPlatforms = [...new Set(configuredFeeds.map(feed => String(feed.type || 'unknown')))].sort();
+  const feedPlatformText = feedPlatforms.length ? feedPlatforms.join(', ') : 'tiada platform';
   const local = stats(i.guildId);
 
   const row = (ok, name, detail) => `${ok === true ? '✅' : ok === false ? '❌' : '🟡'} **${name}** — ${detail}`;
@@ -531,8 +535,7 @@ async function sourceHealth(i, deps) {
     row(system.AniList?.ok, 'AniList', system.AniList?.detail || 'belum diperiksa'),
     row(system['MAL News']?.ok, 'MAL News', system['MAL News']?.detail || 'belum diperiksa'),
     row(tgHealth.ok, 'Telegram', `${tgHealth.detail || 'unknown'} • ${tgStats.bridges || 0} bridge • ${tgStats.pending || 0} pending`),
-    row(socialErrors ? false : (socialSources.length ? true : null), 'Social', `${socialSources.length} source • error ${socialErrors} • poll ${relativeTime(socialLast)}`),
-    row(legacyFeeds.length ? true : null, 'Notify / RSS', `${legacyFeeds.length} source • poll ${relativeTime(feedLast)}`),
+    row(feedErrors ? false : (configuredFeeds.length ? true : null), 'Notify / Feeds', `${configuredFeeds.length} source • ${feedPlatforms.length} platform (${feedPlatformText}) • error ${feedErrors} • poll ${relativeTime(feedLast)}`),
     row(true, 'Quiet Queue', `${local.pending} pending • ${quietText(i.guildId)}`),
     row(system['yt-dlp']?.ok, 'yt-dlp', system['yt-dlp']?.detail || 'belum diperiksa'),
     row(system.FFmpeg?.ok, 'FFmpeg', system.FFmpeg?.detail || 'belum diperiksa')
