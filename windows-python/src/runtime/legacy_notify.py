@@ -469,11 +469,10 @@ class LegacyNotifyRuntime:
         if not guild_id:
             return
         state = await self._guild_state(guild_id)
+        migrated = migrate_legacy_social(state)
         raw = state.get("feeds")
         feeds = [copy.deepcopy(dict(item)) for item in raw if isinstance(item, Mapping)] if isinstance(raw, list) else []
-        dirty = not isinstance(raw, list) or len(feeds) != len(raw)
-        migrated = migrate_legacy_social(state)
-        dirty = dirty or migrated
+        dirty = not isinstance(raw, list) or len(feeds) != len(raw) or migrated
         migration_marker = state.get("socialMigratedAt")
         for index, feed in enumerate(feeds[:MAX_FEEDS]):
             dirty = migrate_feed_state(state, index, feed) or dirty
