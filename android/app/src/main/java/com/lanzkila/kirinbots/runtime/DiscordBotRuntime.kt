@@ -378,7 +378,7 @@ class DiscordBotRuntime(
                 var backupCheckAt = System.currentTimeMillis()
                 var aniListCheckAt = 0L
                 var malNewsCheckAt = 0L
-                var feedCheckAt = 0L
+                var feedCheckAt = System.currentTimeMillis()
                 while (isActive) {
                     delay(60_000)
                     runCatching { communityCommands.poll(kord) }

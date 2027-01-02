@@ -16,7 +16,7 @@ class TikTokProvider(private val reader:RssFeedReader):TikTokFeedProvider {
  }
  override suspend fun fetchSnapshot(feed:FeedSubscription):TikTokSnapshot=coroutineScope {
   val user=feed.source.removePrefix("@")
-  val videos=async { reader.read(videoFeed(user),"@$user") }
+  val videos=async { reader.read(videoFeed(user),"@$user").filter { isTikTokVideoLink(it.link) } }
   val live=async {
    val item=reader.read(liveFeed(user),"@$user").firstOrNull() ?: throw IllegalStateException("Feed TikTok LIVE kosong.")
    val suffix=Regex(":(\\d+)$").find(item.key)?.groupValues?.get(1); val title=item.title.lowercase()
@@ -34,5 +34,11 @@ class TikTokProvider(private val reader:RssFeedReader):TikTokFeedProvider {
  }
  private fun videoFeed(user:String)="https://rsshub.app/tiktok/user/@$user"
  private fun liveFeed(user:String)="https://rsshub.app/tiktok/live/@$user"
+ private fun isTikTokVideoLink(value:String):Boolean {
+  val uri=runCatching { URI(value) }.getOrNull() ?: return false
+  return uri.scheme.equals("https",true) &&
+   uri.host?.lowercase() in setOf("tiktok.com","www.tiktok.com","m.tiktok.com") &&
+   uri.rawUserInfo==null && uri.port==-1
+ }
  companion object { private val PROFILE=Regex("^/@([A-Za-z0-9._]{2,24})/?$") }
 }

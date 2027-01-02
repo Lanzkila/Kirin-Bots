@@ -92,11 +92,15 @@ class FeedCommandPort(context:Context) {
     if(feed==null){interaction.respondEphemeral{content="ID feed tidak dijumpai."};return true}
     val response=interaction.deferEphemeralResponse()
     try {
-     val item=if(feed.type=="tiktok"){val snap=providers.tiktokSnapshot(feed);snap.videos.firstOrNull()?:snap.live}else providers.fetch(feed).firstOrNull()
-     if(item==null)response.respond{content="Feed tiada item terkini untuk ujian (Twitch mungkin sedang offline)."}
+     val items=if(feed.type=="tiktok"){
+      val snap=providers.tiktokSnapshot(feed)
+      listOfNotNull(snap.videos.firstOrNull(),snap.live)
+     }else providers.fetch(feed).firstOrNull()?.let(::listOf).orEmpty()
+     if(items.isEmpty())response.respond{content="Feed tiada item terkini untuk ujian (Twitch mungkin sedang offline)."}
      else {
-      val sent=sendTest(kord,notifications,guildId,feed,item)
-      response.respond{content=if(sent)"✅ Notifikasi ujian dihantar atau dimasukkan ke queue." else "⚠️ Notifikasi ujian gagal dihantar dan tidak dapat di-queue."}
+      var accepted=0
+      for(item in items)if(sendTest(kord,notifications,guildId,feed,item))accepted++
+      response.respond{content=if(accepted==items.size)"✅ $accepted notifikasi ujian dihantar atau dimasukkan ke queue." else "⚠️ $accepted/${items.size} notifikasi ujian dihantar atau dimasukkan ke queue."}
      }
     } catch(error:Exception){response.respond{content="❌ Feed test gagal: ${(error.message?:error.javaClass.simpleName).take(400)}"}}
    }
