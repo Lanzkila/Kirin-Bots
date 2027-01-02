@@ -7,7 +7,7 @@ const { safeHttps } = require('./shared/url');
 const history = require('../storage/notification-feed');
 const { labels } = require('./registry');
 
-const HISTORY_PLATFORMS = new Set(['youtube', 'twitch', 'github', 'tiktok']);
+const HISTORY_PLATFORMS = new Set(Object.keys(labels));
 
 function cleanText(value, max) {
   return String(value || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
