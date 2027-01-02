@@ -10,7 +10,7 @@ from typing import Any
 
 from services.feeds import fetch_source, LABELS
 from .common import (
-    FEED_TYPES, TIKTOK_DELAY_SECONDS, _short, _timestamp, _safe_https,
+    FEED_TYPES, MAX_FEEDS, TIKTOK_DELAY_SECONDS, _short, _timestamp, _safe_https,
     migrate_feed_state, migrate_legacy_social, unseen_feed_items,
 )
 
