@@ -551,8 +551,8 @@ class LegacyNotifyRuntime:
     async def _poll_loop(self) -> None:
         try:
             while not self._closing:
-                await asyncio.sleep(self.poll_interval)
                 await self.poll_once()
+                await asyncio.sleep(self.poll_interval)
         except asyncio.CancelledError:
             raise
         except Exception:
