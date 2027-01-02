@@ -201,7 +201,10 @@ function infoKey(type, link, date, variant = '') {
 function tiktokMessage(source, item, test = false) {
   const kind = item.kind === 'live' ? 'live' : 'video';
   const liveStatus = kind === 'live' ? item.liveStatus : null;
-  const link = webLink(item.link, 'tiktok');
+  // Offline cards use the creator profile URL for both the primary button and
+  // card identity. This keeps Info-popup recovery hashes stable after cache expiry.
+  const cardLink = kind === 'live' && liveStatus !== 'live' ? (source.url || item.link) : item.link;
+  const link = webLink(cardLink, 'tiktok');
   if (!link) throw new Error('Pautan notifikasi TikTok tidak sah.');
 
   const info = {
@@ -630,5 +633,5 @@ async function poll(client) {
   }
 }
 
-module.exports = { interaction, poll, parseLink, message, component, restoreInfo, makeTikTokLiveEvent };
+module.exports = { interaction, poll, parseLink, message, component, restoreInfo, makeTikTokLiveEvent, infoKey };
 

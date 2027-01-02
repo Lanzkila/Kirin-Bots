@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { parseLink, message, restoreInfo, makeTikTokLiveEvent } = require('../src/feeds/social');
+const { parseLink, message, restoreInfo, makeTikTokLiveEvent, infoKey } = require('../src/feeds/social');
 const { normalizeTikTokUsername, parseTikTokProfileUrl, tiktokFeedUrl, tiktokItems, liveStatusFromItem, tiktokLiveItem } = require('../src/feeds/tiktok');
 
 const TIKTOK_RSS = `<?xml version="1.0" encoding="UTF-8"?>
@@ -200,6 +200,25 @@ test('TikTok video and LIVE states use separate notification panel layouts', () 
   assert.equal(activeButtons.find(button => button.label === 'Profil Creator')?.url, source.url);
   assert.equal(endedButtons.find(button => button.label === 'Buka Profil')?.url, source.url);
   assert.equal(endedButtons.some(button => button.label === 'Profil Creator'), false);
+
+  const collectTextDisplays = value => {
+    if (!value || typeof value !== 'object') return [];
+    const own = value.type === 10 && typeof value.content === 'string' ? [value.content] : [];
+    const nested = Object.values(value).flatMap(child =>
+      Array.isArray(child) ? child.flatMap(collectTextDisplays)
+        : child && typeof child === 'object' ? collectTextDisplays(child) : []
+    );
+    return own.concat(nested);
+  };
+  const offlineProfileUrl = endedButtons.find(button => button.label === 'Buka Profil')?.url;
+  const restoredEnded = restoreInfo('tiktok', offlineProfileUrl, collectTextDisplays(ended));
+  assert.equal(restoredEnded.link, source.url);
+  assert.equal(restoredEnded.date, null);
+  assert.equal(restoredEnded.liveStatus, 'offline');
+  assert.equal(restoredEnded.liveEvent, 'ended');
+  const infoButton = endedButtons.find(button => button.custom_id?.startsWith('social_info:open:tiktok:'));
+  const expectedInfoKey = infoKey('tiktok', source.url, null, 'live:offline:ended');
+  assert.equal(infoButton?.custom_id, 'social_info:open:tiktok:' + expectedInfoKey);
   assert.doesNotMatch(endedJson, /<t:\d+/);
 });
 
