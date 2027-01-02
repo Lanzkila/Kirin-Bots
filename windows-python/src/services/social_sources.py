@@ -174,6 +174,16 @@ def _feed_items(payload: bytes, *, feed_type: str, repository: str = "") -> list
         image = None
         if video_id:
             image = f"https://i.ytimg.com/vi/{video_id}/hqdefault.jpg"
+        if not image:
+            image_candidates = []
+            for tag in ("enclosure", f"{MEDIA_RSS}content", f"{MEDIA_RSS}thumbnail", "image"):
+                node = entry.find(tag)
+                if node is not None:
+                    image_candidates.extend((node.attrib.get("url"), node.attrib.get("href"), _text(node)))
+            for candidate in image_candidates:
+                image = safe_http_url(candidate)
+                if image:
+                    break
         safe_link = safe_http_url(link)
         if not safe_link:
             continue
