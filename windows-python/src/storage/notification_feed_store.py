@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import re
 import time
 from collections.abc import Mapping
@@ -18,12 +19,25 @@ PLATFORM_HOSTS = {
     "twitch": {"twitch.tv", "www.twitch.tv", "m.twitch.tv"},
     "github": {"github.com", "www.github.com"},
     "telegram": {"t.me", "www.t.me", "telegram.me", "www.telegram.me"},
+    "tiktok": {"tiktok.com", "www.tiktok.com", "m.tiktok.com"},
+    "instagram": {"instagram.com", "www.instagram.com"},
+    "bluesky": {"bsky.app"},
+    "mastodon": set(),
+    "medium": set(),
+    "tumblr": set(),
+    "substack": set(),
+    "rss": set(),
 }
+DYNAMIC_LINK_PLATFORMS = {"mastodon", "medium", "tumblr", "substack", "rss"}
+DYNAMIC_IMAGE_PLATFORMS = {"tiktok", "instagram", "bluesky", "mastodon", "medium", "tumblr", "substack", "rss"}
 IMAGE_HOSTS = {
     "i.ytimg.com",
     "static-cdn.jtvnw.net",
     "avatars.githubusercontent.com",
     "user-images.githubusercontent.com",
+    "cdn.bsky.app",
+    "miro.medium.com",
+    "media.tumblr.com",
 }
 
 
@@ -33,19 +47,37 @@ def _clean(value: object, maximum: int) -> str:
     return " ".join(text.split())[:maximum]
 
 
-def _safe_url(value: object, hosts: set[str]) -> str | None:
+def _safe_url(
+    value: object,
+    hosts: set[str],
+    *,
+    allow_any_public_host: bool = False,
+    allow_tiktok_cdn: bool = False,
+) -> str | None:
     if not isinstance(value, str) or len(value) > 2048:
         return None
     try:
         parsed = urlsplit(value.strip())
         if parsed.scheme.lower() != "https" or not parsed.hostname:
             return None
-        if parsed.username or parsed.password or parsed.port:
+        if parsed.username or parsed.password or parsed.port is not None:
             return None
-        hostname = parsed.hostname.lower()
+        hostname = parsed.hostname.lower().rstrip(".")
+        if hostname == "localhost" or hostname.endswith((".localhost", ".local", ".localdomain", ".internal", ".lan", ".home", ".test")):
+            return None
+        try:
+            address = ipaddress.ip_address(hostname)
+        except ValueError:
+            address = None
+        if address is not None and not address.is_global:
+            return None
+        tiktok_cdn = allow_tiktok_cdn and (hostname == "tiktokcdn.com" or hostname.endswith(".tiktokcdn.com"))
+        if not (hostname in hosts or tiktok_cdn or allow_any_public_host):
+            return None
+        return value.strip()
     except ValueError:
         return None
-    return value.strip() if hostname in hosts else None
+
 
 
 def _timestamp(value: object, now: int) -> int:
@@ -93,8 +125,15 @@ class NotificationFeedStore:
         current = int(time.time() * 1000) if now is None else int(now)
         source = _clean(entry.get("source"), 180)
         key = _clean(entry.get("key"), 240)
-        url = _safe_url(entry.get("url"), PLATFORM_HOSTS[platform])
-        image = _safe_url(entry.get("imageUrl"), IMAGE_HOSTS)
+        dynamic_links = platform in DYNAMIC_LINK_PLATFORMS
+        dynamic_images = platform in DYNAMIC_IMAGE_PLATFORMS
+        url = _safe_url(entry.get("url"), PLATFORM_HOSTS[platform], allow_any_public_host=dynamic_links)
+        image = _safe_url(
+            entry.get("imageUrl"),
+            IMAGE_HOSTS,
+            allow_any_public_host=dynamic_images,
+            allow_tiktok_cdn=platform == "tiktok",
+        )
         published = _timestamp(entry.get("publishedAt"), current)
         identity = "|".join((platform, source, key or url or title, str(published if not key else "")))
         identifier = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:32]
