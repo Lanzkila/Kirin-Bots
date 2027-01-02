@@ -270,5 +270,30 @@ class LegacyNotifyTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    def test_notification_history_accepts_custom_provider_hosts_only_as_https(self):
+        import tempfile
+        from pathlib import Path
+        from storage.notification_feed_store import NotificationFeedStore
+        with tempfile.TemporaryDirectory() as directory:
+            store = NotificationFeedStore(Path(directory) / "notification-feed.json")
+            item = store.record({
+                "platform": "mastodon",
+                "title": "Public post",
+                "source": "https://mastodon.example/@alice",
+                "url": "https://mastodon.example/@alice/123",
+                "imageUrl": "https://media.mastodon.example/image.png",
+                "key": "post-123",
+            }, now=1_900_000_000_000)
+            self.assertEqual(item["url"], "https://mastodon.example/@alice/123")
+            self.assertEqual(item["imageUrl"], "https://media.mastodon.example/image.png")
+            self.assertEqual(store.list()[0]["platform"], "mastodon")
+            blocked = store.record({
+                "platform": "rss", "title": "Unsafe link",
+                "url": "https://127.0.0.1/admin", "key": "unsafe",
+            }, now=1_900_000_000_000)
+            self.assertIsNone(blocked["url"])
+
+
+
 if __name__ == "__main__":
     unittest.main()
