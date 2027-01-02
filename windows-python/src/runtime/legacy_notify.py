@@ -269,8 +269,11 @@ class LegacyNotifyRuntime:
         await asyncio.to_thread(self.store.update_guild_fields, guild_id, patch)
 
     async def _items(self, feed: Mapping[str, Any]) -> Any:
-        if str(feed.get("type")) == "rss":
+        kind = str(feed.get("type") or "").lower()
+        if kind == "rss":
             result = await self.rss_fetcher(str(feed.get("feedUrl") or feed.get("source") or ""))
+        elif kind in {"youtube", "twitch", "github"} and self.social_sources is not None:
+            result = await self.social_sources.get_items({"type": kind, "source": feed.get("source")})
         else:
             result = await fetch_source(feed, self.social_sources)
         if str(feed.get("type")) == "tiktok":
@@ -337,7 +340,10 @@ class LegacyNotifyRuntime:
             title = "LIVE BERMULA" if status == "live" and event == "started" else (
                 "LIVE TAMAT" if status == "offline" and event == "ended" else title
             )
-        embed = self.discord.Embed(
+        embed_factory = getattr(self.discord, "Embed", None)
+        if not callable(embed_factory):
+            return {"title": title, "url": link, "description": description}
+        embed = embed_factory(
             title=title,
             url=link,
             description=description or "Tiada penerangan disediakan.",
